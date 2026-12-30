@@ -53,6 +53,7 @@ export namespace snk::dynamic_default_calls_later {
 
 std::variant<Int, str> inner(std::variant<Int, str> o, Any f);
 Int helper(Any s);
+str snk_h_ov200_deep(str o, Any f);
 Any deep(Any o, Any f);
 
 // L7: class C:
@@ -87,6 +88,9 @@ Any g(Any x, Any f = Any::of_type(&py::dyn::omitted));
 
 // L15: def deep(o, f):
 Any deep(Any o, Any f);
+
+// L15: def deep(o, f):
+str snk_h_ov200_deep(str o, Any f);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

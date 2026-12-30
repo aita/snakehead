@@ -203,43 +203,44 @@ file dynamic_list_narrowed.impl.cpp dynamic_list_narrowed.py
 61 21 print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
 f 33 81 11 change
 84 24 def refuses(xs, v):
-89 25 if not isinstance(xs, list):
-91 26 raise TypeError("no list")
-94 27 xs.append(v)
-98 28 return len(xs)
-f 85 100 24 refuses
-103 31 def heaps():
-107 32 h: list[int] = []
-111 33 for x in [3, 1, 2]:
-114 34 heapq.heappush(h, x)
-118 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
-122 36 t = 0
-123 37 while h:
-125 38 t = t * 10 + heapq.heappop(h)
-128 39 print(t, h)
-129 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
-131 41 heapq.heapify(k)
-133 42 print(k[0], heapq.heappop(k), len(k))
-138 43 s: list[str] = ["b", "d"]
-139 44 bisect.insort(s, "c")
-140 45 print(s)
-f 104 141 31 heaps
-144 48 def main():
-148 49 typed: list[int] = [1, 2]
-152 50 change(typed, 3)
-154 51 print(typed)
-155 52 of_any = [1, 2.5]
-156 53 change(of_any, 3)
-158 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
-165 55 try:
-166 56 refuses((1, 2), 3)
-l 166 169
-171 58 print(e)
-l 170 173
-174 59 heaps()
-f 145 175 48 main
-178 0 
-182 7 import heapq
-184 62 main()
-f 179 185 1 <module>
-189 0 
+89 27 xs.append(v)
+93 28 return len(xs)
+f 85 95 24 refuses
+98 24 def refuses(xs, v):
+103 26 raise TypeError("no list")
+f 99 104 24 refuses
+107 31 def heaps():
+111 32 h: list[int] = []
+115 33 for x in [3, 1, 2]:
+118 34 heapq.heappush(h, x)
+122 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
+126 36 t = 0
+127 37 while h:
+129 38 t = t * 10 + heapq.heappop(h)
+132 39 print(t, h)
+133 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
+135 41 heapq.heapify(k)
+137 42 print(k[0], heapq.heappop(k), len(k))
+142 43 s: list[str] = ["b", "d"]
+143 44 bisect.insort(s, "c")
+144 45 print(s)
+f 108 145 31 heaps
+148 48 def main():
+152 49 typed: list[int] = [1, 2]
+156 50 change(typed, 3)
+158 51 print(typed)
+159 52 of_any = [1, 2.5]
+160 53 change(of_any, 3)
+162 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
+170 55 try:
+171 56 refuses((1, 2), 3)
+l 171 172
+174 58 print(e)
+l 173 176
+177 59 heaps()
+f 149 178 48 main
+181 0 
+185 7 import heapq
+187 62 main()
+f 182 188 1 <module>
+192 0 

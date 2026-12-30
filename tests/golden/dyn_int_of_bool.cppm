@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_int_of_bool;
@@ -14,17 +15,29 @@ import snakehead;
 namespace snk::dyn_int_of_bool {
 
 namespace py = snakehead;
-using py::Any, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 }  // namespace snk::dyn_int_of_bool
 
 export namespace snk::dyn_int_of_bool {
 
 // L3: def f(a):
-Any f(Any a);
+Any snk_h_ov200_f(bool a);
+
+// L3: def f(a):
+list<Int> snk_h_ov250_f(Int a);
+
+// L3: def f(a):
+void snk_h_ov300_f(str a);
 
 // L9: def g(a):
-SNK_SMALL str g(Any a);
+str snk_h_ov200_g(Any a);
+
+// L9: def g(a):
+str snk_h_ov250_g(Int a);
+
+// L9: def g(a):
+str snk_h_ov300_g(std::variant<double, Int> a);
 
 // dyn_int_of_bool.py's top, which the initialisation runs.
 void snk_h_top();

@@ -58,14 +58,35 @@ SNK_SMALL std::pair<bool, bool> H::one()
 }
 
 // L23: def g(x, y):
-SNK_SMALL bool g(std::variant<Never*, double, str> x, std::variant<Never*, double, Int> y)
+SNK_SMALL bool g(Never* x, Never* y)
 {
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
 
     // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(std::visit([](const auto& v) { return py::box(v); }, x),
-            py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, y),
-            Any()}));  SNK_DROP(x, y); SNK_CHECK_GC(24);
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_DROP(x, y); SNK_CHECK_GC(24);
+    return tmp_1;
+}
+
+// L23: def g(x, y):
+bool snk_h_ov200_g(double x, double y)
+{
+    SNK_DEF("g", 23, bool);
+
+    // L24: return x in (y, None)
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_CHECK_GC(24);
+    return tmp_1;
+}
+
+// L23: def g(x, y):
+bool snk_h_ov250_g(str x, Int y)
+{
+    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
+
+    // L24: return x in (y, None)
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_DROP(x, y); SNK_CHECK_GC(24);
     return tmp_1;
 }
 
@@ -123,20 +144,12 @@ void snk_h_top()
         }
     }
     // L31: print(g(n, n), g(o, o), g("a", 1))
-    bool g_1 = dynamic_in_tuple_of_values::g(
-            std::variant<Never*, double, str>{std::in_place_index<1>,
-            dynamic_in_tuple_of_values::n},
-            std::variant<Never*, double, Int>{std::in_place_index<1>,
-            dynamic_in_tuple_of_values::n});  SNK_CHECK(31);
-    bool g_2 = dynamic_in_tuple_of_values::g(
-            std::variant<Never*, double, str>{std::in_place_index<0>,
-            dynamic_in_tuple_of_values::o},
-            std::variant<Never*, double, Int>{std::in_place_index<0>,
-            dynamic_in_tuple_of_values::o});  SNK_CHECK(31);
-    bool g_3 = dynamic_in_tuple_of_values::g(
-            std::variant<Never*, double, str>{std::in_place_index<2>, "a"},
-            std::variant<Never*, double, Int>{std::in_place_index<2>, 1});  SNK_CHECK(31);
-    py::print(g_1, g_2, g_3);  SNK_GC();
+    bool ov200_g_1 = dynamic_in_tuple_of_values::snk_h_ov200_g(dynamic_in_tuple_of_values::n,
+            dynamic_in_tuple_of_values::n);  SNK_CHECK(31);
+    bool g_1 = dynamic_in_tuple_of_values::g(dynamic_in_tuple_of_values::o,
+            dynamic_in_tuple_of_values::o);  SNK_CHECK(31);
+    bool ov250_g_1 = dynamic_in_tuple_of_values::snk_h_ov250_g("a", 1);  SNK_CHECK(31);
+    py::print(ov200_g_1, g_1, ov250_g_1);  SNK_GC();
 }
 
 // The module's initialisation (dynamic_in_tuple_of_values.py's top): it runs once, at the first

@@ -1,0 +1,25 @@
+collatz: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
+becomes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 allocates a list
+$ov200_becomes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 allocates a list
+$ov250_becomes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 allocates a list
+texts: may raise MemoryError, OverflowError; may allocate: line 32 allocates a str
+$ov200_texts: may raise MemoryError, OverflowError; may allocate: line 32 allocates a str
+$ov250_texts: may raise MemoryError, OverflowError; may allocate: line 32 allocates a str
+$ov300_texts: may raise MemoryError, OverflowError; may allocate: line 32 allocates a str
+passes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 40 runs a dynamic operation, which may do anything
+$ov200_passes: may raise TypeError, MemoryError, OverflowError; may allocate: line 41 calls texts, which allocates a str (line 32)
+$ov250_passes: may raise MemoryError, OverflowError; may allocate: line 41 calls $ov300_texts, which allocates a str (line 32)
+halves: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+$ov200_halves: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+$ov250_halves: may raise TypeError; noalloc
+mandel: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
+$ov200_mandel: may raise OverflowError; may allocate: line 57 makes an int that has no range (`count` has no range), which may be a big int, which allocates
+$ov250_mandel: may raise OverflowError, ZeroDivisionError; may allocate: line 57 makes an int that has no range (`count` has no range), which may be a big int, which allocates
+Box.__init__: noraise; noalloc
+Box.scaled: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 68 runs a dynamic operation, which may do anything
+Box.$ov200_scaled: noraise; may allocate: line 68 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Box.$ov250_scaled: may raise OverflowError; noalloc
+told: noraise; may allocate: line 73 makes the text it prints, which allocates
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 77 calls collatz, which runs a dynamic operation, which may do anything (line 9)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 93 calls main, which calls collatz, which runs a dynamic operation, which may do anything (line 9)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 93 calls $init, which calls main, which calls collatz, which runs a dynamic operation, which may do anything (line 9)

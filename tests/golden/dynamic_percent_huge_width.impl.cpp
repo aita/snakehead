@@ -8,7 +8,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_percent_huge_width;
@@ -23,15 +22,32 @@ using py::Any, py::Int, py::MemoryError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_percent_huge_width.py";
 
 // L4: def shown(w, x, conv):
-str shown(Int w, std::variant<Int, str> x, str conv)
+str snk_h_ov200_shown(Int w, Int x, str conv)
 {
     SNK_DEF("shown", 4, str);
 
     str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1);
     SNK_TRY {
         // L6: return repr(("%*" + conv) % (w, x))
-        Any tmp_1 = py::dyn::mod(py::box("%*" + conv),
-                py::box(std::pair<Int, std::variant<Int, str>>{w, x}));
+        Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, Int>{w, x}));
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+        str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
+        result = tmp_2;  SNK_KEEP(result);
+    } SNK_EXCEPT(MemoryError) {
+        result = "MemoryError";  SNK_KEEP(result);
+    } SNK_END_TRY
+    return result;
+}
+
+// L4: def shown(w, x, conv):
+str snk_h_ov250_shown(Int w, str x, str conv)
+{
+    SNK_DEF("shown", 4, str);
+
+    str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1);
+    SNK_TRY {
+        // L6: return repr(("%*" + conv) % (w, x))
+        Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, str>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
         result = tmp_2;  SNK_KEEP(result);
@@ -45,8 +61,8 @@ str shown(Int w, std::variant<Int, str> x, str conv)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (str) shown_1,
-            (str) shown_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (str) ov200_shown_1,
+            (str) ov250_shown_1);
 
     {
         auto&& held = list<Int>{5, -5, 0, std::int64_t{2305843009213693952},
@@ -62,17 +78,16 @@ void snk_h_top()
             // L12: print(w, shown(w, 7, "d"), shown(w, "é", "s"), shown(w, 7, "x"))
             Int w_1 = dynamic_percent_huge_width::w;  SNK_KEEP(w_1);
             Int w_2 = dynamic_percent_huge_width::w;
-            str shown_1 = dynamic_percent_huge_width::shown(w_2,
-                    std::variant<Int, str>{std::in_place_index<0>, 7}, "d");
-                    SNK_KEEP(shown_1); SNK_CHECK(12);
+            str ov200_shown_1 = dynamic_percent_huge_width::snk_h_ov200_shown(w_2, 7, "d");
+                    SNK_KEEP(ov200_shown_1); SNK_CHECK(12);
             Int w_3 = dynamic_percent_huge_width::w;
-            str shown_2 = dynamic_percent_huge_width::shown(w_3,
-                    std::variant<Int, str>{std::in_place_index<1>, "é"}, "s");
-                    SNK_KEEP(shown_2); SNK_CHECK(12);
+            str ov250_shown_1 = dynamic_percent_huge_width::snk_h_ov250_shown(w_3, "é", "s");
+                    SNK_KEEP(ov250_shown_1); SNK_CHECK(12);
             Int w_4 = dynamic_percent_huge_width::w;
-            str shown_3 = dynamic_percent_huge_width::shown(w_4,
-                    std::variant<Int, str>{std::in_place_index<0>, 7}, "x");  SNK_CHECK(12);
-            py::print(w_1, shown_1, shown_2, shown_3);  SNK_DROP(shown_1, shown_2); SNK_CHECK(12);
+            str ov200_shown_2 = dynamic_percent_huge_width::snk_h_ov200_shown(w_4, 7, "x");
+                    SNK_CHECK(12);
+            py::print(w_1, ov200_shown_1, ov250_shown_1, ov200_shown_2);
+                    SNK_DROP(ov200_shown_1, ov250_shown_1); SNK_CHECK(12);
         }
     }
 }

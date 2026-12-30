@@ -15,124 +15,140 @@ f 57 66 15 __sub__
 69 18 def scale(self, k):
 74 19 return Vec(self.x * k, k * self.y)
 f 70 77 18 scale
-80 21 def dot(self, o):
-86 22 return self.x * o.x + self.y * o.y
-f 81 91 21 dot
-94 24 def __repr__(self):
-100 25 return f"Vec({self.x}, {self.y!r})"
-f 95 103 24 __repr__
-106 28 def tried(f, a, b):
-115 29 try:
-117 30 return f(a, b)
-l 116 123
-126 33 text = "" if isinstance(e.args[0], int) else ": " + str(e)
-138 34 return type(e).__name__ + text
-l 124 141
-144 36 return type(e).__name__ + ": " + str(e)
-l 142 149
-150 29 try:
-f 107 153 28 tried
-156 39 def add(a, b):
-161 40 return a + b
-f 157 163 39 add
-166 43 def sub(a, b):
-171 44 return a - b
-f 167 173 43 sub
-176 47 def mul(a, b):
-181 48 return a * b
-f 177 183 47 mul
-186 51 def div(a, b):
-191 52 return a / b
-f 187 193 51 div
-196 55 def floordiv(a, b):
-201 56 return a // b
-f 197 208 55 floordiv
-211 59 def mod(a, b):
-216 60 return a % b
-f 212 223 59 mod
-226 63 def compared(a, b):
-232 64 return (a < b, a <= b, a == b, a != b, a > b, a >= b)
-f 228 237 63 compared
-240 67 def with_constants(a, b):
-253 68 return (1 - a, a - 1, 2 * a, a * 2.0, a + 0.5, 3 / (b * b + 1), a < 1, 1 < a, a == 0, 0.5 <= a, 1 < a < 3)
-f 243 304 67 with_constants
-307 71 def alone(a, b):
-322 72 return (-a, +a, abs(a), bool(a), not a, a ** 2, a ** 0, int(a) if a == a and abs(a) < 1e300 else None, "%.3g" % b, str(a), repr(b), f"{a}", hash(a) == hash(b))
-f 310 358 71 alone
-361 78 def total(n, step):
-365 79 t = 0
-368 80 for i in range(n):
-382 81 t += i * step
-396 82 return t
-f 362 397 78 total
-400 85 def grows(k):
-404 86 a, out = 1, []
-410 87 for i in range(k):
-425 88 a = a * 1000003 if i % 40 else a * 1.5
-436 89 a = 3 if a > 1e30 else a
-438 90 out.append(a)
-443 91 return out[-3:]
-f 401 444 85 grows
-447 94 def big_kept(n):
-451 96 held = 2**200 if n % 2 == 0 else 0.5
-457 97 junk = [str(i) * 3 for i in range(2000)]
-467 98 more = held + (2**201 if n % 2 == 0 else 1.5)
-476 99 junk = [str(i) + "x" for i in range(2000)]
-482 100 return more - held, len(junk)
-f 448 484 94 big_kept
-487 103 def least(xs):
-494 104 best = xs[0]
-500 105 for x in xs:
-504 106 if x < best:
-507 107 best = x
-512 108 return best, min(xs), max(xs), sum(xs), sorted(xs)
-f 488 520 103 least
-523 111 def main():
-527 112 a, b = Vec(1, 2), Vec(0.5)
-551 113 print(a + b, a - b, a.scale(2), a.scale(0.5), b.scale(3), a.dot(b), a.dot(a), b.dot(b))
-569 114 a.x += 1
-572 115 b.x += 1
-575 116 a.y -= 0.5
-579 117 b.y *= 2
-581 118 print(a, b)
-582 119 for x in VALUES:
-585 120 for y in VALUES:
-590 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 602
-603 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 619
-620 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 636
-637 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 653
-654 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 670
-671 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 687
-688 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-711 122 print(tried(with_constants, x, 3), tried(alone, x, x))
-g 725
-726 122 print(tried(with_constants, x, 3), tried(alone, x, x))
-g 749
-750 122 print(tried(with_constants, x, 3), tried(alone, x, x))
-763 123 print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
-784 124 print(grows(100))
-787 125 print([big_kept(n) for n in range(4)])
-798 126 print(least([3, 1.5, 2]), least([1, 2, 3]), least([2.5]))
-f 524 808 111 main
-811 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-848 129 main()
-f 812 849 1 <module>
-853 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 908
-909 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 916
+80 18 def scale(self, k):
+85 19 return Vec(self.x * k, k * self.y)
+f 81 91 18 scale
+94 21 def dot(self, o):
+100 22 return self.x * o.x + self.y * o.y
+f 95 105 21 dot
+108 24 def __repr__(self):
+114 25 return f"Vec({self.x}, {self.y!r})"
+f 109 117 24 __repr__
+120 28 def tried(f, a, b):
+129 29 try:
+131 30 return f(a, b)
+l 130 137
+140 33 text = "" if isinstance(e.args[0], int) else ": " + str(e)
+152 34 return type(e).__name__ + text
+l 138 155
+158 36 return type(e).__name__ + ": " + str(e)
+l 156 163
+164 29 try:
+f 121 167 28 tried
+170 28 def tried(f, a, b):
+186 29 try:
+188 30 return f(a, b)
+l 187 193
+196 33 text = "" if isinstance(e.args[0], int) else ": " + str(e)
+208 34 return type(e).__name__ + text
+l 194 211
+214 36 return type(e).__name__ + ": " + str(e)
+l 212 219
+220 29 try:
+f 174 223 28 tried
+226 39 def add(a, b):
+231 40 return a + b
+f 227 233 39 add
+236 43 def sub(a, b):
+241 44 return a - b
+f 237 243 43 sub
+246 47 def mul(a, b):
+251 48 return a * b
+f 247 253 47 mul
+256 51 def div(a, b):
+261 52 return a / b
+f 257 263 51 div
+266 55 def floordiv(a, b):
+271 56 return a // b
+f 267 278 55 floordiv
+281 59 def mod(a, b):
+286 60 return a % b
+f 282 293 59 mod
+296 63 def compared(a, b):
+302 64 return (a < b, a <= b, a == b, a != b, a > b, a >= b)
+f 298 307 63 compared
+310 67 def with_constants(a, b):
+322 68 return (1 - a, a - 1, 2 * a, a * 2.0, a + 0.5, 3 / (b * b + 1), a < 1, 1 < a, a == 0, 0.5 <= a, 1 < a < 3)
+f 313 371 67 with_constants
+374 71 def alone(a, b):
+389 72 return (-a, +a, abs(a), bool(a), not a, a ** 2, a ** 0, int(a) if a == a and abs(a) < 1e300 else None, "%.3g" % b, str(a), repr(b), f"{a}", hash(a) == hash(b))
+f 377 425 71 alone
+428 78 def total(n, step):
+470 79 t = 0
+473 80 for i in range(n):
+484 81 t += i * step
+495 82 return t
+f 429 496 78 total
+499 78 def total(n, step):
+503 79 t = 0
+506 80 for i in range(n):
+517 81 t += i * step
+533 82 return t
+f 500 534 78 total
+537 85 def grows(k):
+541 86 a, out = 1, []
+547 87 for i in range(k):
+562 88 a = a * 1000003 if i % 40 else a * 1.5
+573 89 a = 3 if a > 1e30 else a
+575 90 out.append(a)
+580 91 return out[-3:]
+f 538 581 85 grows
+584 94 def big_kept(n):
+588 96 held = 2**200 if n % 2 == 0 else 0.5
+594 97 junk = [str(i) * 3 for i in range(2000)]
+604 98 more = held + (2**201 if n % 2 == 0 else 1.5)
+613 99 junk = [str(i) + "x" for i in range(2000)]
+619 100 return more - held, len(junk)
+f 585 621 94 big_kept
+624 103 def least(xs):
+631 104 best = xs[0]
+637 105 for x in xs:
+641 106 if x < best:
+644 107 best = x
+649 108 return best, min(xs), max(xs), sum(xs), sorted(xs)
+f 625 657 103 least
+660 111 def main():
+664 112 a, b = Vec(1, 2), Vec(0.5)
+687 113 print(a + b, a - b, a.scale(2), a.scale(0.5), b.scale(3), a.dot(b), a.dot(a), b.dot(b))
+702 114 a.x += 1
+705 115 b.x += 1
+708 116 a.y -= 0.5
+712 117 b.y *= 2
+714 118 print(a, b)
+715 119 for x in VALUES:
+718 120 for y in VALUES:
+723 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 735
+736 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 752
+753 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 769
+770 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 786
+787 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 803
+804 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 820
+821 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+844 122 print(tried(with_constants, x, 3), tried(alone, x, x))
+g 861
+862 122 print(tried(with_constants, x, 3), tried(alone, x, x))
+875 123 print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
+890 124 print(grows(100))
+893 125 print([big_kept(n) for n in range(4)])
+904 126 print(least([3, 1.5, 2]), least([1, 2, 3]), least([2.5]))
+f 661 914 111 main
 917 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 920
-921 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 924
-925 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 928
-929 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 932
-933 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+954 129 main()
+f 918 955 1 <module>
+959 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1013
+1014 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1021
+1022 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1025
+1026 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1029
+1030 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1033
+1034 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]

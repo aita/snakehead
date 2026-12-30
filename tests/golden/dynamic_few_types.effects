@@ -1,7 +1,10 @@
 f: noraise; noalloc
-use: noraise; may allocate: line 12 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+$ov200_use: noraise; may allocate: line 12 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$ov250_use: noraise; noalloc
 reuse: noraise; may allocate: line 20 makes the text it prints, which allocates
-show: noraise; may allocate: line 32 allocates a list
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 allocates a list
+$ov200_show: noraise; may allocate: line 32 allocates a list
+$ov250_show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 allocates a list
 conf: noraise; noalloc
 mix: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 allocates a list
 poly: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 allocates a str

@@ -113,7 +113,7 @@ The rule: **a unit's result may rest only on what is in its sources, its imports
 | a name's type from its callers; a function nothing calls is not compiled | calls it with another type | S, section 6 |
 | which names of dynamic code are `Any`s. A field is keyed by its name in **every** class (`Anys.Field`); `o.x = v` on an `Any` makes each `x` one | does so to a field of the unit's | O: the types stay, and the class's table converts at the border, as `register=` does. A list whose copy would show is a difference to look at (section 12) |
 | an attribute that one class alone has tells the object's class (`Whose`) | has a class with that attribute | O: a proof of private names alone; else the test of the class at the use |
-| copies of functions for constants (`Const_params`) | passes another constant | S |
+| copies of functions for constants and for types (`Const_params`, `Type_copies`) | passes another constant, another type | S |
 | value classes, ranges of fields, classes and variables of one thread, lists lent (`Value_classes`, `Field_ranges`, `Thread_types`, `Thread_vars`, `Given`) | anything | dev: only for what is private to the unit; release: whole, as today |
 | whether the program reflects (`reflects`: classes keep member tables) | imports `snakehead.reflect` | T |
 

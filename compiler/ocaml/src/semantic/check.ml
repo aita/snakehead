@@ -17314,7 +17314,9 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
           else A.mk (A.List (List.init (n - count) (fun j -> item v (before + j) t.loc))) t.loc)
     | TList _ -> of_list v
     | TStr when not (dynamic_now ()) -> error value.loc "unpacking a str is rejected by mypy --strict (str-unpack): unpack list(s)"
-    | TAny | TStr | TUnion _ when dynamic_now () && dyn_boxable [ check_expr fs v ] ->
+    (* (dynamic code raises CPython's TypeError, below, and not list()'s) *)
+    | (TInt | TFloat | TBool) as t when not (dynamic_now ()) -> error value.loc "unpacking a %s, which has no items" (ty_name t)
+    | TAny | TStr | TInt | TFloat | TBool | TUnion _ when dynamic_now () && dyn_boxable [ check_expr fs v ] ->
       (* CPython's errors at run time; a tuple of the items, the starred one's a list *)
       let x = dyn (Printf.sprintf "unpack:%d*%d" before (count - before)) (TTuple (List.map (fun _ -> TAny) names)) loc
           [ to_any value.loc (check_expr fs v) ] in

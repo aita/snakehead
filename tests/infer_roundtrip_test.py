@@ -2503,6 +2503,9 @@ class Program:
 
 
 def main() -> int:
+    # (what is compared is the hints of the source's one def, as `snakehead annotate` writes them: not those of its copies
+    # for the types that calls pass, docs/design/dynamic-speed.md, 2)
+    os.environ["SNAKEHEAD_TYPE_COPIES"] = "off"
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--cc", default="clang", help="the toolchain that builds a program whose hints came back equivalent")

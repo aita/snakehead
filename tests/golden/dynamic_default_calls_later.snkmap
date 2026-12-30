@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_default_calls_later.cppm dynamic_default_calls_later.py
-59 7 class C:
+60 7 class C:
 file dynamic_default_calls_later.impl.cpp dynamic_default_calls_later.py
 30 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
 f 31 44 8 m
@@ -17,16 +17,18 @@ f 98 117 12 g
 120 15 def deep(o, f):
 128 16 if isinstance(o, list): return [deep(v, f) for v in o]
 143 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
-165 18 return o
-f 121 166 15 deep
-169 0 
-180 3 def a(x, f=[]):
-183 6 print(a(1), a("a"))
-192 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-195 9 c = C()
-197 11 print(c.m(1), c.m("a"), C().m(2))
-205 12 def g(x, *, f=dict):
-210 19 print(g([1, {"a": "b"}]), g("a"))
-f 170 219 1 <module>
-223 0 
-g 262
+169 18 return o
+f 121 170 15 deep
+173 15 def deep(o, f):
+175 18 return o
+179 0 
+190 3 def a(x, f=[]):
+193 6 print(a(1), a("a"))
+202 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
+205 9 c = C()
+207 11 print(c.m(1), c.m("a"), C().m(2))
+215 12 def g(x, *, f=dict):
+220 19 print(g([1, {"a": "b"}]), g("a"))
+f 180 229 1 <module>
+233 0 
+g 272

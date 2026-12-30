@@ -67,7 +67,11 @@ struct Vec : Object {
 
     virtual bool is_point();
 
-    Vec* scale(std::variant<double, Int, std::monostate> k);
+    Vec* scale(Optional<double> k);
+
+    Vec* snk_h_ov200_scale(Int k);
+
+    SNK_SMALL Vec* snk_h_ov250_scale(double k);
 
     SNK_SMALL str repr_();
 
@@ -109,7 +113,13 @@ struct Ray : Object {
     SNK_SMALL void init_(Point* start, Point* end);
 
     // L50: def at(self, t):
-    SNK_SMALL Vec* at(std::variant<double, Int, std::monostate> t);
+    SNK_SMALL Vec* at(Optional<double> t);
+
+    // L50: def at(self, t):
+    SNK_SMALL Vec* snk_h_ov200_at(Int t);
+
+    // L50: def at(self, t):
+    SNK_SMALL Vec* snk_h_ov250_at(double t);
 
     void trace_fields(py::Tracer& t) const;
 };

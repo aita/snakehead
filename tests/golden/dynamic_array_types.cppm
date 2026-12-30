@@ -57,7 +57,11 @@ inline Any snk_u_Zudyncls_RowZd_PART{};
 inline Row* row{};
 
 // L32: def grow(a, x):
-Any grow(Any a, std::variant<double, Int> x);
+Any snk_h_ov200_grow(Any a, Any x);
+
+// L32: def grow(a, x):
+std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>, py::array<double>,
+        py::array<double>, py::array<double>> snk_h_ov250_grow(py::array<double> a, double x);
 
 // L41: def through(xs):
 Any through(Any xs);
