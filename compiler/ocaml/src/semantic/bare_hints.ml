@@ -27,6 +27,8 @@ let any_hints = Sys.getenv_opt "SNAKEHEAD_ANY_HINTS" <> Some "0"
    first, whose errors are the program's, and then without them) *)
 let keep_any = ref false
 let any_seen = ref false
+(* Whether the flow of types has found no type for a name (Flow): a container of Anys stays as it is written then *)
+let no_type : (Anys.key -> bool) ref = ref (fun _ -> false)
 
 let rec of_hint (e : A.expr) = match e.desc with
   | A.Name n when List.mem n !any_names -> Some { kind = Anything; optional = true; of_any = false; str_keys = false }
@@ -108,7 +110,7 @@ let module_ ?(any = false) path (m : A.module_) : A.module_ =
   let class_var (e : A.expr) = match e.desc with
     | A.Subscript ({ desc = A.Name "ClassVar"; _ }, a) -> of_hint a <> None
     | _ -> false in
-  let leaves key b = if Anys.is path key then false else (Hashtbl.replace left_out key b; true) in
+  let leaves key b = if Anys.is path key || (b.of_any && !no_type key) then false else (Hashtbl.replace left_out key b; true) in
   (* what is surely of the kind: a display, a call of the class, a parameter with such a hint *)
   let sure params b (v : A.expr) =
     match b.kind, v.desc with

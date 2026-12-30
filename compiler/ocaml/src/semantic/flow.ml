@@ -3336,6 +3336,15 @@ let rank (k : Anys.key) =
   | Anys.Field _ -> 1
   | _ -> 3
 
+(* (a field: of every class that has it) *)
+let () = Bare_hints.no_type := (fun k -> !solved && (match k with
+    | Anys.Field x ->
+      let s = s () in
+      let any = ref false in
+      for c = 0 to s.ncls - 1 do if List.mem_assoc x (field_sites s.classes.(c)) && field_hint c x <> None then any := true done;
+      not !any
+    | k -> hint_of k = None))
+
 (* Whether the name has a hint to try: an Any of the present inference for which the sets give one type *)
 let candidate (k : Anys.key) =
   not (Hashtbl.mem rejected k)

@@ -1810,6 +1810,10 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     (match target, e.ty with
      | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle loc e.ty target
      | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle loc e.ty t
+     | TUnion ts, (TList _ | TDict _ | TSet _) -> (
+       match List.filter (same_container e.ty) ts with
+       | [ t ] -> settle loc e.ty t
+       | _ -> ())
      | _ -> ());
     e
 
