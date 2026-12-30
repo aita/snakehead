@@ -404,7 +404,7 @@ void walrus()
 
     N* value_1;
     bool quick_1 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_1) {
             value_1 = py::quick_made<N, &N::v, &N::nx>(Int(1),
                     py::quick_made<N, &N::v, &N::nx>(Int(0), nullptr));

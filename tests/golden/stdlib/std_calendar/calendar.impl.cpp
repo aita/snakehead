@@ -2370,7 +2370,7 @@ Any _monthlen(Any year, Any month)
 Any _prevmonth(Any year, Any month)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             bool is_2 = false;
             if (!py::dyn::quick_eq(month, py::box(Int(1)), is_2))
@@ -2426,7 +2426,7 @@ Any _prevmonth(Any year, Any month)
 Any _nextmonth(Any year, Any month)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             bool is_2 = false;
             if (!py::dyn::quick_eq(month, py::box(Int(12)), is_2))

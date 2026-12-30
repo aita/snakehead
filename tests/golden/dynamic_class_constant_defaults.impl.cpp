@@ -29,7 +29,7 @@ constexpr const char* snk_file_ = "dynamic_class_constant_defaults.py";
 Any Search::go(Any xs, Any how, Any n)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any _dyncls_Search_FIRST_1 =
                     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST;

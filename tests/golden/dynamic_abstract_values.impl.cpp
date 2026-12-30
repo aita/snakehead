@@ -63,7 +63,7 @@ SNK_SMALL Any B::g()
 SNK_SMALL S* S::make()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             const py::Descriptor* type_1 = py::type_of(this);
             if (type_1 == &S::descriptor) {
@@ -116,7 +116,7 @@ SNK_SMALL Any T::g()
 SNK_SMALL S* T::snk_h_new_2_S_0()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<T, &T::v>(py::box(Int(0)));
         }

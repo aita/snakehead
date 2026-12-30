@@ -144,7 +144,7 @@ SNK_SMALL Any Vec::dot(Any other)
 SNK_SMALL Vec* Vec::scale(Any k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -245,7 +245,7 @@ double Vec::length()
 SNK_SMALL Vec* Vec::unit()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(3) && !py::gc::step_wanted()) {
+    if (py::quick_room(3) && !py::shadow::step_due()) {
         while (true) {
             const Any x_1 = this->x;
             double real_1 = 0.0;
@@ -321,7 +321,7 @@ SNK_SMALL Vec* Vec::unit()
 SNK_SMALL Vec* Vec::operator+(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_5 = this->x;
             const py::Descriptor* type_2 = other.type();
@@ -589,7 +589,7 @@ Any Disc::hit(Any p)
                     (std::variant<double, Int>) tmp_5, (Any) snk_u, (Any) tmp_6);
     Vec* value_1;
     bool quick_1 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_1) {
             const py::Descriptor* type_5 = p.type();
             if (type_5 == &Vec::descriptor) {

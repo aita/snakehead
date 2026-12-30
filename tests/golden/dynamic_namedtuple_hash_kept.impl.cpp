@@ -190,7 +190,7 @@ SNK_SMALL bool Key::eq_(Any other)
 SNK_SMALL Key* Key::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any n_2 = this->n;
             double real_3 = 0.0;

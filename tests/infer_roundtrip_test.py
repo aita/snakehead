@@ -158,6 +158,7 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_base_override_bare.py::Base.__init__": GENERIC_CLASSES,
+    **{f"tests/cases/str_equal.py::{f}": "a parameter given None, an int and a str is of one of them at each call: comparing two such types is refused" for f in ("maybe", "three", "optionals")},
     "tests/cases/dynamic_list_narrowed.py::change": DYNAMIC_MODULE,
     "tests/cases/dynamic_list_narrowed.py::heaps:h": DYNAMIC_MODULE,
     "tests/cases/generic_base_override_bare.py::Base.__init__:self.xs": GENERIC_CLASSES,

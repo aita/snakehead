@@ -36,7 +36,7 @@ SNK_SMALL void V::init_(Any x)
 SNK_SMALL V* V::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_3 = this->x;
             if (!py::dyn::is_exactly<V>(o))
@@ -124,7 +124,7 @@ SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
 SNK_SMALL V* V::snk_u_ZuZuabs_Zu()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_1 = this->x;
             bool is_1 = false;
@@ -179,7 +179,7 @@ SNK_SMALL str V::repr_()
 SNK_SMALL V* V::times(Any n)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;

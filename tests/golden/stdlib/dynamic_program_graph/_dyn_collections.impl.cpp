@@ -3580,7 +3580,7 @@ bool ChainMap::snk_u_ZuZubool_Zu()
 Any ChainMap::keys()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             return py::box(py::quick_made<KeysView, &KeysView::_snk_mapping>(py::box(this)));
         }
@@ -3596,7 +3596,7 @@ Any ChainMap::keys()
 Any ChainMap::values()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             return py::box(py::quick_made<ValuesView, &ValuesView::_snk_mapping>(py::box(this)));
         }

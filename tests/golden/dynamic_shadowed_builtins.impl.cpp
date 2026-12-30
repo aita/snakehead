@@ -320,7 +320,7 @@ SNK_SMALL void Seq::init_(Any xs)
 Any Seq::snk_u_ZuZugetitem_Zu(Any i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             if (py::dyn::is_a<::snk::_dyn_slice::slice>(i)) {
                 if (!py::dyn::is_a<::snk::_dyn_slice::slice>(i))

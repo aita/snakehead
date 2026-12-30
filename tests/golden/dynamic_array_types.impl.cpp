@@ -236,7 +236,7 @@ Any mixed(bool k)
             SNK_KEEP(c); SNK_DROP(a, b, tmp_1, tmp_2); SNK_CHECK_GC(55);
     Any value_1;  SNK_KEEP(value_1);
     bool quick_1 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_1) {
             std::int64_t size_1 = 0;
             if (!py::dyn::quick_length(c, size_1))

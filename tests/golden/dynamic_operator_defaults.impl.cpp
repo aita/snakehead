@@ -78,7 +78,7 @@ SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<s
 Any Money::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t mask_1 = 0;
             if (!py::quick_int(mask, mask_1))
@@ -149,7 +149,7 @@ Any Money::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 Any Money::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t mask_1 = 0;
             if (!py::quick_int(mask, mask_1))
@@ -227,7 +227,7 @@ SNK_SMALL Any Coin::snk_u_ZuZusub_Zu(Any o)
 Any Coin::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t mask_1 = 0;
             if (!py::quick_int(mask, mask_1))
@@ -273,7 +273,7 @@ Any Coin::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 SNK_SMALL Any Coin::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t mask_1 = 0;
             if (!py::quick_int(mask, mask_1))

@@ -3619,7 +3619,7 @@ void Writer_::start_items(Any obj, Any items, Any empty, Any empty0, Any size, A
     }
     Any value_1;  SNK_KEEP(value_1);
     bool quick_1 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_1) {
             const Any ITEMS_2 = pickle::ITEMS_;
             const Any BATCHSIZE_2 = pickle::BATCHSIZE_;

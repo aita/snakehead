@@ -40,7 +40,7 @@ SNK_SMALL void V::init_(Any x)
 SNK_SMALL V* V::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -120,7 +120,7 @@ SNK_SMALL void snk_h_type_R::init_(Any x)
 SNK_SMALL snk_h_type_R* snk_h_type_R::snk_u_ZuZurmul_Zu(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_1 = this->x;
             return py::quick_made<snk_h_type_R, &snk_h_type_R::x>(
@@ -137,7 +137,7 @@ SNK_SMALL snk_h_type_R* snk_h_type_R::snk_u_ZuZurmul_Zu(Any o)
 SNK_SMALL snk_h_type_R* snk_h_type_R::operator*(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_1 = this->x;
             return py::quick_made<snk_h_type_R, &snk_h_type_R::x>(
@@ -161,7 +161,7 @@ SNK_SMALL void snk_h_type_T::init_(Any x)
 SNK_SMALL snk_h_type_T* snk_h_type_T::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -198,7 +198,7 @@ SNK_SMALL void D::init_(Any x)
 SNK_SMALL D* D::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -235,7 +235,7 @@ SNK_SMALL void L::init_(Any x)
 SNK_SMALL L* L::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -272,7 +272,7 @@ SNK_SMALL void snk_h_type_A::init_(Any x)
 SNK_SMALL snk_h_type_A* snk_h_type_A::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;
@@ -315,7 +315,7 @@ SNK_SMALL void Kept::init_(Any x)
 SNK_SMALL Kept* Kept::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_2 = this->x;
             double left_1 = 0.0;

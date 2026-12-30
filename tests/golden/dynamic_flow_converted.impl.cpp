@@ -218,7 +218,7 @@ Any chain(list<Int> items)
         count67_16 += 1;
         Any value_1;  SNK_KEEP(value_1);
         bool quick_1 = false;
-        if (py::quick_room(1) && !py::gc::step_wanted()) {
+        if (py::quick_room(1) && !py::shadow::step_due()) {
             while (!quick_1) {
                 std::int64_t i_19 = 0;
                 if (!py::quick_int(i, i_19))
@@ -272,7 +272,7 @@ Any chain(list<Int> items)
 SNK_SMALL Any first_of(Any n)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             bool is_1 = false;
             if (!py::dyn::quick_truth(n, is_1))

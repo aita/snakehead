@@ -104,7 +104,7 @@ SNK_SMALL Int A::p()
 SNK_SMALL Any B::m()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             const Any v_2 = this->v;
             double real_3 = 0.0;

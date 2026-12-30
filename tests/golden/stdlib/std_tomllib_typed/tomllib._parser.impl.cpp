@@ -2057,7 +2057,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(603);
     Any value_1;  SNK_KEEP(value_1);
     bool quick_1 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_1) {
             double real_5 = 0.0;
             if (!py::dyn::quick_float(delim, real_5))

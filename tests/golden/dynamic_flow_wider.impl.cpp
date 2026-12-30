@@ -45,7 +45,7 @@ SNK_SMALL void Num::init_(Any n)
 SNK_SMALL Any Num::operator+(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             if (py::dyn::is_a<Num>(o)) {
                 const Any n_1 = this->n;
@@ -77,7 +77,7 @@ SNK_SMALL Any Num::operator+(Any o)
 SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             const Any n_1 = this->n;
             py::quick_store<Any>(this, this->met, o);

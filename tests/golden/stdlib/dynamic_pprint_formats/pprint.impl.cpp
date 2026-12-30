@@ -2485,7 +2485,7 @@ Any _words(Any line)
 Any _safe_tuple(Any t)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             std::int64_t size_1 = 0;
             if (!py::dyn::quick_length(t, size_1))

@@ -30,7 +30,7 @@ constexpr const char* snk_file_ = "dynoverride.py";
 SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::gc::step_wanted()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t n_1 = 0;
             if (!py::quick_int(x->n, n_1))
@@ -56,7 +56,7 @@ SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
 SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const py::Descriptor* type_1 = x.type();
             if (type_1 == &::snk::bases::Item::descriptor) {

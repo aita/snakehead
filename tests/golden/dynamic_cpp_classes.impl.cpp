@@ -40,7 +40,7 @@ SNK_SMALL Money* Money::operator+(Any other)
     if (py::any_is_int(other)) {
         Money* value_1;
         bool quick_1 = false;
-        if (!py::gc::step_wanted()) {
+        if (!py::shadow::step_due()) {
             while (!quick_1) {
                 const Any cents_2 = this->cents;
                 double left_1 = 0.0;
@@ -74,7 +74,7 @@ SNK_SMALL Money* Money::operator+(Any other)
             SNK_GC();
     Money* value_2;
     bool quick_2 = false;
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (!quick_2) {
             const Any cents_6 = this->cents;
             if (!py::dyn::is_exactly<Money>(other))
@@ -121,7 +121,7 @@ SNK_SMALL Money* Money::operator+(Any other)
 SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any cents_2 = this->cents;
             double left_1 = 0.0;
@@ -153,7 +153,7 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
 SNK_SMALL Money* Money::operator-(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any cents_3 = this->cents;
             if (!py::dyn::is_exactly<Money>(other))
@@ -199,7 +199,7 @@ SNK_SMALL Money* Money::operator-(Any other)
 SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any cents_1 = this->cents;
             double real_1 = 0.0;

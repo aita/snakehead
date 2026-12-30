@@ -148,7 +148,7 @@ str Vec::repr_()
 Vec* Vec::operator/(Any k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any x_1 = this->x;
             double real_1 = 0.0;
@@ -243,7 +243,7 @@ Vec* Vec::snk_u_ZuZupos_Zu()
 Vec* Vec::snk_u_ZuZuinvert_Zu()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any y_1 = this->y;
             const Any x_1 = this->x;

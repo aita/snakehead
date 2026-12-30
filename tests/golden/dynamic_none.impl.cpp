@@ -40,7 +40,7 @@ SNK_SMALL void Vec::init_(Int x)
 SNK_SMALL Vec* Vec::operator+(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t x_1 = 0;
             if (!py::quick_int(this->x, x_1))
@@ -86,7 +86,7 @@ SNK_SMALL Vec* Vec::operator+(Any other)
 SNK_SMALL Vec* Vec::snk_u_ZuZuradd_Zu(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t x_1 = 0;
             if (!py::quick_int(this->x, x_1))

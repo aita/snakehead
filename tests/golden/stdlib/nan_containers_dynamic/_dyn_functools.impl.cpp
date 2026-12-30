@@ -280,7 +280,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
 Any _lru_cache_wrapper::cache_info()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (!py::gc::step_wanted()) {
+    if (!py::shadow::step_due()) {
         while (true) {
             const Any _snk_hits_1 = this->_snk_hits;
             const Any _snk_misses_1 = this->_snk_misses;

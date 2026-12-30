@@ -692,7 +692,7 @@ Any f(Any o)
 SNK_SMALL Any swap(Any s)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t size_1 = 0;
             if (!py::dyn::quick_length(s, size_1))

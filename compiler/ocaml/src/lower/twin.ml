@@ -1099,7 +1099,7 @@ let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
     let makes = List.exists (fun (st, _) -> st.makes) ways in
     let ready = List.filter_map Fun.id
         [ (if depth > 0 then Some (C.Call (rt "quick_room", [ id (string_of_int depth) ])) else None);
-          (if makes then Some (C.Un ("!", C.Call (id "snakehead::gc::step_wanted", []))) else None) ] in
+          (if makes then Some (C.Un ("!", C.Call (id "snakehead::shadow::step_due", []))) else None) ] in
     let code = List.map (fun (_, code) -> line (C.While (unfinished, code))) ways in
     match ready with
     | [] -> code

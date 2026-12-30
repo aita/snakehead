@@ -36,7 +36,7 @@ SNK_SMALL void Own::init_(Any x)
 SNK_SMALL Own* Own::snk_u_ZuZuradd_Zu(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Own, &Own::x>(o);
         }
@@ -51,7 +51,7 @@ SNK_SMALL Own* Own::snk_u_ZuZuradd_Zu(Any o)
 SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Own, &Own::x>(py::box(std::tuple<Any>{o}));
         }

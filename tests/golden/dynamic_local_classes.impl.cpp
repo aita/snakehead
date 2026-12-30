@@ -46,7 +46,7 @@ SNK_SMALL void snk_u_simpleZpZflocalsZgZpC::init_(Any a)
 SNK_SMALL snk_u_simpleZpZflocalsZgZpC* snk_u_simpleZpZflocalsZgZpC::twice()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any a_2 = this->a;
             double real_3 = 0.0;

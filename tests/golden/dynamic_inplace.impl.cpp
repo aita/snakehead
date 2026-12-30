@@ -46,7 +46,7 @@ SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Int n)
 SNK_SMALL V* V::snk_u_ZuZuor_Zu(Int n)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t n_1 = 0;
             if (!py::quick_int(n, n_1))

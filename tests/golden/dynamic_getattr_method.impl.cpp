@@ -270,7 +270,7 @@ SNK_SMALL void Chain::init_(Any path)
 SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             const Any path_1 = this->path;
             bool is_1 = false;

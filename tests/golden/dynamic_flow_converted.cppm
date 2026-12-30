@@ -108,7 +108,7 @@ template <class T> SNK_SMALL Queue* start(T state_, Any work);
 template <> inline Queue* start<Int>(Int state_, Any work)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t state_1 = 0;
             if (!py::quick_int(state_, state_1))
@@ -126,7 +126,7 @@ template <> inline Queue* start<Int>(Int state_, Any work)
 template <> inline Queue* start<bool>(bool state_, Any work)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Queue, &Queue::first, &Queue::state_>(work, py::box(state_));
         }

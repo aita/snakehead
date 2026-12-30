@@ -97,7 +97,7 @@ Any Shape::area()
 Shape* Shape::snk_h_new_0_Shape_1(Any maker_arg0)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Shape, &Shape::size>(maker_arg0);
         }
@@ -143,7 +143,7 @@ Any Square::area()
 Shape* Square::snk_h_new_0_Shape_1(Any maker_arg0)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Square, &Square::size>(maker_arg0);
         }
@@ -215,7 +215,7 @@ SNK_SMALL Any Cube::area()
 SNK_SMALL Shape* Cube::snk_h_new_0_Shape_1(Any maker_arg0)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Cube, &Cube::size>(maker_arg0);
         }
