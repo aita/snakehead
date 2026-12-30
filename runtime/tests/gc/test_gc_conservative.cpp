@@ -3,7 +3,7 @@
  * Words of no known kind (conservative.hpp): an object found by its address and by a tagged one, and by no other where
  * the exact one is asked for; from a range of memory by any address in it, its last byte and one past its end, for a
  * small cell, a medium one, a run of pages and an object with a vtable; what a container's block holds; and words that
- * are no address at all.
+ * are no address at all, or one in a freed run of pages.
  */
 #include "check.hpp"
 
@@ -132,4 +132,24 @@ TEST(gc_conservative_range_marks_what_a_block_holds)
         CHECK(snakehead::gc::collect() == Status::ok);
         CHECK_EQ(finalized, 4);
     }
+}
+
+/* A freed run of pages waits as a spare, its pages this heap's still: a word into one after the first, which has no
+ * header, names no object (AddressSanitizer reports a read of the spare: test_gc.cpp). */
+TEST(gc_conservative_range_reads_nothing_of_a_freed_run)
+{
+    Heap heap;
+    Heap::Scope scope(heap);
+    Words words;
+    CHECK(snakehead::gc::add_root_tracer(&trace_words, &words) == Status::ok);
+    const std::uintptr_t a = address(make(300000));
+    finalized = 0;
+    CHECK(snakehead::gc::collect() == Status::ok);
+    CHECK_EQ(finalized, 1);
+    for (std::size_t at = 0; at < 300000; at += 30000) {
+        CHECK(snakehead::gc::contains(heap, reinterpret_cast<const void *>(a + at)));
+        CHECK(conservative::object_of(a + at) == nullptr);
+        words.w[at / 30000 % 4] = a + at + 1;
+    }
+    CHECK(snakehead::gc::collect() == Status::ok);
 }
