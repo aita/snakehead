@@ -28,7 +28,7 @@ def main() -> int:
     ap.add_argument("--base", required=True, type=Path)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--no-build", action="store_true")
-    ap.add_argument("--keep", type=Path, help="write the documents here")
+    ap.add_argument("--keep", type=Path, help="keep the documents here; the base's that are there already are not made again")
     args = ap.parse_args()
     base = args.base.resolve()
     if not (base / DOCS).exists():
@@ -39,6 +39,7 @@ def main() -> int:
     shard, shards = map(int, args.shard.split("/"))
     # (a path without blanks, relative to the root: both run on this tree's programs)
     sources = [os.path.relpath(q.resolve(), ROOT) for p in args.paths for q in (sorted(Path(p).rglob("*.py")) if Path(p).is_dir() else [Path(p)])][shard - 1::shards]
+    names = [s.replace("/", "+") for s in sources]
     jobs = os.cpu_count() or 2
     chunks = [range(i, min(i + 40, len(sources))) for i in range(0, len(sources), 40)]
     with tempfile.TemporaryDirectory() as made:
@@ -47,9 +48,11 @@ def main() -> int:
         seconds = {}
 
         def run(how: str, exe: Path, part: int) -> None:
-            listed = tmp / f"{how}.list{part}"
-            listed.write_text("".join(f"{sources[i]} {tmp}/{how}-{i}\n" for i in chunks[part]))
-            r = subprocess.run([exe, listed], capture_output=True, text=True, cwd=ROOT, env=os.environ | {"SNAKEHEAD_HOME": str(ROOT)})
+            if how == "base" and all((tmp / f"base-{names[i]}.warnings").exists() for i in chunks[part]):
+                return
+            listed = tmp / f"{how}.list{names[chunks[part][0]]}"
+            listed.write_text("".join(f"{sources[i]} {tmp}/{how}-{names[i]}\n" for i in chunks[part]))
+            r = subprocess.run([exe, listed], capture_output=True, text=True, cwd=ROOT, env=os.environ | {"SNAKEHEAD_STDLIB": str(ROOT / "stdlib")})
             if r.returncode:
                 print(f"FAIL {how}: {r.stderr[-500:]}")
 
@@ -62,15 +65,15 @@ def main() -> int:
         for i, s in enumerate(sources):
             wrong = []
             for suffix, what in (("", "HIR"), (".warnings", "warnings")):
-                a, b = tmp / f"base-{i}{suffix}", tmp / f"here-{i}{suffix}"
+                a, b = tmp / f"base-{names[i]}{suffix}", tmp / f"here-{names[i]}{suffix}"
                 if not a.exists() or not b.exists() or a.read_bytes() != b.read_bytes():
                     wrong.append(what)
-            first = (tmp / f"base-{i}")
+            first = (tmp / f"base-{names[i]}")
             errors += first.exists() and first.read_bytes()[:6] == b"error "
-            warned += (tmp / f"base-{i}.warnings").exists() and (tmp / f"base-{i}.warnings").stat().st_size > 0
+            warned += (tmp / f"base-{names[i]}.warnings").exists() and (tmp / f"base-{names[i]}.warnings").stat().st_size > 0
             if wrong:
                 bad += 1
-                print(f"FAIL {s}: {', '.join(wrong)} (number {i})")
+                print(f"FAIL {s}: {', '.join(wrong)} ({names[i]})")
     print(f"{len(sources)} programs, {errors} of them errors, {warned} with warnings: {len(sources) - bad} the same, {bad} not; "
           f"user time {seconds['base']:.0f} s of the base, {seconds['here']:.0f} s here")
     return 1 if bad else 0

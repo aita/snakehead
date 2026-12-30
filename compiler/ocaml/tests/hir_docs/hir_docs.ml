@@ -19,12 +19,13 @@ let one source =
 
 let () =
   (* every kind of warning *)
+  let given = ref [] in
+  Syntax.Diag.warning_view := (fun w -> given := w :: !given; None);
   Syntax.Diag.command.modes <- List.map (fun (k : Syntax.Diag.kind) -> (k.tag, Syntax.Diag.Warn)) Syntax.Diag.kinds;
   List.iter (fun job -> match String.split_on_char ' ' job with
       | [ source; out ] ->
-        Syntax.Diag.reset_warnings ();
+        given := [];
         let text = try one source with (Failure m | Sys_error m | Invalid_argument m) -> "failure " ^ m | Stack_overflow -> "stack overflow" | e -> "exception " ^ Printexc.to_string e in
-        let ws = Syntax.Diag.take_warnings ~judged:[] ~default:source in
         Out_channel.with_open_bin out (fun oc -> output_string oc text);
-        Out_channel.with_open_bin (out ^ ".warnings") (fun oc -> output_string oc (String.concat "\n" (List.map (Syntax.Diag.format_warning ~severity:"warning") ws)))
+        Out_channel.with_open_bin (out ^ ".warnings") (fun oc -> output_string oc (String.concat "\n" (List.map (Syntax.Diag.format_warning ~severity:"warning") (List.rev !given))))
       | _ -> ()) (String.split_on_char '\n' (In_channel.with_open_bin Sys.argv.(1) In_channel.input_all))
