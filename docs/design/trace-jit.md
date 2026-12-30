@@ -170,7 +170,7 @@ The owner's measure: taken in if it is much faster for what it costs; 0.5 has pr
 | objects dropped, tuples | nothing | 16 times |
 | aobench, 0.3 s of it | nothing | 2.7 times |
 | short programs, recursion, strs, dicts, generators | nothing | nothing, and up to 18% slower |
-| lines, tests left out | 3,200 | about 2,000 more |
+| lines, tests left out | 3,200 | about 1,800 more |
 | the VM's text | 179 KB | 94 KB more |
 | compiling, a program | 0.4 to 1.6 ms | 0.6 to 2.7 ms, aobench 21 ms |
 | upkeep | a translation of each instruction beside the stencils and the interpreter; x86-64 by hand | the same translation; exits that make objects, and what the collector may see |
