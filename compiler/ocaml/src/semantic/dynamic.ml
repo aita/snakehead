@@ -28,6 +28,8 @@ let forced : string list ref = ref []
 
 (* SNAKEHEAD_DYNAMIC_WHY=1: why a marked module is taken with its names as Anys, on standard error *)
 let why = ref (Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None)
+(* =2: and why each expression whose operands all have types is not checked as an ordinary module has it (Check.typed_first) *)
+let why_ordinary = Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" = Some "2"
 
 (* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
    assigned, whose statements are not in the program any more *)

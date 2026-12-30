@@ -50,6 +50,30 @@ let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter 
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re"
 
+(* The typed function that the call of the other form's is where the types of all it is given are known (Check.typed_first): the
+   module and its name. Of functions alone: an object of a class has one form in the whole program. (The decorators and
+   objects of functools have rules of their own.) *)
+let typed_of m n =
+  let k = String.length prefix in
+  if not (String.starts_with ~prefix m) then None
+  else match String.sub m k (String.length m - k) with
+    | "heapq" | "bisect" | "random" | "itertools" | "statistics" | "math" | "operator" as t -> Some t
+    | "functools" when n = "reduce" -> Some "functools"
+    | _ -> None
+
+(* The typed functions that such calls ask for, by module: a module that imports the other form imports theirs too, in the next
+   load, where they are reached (Front.reach). Lifetime: a program *)
+let wanted : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+(* ... and all functions that have a typed form and that the program's modules name: asked for together where they are many,
+   as each question is a load of the program *)
+let named : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let note_named m n = Option.iter (fun t -> Hashtbl.replace named (t, n) ()) (typed_of m n)
+let ask m n =
+  Hashtbl.replace wanted (m, n) ();
+  if Hashtbl.length wanted > 3 then Hashtbl.iter (Hashtbl.replace wanted) named
+let reset () = Hashtbl.reset wanted; Hashtbl.reset named
+let typed_name m = prefix ^ "typed_" ^ m
+
 let rec dotted (e : A.expr) = match e.desc with
   | A.Name n -> Some n
   | A.Attribute (b, n) -> Option.map (fun b -> b ^ "." ^ n) (dotted b)
@@ -69,6 +93,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       let from = Option.get (absolute ~level src) in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
+      List.iter (fun (a : A.alias) -> note_named to_ a.aname) ours;
       if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
       let modules = List.filter_map (fun (a : A.alias) ->
           let sub = from ^ "." ^ a.aname in
@@ -94,6 +119,23 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
     | _ -> [ s ]
   and block b = List.concat_map stmt b in
   let body = block m.body in
+  let imported = Hashtbl.create 4 in
+  let rec imports_of (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some t, _, 0) -> Hashtbl.replace imported t ()
+     | A.Import als -> List.iter (fun (a : A.alias) -> Hashtbl.replace imported a.aname ()) als
+     | _ -> ());
+    List.iter (List.iter imports_of) (Ast_walk.blocks s) in
+  if Hashtbl.length wanted > 0 then List.iter imports_of body;
+  let typed = List.sort_uniq compare (Hashtbl.fold (fun (m, _) () acc -> if Hashtbl.mem imported (prefix ^ m) then m :: acc else acc) wanted []) in
+  let body = match typed, body with
+    | [], _ -> body
+    | _ ->
+      let loc = { (match body with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
+      let import = { A.s = A.Import (List.map (fun m -> { A.aname = m; asname = Some (typed_name m); alias_loc = loc }) typed); sloc = loc } in
+      (match body with
+       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: import :: rest
+       | body -> import :: body) in
   if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 then { A.body }
   else
     let read = Hashtbl.create 4 in
@@ -102,6 +144,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
         match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
         | Some (to_, ns) when List.mem n ns ->
           Hashtbl.replace read to_ ();
+          note_named to_ n;
           let chain = match String.split_on_char '.' to_ with
             | first :: rest -> List.fold_left (fun e x -> A.mk (A.Attribute (e, x)) b.loc) (A.mk (A.Name first) b.loc) rest
             | [] -> b in

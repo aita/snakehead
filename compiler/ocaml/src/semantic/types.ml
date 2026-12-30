@@ -491,6 +491,18 @@ let hashable_kinds =
    called (generic_call) *)
 let hashable_decl = function TVar _ -> true | t -> hashable t
 
+(* While an expression of a dynamic module with types inferred but for some names is checked as an ordinary module's
+   (Check.typed_first): nothing in it is an Any or becomes one, and an operation known only when it runs is an error, for
+   which its caller takes dynamic code's *)
+let typed_only = ref false
+
+(* Whether an object of [c] may be of a class with an __eq__ and no __hash__ below one that has a __hash__. An ordinary
+   module gives such a class one that raises (Decl.with_no_hash), dynamic code finds that it has none when it runs *)
+let may_lose_hash (c : cls) =
+  List.exists (fun (k : cls) ->
+      let own n = List.exists (fun (m : meth) -> m.mname = n) k.methods in
+      own "__eq__" && not (own "__hash__") && (k == c || List.memq c (strict_ancestors k)) && (match find_method k "__hash__" with Some m -> not m.mcls.cbuiltin | None -> false)) !all_classes
+
 (* [t] as a dict key ([`Key]), a set element ([`Elt]) or either: an error where it cannot be
    one yet ([decl]: in a declaration, where a type parameter can be one). *)
 let require_hashable ?(decl = false) what loc t =
@@ -519,6 +531,9 @@ let require_hashable ?(decl = false) what loc t =
   (match t with
    | TClass c when (match find_method c "__eq__" with Some m -> is_host_special m | None -> false) && find_method c "__hash__" = None ->
      error loc "a %s is unhashable (CPython: TypeError: unhashable type: '%s'): the host class has an __eq__ and no __hash__" c.cname c.cname
+   | _ -> ());
+  (match t with
+   | TClass c when !typed_only && may_lose_hash c -> error loc "whether a %s has a __hash__ is known only when it runs" c.cname
    | _ -> ());
   if not (hashable_decl t) then
     match what with
@@ -1271,7 +1286,7 @@ let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
   | _ -> ()
-let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_mod
+let mixed_now () = Hashtbl.length mixed_mods > 0 && not !typed_only && Hashtbl.mem mixed_mods !cur_mod
 
 (* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
    for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
@@ -1281,7 +1296,8 @@ let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_
 let typed_rules = ref false and typed_takes = ref false
 let as_typed () = !typed_rules || (typed_takes := true; false)
 let known_when_run ?(hinted = false) loc what =
-  if Hashtbl.mem mixed_mods !cur_mod then true
+  if !typed_only then (if hinted then false else error loc "%s is known only when it runs" what)
+  else if Hashtbl.mem mixed_mods !cur_mod then true
   else if hinted then false
   else if Hashtbl.mem dynamic_mods !cur_mod then true
   else if Hashtbl.mem marked_mods !cur_mod && not (as_typed ()) then error loc "%s is known only when it runs" what
@@ -1337,7 +1353,7 @@ let is_dyn_exit (m : meth) =
 (* Set while a typed module's argument is boxed for a function of dynamic code *)
 let boxing_for_dynamic = ref false
 
-let dynamic_now () = Hashtbl.length dynamic_mods > 0 && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && not !typed_only && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
 
 (* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
    boxes, a tuple or a function too, from a typed caller *)
@@ -1455,6 +1471,9 @@ let note_temp (v : var) (from : expr) =
   (* (`_dyn_` ones are Dynamic's) *)
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
+  (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
+  if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None) | _ -> false) then
+    error loc "a %s made into an Any" (ty_name e.ty);
   match (e.e, !one_box) with
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
   | _ ->
@@ -1554,6 +1573,7 @@ let note_reach op (args : expr list) =
 
 (* A dynamic operation on [args] (each boxed), of result type [ty]. *)
 let dyn op ty loc (args : expr list) =
+  if !typed_only then error loc "%s is known only when it runs" op;
   note_reach op args;
   Builtin_facts.call (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args)
 
@@ -1795,7 +1815,7 @@ let to_c_double (a : A.expr) f =
   r
 
 let int_as_float (e : expr) =
-  if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || mixed_now ()) && not (as_typed ()) then begin
+  if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_now ()) && not (as_typed ()) then begin
     suspect ();
     error e.loc "an int where only floats were seen: CPython keeps the int"
   end;
@@ -1852,7 +1872,7 @@ let iterate_object (e : expr) : expr option =
     | None -> None)
   | _ -> None
 (* Whether the module's names without hints have types that are looked for: a dynamic module that is not all Anys *)
-let types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
+let types_looked_for () = !typed_only || mixed_now () || Hashtbl.mem marked_mods !cur_mod
 
 (* A `T | None` of dynamic code, whose operations are T's behind one test of None *)
 let but_none = function TOptional t | TUnion [ t; TNone ] -> Some t | _ -> None

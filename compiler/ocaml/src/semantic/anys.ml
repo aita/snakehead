@@ -98,6 +98,7 @@ let lost_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let lost_names : (string, unit) Hashtbl.t = Hashtbl.create 16   (* "field:x", "global:x", "result:f(int)" *)
 let lost k = Hashtbl.length lost_names > 0 && Hashtbl.mem lost_names k
 
+let imports_asked_now = ref false   (* (imports_asked, below) *)
 (* The run went on past failures, or reached what the set leaves out: the program is loaded anew *)
 exception Widened
 (* What this load of the program added to the set: an error that names one of them too is dealt with *)
@@ -109,6 +110,14 @@ let finish_run () =
   if !forms_moved then raise Another_form;
   went_on := Hashtbl.length added > 0;
   if !failures <> [] || !went_on then raise Widened
+(* The typed form of a standard module's function (Twins): the load ends here, and the next has it. No name becomes an Any
+   for want of it *)
+let ask_typed_function m n =
+  if not (Hashtbl.mem Twins.wanted (m, n)) then begin
+    Twins.ask m n;
+    imports_asked_now := true;
+    raise Widened
+  end
 let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
 
 
@@ -158,7 +167,7 @@ let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.res
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
    does (Infer asks for it, and the program is loaded again). By the module's path. *)
 let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
-let imports_asked = ref false   (* (or something else that wants the program loaded again) *)
+let imports_asked = imports_asked_now   (* (or something else that wants the program loaded again) *)
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
   if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
@@ -192,7 +201,7 @@ let kept () =
   let ns = copy names and cs = copy causes in
   fun () -> back names ns; back causes cs; Hashtbl.reset added
 
-let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
+let reset () = reset_names (); Hashtbl.reset type_imports; Twins.reset (); imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))
