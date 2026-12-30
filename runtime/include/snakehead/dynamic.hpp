@@ -2728,6 +2728,8 @@ Any id_of(Any a);
 // (a, b) == c, and zip(a, b)
 bool eq_pair(Any a, Any b, Any c);
 Any zip_of(Any a, Any b);
+// ... for a loop that looks at each pair and gives it to aug_item() alone, which copies what it keeps
+Any zip_lent(Any a, Any b);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);

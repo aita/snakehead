@@ -1686,10 +1686,14 @@ struct ZipIter final : DynIterator {
     // zip(a, b) of lists or tuples: the two (None once one ended), and the place in both, with no iterators
     Any a, b;
     std::int64_t at = 0;
+    // The pair given last, given again with other items (zip_lent): of a loop that the compiler sees keep none
+    Any pair;
+    bool lends = false;
     bool next(Any& out) override;
     bool next_pair(Any& out);
-    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); }
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); trace(t, pair); }
 };
+constinit thread_local const Object* lent_pair = nullptr;   // (only compared)
 const GcType ZipIter::gc_type = heap_type<ZipIter>();
 const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
 
@@ -4405,7 +4409,19 @@ bool ZipIter::next_pair(Any& out)
         return false;
     }
     store(at, i + 1);
+    if (lends && !pair.is_none()) {
+        auto& items = static_cast<ListObject<Any>*>(pair.object())->items;
+        items.in_place(0) = stored(pair.object(), *v);
+        items.in_place(1) = stored(pair.object(), *w);
+        out = pair;
+        lent_pair = pair.object();
+        return true;
+    }
     out = tuple_any(list<Any>{*v, *w});
+    if (lends) {
+        pair = stored(this, out);
+        lent_pair = pair.object();
+    }
     return true;
 }
 bool ZipIter::next(Any& out)
@@ -10646,6 +10662,14 @@ bool eq_pair(Any a, Any b, Any c)
     }
     return eq(box(std::pair<Any, Any>{a, b}), c);
 }
+Any zip_lent(Any a, Any b)
+{
+    const Any z = zip_of(a, b);
+    if (!raised() && z.type() == &ZipIter::descriptor)
+        if (auto* const it = static_cast<ZipIter*>(static_cast<DynIterator*>(z.object())); it->its.is_none())
+            it->lends = true;
+    return z;
+}
 Any zip_of(Any a, Any b)
 {
     const auto plain = [](const Any& x) { return x.type() == list_desc() || x.type() == &tuple_type; };
@@ -10655,6 +10679,14 @@ Any zip_of(Any a, Any b)
     z->a = stored_new(z, a);
     z->b = stored_new(z, b);
     return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
+}
+// A key that is to be kept: a pair that a loop lends (zip_lent), copied
+static Any kept_key(const Any& key)
+{
+    if (key.type() != &tuple_type || key.object_unchecked() != lent_pair) [[likely]]
+        return key;
+    const auto& items = static_cast<const ListObject<Any>*>(key.object_unchecked())->items;
+    return tuple_any(list<Any>{items[0], items[1]});
 }
 // d[key] op= v for the dict d in one look, where the value there and v are small ints, or (`counts`) none is there and v is
 // one: false is any other case, with nothing done
@@ -10667,7 +10699,7 @@ static bool add_in_place(const Any& d, const Any& key, const Any& v, bool counts
     if (p.at == AnyTable::ask || (p.at < 0 && !counts))
         return false;
     if (p.at < 0)
-        return put_at(*t, p, key, v), true;
+        return put_at(*t, p, kept_key(key), v), true;
     const Any was = t->entries[static_cast<std::size_t>(p.at)].value;
     if (!two_small(was, v))
         return false;
@@ -10677,6 +10709,13 @@ void aug_item(Op op, Any o, Any key, Any v)
 {
     if (op == Op::IAdd && add_in_place(o, key, v, false)) [[likely]]
         return settle();
+    Context& c = ctx();
+    shadow::Roots<Any, Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, o);
+    shadow::root<1>(roots, v);
+    key = kept_key(key);
+    shadow::root<2>(roots, key);
     Any item = getitem(o, key);
     if (raised())
         return;
@@ -10688,6 +10727,13 @@ void bump(Any d, Any key, Any v)
 {
     if (add_in_place(d, key, v, true)) [[likely]]
         return settle();
+    Context& c = ctx();
+    shadow::Roots<Any, Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, d);
+    shadow::root<1>(roots, v);
+    key = kept_key(key);
+    shadow::root<2>(roots, key);
     const std::optional<Any> was = dict_find(d, key);
     if (raised())
         return;

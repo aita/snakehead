@@ -193,6 +193,9 @@ let rec of_type st env stem (t : ty) (c : C.expr) k =
   | TStr | TBytes | TList _ -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
   | _ -> raise No
 
+(* A str, where [c] is a literal of C++ *)
+let text (c : C.expr) = match c with C.Id s when s <> "" && (match s.[0] with 'a' .. 'z' | 'A' .. 'Z' | '_' -> String.contains s '"' && not (String.contains s '(') | _ -> true) -> C.Call (rt "str", [ c ]) | _ -> c
+
 (* The value as an Any *)
 let rec any st env (v : value) : C.expr =
   let box c = C.Call (rt "box", [ c ]) in
@@ -203,7 +206,8 @@ let rec any st env (v : value) : C.expr =
   | Nil -> C.Call (rt "Any", [])
   | Ref { at; _ } -> box at
   | Opt (c, _) -> box c
-  | As_is (c, (TStr | TBytes | TList TAny)) -> box c
+  | As_is (c, TStr) -> box (text c)
+  | As_is (c, (TBytes | TList TAny)) -> box c
   | Made (i, c) -> box (made st env i c)
   | Tup vs ->
     if not st.ending then raise No;
@@ -241,6 +245,7 @@ and as_type st env (t : ty) (v : value) : C.expr =
   | TOptional (TClass _), Nil -> id "nullptr"
   | (TClass k | TOptional (TClass k)), Made (i, cls) when k == cls || List.memq k (above cls) -> made st env i cls
   | TTuple ts, Tup vs when List.length ts = List.length vs -> C.Braced (Some (cty t), List.map2 (as_type st env) ts vs)
+  | TStr, As_is (c, TStr) -> text c
   | t, As_is (c, u) when equal_ty t u -> c
   | _ -> raise No
 
@@ -352,7 +357,7 @@ let compare st env (op : A.cmpop) (a : value) (b : value) k =
     test st env (C.Un ("!", dyn (Printf.sprintf "is_a<%s>" (cls_cpp cls)) [ x ])) (fun env ->
         pointer st env cls "object" (dyn (Printf.sprintf "as_a<%s>" (cls_cpp cls)) [ x ]) (fun env p ->
             k (learn env x (object_ cls p)) (Boo (C.Bin (symbol op, p, at)))))
-  | As_is (x, TStr), As_is (y, TStr) -> hold st env "bool" "is" (C.Bin (symbol op, x, y)) (fun env c -> k env (Boo c))
+  | As_is (x, TStr), As_is (y, TStr) -> hold st env "bool" "is" (C.Bin (symbol op, text x, y)) (fun env c -> k env (Boo c))
   | As_is (_, TStr), (Nil | Num _) | (Nil | Num _), As_is (_, TStr) when equality -> k env (Boo (id (if op = A.Eq then "false" else "true")))
   | (Dyn _ | Num _ | Nil | Boo _ | As_is (_, TStr)), (Dyn _ | Num _ | Nil | Boo _ | As_is (_, TStr)) ->
     st.worth <- true;
@@ -1026,7 +1031,12 @@ let around ?self ~counted ret =
 
 (* The code for floats, and that for any numbers where there are any; each runs while [unfinished] *)
 let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
-  let ways = match (match one Reals with None -> one Floats | first -> first) with
+  (* (numbers that ints perhaps are, where no way gives one: it would leave there) *)
+  let first = match one Reals with
+    | Some (st, _) as reals when st.numbers -> (match one Floats with Some (other, _) as floats when other.ends > st.ends -> floats | _ -> reals)
+    | None -> one Floats
+    | first -> first in
+  let ways = match first with
     | Some (st, _) as first when st.numbers -> [ first; one Any_numbers ]
     | Some _ as first -> [ first ]
     | None -> [ one Any_numbers ] in
@@ -1090,22 +1100,24 @@ let rec weight (x : expr) =
     | _ -> 0 in
   List.fold_left (fun n y -> n + weight y) own (children x)
 
-(* The statement that gives [into] the value of [x] and sets [finished], where the quick way comes to its end *)
+(* The statement that gives [into] the value of [x] and sets [finished], where the quick way comes to its end; [into] None: what [x] gives
+   is dropped *)
 let expression fx (m : module_) ~global ~outer ~(self : cls option) (x : expr) ~into ~finished : C.stmt option =
-  if not (!expressions && allowed ()) || weight x < 2 then None
+  if not (!expressions && allowed ()) || weight x < (if into = None then 1 else 2) then None
   else begin
     let self = Option.bind self (fun c -> if plain_class c then Some (object_ c (id "this")) else None) in
     let one kinds =
       let st = state fx m ~global ~outer ~most:200 ~kinds ~counted:0 in
-      let ret env v = finish x.ty st env v ~how:(fun c ->
-          [ line (C.ExprS (C.Bin ("=", id into, Option.get c))); line (C.ExprS (C.Bin ("=", id finished, id "true"))); line C.Break ]) in
+      let ret env v = finish (if into = None then TNone else x.ty) st env v ~how:(fun c ->
+          (match into, c with Some n, Some c -> [ line (C.ExprS (C.Bin ("=", id n, c))) ] | _ -> [])
+          @ [ line (C.ExprS (C.Bin ("=", id finished, id "true"))); line C.Break ]) in
       attempt st (fun () -> eval st (around ?self ~counted:0 ret) x ret) in
     match ways ~unfinished:(C.Un ("!", id finished)) one with
     | [] -> None
     | code ->
-      let name = mark ^ into in
+      let name = mark ^ finished in
       Hashtbl.replace codes name code;
-      Some (line (C.ExprS (C.Bin ("=", id into, C.Call (id name, [])))))
+      Some (line (C.ExprS (C.Bin ("=", id (Option.value into ~default:finished), C.Call (id name, [])))))
   end
 
 (* The body with the code in its places *)

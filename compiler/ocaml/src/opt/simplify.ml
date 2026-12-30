@@ -191,4 +191,38 @@ let unread cx (b : stmt list) =
     fst (block ~write:true ~out:Vars.empty ~again:Vars.empty b Vars.empty)
   end
 
-let rewrite = { name = "simplify"; body = (fun cx b -> unread cx (body cx b)) }
+(* `for pair in zip(a, b): d[pair] op= v` of dynamic code, where the pair is read for its items or as the key of a changed item alone:
+   the loop is lent one pair again and again, and the change copies the key that it keeps (snakehead::dyn::zip_lent, kept_key).
+   Lemma: no other place has the pair, so nobody sees its items change. *)
+let lent_pairs cx (b : stmt list) =
+  let rec lent (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "builtin:zip"; _ }, ([ _; _ ] as args), _) -> Some (Semantic.Builtin_facts.call (Dyn "builtin:zip_lent") x.ty x.loc args)
+    | Call (Builtin { bk = IterOp "borrow" | Dyn "iter"; _ } as c, [ y ], order) -> Option.map (fun y -> { x with e = Call (c, [ y ], order) }) (lent y)
+    | _ -> None in
+  let pairs (s : stmt) = match s.s with
+    | ForIter (v, x, body) when plain v -> Option.map (fun x -> (v, x, body)) (lent x)
+    | _ -> None in
+  if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt (fun s -> pairs s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
+  else
+    let is (v : var) (x : expr) = match x.e with Local w -> w.vid = v.vid | _ -> false in
+    (* the places that only look at it, or give it a value of its own *)
+    let looks (v : var) =
+      let n = ref 0 in
+      List.iter (iter_stmt (fun s -> List.iter (fun (w : var) -> if w.vid = v.vid then incr n) (written s))) b;
+      iter_exprs (fun x -> match x.e with
+          | Call (Builtin { bk = Dyn "getitem"; _ }, [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Int _; _ } ], _); _ } ], _) when is v o -> incr n
+          | Call (Builtin { bk = Dyn op; _ }, [ _; k; _ ], _) when String.starts_with ~prefix:"builtin:aug_item+" op && is v k -> incr n
+          | Call (Builtin { bk = Dyn "unpack:2"; _ }, [ o ], _) when is v o -> incr n
+          | _ -> ()) b;
+      !n in
+    let rec stmt (s : stmt) =
+      let s = map_stmt Fun.id (List.map stmt) s in
+      match pairs s with
+      | Some (v, x, body) ->
+        candidate cx ~at:s.sloc ~what:"a loop over pairs" ~keep:s (fun () ->
+            if mentions v b <> looks v then refuse "the pair is read in another way";
+            { s with s = ForIter (v, x, body) })
+      | None -> s in
+    List.map stmt b
+
+let rewrite = { name = "simplify"; body = (fun cx b -> lent_pairs cx (unread cx (body cx b))) }

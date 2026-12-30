@@ -1477,7 +1477,7 @@ class TreeBuilder:
     def _snk_flush(self):
         if self._snk_data:
             if self._snk_last is not None:
-                text = "".join(self._snk_data)
+                text = self._snk_data[0] if len(self._snk_data) == 1 else "".join(self._snk_data)
                 if self._snk_tail:
                     assert self._snk_last.tail is None, "internal error (tail)"
                     self._snk_last.tail = text
@@ -1561,6 +1561,7 @@ class XMLParser:
     """
 
     def __init__(self, *, target=None, encoding=None):
+        self._snk_own = target is None   # (a builder of its own, whose methods are done in place: _snk_build)
         if target is None:
             target = TreeBuilder()
         self.target = target
@@ -1595,8 +1596,54 @@ class XMLParser:
         err.position = value.line, value.column
         raise err
 
+    def _snk_build(self):
+        """_snk_run() for a TreeBuilder of the parser's own: what its methods do, in place"""
+        scanner = self._snk_scanner
+        builder = self.target
+        queue = self._snk_queue
+        starts = "start" in self._snk_events
+        ends = "end" in self._snk_events
+        stack = builder._snk_elem
+        scanner.lends = True
+        while True:
+            try:
+                kind = scanner.next()
+            except XMLError as v:
+                self._snk_raiseerror(v)
+            if kind == DATA:
+                builder._snk_data.append(scanner.text)
+            elif kind == START:
+                if builder._snk_data:
+                    builder._snk_flush()
+                elem = Element(scanner.name)
+                if scanner.attrs:
+                    elem.attrib = scanner.attrs
+                builder._snk_last = elem
+                if stack:
+                    stack[-1]._snk_children.append(elem)
+                elif builder._snk_root is None:
+                    builder._snk_root = elem
+                stack.append(elem)
+                builder._snk_tail = 0
+                if starts:
+                    queue.append(("start", elem))
+            elif kind == END:
+                if builder._snk_data:
+                    builder._snk_flush()
+                elem = stack.pop()
+                builder._snk_last = elem
+                builder._snk_tail = 1
+                if ends:
+                    queue.append(("end", elem))
+            elif kind == NEED_MORE:
+                return
+            else:
+                self._snk_other(kind, scanner)
+
     def _snk_run(self):
         """Gives the target what was read."""
+        if self._snk_own:
+            return self._snk_build()
         scanner = self._snk_scanner
         start = self._snk_start
         end = self._snk_end

@@ -121,14 +121,14 @@ def attempt(name, f, args):
     try:
         got = text(f(*args))
     except Exception as e:
-        got = "%s: %s" % (type(e).__name__, e)
+        got = type(e).__name__ if isinstance(e, TypeError) else "%s: %s" % (type(e).__name__, e)   # (a TypeError's text may differ)
     print(name, got, "|", ", ".join(text(a) for a in args))
 
 
 '''
 
 NUMBERS = ["0", "1", "2", "-3", "7", "255", "1.5", "-2.25", "0.1", "1e3", "-1.0"]
-ODD = ["0.0", "-0.0", "2**62", "2**53 + 1", "-2**63", "10**25", "1e308", "-1e200", "1e-320", "float('nan')", "float('inf')", "True", "False", "None", "'a'", "4611686018427387903"]
+ODD = ["0.0", "-0.0", "2**62", "2**53 + 1", "-2**63", "10**25", "1e308", "-1e200", "1e-320", "float('nan')", "float('inf')", "True", "False", "None", "'a'", "'bc'", "4611686018427387903"]
 
 
 class Maker:
@@ -177,12 +177,14 @@ class Maker:
             lambda: f"{self.number(d)} {r.choice(['<', '<=', '>', '>=', '==', '!='])} {self.number(d)}", lambda: f"({self.test(d)} and {self.test(d)})",
             lambda: f"({self.test(d)} or {self.test(d)})", lambda: f"not {self.test(0)}", lambda: f"{self.point(0)}.flat()", lambda: "o.p is None", lambda: "o.link is not None",
             lambda: f"p {r.choice(['==', '!='])} q", lambda: f"{self.number(0)} in xs", lambda: "o.on", lambda: f"o.far({self.number(0)})", lambda: "p is q" if r.random() < 0.3 else "a is None",
+            lambda: f"{self.number(0)} {r.choice(['==', '!='])} {r.choice([chr(39) + 'a' + chr(39), chr(39) + 'bc' + chr(39)])}",
+            lambda: f"{self.number(0)} {r.choice(['in', 'not in'])} ('a', 'bc', 2, 7)", lambda: f"{self.number(0)} in ('x', 'a', 'bc')",
         ])()
 
     def value(self, deep):
         r = self.r
         return r.choice([lambda: self.number(deep), lambda: self.number(deep), lambda: self.point(deep), lambda: self.test(deep),
-                         lambda: f"({self.number(1)}, {self.number(1)})", lambda: "None"])()
+                         lambda: f"({self.number(1)}, {self.number(1)})", lambda: "None", lambda: r.choice(["'a'", "'bc' if a else a"])])()
 
     def block(self, deep, indent, loop=False):
         r = self.r
