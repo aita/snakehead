@@ -202,7 +202,7 @@ class ListObject:
 
         Raises IndexError if list is empty or index is out of range.
         """
-        if isinstance(index, int):
+        if isinstance(index, int) and not isinstance(index, bool):
             return self._snk_l.pop(index)
         items: Any = self._snk_l
         return items.pop(index)
