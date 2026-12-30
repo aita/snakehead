@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module optional_tuple_as_sequence;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::optional_tuple_as_sequence {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::Optional, py::tuple_of;
 
 }  // namespace snk::optional_tuple_as_sequence
 
@@ -30,7 +31,7 @@ export namespace snk::optional_tuple_as_sequence {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any names{};
+    Optional<tuple_of<Any>> names{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:
@@ -54,6 +55,13 @@ inline Row* empty{};
 
 // L24: lambda t:
 struct lambda_closure_0 {
+    Any operator()(Any t);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: lambda t:
+struct lambda_closure_1 {
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
