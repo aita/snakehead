@@ -8,9 +8,7 @@ this repository).
 
 import os
 import subprocess
-from subprocess import PIPE, SubprocessError, TimeoutExpired
-
-from _given_popen import bytes_process, failed, text_process
+from subprocess import PIPE, SubprocessError, TimeoutExpired, _snk_given_bytes, _snk_given_failed, _snk_given_text
 
 
 def _path(x):
@@ -47,10 +45,10 @@ class subprocess_Popen:
         self.text_mode = bool(encoding or errors or text or universal_newlines)
         given = None if env is None else {os.fsdecode(k): os.fsdecode(v) for k, v in dict(env).items()}
         if self.text_mode:
-            self._process = text_process(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
+            self._process = _snk_given_text(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
                                          start_new_session, list(pass_fds), umask, process_group, encoding, errors)
         else:
-            self._process = bytes_process(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
+            self._process = _snk_given_bytes(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
                                           start_new_session, list(pass_fds), umask, process_group)
         self.stdin = self._process.stdin
         self.stdout = self._process.stdout
@@ -126,7 +124,7 @@ class subprocess_CompletedProcess:
     def check_returncode(self):
         """Raise CalledProcessError if the exit code is non-zero."""
         if self.returncode:
-            raise failed(self.returncode, _command(self.args), self.stdout, self.stderr)
+            raise _snk_given_failed(self.returncode, _command(self.args), self.stdout, self.stderr)
 
 
 def subprocess_run(args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, preexec_fn=None, close_fds=True,
@@ -158,7 +156,7 @@ def subprocess_run(args, bufsize=-1, executable=None, stdin=None, stdout=None, s
             raise
         retcode = process.poll()
         if check and retcode:
-            raise failed(retcode, _command(args), out, err)
+            raise _snk_given_failed(retcode, _command(args), out, err)
     return subprocess_CompletedProcess(args, retcode, out, err)
 
 
@@ -177,7 +175,7 @@ def subprocess_check_call(args, *more, **kwargs):
     CalledProcessError."""
     retcode = subprocess_call(args, *more, **kwargs)
     if retcode:
-        raise failed(retcode, _command(args), None, None)
+        raise _snk_given_failed(retcode, _command(args), None, None)
     return 0
 
 
