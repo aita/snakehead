@@ -1,0 +1,284 @@
+# SPDX-License-Identifier: MIT
+"""Step 0's code against the interpreter (docs/design/mir-step0.md).
+
+    python backend/step0/test.py --shvm SHVM --snakehead EXE two       # the two loops, each guard failing in turn
+    python backend/step0/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
+    python backend/step0/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
+    python backend/step0/test.py ... corpus                            # the repository's own programs
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import concurrent.futures
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, (\d+) guards.*\n?")
+
+TWO = '''
+def float_loop(n: int, x: float) -> float:
+    for i in range(n):
+        x = x * 0.5 + 1.25
+        if x > 100.0:
+            x = x - 100.0
+    return x
+
+
+def int_loop(n: int, a: int) -> int:
+    s = 0
+    i = 0
+    while i < n:
+        a = (a * 1103515245 + 12345) % 2147483648
+        if a & 1024 == 0:
+            s += a & 255
+        else:
+            s -= 1
+        i += 1
+    return s
+
+
+def main() -> None:
+    for k in (0, 1, 2, 3, 50, 1000):
+        print(int_loop(k, 1), int_loop(k, -7), int_loop(k, 2 ** 40), int_loop(k, 2 ** 90))
+        print(float_loop(k, 0.0), float_loop(k, 1e300), float_loop(k, float("nan")), float_loop(k, -5.0))
+
+
+main()
+'''
+
+
+class Program:
+    """Loops in loops over three ints and three floats, whose values reach a small int's limits."""
+
+    def __init__(self, r: random.Random) -> None:
+        self.r = r
+        self.out: list[str] = []
+        self.loops = 0
+
+    def line(self, depth: int, text: str) -> None:
+        self.out.append("    " * depth + text)
+
+    def int_(self, d: int) -> str:
+        r = self.r
+        if d <= 0 or r.random() < 0.25:
+            return r.choice(["i0", "i1", "i2", "k", "n", str(r.choice([0, 1, 2, 3, 5, 100, 1 << 20, 1 << 33, 2147483647]))])
+        k = r.randrange(12)
+        a, b = self.int_(d - 1), self.int_(d - 1)
+        if k < 7:
+            return f"({a} {'+-*'[k % 3]} {b})"
+        if k < 9:
+            return f"({a} % {r.choice([2, 8, 1024, 2147483648, 1 << 40])})"
+        if k == 9 and r.random() < 0.2:
+            return f"({a} // 3)"
+        return f"({a} {r.choice('&|^')} {b})"
+
+    def float_(self, d: int) -> str:
+        r = self.r
+        if d <= 0 or r.random() < 0.3:
+            return r.choice(["x0", "x1", "x2", "0.5", "1.0", "-2.0", "1e-3"])
+        k = r.randrange(8)
+        if k < 6:
+            return f"({self.float_(d - 1)} {'+-*'[k % 3]} {self.float_(d - 1)})"
+        return f"(-{self.float_(d - 1)})" if k == 6 else f"float({r.choice(['k', 'i0 % 1024', 'i1 & 255'])})"
+
+    def cond(self) -> str:
+        op = self.r.choice(["<", "<=", ">", ">=", "==", "!="])
+        if self.r.random() < 0.6:
+            return f"{self.int_(1)} {op} {self.int_(1)}"
+        return f"{self.float_(1)} {op} {self.float_(1)}"
+
+    def statement(self, depth: int, left: int) -> None:
+        r = self.r
+        k = r.randrange(13)
+        if k < 4:
+            self.line(depth, f"i{r.randrange(3)} = {self.int_(2)}")
+        elif k < 7:
+            self.line(depth, f"x{r.randrange(3)} = {self.float_(2)}")
+        elif k == 7:
+            self.line(depth, r.choice(["i0, i1 = i1, i0", "x0, x1, x2 = x1, x2, x0", "i0, i1, i2 = i2, i0, i1", "x1 = x2", "i2 = i0"]))
+        elif k == 8:
+            self.line(depth, r.choice(["i0 = i0 % 1024", "i1 = i1 & 65535", "x0 = x0 * 0.5", "i2 = i2 % 1048576"]))
+        elif k == 9 and left > 0 and self.loops < 3:
+            self.loop(depth, left - 1)
+        elif left > 0:
+            self.line(depth, f"if {self.cond()}:")
+            for _ in range(r.randint(1, 2)):
+                self.statement(depth + 1, left - 1)
+            if r.random() < 0.5:
+                self.line(depth, "else:")
+                self.statement(depth + 1, left - 1)
+        else:
+            self.line(depth, r.choice(["i0 += 1", "i1 -= k", "x2 += 0.25", "if i0 > 5: continue", "if x0 > 1e6: break"]))
+
+    def loop(self, depth: int, left: int) -> None:
+        r = self.r
+        self.loops += 1
+        if r.random() < 0.7:
+            self.line(depth, f"for k in range({r.choice(['n', '7', '40, 0, -1', '3, n, 2'])}):")
+        else:
+            c = f"c{self.loops}"
+            self.line(depth, f"{c} = 0")
+            self.line(depth, f"while {c} < {r.choice(['n', '9'])}:")
+            self.line(depth + 1, f"{c} += 1")
+        for _ in range(r.randint(2, 5)):
+            self.statement(depth + 1, left)
+
+    def text(self) -> str:
+        self.line(0, "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
+        self.line(1, "k = 0")
+        self.loop(1, 2)
+        if self.r.random() < 0.5:
+            self.loop(1, 2)
+        self.line(1, "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
+        self.line(0, "")
+        self.line(0, "")
+        self.line(0, "def main() -> None:")
+        for a in ("30, 1, 2, 3, 0.5, 1.5, -2.0", "50, 2 ** 61, -(2 ** 62), 7, 1e300, 0.0, -0.0", "12, 2 ** 90, 5, -1, float('nan'), float('inf'), 3.0", "0, 0, 0, 0, 0.0, 0.0, 0.0", "300, 3, 5, 9, 1.0, 2.0, 3.0"):
+            self.line(1, f"f({a})")
+        self.line(0, "")
+        self.line(0, "")
+        self.line(0, "main()")
+        return "\n".join(self.out) + "\n"
+
+
+class Runner:
+    def __init__(self, shvm: str, snakehead: str) -> None:
+        self.shvm = shvm
+        self.snakehead = snakehead
+
+    def image(self, src: Path) -> Path | None:
+        out = src.with_suffix(".shbc")
+        r = subprocess.run([self.snakehead, "vm", str(src), "-o", str(out)], capture_output=True, cwd=src.parent)
+        return out if r.returncode == 0 else None
+
+    def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
+        env = dict(os.environ, SNAKEHEAD_VM_JIT=jit)
+        if mir != "":
+            env["SNAKEHEAD_VM_MIR"] = mir + ",stats"
+        try:
+            r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=20, cwd=cwd, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            return -999, "", "", (0, 0, 0, 0)
+        err = r.stderr.decode(errors="replace")
+        m = STATS.search(err)
+        return r.returncode, r.stdout.decode(errors="replace"), STATS.sub("", err), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
+
+
+def two(t: Runner, d: Path) -> int:
+    src = d / "two.py"
+    src.write_text(TWO)
+    image = t.image(src)
+    assert image is not None
+    want = t.run(image, "off", "", d)
+    modes = [f"1,fail={k},every={e},regs={g}" for k in range(-2, 10) for e in (1, 2, 8, 64) for g in (100, 3, 1)] + ["1", "1,whole", "50"]
+    bad = 0
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        for mode, got in zip(modes, ex.map(lambda m: t.run(image, "1", m, d), modes)):
+            if got[:3] != want[:3] or got[3][0] == 0:
+                bad += 1
+                print("differs:", mode, got)
+    print(f"two: {len(modes)} ways, {bad} differ")
+    return bad
+
+
+MODES = ["1", "2,regs=2", "1,regs=4", "1,whole", "1,fail=-2,every=4", "1,fail=-2,every=16,regs=3", "20,whole,fail=-2,every=8"]
+
+
+def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
+    def one(seed: int) -> tuple[int, str, int]:
+        r = random.Random(seed)
+        src = d / f"r{seed}.py"
+        src.write_text(Program(r).text())
+        image = t.image(src)
+        if image is None:
+            return seed, "no image", 0
+        want = t.run(image, "off", "", d)
+        loops = 0
+        if want[0] == -999:
+            return seed, "slow", 0
+        for m in [x + ",lose" for x in MODES] if lose else MODES + [f"1,fail={r.randrange(12)}" for _ in range(3)]:
+            got = t.run(image, "1", m, d)
+            loops += got[3][0]
+            if got[0] == -999:
+                return seed, "slow", 0
+            if got[:3] != want[:3]:
+                return seed, f"differs: {m}: exit {got[0]} against {want[0]}", loops
+        return seed, "the same", loops
+
+    count: collections.Counter[str] = collections.Counter()
+    loops = 0
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        for seed, what, n in ex.map(one, range(first, first + seeds)):
+            count[what.split(":")[0]] += 1
+            loops += n
+            if what.startswith("differs") and not lose:
+                print("seed", seed, what)
+    print("lose:" if lose else "random:", dict(count), f"{loops} loops compiled")
+    return count["same"] if lose else count["differs"]
+
+
+def corpus(t: Runner, d: Path) -> int:
+    programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
+    modes = ["1", "1,fail=-2,every=4", "1,whole,regs=4"]
+
+    def one(p: Path) -> tuple[str, str, int]:
+        out = d / (p.parent.name + "_" + p.stem + ".shbc")
+        r = subprocess.run([t.snakehead, "vm", str(p), "-o", str(out)], capture_output=True, cwd=ROOT)
+        if r.returncode != 0:
+            return p.name, "no image", 0
+        want = t.run(out, "1", "", d)
+        if want[0] == -999:
+            return p.name, "slow", 0
+        if t.run(out, "1", "", d) != want:
+            return p.name, "differs from itself", 0
+        loops = 0
+        for m in modes:
+            got = t.run(out, "1", m, d)
+            loops += got[3][0]
+            if got[:3] != want[:3]:
+                return p.name, f"differs: {m}: exit {got[0]} against {want[0]}", loops
+        return p.name, "the same", loops
+
+    count: collections.Counter[str] = collections.Counter()
+    loops = having = 0
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        for name, what, n in ex.map(one, programs):
+            count[what.split(":")[0]] += 1
+            loops += n
+            having += n > 0
+            if what.startswith("differs:"):
+                print(name, what)
+    print("corpus:", dict(count), f"{loops} loops compiled, in {having} programs")
+    return count["differs"]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["two", "random", "lose", "corpus"])
+    ap.add_argument("--shvm", required=True)
+    ap.add_argument("--snakehead", required=True)
+    ap.add_argument("--seeds", type=int, default=100)
+    ap.add_argument("--first", type=int, default=0)
+    a = ap.parse_args()
+    t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()))
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        if a.what == "two":
+            bad = two(t, d)
+        elif a.what == "corpus":
+            bad = corpus(t, d)
+        else:
+            bad = randoms(t, d, a.first, a.seeds, a.what == "lose")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -80,6 +80,13 @@ struct CallCell {
     const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
 
+// A loop's head, where step 0 of MIR is on (mir0.inc): its count and its code. Data, as a cell is.
+struct Loop {
+    std::int64_t left;       // the rounds left before the compiler is asked; negative: ask, or run `code`
+    const void* code;        // its own code (null: none)
+    std::int32_t fails;      // how often that code may still leave by a guard
+};
+
 // How a function's result becomes the Any that dynamic code expects, by its return type
 enum Boxes : std::uint8_t { box_int_ = 1, box_bool_, box_float_, box_same, box_asked };   // (box_asked: by the VM's function)
 

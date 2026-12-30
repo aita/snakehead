@@ -50,6 +50,7 @@ u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
+const void* J_optimise(W* R, F* fr, Loop* loop);
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
@@ -268,6 +269,29 @@ VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCO
     }
 FORSTEP(FORLT, <)
 FORSTEP(FORGT, >)
+
+// a loop's head, where step 0 of MIR is on (mir0.inc): the count, and the way into the loop's own code
+STENCIL(HEAD)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(--l->left < 0))
+        SLOW;
+    NEXT;
+}
+STENCIL(HEAD_HOT)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(STOP))
+        NEXT;
+    const void* code = l->code;
+    if (unlikely(code == nullptr || l->fails < 0)) {
+        code = J_optimise(R, fr, l);
+        if (code == nullptr)
+            NEXT;
+    }
+    FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, t, f);
+}
 
 // -- calls --------------------------------------------------------------------------------------
 

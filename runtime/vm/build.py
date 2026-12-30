@@ -308,7 +308,7 @@ def main() -> int:
     own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         # (vm.cpp first: the longest; with the JIT, built again when its stencils or jit.inc change)
-        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if stencils is not None else []
+        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "mir0.inc", HERE / "jit" / "abi.hpp"] if stencils is not None else []
         uses = pathlib.Path(a.uses).resolve() if a.uses else None
         vm_dir = objdir / ("one-" + hashlib.sha1(uses.read_bytes()).hexdigest()[:10]) if uses else objdir
         vm_dir.mkdir(exist_ok=True)

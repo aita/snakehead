@@ -59,6 +59,14 @@ struct Cached {
 
 }  // namespace
 
+// A loop's head and what step 0 of MIR made of it (mir0.inc)
+struct MirLoop : Loop {
+    const Func* fn = nullptr;
+    std::uint32_t pc = 0;
+    bool asked = false;
+    std::uint32_t at = 0, size = 0;   // the code's place in the cache
+};
+
 struct FnCode {
     struct Entry {
         std::uint32_t at = 0;        // the instruction's code, from the cache's start (0: none, the interpreter's)
@@ -68,6 +76,7 @@ struct FnCode {
     std::uint32_t at = 0, size = 0;   // its place in the cache
     std::vector<std::unique_ptr<Cell>> cells;
     std::vector<std::unique_ptr<CallCell>> call_cells;
+    std::vector<std::unique_ptr<MirLoop>> loops;   // (mir0.inc)
 };
 
 namespace {
@@ -1150,6 +1159,12 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 // -- one function's compile ---------------------------------------------------------------------------
 
+const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir0.inc)
+std::uint32_t mir_after = 0;
+#if defined(SNAKEHEAD_GC_MINI)
+std::int64_t never_due = -1;
+#endif
+
 // A stencil to copy, with what fills its holes
 struct Piece {
     StencilId id;
@@ -1239,6 +1254,8 @@ struct Compiler {
     void wrote_f(std::uint32_t a) { now.set_f(a); known[a] = false; }
     std::vector<std::unique_ptr<Cell>> cells;
     std::vector<std::unique_ptr<CallCell>> call_cells;
+    std::vector<std::unique_ptr<MirLoop>> loops;
+    std::vector<std::uint8_t> head;        // by pc: a loop's (where mir0.inc is on)
     std::uint64_t new_cell()
     {
         cells.push_back(std::make_unique<Cell>());
@@ -1918,6 +1935,7 @@ bool Compiler::run(FnCode* out)
     leader.assign(fn->ncode + 1, 0);
     first.assign(fn->ncode + 1, -1);
     entries.assign(fn->ncode, {});
+    head.assign(fn->ncode, 0);
     std::uint32_t last = 0;
     for (std::uint32_t pc = 0; pc < fn->ncode;) {
         const std::uint32_t ins = fn->code[pc];
@@ -1932,6 +1950,8 @@ bool Compiler::run(FnCode* out)
             if (to < 0 || to >= fn->ncode)
                 return false;
             leader[static_cast<std::size_t>(to)] = 1;
+            if (mir_after != 0 && to <= pc)
+                head[static_cast<std::size_t>(to)] = 1;
         }
         generator |= op == GEN;
         last = pc;
@@ -1948,6 +1968,16 @@ bool Compiler::run(FnCode* out)
         first[pc] = static_cast<int>(pieces.size());
         entries[pc].t = static_cast<std::int16_t>(now.any_t());
         entries[pc].f = static_cast<std::int16_t>(now.any_f());
+        if (head[pc] != 0) {
+            loops.push_back(std::make_unique<MirLoop>());
+            MirLoop& l = *loops.back();
+            l.left = mir_after;
+            l.fn = fn;
+            l.pc = pc;
+            Piece& p = emit(ST_HEAD, pc);
+            p.v[H_CELL] = reinterpret_cast<std::uint64_t>(static_cast<Loop*>(&l));
+            p.slow = ST_HEAD_HOT;
+        }
         instruction(pc);
     }
     {   // (a function's code never falls off its end; if it did, the interpreter would say so)
@@ -2036,6 +2066,7 @@ bool Compiler::run(FnCode* out)
 #endif
             case H_store: v = reinterpret_cast<std::uint64_t>(&h_store); break;
 #endif
+            case H_optimise: v = reinterpret_cast<std::uint64_t>(&optimise); break;
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
             case H_boxed: v = reinterpret_cast<std::uint64_t>(&h_boxed); break;
             case H_convert: v = reinterpret_cast<std::uint64_t>(&h_convert); break;
@@ -2081,6 +2112,7 @@ bool Compiler::run(FnCode* out)
     out->size = at;
     out->cells = std::move(cells);
     out->call_cells = std::move(call_cells);
+    out->loops = std::move(loops);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
@@ -2127,6 +2159,8 @@ bool layout_ok()
 
 bool asked = false;   // SNAKEHEAD_VM_JIT is set: that the JIT cannot run is worth a line then
 
+#include "mir0.inc"
+
 // The code cache, before the first function is compiled; false: this system gives no memory for code
 bool make_cache()
 {
@@ -2137,6 +2171,8 @@ bool make_cache()
     }
     if (cache.stats)
         std::atexit(print_stats);
+    if (mir.stats)
+        std::atexit(print_mir_stats);
     return true;
 }
 
@@ -2183,6 +2219,9 @@ void free_retired()
             if (frames[i].fn == r.first)
                 return false;
         give_back(r.second->at, r.second->size);
+        for (const auto& l : r.second->loops)
+            if (l->size != 0)
+                give_back(l->at, l->size);
         cache.freed++;
         delete r.second;
         return true;
@@ -2302,6 +2341,8 @@ inline bool counted(const Func* f)
 void start()
 {
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
+    if (!asked)
+        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after;
     if (v == nullptr || asked)
         return;
     asked = true;
