@@ -23,6 +23,7 @@
 #include "image_format.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <functional>
 #include <type_traits>
@@ -316,9 +317,18 @@ const snakehead::gc::Type* dict_variant()
     }();
     return &v;
 }
+// A typed dict that dynamic code has: v_refs, with what its hint says (dynamic.inc, note_dict). It has this type from then on
+struct Image;
+struct NotedDictType {
+    snakehead::gc::Type x;
+    const Image* im;
+    std::uint32_t t;   // the dict's type in im
+    const NotedDictType* next;
+};
+inline bool is_dict_type_refs(const snakehead::gc::Type* t) { return t->trace == &trace_dict_variant<str, v_refs>; }
 inline bool is_dict_type_s(const snakehead::gc::Type* t)
 {
-    return t == &VDictS::gc_type || t == dict_variant<str, v_refs>() || t == dict_variant<str, v_none>()
+    return t == &VDictS::gc_type || is_dict_type_refs(t) || t == dict_variant<str, v_none>()
            || t == dict_variant<str, v_ints>();
 }
 inline bool is_dict_type_i(const snakehead::gc::Type* t)
@@ -398,12 +408,24 @@ std::string dview_text(Object* v);
 using VDictA = DictObject<AnyKey, Word>;
 // Typed code takes a dict of dynamic code whose keys are strs as its dict[str, Any], the object itself. It has this
 // type from then on: it takes no other key.
+void trace_dict_a_strs(snakehead::gc::Object* g, Tracer& t) noexcept { VDictA::gc_type.trace(g, t); }
 const snakehead::gc::Type* dict_a_strs()
 {
-    static const snakehead::gc::Type t = variant_of(VDictA::gc_type);
+    static const snakehead::gc::Type t = [] {
+        snakehead::gc::Type x = variant_of(VDictA::gc_type);
+        x.trace = &trace_dict_a_strs;
+        return x;
+    }();
     return &t;
 }
-inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
+inline bool is_dict_a_strs(const Object* o) { return o->type->trace == &trace_dict_a_strs; }   // (noted ones too)
+// What a dict that typed code and dynamic code both have is noted as, or null
+inline const NotedDictType* noted_dict(const Object* o)
+{
+    static_assert(std::is_standard_layout_v<NotedDictType>);
+    return (is_dict_type_refs(o->type) && o->type != dict_variant<str, v_refs>()) || (is_dict_a_strs(o) && o->type != dict_a_strs())
+        ? reinterpret_cast<const NotedDictType*>(o->type) : nullptr;
+}
 inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o); }
 
 // -- lists ----------------------------------------------------------------------------------
