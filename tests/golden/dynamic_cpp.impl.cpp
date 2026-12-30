@@ -54,8 +54,39 @@ SNK_SMALL str describe(Any v)
 // L19: def total(xs):
 Int total(list<Int> xs)
 {
-    SNK_DEF("total", 19, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool left_1 = false;
+            std::int64_t s_1 = 0;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(xs); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t s_2 = s_1;
+                std::int64_t x_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(xs, i_1), x_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(s_2, x_1, n_1)) {
+                    left_1 = true;
+                    break;
+                }
+                s_1 = n_1;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t s_3 = s_1;
+            return Int(s_3);
+        }
+    }
+    static constexpr py::Function fn_{"total", snk_file_, 19};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     Int s = 0;
     for (Int x : xs) {  SNK_GC_WITH(xs, s, x); SNK_POLL(21);
         s = py::own::add<1>(s, x);
@@ -276,11 +307,32 @@ void main()
     //              print(k, d[k])
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(75);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(75);
-        // L76: if d[k] > 1:
-        //          print(k, d[k])
-        Any tmp_16 = py::dyn::getitem(d, k);  SNK_KEEP(tmp_16); SNK_CHECK(76);
-        bool tmp_17 = py::dyn::gt(tmp_16, py::box(Int(1)));  SNK_DROP(tmp_16); SNK_CHECK(76);
-        if (tmp_17) {
+        bool value_2;
+        bool quick_3 = false;
+        while (!quick_3) {
+            std::int64_t n_4 = 0;
+            if (!py::dyn::quick_small(k, n_4))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(d, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_4, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(d, at_1);
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(item_1, py::box(Int(1)), is_1))
+                break;
+            value_2 = is_1;
+            quick_3 = true;
+            break;
+        }
+        if (!quick_3) {
+            Any tmp_16 = py::dyn::getitem(d, k);  SNK_KEEP(tmp_16); SNK_CHECK(76);
+            bool tmp_17 = py::dyn::gt(tmp_16, py::box(Int(1)));  SNK_DROP(tmp_16); SNK_CHECK(76);
+            value_2 = tmp_17;  SNK_CHECK(76);
+        }
+        if (value_2) {
             // L77: print(k, d[k])
             Any held77 = k;  SNK_KEEP(held77);
             Any held77_2 = py::dyn::getitem(d, k);  SNK_KEEP(held77_2); SNK_CHECK(77);
@@ -395,9 +447,9 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L91: print(xs[10])
-        Int item_1{};
-        SNK_REQUIRE(xs.item(10, item_1), 91);
-        py::print(item_1);  SNK_CHECK_GC(91);
+        Int item_2{};
+        SNK_REQUIRE(xs.item(10, item_2), 91);
+        py::print(item_2);  SNK_CHECK_GC(91);
     } SNK_EXCEPT(IndexError, e) {
         py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(93);
     } SNK_END_TRY

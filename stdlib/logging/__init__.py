@@ -197,7 +197,7 @@ class NullHandler(Handler):
         pass
 
 
-_disable = [0]
+_disable: int = 0
 
 
 class Logger:
@@ -205,11 +205,22 @@ class Logger:
 
     def __init__(self, name: str, level: Any = NOTSET) -> None:
         self.name = name
-        self.level = _checkLevel(level)
+        self._snk_level: Any = _checkLevel(level)
+        self._snk_least: int = self._snk_level
         self.parent: Any = None
         self.propagate = True
         self.handlers: list[Any] = []
         self.disabled = False
+
+    # (an attribute in CPython: here its value, and beside it as an int that is read at once, 0 for what is no int)
+    @property
+    def level(self) -> Any:
+        return self._snk_level
+
+    @level.setter
+    def level(self, level: Any) -> None:
+        self._snk_level = level
+        self._snk_least = level if isinstance(level, int) else 0
 
     def setLevel(self, level: Any) -> None:
         self.level = _checkLevel(level)
@@ -223,9 +234,17 @@ class Logger:
         return NOTSET
 
     def isEnabledFor(self, level: int) -> bool:
-        if self.disabled or _disable[0] >= level:
+        if self.disabled or _disable >= level:
             return False
         return level >= self.getEffectiveLevel()
+
+    # Whether debug() and info() may log: each asks one of these first and does nothing more where it says no, so that
+    # the compiler can put the question where the call is (lower/known_classes.ml, asks_first)
+    def _snk_debug_on(self) -> bool:
+        return self._snk_least <= 10   # (0: a parent's decides)
+
+    def _snk_info_on(self) -> bool:
+        return self._snk_least <= 20
 
     def addHandler(self, hdlr: Any) -> None:
         if hdlr not in self.handlers:
@@ -282,13 +301,15 @@ class Logger:
 
     def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
         """Log 'msg % args' with severity 'DEBUG'."""
-        if self.isEnabledFor(DEBUG):
-            self._log(DEBUG, msg, args, kwargs)
+        if self._snk_debug_on():
+            if self.isEnabledFor(DEBUG):
+                self._log(DEBUG, msg, args, kwargs)
 
     def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
         """Log 'msg % args' with severity 'INFO'."""
-        if self.isEnabledFor(INFO):
-            self._log(INFO, msg, args, kwargs)
+        if self._snk_info_on():
+            if self.isEnabledFor(INFO):
+                self._log(INFO, msg, args, kwargs)
 
     def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
         """Log 'msg % args' with severity 'WARNING'."""
@@ -355,7 +376,8 @@ def getLogger(name: str | None = None) -> Logger:
 
 def disable(level: int = CRITICAL) -> None:
     """Disable all logging calls of severity 'level' and below."""
-    _disable[0] = level
+    global _disable
+    _disable = level
 
 
 def basicConfig(**kwargs: Any) -> None:

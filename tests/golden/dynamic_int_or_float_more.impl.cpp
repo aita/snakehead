@@ -137,18 +137,18 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
     if (x == none) {
         return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
     }
-            SNK_ROOTS(x, (std::variant<double, Int, std::monostate>) value_1);
+            SNK_ROOTS(x, (std::variant<double, Int, std::monostate>) value_2);
     // L25: return x / 2 if x > 1 else x
     bool tmp_1 = py::num::gt(x, 1);  SNK_CHECK_GC(25);
-    std::variant<double, Int, std::monostate> value_1;  SNK_KEEP(value_1);
+    std::variant<double, Int, std::monostate> value_2;  SNK_KEEP(value_2);
     if (tmp_1) {
         double tmp_2 = py::num::truediv(x, 2);  SNK_CHECK(25);
-        value_1 = std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_2};
-                SNK_KEEP(value_1);
+        value_2 = std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_2};
+                SNK_KEEP(value_2);
     } else {
-        value_1 = x;  SNK_KEEP(value_1);
+        value_2 = x;  SNK_KEEP(value_2);
     }
-    return value_1;
+    return value_2;
 }
 
 // L28: def first_over(xs, least):
@@ -281,7 +281,7 @@ void work(Any out_, Any i)
 {
     SNK_DEF("work", 75, void);
     SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
-            (Any) tmp_3, (list<Any>) kept, (Any) part_index, (Int) value_1, (Any) tmp_5,
+            (Any) tmp_3, (list<Any>) kept, (Any) part_index, (Int) value_2, (Any) tmp_5,
             (Any) item_1, (Node*) node, (Any) snk_u_1, (str) tmp_10);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -293,18 +293,18 @@ void work(Any out_, Any i)
     list<Any> kept{tmp_2, tmp_3, i};  SNK_KEEP(kept);
     // L77: node = Node(kept[i % 3])
     Any part_index = py::dyn::mod(i, py::box(Int(3)));  SNK_KEEP(part_index); SNK_CHECK_GC(77);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(part_index)) {
         Int tmp_4 = py::dyn::to_int(part_index);  SNK_CHECK(77);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        value_2 = tmp_4;  SNK_KEEP(value_2);
     } else {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(77);
         Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(77);
-        value_1 = tmp_6;  SNK_KEEP(value_1);
+        value_2 = tmp_6;  SNK_KEEP(value_2);
     }
             SNK_DROP(part_index, snk_u, tmp_1, tmp_2, tmp_3); SNK_GC();
-    Int part_index_result = value_1;
+    Int part_index_result = value_2;
     Any item_1{};
     SNK_REQUIRE(kept.item(part_index_result, item_1), 77);  SNK_KEEP(item_1);
     Node* node = py::init(node_obj.make(), item_1, nullptr);
@@ -490,9 +490,9 @@ void main()
             {"b", std::variant<double, Int>{std::in_place_index<0>, 1.5}}};  SNK_KEEP(d);
     // L98: print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1,
     //         2.0] == [1.0, 2])
-    double value_1{};
-    SNK_REQUIRE(py::to_float(std::get<0>(t), value_1), 98);  SNK_GC();
-    double held98 = value_1 + std::get<1>(t);  SNK_GC();
+    double value_4{};
+    SNK_REQUIRE(py::to_float(std::get<0>(t), value_4), 98);  SNK_GC();
+    double held98 = value_4 + std::get<1>(t);  SNK_GC();
     std::variant<double, Int> item_1{};
     SNK_REQUIRE(d.item("a", item_1), 98);  SNK_KEEP(item_1);
     std::variant<double, Int> item_2{};

@@ -79,8 +79,17 @@ SNK_SMALL void SL::init_()
 // L28: def __init__(self):
 SNK_SMALL void Child::init_()
 {
-    SNK_DEF("__init__", 28, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            this->a = py::stored<Any>(this, py::box(Int(1)));
+            this->c = py::stored<Any>(this, py::box(Int(2)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     SL::init_();  SNK_CHECK(28);
     this->c = py::stored<Any>(this, py::box(Int(2)));
 }

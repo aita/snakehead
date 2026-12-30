@@ -7,50 +7,50 @@ file dyn_eq_object.impl.cpp dyn_eq_object.py
 24 6 def __init__(self, name):
 26 7 self.name = name
 30 9 def __eq__(self, other: object) -> bool:
-36 10 if isinstance(other, Named):
-38 11 return self.name == other.name
-44 12 if isinstance(other, int):
-46 13 return len(self.name) == other
-52 14 return isinstance(other, str) and other == self.name
-f 31 58 9 __eq__
-61 16 def __hash__(self) -> int:
-67 17 return hash(self.name)
-f 62 71 16 __hash__
-74 21 def __eq__(self, other: object) -> bool:
-80 22 print("asked of", type(other).__name__)
-84 23 return super().__eq__(other)
-f 75 86 21 __eq__
-89 25 def __hash__(self) -> int:
-95 26 return hash(self.name)
-f 90 99 25 __hash__
-102 30 def __eq__(self, other: object) -> bool:
-107 31 if not isinstance(other, str):
-109 32 return NotImplemented
-115 33 return other == "yes"
-f 103 117 30 __eq__
-120 36 def ask(x, values):
-125 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
-f 121 148 36 ask
-151 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-177 41 x = Named("one")
-179 42 ask(x, values)
-182 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
-196 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
-228 45 ask(Louder("one"), ["one", 3, None])
-232 46 print(Louder("two") in ["one", "two"])
-237 47 d = Declines()
-239 48 ask(d, ["yes", "no", 1, None, d])
-f 152 246 1 <module>
-250 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 323
-324 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 327
-328 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 330
-331 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+52 10 if isinstance(other, Named):
+54 11 return self.name == other.name
+60 12 if isinstance(other, int):
+62 13 return len(self.name) == other
+68 14 return isinstance(other, str) and other == self.name
+f 31 74 9 __eq__
+77 16 def __hash__(self) -> int:
+83 17 return hash(self.name)
+f 78 87 16 __hash__
+90 21 def __eq__(self, other: object) -> bool:
+96 22 print("asked of", type(other).__name__)
+100 23 return super().__eq__(other)
+f 91 102 21 __eq__
+105 25 def __hash__(self) -> int:
+111 26 return hash(self.name)
+f 106 115 25 __hash__
+118 30 def __eq__(self, other: object) -> bool:
+123 31 if not isinstance(other, str):
+125 32 return NotImplemented
+131 33 return other == "yes"
+f 119 133 30 __eq__
+136 36 def ask(x, values):
+141 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
+f 137 164 36 ask
+167 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+193 41 x = Named("one")
+195 42 ask(x, values)
+198 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+212 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+244 45 ask(Louder("one"), ["one", 3, None])
+248 46 print(Louder("two") in ["one", "two"])
+253 47 d = Declines()
+255 48 ask(d, ["yes", "no", 1, None, d])
+f 168 262 1 <module>
+266 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 339
+340 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 343
+344 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
 g 346
 347 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 349
-350 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 364
-365 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 362
+363 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 365
+366 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 380
+381 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]

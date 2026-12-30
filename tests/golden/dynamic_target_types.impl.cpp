@@ -36,8 +36,21 @@ void Shape::init_(Any name)
 // L23: def grow(self):
 Any Shape::grow()
 {
-    SNK_DEF("grow", 23, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any _dyncls_Kind_SOME_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+            const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+            bool is_1 = false;
+            if (!py::dyn::quick_ne(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
+                break;
+            this->kind = py::stored<Any>(this, _dyncls_Kind_SOME_1);
+            return py::box(is_1);
+        }
+    }
+    static constexpr py::Function fn_{"grow", snk_file_, 23};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     this->kind = py::stored<Any>(this, dynamic_target_types::snk_u_Zudyncls_KindZd_SOME);
             SNK_ROOTS(this);
     // L25: return self.kind != Kind.NONE
@@ -49,8 +62,19 @@ Any Shape::grow()
 // L29: def __init__(self, name):
 void Round::init_(Any name)
 {
-    SNK_DEF("__init__", 29, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+            this->name = py::stored<Any>(this, name);
+            this->next = py::stored<Any>(this, Any());
+            this->kind = py::stored<Any>(this, _dyncls_Kind_NONE_1);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_(name);  SNK_CHECK(30);
     this->kind = py::stored<Any>(this, dynamic_target_types::snk_u_Zudyncls_KindZd_NONE);
 }
@@ -187,7 +211,7 @@ void chain(Any n)
             SNK_ROOTS(n, prev, first, last, i, s, (std::tuple<Any, Any, Any>) values_1,
                     (Int) _dyn_i_36_4_from_1, (Any) tmp_1, (Int) _dyn_i_36_4_to_1,
                     (py::RangeLoop<true>) _dyn_i_36_4_range_1, (Int) _dyn_i_36_4_big_1,
-                    (Any) value_1, (str) tmp_5, (str) tmp_6, (Any) held46, (Any) held46_2,
+                    (Any) value_2, (str) tmp_5, (str) tmp_6, (Any) held46, (Any) held46_2,
                     (Any) held46_3, (Any) held46_4, (Any) boolop, (Any) tmp_9, (str) tmp_10);
     // L35: prev, first, last = None, None, None
     std::tuple<Any, Any, Any> values_1 = std::tuple<Any, Any, Any>{Any(), Any(), Any()};
@@ -224,19 +248,19 @@ void chain(Any n)
             // L37: s = Round(str(i)) if i % 2 else Shape(str(i))
             Any tmp_3 = py::dyn::mod(i, py::box(Int(2)));  SNK_CHECK(37);
             bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(37);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_2;  SNK_KEEP(value_2);
             if (tmp_4) {
                 str tmp_5 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_5); SNK_CHECK(37);
                 Round* round_1 = py::init(py::make<Round>(), py::box(tmp_5));
                         SNK_DROP(tmp_5); SNK_CHECK(37);
-                value_1 = py::box(round_1);  SNK_KEEP(value_1);
+                value_2 = py::box(round_1);  SNK_KEEP(value_2);
             } else {
                 str tmp_6 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_6); SNK_CHECK(37);
                 Shape* shape_1 = py::init(py::make<Shape>(), py::box(tmp_6));
                         SNK_DROP(tmp_6); SNK_CHECK(37);
-                value_1 = py::box(shape_1);  SNK_KEEP(value_1);
+                value_2 = py::box(shape_1);  SNK_KEEP(value_2);
             }
-            s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+            s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
             if (!prev.is_none()) {
                 static_cast<void>(py::dyn::is_a<Shape>(prev)
                         ? static_cast<void>(py::dyn::as_a<Shape>(prev)->next =
@@ -589,8 +613,47 @@ void items(Any shapes)
     py::dyn::Loop loop_1 = py::dyn::loop(shapes);  SNK_KEEP(loop_1); SNK_CHECK_GC(109);
     while (loop_1.next(_dyn_s_109_4)) {  SNK_KEEP(_dyn_s_109_4); SNK_GC_POLL(109);
         s = _dyn_s_109_4;  SNK_KEEP(s);
-        static_cast<void>(py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->grow()
-                : py::dyn::callmethod(site_grow_1, s, {}));  SNK_CHECK(110);
+        bool quick_1 = false;
+        if (py::quick_room(1)) {
+            while (!quick_1) {
+                const py::Descriptor* type_1 = s.type();
+                if (type_1 == &Shape::descriptor) {
+                    Shape* const object_1 = py::dyn::as_a<Shape>(s);
+                    if (!py::dyn::quick_plain(object_1))
+                        break;
+                    const Any _dyncls_Kind_SOME_1 =
+                            dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+                    const Any _dyncls_Kind_NONE_1 =
+                            dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_ne(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
+                        break;
+                    object_1->kind = py::stored<Any>(object_1, _dyncls_Kind_SOME_1);
+                    quick_1 = true;
+                    break;
+                }
+                if (type_1 == &Round::descriptor) {
+                    Round* const object_2 = py::dyn::as_a<Round>(s);
+                    if (!py::dyn::quick_plain(object_2))
+                        break;
+                    const Any _dyncls_Kind_SOME_2 =
+                            dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+                    const Any _dyncls_Kind_NONE_2 =
+                            dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+                    bool is_2 = false;
+                    if (!py::dyn::quick_ne(_dyncls_Kind_SOME_2, _dyncls_Kind_NONE_2, is_2))
+                        break;
+                    object_2->kind = py::stored<Any>(object_2, _dyncls_Kind_SOME_2);
+                    quick_1 = true;
+                    break;
+                }
+                break;
+            }
+        }
+        if (!quick_1) {
+            static_cast<void>(py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->grow()
+                    : py::dyn::callmethod(site_grow_1, s, {}));  SNK_CHECK(110);
+        }
     }
             SNK_KEEP(_dyn_s_109_4); SNK_CHECK_GC(109);
     Any _dyn_s_111_4;  SNK_KEEP(_dyn_s_111_4);

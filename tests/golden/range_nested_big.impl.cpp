@@ -96,8 +96,8 @@ list<Int> down(Int a, Int b, Int c)
     Int i_to_1 = a + 2;
     Int i_by_1 = Int(1);
             SNK_ROOTS(b, c, out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_2,
-                    (Int) k_to_2, (Int) k_by_2, (py::RangeLoop<false>) k_range_2, (Int) k_big_2,
+                    (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_3,
+                    (Int) k_to_3, (Int) k_by_2, (py::RangeLoop<false>) k_range_2, (Int) k_big_2,
                     (py::RangeLoop<false>) j_range_1, (Int) k_from_1, (Int) k_to_1, (Int) k_by_1,
                     (py::RangeLoop<false>) k_range_1, (Int) k_big_1);
     const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
@@ -123,14 +123,14 @@ list<Int> down(Int a, Int b, Int c)
                     //          if k % 3 == 0:
                     //              break
                     //          out.append(i - j + k)
-                    Int k_from_2 = c;  SNK_KEEP(k_from_2);
-                    Int k_to_2 = c + 3;  SNK_KEEP(k_to_2);
+                    Int k_from_3 = c;  SNK_KEEP(k_from_3);
+                    Int k_to_3 = c + 3;  SNK_KEEP(k_to_3);
                     Int k_by_2 = Int(1);  SNK_KEEP(k_by_2);
-                    const bool k_past_2 = py::range_past(k_from_2, k_to_2, k_by_2);
+                    const bool k_past_2 = py::range_past(k_from_3, k_to_3, k_by_2);
                     {
                         py::RangeLoop<false> k_range_2 =
-                                py::RangeLoop<false>(py::range_last(k_from_2, k_to_2, k_by_2),
-                                k_from_2 - k_by_2, -1);  SNK_KEEP(k_range_2);
+                                py::RangeLoop<false>(py::range_last(k_from_3, k_to_3, k_by_2),
+                                k_from_3 - k_by_2, -1);  SNK_KEEP(k_range_2);
                         Int k_big_2;  SNK_KEEP(k_big_2);
                         for (; k_range_2.next(k_big_2); ) {
                                     SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2); SNK_GC_POLL(19);

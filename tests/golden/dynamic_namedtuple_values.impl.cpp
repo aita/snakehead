@@ -57,8 +57,30 @@ void Q::init_(Int k, Any items)
 // L18: def __iadd__(self, o):
 SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 18, Q*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any items_2 = this->items;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(items_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            this->items = py::stored<Any>(this, py::box(real_4));
+            return this;
+        }
+        while (true) {
+            const Any items_3 = this->items;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(items_3, o, sum_1))
+                break;
+            this->items = py::stored<Any>(this, sum_1);
+            return this;
+        }
+    }
+    static constexpr py::Function fn_{"__iadd__", snk_file_, 18};
+    SNK_FRAME(Q*);
+    SNK_ENTER();
     Any aug_item19_8 = this->items;  SNK_ROOTS(this, aug_item19_8);
     aug_item19_8 = py::dyn::iadd(aug_item19_8, o);  SNK_KEEP(aug_item19_8); SNK_CHECK_GC(19);
     this->items = py::stored<Any>(this, aug_item19_8);
@@ -68,8 +90,19 @@ SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
 // L22: def __contains__(self, x):
 SNK_SMALL bool Q::snk_u_ZuZucontains_Zu(Any x)
 {
-    SNK_DEF("__contains__", 22, bool);  SNK_ROOTS(this);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any items_1 = this->items;
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(x, items_1, in_1))
+                break;
+            return in_1;
+        }
+    }
+    static constexpr py::Function fn_{"__contains__", snk_file_, 22};
+    SNK_FRAME(bool);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L23: return x in self.items
     bool tmp_1 = py::dyn::is_in(x, this->items);  SNK_CHECK_GC(23);
     return tmp_1;
@@ -78,8 +111,26 @@ SNK_SMALL bool Q::snk_u_ZuZucontains_Zu(Any x)
 // L25: def __getitem__(self, i):
 SNK_SMALL Any Q::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 25, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any items_1 = this->items;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(i, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(items_1, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(items_1, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 25};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L26: return self.items[i]
     Any tmp_1 = py::dyn::getitem(this->items, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     return tmp_1;
@@ -88,8 +139,19 @@ SNK_SMALL Any Q::snk_u_ZuZugetitem_Zu(Any i)
 // L28: def __len__(self):
 SNK_SMALL Int Q::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 28, Int);  SNK_ROOTS(this, (Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any items_1 = this->items;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(items_1, size_1))
+                break;
+            return Int(size_1);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 28};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (Int) tmp_1);
     // L29: return len(self.items)
     Int tmp_1 = py::dyn::len(this->items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;

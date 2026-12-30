@@ -41,8 +41,62 @@ SNK_SMALL void WithEq::init_(Int v)
 // L21: def __eq__(self, other):
 SNK_SMALL bool WithEq::eq_(Any other)
 {
-    SNK_DEF("__eq__", 21, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<WithEq>(other)) {
+                std::int64_t v_1 = 0;
+                if (!py::quick_int(this->v, v_1))
+                    break;
+                const py::Descriptor* type_1 = other.type();
+                if (type_1 == &Plain::descriptor) {
+                    Plain* const object_1 = py::dyn::as_a<Plain>(other);
+                    std::int64_t v_2 = 0;
+                    if (!py::quick_int(object_1->v, v_2))
+                        break;
+                    if (v_1 == v_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &Below::descriptor) {
+                    Below* const object_2 = py::dyn::as_a<Below>(other);
+                    std::int64_t v_3 = 0;
+                    if (!py::quick_int(object_2->v, v_3))
+                        break;
+                    if (v_1 == v_3) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &WithEq::descriptor) {
+                    WithEq* const object_3 = py::dyn::as_a<WithEq>(other);
+                    std::int64_t v_4 = 0;
+                    if (!py::quick_int(object_3->v, v_4))
+                        break;
+                    if (v_1 == v_4) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &BelowEq::descriptor) {
+                    BelowEq* const object_4 = py::dyn::as_a<BelowEq>(other);
+                    std::int64_t v_5 = 0;
+                    if (!py::quick_int(object_4->v, v_5))
+                        break;
+                    if (v_1 == v_5) {
+                        return true;
+                    }
+                    return false;
+                }
+                break;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 21};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L22: return isinstance(other, WithEq) and self.v == other.v
@@ -82,8 +136,18 @@ void Point::init_(Int x, Int y)
 // L50: def eq(a, b):
 SNK_SMALL bool eq(Any a, Any b)
 {
-    SNK_DEF("eq", 50, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"eq", snk_file_, 50};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L51: return a == b
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(51);
     return tmp_1;
@@ -92,8 +156,18 @@ SNK_SMALL bool eq(Any a, Any b)
 // L54: def ne(a, b):
 SNK_SMALL bool ne(Any a, Any b)
 {
-    SNK_DEF("ne", 54, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_ne(a, b, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"ne", snk_file_, 54};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L55: return a != b
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(55);
     return tmp_1;

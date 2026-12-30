@@ -30,8 +30,27 @@ SNK_SMALL void Node::init_(Int n)
 // L10: def __eq__(self, other):
 SNK_SMALL bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 10, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Node>(other)) {
+                if (!py::dyn::is_a<Node>(other))
+                    break;
+                Node* const object_1 = py::dyn::as_a<Node>(other);
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(object_1->n, n_1))
+                    break;
+                if (n_1 == 1) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 10};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other);
     // L11: return isinstance(other, Node) and other.n == 1

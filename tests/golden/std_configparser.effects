@@ -369,62 +369,72 @@ _find_byte: noraise; noalloc
 _rfind_byte: noraise; noalloc
 _has_at: noraise; noalloc
 _find_part: noraise; noalloc
+_find_heads: noraise; noalloc
 _same_bytes: noraise; noalloc
 _in_category: noraise; noalloc
 _poll: may raise Exception; noalloc
 offset_of_index: noraise; noalloc
 index_of_offset: noraise; noalloc
-part_of: noraise; may allocate: line 115 allocates a str
+part_of: noraise; may allocate: line 119 allocates a str
 str_size: noraise; noalloc
 _lower_unicode: noraise; noalloc
 _upper_unicode: noraise; noalloc
-_Node.__init__: noraise; may allocate: line 189 allocates a list
-_lower_ascii: noraise; may allocate: line 194 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_upper_ascii: noraise; may allocate: line 200 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_charset: may raise IndexError; may allocate: line 226 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
-_in_set: may raise IndexError; may allocate: line 262 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_high_of: may raise IndexError; may allocate: line 306 makes an int that has no range (`words[i]` is an element of plain int), which may be a big int, which allocates
-_utf8: may raise ValueError; may allocate: line 317 grows a bytearray, which can allocate
+_Node.__init__: noraise; may allocate: line 194 allocates a list
+_lower_ascii: noraise; may allocate: line 199 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_upper_ascii: noraise; may allocate: line 205 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_charset: may raise IndexError; may allocate: line 231 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+_in_set: may raise IndexError; may allocate: line 267 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_high_of: may raise IndexError; may allocate: line 311 makes an int that has no range (`words[i]` is an element of plain int), which may be a big int, which allocates
+_utf8: may raise ValueError; may allocate: line 322 grows a bytearray, which can allocate
 _Linker.__init__: noraise; noalloc
-_Linker.set_node: may raise ValueError, MemoryError, IndexError; may allocate: line 342 allocates a _Node object (its __init__ keeps self)
-_Linker.one: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 369 allocates a list
-_Linker.block: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 413 allocates a bytearray
-_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 554 allocates a _Node object (its __init__ keeps self)
-_after_ends: noraise; may allocate: line 562 allocates a list
-_literal_node: may raise IndexError; may allocate: line 567 allocates a _Node object (its __init__ keeps self)
-_First.__init__: may raise ValueError, MemoryError; may allocate: line 581 allocates a bytearray
-_First.add: may raise IndexError, ValueError; may allocate: line 587 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
-Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 643 allocates a _Node object (its __init__ keeps self)
-_mark_alternatives: may raise ValueError, MemoryError, IndexError; may allocate: line 698 allocates a list
-_follows: noraise; may allocate: line 721 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_back_to: noraise; may allocate: line 730 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_run_of: may raise IndexError; may allocate: line 743 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_after_run: may raise IndexError; may allocate: line 758 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 962)
-_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 772 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_Linker.set_node: may raise ValueError, MemoryError, IndexError; may allocate: line 347 allocates a _Node object (its __init__ keeps self)
+_Linker.one: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 374 allocates a list
+_Linker.block: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 418 allocates a bytearray
+_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 559 allocates a _Node object (its __init__ keeps self)
+_after_ends: noraise; may allocate: line 567 allocates a list
+_literal_node: may raise IndexError; may allocate: line 572 allocates a _Node object (its __init__ keeps self)
+_First.__init__: may raise ValueError, MemoryError; may allocate: line 586 allocates a bytearray
+_First.add: may raise IndexError, ValueError; may allocate: line 592 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+_Heads.__init__: may raise ValueError, MemoryError; may allocate: line 641 allocates a bytearray
+_Heads.one: may raise ValueError, IndexError; may allocate: line 646 makes an int that has no range (`at` is a parameter of plain int), which may be a big int, which allocates
+_Heads.add: may raise ValueError, IndexError; may allocate: line 661 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+_Needed.__init__: noraise; noalloc
+_Needed.width: noraise; may allocate: line 715 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_Needed.after: may raise KeyError; may allocate: line 722 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+_Needed.find: may raise KeyError; may allocate: line 766 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 788 allocates a _Node object (its __init__ keeps self)
+Program._look_ahead: may raise KeyError, ValueError, MemoryError, IndexError; may allocate: line 849 calls _Needed.find, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 766)
+_mark_alternatives: may raise ValueError, MemoryError, IndexError; may allocate: line 868 allocates a list
+_mark_whole: may raise IndexError; may allocate: line 893 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_follows: noraise; may allocate: line 903 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_back_to: noraise; may allocate: line 912 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_run_of: may raise IndexError; may allocate: line 925 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_after_run: may raise IndexError; may allocate: line 940 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1144)
+_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 954 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 _Repeat.__init__: noraise; noalloc
 _Frame.__init__: noraise; noalloc
-State.__init__: may raise MemoryError; may allocate: line 842 allocates a list
+State.__init__: may raise MemoryError; may allocate: line 1024 allocates a list
 State.again: noraise; noalloc
 State.reset: noraise; noalloc
-State.advance: noraise; may allocate: line 872 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-State.match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 878 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1110)
-State.search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 881 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1616)
-_save_marks: may raise IndexError; may allocate: line 885 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_restore_marks: may raise IndexError; may allocate: line 890 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_drop_marks: may raise IndexError, KeyError; may allocate: line 897 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_is_word: noraise; may allocate: line 903 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_at: noraise; may allocate: line 910 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_one: may raise IndexError; may allocate: line 937 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_is_at: may raise IndexError; may allocate: line 953 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_count: may raise IndexError; may allocate: line 962 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_forward: noraise; may allocate: line 1005 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_backward: noraise; may allocate: line 1016 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_same_group: may raise IndexError; may allocate: line 1030 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_stands: may raise IndexError; may allocate: line 1066 calls _backward, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1016)
-_wait: noraise; may allocate: line 1077 allocates a _Frame object (its __init__ keeps self)
-_next_alternative: may raise IndexError; may allocate: line 1092 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 1110 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 1616 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.advance: noraise; may allocate: line 1054 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 1060 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1292)
+State.search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 1063 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1810)
+_save_marks: may raise IndexError; may allocate: line 1067 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_restore_marks: may raise IndexError; may allocate: line 1072 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_drop_marks: may raise IndexError, KeyError; may allocate: line 1079 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_word: noraise; may allocate: line 1085 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_at: noraise; may allocate: line 1092 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_one: may raise IndexError; may allocate: line 1119 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_at: may raise IndexError; may allocate: line 1135 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_count: may raise IndexError; may allocate: line 1144 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_forward: noraise; may allocate: line 1187 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_backward: noraise; may allocate: line 1198 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_same_group: may raise IndexError; may allocate: line 1212 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_stands: may raise IndexError; may allocate: line 1248 calls _backward, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1198)
+_wait: noraise; may allocate: line 1259 allocates a _Frame object (its __init__ keeps self)
+_next_alternative: may raise IndexError; may allocate: line 1274 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 1292 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 1810 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 [../../stdlib/re/__init__.py]
 _flags_text: noraise; may allocate: line 193 allocates a list
 _Template.__init__: noraise; noalloc
@@ -448,7 +458,7 @@ Match._expand: may raise IndexError; may allocate: line 336 allocates a list
 Match.regs: may raise IndexError; may allocate: line 346 allocates a list
 Match.lastgroup: noraise; noalloc
 Match.__repr__: may raise IndexError; may allocate: line 359 calls Match.span, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
-Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 373 allocates a Program object (it escapes: stored in a field at line 373)
+Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 373 allocates a Program object (it escapes: stored in a field at line 373)
 Pattern.groupindex: noraise; may allocate: line 381 allocates a dict
 Pattern._state: may raise OverflowError, MemoryError; may allocate: line 391 calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
 Pattern._left: noraise; may allocate: line 399 appends to a list, which can allocate

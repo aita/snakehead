@@ -221,8 +221,25 @@ SNK_SMALL void Dropped::snk_u_ZuZudelitem_Zu(Any at)
 // L88: def __getitem__(self, at):
 SNK_SMALL Any Library::snk_u_ZuZugetitem_Zu(Any at)
 {
-    SNK_DEF("__getitem__", 88, Any);  SNK_ROOTS(at, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(at, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(at, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 88};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(at, (Any) tmp_1);
     // L89: return at * 2
     Any tmp_1 = py::dyn::mul(at, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(89);
     return tmp_1;
@@ -304,8 +321,26 @@ SNK_SMALL void store_any(Hidden* box, str k, double v)
 // L121: def takes(a, b):
 SNK_SMALL Any takes(Any a, Any b)
 {
-    SNK_DEF("takes", 121, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(a, b, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(a, b, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"takes", snk_file_, 121};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L122: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
     return tmp_1;

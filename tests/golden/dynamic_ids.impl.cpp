@@ -8,6 +8,7 @@
 //         beside it.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -271,15 +272,31 @@ void main()
     Any part_chained_0 = py::dyn::id_of(tmp_8);  SNK_KEEP(part_chained_0); SNK_CHECK(24);
     Any tmp_9 = py::dyn::getitem(held, py::box(Int(14)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
     Any part_chained_1 = py::dyn::id_of(tmp_9);  SNK_KEEP(part_chained_1); SNK_CHECK(24);
-    bool tmp_10 = py::dyn::eq(part_chained_0, part_chained_1);  SNK_CHECK(24);
-    bool and_2 = tmp_10;
-    if (and_2) {
-        Any tmp_11 = py::dyn::id_of(py::box(&Plain::descriptor));
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
-        bool tmp_12 = py::dyn::eq(part_chained_1, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(24);
-        and_2 = tmp_12;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(part_chained_0, part_chained_1, is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    bool part_chained_1_result = and_2;
+            SNK_GC();
+    if (!quick_1) {
+        bool tmp_10 = py::dyn::eq(part_chained_0, part_chained_1);  SNK_CHECK(24);
+        bool and_2 = tmp_10;
+        if (and_2) {
+            Any tmp_11 = py::dyn::id_of(py::box(&Plain::descriptor));
+                    SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
+            bool tmp_12 = py::dyn::eq(part_chained_1, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(24);
+            and_2 = tmp_12;
+        }
+        value_1 = and_2;
+    }
+    bool part_chained_1_result = value_1;
     bool part_chained_0_result = part_chained_1_result;
     Any tmp_13 = py::dyn::id_of(Any());  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
     Any tmp_14 = py::dyn::id_of(Any());  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);

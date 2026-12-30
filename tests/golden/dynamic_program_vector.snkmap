@@ -215,10 +215,10 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 152 129 print(last, end="")
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
-41 64 def mul(a, b, /):
-46 66 return a * b
+31 54 def add(a, b, /):
+50 56 return a + b
+56 64 def mul(a, b, /):
+75 66 return a * b
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 37 18 def reduce(function, iterable, initial=_missing, /):
@@ -243,76 +243,76 @@ l 57 61
 114 35 _kwd_mark = (object(),)
 121 0 
 file dynamic_program_vector.cppm dynamic_program_vector.py
-28 5 class Vec:
-73 8 def __iter__(self): yield self.x; yield self.y
-96 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+29 5 class Vec:
+74 8 def __iter__(self): yield self.x; yield self.y
+97 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
 file dynamic_program_vector.impl.cpp dynamic_program_vector.py
-g 31
-50 8 def __iter__(self): yield self.x; yield self.y
-c 40 73 8 Vec___iter__
-100 7 def __init__(self, x=0, y=0): self.x = x; self.y = y
-107 8 def __iter__(self): yield self.x; yield self.y
-f 108 112 8 __iter__
-115 9 def __eq__(self, o): return tuple(self) == tuple(o)
-f 116 127 9 __eq__
-130 10 def __repr__(self): return "Vec(%s, %s)" % tuple(self)
-f 131 143 10 __repr__
-146 12 def __truediv__(self, k): return Vec(self.x / k, self.y / k)
-f 147 155 12 __truediv__
-158 13 def __abs__(self): return (self.x ** 2 + self.y ** 2) ** .5
-f 159 172 13 __abs__
-175 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
-g 187
-188 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
-f 176 195 14 __matmul__
-198 15 def __round__(self, n=None): return Vec(round(self.x, n), round(self.y, n))
-f 199 208 15 __round__
-211 16 def __pos__(self): return self
-217 17 def __invert__(self): return Vec(self.y, self.x)
-f 218 222 17 __invert__
-225 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 226 236 11 __add__
-g 251
-252 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 239 261 11 <lambda>
-264 4 import copy, operator, functools
-280 0 
-286 6 __slots__ = ("x", "y")
-290 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-g 294
-295 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-300 18 v = Vec(3, 4)
-304 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-g 340
-341 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-349 20 try: v.z = 1
-l 350 353
-355 21 except AttributeError as e: print(e)
-l 354 357
-359 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-g 376
-377 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-f 265 410 1 <module>
-414 4 import copy, operator, functools
-g 479
-480 4 import copy, operator, functools
-g 484
-485 4 import copy, operator, functools
-g 487
-488 4 import copy, operator, functools
-g 490
-491 4 import copy, operator, functools
-g 493
-494 4 import copy, operator, functools
-g 496
-497 4 import copy, operator, functools
-g 499
-500 4 import copy, operator, functools
-g 502
-503 4 import copy, operator, functools
-g 507
-508 4 import copy, operator, functools
-g 510
-511 4 import copy, operator, functools
-g 513
-514 4 import copy, operator, functools
+g 33
+52 8 def __iter__(self): yield self.x; yield self.y
+c 42 75 8 Vec___iter__
+102 7 def __init__(self, x=0, y=0): self.x = x; self.y = y
+109 8 def __iter__(self): yield self.x; yield self.y
+f 110 114 8 __iter__
+117 9 def __eq__(self, o): return tuple(self) == tuple(o)
+f 118 129 9 __eq__
+132 10 def __repr__(self): return "Vec(%s, %s)" % tuple(self)
+f 133 145 10 __repr__
+148 12 def __truediv__(self, k): return Vec(self.x / k, self.y / k)
+f 149 181 12 __truediv__
+184 13 def __abs__(self): return (self.x ** 2 + self.y ** 2) ** .5
+f 185 198 13 __abs__
+201 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
+g 213
+214 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
+f 202 221 14 __matmul__
+224 15 def __round__(self, n=None): return Vec(round(self.x, n), round(self.y, n))
+f 225 234 15 __round__
+237 16 def __pos__(self): return self
+243 17 def __invert__(self): return Vec(self.y, self.x)
+f 244 257 17 __invert__
+260 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+f 261 271 11 __add__
+g 286
+287 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+f 274 296 11 <lambda>
+299 4 import copy, operator, functools
+315 0 
+321 6 __slots__ = ("x", "y")
+325 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+g 329
+330 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+335 18 v = Vec(3, 4)
+339 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+g 375
+376 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+384 20 try: v.z = 1
+l 385 388
+390 21 except AttributeError as e: print(e)
+l 389 392
+394 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+g 411
+412 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+f 300 445 1 <module>
+449 4 import copy, operator, functools
+g 514
+515 4 import copy, operator, functools
+g 519
+520 4 import copy, operator, functools
+g 522
+523 4 import copy, operator, functools
+g 525
+526 4 import copy, operator, functools
+g 528
+529 4 import copy, operator, functools
+g 531
+532 4 import copy, operator, functools
+g 534
+535 4 import copy, operator, functools
+g 537
+538 4 import copy, operator, functools
+g 542
+543 4 import copy, operator, functools
+g 545
+546 4 import copy, operator, functools
+g 548
+549 4 import copy, operator, functools

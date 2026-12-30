@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_properties;
@@ -43,8 +44,19 @@ void P::bad()
 // L40: def __init__(self, x):
 SNK_SMALL void Q::init_(Int x)
 {
-    SNK_DEF("__init__", 40, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(x, x_1))
+                break;
+            this->x = py::stored<Int>(this, Int(x_1));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     P::init_(x);
 }
 
@@ -57,6 +69,19 @@ SNK_SMALL Int Q::triple()
 // L15: def f(o):
 SNK_SMALL Int f(P* o)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t x_1 = 0;
+        if (!py::quick_int(o->x, x_1))
+            break;
+        std::int64_t n_1 = 0;
+        if (!py::quick_mul(x_1, 2, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_add(n_1, 1, n_2))
+            break;
+        return Int(n_2);
+    }
     return o->double_() + 1;
 }
 

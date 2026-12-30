@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -38,8 +39,28 @@ SNK_SMALL void V::init_(Any x)
 // L15: def __add__(self, o):
 SNK_SMALL V* V::operator+(Any o)
 {
-    SNK_DEF("__add__", 15, V*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<V, &V::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<V, &V::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 15};
+    SNK_FRAME(V*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L16: return V(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
@@ -60,16 +81,16 @@ SNK_SMALL S* S::operator+(Any o)
     py::Unrooted unrooted_;
     // L24: return S(self.x + (o if isinstance(o, int) else len(o)))
     Any snk_u = this->x;
-    Int value_1;  SNK_ROOTS(o, snk_u, value_1, (Int) tmp_1, (Int) tmp_2, (Any) snk_u_1);
+    Int value_2;  SNK_ROOTS(o, snk_u, value_2, (Int) tmp_1, (Int) tmp_2, (Any) snk_u_1);
     if (py::any_is_int(o)) {
         Int tmp_1 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_2 = tmp_1;  SNK_KEEP(value_2);
     } else {
         Int tmp_2 = py::dyn::len(o);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_2 = tmp_2;  SNK_KEEP(value_2);
     }
             SNK_DROP(o); SNK_GC();
-    Any snk_u_1 = py::box(value_1);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_1 = py::box(value_2);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_3 = py::dyn::add(snk_u, snk_u_1);  SNK_CHECK(24);
     return py::init(py::make<S>(), tmp_3);
 }
@@ -98,16 +119,32 @@ SNK_SMALL void R::init_(Any x)
 // L39: def __rmul__(self, o):
 SNK_SMALL R* R::snk_u_ZuZurmul_Zu(Any o)
 {
-    SNK_DEF("__rmul__", 39, R*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_1 = this->x;
+            return py::quick_made<R, &R::x>(py::box(std::pair<Any, Any>{o, x_1}));
+        }
+    }
+    static constexpr py::Function fn_{"__rmul__", snk_file_, 39};
+    SNK_FRAME(R*);
+    SNK_ENTER();
     return py::init(py::make<R>(), py::box(std::pair<Any, Any>{o, this->x}));
 }
 
 // L42: def __mul__(self, o):
 SNK_SMALL R* R::operator*(Any o)
 {
-    SNK_DEF("__mul__", 42, R*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_1 = this->x;
+            return py::quick_made<R, &R::x>(py::box(std::pair<Any, Any>{x_1, o}));
+        }
+    }
+    static constexpr py::Function fn_{"__mul__", snk_file_, 42};
+    SNK_FRAME(R*);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     return py::init(py::make<R>(), py::box(std::pair<Any, Any>{this->x, o}));
 }
@@ -121,8 +158,28 @@ SNK_SMALL void T::init_(Any x)
 // L50: def __add__(self, o):
 SNK_SMALL T* T::operator+(Any o)
 {
-    SNK_DEF("__add__", 50, T*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<T, &T::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<T, &T::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 50};
+    SNK_FRAME(T*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L51: return T(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
@@ -138,8 +195,28 @@ SNK_SMALL void D::init_(Any x)
 // L58: def __add__(self, o):
 SNK_SMALL D* D::operator+(Any o)
 {
-    SNK_DEF("__add__", 58, D*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<D, &D::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<D, &D::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 58};
+    SNK_FRAME(D*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L59: return D(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
@@ -155,8 +232,28 @@ SNK_SMALL void L::init_(Any x)
 // L66: def __add__(self, o):
 SNK_SMALL L* L::operator+(Any o)
 {
-    SNK_DEF("__add__", 66, L*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<L, &L::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<L, &L::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 66};
+    SNK_FRAME(L*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L67: return L(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
@@ -172,8 +269,28 @@ SNK_SMALL void A::init_(Any x)
 // L74: def __add__(self, o):
 SNK_SMALL A* A::operator+(Any o)
 {
-    SNK_DEF("__add__", 74, A*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<A, &A::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<A, &A::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 74};
+    SNK_FRAME(A*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L75: return A(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
@@ -195,8 +312,28 @@ SNK_SMALL void Kept::init_(Any x)
 // L116: def __add__(self, o):
 SNK_SMALL Kept* Kept::operator+(Any o)
 {
-    SNK_DEF("__add__", 116, Kept*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<Kept, &Kept::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return py::quick_made<Kept, &Kept::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 116};
+    SNK_FRAME(Kept*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L117: return Kept(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(117);

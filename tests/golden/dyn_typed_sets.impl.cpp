@@ -165,8 +165,22 @@ SNK_SMALL Any unpacked(Any d)
 // L54: def merge(d, other):
 SNK_SMALL Any merge(Any d, Any other)
 {
-    SNK_DEF("merge", 54, Any);  SNK_ROOTS(d, other);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(d, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(other, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return py::box(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"merge", snk_file_, 54};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(d, other);
     d = py::dyn::arith(py::dyn::Op(61), d, other);  SNK_KEEP(d); SNK_DROP(other); SNK_CHECK_GC(55);
     return d;
 }

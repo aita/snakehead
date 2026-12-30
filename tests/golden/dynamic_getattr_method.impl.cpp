@@ -269,9 +269,21 @@ SNK_SMALL void Chain::init_(Any path)
 // L82: def __getattr__(self, name):
 SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 82, Any);
-    SNK_ROOTS(this, name, (Any) value_1, (str) tmp_2, (str) tmp_3);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any path_1 = this->path;
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(path_1, is_1))
+                break;
+            if (is_1)
+                break;
+            return py::box(py::quick_made<Chain, &Chain::path>(name));
+        }
+    }
+    static constexpr py::Function fn_{"__getattr__", snk_file_, 82};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, name, (Any) value_1, (str) tmp_2, (str) tmp_3);
     // L82: return Chain(f"{self.path}.{name}" if self.path else name)
     bool tmp_1 = py::dyn::truth(this->path);  SNK_CHECK_GC(82);
     Any value_1;  SNK_KEEP(value_1);
@@ -368,8 +380,34 @@ void P::init_(Int x)
 // L120: def __getattr__(self, name):
 SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 120, Any);  SNK_ROOTS(this, name, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(this->x, x_2))
+                break;
+            double real_4 = 0.0;
+            if (!py::dyn::quick_float(name, real_4))
+                break;
+            double real_5 = 0.0;
+            if (!py::dyn::quick_exact(x_2, real_5))
+                break;
+            const double real_6 = real_4 * real_5;
+            return py::box(real_6);
+        }
+        while (true) {
+            std::int64_t x_3 = 0;
+            if (!py::quick_int(this->x, x_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(name, py::box(Int(x_3)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getattr__", snk_file_, 120};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, name, (Any) tmp_1);
     // L120: return name * self.x
     Any tmp_1 = py::dyn::mul(name, py::box(this->x));
             SNK_KEEP(tmp_1); SNK_DROP(name); SNK_CHECK_GC(120);
@@ -379,8 +417,21 @@ SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any name)
 // L127: def __init__(self, on):
 SNK_SMALL void Lazy::init_(Any on)
 {
-    SNK_DEF("__init__", 127, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(on, is_1))
+                break;
+            if (is_1)
+                break;
+            this->on = py::stored<Any>(this, on);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 127};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->on = py::stored<Any>(this, on);  SNK_ROOTS(this, on);
     // L129: if on: self.early = 1
     bool tmp_1 = py::dyn::truth(on);  SNK_CHECK_GC(129);
@@ -393,8 +444,26 @@ SNK_SMALL void Lazy::init_(Any on)
 // L130: def __getattr__(self, name):
 Any Lazy::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 130, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("early")), is_1))
+                break;
+            if (is_1) {
+                return py::box(str("asked"));
+            }
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("table")), is_2))
+                break;
+            if (is_2)
+                break;
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__getattr__", snk_file_, 130};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_table_1{"table"};
     static constinit const py::dyn::Site site_table_2{"table"};
             SNK_ROOTS(this, name, (Any) tmp_3, (Any) tmp_4);

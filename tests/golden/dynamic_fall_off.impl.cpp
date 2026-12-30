@@ -54,8 +54,43 @@ SNK_SMALL Any sign(Int x)
 // L12: def find(xs, y):
 Any find(list<Int> xs, Int y)
 {
-    SNK_DEF("find", 12, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t y_1 = 0;
+            if (!py::quick_int(y, y_1))
+                break;
+            const std::int64_t size_1 = py::dyn::quick_size(xs);
+            bool left_1 = false;
+            for (std::int64_t i_1 = 0; i_1 < size_1; i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t i_2 = i_1;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(i_2, py::dyn::quick_size(xs), at_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t item_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(xs, at_1), item_1)) {
+                    left_1 = true;
+                    break;
+                }
+                if (item_1 == y_1) {
+                    return py::box(Int(i_2));
+                }
+                continue;
+            }
+            if (left_1)
+                break;
+            return Any();
+        }
+    }
+    static constexpr py::Function fn_{"find", snk_file_, 12};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L13: for i in range(len(xs)):
     //          if xs[i] == y:
     //              return i

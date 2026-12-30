@@ -354,10 +354,143 @@ list<Int> doubled(Int n)
 // L33: def leaves(n, step):
 std::pair<str, Int> leaves(Int n, Int step)
 {
-    SNK_DEF("leaves", 33, std::pair<str, Int>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            std::int64_t step_1 = 0;
+            if (!py::quick_int(step, step_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(0, 1, n_2))
+                break;
+            if (step_1 == 0) {
+                break;
+            }
+            std::int64_t n_3 = 0;
+            if (!py::quick_sub(n_1, 0, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::quick_add(n_3, step_1, n_4))
+                break;
+            if (step_1 > 0) {
+                std::int64_t n_5 = 0;
+                if (!py::quick_sub(n_4, 1, n_5))
+                    break;
+                std::int64_t n_6 = 0;
+                if (!py::quick_floordiv(n_5, step_1, n_6))
+                    break;
+                bool left_1 = false;
+                std::int64_t i_2 = n_2;
+                bool broke35 = false;
+                for (std::int64_t i_1 = 0; i_1 < n_6; i_1++) {
+                    if (py::quick_poll()) {
+                        left_1 = true;
+                        break;
+                    }
+                    const std::int64_t i_3 = i_2;
+                    const bool broke35_2 = broke35;
+                    const std::int64_t part_range_at_35 = i_1;
+                    std::int64_t n_7 = 0;
+                    if (!py::quick_mul(part_range_at_35, step_1, n_7)) {
+                        left_1 = true;
+                        break;
+                    }
+                    std::int64_t n_8 = 0;
+                    if (!py::quick_add(0, n_7, n_8)) {
+                        left_1 = true;
+                        break;
+                    }
+                    if (n_8 == 6) {
+                        i_2 = n_8;
+                        broke35 = true;
+                        break;
+                    }
+                    std::int64_t n_9 = 0;
+                    if (!py::quick_mod(n_8, 4, n_9)) {
+                        left_1 = true;
+                        break;
+                    }
+                    if (n_9 == 0) {
+                        i_2 = n_8;
+                        continue;
+                    }
+                    i_2 = n_8;
+                    continue;
+                }
+                if (left_1)
+                    break;
+                const std::int64_t i_4 = i_2;
+                const bool broke35_3 = broke35;
+                if (broke35_3) {
+                    return std::pair<str, Int>{str("left"), Int(i_4)};
+                }
+                return std::pair<str, Int>{str("ended"), Int(i_4)};
+            }
+            std::int64_t n_10 = 0;
+            if (!py::quick_sub(0, 1, n_10))
+                break;
+            std::int64_t n_11 = 0;
+            if (!py::quick_sub(n_4, n_10, n_11))
+                break;
+            std::int64_t n_12 = 0;
+            if (!py::quick_floordiv(n_11, step_1, n_12))
+                break;
+            bool left_2 = false;
+            std::int64_t i_6 = n_2;
+            bool broke35_4 = false;
+            for (std::int64_t i_5 = 0; i_5 < n_12; i_5++) {
+                if (py::quick_poll()) {
+                    left_2 = true;
+                    break;
+                }
+                const std::int64_t i_7 = i_6;
+                const bool broke35_5 = broke35_4;
+                const std::int64_t part_range_at_35_2 = i_5;
+                std::int64_t n_13 = 0;
+                if (!py::quick_mul(part_range_at_35_2, step_1, n_13)) {
+                    left_2 = true;
+                    break;
+                }
+                std::int64_t n_14 = 0;
+                if (!py::quick_add(0, n_13, n_14)) {
+                    left_2 = true;
+                    break;
+                }
+                if (n_14 == 6) {
+                    i_6 = n_14;
+                    broke35_4 = true;
+                    break;
+                }
+                std::int64_t n_15 = 0;
+                if (!py::quick_mod(n_14, 4, n_15)) {
+                    left_2 = true;
+                    break;
+                }
+                if (n_15 == 0) {
+                    i_6 = n_14;
+                    continue;
+                }
+                i_6 = n_14;
+                continue;
+            }
+            if (left_2)
+                break;
+            const std::int64_t i_8 = i_6;
+            const bool broke35_6 = broke35_4;
+            if (broke35_6) {
+                return std::pair<str, Int>{str("left"), Int(i_8)};
+            }
+            return std::pair<str, Int>{str("ended"), Int(i_8)};
+        }
+    }
+    static constexpr py::Function fn_{"leaves", snk_file_, 33};
+    SNK_FRAME(std::pair<str, Int>);
+    SNK_ENTER();
     Int i = -1;
-    bool broke35_4 = false;
+    bool broke35_4_2 = false;
     std::int64_t part_range_start = 0;
     Int part_range_stop = n;
     Int part_range_step = step;
@@ -415,7 +548,7 @@ std::pair<str, Int> leaves(Int n, Int step)
             i = py::own::add<2>(py::small(part_range_start), part_range_at_big_1 * part_range_step);
                     SNK_KEEP(i);
             if (i == 6) {
-                broke35_4 = true;
+                broke35_4_2 = true;
                 break;
             }
             if (static_cast<std::int64_t>(i.low_bits() & 3ULL) == 0) {
@@ -429,7 +562,7 @@ std::pair<str, Int> leaves(Int n, Int step)
             i = py::own::add<2>(py::small(part_range_start), Int(part_range_at) * part_range_step);
                     SNK_KEEP(i);
             if (i == 6) {
-                broke35_4 = true;
+                broke35_4_2 = true;
                 break;
             }
             if (static_cast<std::int64_t>(i.low_bits() & 3ULL) == 0) {
@@ -437,7 +570,7 @@ std::pair<str, Int> leaves(Int n, Int step)
             }
         }
     }
-    if (!broke35_4) {
+    if (!broke35_4_2) {
         return {"ended", i};
     }
     return {"left", i};

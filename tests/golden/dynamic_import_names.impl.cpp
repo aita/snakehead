@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_import_names;
@@ -44,8 +45,24 @@ SNK_SMALL void V::init_(Int v)
 // L28: def __eq__(self, o):
 SNK_SMALL bool V::eq_(Any o)
 {
-    SNK_DEF("__eq__", 28, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(this->v, v_1))
+                break;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_1 = py::dyn::as_a<V>(o);
+            std::int64_t v_2 = 0;
+            if (!py::quick_int(object_1->v, v_2))
+                break;
+            return v_1 == v_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 28};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L28: return self.v == o.v
@@ -58,8 +75,24 @@ SNK_SMALL bool V::eq_(Any o)
 // L29: def __lt__(self, o):
 SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 29, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(this->v, v_1))
+                break;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_1 = py::dyn::as_a<V>(o);
+            std::int64_t v_2 = 0;
+            if (!py::quick_int(object_1->v, v_2))
+                break;
+            return v_1 < v_2;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 29};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L29: return self.v < o.v

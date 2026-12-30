@@ -9,6 +9,7 @@
 //         values.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -30,8 +31,31 @@ constexpr const char* snk_file_ = "dynamic_re_any_patterns.py";
 // L5: def rx(p):
 SNK_SMALL Any rx(Any p)
 {
-    SNK_DEF("rx", 5, Any);  SNK_ROOTS(p);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any cache_1 = dynamic_re_any_patterns::cache;
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(p, cache_1, in_1))
+                break;
+            if (!in_1)
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(p, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(cache_1, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(cache_1, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"rx", snk_file_, 5};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(p);
     // L6: if p not in cache: cache[p] = re.compile(p)
     bool tmp_1 = py::dyn::is_not_in(p, dynamic_re_any_patterns::cache);  SNK_CHECK_GC(6);
     if (tmp_1) {

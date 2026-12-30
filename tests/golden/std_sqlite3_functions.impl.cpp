@@ -334,11 +334,26 @@ Any busy(Any x)
         comp.append(value_1);
     }
     std_sqlite3_functions::kept.append(comp);  SNK_DROP(comp);
-    // L85: if x % 5 == 0:
-    //          gc.collect()
-    Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
-    if (tmp_3) {
+    bool value_2;
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(x, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_mod(n_1, 5, n_2))
+            break;
+        value_2 = n_2 == 0;
+        quick_1 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_1) {
+        Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
+        bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
+        value_2 = tmp_3;  SNK_CHECK(85);
+    }
+    if (value_2) {
         ::snk::gc::collect(2);  SNK_CHECK(86);
     }
     // L87: return "v" + str(x)

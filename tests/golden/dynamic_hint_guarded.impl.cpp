@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -37,8 +38,23 @@ SNK_SMALL void Holder::init_(Any v)
 // L101: def go(self):
 SNK_SMALL Any Holder::go()
 {
-    SNK_DEF("go", 101, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const bool ok_1 = this->ok;
+            if (ok_1) {
+                const Any v_1 = this->v;
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(v_1, n_1))
+                    break;
+                return py::box(Int(n_1));
+            }
+            return py::box(str("no"));
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 101};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     if (this->ok) {
         // L103: return f(self.v)
         Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(103);
@@ -405,8 +421,18 @@ Any tried(Any v)
 // L83: def inner(x):
 SNK_SMALL Int inner(Any x)
 {
-    SNK_DEF("inner", 83, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(x, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"inner", snk_file_, 83};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L84: return f(x)
     Int tmp_1 = py::dyn::to_int(x);  SNK_CHECK(84);
     return dynamic_hint_guarded::f(tmp_1);
@@ -456,8 +482,19 @@ SNK_SMALL Int by_name(Holder* o, Any v)
 // L120: def reads():
 SNK_SMALL Int reads()
 {
-    SNK_DEF("reads", 120, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any word_1 = dynamic_hint_guarded::word;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(word_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"reads", snk_file_, 120};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L121: return f(word)
     Int tmp_1 = py::dyn::to_int(dynamic_hint_guarded::word);  SNK_CHECK(121);
     return dynamic_hint_guarded::f(tmp_1);

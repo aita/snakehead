@@ -2281,6 +2281,162 @@ SNAKEHEAD_INLINE bool truth(Any a)
     return truth_of(a);
 }
 
+// -- the quick way through a small function (compiler/ocaml/src/lower/twin.ml, docs/design/quick-functions.md) ------------
+//
+// Each says whether it could: false, and the function's own body runs. None runs any of the program's code, raises, or allocates.
+
+SNAKEHEAD_INLINE bool quick_float(const Any& a, double& out)
+{
+    if (a.type() != &float_type) [[unlikely]]
+        return false;
+    out = a.float_value();
+    return true;
+}
+SNAKEHEAD_INLINE bool quick_small(const Any& a, std::int64_t& out)
+{
+    return a.type() == &int_type && snakehead::quick_int(a.int_value(), out);
+}
+SNAKEHEAD_INLINE bool quick_bool(const Any& a, bool& out)
+{
+    if (a.type() != &bool_type) [[unlikely]]
+        return false;
+    out = a.bool_value();
+    return true;
+}
+// an int that a double holds exactly
+SNAKEHEAD_INLINE bool quick_exact(std::int64_t v, double& out)
+{
+    out = static_cast<double>(v);
+    return v >= -(std::int64_t{1} << 53) && v <= std::int64_t{1} << 53;
+}
+SNAKEHEAD_INLINE bool quick_real(const Any& a, double& out)
+{
+    if (a.type() == &float_type) [[likely]] {
+        out = a.float_value();
+        return true;
+    }
+    std::int64_t v;
+    return quick_small(a, v) && quick_exact(v, out);
+}
+// two operands of which one is a float at least: what + - * give is one
+SNAKEHEAD_INLINE bool quick_floats(const Any& a, const Any& b, double& x, double& y)
+{
+    if (a.type() == &float_type && b.type() == &float_type) [[likely]] {
+        x = a.float_value();
+        y = b.float_value();
+        return true;
+    }
+    return (a.type() == &float_type || b.type() == &float_type) && quick_real(a, x) && quick_real(b, y);
+}
+// a sum or a product of doubles that ints perhaps are the values of: the int would be of this value
+SNAKEHEAD_INLINE bool quick_sum(double r) { return r >= -9007199254740992.0 && r <= 9007199254740992.0; }
+SNAKEHEAD_INLINE bool quick_product(double r) { return quick_sum(r) && !(r == 0.0 && std::signbit(r)); }
+#define SNK_DYN_QUICK(NAME, SYMBOL)                                                                                    \
+    SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, Any& out)                                                   \
+    {                                                                                                                  \
+        if (two_small(a, b)) {                                                                                         \
+            std::int64_t r = 0;                                                                                        \
+            if (!snakehead::NAME(a.int_value().value(), b.int_value().value(), r)) [[unlikely]]                        \
+                return false;                                                                                          \
+            out = Any::of_int(Int(r));                                                                                 \
+            return true;                                                                                               \
+        }                                                                                                              \
+        double x, y;                                                                                                   \
+        if (!quick_floats(a, b, x, y)) [[unlikely]]                                                                    \
+            return false;                                                                                              \
+        out = Any::of_float(x SYMBOL y);                                                                               \
+        return true;                                                                                                   \
+    }
+#if SNAKEHEAD_BIGINT
+SNK_DYN_QUICK(quick_add, +)
+SNK_DYN_QUICK(quick_sub, -)
+SNK_DYN_QUICK(quick_mul, *)
+#endif
+#undef SNK_DYN_QUICK
+// an operation of two small ints
+template <bool (*Of)(std::int64_t, std::int64_t, std::int64_t&)>
+SNAKEHEAD_INLINE bool quick_ints(const Any& a, const Any& b, Any& out)
+{
+    std::int64_t x, y, r = 0;
+    if (!quick_small(a, x) || !quick_small(b, y) || !Of(x, y, r)) [[unlikely]]
+        return false;
+    out = Any::of_int(Int(r));
+    return true;
+}
+// a ** 2
+SNAKEHEAD_INLINE bool quick_finite(double r) { return r <= 1.7976931348623157e308 && r >= -1.7976931348623157e308; }
+SNAKEHEAD_INLINE bool quick_square(const Any& a, Any& out)
+{
+#if SNAKEHEAD_BIGINT
+    if (a.type() == &int_type)
+        return quick_ints<snakehead::quick_mul>(a, a, out);
+#endif
+    if (a.type() != &float_type) [[unlikely]]
+        return false;
+    const double r = snakehead::squared(a.float_value());
+    out = Any::of_float(r);
+    return quick_finite(r);
+}
+// the items of a list or a tuple of dynamic code
+SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
+{
+    if (a.type() != &tuple_type && (a.type() != &ListObject<Any>::descriptor || is_lent(a.object_unchecked()) || watching_lists)) [[unlikely]]
+        return false;
+    n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
+    return true;
+}
+SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
+// a small int in a list or a tuple of ints, strs and Nones
+bool quick_contains(const Any& x, const Any& c, bool& out);
+// == of two values that are no objects of the program's
+bool quick_same(const Any& a, const Any& b, bool& out);
+#define SNK_DYN_QUICK(NAME, SYMBOL, REST)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, bool& out)                                                  \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]] {                                                                              \
+            out = a.int_value().value() SYMBOL b.int_value().value();                                                  \
+            return true;                                                                                               \
+        }                                                                                                              \
+        double x, y;                                                                                                   \
+        if (!quick_real(a, x) || !quick_real(b, y)) [[unlikely]]                                                       \
+            return REST;                                                                                               \
+        out = x SYMBOL y;                                                                                              \
+        return true;                                                                                                   \
+    }
+SNK_DYN_QUICK(quick_eq, ==, quick_same(a, b, out))
+SNK_DYN_QUICK(quick_ne, !=, quick_same(a, b, out) && (out = !out, true))
+SNK_DYN_QUICK(quick_lt, <, false)
+SNK_DYN_QUICK(quick_le, <=, false)
+SNK_DYN_QUICK(quick_gt, >, false)
+SNK_DYN_QUICK(quick_ge, >=, false)
+#undef SNK_DYN_QUICK
+SNAKEHEAD_INLINE bool quick_truth(const Any& a, bool& out)
+{
+    if (a.type() == &bool_type)
+        out = a.bool_value();
+    else if (a.is_none())
+        out = false;
+    else if (double x; quick_real(a, x))
+        out = x != 0.0;
+    else
+        return false;
+    return true;
+}
+// whether an object has no attributes of its own, which would go before its class's methods
+template <class C>
+SNAKEHEAD_INLINE bool quick_plain(const C* o)
+{
+    if constexpr (requires { o->dyn_attrs_; })
+        return o->dyn_attrs_.is_none();
+    else
+        return true;
+}
+// a list's items, nobody changing it
+template <class T>
+SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
+template <class T>
+SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
 extern const Descriptor unbound_desc;
@@ -2474,6 +2630,8 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
         return a->call(o.object_unchecked(), args.begin());
     return callmethod_of(s, o, args);
 }
+// o.name(args..., *last), the last of args the values that are spread
+Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
@@ -2798,7 +2956,19 @@ inline Int len(Any a)
     return len_other(a);
 }
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
-Any unpacked(Any v, std::int64_t n);
+Any unpacked_other(Any v, std::int64_t n);
+// ... where v is a tuple, or a list that no other thread reaches, of n items (as len() looks at them)
+inline bool unpacks(const Any& v, std::int64_t n)
+{
+    return ((v.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(v.object_unchecked())) || v.type() == &tuple_type)
+           && static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(v.object_unchecked())->items.size()) == n;
+}
+inline Any unpacked(Any v, std::int64_t n)
+{
+    if (unpacks(v, n)) [[likely]]
+        return v;
+    return unpacked_other(v, n);
+}
 // min(a, b) and max(a, b)
 Any lesser(Any a, Any b);
 Any greater(Any a, Any b);
@@ -2806,6 +2976,9 @@ Any greater(Any a, Any b);
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
+// o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
+void aug_item(Op op, Any o, Any key, Any v);
+void bump(Any d, Any key, Any v);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
@@ -2835,8 +3008,9 @@ public:
     SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
     friend Loop loop(Any v);
+    friend Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
     bool step(Any& out);
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
@@ -2844,6 +3018,9 @@ private:
     Of of_ = Of::nothing;
 };
 Loop loop(Any v);
+// for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out), of a loop that looks at each pair and gives it to aug_item()
+// alone: the pair is one again and again, and lists are read where they are, until code of the program's is about to run (before_own_code)
+Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
 SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
 
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another

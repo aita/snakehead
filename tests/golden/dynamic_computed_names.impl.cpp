@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_computed_names;
@@ -31,8 +32,28 @@ SNK_SMALL void P::init_(Any x)
 // L9: def twice(self, n):
 Any P::twice(Any n)
 {
-    SNK_DEF("twice", 9, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, n, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, n, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 9};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L10: return self.x * n
     Any tmp_1 = py::dyn::mul(this->x, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     return tmp_1;
@@ -122,15 +143,15 @@ Int fib(Int n)
     SNK_DEF_RECURSIVE("fib", 21, Int);
 
     // L22: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) fib_1);
+    Int value_2;  SNK_ROOTS(n, value_2, (Int) fib_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_2 = n;  SNK_KEEP(value_2);
     } else {
         Int fib_1 = dynamic_computed_names::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(22);
         Int fib_2 = dynamic_computed_names::fib(n - 2);  SNK_CHECK(22);
-        value_1 = fib_1 + fib_2;  SNK_KEEP(value_1);
+        value_2 = fib_1 + fib_2;  SNK_KEEP(value_2);
     }
-    return value_1;
+    return value_2;
 }
 
 // dynamic_computed_names.py's top, which the initialisation runs.

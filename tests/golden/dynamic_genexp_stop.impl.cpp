@@ -8,6 +8,7 @@
 // A StopIteration raised inside a generator expression of dynamic code is a RuntimeError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_genexp_stop;
@@ -25,8 +26,21 @@ constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
 // L5: def stop(x):
 SNK_SMALL Any stop(Any x)
 {
-    SNK_DEF("stop", 5, Any);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(x, py::box(Int(7)), is_1))
+                break;
+            if (is_1) {
+                return x;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"stop", snk_file_, 5};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L6: if x == 7:
     //         return x
     bool tmp_1 = py::dyn::eq(x, py::box(Int(7)));  SNK_CHECK_GC(6);

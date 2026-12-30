@@ -73,8 +73,29 @@ SNK_SMALL Int Same::hash_()
 // L17: def __eq__(self, other):
 SNK_SMALL bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 17, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            if (py::dyn::is_a<Same>(other)) {
+                if (!py::dyn::is_a<Same>(other))
+                    break;
+                Same* const object_1 = py::dyn::as_a<Same>(other);
+                const Any n_2 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                    break;
+                return is_1;
+            }
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(n_1, other, is_2))
+                break;
+            return is_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 17};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L18: return self.n == (other.n if isinstance(other, Same) else other)
     Any snk_u = this->n;

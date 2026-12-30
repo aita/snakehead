@@ -76,8 +76,19 @@ SNK_SMALL void Ix::init_(Any i)
 // L27: def __index__(self):
 SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 27, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any i_1 = this->i;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(i_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"__index__", snk_file_, 27};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L28: return self.i
     Int tmp_1 = py::dyn::to_int(this->i);  SNK_CHECK(28);
     return tmp_1;

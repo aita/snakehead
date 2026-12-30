@@ -139,8 +139,30 @@ Int Key::hash_()
 // L43: def __eq__(self, other):
 SNK_SMALL bool Key::eq_(Any other)
 {
-    SNK_DEF("__eq__", 43, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Key>(other)) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(this->n, n_1))
+                    break;
+                if (!py::dyn::is_exactly<Key>(other))
+                    break;
+                Key* const object_1 = py::dyn::as_a<Key>(other);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                if (n_1 == n_2) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 43};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
             SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_1);

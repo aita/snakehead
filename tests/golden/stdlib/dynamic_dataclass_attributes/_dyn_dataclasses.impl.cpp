@@ -34,8 +34,23 @@ using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 // L16: def __init__(self, name, options):
 void Field::init_(Any name, Any options)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(options, n_1))
+            break;
+        const std::int64_t n_2 = n_1 & 8;
+        const std::int64_t n_3 = n_1 & 1;
+        const std::int64_t n_4 = n_1 & 2;
+        const std::int64_t n_5 = n_1 & 16;
+        this->name = py::stored<Any>(this, name);
+        this->init = py::stored<Any>(this, py::box(n_2 != 0));
+        this->repr = py::stored<Any>(this, py::box(n_3 != 0));
+        this->compare = py::stored<Any>(this, py::box(n_4 != 0));
+        this->kw_only = py::stored<Any>(this, py::box(n_5 != 0));
+        return;
+    }
     SNK_LIB_FRAME(void);
-
     this->name = py::stored<Any>(this, name);
             SNK_ROOTS_IN(py::ctx(), this, options, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) tmp_7);

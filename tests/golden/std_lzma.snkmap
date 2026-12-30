@@ -2191,91 +2191,91 @@ file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
 file lzma.impl.cpp ../../stdlib/lzma.py
-48 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
-52 47 self._snk_format: int = format
-53 48 self._snk_filters: list[Any] | None = filters
-56 49 self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
-63 51 def decompress(self, data: bytes, max_length: int) -> bytes:
-68 52 return self._snk_stream.decompress(data, max_length)
-73 54 def ended(self) -> bool:
-75 55 return self._snk_stream.eof
-79 57 def needs_input(self) -> bool:
-81 58 return self._snk_stream.needs_input
-85 60 def unused_data(self) -> bytes:
-87 61 return self._snk_stream.unused_data
-91 63 def another(self) -> Decoder:
-96 64 return _LzmaDecoder(self._snk_format, self._snk_filters)
-102 66 def follows(self, data: bytes, max_length: int) -> bytes | None:
-107 67 try:
-109 68 return self._snk_stream.decompress(data, max_length)
-l 108 111
-112 70 return None
-l 112 113
-114 67 try:
-165 83 def __init__(self, filename: str | PathLike | _BinaryBase, mode: str = "r", *, format: int | None = None, check: int = -1,
-172 127 compressor: LZMACompressor | None = None
-173 128 decoder: _LzmaDecoder | None = None
-176 129 if mode == "r" or mode == "rb":
-177 130 if check != -1:
-180 131 raise ValueError("Cannot specify an integrity check when opening a file for reading")
-185 132 if preset is not None:
-188 133 raise ValueError("Cannot specify a preset compression level when opening a file for reading")
-194 134 elif mode in ("w", "wb", "a", "ab", "x", "xb"):
-196 135 compressor = LZMACompressor(FORMAT_XZ if format is None else format, check, preset, filters)
-201 137 raise ValueError(f"Invalid mode: {mode!r}")
-206 138 super().__init__(underlying(filename, mode[:1] + "b"), not isinstance(filename, _BinaryBase))
-210 139 self._compressor: LZMACompressor | None = compressor
-211 140 if compressor is None:
-212 141 try:
-214 142 decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
-l 213 219
-220 144 self._snk_abandon()
-222 145 raise
-l 220 223
-224 146 self._snk_reader = DecompressReader(self._fp, decoder)
-229 148 self._snk_finish_when_dropped()
-234 150 def __enter__(self) -> "LZMAFile":
-240 151 if self.closed:
-243 152 raise ValueError("I/O operation on closed file.")
-246 153 return self
-250 155 def _snk_packed(self, data: bytes) -> bytes:
-255 156 return b"" if self._compressor is None else self._compressor.compress(data)
-267 158 def _snk_rest(self) -> bytes:
-272 159 return b"" if self._compressor is None else self._compressor.flush()
-287 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
-295 177 """Open an LZMA-compressed file in binary or text mode.
-298 199 text = check_text(mode, encoding, errors, newline, "'")
-305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
-310 201 if text:
-313 202 return as_text(file, encoding, errors, newline)
-324 203 return file
-331 21 import io
-335 25 from _lzma import (
-336 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-337 0 
-343 21 import io
-g 424
-425 21 import io
-g 430
-431 21 import io
-g 435
-436 21 import io
+49 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
+53 47 self._snk_format: int = format
+54 48 self._snk_filters: list[Any] | None = filters
+57 49 self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
+64 51 def decompress(self, data: bytes, max_length: int) -> bytes:
+69 52 return self._snk_stream.decompress(data, max_length)
+74 54 def ended(self) -> bool:
+76 55 return self._snk_stream.eof
+80 57 def needs_input(self) -> bool:
+82 58 return self._snk_stream.needs_input
+86 60 def unused_data(self) -> bytes:
+88 61 return self._snk_stream.unused_data
+92 63 def another(self) -> Decoder:
+97 64 return _LzmaDecoder(self._snk_format, self._snk_filters)
+103 66 def follows(self, data: bytes, max_length: int) -> bytes | None:
+108 67 try:
+110 68 return self._snk_stream.decompress(data, max_length)
+l 109 112
+113 70 return None
+l 113 114
+115 67 try:
+166 83 def __init__(self, filename: str | PathLike | _BinaryBase, mode: str = "r", *, format: int | None = None, check: int = -1,
+173 127 compressor: LZMACompressor | None = None
+174 128 decoder: _LzmaDecoder | None = None
+177 129 if mode == "r" or mode == "rb":
+178 130 if check != -1:
+181 131 raise ValueError("Cannot specify an integrity check when opening a file for reading")
+186 132 if preset is not None:
+189 133 raise ValueError("Cannot specify a preset compression level when opening a file for reading")
+195 134 elif mode in ("w", "wb", "a", "ab", "x", "xb"):
+197 135 compressor = LZMACompressor(FORMAT_XZ if format is None else format, check, preset, filters)
+202 137 raise ValueError(f"Invalid mode: {mode!r}")
+207 138 super().__init__(underlying(filename, mode[:1] + "b"), not isinstance(filename, _BinaryBase))
+211 139 self._compressor: LZMACompressor | None = compressor
+212 140 if compressor is None:
+213 141 try:
+215 142 decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
+l 214 220
+221 144 self._snk_abandon()
+223 145 raise
+l 221 224
+225 146 self._snk_reader = DecompressReader(self._fp, decoder)
+230 148 self._snk_finish_when_dropped()
+235 150 def __enter__(self) -> "LZMAFile":
+248 151 if self.closed:
+251 152 raise ValueError("I/O operation on closed file.")
+254 153 return self
+258 155 def _snk_packed(self, data: bytes) -> bytes:
+263 156 return b"" if self._compressor is None else self._compressor.compress(data)
+275 158 def _snk_rest(self) -> bytes:
+280 159 return b"" if self._compressor is None else self._compressor.flush()
+295 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
+303 177 """Open an LZMA-compressed file in binary or text mode.
+306 199 text = check_text(mode, encoding, errors, newline, "'")
+313 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
+318 201 if text:
+321 202 return as_text(file, encoding, errors, newline)
+332 203 return file
+339 21 import io
+343 25 from _lzma import (
+344 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+345 0 
+351 21 import io
+g 432
+433 21 import io
 g 438
 439 21 import io
-g 441
-442 21 import io
-g 444
-445 21 import io
-g 447
-448 21 import io
-g 481
-482 21 import io
-g 499
-500 21 import io
-g 502
-503 21 import io
-g 506
-507 21 import io
+g 443
+444 21 import io
+g 446
+447 21 import io
+g 449
+450 21 import io
+g 452
+453 21 import io
+g 455
+456 21 import io
+g 489
+490 21 import io
+g 507
+508 21 import io
+g 510
+511 21 import io
+g 514
+515 21 import io
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 54 def sqrt(x: float, /) -> float:

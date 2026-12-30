@@ -31,8 +31,34 @@ constexpr const char* snk_file_ = "dynamic_class_called.py";
 // L32: def __init__(self, x):
 SNK_SMALL void K::init_(Any x)
 {
-    SNK_DEF("__init__", 32, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (!x.is_none()) {
+                const py::Descriptor* type_1 = x.type();
+                if (type_1 == &N::descriptor) {
+                    N* const object_1 = py::dyn::as_a<N>(x);
+                    if (!py::dyn::quick_plain(object_1))
+                        break;
+                    const Any n_1 = object_1->n;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
+                        break;
+                    if (is_1) {
+                        this->x = py::stored<Any>(this, py::box(object_1));
+                        return;
+                    }
+                    break;
+                }
+                break;
+            }
+            this->x = py::stored<Any>(this, x);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 32};
+    SNK_FRAME(void);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x, (Any) tmp_1);
     if (!x.is_none()) {
         // L34: x.m()
@@ -172,8 +198,17 @@ SNK_SMALL void First::init_(Any x)
 // L83: def __init__(self, x):
 SNK_SMALL void Bare::init_(Any x)
 {
-    SNK_DEF("__init__", 83, void);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (!x.is_none())
+                break;
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 83};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(x);
     if (!x.is_none()) {
         dynamic_class_called::churn(x);  SNK_CHECK_GC(85);
     }
@@ -257,8 +292,22 @@ void N::init_(Any n)
 // L22: def m(self):
 Int N::m()
 {
-    SNK_DEF("m", 22, Int);  SNK_ROOTS(this, (Any) tmp_2, (N*) x, (Any) tmp_3, (Any) tmp_4);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
+                break;
+            if (is_1) {
+                return Int(1);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 22};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_2, (N*) x, (Any) tmp_3, (Any) tmp_4);
     // L23: if self.n == 0:
     //          return 1
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(23);

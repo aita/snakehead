@@ -5,25 +5,25 @@ file dynamic_len_large.impl.cpp dynamic_len_large.py
 27 7 def __init__(self, n):
 29 8 self.n = n
 33 10 def __len__(self):
-38 11 return self.n
-f 34 40 10 __len__
-43 13 def __index__(self):
-45 14 return 1
-49 17 def f(n):
-55 18 try:
-57 19 return len(C(n))
-l 56 61
-64 21 return type(e).__name__, str(e)
-l 62 69
-70 18 try:
-f 50 73 17 f
-76 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
-105 25 print(f(n))
-f 77 110 1 <module>
-114 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
-g 156
-157 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
-g 159
-160 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
-g 162
-163 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+49 11 return self.n
+f 34 51 10 __len__
+54 13 def __index__(self):
+56 14 return 1
+60 17 def f(n):
+66 18 try:
+68 19 return len(C(n))
+l 67 72
+75 21 return type(e).__name__, str(e)
+l 73 80
+81 18 try:
+f 61 84 17 f
+87 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+116 25 print(f(n))
+f 88 121 1 <module>
+125 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+g 167
+168 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+g 170
+171 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+g 173
+174 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):

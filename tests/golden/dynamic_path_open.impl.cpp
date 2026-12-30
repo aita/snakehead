@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -213,8 +214,27 @@ void go(Any p)
                 } SNK_END_TRY
             } SNK_FINALLY {
                 if (!_dyn_with_left_19_13) {
-                    py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13, {Any(), Any(), Any()});
-                            SNK_CHECK(19);
+                    bool quick_1 = false;
+                    while (!quick_1) {
+                        const py::Descriptor* type_1 = _dyn_with_mgr_19_13.type();
+                        if (type_1 == &::snk::tempfile::TemporaryDirectory::descriptor) {
+                            ::snk::tempfile::TemporaryDirectory* const object_1 =
+                                    py::dyn::as_a<::snk::tempfile::TemporaryDirectory>(
+                                    _dyn_with_mgr_19_13);
+                            if (!py::dyn::quick_plain(object_1))
+                                break;
+                            const bool _delete_1 = object_1->_delete;
+                            if (_delete_1)
+                                break;
+                            quick_1 = true;
+                            break;
+                        }
+                        break;
+                    }
+                    if (!quick_1) {
+                        py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13,
+                                {Any(), Any(), Any()});  SNK_CHECK(19);
+                    }
                 }
             } SNK_END_TRY
         }

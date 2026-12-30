@@ -12,6 +12,7 @@
 // reached through super().
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_abstract_family;
@@ -56,8 +57,96 @@ Any Shape::describe(Any prefix)
 // L21: def twice(self):
 SNK_SMALL Any Shape::twice()
 {
-    SNK_DEF("twice", 21, Any);  SNK_ROOTS(this, (Any) area_1, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &Shape::descriptor) {
+                break;
+            }
+            if (type_1 == &Circle::descriptor) {
+                std::int64_t r_1 = 0;
+                if (!py::quick_int(static_cast<Circle*>(this)->r, r_1))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::quick_mul(3, r_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_mul(n_1, r_1, n_2))
+                    break;
+                std::int64_t n_3 = 0;
+                if (!py::quick_mul(n_2, 2, n_3))
+                    break;
+                return py::box(Int(n_3));
+            }
+            if (type_1 == &Dot::descriptor) {
+                std::int64_t r_2 = 0;
+                if (!py::quick_int(static_cast<Dot*>(this)->r, r_2))
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::quick_mul(3, r_2, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_mul(n_4, r_2, n_5))
+                    break;
+                std::int64_t n_6 = 0;
+                if (!py::quick_mul(n_5, 2, n_6))
+                    break;
+                return py::box(Int(n_6));
+            }
+            break;
+        }
+        while (true) {
+            const py::Descriptor* type_3 = py::type_of(this);
+            if (type_3 == &Shape::descriptor) {
+                break;
+            }
+            if (type_3 == &Square::descriptor) {
+                const Any side_3 = static_cast<Square*>(this)->side;
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(side_3, side_3, sum_1))
+                    break;
+                Any sum_2 = {};
+                if (!py::dyn::quick_mul(sum_1, py::box(Int(2)), sum_2))
+                    break;
+                return sum_2;
+            }
+            if (type_3 == &Circle::descriptor) {
+                std::int64_t r_5 = 0;
+                if (!py::quick_int(static_cast<Circle*>(this)->r, r_5))
+                    break;
+                std::int64_t n_13 = 0;
+                if (!py::quick_mul(3, r_5, n_13))
+                    break;
+                std::int64_t n_14 = 0;
+                if (!py::quick_mul(n_13, r_5, n_14))
+                    break;
+                std::int64_t n_15 = 0;
+                if (!py::quick_mul(n_14, 2, n_15))
+                    break;
+                return py::box(Int(n_15));
+            }
+            if (type_3 == &Dot::descriptor) {
+                std::int64_t r_6 = 0;
+                if (!py::quick_int(static_cast<Dot*>(this)->r, r_6))
+                    break;
+                std::int64_t n_16 = 0;
+                if (!py::quick_mul(3, r_6, n_16))
+                    break;
+                std::int64_t n_17 = 0;
+                if (!py::quick_mul(n_16, r_6, n_17))
+                    break;
+                std::int64_t n_18 = 0;
+                if (!py::quick_mul(n_17, 2, n_18))
+                    break;
+                return py::box(Int(n_18));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 21};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) area_1, (Any) tmp_1);
     // L22: return self.area() * 2
     Any area_1 = area();  SNK_KEEP(area_1); SNK_CHECK_GC(22);
     Any tmp_1 = py::dyn::mul(area_1, py::box(Int(2)));
@@ -68,8 +157,20 @@ SNK_SMALL Any Shape::twice()
 // L26: def __init__(self, side):
 SNK_SMALL void Square::init_(Int side)
 {
-    SNK_DEF("__init__", 26, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t side_1 = 0;
+            if (!py::quick_int(side, side_1))
+                break;
+            this->name = py::stored<str>(this, str("square"));
+            this->side = py::stored<Any>(this, py::box(Int(side_1)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 26};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square");
     this->side = py::stored<Any>(this, py::box(side));
 }
@@ -77,8 +178,28 @@ SNK_SMALL void Square::init_(Int side)
 // L30: def area(self):
 SNK_SMALL Any Square::area()
 {
-    SNK_DEF("area", 30, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any side_2 = this->side;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(side_2, side_2, left_1, right_1))
+                break;
+            const double real_3 = left_1 * right_1;
+            return py::box(real_3);
+        }
+        while (true) {
+            const Any side_3 = this->side;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(side_3, side_3, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"area", snk_file_, 30};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L31: return self.side * self.side
     Any tmp_1 = py::dyn::mul(this->side, this->side);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     return tmp_1;
@@ -103,8 +224,20 @@ SNK_SMALL Any Square::describe(Any prefix)
 // L38: def __init__(self, r):
 SNK_SMALL void Circle::init_(Int r)
 {
-    SNK_DEF("__init__", 38, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t r_1 = 0;
+            if (!py::quick_int(r, r_1))
+                break;
+            this->name = py::stored<str>(this, str("circle"));
+            this->r = py::stored<Int>(this, Int(r_1));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 38};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("circle");
     this->r = py::stored<Int>(this, r);
 }
@@ -112,8 +245,23 @@ SNK_SMALL void Circle::init_(Int r)
 // L42: def area(self):
 SNK_SMALL Any Circle::area()
 {
-    SNK_LIB_DEF(Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t r_1 = 0;
+            if (!py::quick_int(this->r, r_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(3, r_1, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(n_1, r_1, n_2))
+                break;
+            return py::box(Int(n_2));
+        }
+    }
+    SNK_LIB_FRAME(Any);
+    SNK_ENTER();
     return py::box(snk_h_own_4_area_Circle());
 }
 
@@ -137,8 +285,17 @@ SNK_SMALL Any Circle::describe(Any prefix)
 // L50: def __init__(self):
 SNK_SMALL void Dot::init_()
 {
-    SNK_DEF("__init__", 50, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            this->name = py::stored<str>(this, str("circle"));
+            this->r = py::stored<Int>(this, Int(0));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 50};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Circle::init_(0);  SNK_CHECK(51);
 }
 

@@ -1,89 +1,89 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-46 16 class DictBase:
+46 24 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-36 19 def __init__(self):
-41 20 self._snk_d = {}
-46 22 def _snk_held(self):
-48 23 return self._snk_d
-52 25 def __len__(self):
-57 26 return len(self._snk_d)
-62 28 def __iter__(self):
-67 29 return iter(self._snk_d)
-72 31 def __reversed__(self):
-77 32 return reversed(self._snk_d)
-82 34 def __contains__(self, key):
-87 35 return key in self._snk_d
-92 37 def __getitem__(self, key):
-97 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-113 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-118 41 raise KeyError(key)
-122 43 def __setitem__(self, key, value):
-126 44 self._snk_d[key] = value
-130 46 def __delitem__(self, key):
-134 47 del self._snk_d[key]
-138 49 def __eq__(self, other):
-143 50 if isinstance(other, DictBase):
-145 51 return self._snk_d == other._snk_held()
-154 52 if isinstance(other, dict):
-163 53 return self._snk_d == other
-167 54 return NotImplemented
-172 56 def keys(self):
-178 57 return self._snk_d.keys()
-185 59 def values(self):
-191 60 return self._snk_d.values()
-198 62 def items(self):
-204 63 return self._snk_d.items()
-211 65 def get(self, key, default=None):
-218 66 return self._snk_d.get(key, default)
-226 68 def setdefault(self, key, default=None):
-233 69 return self._snk_d.setdefault(key, default)
-241 71 def pop(self, key, *default):
-253 72 if default:
-256 73 return self._snk_d.pop(key, default[0])
-265 74 return self._snk_d.pop(key)
-270 76 def popitem(self):
-276 77 return self._snk_d.popitem()
-283 79 def clear(self):
-288 80 self._snk_d.clear()
-294 82 def update(self, /, *args, **kwds):
-301 83 self._snk_merge(self._snk_d, "update", args, kwds)
-305 85 def _snk_merge(self, d, what, args, kwds):
-309 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-316 87 if len(args) > 1:
-319 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-329 89 for other in args:
-332 90 _fill(d, other)
-338 91 for key in kwds:
-342 92 d[key] = kwds[key]
-354 95 def _fill(d, other):
-362 97 if isinstance(other, DictBase):
-364 98 d.update(other._snk_held())
-370 100 d.update(other)
-379 0 
-384 800 def update(self, other=(), /, **kwds):
-390 0 
-g 445
-g 448
-g 451
-g 454
-g 457
-g 460
-g 463
-g 466
-g 469
-g 472
-g 475
-g 478
-g 481
-g 484
-g 487
-g 492
+36 27 def __init__(self):
+41 28 self._snk_d = {}
+46 30 def _snk_held(self):
+48 31 return self._snk_d
+52 33 def __len__(self):
+64 34 return len(self._snk_d)
+69 36 def __iter__(self):
+74 37 return iter(self._snk_d)
+79 39 def __reversed__(self):
+84 40 return reversed(self._snk_d)
+89 42 def __contains__(self, key):
+101 43 return key in self._snk_d
+106 45 def __getitem__(self, key):
+131 46 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+147 48 def __missing__(self, key) -> object:   # (a subclass may give any value)
+152 49 raise KeyError(key)
+156 51 def __setitem__(self, key, value):
+160 52 self._snk_d[key] = value
+164 54 def __delitem__(self, key):
+168 55 del self._snk_d[key]
+172 57 def __eq__(self, other):
+177 58 if isinstance(other, DictBase):
+179 59 return self._snk_d == other._snk_held()
+188 60 if isinstance(other, dict):
+197 61 return self._snk_d == other
+201 62 return NotImplemented
+206 64 def keys(self):
+212 65 return self._snk_d.keys()
+219 67 def values(self):
+225 68 return self._snk_d.values()
+232 70 def items(self):
+238 71 return self._snk_d.items()
+245 73 def get(self, key, default=None):
+252 74 return self._snk_d.get(key, default)
+260 76 def setdefault(self, key, default=None):
+267 77 return self._snk_d.setdefault(key, default)
+275 79 def pop(self, key, *default):
+287 80 if default:
+290 81 return self._snk_d.pop(key, default[0])
+299 82 return self._snk_d.pop(key)
+304 84 def popitem(self):
+310 85 return self._snk_d.popitem()
+317 87 def clear(self):
+322 88 self._snk_d.clear()
+328 90 def update(self, /, *args, **kwds):
+335 91 self._snk_merge(self._snk_d, "update", args, kwds)
+339 93 def _snk_merge(self, d, what, args, kwds):
+343 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+350 95 if len(args) > 1:
+353 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+363 97 for other in args:
+366 98 _fill(d, other)
+372 99 for key in kwds:
+376 100 d[key] = kwds[key]
+388 103 def _fill(d, other):
+396 105 if isinstance(other, DictBase):
+398 106 d.update(other._snk_held())
+404 108 d.update(other)
+413 0 
+418 812 def update(self, other=(), /, **kwds):
+424 0 
+g 479
+g 482
+g 485
+g 488
+g 491
+g 494
 g 497
-g 501
-g 504
-g 507
+g 500
+g 503
+g 506
+g 509
 g 512
+g 515
+g 518
+g 521
+g 526
+g 531
+g 535
+g 538
+g 541
+g 546
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 10 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -480,145 +480,145 @@ f 229 238 65 bad
 f 248 261 69 __getattr__
 264 81 def __init__(self, path=""): self.path = path
 270 82 def __getattr__(self, name): return Chain(f"{self.path}.{name}" if self.path else name)
-f 271 289 82 __getattr__
-292 83 def __call__(self, *a): return (self.path, a)
-f 293 298 83 __call__
-301 84 def __str__(self): return self.path
-f 302 308 84 __str__
-311 91 def __init__(self, inner): self.inner = inner
-317 92 def __getattr__(self, n):
-324 93 if n.startswith("__"): raise AttributeError(n)
-331 94 return getattr(self.inner, n)
-f 318 334 92 __getattr__
-337 95 def __len__(self): return 7
-343 103 def __getattr__(self, name): raise KeyError(name)
-f 344 349 103 __getattr__
-352 111 def __getattr__(self, name): return self.other
-f 353 360 111 __getattr__
-369 120 def __getattr__(self, name): return name * self.x
-f 370 377 120 __getattr__
-380 127 def __init__(self, on):
-384 128 self.on = on
-386 129 if on: self.early = 1
-f 381 391 127 __init__
-394 130 def __getattr__(self, name):
-402 131 if name == "early": return "asked"
-409 132 if name == "table":
-412 133 self.table = {"k": 1}
-416 134 return self.table
-421 135 raise AttributeError(name)
-f 395 422 130 __getattr__
-425 136 def use(self): return self.early, self.table, self.table is self.table
-f 426 441 136 use
-444 137 def fill(self): self.late = 3
-f 445 450 137 fill
-453 138 def peek(self): return self.late
-f 454 461 138 peek
-464 146 def size(self): return len(self.table) + self.gone
-f 465 478 146 size
-481 44 def call(*args, **kw): return (name, args, sorted(kw.items()))
-f 482 494 44 call
-497 122 def attrs(o, names): return [getattr(o, n) for n in names]
-f 498 508 122 attrs
-511 0 
-606 9 p = Proxy(Real())
-610 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
-625 11 try: p.nope
-l 626 627
-629 12 except AttributeError as e: print(e)
-l 628 631
-633 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
-644 21 r = Rec(a=1)
-649 22 print(r.a, r.b, hasattr(r, "_q"))
-659 31 c = Cfg({"width": 3, "height": 4})
-665 32 print(c.width, c.total())
-670 34 depth = 9
-674 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
-691 37 for o in (c, s):
-699 38 try: print(o.color)
-l 700 703
-704 39 except AttributeError as e: print("E", e)
-l 704 705
-708 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
-726 57 z = LazyValue(); print(z.value, z.value, z.n)
-737 58 try: z.other
-l 738 741
-743 59 except AttributeError as e: print(e)
-l 742 745
-747 72 g = G()
-751 73 print(g.a, g.ok, g.bad, g.other, g.a)
-765 74 g.other = 3; print(g.other);
-771 75 print(callable(getattr(g, "zz")), vars(g))
-780 76 try: print(g.zz())
-l 781 786
-788 77 except TypeError as e: print(e)
-l 787 790
-791 85 api = Chain()
-795 86 print(api.users.list(1), api.a.b.c, str(api.x))
-809 89 import copy
-810 96 w = W([3, 1, 2])
-815 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
-830 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
-857 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
-870 104 try: E().x
-l 871 872
-873 105 except KeyError as e: print("KeyError", e)
-l 873 874
-875 106 try: print(hasattr(E(), "x"))
-l 876 880
-881 107 except KeyError as e: print("KeyError", e)
-l 881 882
-883 108 try: print(getattr(E(), "x", 1))
-l 884 889
-890 109 except KeyError as e: print("KeyError", e)
-l 890 891
-892 112 try: Endless().x
-l 893 894
-895 113 except RecursionError: print("RecursionError")
-l 895 896
-897 121 p = P(2); print(p.ab, p.x, p, p == P(2))
-913 123 print(attrs(p, ["x", "y"]))
-917 139 a = Lazy(True); b = Lazy(False)
-926 140 print(a.use(), b.use(), a.early, b.early)
-937 141 try: a.peek()
-l 938 942
-943 142 except AttributeError as e: print("no", e)
-l 943 944
-946 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
-973 147 s = Sub(False)
-977 148 try: s.size
-l 978 981
-982 149 except AttributeError as e: print("no", e)
-l 982 983
-f 512 984 1 <module>
-988 0 
-g 1229
-g 1232
-g 1251
-g 1254
-g 1270
-g 1274
-g 1294
-g 1297
-g 1300
-g 1314
-g 1334
-g 1350
-g 1353
+f 271 301 82 __getattr__
+304 83 def __call__(self, *a): return (self.path, a)
+f 305 310 83 __call__
+313 84 def __str__(self): return self.path
+f 314 320 84 __str__
+323 91 def __init__(self, inner): self.inner = inner
+329 92 def __getattr__(self, n):
+336 93 if n.startswith("__"): raise AttributeError(n)
+343 94 return getattr(self.inner, n)
+f 330 346 92 __getattr__
+349 95 def __len__(self): return 7
+355 103 def __getattr__(self, name): raise KeyError(name)
+f 356 361 103 __getattr__
+364 111 def __getattr__(self, name): return self.other
+f 365 372 111 __getattr__
+381 120 def __getattr__(self, name): return name * self.x
+f 382 415 120 __getattr__
+418 127 def __init__(self, on):
+435 128 self.on = on
+437 129 if on: self.early = 1
+f 419 442 127 __init__
+445 130 def __getattr__(self, name):
+471 131 if name == "early": return "asked"
+478 132 if name == "table":
+481 133 self.table = {"k": 1}
+485 134 return self.table
+490 135 raise AttributeError(name)
+f 446 491 130 __getattr__
+494 136 def use(self): return self.early, self.table, self.table is self.table
+f 495 510 136 use
+513 137 def fill(self): self.late = 3
+f 514 519 137 fill
+522 138 def peek(self): return self.late
+f 523 530 138 peek
+533 146 def size(self): return len(self.table) + self.gone
+f 534 547 146 size
+550 44 def call(*args, **kw): return (name, args, sorted(kw.items()))
+f 551 563 44 call
+566 122 def attrs(o, names): return [getattr(o, n) for n in names]
+f 567 577 122 attrs
+580 0 
+675 9 p = Proxy(Real())
+679 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
+694 11 try: p.nope
+l 695 696
+698 12 except AttributeError as e: print(e)
+l 697 700
+702 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
+713 21 r = Rec(a=1)
+718 22 print(r.a, r.b, hasattr(r, "_q"))
+728 31 c = Cfg({"width": 3, "height": 4})
+734 32 print(c.width, c.total())
+739 34 depth = 9
+743 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
+760 37 for o in (c, s):
+768 38 try: print(o.color)
+l 769 772
+773 39 except AttributeError as e: print("E", e)
+l 773 774
+777 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
+795 57 z = LazyValue(); print(z.value, z.value, z.n)
+806 58 try: z.other
+l 807 810
+812 59 except AttributeError as e: print(e)
+l 811 814
+816 72 g = G()
+820 73 print(g.a, g.ok, g.bad, g.other, g.a)
+834 74 g.other = 3; print(g.other);
+840 75 print(callable(getattr(g, "zz")), vars(g))
+849 76 try: print(g.zz())
+l 850 855
+857 77 except TypeError as e: print(e)
+l 856 859
+860 85 api = Chain()
+864 86 print(api.users.list(1), api.a.b.c, str(api.x))
+878 89 import copy
+879 96 w = W([3, 1, 2])
+884 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
+899 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
+926 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
+939 104 try: E().x
+l 940 941
+942 105 except KeyError as e: print("KeyError", e)
+l 942 943
+944 106 try: print(hasattr(E(), "x"))
+l 945 949
+950 107 except KeyError as e: print("KeyError", e)
+l 950 951
+952 108 try: print(getattr(E(), "x", 1))
+l 953 958
+959 109 except KeyError as e: print("KeyError", e)
+l 959 960
+961 112 try: Endless().x
+l 962 963
+964 113 except RecursionError: print("RecursionError")
+l 964 965
+966 121 p = P(2); print(p.ab, p.x, p, p == P(2))
+982 123 print(attrs(p, ["x", "y"]))
+986 139 a = Lazy(True); b = Lazy(False)
+995 140 print(a.use(), b.use(), a.early, b.early)
+1006 141 try: a.peek()
+l 1007 1011
+1012 142 except AttributeError as e: print("no", e)
+l 1012 1013
+1015 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
+1042 147 s = Sub(False)
+1046 148 try: s.size
+l 1047 1050
+1051 149 except AttributeError as e: print("no", e)
+l 1051 1052
+f 581 1053 1 <module>
+1057 0 
+g 1298
+g 1301
+g 1320
+g 1323
+g 1339
+g 1343
+g 1363
+g 1366
 g 1369
-g 1388
-g 1406
-g 1410
-g 1413
-g 1417
-g 1439
-g 1442
-g 1445
-g 1460
-g 1473
-g 1492
-g 1519
-g 1522
-g 1525
-g 1528
-g 1531
+g 1383
+g 1403
+g 1419
+g 1422
+g 1438
+g 1457
+g 1475
+g 1479
+g 1482
+g 1486
+g 1508
+g 1511
+g 1514
+g 1529
+g 1542
+g 1561
+g 1588
+g 1591
+g 1594
+g 1597
+g 1600

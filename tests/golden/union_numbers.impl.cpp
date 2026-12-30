@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -145,14 +146,41 @@ list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b)
     bool tmp_7 = py::num::lt(a, 1);  SNK_CHECK(28);
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, a);
             SNK_KEEP(part_chained_1); SNK_DROP(b); SNK_GC();
-    bool tmp_8 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
-    bool and_1 = tmp_8;
-    if (and_1) {
-        bool tmp_9 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
-        and_1 = tmp_9;
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(py::box(Int(0)), part_chained_1, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(part_chained_1, py::box(Int(10)), is_2))
+                break;
+            if (is_2) {
+                value_2 = true;
+                quick_2 = true;
+                break;
+            }
+            value_2 = false;
+            quick_2 = true;
+            break;
+        }
+        value_2 = false;
+        quick_2 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_2) {
+        bool tmp_8 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
+        bool and_1 = tmp_8;
+        if (and_1) {
+            bool tmp_9 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
+            and_1 = tmp_9;
+        }
+        value_2 = and_1;
     }
             SNK_DROP(part_chained_1);
-    bool part_chained_1_result = and_1;
+    bool part_chained_1_result = value_2;
     bool tmp_10 = py::num::truth(a);  SNK_CHECK(28);
     bool tmp_11 = py::num::truth(a);  SNK_CHECK(28);
     return list<bool>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, part_chained_1_result,

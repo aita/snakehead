@@ -46,8 +46,18 @@ SNK_SMALL double F::snk_u_ZuZufloat_Zu()
 // L254: def __eq__(self, o):
 SNK_SMALL bool E::eq_(Any o)
 {
-    SNK_DEF("__eq__", 254, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(o, py::box(Int(2)), is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 254};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(o);
     // L255: return o == 2
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(255);

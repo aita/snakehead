@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file dynamic_flow_converted.cppm dynamic_flow_converted.py
-39 7 class Node:
-54 14 class Leaf(Node):
-65 22 class Queue:
-81 39 class Even:
-104 53 def start(state, work):
-108 54 return Queue(work, state)
-f 105 109 53 start
-111 53 def start(state, work):
-115 54 return Queue(work, state)
-f 112 116 53 start
+40 7 class Node:
+55 14 class Leaf(Node):
+66 22 class Queue:
+82 39 class Even:
+105 53 def start(state, work):
+120 54 return Queue(work, state)
+f 106 121 53 start
+123 53 def start(state, work):
+134 54 return Queue(work, state)
+f 124 135 53 start
 file dynamic_flow_converted.impl.cpp dynamic_flow_converted.py
 28 8 def __init__(self, key, value):
 32 9 self.key = key
@@ -17,94 +17,94 @@ file dynamic_flow_converted.impl.cpp dynamic_flow_converted.py
 34 11 self.next = None
 f 29 35 8 __init__
 38 15 def weight(self):
-43 16 return self.value * 2
-f 39 45 15 weight
-48 42 def __init__(self, n):
-50 43 self.n = n
-54 45 def __eq__(self, other):
-56 46 return other is None and self.n % 2 == 0
-60 23 def __init__(self, first, state):
-62 24 self.first = first
-63 25 self.state = state
-67 27 def add(self, node):
-74 28 node.next = NO_NODE
-79 29 if NO_NODE == self.first:
-81 30 self.first = node
-82 31 return node
-84 32 at = self.first
-87 33 while at.next is not NO_NODE:
-93 34 at = at.next
-96 35 at.next = node
-101 36 return self.first
-f 68 102 27 add
-105 49 def idle(state, work):
-110 50 return start(state, work)
-f 106 113 49 idle
-116 57 def pick(n):
-121 58 return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
-f 117 128 57 pick
-131 61 def scale(x):
-136 62 return x * 2
-f 132 138 61 scale
-141 65 def chain(items):
-148 66 head = None
-149 67 for i, x in enumerate(items):
-155 68 node = Leaf(i, x) if i % 2 else Node(i, x)
-164 69 node.next = head
-168 70 head = node
-170 71 return head
-f 142 171 65 chain
-174 74 def first_of(n):
-179 75 return Node(n, n) if n else NO_NODE
-f 175 188 74 first_of
-191 78 def three():
-193 79 return 3
-197 82 def with_default(d, k=three()):
-209 83 return held_in(d)["count"], k
-f 198 212 82 with_default
-215 86 def held_in(d):
-217 87 return d
-221 90 def total(node):
-227 91 n = 0
-229 92 while node is not None:
-231 93 n += node.key
-234 94 node = node.next
-238 95 return n
-f 222 239 90 total
-242 98 def main():
-252 99 for i in range(4):
-267 100 print(repr(scale(pick(i))), type(pick(i)).__name__)
-279 101 head = chain([3, 4, 5])
-281 102 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
-285 103 back = held["head"]
-286 104 back.value = "changed"
-291 105 print(head.value, back is head, total(back), total(held["head"].next))
-301 106 count, flag, rate = held["count"], held["flag"], held["rate"]
-308 107 print(with_default(held), with_default(held, 4))
-314 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
-321 109 held["count"] = 2.0
-323 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
-336 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
-348 112 a = idle(1, NO_NODE)
-351 113 b = start(True, Leaf(7, 8))
-355 114 first = Node(1, 2)
-358 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
-369 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
-f 243 386 98 main
-389 19 NO_NODE = None
-395 82 def with_default(d, k=three()):
-398 119 main()
-f 390 399 1 <module>
-403 19 NO_NODE = None
-g 480
-481 19 NO_NODE = None
-g 494
-495 19 NO_NODE = None
-g 513
-514 19 NO_NODE = None
-g 516
-517 19 NO_NODE = None
-g 539
-540 19 NO_NODE = None
-g 543
-544 19 NO_NODE = None
+62 16 return self.value * 2
+f 39 64 15 weight
+67 42 def __init__(self, n):
+69 43 self.n = n
+73 45 def __eq__(self, other):
+75 46 return other is None and self.n % 2 == 0
+79 23 def __init__(self, first, state):
+81 24 self.first = first
+82 25 self.state = state
+86 27 def add(self, node):
+110 28 node.next = NO_NODE
+115 29 if NO_NODE == self.first:
+117 30 self.first = node
+118 31 return node
+120 32 at = self.first
+123 33 while at.next is not NO_NODE:
+129 34 at = at.next
+132 35 at.next = node
+137 36 return self.first
+f 87 138 27 add
+141 49 def idle(state, work):
+146 50 return start(state, work)
+f 142 149 49 idle
+152 57 def pick(n):
+157 58 return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
+f 153 164 57 pick
+167 61 def scale(x):
+189 62 return x * 2
+f 168 191 61 scale
+194 65 def chain(items):
+201 66 head = None
+202 67 for i, x in enumerate(items):
+207 68 node = Leaf(i, x) if i % 2 else Node(i, x)
+250 69 node.next = head
+254 70 head = node
+256 71 return head
+f 195 257 65 chain
+260 74 def first_of(n):
+280 75 return Node(n, n) if n else NO_NODE
+f 261 289 74 first_of
+292 78 def three():
+294 79 return 3
+298 82 def with_default(d, k=three()):
+310 83 return held_in(d)["count"], k
+f 299 313 82 with_default
+316 86 def held_in(d):
+318 87 return d
+322 90 def total(node):
+328 91 n = 0
+330 92 while node is not None:
+332 93 n += node.key
+335 94 node = node.next
+339 95 return n
+f 323 340 90 total
+343 98 def main():
+353 99 for i in range(4):
+368 100 print(repr(scale(pick(i))), type(pick(i)).__name__)
+380 101 head = chain([3, 4, 5])
+382 102 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
+386 103 back = held["head"]
+387 104 back.value = "changed"
+392 105 print(head.value, back is head, total(back), total(held["head"].next))
+402 106 count, flag, rate = held["count"], held["flag"], held["rate"]
+409 107 print(with_default(held), with_default(held, 4))
+415 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
+422 109 held["count"] = 2.0
+424 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
+437 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
+449 112 a = idle(1, NO_NODE)
+452 113 b = start(True, Leaf(7, 8))
+456 114 first = Node(1, 2)
+459 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
+470 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
+f 344 487 98 main
+490 19 NO_NODE = None
+496 82 def with_default(d, k=three()):
+499 119 main()
+f 491 500 1 <module>
+504 19 NO_NODE = None
+g 581
+582 19 NO_NODE = None
+g 595
+596 19 NO_NODE = None
+g 614
+615 19 NO_NODE = None
+g 617
+618 19 NO_NODE = None
+g 640
+641 19 NO_NODE = None
+g 644
+645 19 NO_NODE = None

@@ -21,6 +21,7 @@
 // a class, and takes the implementation of the class nearest to the argument's by issubclass().
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -173,27 +174,43 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         }
                 SNK_DROP(loop_2, comp, a, tmp_5);
     } else {
-        // L70: elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-        //          key = key[0]
-        Int tmp_10 = py::dyn::len(key);  SNK_KEEP(tmp_10); SNK_CHECK(70);
-        if (tmp_10 == 1) {
-            Any tmp_11 = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(tmp_11); SNK_CHECK(70);
-            bool tmp_12 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "typeis", {tmp_11, py::box(str("int"))}));
-                    SNK_CHECK(70);
-            bool or_1 = tmp_12;
-            if (!or_1) {
-                Any tmp_13 = py::dyn::getitem(key, py::box(Int(0)));
-                        SNK_KEEP(tmp_13); SNK_CHECK(70);
-                bool tmp_14 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "typeis", {tmp_13, py::box(str("str"))}));
-                        SNK_DROP(tmp_13); SNK_CHECK(70);
-                or_1 = tmp_14;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(key, size_1))
+                break;
+            if (size_1 == 1)
+                break;
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        if (!quick_1) {
+            Int tmp_10 = py::dyn::len(key);  SNK_KEEP(tmp_10); SNK_CHECK(70);
+            bool and_1 = tmp_10 == 1;
+            if (and_1) {
+                Any tmp_11 = py::dyn::getitem(key, py::box(Int(0)));
+                        SNK_KEEP(tmp_11); SNK_CHECK(70);
+                bool tmp_12 = py::dyn::as_bool(
+                        py::dyn::run(py::dyn::Op(49), "typeis", {tmp_11, py::box(str("int"))}));
+                        SNK_CHECK(70);
+                bool or_1 = tmp_12;
+                if (!or_1) {
+                    Any tmp_13 = py::dyn::getitem(key, py::box(Int(0)));
+                            SNK_KEEP(tmp_13); SNK_CHECK(70);
+                    bool tmp_14 = py::dyn::as_bool(
+                            py::dyn::run(py::dyn::Op(49), "typeis", {tmp_13, py::box(str("str"))}));
+                            SNK_DROP(tmp_13); SNK_CHECK(70);
+                    or_1 = tmp_14;
+                }
+                        SNK_DROP(tmp_11);
+                and_1 = or_1;
             }
-                    SNK_DROP(tmp_11);
-            if (or_1) {
-                key = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(key); SNK_CHECK(71);
-            }
+            value_1 = and_1;
+        }
+        if (value_1) {
+            key = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(key); SNK_CHECK(71);
         }
     }
     results = this->_snk_results;  SNK_KEEP(results);
@@ -265,8 +282,23 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
 // Report cache statistics
 Any _lru_cache_wrapper::cache_info()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::gc::step_wanted()) {
+        while (true) {
+            const Any _snk_hits_1 = this->_snk_hits;
+            const Any _snk_misses_1 = this->_snk_misses;
+            const Any _snk_maxsize_1 = this->_snk_maxsize;
+            const Any _snk_results_1 = this->_snk_results;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(_snk_results_1, size_1))
+                break;
+            return py::box(
+                    py::quick_made<CacheInfo, &CacheInfo::hits, &CacheInfo::misses,
+                    &CacheInfo::maxsize, &CacheInfo::currsize>(_snk_hits_1, _snk_misses_1,
+                    _snk_maxsize_1, py::box(Int(size_1))));
+        }
+    }
     SNK_LIB_FRAME(Any);
-
     // L92: return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize,
     //         len(self._snk_results))
     Any hits = this->_snk_hits;

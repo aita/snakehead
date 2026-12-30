@@ -45,8 +45,39 @@ SNK_SMALL Int U::hash_()
 // L11: def __eq__(self, o):
 SNK_SMALL bool U::eq_(Any o)
 {
-    SNK_DEF("__eq__", 11, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<U>(o)) {
+                std::int64_t a_1 = 0;
+                if (!py::quick_int(this->a, a_1))
+                    break;
+                if (!py::dyn::is_exactly<U>(o))
+                    break;
+                U* const object_1 = py::dyn::as_a<U>(o);
+                std::int64_t a_2 = 0;
+                if (!py::quick_int(object_1->a, a_2))
+                    break;
+                if (a_1 == a_2) {
+                    std::int64_t b_1 = 0;
+                    if (!py::quick_int(this->b, b_1))
+                        break;
+                    std::int64_t b_2 = 0;
+                    if (!py::quick_int(object_1->b, b_2))
+                        break;
+                    if (b_1 == b_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 11};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};

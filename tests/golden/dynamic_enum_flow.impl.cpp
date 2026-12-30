@@ -9,6 +9,7 @@
 //         none: what reaches their functions.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_enum_flow;
@@ -26,8 +27,32 @@ constexpr const char* snk_file_ = "dynamic_enum_flow.py";
 // L17: def text(self, end="."):
 SNK_SMALL Any Kind::_snk_plain_dynamic_enum_flow_Kind_snk_as_text(Any end)
 {
-    SNK_DEF("text", 17, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::field_is_set(this, &::snk::_enum::Enum::fields_set_, 1))
+                break;
+            const Any _value_2 = this->_value_;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(_value_2, end, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            if (!py::field_is_set(this, &::snk::_enum::Enum::fields_set_, 1))
+                break;
+            const Any _value_3 = this->_value_;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(_value_3, end, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"text", snk_file_, 17};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L18: return self.value + end
     Any value_1 = value();  SNK_CHECK(18);  SNK_ROOTS((Any) tmp_1);
     Any tmp_1 = py::dyn::add(value_1, end);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);

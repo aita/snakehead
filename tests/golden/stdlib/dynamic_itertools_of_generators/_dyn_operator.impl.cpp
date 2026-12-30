@@ -13,6 +13,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_operator;
@@ -29,8 +30,22 @@ using py::Any;
 // Same as a + b.
 SNK_SMALL Any add(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L56: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
     return tmp_1;

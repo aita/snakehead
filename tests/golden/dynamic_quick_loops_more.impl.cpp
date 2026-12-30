@@ -98,16 +98,62 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any i)
     //      else:
     //          return self.data[i]
     bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(12);
-            SNK_ROOTS(this, i, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
+            SNK_ROOTS(this, i, (Any) value_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_6);
     if (tmp_1) {
-        // L13: return self.data[i[1]][i[0]]
-        Any snk_u = this->data;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getitem(i, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-        Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
-                SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(13);
-        Any tmp_4 = py::dyn::getitem(i, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-        Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(13);
-        return tmp_5;
+        Any value_1;  SNK_KEEP(value_1);
+        bool quick_1 = false;
+        while (!quick_1) {
+            const Any data_1 = this->data;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(i, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(i, at_1);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(item_1, n_1))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(data_1, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(data_1, at_2);
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(i, size_3))
+                break;
+            std::int64_t at_3 = 0;
+            if (!py::quick_index(0, size_3, at_3))
+                break;
+            const Any item_3 = py::dyn::quick_part(i, at_3);
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(item_3, n_2))
+                break;
+            std::int64_t size_4 = 0;
+            if (!py::dyn::quick_length(item_2, size_4))
+                break;
+            std::int64_t at_4 = 0;
+            if (!py::quick_index(n_2, size_4, at_4))
+                break;
+            const Any item_4 = py::dyn::quick_part(item_2, at_4);
+            value_1 = item_4;
+            quick_1 = true;
+            break;
+        }
+                SNK_KEEP(value_1); SNK_GC();
+        if (!quick_1) {
+            Any snk_u = this->data;  SNK_KEEP(snk_u);
+            Any tmp_2 = py::dyn::getitem(i, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+            Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
+                    SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(13);
+            Any tmp_4 = py::dyn::getitem(i, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
+            Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(13);
+            value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(13);
+        }
+        return value_1;
     } else {
         // L15: return self.data[i]
         Any tmp_6 = py::dyn::getitem(this->data, i);  SNK_KEEP(tmp_6); SNK_CHECK_GC(15);
@@ -211,11 +257,10 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
                     if (!py::quick_inside(i_quick_1, ints_1.size))
                         break;
                     const std::int64_t at_1 = py::quick_int_item(ints_1, i_quick_1);
-                    if (!py::quick_inside(at_1, items_len_1))
+                    if (!py::quick_inside(at_1, items_len_1) ||
+                            !py::quick_inside(i_quick_1, items_len_2))
                         break;
                     const double item_4 = items_1[at_1];
-                    if (!py::quick_inside(i_quick_1, items_len_2))
-                        break;
                     const double item_5 = items_2[i_quick_1];
                     total = total + item_4 * item_5;
                 }

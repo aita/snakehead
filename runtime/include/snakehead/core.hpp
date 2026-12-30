@@ -588,6 +588,41 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
+// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
+#define SNAKEHEAD_ITEMS_INSIDE 1
+template <class T>
+    requires(!detail::has_init<T>)
+T* make_larger(std::size_t more)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, sizeof(T) + more);
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::fill_unset(p, sizeof(T));
+#endif
+    Object* base = detail::typed_cell<T>(p);
+    detail::adopt(heap, p, base);
+    T* o = detail::construct_typed<T>(heap, p);
+    if (static_cast<Object*>(o) != base) [[unlikely]]
+        object_layout_fatal();
+    return o;
+}
+#endif
+
+// An object that the quick way through a function computed the fields of (compiler/ocaml/src/lower/twin.ml): what its __init__ would
+// have set, and nothing else. Nothing is collected before it is returned.
+template <class T, auto... Fields, class... Args>
+SNAKEHEAD_INLINE T* quick_made(const Args&... values)
+{
+    T* o;
+    if constexpr (detail::has_init<T>)
+        o = make<T>().object;
+    else
+        o = make<T>();
+    ((o->*Fields = values), ...);
+    return o;
+}
+
 // The class T itself, as the object its static and class methods run on when they are called on
 // the class (`C.m()`): one for the class, of static storage, that no __init__ ever ran on. They
 // read its type alone (`cls` is its class, a virtual call goes to T's own method), and its
@@ -1942,9 +1977,21 @@ public:
     // the block shaded, where another's storage was taken in (swap) while a mark is under way
     void shade_buffer() const { snakehead::gc::shade(the_block()); }
 
-    // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
-    void swap(HeapVec& other) noexcept
+    // The elements' place is in the object that has this, right after it, until it grows (list<T>::with_room): no block, then
+    void start_inside(T* place, std::size_t room) noexcept
     {
+        data_ = place;
+        capacity_ = room;
+    }
+
+    // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
+    void swap(HeapVec& other)
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        for (HeapVec* const v : {this, &other})
+            if (v->buffer_ == nullptr && v->data_ != nullptr)
+                v->grow(v->capacity_);
+#endif
         if constexpr (hides) {
             T* const data = data_;
             T* const others = other.data_;
@@ -2969,6 +3016,12 @@ SNAKEHEAD_INLINE std::uint64_t set_word(const B& bits, int bit)
         return bits;
 }
 SNAKEHEAD_INLINE constexpr std::uint64_t set_mask(int bit) { return std::uint64_t(1) << (bit & 63); }
+// (written only where it is not set yet: the compiler writes one byte of it, and a read of the whole word right after such a store waits for it)
+SNAKEHEAD_INLINE void set_bit(std::uint64_t& word, std::uint64_t mask)
+{
+    if ((word & mask) == 0) [[unlikely]]
+        word |= mask;
+}
 // whether a field's set bit or else its default bit (a class default,
 // `words` words on) is set: the set bit first, so a set field's read costs what it does without
 // defaults, and the default word is read only where the field is not set
@@ -3077,13 +3130,13 @@ void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int
 template <class O, class C, class B, class T>
 SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     return o->*m;
 }
 template <class O, class C, class B, class T, class D, int N>
 SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit, FieldOrder<N> D::* order, int i)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     (o->*order).mark(i);
     return o->*m;
 }
@@ -3120,7 +3173,7 @@ SNAKEHEAD_INLINE bool field_is_readable(O* o, B C::* bits, int bit, int words)
 template <class O, class C, class B, class T>
 SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int, const char*)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     return o->*m;
 }
 template <class O, class C, class B, class T, class D, int N>
@@ -3134,7 +3187,7 @@ SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int words,
 template <class B>
 SNAKEHEAD_INLINE void give_default(B& bits, int bit, int words)
 {
-    detail::set_word(bits, bit + 64 * words) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(bits, bit + 64 * words), detail::set_mask(bit));
 }
 template <class B>
 SNAKEHEAD_INLINE void drop_default(B& bits, int bit, int words)

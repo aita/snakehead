@@ -38,8 +38,24 @@ SNK_SMALL void Key::init_(Int n)
 // L11: def __lt__(self, other):
 SNK_SMALL bool Key::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 11, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            if (!py::dyn::is_exactly<Key>(other))
+                break;
+            Key* const object_1 = py::dyn::as_a<Key>(other);
+            std::int64_t n_2 = 0;
+            if (!py::quick_int(object_1->n, n_2))
+                break;
+            return n_1 < n_2;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 11};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L12: return self.n < other.n
@@ -103,7 +119,7 @@ Int summed(Any given)
     Any counted23_22;
             SNK_ROOTS(total, count23_22, counted23_22, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Int) at, (py::shadow::ErasedWide) held_2,
-                    (Any) snk_u, (Any) tmp_2);
+                    (Int) value_1, (Any) snk_u, (Any) tmp_2);
     // L23: for at, (_, i) in enumerate(given):
     //          total = (total * 31 + at * i) % 1000003
     py::dyn::Loop loop_1 = py::dyn::loop(given);  SNK_KEEP(loop_1); SNK_CHECK_GC(23);
@@ -114,12 +130,45 @@ Int summed(Any given)
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked23_2, 2));  SNK_KEEP(held_2);
         auto& [_, i] = held_2;  SNK_CHECK(23);
         count23_22 += 1;  SNK_KEEP(count23_22);
-        // L24: total = (total * 31 + at * i) % 1000003
-        Any snk_u = py::box(total * 31);  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::mul(py::box(at), i);  SNK_CHECK(24);
-        Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK(24);
-        Any tmp_3 = py::dyn::mod(tmp_2, py::box(Int(1000003)));  SNK_DROP(tmp_2); SNK_CHECK(24);
-        total = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(total); SNK_CHECK(24);
+        Int value_1;  SNK_KEEP(value_1);
+        bool quick_1 = false;
+        while (!quick_1) {
+            std::int64_t total_3 = 0;
+            if (!py::quick_int(total, total_3))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mul(total_3, 31, n_3))
+                break;
+            std::int64_t at_3 = 0;
+            if (!py::quick_int(at, at_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(py::box(Int(at_3)), i, sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(py::box(Int(n_3)), sum_1, sum_2))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::dyn::quick_small(sum_2, n_4))
+                break;
+            std::int64_t n_5 = 0;
+            if (!py::quick_mod(n_4, 1000003, n_5))
+                break;
+            value_1 = Int(n_5);
+            quick_1 = true;
+            break;
+        }
+                SNK_KEEP(value_1);
+        if (!quick_1) {
+            Any snk_u = py::box(total * 31);  SNK_KEEP(snk_u);
+            Any tmp_1 = py::dyn::mul(py::box(at), i);  SNK_CHECK(24);
+            Any tmp_2 = py::dyn::add(snk_u, tmp_1);
+                    SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK(24);
+            Any tmp_3 = py::dyn::mod(tmp_2, py::box(Int(1000003)));  SNK_DROP(tmp_2); SNK_CHECK(24);
+            Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(24);
+            value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(24);
+        }
+        total = value_1;  SNK_KEEP(total);
     }
             SNK_DROP(loop_1, counted23_22); SNK_CHECK_GC(23);
     return total;

@@ -204,133 +204,133 @@ file dynamic_class_called.cppm dynamic_class_called.py
 171 94 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 32 32 def __init__(self, x):
-37 33 if x is not None:
-39 34 x.m()
-44 35 self.x = x
-f 33 45 32 __init__
-48 39 def __init__(self, x, *more, key=None):
-53 40 churn(50)
-55 41 self.x = [x, len(more), key]
-58 42 churn(50)
-f 49 59 39 __init__
-62 46 def __init__(self, x):
-66 47 churn(20)
-67 48 super().__init__(x, 1, 2, key="k")
-70 49 self.y = str(x)
-f 63 72 46 __init__
-75 53 def __init__(self, what):
-79 54 churn(20)
-81 55 super().__init__(what + "!")
-83 56 self.what = what
-84 57 churn(20)
-f 76 85 53 __init__
-95 60 Pair = namedtuple("Pair", "a b")
-f 96 110 60 _make
-f 114 124 60 __repr__
-127 64 def __init__(self, x):
-131 65 churn(5)
-132 66 self.x = [x]
-f 128 133 64 __init__
-136 68 def __deepcopy__(self, memo):
-142 69 churn(5)
-145 70 made = type(self)(copy.deepcopy(self.x, memo))
-159 71 churn(5)
-160 72 return made
-f 137 161 68 __deepcopy__
-164 77 def __init__(self, x):
-168 78 self.x = [x]
-169 79 churn(50)
-f 165 170 77 __init__
-173 83 def __init__(self, x):
-177 84 if x is not None:
-178 85 churn(x)
-f 174 181 83 __init__
-184 89 def __init__(self, what):
-189 90 super().__init__(what + "?")
-192 91 churn(20)
-f 185 193 89 __init__
-196 95 def __init__(self, x):
-200 96 self.x = [x]
-201 97 churn(5)
-f 197 202 95 __init__
-205 99 def __copy__(self):
-212 100 return type(self)(self.x)
-f 206 225 99 __copy__
-228 102 def __deepcopy__(self, memo):
-236 103 return type(self)(copy.deepcopy(self.x, memo))
-f 229 249 102 __deepcopy__
-252 19 def __init__(self, n):
-254 20 self.n = n
-258 22 def m(self):
-264 23 if self.n == 0:
-266 24 return 1
-269 25 x = [N(self.n - 1)][0]
-272 26 type(K0)(x)
-277 27 type(K0)(x)
-281 28 return 1
-f 259 282 22 m
-285 10 def churn(n):
-289 11 t = 0
-292 12 for i in range(n):
-310 13 t += len([i, str(i)])
-327 14 gc.collect()
-328 15 return t
-f 286 329 10 churn
-332 109 def main():
-363 110 print(type(K0)([N(9)][0]).x.n)
-375 111 for make in [Late, Below, Copied, First, Stored]:
-380 112 made = make(7)
-381 113 churn(20)
-383 114 print(type(made).__name__, made.x)
-390 115 late = [Late][0](1, 2, 3, key=[4])
-395 116 print(late.x)
-399 117 failed = [Failed][0]("no")
-414 118 print(failed, failed.what, failed.args)
-421 119 bare = [Bare][0](30)
-435 120 other = [str(i) for i in range(200)]
-440 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
-443 122 quiet = [Quiet][0]("no")
-457 123 churn(20)
-459 124 print(quiet, quiet.args)
-462 125 s = Stored("s")
-465 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
-489 127 pair = [Pair][0]([1], str(2))
-509 128 churn(20)
-511 129 print(pair, pair._replace(b=[3]))
-515 130 print(copy.deepcopy(Copied("z")).x)
-f 333 522 109 main
-525 5 import copy
-530 0 
-535 60 Pair = namedtuple("Pair", "a b")
-540 106 K0 = K(None)
-545 133 main()
-f 526 546 1 <module>
-550 5 import copy
-g 689
-690 5 import copy
-g 692
-693 5 import copy
-g 710
-711 5 import copy
-g 729
-730 5 import copy
-g 756
-757 5 import copy
-g 786
-787 5 import copy
-g 789
-790 5 import copy
-g 819
-820 5 import copy
-g 822
-823 5 import copy
-g 841
-842 5 import copy
-g 857
-858 5 import copy
-g 885
-886 5 import copy
-g 888
-889 5 import copy
-g 891
-892 5 import copy
+63 33 if x is not None:
+65 34 x.m()
+70 35 self.x = x
+f 33 71 32 __init__
+74 39 def __init__(self, x, *more, key=None):
+79 40 churn(50)
+81 41 self.x = [x, len(more), key]
+84 42 churn(50)
+f 75 85 39 __init__
+88 46 def __init__(self, x):
+92 47 churn(20)
+93 48 super().__init__(x, 1, 2, key="k")
+96 49 self.y = str(x)
+f 89 98 46 __init__
+101 53 def __init__(self, what):
+105 54 churn(20)
+107 55 super().__init__(what + "!")
+109 56 self.what = what
+110 57 churn(20)
+f 102 111 53 __init__
+121 60 Pair = namedtuple("Pair", "a b")
+f 122 136 60 _make
+f 140 150 60 __repr__
+153 64 def __init__(self, x):
+157 65 churn(5)
+158 66 self.x = [x]
+f 154 159 64 __init__
+162 68 def __deepcopy__(self, memo):
+168 69 churn(5)
+171 70 made = type(self)(copy.deepcopy(self.x, memo))
+185 71 churn(5)
+186 72 return made
+f 163 187 68 __deepcopy__
+190 77 def __init__(self, x):
+194 78 self.x = [x]
+195 79 churn(50)
+f 191 196 77 __init__
+199 83 def __init__(self, x):
+212 84 if x is not None:
+213 85 churn(x)
+f 200 216 83 __init__
+219 89 def __init__(self, what):
+224 90 super().__init__(what + "?")
+227 91 churn(20)
+f 220 228 89 __init__
+231 95 def __init__(self, x):
+235 96 self.x = [x]
+236 97 churn(5)
+f 232 237 95 __init__
+240 99 def __copy__(self):
+247 100 return type(self)(self.x)
+f 241 260 99 __copy__
+263 102 def __deepcopy__(self, memo):
+271 103 return type(self)(copy.deepcopy(self.x, memo))
+f 264 284 102 __deepcopy__
+287 19 def __init__(self, n):
+289 20 self.n = n
+293 22 def m(self):
+313 23 if self.n == 0:
+315 24 return 1
+318 25 x = [N(self.n - 1)][0]
+321 26 type(K0)(x)
+326 27 type(K0)(x)
+330 28 return 1
+f 294 331 22 m
+334 10 def churn(n):
+338 11 t = 0
+341 12 for i in range(n):
+359 13 t += len([i, str(i)])
+376 14 gc.collect()
+377 15 return t
+f 335 378 10 churn
+381 109 def main():
+412 110 print(type(K0)([N(9)][0]).x.n)
+424 111 for make in [Late, Below, Copied, First, Stored]:
+429 112 made = make(7)
+430 113 churn(20)
+432 114 print(type(made).__name__, made.x)
+439 115 late = [Late][0](1, 2, 3, key=[4])
+444 116 print(late.x)
+448 117 failed = [Failed][0]("no")
+463 118 print(failed, failed.what, failed.args)
+470 119 bare = [Bare][0](30)
+484 120 other = [str(i) for i in range(200)]
+489 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
+492 122 quiet = [Quiet][0]("no")
+506 123 churn(20)
+508 124 print(quiet, quiet.args)
+511 125 s = Stored("s")
+514 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
+538 127 pair = [Pair][0]([1], str(2))
+558 128 churn(20)
+560 129 print(pair, pair._replace(b=[3]))
+564 130 print(copy.deepcopy(Copied("z")).x)
+f 382 571 109 main
+574 5 import copy
+579 0 
+584 60 Pair = namedtuple("Pair", "a b")
+589 106 K0 = K(None)
+594 133 main()
+f 575 595 1 <module>
+599 5 import copy
+g 738
+739 5 import copy
+g 741
+742 5 import copy
+g 759
+760 5 import copy
+g 778
+779 5 import copy
+g 805
+806 5 import copy
+g 835
+836 5 import copy
+g 838
+839 5 import copy
+g 868
+869 5 import copy
+g 871
+872 5 import copy
+g 890
+891 5 import copy
+g 906
+907 5 import copy
+g 934
+935 5 import copy
+g 937
+938 5 import copy
+g 940
+941 5 import copy

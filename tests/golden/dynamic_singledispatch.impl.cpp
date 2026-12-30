@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -233,8 +235,29 @@ void _decorated_area(Any s)
 // L35: @area.register def _(s: Sq):
 SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
 {
-    SNK_DEF("_", 35, Any);  SNK_ROOTS(s, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = s->a;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(a_1, real_1))
+                break;
+            const double square_1 = py::squared(real_1);
+            if (!py::dyn::quick_finite(square_1))
+                break;
+            return py::box(square_1);
+        }
+        while (true) {
+            const Any a_3 = s->a;
+            Any square_3 = {};
+            if (!py::dyn::quick_square(a_3, square_3))
+                break;
+            return square_3;
+        }
+    }
+    static constexpr py::Function fn_{"_", snk_file_, 35};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(s, (Any) tmp_1);
     // L36: return s.a ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), s->a, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);

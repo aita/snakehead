@@ -179,7 +179,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                     (py::RangeLoop<true>) i_range_11, (py::RangeLoop<true>) i_range_12,
                     (py::RangeLoop<true>) i_range_13, (Int) j_from_1, (Int) j_to_1,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
-                    (py::RangeLoop<true>) i_range_14, (Int) i_from_15, (Int) i_to_15, (Int) i_by_1,
+                    (py::RangeLoop<true>) i_range_14, (Int) i_from_17, (Int) i_to_17, (Int) i_by_1,
                     (Int) tmp_9, (str) _str_2, (str) _format_2, (list<Int>) comp, (Int) a,
                     (Int) counted178_20, (Int) sum_of_comp_2, (Int) elt,
                     (Iterator<Int>*) generator_1);
@@ -209,9 +209,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 1) {
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(xs);
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_from_2 = Int(0);
+        Int i_to_2 = py::len(xs);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(65);
             // L66: t += xs[i]
@@ -227,9 +227,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 2) {
-        Int i_from_2 = Int(0);
-        Int i_to_2 = py::len(xs);
-        py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+        Int i_from_3 = Int(0);
+        Int i_to_3 = py::len(xs);
+        py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
                 SNK_KEEP(i_range_2); SNK_GC();
         for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(70);
             // L71: t += xs[i]
@@ -245,9 +245,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 3) {
-        Int i_from_3 = Int(0);
-        Int i_to_3 = py::len(xs);
-        py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
+        Int i_from_4 = Int(0);
+        Int i_to_4 = py::len(xs);
+        py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_4, i_to_4, 1);
                 SNK_KEEP(i_range_3); SNK_GC();
         for (; i_range_3.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_3); SNK_GC_POLL(75);
             // L76: t += xs[i]
@@ -260,9 +260,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 4) {
-        Int i_from_4 = Int(0);
-        Int i_to_4 = py::len(xs);
-        py::RangeLoop<true> i_range_4 = py::RangeLoop<true>(i_from_4, i_to_4, 1);
+        Int i_from_5 = Int(0);
+        Int i_to_5 = py::len(xs);
+        py::RangeLoop<true> i_range_4 = py::RangeLoop<true>(i_from_5, i_to_5, 1);
                 SNK_KEEP(i_range_4); SNK_GC();
         for (; i_range_4.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_4); SNK_GC_POLL(79);
             // L80: t += xs[i]
@@ -275,9 +275,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 5) {
-        Int i_from_5 = Int(0);
-        Int i_to_5 = py::len(xs);
-        py::RangeLoop<true> i_range_5 = py::RangeLoop<true>(i_from_5, i_to_5, 1);
+        Int i_from_6 = Int(0);
+        Int i_to_6 = py::len(xs);
+        py::RangeLoop<true> i_range_5 = py::RangeLoop<true>(i_from_6, i_to_6, 1);
                 SNK_KEEP(i_range_5); SNK_GC();
         for (; i_range_5.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_5); SNK_GC_POLL(83);
             // L84: t += xs[i]
@@ -290,9 +290,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 6) {
-        Int i_from_6 = Int(0);
-        Int i_to_6 = py::len(xs);
-        py::RangeLoop<true> i_range_6 = py::RangeLoop<true>(i_from_6, i_to_6, 1);
+        Int i_from_7 = Int(0);
+        Int i_to_7 = py::len(xs);
+        py::RangeLoop<true> i_range_6 = py::RangeLoop<true>(i_from_7, i_to_7, 1);
                 SNK_KEEP(i_range_6); SNK_GC();
         for (; i_range_6.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_6); SNK_GC_POLL(87);
             // L88: t += xs[i]
@@ -306,9 +306,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 7) {
-        Int i_from_7 = Int(0);
-        Int i_to_7 = py::len(xs);
-        py::RangeLoop<true> i_range_7 = py::RangeLoop<true>(i_from_7, i_to_7, 1);
+        Int i_from_8 = Int(0);
+        Int i_to_8 = py::len(xs);
+        py::RangeLoop<true> i_range_7 = py::RangeLoop<true>(i_from_8, i_to_8, 1);
                 SNK_KEEP(i_range_7); SNK_GC();
         for (; i_range_7.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_7); SNK_GC_POLL(92);
             // L93: t += xs[i] + p.prop
@@ -319,9 +319,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 8) {
-        Int i_from_8 = Int(0);
-        Int i_to_8 = py::len(xs);
-        py::RangeLoop<true> i_range_8 = py::RangeLoop<true>(i_from_8, i_to_8, 1);
+        Int i_from_9 = Int(0);
+        Int i_to_9 = py::len(xs);
+        py::RangeLoop<true> i_range_8 = py::RangeLoop<true>(i_from_9, i_to_9, 1);
                 SNK_KEEP(i_range_8); SNK_GC();
         for (; i_range_8.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_8); SNK_GC_POLL(95);
             // L96: t += xs[i]
@@ -334,9 +334,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 9) {
-        Int i_from_9 = Int(0);
-        Int i_to_9 = py::len(xs);
-        py::RangeLoop<true> i_range_9 = py::RangeLoop<true>(i_from_9, i_to_9, 1);
+        Int i_from_10 = Int(0);
+        Int i_to_10 = py::len(xs);
+        py::RangeLoop<true> i_range_9 = py::RangeLoop<true>(i_from_10, i_to_10, 1);
                 SNK_KEEP(i_range_9); SNK_GC();
         for (; i_range_9.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_9); SNK_GC_POLL(99);
             // L100: t += xs[i]
@@ -356,9 +356,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 10) {
-        Int i_from_10 = Int(0);
-        Int i_to_10 = py::len(xs);
-        py::RangeLoop<true> i_range_10 = py::RangeLoop<true>(i_from_10, i_to_10, 1);
+        Int i_from_11 = Int(0);
+        Int i_to_11 = py::len(xs);
+        py::RangeLoop<true> i_range_10 = py::RangeLoop<true>(i_from_11, i_to_11, 1);
                 SNK_KEEP(i_range_10); SNK_GC();
         for (; i_range_10.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_10); SNK_GC_POLL(103);
             // L104: t += xs[i]
@@ -370,9 +370,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 11) {
-        Int i_from_11 = Int(0);
-        Int i_to_11 = py::len(xs);
-        py::RangeLoop<true> i_range_11 = py::RangeLoop<true>(i_from_11, i_to_11, 1);
+        Int i_from_12 = Int(0);
+        Int i_to_12 = py::len(xs);
+        py::RangeLoop<true> i_range_11 = py::RangeLoop<true>(i_from_12, i_to_12, 1);
                 SNK_KEEP(i_range_11); SNK_GC();
         for (; i_range_11.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_11); SNK_GC_POLL(107);
             // L108: t += xs[i]
@@ -383,9 +383,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 12) {
-        Int i_from_12 = Int(0);
-        Int i_to_12 = py::len(xs);
-        py::RangeLoop<true> i_range_12 = py::RangeLoop<true>(i_from_12, i_to_12, 1);
+        Int i_from_13 = Int(0);
+        Int i_to_13 = py::len(xs);
+        py::RangeLoop<true> i_range_12 = py::RangeLoop<true>(i_from_13, i_to_13, 1);
                 SNK_KEEP(i_range_12); SNK_GC();
         for (; i_range_12.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_12); SNK_GC_POLL(111);
             // L112: t += xs[i]
@@ -396,9 +396,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 13) {
-        Int i_from_13 = Int(0);
-        Int i_to_13 = py::len(xs);
-        py::RangeLoop<true> i_range_13 = py::RangeLoop<true>(i_from_13, i_to_13, 1);
+        Int i_from_14 = Int(0);
+        Int i_to_14 = py::len(xs);
+        py::RangeLoop<true> i_range_13 = py::RangeLoop<true>(i_from_14, i_to_14, 1);
                 SNK_KEEP(i_range_13); SNK_GC();
         for (; i_range_13.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_13); SNK_GC_POLL(115);
             // L116: for j in range(i, len(xs)):
@@ -438,9 +438,9 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
                 SNK_GC();
     } else if (k == 14) {
-        Int i_from_14 = Int(0);
-        Int i_to_14 = py::len(xs);
-        py::RangeLoop<true> i_range_14 = py::RangeLoop<true>(i_from_14, i_to_14, 1);
+        Int i_from_15 = Int(0);
+        Int i_to_15 = py::len(xs);
+        py::RangeLoop<true> i_range_14 = py::RangeLoop<true>(i_from_15, i_to_15, 1);
                 SNK_KEEP(i_range_14); SNK_GC();
         for (; i_range_14.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_14); SNK_GC_POLL(120);
             t += py::own::add<1>(xs.unchecked(i.value()) + xs[i.value() - 1], xs[-i.value()]);
@@ -467,11 +467,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 16) {
-        Int i_from_15 = Int(0);  SNK_KEEP(i_from_15);
-        Int i_to_15 = py::len(xs);  SNK_KEEP(i_to_15);
+        Int i_from_17 = Int(0);  SNK_KEEP(i_from_17);
+        Int i_to_17 = py::len(xs);  SNK_KEEP(i_to_17);
         Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
-        std::uint64_t i_left_1 = py::range_count(i_from_15, i_to_15, i_by_1);  SNK_GC();
-        for (std::int64_t i_i_3 = py::range_last(i_from_15, i_to_15, i_by_1).value(); i_left_1 != 0;
+        std::uint64_t i_left_1 = py::range_count(i_from_17, i_to_17, i_by_1);  SNK_GC();
+        for (std::int64_t i_i_3 = py::range_last(i_from_17, i_to_17, i_by_1).value(); i_left_1 != 0;
                 ) {  SNK_GC_POLL(130);
             std::uint64_t i_i_3_block_1 = py::range_block_steps(i_left_1);
             i_left_1 -= i_i_3_block_1;

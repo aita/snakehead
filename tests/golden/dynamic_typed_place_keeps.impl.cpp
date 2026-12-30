@@ -68,8 +68,21 @@ SNK_SMALL Int boxed(Int k)
 // L39: def back(k):
 SNK_SMALL N* back(Int k)
 {
-    SNK_DEF("back", 39, N*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_add(k_1, 50, n_1))
+                break;
+            return py::quick_made<N, &N::n>(Int(n_1));
+        }
+    }
+    static constexpr py::Function fn_{"back", snk_file_, 39};
+    SNK_FRAME(N*);
+    SNK_ENTER();
     N* b = py::init(py::make<N>(), k + 50);
     N* c = b;
     return c;
@@ -78,8 +91,27 @@ SNK_SMALL N* back(Int k)
 // L45: def fill(k):
 SNK_SMALL Int fill(Int k)
 {
-    SNK_DEF("fill", 45, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(k_1, 7, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(k_1, 11, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_add(n_1, n_2, n_3))
+                break;
+            return Int(n_3);
+        }
+    }
+    static constexpr py::Function fn_{"fill", snk_file_, 45};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     py::stack<N> n_obj;
     py::stack<N> n_obj_1;
     N* a = py::init(n_obj.make(), k * 7);
