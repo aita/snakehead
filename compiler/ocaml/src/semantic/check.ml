@@ -2830,7 +2830,7 @@ and check_attribute fs loc (base : A.expr) attr =
       let x = check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc) in
       (* (a number where the flow of types proves the read one, as an object's attribute: read_by_name) *)
       if x.ty <> TAny || not (mixed_now ()) then x
-      else Option.value (List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ]) ~default:x
+      else Option.value (read_as_number x) ~default:x
     | Some (GEnum en) -> (
       let rec find i = function
         | [] -> (
@@ -8979,11 +8979,11 @@ and read_by_name fs loc (b : expr) attr =
           let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name var) loc) in
               if unbound read.ty then read
-              else match List.find_map (fun target -> read_as_proved ~target read) [ TInt; TFloat ] with Some y -> y | None -> x
+              else match read_as_number read with Some y -> y | None -> x
             end else x in
           (* (a number where the flow of types proves the read one: arithmetic keeps its type) *)
           if x.ty <> TAny then x
-          else match List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ] with Some y -> y | None -> x)
+          else match read_as_number x with Some y -> y | None -> x)
      | _ -> x)
   | Some (t, _) ->
     let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in

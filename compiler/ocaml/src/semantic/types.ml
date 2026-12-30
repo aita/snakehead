@@ -2044,6 +2044,11 @@ let read_as_proved ~target (e : expr) =
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
 
+(* The number that a read is proved to be; none where it never runs: any type is proved of that, and it is wanted as one it is not *)
+let read_as_number (e : expr) =
+  if !proved !cur_mod e.loc TInt && !proved !cur_mod e.loc TFloat then None
+  else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
