@@ -103,7 +103,7 @@ So on `dropped` and `carried` going through the calls gives a factor of 1.5 to 2
 | **recording** | 45 to 70 ns an instruction in the larger records, 20 to 460 µs a program. A round is recorded once a way |
 | **compiling** | 60 to 120 µs a unit for small loops; 0.6 to 2.7 ms a program, 1.5 to 6 times the loop tier's. **aobench: 21 ms in 21 compiles**, 13 times |
 | **code** | 750 to 1,000 bytes a compile for small loops, 1.6 to 2.4 times the loop tier's a program. nbody 27 KB, against 2. aobench 605 KB made in all, of which each new unit takes the place of the last |
-| size | 1,160 lines, and some 600 in the loop tier's files; the VM's text about 90 KB larger than the loop tier's |
+| size | 1,160 lines, and some 600 in the loop tier's files; the VM's text 94 KB larger than the loop tier's |
 
 Making the whole loop again for each way is what costs: the time grows with the square of the ways. Recording several before each compile took `aobench` at 48 from 29 ms to 22.
 
@@ -158,3 +158,25 @@ Making the whole loop again for each way is what costs: the time grows with the 
 6. **For MIR**: an exit's state has to list objects to make, with fields that may be such objects themselves. The record needs no change to the bytecode, and the baseline's `RECORD` is not needed with it.
 
 The first compile matters for short programs: 1,000 rounds and then 1,000 more is what the loop tier waits, tracing waits 1,000. Neither number was tuned.
+
+## 7. Is it worth taking in? (**[Proposed]**)
+
+The owner's measure: taken in if it is much faster for what it costs; 0.5 has promised no more than a middle tier.
+
+| | loop tier alone | with tracing on top |
+|---|---|---|
+| loops over numbers, against the JIT | 1.9 to 2.1 times | the same |
+| loops that call small functions | 3.7 to 4.0 times | the same |
+| objects dropped, tuples | nothing | 16 times |
+| aobench, 0.3 s of it | nothing | 2.7 times |
+| short programs, recursion, strs, dicts, generators | nothing | nothing, and up to 18% slower |
+| lines, tests left out | 3,200 | about 2,000 more |
+| the VM's text | 179 KB | 94 KB more |
+| compiling, a program | 0.4 to 1.6 ms | 0.6 to 2.7 ms, aobench 21 ms |
+| upkeep | a translation of each instruction beside the stencils and the interpreter; x86-64 by hand | the same translation; exits that make objects, and what the collector may see |
+| not tested | AddressSanitizer, the stress collector, threads, a VM within a program | the same |
+
+- **For 0.5: the loop tier's way first**, on the back end that is chosen. It gives most of the speed for the least, on the most programs.
+- **Tracing as it is: not to be taken in.** Its gain is large but for programs that make small objects in hot loops, and compiling has no bound that suits a short program.
+- **What to keep of it**: the record of a round, exits that make objects, objects as values. They fit the loop unit of section 6, and are worth a second look there, after 0.5 if the time is short.
+- The benchmarks are small and chosen for this. **How often real programs are like `objects` was not measured**, and would decide it.
