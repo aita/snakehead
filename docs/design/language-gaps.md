@@ -16,6 +16,15 @@ runs the files' doctests and the code they expect a SyntaxError of.
 
 The tables below are of the first count.
 
+With several bases and the rest of "Built" together, over every file of the survey (8918 programs, 1834 left out; VM):
+
+| | same | part | differs | rejected |
+|---|---:|---:|---:|---:|
+| several bases alone | 3521 | 775 | 177 | 2611 |
+| with all of "Built" | 3594 | 769 | 191 | 2530 |
+
+No program that was the same before is another now. Of the ones that differ, most differ in an error's text alone.
+
 "Programs" below is about how many of them the feature stops; one program can stop at several. The size is an estimate of the
 work on both engines: small is within a day, medium some days, large more.
 
