@@ -135,6 +135,12 @@ let constrained_fields (c : A.classdef) =
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
 let has_gaps (units : unit_in list) =
+  (* (an object of a generic class of the program's, made with nothing: `s = Stack()`) *)
+  let generic = List.concat_map (fun (u : unit_in) -> List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c when c.ctype_params <> [] -> Some c.cname | _ -> None) u.ast.body) units in
+  let makes_empty (v : A.expr) = match v.desc with
+    | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
+    | _ -> false in
   let rec fn ~is_method (f : A.funcdef) =
     f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
   and body (b : A.stmt list) =
@@ -145,7 +151,7 @@ let has_gaps (units : unit_in list) =
           List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
           || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
           || constrained_fields c
-        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.empty_holder v -> true
+        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.empty_holder v || makes_empty v -> true
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in

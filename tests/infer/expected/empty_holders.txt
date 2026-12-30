@@ -17,3 +17,4 @@ tests/infer/empty_holders.py:67: def add(counts: Counter[str], key: str) -> None
 tests/infer/empty_holders.py:71: passed: Counter[str]
 tests/infer/empty_holders.py:88: shapes: deque[Shape]
 tests/infer/empty_holders.py:91: maybe: deque[int | None]
+tests/infer/empty_holders.py:105: stack: Stack[int]

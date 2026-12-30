@@ -92,3 +92,16 @@ maybe = deque(maxlen=2)
 maybe.append(1)
 maybe.append(None)
 print(len(shapes), maybe)
+
+
+class Stack[T]:
+    def __init__(self) -> None:
+        self.items: list[T] = []
+
+    def push(self, x: T) -> None:
+        self.items.append(x)
+
+
+stack = Stack()
+stack.push(3)
+print(stack.items)

@@ -63,3 +63,32 @@ print(t.next(0), t.next(2), t.text)
 c = Counted()
 c.next(1)
 print(c.text, c.other)
+
+
+class Prepared:
+    def __init__(self):
+        self.setup()
+
+    def setup(self):
+        self.n = 1
+        self.names = ["a"]
+
+    def show(self):
+        return self.n, self.names
+
+
+print(Prepared().show())
+
+
+class Switch:
+    def __enter__(self):
+        self.on = True
+        return self
+
+    def __exit__(self, *a):
+        self.on = False
+
+
+with Switch() as s:
+    print(s.on)
+print(s.on)

@@ -117,3 +117,21 @@ b.click(1)
 Button().click(2)
 b.hook = two
 b.click(3)
+
+
+class Emitter:
+    handlers = {}
+
+    def on(self, name, f):
+        self.handlers.setdefault(name, []).append(f)
+
+    def emit(self, name, x):
+        for f in self.handlers.get(name, []):
+            f(x)
+
+
+e = Emitter()
+e.on("a", one)
+e.on("a", lambda v: print("lambda", v))
+e.emit("a", 1)
+e.emit("b", 2)

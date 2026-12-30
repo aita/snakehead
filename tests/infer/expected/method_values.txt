@@ -22,3 +22,6 @@ tests/infer/method_values.py:98: self.hook: Callable[[int], None] | None
 tests/infer/method_values.py:100: def Button.click(self, v: int) -> None
 tests/infer/method_values.py:107: def one(n: int) -> None
 tests/infer/method_values.py:111: def two(n: int) -> None
+tests/infer/method_values.py:123: Emitter.handlers: dict[str, list[Callable[[int], None]]]
+tests/infer/method_values.py:125: def Emitter.on(self, name: str, f: Callable[[int], None]) -> None
+tests/infer/method_values.py:128: def Emitter.emit(self, name: str, x: int) -> None
