@@ -11,11 +11,14 @@ module W = Ast_walk
 
 let kept = "_snk_kept" and documented = "_snk_documented"
 
+(* One that the function keeps for the program; f.__name__, f.__defaults__ and the like are the function's own, and storing one is refused *)
+let own_attribute n = n = "__doc__" || not (String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n)
+
 (* The names given an attribute in [body], in the functions in it too, and those whose __doc__ is read *)
 let given (body : A.stmt list) =
   let found = Hashtbl.create 4 and asked = Hashtbl.create 4 in
   let rec target (t : A.expr) = match t.desc with
-    | A.Attribute ({ desc = A.Name n; _ }, _) -> Hashtbl.replace found n ()
+    | A.Attribute ({ desc = A.Name n; _ }, x) when own_attribute x -> Hashtbl.replace found n ()
     | A.Tuple ts | A.List ts -> List.iter target ts
     | A.Starred t -> target t
     | _ -> () in
