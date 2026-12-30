@@ -484,25 +484,17 @@ let settled_fields key (t : ty) =
 
 (* The records, read and written through these so that the reads are tracked. *)
 (* What a record is given: a type with no end, one that holds itself and is larger in each run, stops here *)
-let nesting text =
+let unending text =
   let depth = ref 0 and deepest = ref 0 in
   String.iter (fun c -> if c = '[' then (incr depth; deepest := max !deepest !depth) else if c = ']' then decr depth) text;
-  !deepest
-(* [was]: what the record held. One that has it inside and is deeper (`d = [d]`) grows in every run *)
-let unending ?was text =
-  let holds part =
-    let n = String.length part in
-    let rec go i = i + n <= String.length text && (String.sub text i n = part || go (i + 1)) in
-    go 0 in
-  let grows = match was with Some w -> let d = nesting text in d >= 4 && d > nesting w && holds w | None -> false in
-  if grows || nesting text > 50 || String.length text > 100_000 then
+  if !deepest > 50 || String.length text > 100_000 then
     if !local then raise Endless
     else (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle")
 let find_guess ?by k = note_read ?by ("r:" ^ k); Hashtbl.find_opt ret_guess k
-let set_guess k v = unending ?was:(Hashtbl.find_opt ret_guess k) v; Hashtbl.replace writes ("r:" ^ k) (); Hashtbl.replace ret_guess k v
+let set_guess k v = unending v; Hashtbl.replace writes ("r:" ^ k) (); Hashtbl.replace ret_guess k v
 let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
-let set_partial k v = unending ?was:(Hashtbl.find_opt partial_res k) v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
+let set_partial k v = unending v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
 (* How many empty displays without a type of their own the run has met (Check.empty_part) *)
 let empties = ref 0
