@@ -19,9 +19,9 @@ replaces where it says so. Sections 2 and 3 (what exists, what is wrong) and 11 
 Today the question "what does this hint do?" has eight answers and "what does a name without a hint do?" has four, chosen by the kind of module, by where the module is loaded, by a file beside the program
 and by three options. The options are named after mechanisms (`dynamic`, `ignore-hints`, `open-containers`), and each moves several answers at once.
 
-The model proposed has **one switch with two answers**, `mode=static|cpython`:
+The model proposed has **one switch with two answers**, `mode=snakehead|cpython`:
 
-- **`static`**: a statically typed program. Every name has a type, written or inferred. A value that does not fit is a **failure of the build**. A `TypeError` for a hint comes as the program runs only where
+- **`snakehead`**: a statically typed program. Every name has a type, written or inferred. A value that does not fit is a **failure of the build**. A `TypeError` for a hint comes as the program runs only where
   the build could not decide: at the border to what is bound later (a module that is loaded, a plug-in, a host) or to a unit of the other mode.
 - **`cpython`**: CPython's behaviour. A hint is a comment, a name takes any value, nothing is converted and no `TypeError` comes from a hint. Types are still inferred, for speed alone, and cannot be seen.
 
@@ -424,12 +424,12 @@ Where they differ:
 | the key has `dynamic`, `ignore-hints`, open containers and `snakehead.hints` (its section 4) | those are gone; the key has the module's `mode`, `int=`, threads | follows from section 13 |
 | the key has "whether the program loads modules"; its section 12 fears a configuration of its own for programs with dynamic code | a unit built beforehand is always open (11.4), and a module's mode is its own, not the program's | to be held against its step 1: whether the library's text can be one for all programs |
 | "the usual configurations are two", some 30 MB shipped | 13.6 asks for the library's modules **in both modes**, for a REPL in `cpython`: four, or the library is left out of 13.6's rule | **a cost that 13.6 did not state**; question 9 of 13.9 |
-| the rule stays that "what a program means may depend on where its units' borders are"; an unhinted public function is instances and a template (H1), an unhinted public class an obligation (its section 6) | 13.7 proposes that what a static unit shows is written, and a `cpython` unit shows boxes: no meaning depends on a border, and those two rows are not needed | the owner's, 13.9 question 5 |
+| the rule stays that "what a program means may depend on where its units' borders are"; an unhinted public function is instances and a template (H1), an unhinted public class an obligation (its section 6) | 13.7 proposes that what a `snakehead` unit shows is written, and a `cpython` unit shows boxes: no meaning depends on a border, and those two rows are not needed | the owner's, 13.9 question 5 |
 | a package of a third party comes as source alone: a checked tree from outside is not read until there is a verifier for it, and no file is read across versions of the compiler | 11.5 offered a built library as a product, without source | **check-cache.md is right**: 11.5's built form is for what this compiler wrote on this machine, and for what is shipped with it, until the verifier exists. Section 9's question 10 waits for that |
 | a plug-in is compiled against `app.exports`, the shapes of the registered modules; the image carries **the digest of each name it uses**, so that a program that only adds names still takes old plug-ins | section 6 and 13.5 said "the digest of the interface" | check-cache.md's is the better form; taken |
 | a plug-in's code "stays dynamic code" at first | a plug-in is built in the mode its author names (13.4) | the first is a step on the way to the second |
 | an image has no tree | 13.6 has an image carry its tree for the REPL: that is its **H1** (names resolved, not yet checked), which does not depend on the mode | to be added to ir-layers.md's form if 13.6 is taken |
-| 49 modules of the standard library are dynamic code, and 1,359 of their 1,809 functions have no hint (**measured** there) | 13.5 said the library is written in the static mode | **wrong here, and mended in 13.5** |
+| 49 modules of the standard library are dynamic code, and 1,359 of their 1,809 functions have no hint (**measured** there) | 13.5 said the library is written in the `snakehead` mode | **wrong here, and mended in 13.5** |
 
 ## 12. The questions of `claude/05-loading`, answered by the model
 
@@ -460,21 +460,21 @@ exported module refuses a str. Both are inference that can be seen.
 ### 13.2 What is replaced
 
 The earlier form had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`). Its default was a middle: hints checked, names without hints free, with tests as the
-program runs wherever a value of unknown type met a hint. Line 8 leaves no place for that middle: in the static mode a misfit inside a build is the build's failure, and a `TypeError` is for the border alone.
+program runs wherever a value of unknown type met a hint. Line 8 leaves no place for that middle: in the `snakehead` mode a misfit inside a build is the build's failure, and a `TypeError` is for the border alone.
 
 | Earlier | Now |
 |---|---|
-| P2, "a hint is a contract; no hint is no contract", for every module | the first half is the static mode's; the second half the `cpython` mode's |
-| P3, "inference cannot be seen", everywhere | in `cpython`. In `static` inference binds, and is seen only as an error of the build, never as the program runs |
-| `hints=checked\|cpython` | `mode=static\|cpython`: it also decides what a name without a hint is |
-| the group `typed` | gone: it is the static mode |
+| P2, "a hint is a contract; no hint is no contract", for every module | the first half is the `snakehead` mode's; the second half the `cpython` mode's |
+| P3, "inference cannot be seen", everywhere | in `cpython`. In `snakehead` inference binds, and is seen only as an error of the build, never as the program runs |
+| `hints=checked\|cpython` | `mode=snakehead\|cpython`: it also decides what a name without a hint is |
+| the group `typed` | gone: it is the `snakehead` mode |
 | a test as the program runs where an unknown value meets a hint, anywhere | only at a border of 13.5 |
-| a written `Any` used freely everywhere (5.3) | freely in `cpython`; in `static` narrowed before use, as SPEC.md 3.2 has it, which is what leaves no test inside a build |
+| a written `Any` used freely everywhere (5.3) | freely in `cpython`; in `snakehead` narrowed before use, as SPEC.md 3.2 has it, which is what leaves no test inside a build |
 | P1, P4 to P7, sections 2, 3, 5.4, 5.5, 11 | stand |
 
 ### 13.3 The two modes
 
-| | `static` | `cpython` |
+| | `snakehead` | `cpython` |
 |---|---|---|
 | What it is | a statically typed subset of Python: an accepted program passes `mypy --strict` with its inferred hints written in, and gives under CPython what it gives here (SPEC.md 3.1, unchanged) | CPython's behaviour for every program of the language that Snakehead has |
 | A hint (a claim, 5.5) | the name's type | a comment. It may guide what the compiler expects, behind a test |
@@ -488,47 +488,56 @@ program runs wherever a value of unknown type met a hint. Line 8 leaves no place
 | A function without hints that nothing calls | has no type: not compiled, a warning (as today) | compiled |
 | Declarations (5.5): a dataclass's fields, `Final`, a host's stubs, `cdef` | as they say | as they say |
 | A fixed width (`i32`) | wraps | the build fails: no result of CPython's to match (5.5) |
-| A `TypeError` for a hint as it runs | only at a border (13.5) | never for its own hints; at a static unit's border (13.5) |
+| A `TypeError` for a hint as it runs | only at a border (13.5) | never for its own hints; at a `snakehead` unit's border (13.5) |
 | `eval()`, what the language lacks | the build fails | the build fails |
 
-- **What differs between the modes for a text that both accept** is then one thing: an int literal in a float's place is a float in the static mode and an int in the other, which shows where it is printed, in
-  `type()` and in `//`. It is the one listed difference of the static mode from CPython in what this note covers (SPEC.md 8.1 item 14, made narrower), and the warning `cpython-diff` can name each place.
-- **What `cpython` is of today's**: `# snakehead: dynamic`, taken to its end (hints do not bind either). **What `static` is**: an ordinary module.
-- The owner's line 4 of section 8 (no hint: an `Any` to the eye, inferred to compile, no `TypeError`) is the `cpython` mode word for word. In the static mode it holds in the weaker sense that no `TypeError`
+- **What differs between the modes for a text that both accept** is then one thing: an int literal in a float's place is a float in the `snakehead` mode and an int in the other, which shows where it is printed, in
+  `type()` and in `//`. It is the one listed difference of the `snakehead` mode from CPython in what this note covers (SPEC.md 8.1 item 14, made narrower), and the warning `cpython-diff` can name each place.
+- **What `cpython` is of today's**: `# snakehead: dynamic`, taken to its end (hints do not bind either). **What `snakehead` is**: an ordinary module.
+- The owner's line 4 of section 8 (no hint: an `Any` to the eye, inferred to compile, no `TypeError`) is the `cpython` mode word for word. In the `snakehead` mode it holds in the weaker sense that no `TypeError`
   comes as the program runs from a type that nobody wrote (13.5's rule on exports sees to it); a name that holds two types fails the build there. Section 9's question 1 is settled so, if this is what was meant.
 
 ### 13.4 Where the mode is said, and its unit
 
-- **The word**: `mode=static` or `mode=cpython`. `--mode` for `check`, `build`, `run`, `vm`, `vm --module`, `test`, `repl` and for building a library; `build(mode=)` in the project file. One word for the
+**[Decided]** by the owner (2026-12-30): the two are **language modes**, part of the specification of the language, named **`snakehead`** and **`cpython`**. A module has its mode; what a build says is only the
+default for code that says none; the REPL runs in its own; and options of speed or of diagnostics stay options that change no meaning. (Sections 13.2 to 13.9 were written with the name `static` and are
+renamed; "static" is left where it means "when compiling".)
+
+- So SPEC.md describes two languages over one grammar: section 3 as it is becomes the `snakehead` mode, and a section beside it the `cpython` mode, which is CPython's behaviour less what Snakehead lacks. A
+  difference from CPython is listed for a mode (SPEC.md 8.1): 13.10's literal is the `snakehead` mode's alone.
+- A module says its mode in its text, `# snakehead: mode=cpython`, which is the place of record: a file read alone says what language it is in. The project file's `module(...)` and the build's `mode=` give
+  the default for files that say nothing, and so cannot contradict a file.
+
+- **The word**: `mode=snakehead` or `mode=cpython`. `--mode` for `check`, `build`, `run`, `vm`, `vm --module`, `test`, `repl` and for building a library; `build(mode=)` in the project file. One word for the
   program compiled to C++ and for the VM (line 7).
 - **The unit is the module**: the mode says how a text is read. A build gives it to the program's own modules; `module("legacy.*", mode="cpython")` or the comment `# snakehead: mode=cpython` gives one module
   another. A library that was built beforehand, the standard library among them, keeps the mode of each of its modules in its interface. An image of the VM says its mode.
-- **The default is `static`** (line 3 of section 8: "the default stays strict"). For the REPL see 13.9, question 3.
+- **The default is `snakehead`** (line 3 of section 8: "the default stays strict"). For the REPL see 13.9, question 3.
 - It is an option of meaning (P6): in the key of layers 1 (the check), 2 and 3 of section 11. The tree as it was read, with its hints, is the same for both modes and is kept once (13.6).
 
 ### 13.5 Where two modes meet, and what is bound later
 
-One rule: **a static module's hints are tested where a value enters from a place that its build did not check.** Inside one static build nothing is tested.
+One rule: **a `snakehead` module's hints are tested where a value enters from a place that its build did not check.** Inside one `snakehead` build nothing is tested.
 
-| From | Into a hinted place of a static module | |
+| From | Into a hinted place of a `snakehead` module | |
 |---|---|---|
-| static code of the same build | checked by the build | a misfit fails the build |
+| `snakehead` code of the same build | checked by the build | a misfit fails the build |
 | a `cpython` module of the same build | the build knows the set of types that the value can have, or not | no type of the set fits: the warning `always-raises` at the call, and a `TypeError` as it runs (CPython would run that far too; the build of the `cpython` module does not fail for a hint, by line 8). Else a test, and a `TypeError` |
 | a module loaded while the program runs, a plug-in | not known to the program's build | a test, and a `TypeError` (line 8) |
-| the same, compiled in the static mode with the program's interface before it (`vm --module`, 11.5) | known to the **module's** build | a misfit fails that build. The image carries the digest of the interface; loading it into a program whose interface differs is an `ImportError`. What only the run shows is tested |
+| the same, compiled in the `snakehead` mode with the program's interface before it (`vm --module`, 11.5) | known to the **module's** build | a misfit fails that build. The image carries the digest of the interface; loading it into a program whose interface differs is an `ImportError`. What only the run shows is tested |
 | a host | the C++ types of the glue | a misfit fails the C++ build |
 
 - **Into a `cpython` module** nothing is ever tested, from wherever.
-- **What a static unit shows to what is bound later** (`register=`, a host that drives it) **has written hints**: a parameter, a result, a variable or a container without one fails the build there. So no
-  inferred type is ever a `TypeError` as the program runs, and "a container without a hint behaves as CPython's" (loading.md, 13, decided) is true by there being none on the static side of such a border: a
-  container that is to take anything is written `list[Any]`, and static code narrows what it reads from it. Open containers, `--open-exports` and the module that changes its kind are not needed.
-- Containers are shared and never copied. One made by static code refuses, at the store, a value that a `cpython` module or a plug-in gives it and that does not fit. One made by `cpython` code and given to a
-  static `list[int]` is tested there, item by item, and refuses misfits from then on (section 6).
-- **A call from static code into a `cpython` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it is
-  an `Any`, which static code narrows.
-- The standard library is of both kinds: its typed modules are static, and 49 of its modules are dynamic code today, most of their functions without hints (check-cache.md, 6), which makes them `cpython`
-  modules. So a static program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand cannot have). And a
-  `cpython` program meets a `TypeError` of a hint where it gives a static module of the library a value that its hint refuses; each place where CPython's own function takes more is a fault of that hint.
+- **What a `snakehead` unit shows to what is bound later** (`register=`, a host that drives it) **has written hints**: a parameter, a result, a variable or a container without one fails the build there. So no
+  inferred type is ever a `TypeError` as the program runs, and "a container without a hint behaves as CPython's" (loading.md, 13, decided) is true by there being none on the `snakehead` side of such a border: a
+  container that is to take anything is written `list[Any]`, and `snakehead` code narrows what it reads from it. Open containers, `--open-exports` and the module that changes its kind are not needed.
+- Containers are shared and never copied. One made by `snakehead` code refuses, at the store, a value that a `cpython` module or a plug-in gives it and that does not fit. One made by `cpython` code and given to a
+  `snakehead` `list[int]` is tested there, item by item, and refuses misfits from then on (section 6).
+- **A call from `snakehead` code into a `cpython` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it is
+  an `Any`, which `snakehead` code narrows.
+- The standard library is of both kinds: its typed modules are `snakehead`, and 49 of its modules are dynamic code today, most of their functions without hints (check-cache.md, 6), which makes them `cpython`
+  modules. So a `snakehead` program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand cannot have). And a
+  `cpython` program meets a `TypeError` of a hint where it gives a `snakehead` module of the library a value that its hint refuses; each place where CPython's own function takes more is a fault of that hint.
 
 ### 13.6 The REPL: what it loads runs in its mode
 
@@ -536,9 +545,9 @@ Line 7: whichever mode an image was built in, in the REPL it behaves as the inte
 
 **Why an image's code cannot simply be run the other way.**
 
-- *Built static, REPL in `cpython`.* The code holds a hinted or inferred `int` as a machine word, calls a method by its slot, reads a field at its place. A str given to `def f(n: int)` must now run the
+- *Built `snakehead`, REPL in `cpython`.* The code holds a hinted or inferred `int` as a machine word, calls a method by its slot, reads a field at its place. A str given to `def f(n: int)` must now run the
   body as CPython would, and the code has no form for it. A test at the entry would refuse it, which is the `TypeError` that this mode must not give.
-- *Built `cpython`, REPL static.* The code is right for any value, but the mode asks that misfits be failures and that names have types. The hints are comments to that code, and whether the text is a static
+- *Built `cpython`, REPL `snakehead`.* The code is right for any value, but the mode asks that misfits be failures and that names have types. The hints are comments to that code, and whether the text is a `snakehead`
   program at all was never asked.
 
 **What an image has to carry**: the **tree** of its modules as they were read, hints included (layer 1's part that does not depend on the mode), beside the code of the mode it was built in. Three ways to use it:
@@ -546,30 +555,30 @@ Line 7: whichever mode an image was built in, in the REPL it behaves as the inte
 | | How | Cost |
 |---|---|---|
 | **(i) lowered again at loading** (proposed) | the REPL, which has the compiler, checks and lowers the tree in its own mode the first time, and keeps the second code beside the image | the tree in the image (not measured; its size is of the order of the source's); the first load compiles (the front end's time for that module, the library's units being there already in both modes); the compiler must be in the process, which the REPL's is |
-| (ii) both codes in every image | made at the build | images and builds twice as large, for every user, of whom few open a REPL; a text that is no static program has no second code anyway |
-| (iii) static code with a second, general body for each function, entered where a test fails | made at the build | (ii)'s size, and two layouts of one class alive at once; nothing gained over (i) |
+| (ii) both codes in every image | made at the build | images and builds twice as large, for every user, of whom few open a REPL; a text that is no `snakehead` program has no second code anyway |
+| (iii) `snakehead` code with a second, general body for each function, entered where a test fails | made at the build | (ii)'s size, and two layouts of one class alive at once; nothing gained over (i) |
 
 **What follows, case by case.**
 
 | Image | REPL | At `import` | Then |
 |---|---|---|---|
-| static | static | the code as it is | 13.5's borders: what is typed at the prompt is checked against the image's interface as each line is compiled |
+| `snakehead` | `snakehead` | the code as it is | 13.5's borders: what is typed at the prompt is checked against the image's interface as each line is compiled |
 | `cpython` | `cpython` | the code as it is | |
-| static | `cpython` | lowered again from the tree as `cpython` | **always possible**: what was accepted statically runs, and more is accepted. Results are the `cpython` mode's, which differ from the static build's only where an int literal stood for a float (13.10): `0` is then `0`. Slower: names are held as what is proved or seen, not as what was written |
-| `cpython` | static | checked as a static program | it passes: it runs as static code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail. A text written for `cpython` that gives a name two types is no static program, and no mechanism makes it one |
+| `snakehead` | `cpython` | lowered again from the tree as `cpython` | **always possible**: what was accepted in `snakehead` runs, and more is accepted. Results are the `cpython` mode's, which differ from the `snakehead` build's only where an int literal stood for a float (13.10): `0` is then `0`. Slower: names are held as what is proved or seen, not as what was written |
+| `cpython` | `snakehead` | checked as a `snakehead` program | it passes: it runs as `snakehead` code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail. A text written for `cpython` that gives a name two types is no `snakehead` program, and no mechanism makes it one |
 | either, **without its tree** (a firmware's bundle, an image made with the tree left out) | the other mode | an `ImportError` that says the image was built for the other mode and has no tree | |
 
 - The standard library: 13.9, question 9. Proposed is that its modules keep their mode in the REPL too, as part of the interpreter; the other way it is shipped twice.
 - State is never carried over: the choice is made when a module is first imported, so no object of one form meets code of the other.
 - A program compiled to C++ that holds the VM to load modules (loading.md, 10) is no REPL: its images keep their mode.
-- `repl --typed` is `repl --mode=static`.
+- `repl --typed` is `repl --mode=snakehead`.
 
 ### 13.7 Libraries and the build, with modes
 
 Section 11 stands, with this: layer 1 is the tree (the same for both modes) and, for each mode it was asked in, the check's findings and the interface; layers 2 and 3 are of one mode. A library built
 beforehand says for which modes it has code. A release build of a program may lower a library's `cpython` modules again with the whole program in sight; it never changes a module's mode.
-11.3's "an unhinted public function takes boxes" is the `cpython` mode's; in the static mode a unit's public names have types, written or inferred inside the unit, and separate-compilation.md, 6, is needed
-again for what is public and inferred. Cleaner, and proposed: **what a static unit shows to another unit is written**, as for what is bound later (13.5); inference is then a matter inside a unit, and 11.2's
+11.3's "an unhinted public function takes boxes" is the `cpython` mode's; in the `snakehead` mode a unit's public names have types, written or inferred inside the unit, and separate-compilation.md, 6, is needed
+again for what is public and inferred. Cleaner, and proposed: **what a `snakehead` unit shows to another unit is written**, as for what is bound later (13.5); inference is then a matter inside a unit, and 11.2's
 P8 holds in both modes.
 
 ### 13.8 The options, again
@@ -578,11 +587,11 @@ Section 7's tables stand with these changes:
 
 | | |
 |---|---|
-| `hints=checked\|cpython` | **`mode=static\|cpython`** |
-| the group `typed`; the tags `untyped` and `unchecked-any` as errors | gone: they are what the static mode is. `untyped` stays as a report for `cpython` modules, of names held as boxes |
+| `hints=checked\|cpython` | **`mode=snakehead\|cpython`** |
+| the group `typed`; the tags `untyped` and `unchecked-any` as errors | gone: they are what the `snakehead` mode is. `untyped` stays as a report for `cpython` modules, of names held as boxes |
 | `dynamic`, `ignore-hints`, `open-containers`, `--open-exports` | `mode=cpython` for the first two (a module that needed `dynamic`; a module whose hints are wrong); the other two gone (13.5) |
-| `repl --typed` | `repl --mode=static` |
-| tag `never-called` | stays, in the static mode |
+| `repl --typed` | `repl --mode=snakehead` |
+| tag `never-called` | stays, in the `snakehead` mode |
 | `pedantic` | stays with `always-raises` and `unused-ignore`, for both modes |
 | `snakehead.hints` | gone in both modes: what `annotate` writes are hints |
 
@@ -591,14 +600,14 @@ Section 7's tables stand with these changes:
 Settled by the owner's lines: section 9's questions 1, 2, 3, 4 and 6 (1 as 13.3 reads it; 2 by 13.10). Left, and new:
 
 1. **Does only the REPL run an image in its own mode**, as line 7 says and 13.6 has it, or every program on the VM? Proposed: the REPL alone; a program and its plug-ins each keep their mode, with 13.5 between.
-2. **The REPL's default mode**: `static` like every command, or `cpython` as today's prompt is. Proposed: `cpython` for the REPL alone, as it is where names are bound again by hand.
-3. **A `cpython` image imported into a static REPL that is no static program: the import fails** (proposed), or it stays a `cpython` module behind 13.5's border, which line 7 seems to rule out.
+2. **The REPL's default mode**: `snakehead` like every command, or `cpython` as today's prompt is. Proposed: `cpython` for the REPL alone, as it is where names are bound again by hand.
+3. **A `cpython` image imported into a `snakehead` REPL that is no `snakehead` program: the import fails** (proposed), or it stays a `cpython` module behind 13.5's border, which line 7 seems to rule out.
 4. **Images carry their tree** unless it is left out on purpose (13.6, i), at the cost of their size.
-5. **What a static unit shows outside its build has written hints** (13.5, 13.7): to plug-ins and hosts, and (proposed) to other units.
-6. **The names**: `mode`, `static`, `cpython`.
+5. **What a `snakehead` unit shows outside its build has written hints** (13.5, 13.7): to plug-ins and hosts, and (proposed) to other units.
+6. (Settled: the names are `mode=snakehead` and `mode=cpython`, as language modes.)
 7. **Integer literals** (13.10): that a name **without a hint** which floats are also written to is a float (`total = 0`, then `total += price`), where today it is an error that says to write `0.0`; and that an
    int literal too large to be a float exactly fails the build.
-9. **The standard library and 13.6**: shipped in both modes, so that a REPL in `cpython` has no static module in it (twice the size, 11.8), or the library's static modules stay static there, as built-in
+9. **The standard library and 13.6**: shipped in both modes, so that a REPL in `cpython` has no `snakehead` module in it (twice the size, 11.8), or the library's `snakehead` modules stay `snakehead` there, as built-in
    functions are what they are. Proposed: the second; the library is the implementation's.
 8. Section 9's 5 (a loaded module is compiled against the program's interface), 7 (`snakehead.hints` goes), 8 (fixed widths), 9 (no copies of containers) and 10 to 13 (libraries and the build) stay open as they were.
 
@@ -607,10 +616,10 @@ across borders; the standard library's kept units are shipped for two configurat
 is compiled. So section 9's questions 10 and 11 are settled (10: no; 11: yes), question 9 above has its answer in the two configurations (the library keeps its modes in the REPL) unless the owner says
 otherwise, and 11.5's built form without source is not offered.
 
-### 13.10 Numbers in the static mode: integer literals take the type of their place
+### 13.10 Numbers in the `snakehead` mode: integer literals take the type of their place
 
 **[Decided]** by the owner (2026-12-30): 「リテラルを代入した場合、例えばフロートの変数に0を代入した場合、0.0 を代入した場合、いずれもフロートとして扱われてほしい」; 「互換は 0 のまま」; 「int を float に、bool を int に入れたときは、
-静的型付けモードの場合は、エラーにしてよい。ただし…リテラルの整数は、Go のように、代入される側の値に合わせる」. The rules below spell that out and are **[Proposed]**. All of it is the static mode's; in `cpython` every value
+静的型付けモードの場合は、エラーにしてよい。ただし…リテラルの整数は、Go のように、代入される側の値に合わせる」. The rules below spell that out and are **[Proposed]**. All of it is the `snakehead` mode's; in `cpython` every value
 stays what CPython makes it.
 
 **What a literal is here.** An *integer constant*: an int literal, or `+`, `-`, `~`, `+ - * // % ** << >> & | ^` and parentheses over integer constants alone, computed as Python computes it, with ints of any
@@ -638,6 +647,6 @@ size (`2**40 - 1`; `7 // 2` is `3`). A name is never one, whatever it was given:
 - **The other way is an error**: `n: int = 2.0`, though Go allows it; Python's `2.0` is a float that somebody wrote.
 - **An int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
   the build fails and says `int(flag)`. `n + flag` and `sum(flags)` are operations and stay. An int for a `bool`: fails, as today.
-- **At a border** (13.5), where the value comes as the program runs: an int given to a static `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there.
+- **At a border** (13.5), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there.
 - **What is seen.** `x: float = 0; print(x)` prints `0.0` here and `0` in CPython and in the `cpython` mode. That is this rule's meaning, not a leak: it is listed (SPEC.md 8.1 item 14, now of literals alone),
   and the differences of today that came from converting values (the bool that printed as `1`, the int above `2**53` that lost digits) are gone.
