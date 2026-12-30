@@ -58,8 +58,9 @@ main()
 class Program:
     """Loops in loops over three ints and three floats, whose values reach a small int's limits."""
 
-    def __init__(self, r: random.Random, lists: bool = False) -> None:
+    def __init__(self, r: random.Random, lists: bool = False, dynamic: bool = False) -> None:
         self.r = r
+        self.dynamic = dynamic
         self.lists = lists
         self.out: list[str] = []
         self.loops = 0
@@ -72,6 +73,8 @@ class Program:
 
     def int_(self, d: int) -> str:
         r = self.r
+        if self.dynamic and d > 0 and r.random() < 0.12:
+            return r.choice([self.float_(d - 1), f"gs[{self.index()}]", f"(i0 / {r.choice([2, 4, 3])})", f"({self.int_(d - 1)} // 7)"])
         if self.lists and d > 0 and r.random() < 0.15:
             return r.choice([f"ns[{self.index()}]", "len(fs)", "len(ns)"])
         if d <= 0 or r.random() < 0.25:
@@ -146,25 +149,33 @@ class Program:
             self.statement(depth + 1, left)
 
     def text(self) -> str:
-        self.line(0, "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
+        if self.dynamic:
+            self.line(0, "# snakehead: dynamic")
+            self.line(0, "def show(v):")
+            self.line(1, "if isinstance(v, float):")
+            self.line(2, "return repr(v)")
+            self.line(1, "return v % 1000000007")
+            self.line(0, "")
+            self.line(0, "")
+        self.line(0, "def f(n, i0, i1, i2, x0, x1, x2):" if self.dynamic else "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
         self.line(1, "k = 0")
         at = 1
         if self.lists:
-            for text in ("ns = [1, -2, 3, 2 ** 70, 5, 6, 7, 2 ** 61]", "fs = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]", "gs = [k * 0.25 for k in range(8)]", "bs = [k % 3 == 0 for k in range(8)]", "try:"):
+            for text in ("ns = [1, 2.5, 3, 2 ** 40, 5, -0.5, 7, 2 ** 46]" if self.dynamic else "ns = [1, -2, 3, 2 ** 70, 5, 6, 7, 2 ** 61]", "fs = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]", "gs = [k * 0.25 for k in range(8)]", "bs = [k % 3 == 0 for k in range(8)]", "try:"):  # fmt: skip
                 self.line(1, text)
             at = 2
         self.loop(at, 2)
         if self.r.random() < 0.5:
             self.loop(at, 2)
         if self.lists:
-            self.line(1, "except IndexError:")
-            self.line(2, "print('index')")
-            self.line(1, "print([n % 1000003 for n in ns], fs, gs, bs)")
-        self.line(1, "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
+            self.line(1, "except (IndexError, TypeError, ZeroDivisionError, OverflowError) as e:" if self.dynamic else "except IndexError:")
+            self.line(2, "print(type(e).__name__)" if self.dynamic else "print('index')")
+            self.line(1, "print([show(n) for n in ns], fs, gs, bs)" if self.dynamic else "print([n % 1000003 for n in ns], fs, gs, bs)")
+        self.line(1, "print(show(i0), show(i1), show(i2), i0 > 0, k, x0, x1, x2)" if self.dynamic else "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
         self.line(0, "")
         self.line(0, "")
         self.line(0, "def main() -> None:")
-        for a in ("30, 1, 2, 3, 0.5, 1.5, -2.0", "50, 2 ** 61, -(2 ** 62), 7, 1e300, 0.0, -0.0", "12, 2 ** 90, 5, -1, float('nan'), float('inf'), 3.0", "0, 0, 0, 0, 0.0, 0.0, 0.0", "300, 3, 5, 9, 1.0, 2.0, 3.0"):
+        for a in ("30, 1, 2, 3, 0.5, 1.5, -2.0", "50, 2 ** 61, -(2 ** 62), 7, 1e300, 0.0, -0.0", "12, 2 ** 90, 5, -1, float('nan'), float('inf'), 3.0", "0, 0, 0, 0, 0.0, 0.0, 0.0", "300, 3, 5, 9, 1.0, 2.0, 3.0", *(["40, 0.5, 3, 2.25, 4, 1, 2.0", "60, 7, 1.5, 2 ** 47 - 9, 1, 2, 3", "300, 3, 5, 9, 1.0, 2.0, 3.0"] if self.dynamic else [])):
             self.line(1, f"f({a})")
         self.line(0, "")
         self.line(0, "")
@@ -176,6 +187,7 @@ class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
         self.more = more
         self.lists = False
+        self.dynamic = False
         self.shvm = shvm
         self.snakehead = snakehead
 
@@ -221,7 +233,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
     def one(seed: int) -> tuple[int, str, int]:
         r = random.Random(seed)
         src = d / f"r{seed}.py"
-        src.write_text(Program(r, t.lists).text())
+        src.write_text(Program(r, t.lists or t.dynamic, t.dynamic).text())
         image = t.image(src)
         if image is None:
             return seed, "no image", 0
@@ -294,9 +306,11 @@ def main() -> int:
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--more", default="", help="added to each way SNAKEHEAD_VM_MIR is set: ,go")
     ap.add_argument("--lists", action="store_true", help="random programs with lists too")
+    ap.add_argument("--dynamic", action="store_true", help="... without hints, ints and floats mixed")
     a = ap.parse_args()
     t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
     t.lists = a.lists
+    t.dynamic = a.dynamic
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         if a.what == "two":

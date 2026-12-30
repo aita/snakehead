@@ -1174,7 +1174,7 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir0.inc)
 std::uint32_t mir_after = 0;
 bool mir_blocks = false;
-bool mir_knows(Op op);
+bool mir_knows(const Func* fn, std::uint32_t pc);
 std::uint32_t mir_least = 3;
 #if defined(SNAKEHEAD_GC_MINI)
 std::int64_t never_due = -1;
@@ -1990,12 +1990,12 @@ bool Compiler::run(FnCode* out)
         }
         bool before = true;
         for (std::uint32_t pc = 0; pc < fn->ncode; pc += 1 + words_after(static_cast<Op>(fn->code[pc] & 0xff))) {
-            const bool now_ = mir_knows(static_cast<Op>(fn->code[pc] & 0xff));
+            const bool now_ = mir_knows(fn, pc);
             if (now_ && !before && inside[pc] != 0) {
                 std::uint32_t n = 0;
                 for (std::uint32_t q = pc; q < fn->ncode && n < 4; q += 1 + words_after(static_cast<Op>(fn->code[q] & 0xff))) {
                     const auto op = static_cast<Op>(fn->code[q] & 0xff);
-                    if (!mir_knows(op))
+                    if (!mir_knows(fn, q))
                         break;
                     n = op == LOOP || op == FORLT || op == FORGT ? 4 : n + (op != MOV && op != LOADI && op != LOADK && op != JMP);
                 }

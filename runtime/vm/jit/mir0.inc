@@ -41,8 +41,29 @@ std::vector<MirUnit*> mir_units;
 std::unique_ptr<std::int64_t[]> mir_out;
 
 // the instructions that bbv.py has code for (its `known`)
-bool mir_knows(Op op)
+bool mir_knows(const Func* fn, std::uint32_t pc)
 {
+    const std::uint32_t ins = fn->code[pc];
+    const auto op = static_cast<Op>(ins & 0xff);
+    const auto fused = [&](std::uint32_t nx) {
+        const std::uint32_t then = nx < fn->ncode ? fn->code[nx] : 0;
+        return ((then & 0xff) == JT || (then & 0xff) == JF) && opA(then) == opA(ins);
+    };
+    if (op == FDIVI)
+        return true;
+    if (op >= EQI && op <= GEF)
+        return fused(pc + 1);
+    if (op == DYN && opC(ins) == 1)
+        return (fn->code[pc + 1] & 0xff) == 28;
+    if (op == DYN2 || (op == DYN && opC(ins) == 2)) {
+        std::uint32_t w = fn->code[pc + 1] & 0xff;
+        w -= w >= 50 ? 50 : 0;
+        if (w >= 13 && w <= 18)
+            return fused(pc + 2);
+        return w <= 2 || (w >= 4 && w <= 6) || (w >= 10 && w <= 12) || w == 38;
+    }
+    if (op == BOX || op == UNBOX || op == DYNTO)
+        return opC(ins) == 0 && fn->image->types[fn->code[pc + 1]].tag <= T_FLOAT;
     return op <= LOADB || op == JT || op == JF || op == LGET || (op >= LGETI && op <= LGETR) || op == LSETF || op == LSETB || op == LLEN || (op >= ADDI && op <= MULI) || op == MODI || (op >= BAND && op <= BXOR) || (op >= ADDF && op <= MULF) || op == NEGF || op == I2F
            || op == JMP || op == LOOP || (op >= JFEQI && op <= FORGT);
 }
@@ -127,6 +148,7 @@ std::int64_t mir_ask(MirUnit* u, int what, long n, const Word* R)
         const std::int64_t what_ = o[1];
         const void* const to = what_ < 2 ? mir_place(static_cast<int>(what_))
             : what_ == 4 ? reinterpret_cast<const void*>(&mir_edge)
+            : what_ == 6 ? static_cast<const void*>(&ListObject<Word>::gc_type)
             : what_ == 5 ? reinterpret_cast<const void*>(&mir_left)
                          : static_cast<const void*>(cache.base + u->fn->jit->entries[static_cast<std::size_t>(what_ - 16)].at);
         const std::int64_t d = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(to)) - (home + o[0] + 4 + o[2]);
@@ -180,8 +202,11 @@ const void* mir_enter(const Word* R, MirLoop* loop)
         for (const auto& l : code->loops)
             points[l->pc] = 1;
         const std::int64_t more[] = {mir.limit, mir.fail, mir.lose ? 1 : 0, fn->handlers.size() != 0 ? 1 : 0};
-        const std::int64_t* const in[] = {words.data(), reinterpret_cast<const std::int64_t*>(fn->image->consts.data()), t.data(), f.data(), points.data(), more};
-        const std::size_t sizes[] = {words.size(), fn->image->consts.size(), t.size(), f.size(), points.size(), 4};
+        std::vector<std::int64_t> tags;
+        for (const TypeDesc& ty : fn->image->types)
+            tags.push_back(ty.tag);
+        const std::int64_t* const in[] = {words.data(), reinterpret_cast<const std::int64_t*>(fn->image->consts.data()), t.data(), f.data(), points.data(), more, tags.data()};
+        const std::size_t sizes[] = {words.size(), fn->image->consts.size(), t.size(), f.size(), points.size(), 4, tags.size()};
         long own = 0;
         const int number = static_cast<int>(mir_units.size());
         if (snkmir_blocks(0, number, fn->nregs, in, sizes, nullptr, 0, &own) != 0) {

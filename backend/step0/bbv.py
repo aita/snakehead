@@ -31,6 +31,7 @@ NUMBER = -2
 
 # relocations, beside x86.py's
 TO_EDGE = 4  # the VM's function that asks for an edge
+LIST_OF_ANYS = 6  # the type of a list of Anys
 TO_LEFT = 5  # ... that counts a guard that failed
 TO_BASELINE = 16  # and up: the baseline's code of a pc
 
@@ -45,6 +46,41 @@ LGETR = 72
 LSETF = 74
 LSETB = 75
 LLEN = 81
+BOX = 141
+UNBOX = 143
+DYN = 144
+DYNTO = 145
+DYN2 = 151
+EQI = 31
+GEI = 36
+EQF = 37
+GEF = 42
+FDIVI = 11
+LEN = 28
+T_INT = 0
+T_FLOAT = 1
+
+# more types: of an Any (vm.cpp, anyw)
+H = 4  # an int of 48 bits, held as 65536 times it, so that the overflow flag is the test
+G = 5  # a float, held as it is
+NO_INT = 6  # a word that was found to be no such int
+NO_FLOAT = 7
+NEITHER = 8
+
+# dynamic operations (dynamic.hpp's Op); an augmented one is the plain one and 50
+ADD = 0
+SUB = 1
+MUL = 2
+TRUEDIV = 4
+FLOORDIV = 5
+MOD = 6
+AND_ = 10
+XOR_ = 12
+EQ_ = 13
+GE_ = 18
+GETITEM = 38
+FLOAT_OFFSET = 1 << 49
+
 GETS = [LGET, LGETI, LGETF, LGETB, LGETR]
 
 ARENA_HOT = 8192
@@ -80,7 +116,7 @@ class Edge:
 
 
 class Blocks(X86):
-    def __init__(self, unit: int, code: list[int], consts: list[int], nregs: int, entry_t: list[int], entry_f: list[int], points: list[int], limit: int, fail: int, lose: bool, handlers: bool) -> None:
+    def __init__(self, unit: int, code: list[int], consts: list[int], nregs: int, entry_t: list[int], entry_f: list[int], points: list[int], limit: int, fail: int, lose: bool, handlers: bool, types: list[int]) -> None:
         super().__init__(Unit(), 100, fail, 1, lose)
         self.unit = unit
         self.code = code
@@ -90,6 +126,7 @@ class Blocks(X86):
         self.entry_f = entry_f
         self.points = points
         self.limit = limit
+        self.types = types  # by the image's index: the tag
         self.handlers = handlers  # (one may read any register, after any instruction)
         n = len(code)
         self.live = [0] * (n + 1)  # by pc, a bit a register: read before it is written
@@ -108,6 +145,8 @@ class Blocks(X86):
         self.stubs: list[int] = []  # of this answer: (jump's place, kind, pc) and its context
         self.stub_c: list[Context] = []
         self.undos: list[list[int]] = []
+        self.values: list[int] = []  # what the VM's registers hold at this request
+        self.fresh = 0  # ... and which of them do still
         self.big = 0  # registers whose value is a big int now
         self.flags_of = -1  # the register whose zeroness the flags tell, while no code came since
         self.flags_at = -1
@@ -121,6 +160,8 @@ class Blocks(X86):
         self.bytes_at: list[int] = []  # (place, byte)
         self.blocks = 0
         self.at = 0  # the instruction at hand
+        self.answer_of = -1  # the register that a comparison writes, whose answer the branch at hand tells
+        self.answer_yes = 0
         self.liveness()
 
     # -- the function
@@ -131,7 +172,36 @@ class Blocks(X86):
             return True
         if op in GETS or op == LSETF or op == LSETB or op == LLEN or op == JT or op == JF:
             return True
+        if op == FDIVI:
+            return True
+        if EQI <= op <= GEF:
+            return self.fused(pc)
+        if op == DYN and self.code[pc] >> 24 == 1:
+            return self.code[pc + 1] & 0xFF == LEN
+        if op == DYN2 or (op == DYN and self.code[pc] >> 24 == 2):
+            return self.dynamic(pc) >= 0
+        if op == BOX or op == DYNTO or op == UNBOX:
+            return self.code[pc] >> 24 == 0 and self.types[self.code[pc + 1]] <= T_FLOAT
         return op == NEGF or op == I2F or op == JMP or op == LOOP or JFEQI <= op <= FORGT or op == MODI
+
+    def dynamic(self, pc: int) -> int:
+        """Which operation of two Anys it is; -1: one that is the baseline's."""
+        op = self.code[pc + 1] & 0xFF
+        if op >= 50:
+            op -= 50
+        if op <= MUL or TRUEDIV <= op <= MOD or AND_ <= op <= XOR_ or op == GETITEM:
+            return op
+        if EQ_ <= op <= GE_:  # (with the branch behind it, which alone reads the answer)
+            return op if self.fused(pc) else -1
+        return -1
+
+    def fused(self, pc: int) -> bool:
+        """The branch behind the comparison at pc asks for its answer."""
+        nx = self.next_of(pc)
+        if nx >= len(self.code):
+            return False
+        then = self.code[nx]
+        return (then & 0xFF == JT or then & 0xFF == JF) and then >> 8 & 0xFF == self.code[pc] >> 8 & 0xFF
 
     def next_of(self, pc: int) -> int:
         op = self.code[pc] & 0xFF
@@ -192,6 +262,18 @@ class Blocks(X86):
                         live |= self.live[j] | a
                         ints |= self.ints[j]
                         floats |= self.floats[j]
+                    elif op == DYN2 or op == DYN:
+                        live = live & ~a | b | (c if op == DYN2 else b << 1 if ins >> 24 == 2 else 0)
+                        ints &= ~a
+                        floats &= ~a
+                    elif op == BOX or op == UNBOX or op == DYNTO:
+                        live = live & ~a | b
+                        ints &= ~a
+                        floats &= ~a
+                        if op == BOX and self.types[self.code[pc + 1]] == T_INT:
+                            ints |= b
+                        elif op == BOX:
+                            floats |= b
                     elif op == LSETF or op == LSETB:
                         live |= a | b | c
                         ints |= b
@@ -207,7 +289,10 @@ class Blocks(X86):
                             live |= b if was_live else 0
                             ints |= b if was_int else 0
                             floats |= b if was_float else 0
-                        elif ADDI <= op <= BXOR:
+                        elif EQF <= op <= GEF:
+                            live |= b | c
+                            floats |= b | c
+                        elif ADDI <= op <= BXOR or EQI <= op <= GEI:
                             live |= b | c
                             ints |= b | c
                         elif ADDF <= op <= MULF:
@@ -262,11 +347,31 @@ class Blocks(X86):
         """r's value to its home, if that is behind."""
         c = self.c
         if c.late[r]:
-            self.write_home(r, c.loc[r], c.bits[r])
+            self.write_home(r, c.loc[r], c.bits[r], c.ty[r])
             c.late[r] = False
 
-    def write_home(self, r: int, at: int, bits: int) -> None:
-        if at == NUMBER:
+    def boxed(self, at: int, ty: int) -> None:
+        """rax: the Any of the int or the float in machine register `at` (rcx is used too)."""
+        if ty == H:
+            self.move(RAX, at, False)
+            self.rr(0, 1, 0xC1, 5, RAX)
+            self.out.append(16)
+            self.movi(RCX, -(1 << 48))
+            self.rr(0, 1, 0x09, RCX, RAX)
+            return
+        x = at - 16
+        self.rr(0x66, 1, 0x17E, x, RAX)
+        self.rr(0x66, 0, 0x12E, x, x)
+        self.out += [0x7B, 10]  # (every NaN is the one)
+        self.movi(RAX, 0x7FF8 << 48)
+        self.movi(RCX, FLOAT_OFFSET)
+        self.rr(0, 1, 0x01, RCX, RAX)
+
+    def write_home(self, r: int, at: int, bits: int, ty: int) -> None:
+        if at >= 0 and (ty == H or ty == G):
+            self.boxed(at, ty)
+            self.mem(0, 1, 0x89, RAX, RDI, r * 8)
+        elif at == NUMBER:
             if fits(bits):
                 self.mem(0, 1, 0xC7, 0, RDI, r * 8)
                 self.d32(bits)
@@ -295,7 +400,12 @@ class Blocks(X86):
                 best = m
                 far = d
         r = self.owner[best]
+        saves = self.c.late[r] and (self.c.ty[r] == H or self.c.ty[r] == G)
+        if saves:  # (its box takes rax and rcx, which may be in use: below the stack's end, as a leaf may)
+            self.out += [0x48, 0x89, 0x44, 0x24, 0xF8, 0x48, 0x89, 0x4C, 0x24, 0xF0]
         self.store(r)
+        if saves:
+            self.out += [0x48, 0x8B, 0x44, 0x24, 0xF8, 0x48, 0x8B, 0x4C, 0x24, 0xF0]
         self.c.loc[r] = AT_HOME
         self.owner[best] = -1
         return best
@@ -332,12 +442,32 @@ class Blocks(X86):
                 self.from_pool(0xF2, 0x110, m - 16, self.c.bits[r])
             else:
                 self.movi(m, self.c.bits[r])
-        elif xmm:
+        else:
+            self.load_home(m, r, self.c.ty[r])
+        self.hold(r, m)
+        return m
+
+    def load_home(self, m: int, r: int, ty: int) -> None:
+        if ty == G:
+            self.mem(0, 1, 0x8B, RAX, RDI, r * 8)
+            self.unbox_float(m)
+        elif m >= 16:
             self.mem(0xF2, 0, 0x110, m - 16, RDI, r * 8)
         else:
             self.mem(0, 1, 0x8B, m, RDI, r * 8)
-        self.hold(r, m)
-        return m
+            if ty == H:
+                self.shift(4, m, 16)
+
+    def shift(self, ext: int, m: int, k: int) -> None:
+        """shl (4), shr (5) or sar (7) m, k"""
+        self.rr(0, 1, 0xC1, ext, m)
+        self.out.append(k)
+
+    def unbox_float(self, m: int) -> None:
+        """The float whose Any is in rax, into m."""
+        self.movi(RCX, FLOAT_OFFSET)
+        self.rr(0, 1, 0x29, RCX, RAX)
+        self.rr(0x66, 1, 0x16E, m - 16, RAX)
 
     def number(self, r: int) -> bool:
         return self.c.loc[r] == NUMBER
@@ -398,7 +528,7 @@ class Blocks(X86):
                     if self.lose and not lost:
                         lost = True
                         continue
-                    self.write_home(r, c.loc[r], c.bits[r])
+                    self.write_home(r, c.loc[r], c.bits[r], c.ty[r])
             if kind >= 2:
                 e = self.edges[kind - 2]
                 e.stub = self.here()
@@ -489,7 +619,7 @@ class Blocks(X86):
             for r in range(self.nregs):
                 if v.c.ty[r] == c.ty[r]:
                     n += 1
-                elif v.c.ty[r] != W:
+                elif v.c.ty[r] != W or c.ty[r] >= NO_INT:  # (a test that failed is not forgotten, or it would be made for ever)
                     n = -1000
             if n > most:
                 most = n
@@ -501,7 +631,10 @@ class Blocks(X86):
         for r in range(self.nregs):
             if self.is_live(pc, r):
                 self.store(r)
+            failed = self.c.ty[r] >= NO_INT
             self.drop(r)
+            if failed:
+                self.c.ty[r] = NEITHER
 
     def edge(self, n: int, second: bool) -> None:  # (`pass_on` moves what `fit` has listed)
         pass
@@ -523,13 +656,14 @@ class Blocks(X86):
             want = t.loc[r]
             at = c.loc[r]
             crosses = want >= 0 and at >= 0 and (want >= 16) != (at >= 16)
+            crosses = crosses or (c.ty[r] != t.ty[r] and (c.ty[r] == H or c.ty[r] == G))
             if c.late[r] and (want < 0 or not t.late[r] or crosses):
-                self.write_home(r, at, c.bits[r])
-                if crosses:
-                    at = AT_HOME
+                self.write_home(r, at, c.bits[r], c.ty[r])
+            if crosses:
+                at = AT_HOME
             if want < 0 or want == at:
                 continue
-            if at == NUMBER:
+            if at == NUMBER or (at == AT_HOME and (t.ty[r] == H or t.ty[r] == G)):
                 numbers.append(r)
                 continue
             self.source.append(HOME + r if at < 0 else at & 15)
@@ -539,7 +673,9 @@ class Blocks(X86):
             self.pass_on(0, False)
         for r in numbers:
             want = t.loc[r]
-            if want >= 16:
+            if c.loc[r] != NUMBER:
+                self.load_home(want, r, t.ty[r])
+            elif want >= 16:
                 self.from_pool(0xF2, 0x110, want - 16, c.bits[r])
             else:
                 self.movi(want, c.bits[r])
@@ -586,6 +722,7 @@ class Blocks(X86):
 
     def set_to(self, a: int, m: int, ty: int) -> None:
         """VM register a gets the value in machine register m."""
+        self.fresh &= ~(1 << a)
         if self.c.loc[a] >= 0 and self.c.loc[a] != m:
             self.owner[self.c.loc[a]] = -1
         self.hold(a, m)
@@ -594,6 +731,7 @@ class Blocks(X86):
 
     def give_number(self, a: int, bits: int, ty: int) -> None:
         self.drop(a)
+        self.fresh &= ~(1 << a)
         self.c.loc[a] = NUMBER
         self.c.late[a] = True
         self.c.ty[a] = ty
@@ -742,7 +880,7 @@ class Blocks(X86):
             if self.number(b):
                 self.give_number(a, self.c.bits[b], self.c.ty[b])
                 return True
-            xmm = self.c.ty[b] == F or self.floats[nx] >> a & 1 != 0
+            xmm = self.c.ty[b] == F or self.c.ty[b] == G or self.floats[nx] >> a & 1 != 0
             if self.c.loc[b] >= 0:
                 xmm = self.c.loc[b] >= 16
             m = self.put_in(b, xmm, -1)
@@ -753,7 +891,11 @@ class Blocks(X86):
             else:
                 d = m
                 self.let_go(b, a, nx, m)
+            seen = self.fresh >> b & 1 != 0
             self.set_to(a, d, ty)
+            if seen:
+                self.values[a] = self.values[b]
+                self.fresh |= 1 << a
         elif ADDI <= op <= MULI or op == MODI or BAND <= op <= BXOR:
             if self.is_big(b) or self.is_big(c):
                 return False
@@ -789,6 +931,24 @@ class Blocks(X86):
             self.rr(0, 1, 0x01, RAX, RAX)
             self.move(d, RAX, False)
             self.set_to(a, d, I)
+        elif op == FDIVI:
+            if self.is_big(b) or not (self.number(c) and self.c.ty[c] == I and self.c.bits[c] >= 2 and self.c.bits[c] & self.c.bits[c] - 1 == 0) or self.number(b):
+                return False
+            self.move(RAX, self.small(b, pc, c), False)
+            n = 0
+            while 2 << n < self.c.bits[c]:
+                n += 1
+            self.shift(7, RAX, n + 1)
+            self.rr(0, 1, 0x01, RAX, RAX)
+            self.let_go(b, a, nx, -1)
+            self.let_go(c, a, nx, -1)
+            d = self.c.loc[a] if 0 <= self.c.loc[a] < 16 else self.machine(False, -1, -1)
+            self.move(d, RAX, False)
+            self.set_to(a, d, I)
+        elif op == BOX:
+            return self.box(pc, a, b, nx)
+        elif op == UNBOX or op == DYNTO:
+            return self.unbox(op, pc, a, b, nx)
         elif op in GETS:
             return self.item(op, pc, a, b, c, nx)
         elif op == LSETF or op == LSETB:
@@ -885,6 +1045,363 @@ class Blocks(X86):
             self.let_go(r, -1, nx, -1)
         return True
 
+    # -- Anys
+
+    def kind(self, bits: int) -> int:
+        """What an Any's word is: H, G or W, something else."""
+        top = bits >> 48 & 0xFFFF
+        return H if top == 0xFFFF else G if top >= 2 else W
+
+    def settle(self, pc: int, r: int, item: bool) -> bool:
+        """Finds out what the Any r is, by a test of what it was at this request. False: the code went
+        to a version that knows, or that will ask when it is reached."""
+        c = self.c
+        ty = c.ty[r]
+        if item or ty == H or ty == G or ty == NEITHER or c.loc[r] == NUMBER:
+            return True
+        if self.fresh >> r & 1 == 0:  # (made in this block: its type is seen when the code runs)
+            if self.find(pc) is not None:
+                return not self.go_to(pc)
+            e = self.new_edge(pc)
+            self.leave_by(-1, 2 + e, pc, [])
+            self.edges[e].jumps.append(self.here() - 4)
+            return False
+        came = self.kind(self.values[r])
+        if came == W or (came == H and ty == NO_INT) or (came == G and ty == NO_FLOAT):
+            c.ty[r] = NEITHER  # (the baseline's, whatever comes next time)
+            return True
+        m = self.put_in(r, False, -1)
+        self.move(RAX, m, False)
+        if came == H:
+            self.shift(7, RAX, 48)
+            self.imm(7, RAX, -1)
+            self.other_type(CC_NE, pc, r, NEITHER if ty == NO_FLOAT else NO_INT)
+            self.shift(4, m, 16)
+            c.ty[r] = H
+            return True
+        self.movi(RCX, FLOAT_OFFSET)
+        self.rr(0, 1, 0x29, RCX, RAX)
+        self.other_type(2, pc, r, NEITHER if ty == NO_INT else NO_FLOAT)
+        if ty != NO_INT:
+            self.move(RCX, RAX, False)
+            self.shift(5, RCX, 48)
+            self.imm(7, RCX, 0xFFFD)
+            self.other_type(CC_AE, pc, r, NO_FLOAT)
+        d = self.machine(True, r, -1)
+        self.rr(0x66, 1, 0x16E, d - 16, RAX)
+        late = c.late[r]
+        self.owner[m] = -1
+        self.hold(r, d)
+        c.late[r] = late
+        c.ty[r] = G
+        return True
+
+    def other_type(self, cc: int, pc: int, r: int, ty: int) -> None:
+        """To a version of this pc for which r is known to be not that."""
+        had = self.c.ty[r]
+        self.c.ty[r] = ty
+        e = self.new_edge(pc)
+        self.leave_by(cc, 2 + e, pc, [])
+        self.edges[e].jumps.append(self.here() - 4)
+        self.c.ty[r] = had
+
+    def kind_of(self, r: int) -> int:
+        """H, G, or W: no number that is known."""
+        if self.number(r):
+            return self.kind(self.c.bits[r])
+        ty = self.c.ty[r]
+        return ty if ty == H or ty == G else W
+
+    def number_of(self, r: int) -> int:
+        """A constant Any's int as H has it, or its float's bits."""
+        bits = self.c.bits[r]
+        return ((bits & (1 << 48) - 1) - (1 << 48 if bits >> 47 & 1 != 0 else 0)) * 65536 if self.kind(bits) == H else bits - FLOAT_OFFSET
+
+    def any_int(self, r: int, scratch: int, other: int) -> int:
+        if self.number(r):
+            self.movi(scratch, self.number_of(r))
+            return scratch
+        return self.put_in(r, False, other)
+
+    def any_float(self, r: int, scratch: int, other: int) -> int:
+        """r as a float in an xmm (its number from 0): an int is converted, into the scratch one."""
+        if self.kind_of(r) == G:
+            if self.number(r):
+                self.from_pool(0xF2, 0x110, scratch, self.number_of(r))
+                return scratch
+            return self.put_in(r, True, other) - 16
+        m = self.any_int(r, RAX, other)
+        self.move(RAX, m, False)
+        self.shift(7, RAX, 16)
+        self.rr(0, 0, 0x157, scratch, scratch)
+        self.rr(0xF2, 1, 0x12A, scratch, RAX)
+        return scratch
+
+    def any_op(self, op: int, pc: int, a: int, b: int, c: int, nx: int) -> bool:
+        kb = self.kind_of(b)
+        kc = self.kind_of(c)
+        if kb == W or kc == W or (self.number(b) and self.number(c)):
+            return False
+        if kb == G or kc == G or op == TRUEDIV:
+            if op > TRUEDIV:
+                return False
+            x = self.any_float(b, 0, c)
+            y = self.any_float(c, 1, b)
+            if op == TRUEDIV:
+                if x != 0:
+                    self.move(0, x, True)
+                self.meet_guard(pc)
+                if y == 1:  # (the divisor is in xmm1: against a zero from the pool)
+                    self.from_pool(0x66, 0x12E, 1, 0)
+                else:
+                    self.rr(0, 0, 0x157, 1, 1)
+                    self.rr(0x66, 0, 0x12E, y, 1)
+                self.out += [0x7A, 6]  # (a NaN is no zero)
+                self.leave_by(CC_E, 1, pc, [])
+                self.rr(0xF2, 0, 0x15E, 0, y)
+            else:
+                # (in place, where the left one is a float that is read no more)
+                mine = self.c.loc[b]
+                if x != 0 and mine >= 16 and b != c and (a == b or not self.is_live(nx, b)):
+                    self.rr(0xF2, 0, FLOATS[op], x, y)
+                    self.let_go(b, a, nx, mine)
+                    self.let_go(c, a, nx, mine)
+                    self.set_to(a, mine, G)
+                    return True
+                self.move(0, x, True)
+                self.rr(0xF2, 0, FLOATS[op], 0, y)
+            self.let_go(b, a, nx, -1)
+            self.let_go(c, a, nx, -1)
+            d = self.machine(True, -1, -1)
+            self.move(d - 16, 0, True)
+            self.set_to(a, d, G)
+            return True
+        if op == MOD or op == FLOORDIV:
+            return self.any_divide(op, pc, a, b, c, nx)
+        if self.number(b) and op != SUB:
+            b, c = c, b
+        x = self.any_int(b, RAX, c)
+        k = self.number_of(c) if self.number(c) else 0
+        small = self.number(c) and fits(k)
+        # the result in rax, so that nothing has changed where it does not fit
+        if op == MUL:
+            self.move(RAX, x, False)
+            self.shift(7, RAX, 16)
+            y = self.any_int(c, RCX, b)
+            self.meet_guard(pc)
+            self.rr(0, 1, 0x1AF, RAX, y)
+            self.leave_by(CC_O, 1, pc, [])
+        else:
+            y = -1 if small else self.any_int(c, RCX, b)
+            self.move(RAX, x, False)
+            index = op if op <= SUB else op - AND_
+            index = index if op <= SUB else 3 if op == AND_ else 4 if op == AND_ + 1 else 5
+            if op <= SUB:
+                self.meet_guard(pc)
+            if small:
+                self.imm(IMMS[index], RAX, k)
+            else:
+                self.rr(0, 1, INTS[index], y, RAX)
+            if op <= SUB:
+                self.leave_by(CC_O, 1, pc, [])
+        self.answer_int(a, b, c, nx)
+        return True
+
+    def answer_int(self, a: int, b: int, c: int, nx: int) -> None:
+        self.let_go(b, a, nx, -1)
+        self.let_go(c, a, nx, -1)
+        d = self.c.loc[a] if 0 <= self.c.loc[a] < 16 else self.machine(False, -1, -1)
+        self.move(d, RAX, False)
+        self.set_to(a, d, H)
+
+    def any_divide(self, op: int, pc: int, a: int, b: int, c: int, nx: int) -> bool:
+        """// and % of an int that is not negative by a positive one."""
+        if self.number(c):
+            k = self.number_of(c)
+            if k <= 0:
+                return False
+            x = self.any_int(b, RAX, c)
+            if k & (k - 1) == 0 and op == FLOORDIV:
+                n = 0
+                while 1 << 16 + n < k:
+                    n += 1
+                self.move(RAX, x, False)
+                self.shift(7, RAX, 16 + n)
+                self.shift(4, RAX, 16)
+                self.answer_int(a, b, c, nx)
+                return True
+            if k & (k - 1) == 0:  # (floored, for one below zero too)
+                self.move(RAX, x, False)
+                if fits(k - 1):
+                    self.imm(4, RAX, k - 1)
+                else:
+                    self.movi(RCX, k - 1)
+                    self.rr(0, 1, 0x21, RCX, RAX)
+                self.answer_int(a, b, c, nx)
+                return True
+        x = self.any_int(b, RAX, c)
+        y = self.any_int(c, RCX, b)
+        self.meet_guard(pc)
+        self.rr(0, 1, 0x85, x, x)
+        self.leave_by(8, 1, pc, [])
+        if not self.number(c):
+            self.rr(0, 1, 0x85, y, y)
+            self.leave_by(14, 1, pc, [])
+        self.move(RAX, x, False)
+        self.move(RCX, y, False)
+        self.shift(5, RAX, 16)
+        self.shift(5, RCX, 16)
+        # rdx is the division's: what it holds is kept below the stack's end meanwhile
+        self.out += [0x48, 0x89, 0x54, 0x24, 0xF8]
+        self.out += [0x48, 0x89, 0xC2, 0x48, 0x09, 0xCA, 0x48, 0xC1, 0xEA, 0x20]  # rdx = (rax | rcx) >> 32
+        self.out += [0x75, 0x06]  # jnz
+        self.out += [0x31, 0xD2, 0xF7, 0xF1, 0xEB, 0x05]  # of 32 bits, much the faster
+        self.out += [0x31, 0xD2, 0x48, 0xF7, 0xF1]
+        if op == MOD:
+            self.out += [0x48, 0x89, 0xD0]
+        self.out += [0x48, 0x8B, 0x54, 0x24, 0xF8]
+        self.shift(4, RAX, 16)
+        self.answer_int(a, b, c, nx)
+        return True
+
+    def compare_anys(self, op: int, pc: int, a: int, b: int, c: int, nx: int) -> bool:
+        """The comparison and the branch behind it."""
+        kb = self.kind_of(b)
+        kc = self.kind_of(c)
+        then = self.next_of(nx)
+        j = self.jump_of(nx)
+        if kb == W or kc == W or (self.number(b) and self.number(c)) or self.points[nx] != 0:
+            return False
+        if j <= nx:
+            return False
+        self.answer_of = a
+        self.answer_yes = 2 if self.code[nx] & 0xFF == JT else 0
+        cond = CONDS[op - EQ_]
+        jumps_if = self.code[nx] & 0xFF == JT
+        if kb == H and kc == H:
+            if self.number(b):
+                b, c = c, b
+                cond = TURNED[cond]
+            x = self.any_int(b, RAX, c)
+            if self.number(c) and fits(self.number_of(c)):
+                self.imm(7, x, self.number_of(c))
+            else:
+                self.rr(0, 1, 0x39, self.any_int(c, RCX, b), x)
+            cc = ICC[cond]
+            self.branch([cc if jumps_if else cc ^ 1], j, then)
+            return True
+        if cond == LT or cond == LE:
+            b, c = c, b
+        x = self.any_float(b, 0, c)
+        y = self.any_float(c, 1, b)
+        self.rr(0x66, 0, 0x12E, x, y)
+        if cond == EQ or cond == NE:
+            if (cond == NE) == jumps_if:
+                self.branch([CC_P, CC_NE], j, then)
+            else:
+                jp = len(self.out)
+                self.out += [0x7A, 0]
+                self.edge_if_equal(j, then, jp)
+            return True
+        cc = CC_A if cond == LT or cond == GT else CC_AE
+        self.branch([cc if jumps_if else cc ^ 1], j, then)
+        return True
+
+    def any_item(self, pc: int, a: int, b: int, c: int, nx: int) -> bool:
+        """xs[i], xs a list of Anys, i an int in range."""
+        if self.kind_of(c) != H or self.number(b) or self.c.ty[b] != W:
+            return False
+        if self.fresh >> b & 1 != 0 and self.kind(self.values[b]) != W:
+            return False
+        m = self.put_in(b, False, c)
+        k = self.any_int(c, RCX, b)
+        self.meet_guard(pc)
+        self.any_list(m, pc)
+        self.field(0, 1, 0x8B, RAX, m, 16)
+        self.shift(4, RAX, 16)
+        self.rr(0, 1, 0x39, RAX, k)
+        self.leave_by(CC_AE, 1, pc, [])
+        self.move(RAX, k, False)
+        self.field(0, 1, 0x8B, RCX, m, 8)
+        self.shift(5, RAX, 13)
+        self.let_go(b, a, nx, -1)
+        self.let_go(c, a, nx, -1)
+        d = self.machine(False, -1, -1)
+        self.element(0, 1, 0x8B, d, RAX, 0)
+        self.set_to(a, d, W)
+        return True
+
+    def any_len(self, pc: int, a: int, b: int, nx: int) -> bool:
+        if self.number(b) or self.c.ty[b] != W or (self.fresh >> b & 1 != 0 and self.kind(self.values[b]) != W):
+            return False
+        m = self.put_in(b, False, -1)
+        self.meet_guard(pc)
+        self.any_list(m, pc)
+        self.field(0, 1, 0x8B, RAX, m, 16)
+        self.rr(0, 1, 0x01, RAX, RAX)
+        self.let_go(b, a, nx, -1)
+        d = self.machine(False, -1, -1)
+        self.move(d, RAX, False)
+        self.set_to(a, d, I)
+        return True
+
+    def any_list(self, m: int, pc: int) -> None:
+        """Leaves where the Any in m is no list of Anys (rax is used)."""
+        # an address: past the small words, and nothing in its high 16 bits
+        self.move(RAX, m, False)
+        self.imm(5, RAX, 8)
+        self.shift(5, RAX, 48)
+        self.leave_by(CC_NE, 1, pc, [])
+        self.out += [0x48, 0x8D, 0x05]
+        self.rip(LIST_OF_ANYS, 0)
+        self.field(0, 1, 0x39, RAX, m, 0)
+        self.leave_by(CC_NE, 1, pc, [])
+
+    def box(self, pc: int, a: int, b: int, nx: int) -> bool:
+        if self.types[self.code[pc + 1]] == T_FLOAT:
+            m = self.float_reg(b, -1)
+            d = self.over(a, b, nx, m, True, -1)
+            self.let_go(b, a, nx, d)
+            self.set_to(a, d, G)
+            return True
+        if self.is_big(b) or (self.number(b) and self.c.ty[b] != I):
+            return False
+        if self.number(b) and -(1 << 47) <= self.c.bits[b] >> 1 < 1 << 47:
+            self.give_number(a, (self.c.bits[b] >> 1 & (1 << 48) - 1) - (1 << 48), W)
+            return True
+        m = self.small(b, pc, -1)
+        self.move(RAX, m, False)
+        self.shift(4, RAX, 15)
+        self.move(RCX, RAX, False)
+        self.shift(7, RCX, 15)
+        self.meet_guard(pc)
+        self.rr(0, 1, 0x39, m, RCX)
+        self.leave_by(CC_NE, 1, pc, [])
+        self.answer_int(a, b, b, nx)
+        return True
+
+    def unbox(self, op: int, pc: int, a: int, b: int, nx: int) -> bool:
+        k = self.kind_of(b)
+        if self.types[self.code[pc + 1]] == T_FLOAT:
+            if k == W or (k == H and op == UNBOX):
+                return False
+            x = self.any_float(b, 0, -1)
+            self.move(0, x, True)
+            self.let_go(b, a, nx, -1)
+            d = self.machine(True, -1, -1)
+            self.move(d - 16, 0, True)
+            self.set_to(a, d, F)
+            return True
+        if k != H:
+            return False
+        self.move(RAX, self.any_int(b, RAX, -1), False)
+        self.shift(7, RAX, 15)
+        self.let_go(b, a, nx, -1)
+        d = self.machine(False, -1, -1)
+        self.move(d, RAX, False)
+        self.set_to(a, d, I)
+        return True
+
     def poll(self, pc: int) -> None:
         self.out += [0x83, 0x3D]
         self.rip(AT_INTERRUPT, 1)
@@ -899,16 +1416,41 @@ class Blocks(X86):
         self.edges.append(Edge(pc, self.at_pc(pc), 0))
         return len(self.edges) - 1
 
+    def answered(self, bits: int) -> None:
+        """On this side of a comparison its answer is a constant."""
+        a = self.answer_of
+        if a >= 0:
+            self.c = self.c.copy()
+            self.c.loc[a] = NUMBER
+            self.c.late[a] = True
+            self.c.ty[a] = W
+            self.c.bits[a] = bits
+
+    def past_tests(self, pc: int) -> int:
+        """Where it goes on, past branches that ask for a constant."""
+        while True:
+            op = self.code[pc] & 0xFF
+            a = self.code[pc] >> 8 & 0xFF
+            if (op != JT and op != JF) or not self.number(a) or self.jump_of(pc) <= pc:
+                return pc
+            pc = self.jump_of(pc) if (self.c.bits[a] != 0) == (op == JT) else self.next_of(pc)
+
     def branch(self, ccs: list[int], yes: int, no: int) -> None:
         """To pc `yes` where one of the conditions holds, else to `no`: each an edge."""
+        had = self.c
+        self.answered(self.answer_yes)
         e1 = self.new_edge(yes)
         for cc in ccs:
             self.leave_by(cc, 2 + e1, yes, [])
             self.edges[e1].jumps.append(self.here() - 4)
         self.tail_jcc = self.here() - 4 if len(ccs) == 1 else -1
         self.tail_cc = ccs[0]
+        self.c = had
+        self.answered(2 - self.answer_yes)
         e2 = self.new_edge(no)
         self.leave_by(-1, 2 + e2, no, [])
+        self.c = had
+        self.answer_of = -1
         self.edges[e2].jumps.append(self.here() - 4)
         self.tail_jmp = self.here() - 4
         self.tail_yes = e1
@@ -973,6 +1515,7 @@ class Blocks(X86):
     def follow(self, pc: int) -> None:
         """The code from pc on with the context now, to a branch or a way out."""
         self.tail_jmp = -1
+        self.answer_of = -1
         while True:
             if not self.known(pc):
                 self.to_baseline(pc)
@@ -1020,6 +1563,47 @@ class Blocks(X86):
                 if not self.compare(op, pc, a, b, j, nx, 0):
                     self.to_baseline(pc)
                 return
+            if EQI <= op <= GEF:
+                ins = self.code[pc]
+                a = ins >> 8 & 0xFF
+                j = self.jump_of(nx)
+                then = self.next_of(nx)
+                same = JFEQI + op - EQI
+                self.answer_of = a
+                self.answer_yes = 0  # (`yes` below is where the comparison does not hold)
+                if self.points[nx] != 0 or j <= nx:
+                    self.to_baseline(pc)
+                elif self.code[nx] & 0xFF == JF:
+                    if not self.compare(same, pc, ins >> 16 & 0xFF, ins >> 24, j, then, 0):
+                        self.to_baseline(pc)
+                elif not self.compare(same, pc, ins >> 16 & 0xFF, ins >> 24, then, j, 0):
+                    self.to_baseline(pc)
+                return
+            if op == DYN and self.code[pc] >> 24 == 1:
+                if not self.any_len(pc, self.code[pc] >> 8 & 0xFF, self.code[pc] >> 16 & 0xFF, nx):
+                    self.to_baseline(pc)
+                    return
+                pc = nx
+                continue
+            if op == DYN2 or op == DYN:
+                ins = self.code[pc]
+                a = ins >> 8 & 0xFF
+                b = ins >> 16 & 0xFF
+                c = ins >> 24 if op == DYN2 else b + 1
+                what = self.dynamic(pc)
+                if not self.settle(pc, b, what == GETITEM) or (c != b and not self.settle(pc, c, False)):
+                    return
+                if EQ_ <= what <= GE_:
+                    if not self.compare_anys(what, pc, a, b, c, nx):
+                        self.to_baseline(pc)
+                    return
+                if not (self.any_item(pc, a, b, c, nx) if what == GETITEM else self.any_op(what, pc, a, b, c, nx)):
+                    self.to_baseline(pc)
+                    return
+                pc = nx
+                continue
+            if (op == UNBOX or op == DYNTO) and not self.settle(pc, self.code[pc] >> 16 & 0xFF, False):
+                return
             if not self.one(pc, nx):
                 self.to_baseline(pc)
                 return
@@ -1038,6 +1622,8 @@ class Blocks(X86):
         self.bytes_at = []
         self.flags_of = -1
         self.big = 0
+        self.values = values
+        self.fresh = (1 << self.nregs) - 1
         for r in range(self.nregs):
             if values[r] & 1 != 0:
                 self.big |= 1 << r
@@ -1110,7 +1696,8 @@ class Blocks(X86):
             return self.answer(e.pc)
         self.set_context(e.c)
         # (what is in a register has its bits home too, now: `values` is right for all)
-        v = self.find(e.pc)
+        to = self.past_tests(e.pc)
+        v = self.find(to)
         plain = v is not None and self.fits_as_is(v)
         self.base = self.top
         if v is not None and plain:
@@ -1130,8 +1717,8 @@ class Blocks(X86):
         else:
             self.lead(e, self.base)
         self.tail_jmp = -1
-        if not self.go_to(e.pc):
-            self.follow(e.pc)
+        if not self.go_to(to):
+            self.follow(to)
         return self.answer(e.pc)
 
     def target_of(self, e: Edge) -> int:
@@ -1160,11 +1747,11 @@ units: dict[int, Blocks] = {}
 
 
 def open_unit(
-    unit: int, code: list[int], consts: list[int], nregs: int, entry_t: list[int], entry_f: list[int], points: list[int], limit: int, fail: int, lose: bool, handlers: bool
+    unit: int, code: list[int], consts: list[int], nregs: int, entry_t: list[int], entry_f: list[int], points: list[int], limit: int, fail: int, lose: bool, handlers: bool, types: list[int]
 ) -> bool:
     if nregs > 60 or len(code) > 6000:
         return False
-    units[unit] = Blocks(unit, code, consts, nregs, entry_t, entry_f, points, limit, fail, lose, handlers)
+    units[unit] = Blocks(unit, code, consts, nregs, entry_t, entry_f, points, limit, fail, lose, handlers, types)
     return True
 
 

@@ -87,16 +87,16 @@ extern "C" [[gnu::visibility("default")]] long snkmir_blocks(int what, int unit,
             started = true;
             snk::mir0_lib::snk_h_init();
         }
-        py::list<py::Int> a, b, c, d, e, r;
-        SNK_ROOTS(a, b, c, d, e, r);
+        py::list<py::Int> a, b, c, d, e, g, r;
+        SNK_ROOTS(a, b, c, d, e, g, r);
         const auto fill = [&](py::list<py::Int>& to, int k) {
             for (std::size_t i = 0; i < sizes[k]; i++)
                 to.append(py::Int(in[k][i]));
         };
         if (what == 0) {
-            fill(a, 0), fill(b, 1), fill(c, 2), fill(d, 3), fill(e, 4);
+            fill(a, 0), fill(b, 1), fill(c, 2), fill(d, 3), fill(e, 4), fill(g, 6);
             const std::int64_t* const more = in[5];
-            size = snk::step0::bbv::open_unit(unit, a, b, n, c, d, e, more[0], more[1], more[2] != 0, more[3] != 0) ? 0 : -1;
+            size = snk::step0::bbv::open_unit(unit, a, b, n, c, d, e, more[0], more[1], more[2] != 0, more[3] != 0, g) ? 0 : -1;
             return;
         }
         if (what == 3) {
