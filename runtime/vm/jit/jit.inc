@@ -1112,6 +1112,11 @@ std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 #define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
 #else
 #define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
+static_assert(gc_page_header == snakehead::gc::detail::page_header && gc_page_alloc == offsetof(snakehead::gc::detail::PageHeader, alloc)
+              && snakehead::gc::page_size == 0x10000);
+static_assert(offsetof(snakehead::gc::detail::State, sweeping) == offsetof(snakehead::gc::detail::State, marking) + 1);
+static_assert(offsetof(snakehead::gc::detail::SizeClass, limit) == 8 && offsetof(snakehead::gc::detail::SizeClass, free) == 16);
+static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8);
 // The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
 // the instruction (an index out of range, a list with no room)
 template <class T>
@@ -1205,6 +1210,27 @@ struct Compiler {
         p.v[H_RAISED] = raised_bit | pc;
         pieces.push_back(p);
         return pieces.back();
+    }
+    void make_object(VClass* c, std::uint32_t pc)
+    {
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG)
+        constexpr std::size_t pair = snakehead::gc::alignment;
+        static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4};
+        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes + pair - 1) / pair - 1;
+        if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && pairs < std::size(sizes)) {
+            const std::size_t cell = (pairs + 1) * pair;
+            Piece& p = emit(sizes[pairs], pc);
+            p.slow = ST_NEW;
+            p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
+            p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
+            p.v[H_N] = cell;
+            p.v[H_M] = bytes;
+            p.v[H_OFS] = c->fields.size();
+            p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
+            return;
+        }
+#endif
+        emit(ST_NEW, pc).v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
     }
     // the interpreter's: whatever it writes, nothing is known after it
     void leave(std::uint32_t pc)
@@ -1717,7 +1743,7 @@ void Compiler::instruction(std::uint32_t pc)
             leave(pc);
             break;
         }
-        emit(ST_NEW, pc).v[H_P] = reinterpret_cast<std::uint64_t>(im->classrefs[opBx(ins)].vc);
+        make_object(im->classrefs[opBx(ins)].vc, pc);
         now = Cached{};
         wrote_t(a);
         break;
@@ -2029,6 +2055,7 @@ bool Compiler::run(FnCode* out)
             case H_left: v = reinterpret_cast<std::uint64_t>(&left); break;
 #if !defined(SNAKEHEAD_GC_MINI)   // (the VM's thread has the first heap, which is near)
             case H_marking: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
+            case H_phases: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
 #if defined(SNAKEHEAD_GC_STRESS)
             case H_to_step: v = reinterpret_cast<std::uint64_t>(&always_due); break;
 #else

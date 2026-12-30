@@ -27,6 +27,7 @@ extern "C" {
 extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
 extern char J_OFS[];          // a field's place, in bytes
 extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
+extern char J_CLS[];          // a class (NEW)
 extern char J_SET_SLOT[];     // ... and VClass::set_slot's
 extern char J_VTABLE[], J_SLOT[], J_FN_NREGS[], J_FN_NPARAMS[], J_FN_JIT[], J_FN_BOXES[];
 u64 J_CONT(W*, F*, i64, double);     // the next instruction's code
@@ -54,6 +55,7 @@ extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
 extern i64 J_to_step;         // not negative: a step of the collector is due
+extern std::uint16_t J_phases;   // State::marking and State::sweeping, side by side
 u64 J_store(W* R, u32 ins);
 #endif
 }
@@ -505,11 +507,55 @@ STENCIL(SUSPEND)
 STENCIL(NEW)
 {
     fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
-    t = static_cast<i64>(J_new(reinterpret_cast<void*>(H64(J_P))));
+    t = static_cast<i64>(J_new(reinterpret_cast<void*>(H64(J_CLS))));
     REG(A).i = t;
     __asm__("" : "=x"(f));
     NEXT;
 }
+#if SNAKEHEAD_VM_GC_INCREMENTAL
+// An object of a class whose size is known (new_object, and gc::allocate in it): a freed cell of its size class (J_P) or
+// the next of the page, J_N the cell's bytes, J_M the object's, J_SH the page header's inverse. While the collector marks
+// or sweeps, where a step is due or comes due, and where the page is full: NEW, in the cold code. WORDS: two at a time after the first two
+struct SizeClass {
+    char* cursor;
+    char* limit;
+    char* free;
+};
+#define NEW_CELL(NAME, PAIRS) \
+    STENCIL(NAME) \
+    { \
+        SizeClass* const c = reinterpret_cast<SizeClass*>(NEAR(J_P)); \
+        const i64 step = J_to_step + static_cast<i64>(H(M)); \
+        if (unlikely(J_phases != 0)) \
+            SLOW; \
+        if (unlikely(step >= 0)) \
+            SLOW; \
+        char* p = c->free; \
+        if (p != nullptr) { \
+            c->free = *reinterpret_cast<char**>(p); \
+        } else { \
+            p = c->cursor; \
+            if (unlikely(static_cast<u64>(c->limit - p) < H(N))) \
+                SLOW; \
+            c->cursor = p + H(N); \
+        } \
+        J_to_step = step; \
+        const u64 at = reinterpret_cast<u64>(p); \
+        u64 k = (at & 0xffff) - gc_page_header; \
+        __asm__("" : "+r"(k)); \
+        k = k * H(SH) >> 32; \
+        reinterpret_cast<u64*>((at & ~u64{0xffff}) + gc_page_alloc)[k >> 6] |= u64{1} << (k & 63); \
+        reinterpret_cast<u64*>(p)[0] = H64(J_CLS); \
+        reinterpret_cast<u64*>(p)[1] = H(OFS); \
+        for (int i = 1; i <= PAIRS; i++) \
+            __asm__("movups %1, %0" : "=m"(*reinterpret_cast<Pair*>(p + 16 * i)) : "x"(Pair{})); \
+        t = static_cast<i64>(at); \
+        REG(A).i = t; \
+        NEXT; \
+    }
+using Pair = u64 __attribute__((vector_size(16)));
+NEW_CELL(NEW_0, 0) NEW_CELL(NEW_1, 1) NEW_CELL(NEW_2, 2) NEW_CELL(NEW_3, 3) NEW_CELL(NEW_4, 4)
+#endif
 
 // -- objects and lists ----------------------------------------------------------------------------
 
