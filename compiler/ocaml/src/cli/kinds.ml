@@ -113,6 +113,7 @@ let image ~kind ~(project : Semantic.Project.t) file =
   if project.main <> None then host "build(main=...)";
   if project.runner <> None then host "build(runner=...)";
   ignore (Opt.run ~vm:true p);
+  Vm_cmd.give_beside project;
   match Vmgen.compile p with
   | exception Vmgen.Unsupported (l, msg) ->
     raise (Syntax.Diag.Error (l, Printf.sprintf "not supported by the VM yet, which %s runs on: %s" (noun kind) msg))

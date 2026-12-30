@@ -1440,6 +1440,15 @@ struct Verifier {
                 letter(a + i, args ? 'a' : 'E');
             return ref(at(a).t);
         }
+        if (name == "narrowed") {   // (an exception; one of another class raises)
+            takes(5, 5);
+            letter(a, 'E');
+            const std::uint32_t k = class_ref(static_cast<std::uint32_t>(known(at(a + 1))));
+            letter(a + 2, 'i');
+            letter(a + 3, 's');
+            letter(a + 4, 's');
+            return ref(class_type(k));
+        }
         if (name == "type.ref") {
             takes(1, 1);
             const std::int64_t k = known(at(a));

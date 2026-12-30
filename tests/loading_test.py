@@ -46,15 +46,14 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
+STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"across_{n}.py" for n in ACROSS))
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
     "star": ("from api import *\n", "import *: what api defines is known when it is imported"),
-    "standard": ("import json\n", "import of json: a module that is loaded while the program runs has only these of the standard library: typing, "),
-    "standard_from": ("from os.path import join\n", "import of os.path: a module that is loaded"),
-    "files": ("def f(p):\n    with open(p) as g:\n        return g.read()\n", "import of io: a module that is loaded"),
+    "standard": ("import queue\n", "import of queue: a module that is loaded while the program runs cannot have it yet"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
     "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
@@ -83,9 +82,16 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y an
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
     "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",
+    "generator_closed_at_collect", "io_dynamic", "io_dynamic_stored", "print_file_order",   # (closed by the collector, later)
+    "genexp_stop_consumer",
+    "list_asks_length",   # (list() does not ask an object's __len__)
+    "io_binary", "io_text", "io_unnamed",   # (writelines() of a list)
+    "std_html",   # (html.entities.codepoint2name: a dict[int, str])
+    "std_subprocess_types",   # (Popen[str](...))
 }
 # ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
-NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles"}
+NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles",
+                         "gc_freeze"}   # (gc.freeze() of a loaded module freezes nothing there)
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
@@ -308,11 +314,16 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # the standard modules that the program refuses (std.build), and those that it would have to import itself
+        for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse= in its snakehead.build)"),
+                           ("std_library", "ModuleNotFoundError No module named 'bz2' (it needs a C library: a program that imports it itself gives it to the modules that it loads)")]:
+            g = subprocess.run([*self.program(HERE, "std_app", "std.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            self.expect(name, g.stdout, says)
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
@@ -436,19 +447,23 @@ class Suite:
                 return "slow" if self.slow else "  it does not end"
             if want.returncode == got.returncode and want.stdout == got.stdout:
                 return ""
+            if "(it needs a C library: " in got.stderr:
+                return "library"
             w, g = want.stdout.splitlines(), got.stdout.splitlines()
             at = next((i for i, (a, b) in enumerate(zip(w, g)) if a != b), min(len(w), len(g)))
             return f"  line {at + 1}\n  CPython ({want.returncode}): {''.join(w[at:at + 1])}\n  here ({got.returncode}):    {''.join(g[at:at + 1])}\n{got.stderr[-600:]}"
-        same = slow = 0
+        same = slow = library = 0
         with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
             for image, why in zip(images, ex.map(one, images)):
                 if not why:
                     same += 1
                 elif why == "slow":
                     slow += 1
+                elif why == "library":
+                    library += 1
                 elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED):
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
-        print(f"imported, as CPython: {same} of {len(images)}" + (f", {slow} not done in two minutes" if slow else ""))
+        print(f"imported, as CPython: {same} of {len(images)}" + (f", {library} that need a C library" if library else "") + (f", {slow} not done in two minutes" if slow else ""))
 
     # -- the JIT ----------------------------------------------------------------------------------
 

@@ -1342,6 +1342,12 @@ and into fc (x : expr) d =
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) ->
      (match field_cls_opt loc c o with
+      | Some c, ({ e = Local { vty = TClass k; _ }; _ } as o) when !verified && k != c && is_exception_class k ->
+        (* (an exception that isinstance() has told: the check of the image follows no such test) *)
+        let r = expr fc o in
+        let t = temp loc fc in
+        abc fc "UNBOX" t r 3; word fc (classref c); word fc 0;
+        abc fc (getf_op loc o f.fname) d t (field_index loc c f.fname); set fc d x.ty
       | Some c, o -> let r = expr fc o in abc fc (getf_op loc o f.fname) d r (field_index loc c f.fname); set fc d x.ty
       | None, o -> attr_native fc loc "attr.get" [ o; { e = Str f.fname; ty = TStr; loc } ] [ 0; 1 ] d)
    | HasField (a, f, opt) when Hir.has_field_static a f ->
@@ -1966,6 +1972,12 @@ and bytes_native fc loc name (args : expr list) order d =
   word fc (native name);
   if base <> d then abc fc "MOV" d base 0
 
+(* [e] whose text is wanted: an exception that may be of a class that is not seen here, a __str__ of its own with it, as an Any's *)
+and shown_whole (e : expr) =
+  match base_ty e.ty with
+  | TClass c when !Semantic.Hold.unseen_classes && is_exception_class c -> any_box e
+  | _ -> e
+
 and to_str fc (e : expr) d =
   (* (an int whose text is tested in its place: made here, on its own line, as a call's) *)
   let line = fc.line in
@@ -1973,6 +1985,7 @@ and to_str fc (e : expr) d =
     | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, _, _) -> e.loc.line > line && line > 0
     | _ -> false in
   if later then at_line fc e.loc;
+  let e = shown_whole e in
   let r = expr fc e in
   if base_ty e.ty = TStr then (if r <> d then abc fc "MOV" d r 0)
   else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty));
@@ -2659,7 +2672,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let r = expr fc (arg 0) in
     abc fc "UNBOX" d r (c lor 2); word fc w; word fc 0
   | Print (to_err, sep_end) ->
-    let values = if sep_end then List.tl (List.tl args) else args in
+    let values = List.map shown_whole (if sep_end then List.tl (List.tl args) else args) in
     let n = List.length values in
     let base = temps loc fc (n + if sep_end then 2 else 0) in
     (* all the arguments first, then their text: print(xs, xs.pop()) shows xs after the pop *)
@@ -2784,7 +2797,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
   | StrOf -> to_str fc (arg 0) d
-  | ReprOf -> let r = expr fc (arg 0) in abc fc "REPR" d r 0; word fc (type_index loc (arg 0).ty)
+  | ReprOf -> let e = shown_whole (arg 0) in let r = expr fc e in abc fc "REPR" d r 0; word fc (type_index loc e.ty)
   | StrSlice -> (
     let rs = expr fc (arg 0) in
     let base = temps loc fc 2 in
@@ -2961,7 +2974,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
-    | CFunc _ when Semantic.Effects.exception_texts { e = Call (Builtin b, args, order); ty; loc } <> [] ->
+    | CFunc n when Semantic.Effects.exception_texts { e = Call (Builtin b, args, order); ty; loc } <> []
+                   || !Semantic.Hold.unseen_classes && Semantic.Effects.is_exception_text b.info.bcall ->
       native_call (match b.info.bcall with
           | CFunc ("snakehead::exception_str" | "snakehead::exception_str_or_none") -> "exc.own_str"
           | _ -> "exc.own_repr")
@@ -4007,7 +4021,7 @@ let str b s = let s = Syntax.Own_member.written s in u32 b (String.length s); Bu
 (* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
    0 none (required), 1 None, 2 False, 3 True, 4 an int, 5 a float, 6 a str, 9 a global that holds it
    and its type (image version 25), 7 another expression
-   (such a call that leaves it out is refused). *)
+   (which the function F.$make_PARAMETER of the image gives). *)
 let rec default_word b (d : expr option) =
   match d with
   | None -> Buffer.add_uint8 b 0
@@ -4042,12 +4056,25 @@ let source_line file line =
       a in
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
-let rec emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?ret fc =
+let rec emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?(makes = true) ?ret fc =
   (* (a comprehension's function may be compiled with each copy of the code around it: the first is linked) *)
   if not (!verified && Hashtbl.mem emitted link) then begin
     if !verified then Hashtbl.replace emitted link ();
-    write_func ~link ~shown ?qual ~file ~defloc ~nparams ~ptys ~params ~lents ?ret fc
+    write_func ~link ~shown ?qual ~file ~defloc ~nparams ~ptys ~params ~lents ?ret fc;
+    if makes && Hashtbl.length Semantic.Types.dynamic_mods > 0 then List.iter (made_default ~link ~file ~defloc) params
   end
+
+(* The function that makes the default of [p], which is no constant of the image's: a tuple, a member of an Enum *)
+and made_default ~link ~file ~defloc (p : param) =
+  let b = Buffer.create 16 in
+  default_word b p.pdefault;
+  match p.pdefault with
+  | Some e when Buffer.length b = 1 && Buffer.nth b 0 = '\007' && not (Semantic.Decl.is_factory_default p.pdefault) ->
+    let mk = new_fc ~echo:false in
+    let r = expr mk e in
+    abc mk "RET" r 0 0;
+    write_func ~link:(link ^ ".$make_" ^ p.pname) ~shown:(Semantic.Names.hidden "make") ~file ~defloc ~nparams:0 ~ptys:[] ~params:[] ~lents:[] ~ret:e.ty mk
+  | _ -> ()
 
 and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~lents ?ret fc =
   let file = if file = "" then file else image_file !here_mod file defloc.line in
@@ -4595,7 +4622,7 @@ let compile_dc_init file (c : cls) =
           abc mk "RET" r 0 0;
           emit_func ~link:(dc_init_link c ^ ".$make_" ^ f.fname) ~shown:(Semantic.Names.hidden "make") ~file ~defloc:c.cloc ~nparams:0 ~ret:f.fty mk
         | None -> ()) inits;
-  emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
+  emit_func ~makes:false ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
 (* An object of a plain class of dynamic code carries the attributes set after __init__ (`p.y = 5`)
@@ -4909,6 +4936,20 @@ let exports_table ~name (p : program) =
                   Option.value found ~default:(5, 0, 0))) e.binds) shown;
   b
 
+(* What a program gives the modules that it loads beside its own (Semantic.Given_std): the image of the standard modules that it
+   does not import itself (none: ""), their names, and the modules that it refuses *)
+type beside = { image : string; names : string list; refused : string list }
+let beside = ref { image = ""; names = []; refused = [] }
+
+let add_beside b =
+  let { image; names; refused } = !beside in
+  str b (String.concat " " names);
+  str b (String.concat " " refused);
+  u32 b (String.length image);
+  (* (loaded where it is: on 4 bytes) *)
+  while Buffer.length b mod 4 <> 0 do Buffer.add_uint8 b 0 done;
+  Buffer.add_string b image
+
 let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
@@ -4974,7 +5015,7 @@ let write_image ?exports ~entry () =
   let srcs = List.sort Stdlib.compare (Hashtbl.fold (fun (f, l) t acc -> (f, l, t) :: acc) src_lines []) in
   u32 b (List.length srcs);
   List.iter (fun (f, l, t) -> str b f; u32 b l; str b t) srcs;
-  Option.iter (Buffer.add_buffer b) exports;
+  Option.iter (fun table -> Buffer.add_buffer b table; if not !verified then add_beside b) exports;
   Buffer.contents b
 
 (* the file each generic class is in (its instances' methods are compiled from it) *)
@@ -5095,7 +5136,7 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
   let entry = match p.root.main with
     | Some f when not has_start -> fn_link f
-    | _ -> p.root.mod_name ^ ".$start" in
+    | _ -> !private_link (p.root.mod_name ^ ".$start") in
   write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~entry ()
 
 let compile p = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p
@@ -5109,6 +5150,13 @@ let compile_loaded ~name (p : program) : string =
   Hashtbl.reset emitted;
   Fun.protect ~finally:(fun () -> private_link := Fun.id; verified := false) (fun () ->
       compile_program ~leave_out:(fun m -> m == p.root) ~entry:(fun () -> Some name) p)
+
+(* The image of the standard modules for loaded ones (Semantic.Given_std): what it defines is not the program's of the same name *)
+let compile_standard (p : program) : string =
+  let std l = if String.starts_with ~prefix:"std:" l then l else "std:" ^ l in
+  private_link := std;
+  Hashtbl.reset emitted;
+  Fun.protect ~finally:(fun () -> private_link := Fun.id) (fun () -> compile p)
 
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue

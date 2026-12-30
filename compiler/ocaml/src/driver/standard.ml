@@ -1,0 +1,41 @@
+(* SPDX-License-Identifier: MIT *)
+(* The image of the standard modules that a program gives those that it loads while it runs, beside the ones that it imports itself
+   (Semantic.Given_std; docs/design/loading.md, 3): made by this compiler, once for each version of it and of stdlib/, and
+   kept in the user's cache. SNAKEHEAD_STANDARD_IMAGE names one that is there already, as a package of Snakehead brings it. *)
+
+(* The name by which `snakehead vm --module` knows it *)
+let name = "<standard>"
+
+let key () =
+  let dir = Option.value (Lazy.force Semantic.Stdmods.dir) ~default:"" in
+  let rec files d =
+    List.concat_map (fun f ->
+        let p = Filename.concat d f in
+        if Sys.is_directory p then (if f = "__pycache__" then [] else files p) else if Filename.check_suffix f ".py" then [ p ] else [])
+      (List.sort compare (Array.to_list (Sys.readdir d))) in
+  let source = String.concat "\n" (List.map (fun f -> f ^ " " ^ Digest.to_hex (Digest.file f)) (if dir = "" then [] else files dir)) in
+  String.sub (Digest.to_hex (Digest.string (Digest.to_hex (Digest.file Sys.executable_name) ^ "\n" ^ source))) 0 24
+
+(* The image's file *)
+let path = lazy (
+  match Sys.getenv_opt "SNAKEHEAD_STANDARD_IMAGE" with
+  | Some p when p <> "" -> p
+  | _ ->
+    let root = match Cache.root () with Some d -> d | None -> Filename.get_temp_dir_name () in
+    let dir = Filename.concat (Filename.concat root "standard") (key ()) in
+    Toolchain.mkdir_p dir;
+    let file = Filename.concat dir "standard.shbc" in
+    Toolchain.with_lock dir (fun () ->
+        if not (Sys.file_exists file) then begin
+          prerr_endline "note: compiling the standard library for the modules that programs load, once";
+          let made = file ^ ".new" in
+          let argv = [| Sys.executable_name; "vm"; "--module"; name; "-o"; made |] in
+          let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
+          match Unix.waitpid [] pid with
+          | _, Unix.WEXITED 0 -> Sys.rename made file
+          | _ -> failwith "compiling the standard library for the modules that programs load failed"
+        end);
+    Cache.mark_used dir;
+    file)
+
+let image () = In_channel.with_open_bin (Lazy.force path) In_channel.input_all

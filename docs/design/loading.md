@@ -181,13 +181,23 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 1. **A program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`), and so does one compiled
    to C++, which links the VM in ([vm-in-programs.md](vm-in-programs.md), section 3; section 10 below is what was planned). The VM that loads is built with
    `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
-   import nor the check in them. That is the build option of section 6 so far; `loading=` and a host's list of refused modules are not built.
+   import nor the check in them. That is the build option of section 6 so far; `loading=` is not built.
 2. **A loaded module is dynamic code compiled alone** (`snakehead vm --module`; `Syntax.Loaded`): its hints are taken off, as
    the program's types are not known there, and CPython reads none at a call. Its imports of anything but itself and a few standard modules run
    when it does, by name, in section 3's order. So there is **no hash of an interface**: what it finds of the program is looked up by name, and
    converted at the call.
-3. **Standard modules in it are its own copies**, compiled into the image: those whose code the check follows, 18 of them. The
-   others are an error of `vm --module`. Files, sockets and processes are therefore the program's to give.
+3. **The standard library is the program's to give** (`compiler/ocaml/src/semantic/given_std.ml`). An image from outside cannot be trusted with the natives that open
+   files or read C's memory, and the check cannot follow them. So:
+   - A few modules are the image's own copies, checked with it: those whose names the compiler knows (`typing`, `dataclasses`, `enum`, `contextmanager`) and small ones
+     that dynamic code has a form of its own of (`Syntax.Loaded.compiled`).
+   - A module that the program imports itself it shares, by a function of dynamic code that gives the value of each public name, as its own modules' are
+     given. A few go together (`Given_std.kin`), as one's objects are the other's: `tomllib` gives `datetime`'s.
+   - The others are in one image, the same for every program, which each carries: in its own image on the VM, in the executable where it is compiled to C++
+     (`runtime/vm/standard.cpp`). It is loaded, unchecked, when a module first imports one of them. The compiler makes it once for each version of itself and of `stdlib/`,
+     and keeps it in the user's cache (`Driver.Standard`; `SNAKEHEAD_STANDARD_IMAGE` names one that is there already).
+   - What no value of dynamic code stands for has a form of its own there: overloaded functions (`open`, `subprocess.run`) and generic ones, in `stdlib/_given_*.py`.
+   - `build(refuse=[...])` names modules that no loaded one may import.
+   Two copies of a class can meet: the program's `io` and the image's. A path of the other copy goes as its text; anything else is a `TypeError`.
 4. **What the program exports** is what `build(register=[...])` names. The image says which modules the program has, so an import of
    another is an `ImportError` with that reason, and not a search on `sys.path`.
 5. **The hash of the layouts** is one of the instructions' names, beside the image's version: an image holds no offset

@@ -1550,6 +1550,8 @@ std::string type_text(const Image* im, std::uint32_t t)
             t += (t.empty() ? "" : " | ") + type_text(im, x);
         return t;
     }
+    case T_TYPE: return "type";
+    case T_GEN: return "an iterator";
     case T_KIND: return d.a == 0 ? "dict" : d.a == 1 ? "set" : "frozenset";
     default: return "this type";
     }
@@ -1644,6 +1646,19 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
                 return true;
         }
     }
+#if SNAKEHEAD_VM_LOADING
+    // a path of another image's or of the program's C++, whose methods typed code cannot call here: the text that it gives
+    if (std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t t) { return im->types[t].tag == T_STR; })
+        && std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t t) { return im->types[t].tag == T_PROTOCOL && type_text(im, t) == "PathLike"; })
+        && has_method(w, "__fspath__")) {
+        Word x = w;
+        const Word given = dyn_callmethod(&x, 1, "__fspath__");
+        if (raised() || any_kind(given) != A_OBJ || given.p->type != &StrObject::gc_type)
+            return false;
+        *out = given;
+        return true;
+    }
+#endif
     if (!has_float || has_int || any_kind(w) != A_INT)
         return false;
     *out = box_float(to_float(any_Int(w)));
@@ -1686,6 +1701,11 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return false;
     case T_NONE: return k == A_NONE;
     case T_OPT: return k == A_NONE || dyn_to(w, im, d.a, out, member);
+    case T_TYPE:   // (its descriptor)
+        if (!is_typebox(w))
+            return false;
+        *out = fields_of(w.p)[0];
+        return true;
     case T_STR: return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out));
     case T_LIST: {
         if (k != A_OBJ || !is_list_object(w.p))
@@ -3927,6 +3947,10 @@ bool try_getattr(Word v, std::string_view name, Word* out)
 // An Enum member's _value_, for the runtime (snakehead::dyn::enum_prim)
 bool enum_value_read(const snakehead::Any& a, snakehead::Any& out)
 {
+#if SNAKEHEAD_VM_BORDER
+    if (foreign(wp(a.object())))   // (a member of a class compiled to C++)
+        return snakehead::dyn::own_member_value(a, out);
+#endif
     Word v;
     if (!try_getattr(from_any(a), "_value_", &v))
         return false;
@@ -3937,7 +3961,12 @@ bool enum_value_read(const snakehead::Any& a, snakehead::Any& out)
 bool enum_prim(Word w, bool text, Word* out)
 {
     snakehead::Any x;
-    if (script_class(w) == nullptr || !snakehead::dyn::enum_prim(to_any(w), text, x))
+#if SNAKEHEAD_VM_BORDER
+    const bool other = foreign(w);
+#else
+    const bool other = false;
+#endif
+    if ((script_class(w) == nullptr && !other) || !snakehead::dyn::enum_prim(to_any(w), text, x))
         return false;
     *out = from_any(x);
     return true;
@@ -6316,7 +6345,8 @@ Word bytes_taken(Word w)
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
-    SNAKEHEAD_VM_DEFER(any_foreign(x, n), builtin_foreign(spec, x, n))
+    // (a long display is made here: a dict or a set of the VM's holds the program's values too)
+    SNAKEHEAD_VM_DEFER(any_foreign(x, n) && !(n > 15 && (spec == "dict_of" || spec == "set_of")), builtin_foreign(spec, x, n))
     if (n == 2 && (spec == "min" || spec == "max")) {   // of two ints or two floats
         const bool less = spec == "min";
         if (anyw::is_int48(x[0]) && anyw::is_int48(x[1])) {
@@ -7615,10 +7645,12 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     return raised() ? Word() : m;
                 return throw_text<ValueError>(any_text(x[1], false) + " is not a valid " + std::string(snakehead::type_attr_qualname(d).view())), Word();
             }
-            VClass* vc = nullptr;
-            for (auto& [n_, c] : linker.classes)
-                if (c->descp == d)
-                    vc = c;
+            static std::unordered_map<const Descriptor*, VClass*> made;   // (a class that was called: there may be many to look through)
+            VClass*& vc = made[d];
+            if (vc == nullptr)
+                for (auto& [n_, c] : linker.classes)
+                    if (c->descp == d)
+                        vc = c;
             if (vc == nullptr)
                 return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
             Word obj = wp(new_object(vc));
@@ -7627,6 +7659,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 dyn_call(init, x, n, 1, kws);
                 if (raised())
                     return Word();
+                obj = x[0];
+            } else if (n > 1 && kws.empty() && is_subtype(d, &BaseException::descriptor)) {   // (BaseException's keeps them)
+                shade_word(x[0] = obj);
+                set_exception_args_from(x, n);
                 obj = x[0];
             } else if (n > 1)
                 return throw_text<TypeError>(short_name(vc) + "() takes no arguments"), Word();
@@ -7668,10 +7704,18 @@ VClass* pickled_class(Word type)
 }
 Word pickle_classes()
 {
+    // (those of the datetime that a loaded module finds first, else of pickle's own image: a program and the library that it loads
+    // may each have a datetime.date)
+    const Image* first = native_image;
+#if SNAKEHEAD_VM_LOADING
+    if (const Image* const given = image_giving("datetime"); given != nullptr)
+        first = given;
+#endif
     list<Word> out;
-    for (const auto& [n, c] : linker.classes)
-        if (c->image != nullptr && !c->host_based)
-            out.append(box_type(c->descp));
+    for (const bool own : {true, false})
+        for (const auto& [n, c] : linker.classes)
+            if (c->image != nullptr && !c->host_based && (c->image == first) == own)
+                out.append(box_type(c->descp));
     return wp(out.object());
 }
 Word pickle_blank(Word type)

@@ -241,6 +241,8 @@ type t = {
   register : register;
       (** build(register=True), or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
+  refuse : string list;
+      (** build(refuse=[...]): standard modules that the modules which the program loads while it runs may not import *)
   pedantic : bool;  (** build(pedantic=True) (--pedantic and --no-pedantic override it) *)
   warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
@@ -270,7 +272,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; refuse = []; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -403,6 +405,7 @@ let read path : t =
                   | VBool false -> Reg_none
                   | VList (_ :: _) -> Reg_modules (strs loc "register" v)
                   | _ -> error loc "register= takes True, False or a list of the names of modules") }
+            | "refuse" -> p := { !p with refuse = strs loc "refuse" v }
             | "opt" ->
               p := { !p with opt = (match v with
                   | VBool true -> Opt_all

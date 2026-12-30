@@ -27,6 +27,12 @@ def _import_module(name: str, /) -> Any: ...
 def _provide(name: str, names: str, get: Any, set: Any, /) -> None: ...
 
 
+# ... and the names of the standard modules that such a program gives beside its own, from the image that it holds of them (Driver.Standard), and of
+# those that it refuses, a space between them
+@cpp("snakehead::loading::standard", raises=False, allocates="keeps the names")
+def _standard(names: str, refused: str, /) -> None: ...
+
+
 # The first thing since the last call that CPython does and Snakehead refused, by the message of the exception it raised
 # then; "" where there was none. For the runner of `snakehead test` (Driver.Tests).
 @cpp("snakehead::loading::refused", raises=False, allocates="a str")

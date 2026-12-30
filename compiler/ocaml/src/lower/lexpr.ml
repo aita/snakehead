@@ -1158,7 +1158,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
-  | CFunc n, _ when Semantic.Effects.exception_texts e <> [] ->
+  | CFunc n, _ when Semantic.Effects.exception_texts e <> [] || !Semantic.Hold.unseen_classes && Semantic.Effects.is_exception_text b.info.bcall ->
     (* snakehead::exception_str -> snakehead::exception_own_str *)
     let p = String.length "snakehead::exception_" in
     C.Call (C.Id ("snakehead::exception_own_" ^ String.sub n p (String.length n - p)), cargs)

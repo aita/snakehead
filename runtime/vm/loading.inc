@@ -24,6 +24,14 @@ SNAKEHEAD_DYN_OPS(X)
 #undef X
 static_assert(given_ways == static_cast<std::uint32_t>(Given::Bytes) + 1);
 
+#if SNAKEHEAD_VM_BORDER
+using Handed = snakehead::Any;   // (the program's own, or the VM's)
+Word handed(const Handed& f) { return back(f); }
+#else
+using Handed = Word;
+Word handed(Handed f) { return f; }
+#endif
+
 struct ModuleEntry {
     std::string name;
     std::string file;   // the image's, of a module that was loaded; else empty
@@ -35,19 +43,18 @@ struct ModuleEntry {
     struct Name {
         std::string_view name;   // (where the image is)
         std::uint8_t kind;       // 0 a variable, 1 a function, 2 a class, 3 a module, 4 a constant, 5 none that is dynamic code's;
-                                 // of a program compiled to C++: 6 a variable, 7 what stays the same, 8 a module, 10 a variable that
+                                 // of a module that dynamic code gives: 6 a variable, 7 what stays the same, 8 a module, 10 a variable that
                                  // may be set; of one on the VM: 9 a variable that may not
         std::uint32_t at;
         std::uint32_t line;      // that binds it in the module; of a constant its type
     };
     std::vector<Name> names;
     Word object{};   // (the module's: trace_modules)
-#if SNAKEHEAD_VM_BORDER
-    snakehead::Any get, set;   // of a module compiled to C++: gives the value of a name, and sets it (Driver.Exports)
+    // (of a module that dynamic code gives, `im` null: one compiled to C++, Driver.Exports, or a standard one, Semantic.Given_std)
+    Handed get{}, set{};       // functions: the value of a name, and what sets it
     std::vector<Word> got;     // the values of what stays the same, once they were asked for (UNBOUND: not yet)
     std::vector<std::string> about;   // the modules that names are, and why a name cannot be used
     std::vector<char> text;    // the names
-#endif
 };
 
 std::vector<ModuleEntry*>& module_entries()
@@ -63,10 +70,38 @@ ModuleEntry* module_named(std::string_view name)
     return nullptr;
 }
 
+// The standard modules that the program does not import itself: an image of them (Driver.Standard) and their names, a space between;
+// and the modules that the program refuses
+struct Standard {
+    const std::uint8_t* bytes = nullptr;
+    std::size_t size = 0;
+    std::string_view names;
+    std::string_view refused;
+    bool loaded = false;
+};
+Standard standard;
+
+bool lists(std::string_view names, std::string_view name)
+{
+    for (std::size_t i = 0; i < names.size();) {
+        const std::size_t end = std::min(names.find(' ', i), names.size());
+        if (names.substr(i, end - i) == name)
+            return true;
+        i = end + 1;
+    }
+    return false;
+}
+
 // The modules of an image that was loaded, by its table (checked, of one from outside the program)
 void note_modules(const Image* im, const std::string& file)
 {
-    if (im->table == nullptr || (file.empty() && im != linker.images.front()))
+    // (of the program's images the first alone: another is the standard library's)
+#if SNAKEHEAD_VM_BORDER
+    const bool own = false;
+#else
+    const bool own = im == linker.images.front();
+#endif
+    if (im->table == nullptr || (file.empty() && !own))
         return;
     Reader r{im->table, im->table_end};
     (void)r.u32();
@@ -91,6 +126,12 @@ void note_modules(const Image* im, const std::string& file)
         }
         module_entries().push_back(m);
     }
+    if (!file.empty())
+        return;
+    standard.names = r.vtext();
+    standard.refused = r.vtext();
+    standard.size = r.u32();
+    standard.bytes = r.p + (4 - (reinterpret_cast<std::uintptr_t>(r.p) & 3)) % 4;
 }
 
 // -- a module's object ------------------------------------------------------------------------
@@ -144,19 +185,27 @@ bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
     return false;
 }
 
-#if SNAKEHEAD_VM_BORDER
-// The value of `name` in a module compiled to C++
-Word given(const ModuleEntry* m, std::string_view name) { return defer(DOp::Call, "call:", {back(m->get), of_str(str(name))}); }
-#endif
+// The image whose code gives a standard module; null where none does, or the program's C++
+const Image* image_giving(std::string_view module)
+{
+    const ModuleEntry* const m = module_named(module);
+    if (m == nullptr || m->im != nullptr)
+        return nullptr;
+    const Word get = handed(m->get);
+    return any_kind(get) == A_OBJ && get.p->type == &fn_class_gctype() ? static_cast<const FnObj*>(get.p)->fn->image : nullptr;
+}
+
+// The value of `name` in a module that dynamic code gives
+Word given(const ModuleEntry* m, std::string_view name)
+{
+    Word x[] = {handed(m->get), of_str(str(name))};
+    return dyn_call_any(x, 2, no_names);
+}
 
 // Why a loaded module cannot use a name of the program's, where that is known
-std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
+std::string why_unused(const ModuleEntry* m, const ModuleEntry::Name* n)
 {
-#if SNAKEHEAD_VM_BORDER
-    if (m->im == nullptr && !m->about[n->at].empty())
-        return ": " + m->about[n->at];
-#endif
-    return "";
+    return m->im == nullptr && !m->about[n->at].empty() ? ": " + m->about[n->at] : "";
 }
 
 // m.name where it exists (true too with an exception pending)
@@ -167,7 +216,14 @@ bool module_getattr(Word w, std::string_view name, Word* out)
         *out = *x;
         return true;
     }
-    if (const ModuleEntry::Name* n = module_name(m, name); n != nullptr && !not_bound_yet(m, *n)) {
+    const ModuleEntry::Name* const n = module_name(m, name);
+    // (a module below it that was imported is bound in it)
+    if (n == nullptr)
+        if (ModuleEntry* const x = module_named(m->name + "." + std::string(name)); x != nullptr && x->imported && x->shown) {
+            *out = module_object(x);
+            return true;
+        }
+    if (n != nullptr && !not_bound_yet(m, *n)) {
         switch (n->kind) {
         case 0: case 9: {
             const Word x = *m->im->globals[n->at];
@@ -188,7 +244,6 @@ bool module_getattr(Word w, std::string_view name, Word* out)
             }
             break;
         case 4: *out = box_as(m->im->consts[n->at], m->im, n->line); return true;
-#if SNAKEHEAD_VM_BORDER
         case 6: case 10: *out = given(m, name); return true;
         case 7:
             if (m->got[n->at].u == UNBOUND)
@@ -202,7 +257,6 @@ bool module_getattr(Word w, std::string_view name, Word* out)
                 return true;
             }
             break;
-#endif
         case 5:   // (hasattr() asks here too, and is told that there is none)
             snakehead::loading::note_refused("module '" + m->name + "' has no attribute '" + std::string(name) + "' that a loaded module can use" + why_unused(m, n) + " (Snakehead)");
             break;
@@ -243,14 +297,14 @@ void module_setattr(Word w, std::string_view name, Word x)
             *m->im->globals[n->at] = made;
         return;
     }
-#if SNAKEHEAD_VM_BORDER
     if (n != nullptr && n->kind == 10) {
         (void)given(m, "");   // (its top runs first)
-        if (!raised())
-            (void)defer(DOp::Call, "call:", {back(m->set), of_str(str(name)), x});
+        if (!raised()) {
+            Word a[] = {handed(m->set), of_str(str(name)), x};
+            (void)dyn_call_any(a, 3, no_names);
+        }
         return;
     }
-#endif
     if (n != nullptr && (n->kind == 6 || n->kind == 9))   // (a Final, or of a type that no hint in its module says)
         return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module: the program has it as a Final, or its type needs a hint (Snakehead)");
     if (n != nullptr)   // (its code has it by its place, not by its name)
@@ -305,9 +359,12 @@ void trace_modules(Tracer& t) noexcept
 #if SNAKEHEAD_VM_BORDER
         trace(t, m->get);
         trace(t, m->set);
+#else
+        mark_raw(t, m->get);
+        mark_raw(t, m->set);
+#endif
         for (const Word& w : m->got)
             mark_raw(t, w);
-#endif
     }
     mark_raw(t, search_path_slot());
 }
@@ -346,6 +403,8 @@ bool find_image(const std::string& name)
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "
                                             + file + "`)");
+        } else if (lists("bz2 lzma zlib gzip sqlite3 compression", name)) {   // (Semantic.Given_std.with_library)
+            throw_refused<ModuleNotFoundError>("No module named '" + name + "' (it needs a C library: a program that imports it itself gives it to the modules that it loads)");
         } else {
             throw_text<ModuleNotFoundError>("No module named '" + name + "'");
         }
@@ -376,6 +435,35 @@ bool find_image(const std::string& name)
     return true;
 }
 
+// -- the standard library's modules that the program does not import itself ------------------------
+
+// (a package with all that is below it)
+bool refused_by_program(const std::string& name)
+{
+    for (std::size_t end = name.find('.');; end = name.find('.', end + 1)) {
+        if (lists(standard.refused, std::string_view(name).substr(0, end)))
+            return true;
+        if (end == std::string::npos)
+            return false;
+    }
+}
+
+// Whether `name` is one of them, among the entries now. The image is loaded for the first of them: its top gives all of them
+// (importlib._provide), but not those that the program gives. Unchecked, as it is a part of the program.
+bool load_standard(const std::string& name)
+{
+    if (standard.loaded || !lists(standard.names, name))
+        return standard.loaded;
+    standard.loaded = true;
+    Image* im = nullptr;
+    if (const char* const wrong = load(standard.bytes, standard.size, &im)) {
+        not_loaded("the standard library", wrong);
+        return false;
+    }
+    (void)call_function(im->entry, nullptr, 0);
+    return !raised();
+}
+
 // The module `name` with its packages, imported (first: the first of them given back)
 Word import_module(const std::string& name, bool first)
 {
@@ -385,6 +473,12 @@ Word import_module(const std::string& name, bool first)
         end = name.find('.', end == 0 ? 0 : end + 1);
         const std::string part = name.substr(0, end);
         ModuleEntry* next = module_named(part);
+        if (refused_by_program(part))
+            return throw_refused<ImportError>("the program does not let the modules that it loads import '" + part + "' (refuse= in its snakehead.build)"), Word();
+        if (next == nullptr && load_standard(part))
+            next = module_named(part);
+        if (raised())
+            return Word();
         if (next == nullptr && m == nullptr) {
             if (part.empty() || part.find_first_of("/\\") != std::string::npos || part.find('\0') != std::string::npos)
                 return throw_text<ModuleNotFoundError>("No module named '" + part + "'"), Word();
@@ -418,10 +512,8 @@ Word import_module(const std::string& name, bool first)
                     if (const std::string& link = c->link; link.rfind('.') != std::string::npos)
                         if (const Func* const f = find_named(linker.funcs, link.substr(0, link.rfind('.')) + ".$init"); f != nullptr && f != next->init)
                             (void)call_function(f, nullptr, 0);
-#if SNAKEHEAD_VM_BORDER
             if (next->im == nullptr)
                 (void)given(next, "");   // (its top runs now, where the program has not imported it yet)
-#endif
             next->running = false;
 #if SNAKEHEAD_VM_THREADS
             import_ends("import " + part, false);   // (what has run is said by `imported`)
@@ -459,15 +551,16 @@ Word import_from(const std::string& module, const std::string& name)
                                    + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it" + why_unused(e, n) + " (Snakehead)" : "")), Word();
 }
 
-#if SNAKEHEAD_VM_BORDER
-// -- the program compiled to C++ ------------------------------------------------------------------
+// -- what dynamic code gives ----------------------------------------------------------------------
 
-// One of its modules, `names` what a loaded module may ask of it: "KIND LINE NAME ABOUT;" each (Driver.Exports)
-void provide_module(const str& name, const str& names, const snakehead::Any& get, const snakehead::Any& set)
+// A module, `names` what a loaded module may ask of it: "KIND LINE NAME ABOUT;" each (Driver.Exports, Semantic.Given_std)
+void provide_module(const str& name, const str& names, const Handed& get, const Handed& set)
 {
+    if (module_named(name.view()) != nullptr)   // (a standard one that the program has too: its own)
+        return;
     auto* const m = new ModuleEntry;
     m->name = name.text();
-    m->shown = !get.is_none();
+    m->shown = any_kind(handed(get)) != A_NONE;
     m->get = get;
     m->set = set;
     const std::string_view given = names.view();
@@ -503,4 +596,3 @@ void provide_module(const str& name, const str& names, const snakehead::Any& get
     }
     module_entries().push_back(m);
 }
-#endif

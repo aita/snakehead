@@ -6347,6 +6347,27 @@ constexpr BytesHost bytes_host{
         return number ? eval(Op::Float, "", {a}) : Any();
     }};
 
+// Whether the class is an exception's that has no __init__ of its own: BaseException's keeps the arguments
+bool keeps_arguments(const ClassTable& t)
+{
+    return t.ninit == 0 && t.make != nullptr && !std::string_view(t.init_name).ends_with("__") && is_subtype(t.type, &BaseException::descriptor);
+}
+Any exception_of(const ClassTable& t, const Any* args, std::size_t n)
+{
+    tuple_of<Any> given;
+    for (std::size_t i = 0; i < n; i++)
+        given.append(args[i]);
+    const Any made = t.make(nullptr);
+    if (raised())
+        return Any();
+    auto* const e = static_cast<BaseException*>(made.object());
+    if (n >= 2 && n <= 5 && is_instance(e, &OSError::descriptor))
+        os_error_of_args(e, given);
+    else
+        e->args_ = stored(e, static_cast<Object*>(given.object()));
+    return made;
+}
+
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     const LargeFrame frame(s.nkw != 0 ? 1 : 0);   // (by keywords through eval(), as well)
@@ -6375,6 +6396,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         if (t == nullptr || t->make == nullptr)
             return not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object"), Any();
         const std::string_view shown = t->init_name;
+        if (s.nkw == 0 && s.npos != 0 && keeps_arguments(*t))
+            return exception_of(*t, args, s.npos);
         if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
             return type_error(std::string(shown) + "() takes no arguments"), Any();
         if (s.nkw == 0 && s.npos == t->ninit && plain_params(t->init_params, t->ninit)) [[likely]] {
@@ -11622,6 +11645,11 @@ Result make(const Class& c, Args args, NamedArgs named)
             return;
         const dyn::ClassTable& t = *c.table;
         const std::string shown = t.init_name;
+        if (g.nnamed == 0 && g.npos != 0 && dyn::keeps_arguments(t)) {
+            if (const Any v = dyn::exception_of(t, g.values, g.npos); !raised())
+                r.value = v;
+            return;
+        }
         if (g.npos + g.nnamed != 0 && t.ninit == 0 && !shown.ends_with("__"))
             return dyn::type_error(shown + "() takes no arguments");
         Any bound[dyn::max_params];

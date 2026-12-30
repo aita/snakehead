@@ -26,7 +26,42 @@
 module A = Ast
 
 let compiled = [ "typing"; "typing_extensions"; "__future__"; "dataclasses"; "enum"; "abc"; "collections"; "collections.abc"; "functools"; "itertools";
-                 "operator"; "bisect"; "heapq"; "math"; "time"; "sys"; "string"; "textwrap"; "pprint"; "graphlib"; "colorsys"; "snakehead" ]
+                 "operator"; "bisect"; "heapq"; "importlib"; "math"; "time"; "sys"; "string"; "textwrap"; "pprint"; "graphlib"; "colorsys"; "snakehead"; "snakehead_sys" ]
+
+(* The decorators of contextlib that the compiler knows: the module has these of its own, and the rest of contextlib from the program *)
+let decorators = [ "contextmanager"; "asynccontextmanager" ]
+let decorator n = "_snk_" ^ n
+
+(* [body] with an import of its own for those, whichever way it names them *)
+let with_decorators (body : A.stmt list) =
+  let used = Hashtbl.create 2 and modules = Hashtbl.create 2 in
+  let own at n as_ = { A.s = A.ImportFrom (Some "contextlib", [ { A.aname = n; asname = Some as_; alias_loc = at } ], 0); sloc = at } in
+  let rec find (s : A.stmt) =
+    (match s.s with
+     | A.Import als -> List.iter (fun (a : A.alias) -> if a.aname = "contextlib" then Hashtbl.replace modules (Option.value a.asname ~default:a.aname) ()) als
+     | A.FunctionDef { body; _ } | A.ClassDef { cbody = body; _ } -> List.iter find body
+     | _ -> ());
+    List.iter (List.iter find) (Ast_walk.blocks s) in
+  List.iter find body;
+  let known (e : A.expr) = match e.desc with
+    | A.Attribute ({ desc = A.Name m; _ }, n) when Hashtbl.mem modules m && List.mem n decorators ->
+      Hashtbl.replace used n ();
+      { e with desc = A.Name (decorator n) }
+    | _ -> e in
+  let rec stmt (s : A.stmt) : A.stmt list = match s.s with
+    | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with decorators = List.map known f.decorators; body = List.concat_map stmt f.body } } ]
+    | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map stmt c.cbody } } ]
+    | A.ImportFrom (Some "contextlib", als, 0) when List.exists (fun (a : A.alias) -> List.mem a.aname decorators) als && List.exists (fun (a : A.alias) -> not (List.mem a.aname decorators)) als ->
+      let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname decorators) als in
+      [ { s with s = A.ImportFrom (Some "contextlib", ours, 0) }; { s with s = A.ImportFrom (Some "contextlib", rest, 0) } ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
+  let body = List.concat_map stmt body in
+  let at = match body with s :: _ -> { s.A.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
+  let imports = Hashtbl.fold (fun n () out -> own at n (decorator n) :: out) used [] in
+  let rec place = function
+    | (({ A.s = A.ImportFrom (Some "__future__", _, _) | A.Expr { desc = A.Constant (A.Str _); _ }; _ }) as s) :: rest -> s :: place rest
+    | rest -> imports @ rest in
+  if imports = [] then body else place body
 
 let helper = "_snakehead_load"
 let import_ = "_snk_import" and import_as = "_snk_import_as" and import_from = "_snk_import_from"
@@ -113,16 +148,16 @@ let handlers ~scope names (hs : A.handler list) =
         | Some t -> [ { A.s = A.If (call "isinstance" [ name caught h.hloc; t ] h.hloc, body, tests rest); sloc = h.hloc } ] in
     known @ [ { A.htype = Some (name "BaseException" at); hname = Some caught; hbody = tests later; hloc = at } ]
 
-(* [standard]: whether a name is a module of the standard library that Snakehead has *)
-let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(absolute : A.stmt -> string option -> int -> string) (m : A.module_) : A.module_ =
+(* [standard]: whether a name is a module of the standard library that Snakehead has; [given]: one that the program gives (Given_std) *)
+let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : string -> bool) ~(absolute : A.stmt -> string option -> int -> string) (m : A.module_) : A.module_ =
+  let m : A.module_ = { A.body = with_decorators m.body } in
   let used = ref false in
   let names = imported ~own ~absolute m.body in
   let scope = ref m.body in
   let within body f = let outer = !scope in scope := body; Fun.protect ~finally:(fun () -> scope := outer) f in
   let outside at m =
-    if standard m then
-      Diag.error at "import of %s: a module that is loaded while the program runs has only these of the standard library: %s; the program can give it others' functions in a module of its own (build(register=...))"
-        m (String.concat ", " (List.filter (fun m -> not (List.mem m [ "__future__"; "snakehead"; "typing_extensions" ])) compiled)) in
+    if standard m && not (given m) then
+      Diag.error at "import of %s: a module that is loaded while the program runs cannot have it yet; the program can give it functions in a module of its own (build(register=...))" m in
   let bare (a : A.arg) = { a with A.annotation = None } in
   let arguments (a : A.arguments) =
     { a with posonlyargs = List.map bare a.posonlyargs; args = List.map bare a.args; vararg = Option.map bare a.vararg;
@@ -160,6 +195,7 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(absolute : A.
           match a.asname with
           | Some n -> assign n (call import_as [ text a.aname a.alias_loc ] at)
           | None -> assign (List.hd (String.split_on_char '.' a.aname)) (call import_ [ text a.aname a.alias_loc ] at)) others
+    | A.ImportFrom (Some "contextlib", names, 0) when List.for_all (fun (a : A.alias) -> List.mem a.aname decorators) names -> [ s ]
     | A.ImportFrom (Some from, names, 0) when own from -> [ s ]
     | A.ImportFrom (from, names, level) when not (own (absolute s from level)) ->
       let from = absolute s from level in

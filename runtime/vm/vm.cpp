@@ -2460,6 +2460,12 @@ bool foreign_to_typed(Word fn);
 Word import_module(const std::string& name, bool first);
 Word import_from(const std::string& module, const std::string& name);
 Object* search_path();
+const Image* image_giving(std::string_view module);
+#if SNAKEHEAD_VM_BORDER
+void provide_module(const str& name, const str& names, const snakehead::Any& get, const snakehead::Any& set);
+#else
+void provide_module(const str& name, const str& names, const Word& get, const Word& set);
+#endif
 #endif
 
 constexpr NativeEntry native_table[] = {
@@ -3014,6 +3020,11 @@ constexpr NativeEntry native_table[] = {
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
     {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
     {"import.path", NV(x) *r = wp(search_path()); NE},
+#if SNAKEHEAD_VM_BORDER
+    {"import.provide", NV(x) provide_module(as_str(a[0]), as_str(a[1]), over(a[2]), over(a[3])); *r = wp(nullptr); NE},
+#else
+    {"import.provide", NV(x) provide_module(as_str(a[0]), as_str(a[1]), a[2], a[3]); *r = wp(nullptr); NE},
+#endif
     {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
@@ -3689,6 +3700,7 @@ struct CompareDepth {
 #if SNAKEHEAD_VM_BORDER
 // An object of the program that holds this VM, and the operations on one, which are the runtime's (border.inc)
 bool foreign(Word w);
+bool foreign_class(const Descriptor* d);
 bool any_foreign(const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, std::initializer_list<Word> x);
@@ -3835,6 +3847,10 @@ std::string exc_own_text(BaseException* e, bool to_str)
             return snakehead::raised() ? std::string() : as_str(w).text();
         }
     }
+#if SNAKEHEAD_VM_BORDER
+    if (foreign_class(descriptor_of(e)))   // (compiled to C++)
+        return (to_str ? snakehead::exception_own_str(e) : snakehead::exception_own_repr(e)).text();
+#endif
     return to_str ? exc_text(e) : exc_repr(e);
 }
 
@@ -9775,5 +9791,14 @@ namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
 void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
+void standard(const str& names, const str& refused)
+{
+    static std::string kept[2];
+    kept[0] = names.text();
+    kept[1] = refused.text();
+    vm::standard.names = kept[0];
+    vm::standard.refused = kept[1];
+    vm::standard.bytes = vm::border::standard_image(&vm::standard.size);
+}
 }  // namespace snakehead::loading
 #endif

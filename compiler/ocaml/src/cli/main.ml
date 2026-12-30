@@ -402,7 +402,7 @@ let take_comment o ~uses file =
   (* (a package's directory is its __main__.py; vm --module's may have none, and says nothing for a program) *)
   let is_dir = Sys.file_exists file && Sys.is_directory file in
   let file = if is_dir then Filename.concat file "__main__.py" else file in
-  let words = if is_dir && not (Sys.file_exists file) then [] else begin
+  let words = if file = Driver.Standard.name || (is_dir && not (Sys.file_exists file)) then [] else begin
       Syntax.Diag.file := file;
       let words = Syntax.Options.in_source (Syntax.Parse.read_file file) in
       Syntax.Diag.file := ""; words
@@ -800,6 +800,8 @@ let () =
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       if o.gc <> None && not o.vm_run then
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
+      (* (what Driver.Standard runs) *)
+      if o.vm_module && file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out) else
       if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file

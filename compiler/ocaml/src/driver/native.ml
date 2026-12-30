@@ -141,7 +141,8 @@ let mode_name = function Auto -> "auto" | System -> "system" | Static -> "static
 let needed () =
   let std = Hashtbl.fold (fun m file acc ->
       if Semantic.Stdmods.in_dir file then Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m :: acc else acc) Hir.mod_files [] in
-  List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules) libraries
+  (* (a program that loads modules gives them hashlib, whose sources are here: Semantic.Given_std) *)
+  List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules || !Semantic.Front.loads && l.name = "hashlib") libraries
 
 (* What a build gets of a library. *)
 type found = {

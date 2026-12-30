@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby, islice, starmap,
-takewhile, tee and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the others are
+"""itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse, groupby, islice,
+pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the others are
 the typed module's, which take Anys as they are.
 
 The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -311,3 +311,58 @@ def zip_longest(*iterables, fillvalue=None):
             values.append(value)
         if live:
             yield tuple(values)
+
+
+def cycle(iterable, /):
+    """Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely."""
+    saved = []
+    for element in iterable:
+        yield element
+        saved.append(element)
+    while saved:
+        for element in saved:
+            yield element
+
+
+def repeat(object, times=None):
+    """repeat(object [,times]) -> create an iterator which returns the object
+    for the specified number of times.  If not specified, returns the object
+    endlessly."""
+    if times is None:
+        while True:
+            yield object
+    for _ in range(times):
+        yield object
+
+
+def _pairs(iterator):
+    a = next(iterator, _pairs)
+    if a is _pairs:
+        return
+    for b in iterator:
+        yield a, b
+        a = b
+
+
+def pairwise(iterable, /):
+    """Return an iterator of overlapping pairs taken from the input iterator."""
+    return _pairs(iter(iterable))
+
+
+def _products(pools):
+    result = [[]]
+    for pool in pools[:-1]:
+        result = [x + [y] for x in result for y in pool]
+    for x in result:
+        for y in pools[-1]:
+            yield tuple(x + [y])
+
+
+def product(*iterables, repeat=1):
+    """Cartesian product of input iterables.  Equivalent to nested for-loops."""
+    if repeat < 0:
+        raise ValueError("repeat argument cannot be negative")
+    pools = [tuple(pool) for pool in iterables] * repeat
+    if not pools:
+        return iter([()])
+    return _products(pools)

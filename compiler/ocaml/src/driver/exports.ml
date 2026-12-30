@@ -79,6 +79,15 @@ let text (chosen : Settable.chosen list) =
   List.iter (fun (_, (e : Front.export)) -> if not e.shown then line "_provide(%S, \"\", None, None)" e.of_module) shown;
   Buffer.contents b
 
+(* The names of the standard modules that a program gives from their image, and those that it refuses, as the runtime takes them *)
+let beside (project : Semantic.Project.t) = (Semantic.Given_std.alone, project.refuse)
+let check_refused (project : Semantic.Project.t) =
+  List.iter (fun m ->
+      if not (Semantic.Given_std.has m) || List.mem m Syntax.Loaded.compiled then
+        failwith (Printf.sprintf "snakehead.build: refuse= names %s, which is %s" m
+                    (if List.mem m Syntax.Loaded.compiled then "compiled into each module that uses it: it is not the program's to refuse"
+                     else "no standard module that a program gives to the modules that it loads"))) project.refuse
+
 (* [tree], a program's first module, with the import: before those that it starts with *)
 let with_import (tree : A.module_) =
   let import (s : A.stmt) = match s.s with
@@ -93,25 +102,14 @@ let with_import (tree : A.module_) =
   let own = List.map (fun (s : A.stmt) -> { s with sloc = loc }) (Syntax.Parse.module_ ("import " ^ name ^ "\n")).body in
   ({ body = first @ own @ rest } : A.module_)
 
-(* The program of [file]; one that loads modules, with that module *)
-let load ~project file =
-  let view = !Syntax.Diag.warning_view in
-  (* (a program that is loaded again warns then) *)
-  let p = Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
-    Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
-    Front.load_program ~project file in
-  Lowering.Dyn_conv.callables := !Front.loads;
-  if not !Front.loads then p
-  else begin
-    Semantic.Loading.check_compiled p;
-    let root, _, _, _, _, _ = Front.root_of file in
-    let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
-      | Some made -> made
-      | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
-    Settable.loading @@ fun chosen ->
-    let own = text chosen in
-    let tree = with_import tree and own_tree = Syntax.Parse.module_ own in
-    fun () ->
+(* The program of [file] with the module [name] of the text [own], which its first module imports before all others *)
+let with_made ~project ~view file own =
+  let root, _, _, _, _, _ = Front.root_of file in
+  let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
+    | Some made -> made
+    | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
+  let tree = with_import tree and own_tree = Syntax.Parse.module_ own in
+  fun () ->
     let before = !Front.given in
     Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
     Front.given := (fun f -> if f = root then Some (source, tree) else if f = path then Some (own, own_tree) else before f);
@@ -119,16 +117,41 @@ let load ~project file =
     Syntax.Diag.warning_view := (fun w -> if w.wfile = path || Filename.basename w.wfile = name ^ ".py" then None else view w);
     Fun.protect ~finally:(fun () -> Front.made_module := None; Syntax.Diag.warning_view := view) @@ fun () ->
     Front.load_program ~project file
+
+(* The program of [file] as it is, to see whether it loads modules and what it would give them; one that is loaded again warns then *)
+let first_load ~project ~view file =
+  check_refused project;
+  Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
+  Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
+  Front.load_program ~project file
+
+(* The program of [file]; one that loads modules, with that module *)
+let load ~project file =
+  let view = !Syntax.Diag.warning_view in
+  let p = first_load ~project ~view file in
+  Lowering.Dyn_conv.callables := !Front.loads;
+  if not !Front.loads then p
+  else begin
+    Semantic.Loading.check_compiled p;
+    let shares = !Front.shares in
+    Settable.loading @@ fun chosen ->
+    let names, refused = beside project in
+    with_made ~project ~view file
+      (text chosen ^ Semantic.Given_std.text shares
+       ^ Printf.sprintf "\n\nfrom importlib import _standard\n_standard(%S, %S)\n" (String.concat " " names) (String.concat " " refused))
   end
 
-(* The program of [file] for the register VM, which finds the names of its modules itself: [settable module name] says which
-   variables a loaded module may set *)
+(* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
+   standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)
 let load_vm ~project file =
   let view = !Syntax.Diag.warning_view in
-  let p = Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
-    Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
-    Front.load_program ~project file in
+  let p = first_load ~project ~view file in
   if not !Front.loads then (p, fun _ _ -> false)
   else
-    Settable.loading @@ fun chosen () ->
-    (Front.load_program ~project file, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)
+    let shares = !Front.shares in
+    Settable.loading @@ fun chosen ->
+    let again = if shares = [] then (fun () -> Front.load_program ~project file)
+      else with_made ~project ~view file ("# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.text shares) in
+    fun () ->
+    let p = again () in
+    (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)

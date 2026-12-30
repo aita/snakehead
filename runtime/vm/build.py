@@ -210,6 +210,8 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
     if a.loading:
         flags.append("-DSNAKEHEAD_VM_LOADING=1")
+        if "hashlib" not in a.native:   # (what the standard modules' image calls: compiler/ocaml/src/semantic/given_std.ml)
+            a.native.append("hashlib")
     if a.gc == "incremental":   # (threading: runtime/vm/threads.inc)
         flags.append("-DSNAKEHEAD_VM_THREADS=1")
     headers = newest_header()

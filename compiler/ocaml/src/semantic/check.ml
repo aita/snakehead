@@ -15368,7 +15368,7 @@ and called_as_value fs loc n (f : func) =
          | [] -> call given in
        let body = with_body_context fs.menv [] (fun () ->
            let x = by_given ~left_out:false [] params in
-           if x.ty = TNone then [ mk_stmt (ExprStmt x) loc; mk_stmt (Return (Some (mk None_ TAny loc))) loc ]
+           if x.ty = TNone then [ mk_stmt (ExprStmt x) loc; mk_stmt (Return (Some (to_any loc (mk None_ TNone loc)))) loc ]
            else [ mk_stmt (Return (Some (to_any loc x))) loc ]) in
        Hashtbl.remove g hidden;
        let w = make_func ~body ~fmod:!cur_mod ~name ~fsig:{ params; ret = TAny } ~floc:loc { f.fast with fname = name; type_params = []; body = [] } in

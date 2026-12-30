@@ -138,12 +138,20 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
     make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
       (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
+(* What a program that loads modules has for them beside its own (Vmgen.beside) *)
+let give_beside project =
+  if !Semantic.Front.loads then begin
+    let names, refused = Driver.Exports.beside project in
+    Vmgen.beside := { image = Driver.Standard.image (); names; refused }
+  end
+
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; p in
   ignore (Opt.run ~vm:true p);
+  give_beside project;
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
@@ -238,6 +246,20 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
        let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out)
+
+(* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
+   Driver.Standard runs this, once for each version. *)
+let vm_standard ~out =
+  let root = "<standard>.py" in
+  let text = "# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.(text alone) in
+  let tree = Syntax.Parse.module_ text in
+  Semantic.Front.given := (fun path -> if path = root then Some (text, tree) else None);
+  Syntax.Diag.warning_view := (fun _ -> None);
+  let p = Semantic.Front.load_program ~project:Semantic.Project.empty root in
+  ignore (Opt.run ~vm:true p);
+  match Vmgen.compile_standard p with
+  | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1
+  | image -> Out_channel.with_open_bin out (fun oc -> output_string oc image)
 
 let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   match compile_file ?program ~project file with

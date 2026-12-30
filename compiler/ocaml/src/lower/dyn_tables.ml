@@ -222,7 +222,13 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             match getter with
             | Some { mbody = [ { s = Return (Some { e = Local v; _ }); _ } ]; _ } when Hashtbl.mem Hir.rebound_vars (c.cmod, v.vname) ->   (* (one that the program sets too) *)
               field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
-            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
+            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } ->
+              (* (an object, made where the class statement ran: a variable of the module holds it) *)
+              let rec held (e : expr) = match e.e with
+                | Local v when v.vglobal <> None -> Some (Lexpr.var_id v)
+                | NotNone (e, _) | Widen e -> held e
+                | _ -> None in
+              entry n msig.ret (match default_of (Some v) with Some x -> Some x | None -> held v)
             | _ -> entry n TNone None) c.moved
         (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
         @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in

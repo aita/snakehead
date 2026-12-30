@@ -396,6 +396,7 @@ void provide(const str& name, const str& names, const Any& get, const Any& set);
 void note_refused(std::string_view why);   // something that CPython does was refused, by the exception that is raised now
 void note_hint(std::string_view type, std::string_view got);   // ... a value of another type than a hint of the program's says
 str refused();                             // the first of them since the last call; "": none (`snakehead test`)
+void standard(const str& names, const str& refused);   // the standard modules that the program gives beside its own, and those that it refuses
 
 }  // namespace snakehead::loading
 

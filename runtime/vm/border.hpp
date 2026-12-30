@@ -14,5 +14,7 @@ namespace snakehead::vm::border {
 const char* load(const std::uint8_t* bytes, std::size_t size);
 // A function of a loaded image ("mod.f") as a value of the program's; None where there is none.
 snakehead::Any function(const char* name);
+// The image of the standard modules that the program gives those that it loads (standard.cpp)
+const std::uint8_t* standard_image(std::size_t* size);
 
 }  // namespace snakehead::vm::border

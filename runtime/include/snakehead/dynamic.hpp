@@ -2727,6 +2727,7 @@ void over_cached(const Descriptor* c, std::string_view name);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
+bool own_member_value(const Any& a, Any& out);
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
 // type(a) is int
 inline bool is_just_int(const Any& a) { return a.type() == &int_type; }

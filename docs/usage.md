@@ -117,10 +117,18 @@ CPython runs the same files, from `greet.py`.
   of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
   its own or a built-in exception, not from one of the program's yet.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
-  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
-  standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
-  `math`, `time`, `sys`, `string`, `textwrap`, `pprint`, `graphlib` and `colorsys`, each a copy of its own
-  in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
+  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
+- **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
+  module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,
+  `itertools`, `math`, `time`, `sys` and the like are copies in the module's own image.)
+  - `bz2`, `lzma`, `zlib`, `gzip`, `compression.zstd` and `sqlite3` need a C library: only a program that imports one of them gives it.
+  - `threading`, `queue`, `concurrent.futures`, `asyncio`, `array` and `types` are not there yet, nor what Snakehead has not: an error of `vm --module`, or a
+    `ModuleNotFoundError`.
+  - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
+    `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
+    is always refused.
+  - Not yet: a class that derives from one of the library's (`json.JSONEncoder`); `f.writelines()` of a list (write `"".join(lines)`); `gc.collect()` gives 0;
+    `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
 - **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
@@ -133,7 +141,8 @@ CPython runs the same files, from `greet.py`.
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
   same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
-  grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
+  grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. Building one needs Python, and the first build with a
+  version of Snakehead compiles the library, which takes half a minute. Not yet, each an error that says so:
   - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a

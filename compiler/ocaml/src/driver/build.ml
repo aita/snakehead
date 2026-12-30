@@ -490,22 +490,7 @@ let first_line s = match String.index_opt s '\n' with Some k -> String.sub s 0 k
    they are built from (the toolchain and its flags, the runtime's path and newest file, this
    Snakehead's own digest), and copied into a build directory that has none. *)
 
-(* SNAKEHEAD_CACHE_DIR: where the cache is; the user's cache directory otherwise. None with
-   SNAKEHEAD_NO_CACHE (set to anything but "" or "0"), and where there is no such directory and none
-   can be made. *)
-let cache_root () =
-  let made d = (try Toolchain.mkdir_p d with Sys_error _ | Unix.Unix_error _ -> ()); Sys.file_exists d && Sys.is_directory d in
-  Option.bind (
-  let disabled = match Sys.getenv_opt "SNAKEHEAD_NO_CACHE" with Some s -> s <> "" && s <> "0" | None -> false in
-  if disabled then None
-  else match Sys.getenv_opt "SNAKEHEAD_CACHE_DIR" with
-    | Some d when d <> "" -> Some d
-    | _ ->
-      if Sys.win32 then Option.map (fun d -> Filename.concat d "snakehead/cache") (Sys.getenv_opt "LOCALAPPDATA")
-      else match Sys.getenv_opt "XDG_CACHE_HOME" with
-        | Some d -> Some (Filename.concat d "snakehead")
-        | None -> Option.map (fun d -> Filename.concat d ".cache/snakehead") (Sys.getenv_opt "HOME"))
-    (fun d -> if made d then Some d else None)
+let cache_root = Cache.root
 
 (* ThinLTO's cache in the shared cache, for the links of every build directory; None where there is
    no shared cache, or none that can be written (the link then keeps one beside the executable) *)
@@ -523,7 +508,7 @@ let lto_cache_dir () =
 let cache_days = 14.0 and cache_bytes = 1 lsl 30
 
 (* An entry is used: said by a file of its own, as the time of a precompiled header's source counts *)
-let mark_used entry = try Toolchain.write_file_atomic (Filename.concat entry "used") "" with Sys_error _ | Unix.Unix_error _ -> ()
+let mark_used = Cache.mark_used
 
 let mtime f = try Some (Unix.stat f).Unix.st_mtime with Unix.Unix_error _ -> None
 
@@ -609,10 +594,14 @@ let reads_headers src =
   go (String.split_on_char '\n' (Syntax.Parse.read_file src))
 
 (* The register VM's units in a program that holds it (docs/design/vm-in-programs.md) *)
-let vm_sources = [ "vm.cpp"; "verify.cpp"; "linked.cpp" ]
+let vm_sources = [ "vm.cpp"; "verify.cpp"; "linked.cpp"; "standard.cpp" ]
 let vm_flags = [ "-DSNAKEHEAD_VM_BORDER=1"; "-DSNAKEHEAD_VM_LOADING=1"; "-DSNAKEHEAD_GC_CONSERVATIVE=1" ]
 (* (vm.cpp's own: the desktop's profile, runtime/vm/profiles.py) *)
 let vm_options = [ "-DSNAKEHEAD_VM_IMAGE_RAM=1"; "-DSNAKEHEAD_VM_QUICKEN=1"; "-DSNAKEHEAD_VM_CACHES=1"; "-DSNAKEHEAD_VM_NARROW_LISTS=1" ]
+
+(* The image of the standard modules (Standard), which runtime/vm/standard.cpp puts into the program *)
+let standard_image () =
+  Printf.sprintf "-DSNAKEHEAD_STANDARD_IMAGE=\"%s\"" (String.map (fun c -> if c = '\\' then '/' else c) (Lazy.force Standard.path))
 
 (* The flags of vm.cpp for its JIT, whose stencils a Python script and clang make (docs/design/jit.md), once for each
    clang: none where the JIT is not for the system, or where they cannot be made, which is said. *)
@@ -639,6 +628,17 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
   | _ -> []
+
+(* The functions of the system that the standard modules' image calls, as natives of the VM: the C unit and the C++ one, which
+   runtime/vm/system.py writes into [dir] *)
+let system_natives ~runtime ~dir =
+  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
+  let write = "import pathlib, sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import system; system.write(pathlib.Path(sys.argv[2]))" in
+  (match Toolchain.capture python [ "-c"; write; Filename.concat runtime "vm"; dir ] with
+   | _ -> ()
+   | exception (Failure _ | Sys_error _ | Unix.Unix_error _) ->
+     failwith (Printf.sprintf "a program that loads modules (importlib.import_module) is built with Python: %s cannot run runtime/vm/system.py (PYTHON names another)" python));
+  (Filename.concat dir "system_unit.c", Filename.concat dir "system_natives.cpp")
 
 (* What the VM in a program needs of the build *)
 let check_loads (t : Toolchain.t) ~modules =
@@ -736,7 +736,7 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
           (* (the VM is optimised in every profile; the check of an image ends by an exception) *)
           let cflags = if not of_vm then [] else
               (if t.profile = Toolchain.Dev then [ "-O2" ] else [])
-              @ (match Filename.basename src with "verify.cpp" -> [ "-fexceptions" ] | "vm.cpp" -> Option.value vm ~default:[] | _ -> []) in
+              @ (match Filename.basename src with "verify.cpp" -> [ "-fexceptions" ] | "linked.cpp" -> [ "-DSNAKEHEAD_VM_LINKED_SYSTEM" ] | "vm.cpp" | "standard.cpp" -> Option.value vm ~default:[] | _ -> []) in
           let waits = if Option.is_some pch then pch_name :: waits else waits in
           let steps = Toolchain.compile_steps t ~include_dir
               ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ~engine:of_vm ~cflags ?pch src obj in
@@ -1206,7 +1206,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
-      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
+      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ [ standard_image () ] @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     (* (the runtime's stamps say when it was built: not a program's own) *)
     let runtime_stamps = if keyed then List.map (fun _ -> "") runtime_stamps else runtime_stamps and pch_made = if keyed then "" else pch_made in
     let include_dir = Filename.concat runtime "include" in
@@ -1412,13 +1412,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
        project's; keyed by its text and the headers it read *)
-    let ffi_objs = List.map (fun (m : Semantic.Ffi.cmod) ->
-        let base = g.program ^ "_ffi_" ^ Semantic.Ffi.mangle m in
-        let src = Filename.concat dir (base ^ ".c") in
-        let text = Semantic.Ffi.c_unit m in
-        write_if_changed src text;
+    let c_object base src text includes =
         let obj = o base in
-        let includes = m.include_dirs @ project.include_dirs in
         let k = key [ "ffi"; Summary.digest text; String.concat " " includes ] in
         all_objs := obj :: !all_objs;
         given := (obj, k) :: !given;
@@ -1429,7 +1424,19 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
           jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ~waits:[]
                                          ~on_success:(fun () -> write_deps t obj; mark_built obj k) steps) !jobs_rev
         end;
-        obj) (Semantic.Ffi.used ()) in
+        obj in
+    let ffi_objs = List.map (fun (m : Semantic.Ffi.cmod) ->
+        let base = g.program ^ "_ffi_" ^ Semantic.Ffi.mangle m in
+        let src = Filename.concat dir (base ^ ".c") in
+        let text = Semantic.Ffi.c_unit m in
+        write_if_changed src text;
+        c_object base src text (m.include_dirs @ project.include_dirs)) (Semantic.Ffi.used ()) in
+    let ffi_objs = if not loads then ffi_objs else begin
+        let unit, natives = system_natives ~runtime ~dir in
+        note (o "snakehead_system_natives") "the system's functions for loaded modules";
+        ffi_objs @ [ c_object "snakehead_system_unit" unit (Syntax.Parse.read_file unit) [];
+                     compile ~key:(key [ "system"; file_digest natives ]) ~generated:false ?pch ~waits:[ runtime_bmi ] natives (o "snakehead_system_natives") ]
+      end in
     (* the bindings of the standard modules' C libraries: units of the runtime's, each compiled for a
        program that needs it alone, and keyed by the library found too *)
     let native_objs = List.concat_map (fun (n : Native.found) ->
@@ -1440,7 +1447,13 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         let d = match t.kind with Toolchain.Msvc _ -> "/D" | _ -> "-D" in
         let cflags = n.cflags @ (if n.inside then [ d ^ "SNAKEHEAD_NATIVE_INSIDE" ] else []) in
         compile ~key:(key [ "native"; n.identity; String.concat " " cflags; file_digest src; file_digest (Filename.concat runtime ("native/" ^ name ^ ".cpp")) ])
-          ~generated:false ~cflags ?pch ~waits:[ runtime_bmi ] src obj :: n.objects) natives in
+          ~generated:false ~cflags ?pch ~waits:[ runtime_bmi ] src obj
+        :: (if not (loads && name = "hashlib") then [] else
+              (* (the VM's natives over it, for the standard modules' image) *)
+              let src = Filename.concat runtime ("native/" ^ name ^ "_vm.cpp") in
+              [ compile ~key:(key [ "native vm"; n.identity; String.concat " " cflags; file_digest src ]) ~generated:false
+                  ~cflags:(cflags @ [ "-I" ^ Filename.concat runtime "vm" ]) ?pch ~waits:[ runtime_bmi ] src (o ("snakehead_native_" ^ name ^ "_vm")) ])
+        @ n.objects) natives in
     let native_jobs = List.concat_map (fun (n : Native.found) -> n.jobs) natives in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ List.concat_map (fun (n : Native.found) -> n.libs) natives @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
