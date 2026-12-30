@@ -365,7 +365,10 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
 TYPED_DICT_PROGRAM = """# snakehead: dynamic
 class A:
     def __init__(self) -> None:
-        self.d: dict[KEY, VALUE] = {}
+        self.d: dict[KEY, VALUE] = {FIRST: ONE}
+
+    def last(self) -> VALUE:
+        return list(self.d.values())[-1]
 
     def m(self) -> dict[KEY, VALUE]:
         return self.d
@@ -383,23 +386,38 @@ def f(a):
             print(e)
 
 
+def change(a):
+    a.d[SECOND] = TWO
+    print(a.d, a.last())
+    try:
+        a.d[SECOND] = None
+        a.last()
+    except TypeError:
+        print("refused")
+
+
 f(A())
+change(A())
 """
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
-    TypeError, where the values were shown wrongly before."""
+    """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
+    a value of another type is a TypeError, at the latest where typed code reads it."""
     src = out / "typed_dict.py"
-    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
-        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
+    for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
+                                                ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
+        text = TYPED_DICT_PROGRAM
+        for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
+            text = text.replace(name, given)
+        src.write_text(text)
         r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
                            capture_output=True, text=True, env=env, timeout=300)
-        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
         if r.stdout != want:
-            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            print(f"FAIL typed dict: a dict[{key}, {value}] in dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
             return 1
-    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    print("ok   typed dict (one of plain words, read and changed by dynamic code)")
     return 0
 
 
