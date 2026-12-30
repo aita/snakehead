@@ -1342,6 +1342,7 @@ private:
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need))
             size *= 2;
+        entries.reserve(usable(size));   // (as many as the index takes)
         index.assign(size, unused);
         spent = 0;
         front = 0;

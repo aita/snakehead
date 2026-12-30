@@ -1129,22 +1129,6 @@ Any base_text(const Any& x, char base)
 {
     if (!is_intlike(x))
         return type_error(quoted(x) + " object cannot be interpreted as an integer"), Any();
-    if (two_small(x, x)) {
-        const std::int64_t v = x.int_value().value();
-        std::uint64_t left = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-        const unsigned shift = base == 'x' ? 4 : base == 'o' ? 3 : 1;
-        char text[68];
-        char* at = text + sizeof text;
-        do {
-            *--at = "0123456789abcdef"[left & ((1u << shift) - 1)];
-            left >>= shift;
-        } while (left != 0);
-        *--at = base;
-        *--at = '0';
-        if (v < 0)
-            *--at = '-';
-        return of_str(str(std::string_view(at, static_cast<std::size_t>(text + sizeof text - at))));
-    }
     const char spec[] = {'#', base, '\0'};
     return of_str(format_int(int_val(x), spec));
 }
@@ -11085,6 +11069,17 @@ Any getitem_other(Any a, Any key)
     }
     return getitem_rest(a, key);
 }
+void include_item(const Any& d, const Any& key, const Any& v)
+{
+    if (AnyTable* const t = own_table(d)) [[likely]]
+        if (const Place p = place_of(*t, key); p.at != AnyTable::ask) [[likely]] {
+            put_at(*t, p, key, v);
+            if (p.at < 0)
+                settle();
+            return;
+        }
+    setitem(d, key, v);
+}
 Any empty_set() { return settled(set_any(new_set())); }
 void include(const Any& set, const Any& element) { set_add(static_cast<SetObj*>(set.object_unchecked()), element); }
 
@@ -11364,6 +11359,19 @@ bool of_items(int number, const Any& x, Any& r)
                 return r = Any::of_bool(want), true;
         }
         r = Any::of_bool(!want);
+        return true;
+    }
+    case Named("bytes").number: {
+        char text[64];
+        const std::size_t n = items.size();
+        if (n > sizeof text)
+            return false;
+        for (std::size_t i = 0; i < n; i++) {
+            if (!two_small(items[i], items[i]) || static_cast<std::uint64_t>(items[i].int_value().value()) > 255)
+                return false;
+            text[i] = static_cast<char>(items[i].int_value().value());
+        }
+        r = box(bytes(std::string_view(text, n)));
         return true;
     }
     case Named("sum").number: {

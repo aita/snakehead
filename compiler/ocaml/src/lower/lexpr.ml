@@ -561,6 +561,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "int", "", [ _ ] -> (f "whole_of" xs, TInt)
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
+  | "setitem", _, [ C.Id d; _; _ ] when String.starts_with ~prefix:made_here d -> (f "include_item" xs, TNone)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
   | "delitem", _, [ _; _ ] -> (f "delitem" xs, TNone)
   | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)

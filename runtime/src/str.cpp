@@ -1394,6 +1394,11 @@ str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negativ
 
 str format_int(Int v, std::string_view spec_text)
 {
+    if (spec_text.size() == 2 && spec_text[0] == '#' && (spec_text[1] == 'x' || spec_text[1] == 'b' || spec_text[1] == 'o') && v.is_small()) {   // hex(), bin(), oct()
+        const std::int64_t i = v.value();
+        char text[67];
+        return str(std::string_view(text, snk_radix_text(text, i < 0 ? 0 - static_cast<std::uint64_t>(i) : static_cast<std::uint64_t>(i), i < 0, spec_text[1])));
+    }
     snk_spec p;
     if (!read_spec(p, spec_text))
         return str();

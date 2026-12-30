@@ -509,6 +509,24 @@ int64_t snk_digits(const char* s, size_t n)
     return value;
 }
 
+size_t snk_radix_text(char* out, uint64_t magnitude, bool negative, char letter)
+{
+    const unsigned shift = letter == 'x' ? 4 : letter == 'o' ? 3 : 1;
+    size_t n = 1;
+    for (uint64_t left = magnitude >> shift; left != 0; left >>= shift)
+        ++n;
+    const size_t before = negative ? 3 : 2, size = before + n;
+    put(out, 0, '-');
+    put(out, before - 2, '0');
+    put(out, before - 1, letter);
+    for (size_t i = size; i > before; --i) {
+        const unsigned digit = static_cast<unsigned>(magnitude & ((1u << shift) - 1));
+        put(out, i - 1, static_cast<char>(digit < 10 ? '0' + digit : 'a' + (digit - 10)));
+        magnitude >>= shift;
+    }
+    return size;
+}
+
 size_t snk_posix_normpath(char* out, const char* s, size_t n)
 {
     size_t slashes = 0;

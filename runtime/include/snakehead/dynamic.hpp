@@ -2721,6 +2721,7 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 // The set that a set comprehension, or set() of a generator expression, makes: a new one, and an element put into it
 Any empty_set();
 SNAKEHEAD_RAISES void include(const Any& set, const Any& element);
+SNAKEHEAD_RAISES void include_item(const Any& d, const Any& key, const Any& v);   // the same of a dict comprehension
 // o.name(args...), all of them by position
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
 SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)

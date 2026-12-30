@@ -183,6 +183,8 @@ inline size_t snk_qp_room(size_t n) { return 3 * n + n / 8 + 8; }
 size_t snk_qp_encode(char* out, const char* s, size_t n, bool quotetabs, bool istext, bool header);
 // The value of n ASCII digits (18 at most), or -1.
 int64_t snk_digits(const char* s, size_t n);
+// hex(), oct() and bin() of an int, by their letter (x, o, b), into out (67 bytes hold it): its size.
+size_t snk_radix_text(char* out, uint64_t magnitude, bool negative, char letter);
 // posixpath.normpath() into out (n + 1 bytes hold it): its size.
 size_t snk_posix_normpath(char* out, const char* s, size_t n);
 
