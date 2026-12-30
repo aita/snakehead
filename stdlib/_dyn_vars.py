@@ -123,6 +123,8 @@ _slotted = {}   # whether the classes seen have __slots__
 
 
 def object_dict(of):
+    if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+        return ObjectDict(of)
     if isinstance(of, type):
         raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
     _vars_in_any_order(of)   # (or its TypeError)

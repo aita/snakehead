@@ -601,6 +601,14 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
   | "builtin", "type", [ _ ] -> (f "type_of" xs, TAny)
+  | "builtin", "getattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when by_class lit <> None ->
+    (match site (Option.get (by_class lit)) with
+     | Some at -> (f "getattr" [ C.Id at; o ], TAny)
+     | None -> by_eval ())
+  | "builtin", "setattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]); v ] when by_class lit <> None ->
+    (match site (Option.get (by_class lit)) with
+     | Some at -> (f "setattr_value" [ C.Id at; o; v ], TAny)
+     | None -> by_eval ())
   | "builtin", "getattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]); d ] when by_class lit <> None ->
     (match site (Option.get (by_class lit)) with
      | Some at -> (f "getattr_or" [ C.Id at; o; d ], TAny)

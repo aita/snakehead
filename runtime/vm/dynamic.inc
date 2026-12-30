@@ -3891,11 +3891,11 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         }
         if (const Func* f = seen_method(c, name)) {
             if (is_property(c, name)) {
-                // a property: its getter runs; an AttributeError it raises is "not there"
+                // a property: its getter runs; an AttributeError it raises is pending, "not there" to who has a default
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
                 if (raised()) {
-                    if (!snakehead::raised_is<snakehead::AttributeError>())
+                    if (!snakehead::raised_is<snakehead::AttributeError>() || !has_method(v, "__getattr__"))
                         return true;
                     snakehead::take_raised();
                     return asked_getattr(v, name, out);

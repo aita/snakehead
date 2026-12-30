@@ -3039,6 +3039,11 @@ Any plain_text(Any a);
 // (__deepcopy__): what a class lacks is known at the place
 Any getattr_or(const Site& s, Any o, Any d);
 bool hasattr_of(const Site& s, Any o);
+inline Any setattr_value(const Site& s, Any o, Any v)   // setattr(o, name, v), None
+{
+    setattr(s, o, v);
+    return Any();
+}
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)

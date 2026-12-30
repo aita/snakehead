@@ -183,3 +183,8 @@ for bad in ([256], [-1], ["a"], [1, 2**80]):
         print(type(e).__name__, e)
 xs = [3, 1, 3]
 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
+for n in range(12):
+    ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
+    print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
+    print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
+print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))

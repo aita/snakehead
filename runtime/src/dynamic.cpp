@@ -1129,6 +1129,22 @@ Any base_text(const Any& x, char base)
 {
     if (!is_intlike(x))
         return type_error(quoted(x) + " object cannot be interpreted as an integer"), Any();
+    if (two_small(x, x)) {
+        const std::int64_t v = x.int_value().value();
+        std::uint64_t left = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
+        const unsigned shift = base == 'x' ? 4 : base == 'o' ? 3 : 1;
+        char text[68];
+        char* at = text + sizeof text;
+        do {
+            *--at = "0123456789abcdef"[left & ((1u << shift) - 1)];
+            left >>= shift;
+        } while (left != 0);
+        *--at = base;
+        *--at = '0';
+        if (v < 0)
+            *--at = '-';
+        return of_str(str(std::string_view(at, static_cast<std::size_t>(text + sizeof text - at))));
+    }
     const char spec[] = {'#', base, '\0'};
     return of_str(format_int(int_val(x), spec));
 }
@@ -4216,11 +4232,58 @@ void set_update(SetObj* s, const Any& other)
 
 bool items_here(const Any& a);
 const ListObject<Any>* items_in(const Any& a);
+// A new set of the first of n small ints and strs, `begun` of them, until it has five elements: the table of eight slots, which
+// the fifth replaces, is on the stack. null: another value is among them
+SetObj* set_begun(const Any* items, std::size_t n, std::size_t& begun)
+{
+    struct {
+        Any key;
+        std::int64_t hash;
+        bool live;
+    } small[8] = {};
+    std::size_t i = 0, used = 0;
+    for (; i < n && used < 5; i++) {
+        const Any& x = items[i];
+        const bool number = two_small(x, x);
+        if (!number && x.type() != &StrObject::descriptor)
+            return nullptr;
+        const std::int64_t h = number ? hash_int(x.int_value()).value() : py_hash(x, "set element");
+        std::uint64_t perturb = static_cast<std::uint64_t>(h), at = perturb & 7;
+        bool there = false;
+        for (; small[at].live && !there;) {
+            const Any& own = small[at].key;
+            there = small[at].hash == h && own.type() == x.type()
+                    && (number ? own.int_value().value() == x.int_value().value() : own.object_unchecked() == x.object_unchecked() || str_of(own).view() == str_of(x).view());
+            if (!there) {
+                perturb >>= 5;
+                at = (at * 5 + 1 + perturb) & 7;
+            }
+        }
+        if (there)
+            continue;
+        small[at] = {x, h, true};
+        used++;
+    }
+    begun = i;
+    SetObj* const s = make<SetObj>();
+    table_reset(s, used == 5 ? 32 : 8);
+    for (std::size_t k = 0; k < 8; k++)
+        if (small[k].live) {
+            if (used == 5)
+                insert_clean(s->table, 31, small[k].key, small[k].hash);
+            else
+                s->table.in_place(k) = SetSlot{stored(s, small[k].key), small[k].hash};
+        }
+    s->used = s->fill = static_cast<decltype(s->fill)>(used);
+    return s;
+}
 SetObj* set_of(const Any& iterable)
 {
-    SetObj* s = new_set();
+    std::size_t begun = 0;
+    SetObj* const few = items_here(iterable) ? set_begun(items_in(iterable)->items.begin(), items_in(iterable)->items.size(), begun) : nullptr;
+    SetObj* s = few != nullptr ? few : new_set();
     if (items_here(iterable)) {
-        for (std::size_t i = 0; items_here(iterable) && i < items_in(iterable)->items.size(); i++) {   // (a __hash__ may change it)
+        for (std::size_t i = begun; items_here(iterable) && i < items_in(iterable)->items.size(); i++) {   // (a __hash__ may change it)
             const Any x = items_in(iterable)->items[i];
             const std::int64_t h = two_small(x, x) ? hash_int(x.int_value()).value() : py_hash(x, "set element");
             if (raised())
@@ -4510,10 +4573,9 @@ bool ZipIter::next(Any& out)
     const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
     if (l.size().value() == 0)
         return false;
-    list<Any> t;
-    auto& items = static_cast<ListObject<Any>*>(t.object())->items;
-    Any some[4];   // (gathered first: the tuple's block is made once, of its size)
+    Any some[4];   // (gathered first: the tuple is made once, of its size)
     const auto n = static_cast<std::size_t>(l.size().value());
+    const list<Any> t = n <= std::size(some) ? unfilled<list<Any>>() : list<Any>::with_room(n);
     std::size_t at = 0;
     for (const Any& i : l) {
         Any v;
@@ -4528,9 +4590,8 @@ bool ZipIter::next(Any& out)
             t.append(v);
         at++;
     }
-    if (n <= std::size(some))
-        items.assign(&some[0], &some[0] + n);
-    out = tuple_any(t);
+    out = tuple_any(n == 1 ? list<Any>{some[0]} : n == 2 ? list<Any>{some[0], some[1]} : n == 3 ? list<Any>{some[0], some[1], some[2]}
+                    : n == 4 ? list<Any>{some[0], some[1], some[2], some[3]} : t);
     return true;
 }
 
@@ -10712,6 +10773,8 @@ Any getattr_or(const Site& s, Any o, Any d)
 }
 bool hasattr_of(const Site& s, Any o)
 {
+    if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && (a->what == Answer::Slot || a->what == Answer::IsMethod))
+        return true;
     return !surely_absent(s, o) && as_bool(run(Op::Builtin, "hasattr", {o, of_str(str::of_literal(s.name, s.size))}));
 }
 
@@ -11270,12 +11333,72 @@ Any walked(Op op, std::string_view name, std::initializer_list<Any> args)
     return settled(r);
 }
 
+namespace {
+// The built-ins that take most a list or a tuple alone, of one that no other thread changes; false: the general way
+bool of_items(int number, const Any& x, Any& r)
+{
+    const auto& items = items_in(x)->items;
+    switch (number) {
+    case Named("tuple").number:
+        r = x.type() == &tuple_type ? x : tuple_any(values_of(x));
+        return true;
+    case Named("list").number: r = list_any(values_of(x)); return true;
+    case Named("set").number: hook_values(); r = set_any(set_of(x)); return true;
+    case Named("frozenset").number: hook_values(); r = Any::of_object(&frozenset_desc, set_of(x)); return true;
+    case Named("sorted").number: {
+        const list<Any> l = values_of(x);
+        if (!sorted_short(l, false)) {
+            hook_values();
+            sort_list(l, false);
+        }
+        r = list_any(l);
+        return true;
+    }
+    case Named("all").number: case Named("any").number: {   // (while no code of the program's runs)
+        const bool want = number == Named("any").number;
+        for (const Any& v : items) {
+            const bool is_bool = v.kind() == Kind::Bool;
+            if (!is_bool && !two_small(v, v) && !v.is_none())
+                return false;
+            if ((is_bool ? v.bool_value() : !v.is_none() && v.int_value().value() != 0) == want)
+                return r = Any::of_bool(want), true;
+        }
+        r = Any::of_bool(!want);
+        return true;
+    }
+    case Named("sum").number: {
+        std::int64_t all = 0;
+        for (const Any& v : items) {
+            if (!two_small(v, v) || all > std::int64_t{1} << 61 || all < -(std::int64_t{1} << 61))
+                return false;
+            const std::int64_t i = v.int_value().value();
+            if (i > std::int64_t{1} << 61 || i < -(std::int64_t{1} << 61))
+                return false;
+            all += i;
+        }
+        r = Any::of_int(Int(all));
+        return true;
+    }
+    default: return false;
+    }
+}
+}  // namespace
 Any run(Op op, RunName called, std::initializer_list<Any> args)
 {
     const std::string_view name = called.text();
     if (op == Op::Builtin && called.number != 0) [[likely]] {   // (a built-in whose arguments are all by position)
         const Any* const x = args.begin();
         const std::size_t n = args.size();
+        if (Any r; n == 1 && items_here(x[0]) && of_items(called.number, x[0], r))
+            return settled(r);
+        if (n == 1 && two_small(x[0], x[0])) {
+            if (called.number == Named("hex").number)
+                return settled(base_text(x[0], 'x'));
+            if (called.number == Named("bin").number || called.number == Named("oct").number)
+                return settled(base_text(x[0], called.number == Named("bin").number ? 'b' : 'o'));
+        }
+        if (n == 1 && called.number == Named("callable").number && is_func(x[0]))
+            return Any::of_bool(true);
         if (n != 0 && is_iter(x[0]))
             return walked(op, name, args);
         if (Any r; type_question(name, called.number, x, n, r))
