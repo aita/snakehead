@@ -57,8 +57,6 @@ NOT_COMPILED = {
     "files": ("def f(p):\n    with open(p) as g:\n        return g.read()\n", "import of io: a module that is loaded"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
-    "islice": ("import itertools\n\nprint(list(itertools.islice([1, 2], 1)))\n", "itertools.islice: a module that is loaded while the program runs cannot use it yet"),
-    "tee": ("from itertools import tee\n", "itertools.tee: a module that is loaded"),
     "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
 }
 # What a program compiled to C++ cannot be, that loads modules
@@ -70,7 +68,7 @@ NOT_BUILT = {
     "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--modules"], "is not built as C++ modules yet (--no-modules)"),
 }
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
-NOT_FOLLOWED = {"std_itertools_inline"}
+NOT_FOLLOWED = {"std_itertools"}
 # The program that imports one of them, and those whose output is another than CPython's
 IMPORTS = """import importlib
 import sys

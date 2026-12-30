@@ -133,7 +133,7 @@ frames stays its own limit (50,001 after a higher `sys.setrecursionlimit()`), an
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
 **Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
-`close()` of a generator, `itertools.islice`, `tee` and `compress` in a loaded module (said by `vm --module`), a call of the program's with more than 15 arguments, setting a variable of the program's module.
+`close()` of a generator, a call of the program's with more than 15 arguments, setting a variable of the program's module.
 
 **Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is
 `function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says
