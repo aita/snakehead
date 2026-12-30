@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: the direction is the owner's, the details are [Proposed]** (2026-12-30). Nothing here is built. It adds to `mir.md` (sections 5 to 7, O1), `frontend.md`
-(F5) and `dialects.md`, drafts that are not in this tree yet. It changes nothing in SPEC.md or in [jit.md](jit.md) 9.10; where it touches them, section 5 (V3) says so.
+(F5) and `dialects.md`, drafts that are not in this tree yet. It changes nothing in SPEC.md or in [jit.md](jit.md) 9.10; section 5 (V3) sets a date for their order.
 
 What the owner said, as passed on by the session that coordinates the work:
 
@@ -127,6 +127,21 @@ No step belongs to step 1 of MIR, and none is begun. Each is useful if the next 
 
 C++ stays the way in which a VM in Snakehead is built, at first: a program's VM is compiled today on whatever has a C++ compiler, small boards included, and that must not be lost.
 
+### What has to be there by 0.6
+
+```text
+0.5   the compiler compiles itself --> `system` from Python --------> the VM's loop, a trial --> the VM's loop, calls, handlers, roots
+      a recorded run (jit.md 9.9, steps 0 and 1) --> the build from it --+
+      steps 2 to 4 of mir.md (natives' signatures, `py`, `spec`) -------+--> the optimising JIT
+      MIR's native back end (lir.md) ------------------------------------+
+      threads in the VM --------------------------------------------------+
+```
+
+- **The JIT does not wait for the VM's loop in Snakehead**, nor the loop for the JIT: they share the language and MIR's text alone. So either can be late without the other.
+- **Threads touch both.** The JIT is designed with them from the start (jit.md 9.10), and a loop written anew should be. So they come before step 4 of the table above.
+- **The first to begin** after 0.4 are what waits for nothing: the recorded run, the natives' signatures, and `py`.
+- **It is much for one version.** If something has to give, step 4 can be cut down to the loop alone, as nothing else needs it.
+
 ## 5. The owner's answers
 
 Asked as five points on 2026-12-30, and answered: 「3まで、4は保留、5はせるふほすとしてから、0.5でやりたい」. Read here as: the first three as proposed, the fourth on hold, the fifth in 0.5, once the compiler compiles itself.
@@ -134,7 +149,7 @@ Asked as five points on 2026-12-30, and answered: 「3まで、4は保留、5は
 - **V1. What "the VM" in 0.6 covers: decided.** The loop, calls, handlers, and the border to the collector: steps 1 to 4 of section 4. The natives (step 7) come later.
 - **V2. The baseline JIT: decided.** It stays in C++ for 0.6, and **is to be in Python in the end, as the whole VM is**, the natives included (「vmもベースラインjitもいづれpythonにしたい」, the same day). No version is
   set for that. Steps 7 to 9 of section 4 are the way there.
-- **V3. The order in SPEC.md 10 and [jit.md](jit.md) 9.10: to be confirmed.** They put the optimising JIT behind the native back end, the build from a recorded run and threads in the VM. The question was whether
-  those are all to be done by 0.6, and it had no proposal to agree to. Until it is answered that order stands, and nothing is changed there.
+- **V3. The optimising JIT and what comes before it: decided, all by 0.6** (「前提も0.6までに済ませたい」, the same day). The order of SPEC.md 10 and [jit.md](jit.md) 9.10 stays as it is; what is new is the date.
+  Before the optimising JIT come MIR's native back end, the build from a recorded run, and threads in the VM. SPEC.md does not say so yet.
 - **V4. F5** (an instruction written once, for the VM and for the JIT): **decided, on hold** until step 3 of section 4 has its answer.
 - **V5. The dialect `system`: decided.** It is built in the compiler in Python alone, **in 0.5, after that compiler compiles itself**. The OCaml one does not get it. So step 1 of section 4 is 0.5's, and steps 3 and 4 follow it.
