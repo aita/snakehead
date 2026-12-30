@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_re_purge (dynamic_re_purge.py)
+imports _re_flags re _dyn_re
+def capture(pattern: Any, flags: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes pattern, flags
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
+cpp-interface 282dc8f34012dd4afa0d403a3ce0cbc5

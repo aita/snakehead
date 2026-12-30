@@ -1,0 +1,8 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def _frexp_mantissa(x: float) -> float: noalloc
+def _frexp_exponent(x: float) -> int: noalloc
+def frexp(x: float) -> tuple[float, int]: noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 24ff0acbad1ebf5fd2afb957e266b41b

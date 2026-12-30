@@ -8628,6 +8628,15 @@ std::vector<std::string> words_of(std::string_view s)
     }
     return out;
 }
+// (A special method that a Protocol only says is there is no method of its class (Syntax.Dyn_protocols), yet an object of a class
+// derived from it has it.)
+bool inherits_from_protocol(const Any& a, const std::string& name)
+{
+    for (const Descriptor* b = type_of_value(a); b != nullptr; b = b->base)
+        if (const NotedProtocol* const q = noted_protocol(b); q != nullptr && std::find(q->methods.begin(), q->methods.end(), name) != q->methods.end())
+            return true;
+    return false;
+}
 // isinstance(a, the Protocol p), a no object of a class derived from it
 bool conforms(const Any& a, const NotedProtocol* p)
 {
@@ -8639,7 +8648,7 @@ bool conforms(const Any& a, const NotedProtocol* p)
                 if (q->has(a, name) == 0 || raised())
                     return false;
             for (const std::string& name : q->methods)
-                if (q->has(a, name) != 1 || raised())
+                if (const int has = q->has(a, name); raised() || has == 2 || (has == 0 && !inherits_from_protocol(a, name)))
                     return false;
         }
     return true;

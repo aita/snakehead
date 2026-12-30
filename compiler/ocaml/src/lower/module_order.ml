@@ -93,6 +93,16 @@ let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : 
 
 let out_of_line ordered classes (c : cls) = names_later ordered classes c c.methods
 
+(* The type arguments that a body calls the function [f] with. *)
+let rec own_types (f : func) (body : stmt list) =
+  let rec e (x : expr) =
+    (match x.e with
+     | Call (Generic (g, tys), _, _) | GenericRef (g, tys) when g.name = f.name && g.fmod = f.fmod -> [ tys ]
+     | Closure c -> own_types f c.body
+     | _ -> [])
+    @ List.concat_map e (Hir.children x) in
+  List.concat_map e (Hir.block_exprs body)
+
 (* The functions of the module called before their definition: they need prototypes. *)
 let used_early (m : module_) =
   let defined = Hashtbl.create 16 in
@@ -110,6 +120,11 @@ let used_early (m : module_) =
   List.iter (function
       | IFunc f ->
         List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) && g.name <> f.name then Hashtbl.replace used_early g.name g) (calls_in f.body);
+        (* (one checked once for each type, whose body for one calls the one for a type after it: C++ takes no specialisation after the call) *)
+        let rec later = function
+          | [] -> false
+          | (_, (one : func)) :: rest -> List.exists (fun tys -> List.exists (fun (ts, _) -> List.map cty ts = List.map cty tys) rest) (own_types f one.body) || later rest in
+        if later f.mono then Hashtbl.replace used_early f.name f;
         Hashtbl.replace defined f.name ()
       | IClass c ->
         List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
