@@ -37,7 +37,7 @@ _copied: noraise; noalloc
 _TeeData.__init__: noraise; may allocate: line 462 allocates a list
 _TeeData.fill: may raise RuntimeError, TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 472 calls _take, which resumes a generator, which may do anything (line 403)
 _TeeData.reader: noraise; may allocate: line 481 creates a generator, which allocates its frame
-starmap: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 661 is a generator, whose call allocates its frame
+starmap: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 662 is a generator, whose call allocates its frame
 _GroupBy_groups: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 261 is a generator, whose call allocates its frame
 _GroupBy_grouper: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 276 is a generator, whose call allocates its frame
 _TeeData_reader: may raise RuntimeError, TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 481 is a generator, whose call allocates its frame

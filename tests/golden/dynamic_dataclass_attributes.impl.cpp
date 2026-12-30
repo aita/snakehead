@@ -206,6 +206,7 @@ void generated(G* o)
     static constinit const py::dyn::Site site_zz_1{"zz"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_kind_2{"kind"};
+    static constinit const py::dyn::Site site_zz_2{"zz"};
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (py::stack<G>) g_obj, (Any) c, (Any) d, (Any) r, (Any) print_arg1,
                     (Any) print_arg2, (Any) print_arg3, (Any) print_arg4, (G*) tcall_value,
@@ -221,7 +222,7 @@ void generated(G* o)
     Any print_arg1 = py::dyn::getattr(site_zz_1, c);  SNK_KEEP(print_arg1); SNK_CHECK(52);
     Any print_arg2 = py::dyn::getattr(site_kind_1, d);  SNK_KEEP(print_arg2); SNK_CHECK(52);
     Any print_arg3 = py::dyn::getattr(site_kind_2, r);  SNK_KEEP(print_arg3); SNK_CHECK(52);
-    Any print_arg4 = py::dyn::run(py::dyn::Op(49), "hasattr", {r, py::box(str("zz"))});
+    Any print_arg4 = py::box(py::dyn::hasattr_of(site_zz_2, r));
             SNK_KEEP(print_arg4); SNK_CHECK_GC(52);
     py::print_in_turn(py::text_of(o), print_arg1, print_arg2, print_arg3, print_arg4);
             SNK_CHECK_GC(52);
@@ -266,15 +267,16 @@ Any swap(A* o)
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_other_2{"other"};
+    static constinit const py::dyn::Site site_b_2{"b"};
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L75: o.other = o.b
     Any tmp_1 = py::dyn::getattr(site_b_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-    py::dyn::setattr(site_other_1, py::box(o), tmp_1);  SNK_CHECK_GC(75);
+    py::dyn::setattr(site_other_1, py::box(o), tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     // L76: return o.other, hasattr(o, "b"), o.get(), o
     Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+    Any tmp_3 = py::box(py::dyn::hasattr_of(site_b_2, py::box(o)));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
     Any tmp_4 = py::dyn::is_exactly_plainly<A>(py::box(o)) ? static_cast<A*>(o)->get()
             : py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, py::box(o)});
@@ -313,11 +315,11 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_level_1{"level"};
+    static constinit const py::dyn::Site site_zz_1{"zz"};
             SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (py::stack<M>) m_obj_2,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_c_35_0_item_1, (Any) _dyn_c_35_0_1,
-                    (Any) c_1, (Any) tmp_1, (Any) held36, (Any) c_2, (Any) held36_2, (Any) c_3,
-                    (Any) tmp_2, (Any) held36_3, (Any) c_4, (Any) tmp_3, (Any) held36_4,
-                    (M*) print_arg0, (A*) a_1);
+                    (py::shadow::ErasedWide) held, (Any) _dyn_c_35_0_item_1, (Any) held36,
+                    (Any) held36_2, (Any) held36_3, (Any) tmp_3, (Any) held36_4, (M*) print_arg0,
+                    (A*) a_1);
     py::stack<M> m_obj;  SNK_KEEP(m_obj);
     py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
     py::stack<M> m_obj_2;  SNK_KEEP(m_obj_2);
@@ -366,26 +368,25 @@ void snk_h_top()
             dynamic_dataclass_attributes::snk_h_set_Zudyn_c_35_0 = true;
 
             // L35: c
-            Any _dyn_c_35_0_1 = dynamic_dataclass_attributes::_dyn_c_35_0;  SNK_KEEP(_dyn_c_35_0_1);
+            Any _dyn_c_35_0_1 = dynamic_dataclass_attributes::_dyn_c_35_0;
             dynamic_dataclass_attributes::c = py::stored_global<Any>(_dyn_c_35_0_1);
 
             dynamic_dataclass_attributes::snk_h_set_c = true;
             // L36: print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-            Any c_1 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_1);
-            Any tmp_1 = py::dyn::call(c_1, {});  SNK_KEEP(tmp_1); SNK_CHECK(36);
+            Any c_1 = dynamic_dataclass_attributes::c;
+            Any tmp_1 = py::dyn::call(c_1, {});  SNK_CHECK(36);
             Any held36 = dynamic_dataclass_attributes::sets(tmp_1);
                     SNK_KEEP(held36); SNK_CHECK(36);
-            Any c_2 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_2);
+            Any c_2 = dynamic_dataclass_attributes::c;
             Any held36_2 = py::dyn::getattr(site_kind_1, c_2);  SNK_KEEP(held36_2); SNK_CHECK(36);
-            Any c_3 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_3);
-            Any tmp_2 = py::dyn::call(c_3, {});  SNK_KEEP(tmp_2); SNK_CHECK(36);
+            Any c_3 = dynamic_dataclass_attributes::c;
+            Any tmp_2 = py::dyn::call(c_3, {});  SNK_CHECK(36);
             Any held36_3 = py::dyn::getattr(site_level_1, tmp_2);
                     SNK_KEEP(held36_3); SNK_CHECK(36);
-            Any c_4 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_4);
+            Any c_4 = dynamic_dataclass_attributes::c;
             Any tmp_3 = py::dyn::call(c_4, {});  SNK_KEEP(tmp_3); SNK_CHECK(36);
-            Any held36_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_3, py::box(str("zz"))});
-                    SNK_KEEP(held36_4);
-                    SNK_DROP(_dyn_c_35_0_1, c_1, c_2, c_3, c_4, tmp_1, tmp_2, tmp_3); SNK_CHECK(36);
+            Any held36_4 = py::box(py::dyn::hasattr_of(site_zz_1, tmp_3));
+                    SNK_KEEP(held36_4); SNK_DROP(tmp_3); SNK_CHECK(36);
             py::print_in_turn(held36, held36_2, held36_3, held36_4);
                     SNK_DROP(held36, held36_2, held36_3, held36_4); SNK_CHECK(36);
         }

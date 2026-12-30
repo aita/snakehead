@@ -89,12 +89,10 @@ str result(Any f, tuple_of<Any> _dyn_args)
     Any x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L40: x = f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(40);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(40);
         x = tmp_3;  SNK_KEEP(x);
         // L41: return type(x).__name__ + " " + repr(x)
         str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
@@ -235,7 +233,7 @@ Any matched(Any d)
     }
     if (and_1) {
         x = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(x); SNK_CHECK_GC(83);
-        Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(83);
+        Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(83);
         Any item83_13;  SNK_KEEP(item83_13);
         // L83: {"a": x, **rest}
         Any tmp_3 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(83);
@@ -246,7 +244,7 @@ Any matched(Any d)
             // L83: {"a": x, **rest}
             bool tmp_4 = py::dyn::ne(rest_key, py::box(str("a")));  SNK_CHECK(83);
             if (tmp_4) {
-                py::dyn::setitem(comp, rest_key, rest_value);  SNK_CHECK(83);
+                py::dyn::include_item(comp, rest_key, rest_value);  SNK_CHECK(83);
             }
         }
                 SNK_DROP(loop_1, item83_13); SNK_CHECK_GC(83);
@@ -1169,18 +1167,19 @@ Any lambda_closure_51::operator()(Any d)
     SNK_DEF("<lambda>", 110, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(d, (Any) comp, (Any) item110_42, (py::dyn::Loop) loop_1,
+    // L110: {k: v for k, v in d.items()}
+    Any comp = py::dyn::empty_dict();  SNK_CHECK(110);
+    Any item110_42;
+            SNK_ROOTS(comp, item110_42, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L110: {k: v for k, v in d.items()}
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(110);
-    Any item110_42;  SNK_KEEP(item110_42);
-    // L110: {k: v for k, v in d.items()}
-    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_DROP(d); SNK_CHECK(110);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(110);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(110);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(110);
     while (loop_1.next(item110_42)) {  SNK_KEEP(item110_42); SNK_GC_POLL(110);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item110_42, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(110);
-        py::dyn::setitem(comp, k, v);  SNK_CHECK(110);
+        py::dyn::include_item(comp, k, v);  SNK_CHECK(110);
     }
             SNK_DROP(loop_1, item110_42); SNK_CHECK_GC(110);
     return comp;
@@ -1250,8 +1249,7 @@ Any lambda_closure_57::operator()(Any d)
 
 Any lambda_closure_58::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 112, Any);
-    SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("<lambda>", 112, Any);  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
 
     // L112: spread(**d)
     Any tmp_1 =
@@ -1263,10 +1261,9 @@ Any lambda_closure_58::operator()(Any d)
             [](const fn<Any(dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any(); return f(a0_);
             });  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d});  SNK_KEEP(tmp_3); SNK_CHECK_GC(112);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(d, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(112);
+    Any tmp_2 = py::dyn::no_arguments();  SNK_KEEP(tmp_2); SNK_CHECK(112);
+    Any tmp_3 = py::dyn::keywords_of(d);  SNK_DROP(d); SNK_CHECK(112);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(112);
     return tmp_4;
 }
 
@@ -1559,10 +1556,11 @@ Any lambda_closure_86::operator()(Any d)
 
 Any lambda_closure_87::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 119, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 119, Any);
 
+    static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(d, (Any) tmp_1);
     // L119: hasattr(d, "items")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {d, py::box(str("items"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_items_1, d));
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(119);
     return tmp_1;
 }

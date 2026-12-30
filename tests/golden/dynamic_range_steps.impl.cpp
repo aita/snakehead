@@ -820,7 +820,7 @@ void main()
                     (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4, (list<Int>) back_2,
                     (Int) i, (list<Int>) comp, (Int) elt, (dynamic_range_steps::given*) given_1,
                     (list<Int>) comp_2, (Int) sum_of_comp, (py::shadow::ErasedWide) held_4,
-                    (Any) _dyn_args_102_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+                    (Any) _dyn_args_102_4, (Any) tmp_1, (Any) tmp_2);
     // L91: for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 10},
@@ -965,12 +965,10 @@ void main()
                      const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
                     if (py::raised()) return Any(); return f(a[0], a1_, a[2]); });
                     SNK_KEEP(tmp_1); SNK_CHECK(103);
-            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                    SNK_KEEP(tmp_2); SNK_CHECK(103);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_3); SNK_CHECK(103);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                    SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(103);
+            Any tmp_2 = py::dyn::positional_of(args);  SNK_KEEP(tmp_2); SNK_CHECK(103);
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(103);
+            Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);
+                    SNK_DROP(tmp_1, tmp_2); SNK_CHECK(103);
             py::print(tmp_4);  SNK_CHECK(103);
         }
     }

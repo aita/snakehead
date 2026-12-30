@@ -5,16 +5,16 @@ file dynamic_index_apart_names.cppm dynamic_index_apart_names.py
 52 27 class B(A):
 file dynamic_index_apart_names.impl.cpp dynamic_index_apart_names.py
 25 20 def __init__(self, k):
-29 21 self.v = [k]
-30 22 self.text = [k]
-31 23 if k < 5:
-32 24 self.late = [k]
+30 21 self.v = [k]
+31 22 self.text = [k]
+32 23 if k < 5:
+33 24 self.late = [k]
 f 26 36 20 __init__
 39 28 def __init__(self, k):
-43 29 self.v = "b"
-44 30 self.text = "t"
-45 31 if k < 5:
-46 32 self.late = "l"
+44 29 self.v = "b"
+45 30 self.text = "t"
+46 31 if k < 5:
+47 32 self.late = "l"
 f 40 49 28 __init__
 52 9 def __getitem__(self, i):
 58 10 if isinstance(i, tuple):

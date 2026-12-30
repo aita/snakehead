@@ -1,0 +1,14 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate
+def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
+def fabs(x: float) -> float: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def fsum(seq: Iterator[float]) -> float: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate
+def _gcd2(a: int, b: int) -> int: may allocate
+def gcd(integers: tuple[int, ...]) -> int: may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface a18c671e29a633fbc04c13dc0046cf54

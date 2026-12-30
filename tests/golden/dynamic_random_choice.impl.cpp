@@ -94,8 +94,8 @@ void go(Any xs)
 void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
 {
     SNK_DEF("show", 34, void);
-    SNK_ROOTS(f, _dyn_a, k, (Any) a, (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, k, (Any) a, (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
+            (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     ::snk::random::seed(Optional<Int>{py::some, 1});
@@ -103,19 +103,17 @@ void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
         // L37: print(f(*a) if k is None else f(*a, k=k))
         Any value_1;  SNK_KEEP(value_1);
         if (k == none) {
-            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+            Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(37);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                    SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(37);
-            value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
+            Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);
+                    SNK_DROP(tmp_1, tmp_2); SNK_CHECK(37);
+            value_1 = tmp_3;  SNK_KEEP(value_1);
         } else {
             Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("k")), py::box(*k)});
                     SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_4});
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(37);
-            value_1 = tmp_5;  SNK_KEEP(value_1); SNK_DROP(tmp_5);
+            Any tmp_5 = py::dyn::call_spread(f, a, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(37);
+            value_1 = tmp_5;  SNK_KEEP(value_1);
         }
         py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(37);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, KeyError, ValueError), e) {

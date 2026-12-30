@@ -749,41 +749,45 @@ class timedelta:
         total = 0
         leftover = 0.0
         about = 0.0
-        for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
-                              (minutes, 60 * _US), (hours, 3600 * _US),
-                              (days, _DAY_SECONDS * _US), (weeks, 7 * _DAY_SECONDS * _US)):
-            if isinstance(value, float):
-                _check_finite(value)
-                frac, whole = _math.modf(value)
-                total += int(whole) * factor
-                about += value * factor
-                if frac != 0.0:
-                    frac, whole = _math.modf(float(factor) * frac)
-                    total += int(whole)
-                    leftover += frac
-            else:
-                total += value * factor
-                if _FIXED:
-                    about += float(value) * factor
-        if _FIXED:
-            _check_span(about)
-        if leftover != 0.0:
-            # round half away from zero, then take a tie to even
-            frac, whole = _math.modf(leftover)
-            if frac >= 0.5:
-                whole += 1.0
-            elif frac <= -0.5:
-                whole -= 1.0
-            if _math.fabs(whole - leftover) == 0.5:
-                odd = total & 1
-                half = (leftover + odd) * 0.5
-                frac, whole = _math.modf(half)
+        if (not _FIXED and isinstance(days, int) and isinstance(seconds, int) and isinstance(microseconds, int)
+                and isinstance(milliseconds, int) and isinstance(minutes, int) and isinstance(hours, int) and isinstance(weeks, int)):
+            total = (((weeks * 7 + days) * 24 + hours) * 3600 + minutes * 60 + seconds) * _US + milliseconds * 1000 + microseconds
+        else:
+            for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
+                                  (minutes, 60 * _US), (hours, 3600 * _US),
+                                  (days, _DAY_SECONDS * _US), (weeks, 7 * _DAY_SECONDS * _US)):
+                if isinstance(value, float):
+                    _check_finite(value)
+                    frac, whole = _math.modf(value)
+                    total += int(whole) * factor
+                    about += value * factor
+                    if frac != 0.0:
+                        frac, whole = _math.modf(float(factor) * frac)
+                        total += int(whole)
+                        leftover += frac
+                else:
+                    total += value * factor
+                    if _FIXED:
+                        about += float(value) * factor
+            if _FIXED:
+                _check_span(about)
+            if leftover != 0.0:
+                # round half away from zero, then take a tie to even
+                frac, whole = _math.modf(leftover)
                 if frac >= 0.5:
                     whole += 1.0
                 elif frac <= -0.5:
                     whole -= 1.0
-                whole = 2.0 * whole - odd
-            total += int(whole)
+                if _math.fabs(whole - leftover) == 0.5:
+                    odd = total & 1
+                    half = (leftover + odd) * 0.5
+                    frac, whole = _math.modf(half)
+                    if frac >= 0.5:
+                        whole += 1.0
+                    elif frac <= -0.5:
+                        whole -= 1.0
+                    whole = 2.0 * whole - odd
+                total += int(whole)
 
         q, us = divmod(total, _US)
         d, s = divmod(q, _DAY_SECONDS)

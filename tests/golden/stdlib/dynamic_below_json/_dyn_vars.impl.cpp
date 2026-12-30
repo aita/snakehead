@@ -71,10 +71,9 @@ Any ObjectDict::_snk_held()
         }
         value_1 = or_2 ? str("_snk_l") : str("");  SNK_KEEP(value_1);
     }
-    held = py::box(value_1);  SNK_KEEP(held);
+    held = py::box(value_1);  SNK_KEEP(held); SNK_DROP(value_1);
     // L19: return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp); SNK_DROP(value_1); SNK_CHECK(19);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(19);
     Any name;  SNK_KEEP(name);
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK(19);
     while (loop_1.next(name)) {  SNK_KEEP(name);
@@ -83,7 +82,7 @@ Any ObjectDict::_snk_held()
             Any tmp_4 = py::dyn::callmethod(site_removeprefix_1, name,
                     {py::box(str("_snk_cached_"))});  SNK_KEEP(tmp_4); SNK_CHECK(19);
             Any tmp_5 = py::dyn::getitem(d, name);  SNK_CHECK(19);
-            py::dyn::setitem(comp, tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(19);
+            py::dyn::include_item(comp, tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(19);
         }
     }
             SNK_KEEP(name); SNK_CHECK(19);
@@ -490,14 +489,14 @@ Any attributes_to_sort(Any of)
     d = py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});
             SNK_KEEP(d); SNK_CHECK(118);
     // L119: return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK(119);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(119);
     Any name;  SNK_KEEP(name);
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK(119);
     while (loop_1.next(name)) {  SNK_KEEP(name);
         Any tmp_1 = py::dyn::callmethod(site_removeprefix_1, name, {py::box(str("_snk_cached_"))});
                 SNK_KEEP(tmp_1); SNK_CHECK(119);
         Any tmp_2 = py::dyn::getitem(d, name);  SNK_CHECK(119);
-        py::dyn::setitem(comp, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(119);
+        py::dyn::include_item(comp, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(119);
     }
             SNK_KEEP(name); SNK_CHECK(119);
     return comp;
@@ -510,60 +509,77 @@ Any object_dict(Any of)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
+    static constinit const py::dyn::Site site_get_3{"get"};
+    static constinit const py::dyn::Site site_get_4{"get"};
     Any slotted = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), of, slotted, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) chained131_8, (Any) snk_u, (str) tmp_7);
-    // L126: if isinstance(of, type):
-    //           raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {of, py::box(str("type"))}));  SNK_CHECK(126);
-    if (tmp_1) {
-        // L127: raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("the __dict__ of a class is not supported by Snakehead yet"))), 127);
-    }
-    py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});  SNK_CHECK(128);
-    // L129: slotted = _slotted.get(type(of))
+            SNK_ROOTS_IN(py::ctx(), of, slotted, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) chained133_8, (Any) snk_u, (str) tmp_12);
+    // L126: if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+    //           return ObjectDict(of)
     SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
-            "name '_slotted' is not defined"), 129);
-    Any tmp_2 = py::dyn::method_there(site_get_1, _dyn_vars::_slotted);
-            SNK_KEEP(tmp_2); SNK_CHECK(129);
-    Any tmp_3 = py::dyn::type_of(of);  SNK_KEEP(tmp_3); SNK_CHECK(129);
-    slotted = py::dyn::callmethod(site_get_2, tmp_2, {tmp_3});  SNK_KEEP(slotted); SNK_CHECK(129);
-    if (slotted.is_none()) {
-        // L131: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-        Any tmp_4 = py::dyn::type_of(of);  SNK_KEEP(tmp_4); SNK_CHECK(131);
-        Any chained131_8 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {tmp_4, py::box(str("__slots__"))});
-                SNK_KEEP(chained131_8); SNK_DROP(tmp_4); SNK_CHECK(131);
-        // L131: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-        SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
-                "name '_slotted' is not defined"), 131);
-        Any snk_u = _dyn_vars::_slotted;  SNK_KEEP(snk_u);
-        Any tmp_5 = py::dyn::type_of(of);  SNK_CHECK(131);
-        py::dyn::setitem(snk_u, tmp_5, chained131_8);  SNK_DROP(snk_u); SNK_CHECK(131);
-        slotted = chained131_8;  SNK_KEEP(slotted); SNK_DROP(chained131_8);
+            "name '_slotted' is not defined"), 126);
+    Any tmp_1 = py::dyn::method_there(site_get_1, _dyn_vars::_slotted);
+            SNK_KEEP(tmp_1); SNK_CHECK(126);
+    Any tmp_2 = py::dyn::type_of(of);  SNK_KEEP(tmp_2); SNK_CHECK(126);
+    Any tmp_3 = py::dyn::callmethod(site_get_2, tmp_1, {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK(126);
+    bool tmp_4 = py::dyn::is_same(tmp_3, py::box(false));  SNK_CHECK(126);
+    if (tmp_4) {
+        // L127: return ObjectDict(of)
+        ObjectDict* objectdict_1 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(127);
+        Any tmp_5 = py::box(objectdict_1);  SNK_CHECK(127);
+        return tmp_5;
     }
-    // L132: if slotted:
+    // L128: if isinstance(of, type):
+    //           raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+    bool tmp_6 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+            {of, py::box(str("type"))}));  SNK_CHECK(128);
+    if (tmp_6) {
+        // L129: raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("the __dict__ of a class is not supported by Snakehead yet"))), 129);
+    }
+    py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});  SNK_CHECK(130);
+    // L131: slotted = _slotted.get(type(of))
+    SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
+            "name '_slotted' is not defined"), 131);
+    Any tmp_7 = py::dyn::method_there(site_get_3, _dyn_vars::_slotted);
+            SNK_KEEP(tmp_7); SNK_CHECK(131);
+    Any tmp_8 = py::dyn::type_of(of);  SNK_KEEP(tmp_8); SNK_CHECK(131);
+    slotted = py::dyn::callmethod(site_get_4, tmp_7, {tmp_8});  SNK_KEEP(slotted); SNK_CHECK(131);
+    if (slotted.is_none()) {
+        // L133: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+        Any tmp_9 = py::dyn::type_of(of);  SNK_KEEP(tmp_9); SNK_CHECK(133);
+        Any chained133_8 = py::dyn::run(py::dyn::Op(49), "hasattr",
+                {tmp_9, py::box(str("__slots__"))});
+                SNK_KEEP(chained133_8); SNK_DROP(tmp_9); SNK_CHECK(133);
+        // L133: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+        SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
+                "name '_slotted' is not defined"), 133);
+        Any snk_u = _dyn_vars::_slotted;  SNK_KEEP(snk_u);
+        Any tmp_10 = py::dyn::type_of(of);  SNK_CHECK(133);
+        py::dyn::setitem(snk_u, tmp_10, chained133_8);  SNK_DROP(snk_u); SNK_CHECK(133);
+        slotted = chained133_8;  SNK_KEEP(slotted); SNK_DROP(chained133_8);
+    }
+    // L134: if slotted:
     //           raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
     //         __slots__, as a dict are not supported by Snakehead yet")
-    bool tmp_6 = py::dyn::truth(slotted);  SNK_CHECK(132);
-    if (tmp_6) {
-        // L133: raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
+    bool tmp_11 = py::dyn::truth(slotted);  SNK_CHECK(134);
+    if (tmp_11) {
+        // L135: raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
         //         __slots__, as a dict are not supported by Snakehead yet")
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {of}));
-                SNK_KEEP(tmp_7); SNK_CHECK(133);
+        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {of}));
+                SNK_KEEP(tmp_12); SNK_CHECK(135);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("the attributes of a '", tmp_7,
+                py::box(py::format("the attributes of a '", tmp_12,
                 "' object, whose class has __slots__, as a dict are not supported by Snakehead yet"))),
-                133);
+                135);
     }
-            SNK_DROP(tmp_2, tmp_3);
-    // L134: return ObjectDict(of)
-    ObjectDict* objectdict_1 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(134);
-    Any tmp_8 = py::box(objectdict_1);  SNK_CHECK(134);
-    return tmp_8;
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_7, tmp_8);
+    // L136: return ObjectDict(of)
+    ObjectDict* objectdict_2 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(136);
+    Any tmp_13 = py::box(objectdict_2);  SNK_CHECK(136);
+    return tmp_13;
 }
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.

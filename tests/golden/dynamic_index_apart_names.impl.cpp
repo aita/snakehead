@@ -24,13 +24,13 @@ constexpr const char* snk_file_ = "dynamic_index_apart_names.py";
 // L20: def __init__(self, k):
 void A::init_(Int k)
 {
-    SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 20, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this, k);
     this->v = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
     this->text = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
     if (k < 5) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")), py::box(list<Any>{py::box(k)})});
+        py::dyn::setattr_value(site_late_1, py::box(this), py::box(list<Any>{py::box(k)}));
                 SNK_CHECK_GC(24);
     }
 }
@@ -38,13 +38,13 @@ void A::init_(Int k)
 // L28: def __init__(self, k):
 SNK_SMALL void B::init_(Int k)
 {
-    SNK_DEF("__init__", 28, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 28, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this, k);
     this->v = py::stored<Any>(this, py::box(str("b")));  SNK_GC();
     this->text = py::stored<Any>(this, py::box(str("t")));  SNK_GC();
     if (k < 5) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")), py::box(str("l"))});  SNK_CHECK_GC(32);
+        py::dyn::setattr_value(site_late_1, py::box(this), py::box(str("l")));  SNK_CHECK_GC(32);
     }
 }
 

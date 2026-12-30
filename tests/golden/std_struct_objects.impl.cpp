@@ -107,19 +107,16 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 // L31: def t(f, *a, **k):
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("t", 31, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
+    SNK_DEF("t", 31, void);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     SNK_TRY {
         // L33: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(33);
+        Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(33);
+        py::print(tmp_2);  SNK_CHECK_GC(33);
     } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -507,8 +504,7 @@ void resized()
     SNK_DEF("resized", 87, void);
 
     Any vals = py::dyn::unbound();
-            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
+            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool grow : held) {  SNK_GC_POLL(88);
@@ -544,10 +540,9 @@ void resized()
                         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*0001",
                                 {py::box(str("<iii")), py::box(b), py::box(Int(0)), vals});
                                 SNK_KEEP(tmp_2); SNK_CHECK(94);
-                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                SNK_KEEP(tmp_3); SNK_CHECK(94);
-                        py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                                SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(94);
+                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(94);
+                        py::dyn::call_spread(tmp_1, tmp_2, tmp_3);
+                                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(94);
                     } SNK_EXCEPT(BufferError, e) {
                         py::print("BufferError", py::text_of_exception(e));  SNK_CHECK(96);
                     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();

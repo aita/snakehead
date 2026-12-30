@@ -491,18 +491,18 @@ Any ListObject::snk_u_ZuZugetitem_Zu(Any i)
 
     static constinit const py::dyn::Site site_snk_get_1{"_snk_get"};
     static constinit const py::dyn::Site site_snk_get_2{"_snk_get"};
+    static constinit const py::dyn::Site site_snk_get_3{"_snk_get"};
             SNK_ROOTS_IN(py::ctx(), this, i, (Any) tmp_3, (list<Any>) tmp_5, (Int) value_1);
     // L132: if not isinstance(i, int) and hasattr(i, "_snk_get"):
     //           return i._snk_get(self._snk_l)
     if (!py::any_is_int(i)) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {i, py::box(str("_snk_get"))});
-                SNK_CHECK(132);
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_get_1, i));  SNK_CHECK(132);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(132);
         if (tmp_2) {
             // L133: return i._snk_get(self._snk_l)
-            Any tmp_3 = py::dyn::method_there(site_snk_get_1, i);  SNK_KEEP(tmp_3); SNK_CHECK(133);
+            Any tmp_3 = py::dyn::method_there(site_snk_get_2, i);  SNK_KEEP(tmp_3); SNK_CHECK(133);
             SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 133);
-            Any tmp_4 = py::dyn::callmethod(site_snk_get_2, tmp_3,
+            Any tmp_4 = py::dyn::callmethod(site_snk_get_3, tmp_3,
                     {
                     py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                     "_snk_l"))});  SNK_DROP(tmp_3); SNK_CHECK(133);
@@ -535,6 +535,7 @@ void ListObject::snk_u_ZuZusetitem_Zu(Any i, Any value)
 
     static constinit const py::dyn::Site site_snk_set_1{"_snk_set"};
     static constinit const py::dyn::Site site_snk_set_2{"_snk_set"};
+    static constinit const py::dyn::Site site_snk_set_3{"_snk_set"};
             SNK_ROOTS_IN(py::ctx(), this, i, value, (Any) tmp_3, (list<Any>) tmp_4, (Int) value_1);
     // L137: if not isinstance(i, int) and hasattr(i, "_snk_set"):
     //           i._snk_set(self._snk_l, value)
@@ -542,16 +543,15 @@ void ListObject::snk_u_ZuZusetitem_Zu(Any i, Any value)
     //           self._snk_l[i] = value
     bool and_1 = !py::any_is_int(i);
     if (and_1) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {i, py::box(str("_snk_set"))});
-                SNK_CHECK(137);
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_set_1, i));  SNK_CHECK(137);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(137);
         and_1 = tmp_2;
     }
     if (and_1) {
         // L138: i._snk_set(self._snk_l, value)
-        Any tmp_3 = py::dyn::method_there(site_snk_set_1, i);  SNK_KEEP(tmp_3); SNK_CHECK(138);
+        Any tmp_3 = py::dyn::method_there(site_snk_set_2, i);  SNK_KEEP(tmp_3); SNK_CHECK(138);
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 138);
-        py::dyn::callmethod(site_snk_set_2, tmp_3,
+        py::dyn::callmethod(site_snk_set_3, tmp_3,
                 {
                 py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                 "_snk_l")), value});  SNK_CHECK(138);
@@ -581,6 +581,7 @@ void ListObject::snk_u_ZuZudelitem_Zu(Any i)
 
     static constinit const py::dyn::Site site_snk_del_1{"_snk_del"};
     static constinit const py::dyn::Site site_snk_del_2{"_snk_del"};
+    static constinit const py::dyn::Site site_snk_del_3{"_snk_del"};
             SNK_ROOTS_IN(py::ctx(), this, i, (Any) tmp_3, (list<Any>) snk_u, (Int) value_1);
     // L143: if not isinstance(i, int) and hasattr(i, "_snk_del"):
     //           i._snk_del(self._snk_l)
@@ -588,16 +589,15 @@ void ListObject::snk_u_ZuZudelitem_Zu(Any i)
     //           del self._snk_l[i]
     bool and_1 = !py::any_is_int(i);
     if (and_1) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {i, py::box(str("_snk_del"))});
-                SNK_CHECK(143);
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_del_1, i));  SNK_CHECK(143);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(143);
         and_1 = tmp_2;
     }
     if (and_1) {
         // L144: i._snk_del(self._snk_l)
-        Any tmp_3 = py::dyn::method_there(site_snk_del_1, i);  SNK_KEEP(tmp_3); SNK_CHECK(144);
+        Any tmp_3 = py::dyn::method_there(site_snk_del_2, i);  SNK_KEEP(tmp_3); SNK_CHECK(144);
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 144);
-        py::dyn::callmethod(site_snk_del_2, tmp_3,
+        py::dyn::callmethod(site_snk_del_3, tmp_3,
                 {
                 py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                 "_snk_l"))});  SNK_CHECK(144);

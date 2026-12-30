@@ -275,17 +275,15 @@ Int Prop::snk_u_ZuZucall_Zu(Any x)
 // L4: def tried(f, *a):
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tried", 4, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("tried", 4, void);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L6: print(f(*a))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(6);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(6);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(6);
+        py::print(tmp_3);  SNK_CHECK_GC(6);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError", py::text_of_exception(e));  SNK_CHECK_GC(8);
     } SNK_END_TRY

@@ -477,8 +477,8 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
     Any made = py::dyn::unbound();
     Any finalize = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, what, number, aggregate, failed, func, step, made,
-                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) item_2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) item_2,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
     failed = py::box(str("user-defined function raised exception"));  SNK_KEEP(failed);
     SNK_TRY {
         // L950: func = self._snk_functions[number]
@@ -502,12 +502,10 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
         if (what == 0) {
             // L956: self._snk_result(func(*values))
             Any tmp_3 = py::dyn::bound(values, "values");  SNK_KEEP(tmp_3); SNK_CHECK(956);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_3});
-                    SNK_KEEP(tmp_4); SNK_CHECK(956);
+            Any tmp_4 = py::dyn::positional_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(956);
             Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_5); SNK_CHECK(956);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});
-                    SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK(956);
+                    SNK_DROP(tmp_3); SNK_CHECK(956);
+            Any tmp_6 = py::dyn::call_spread(func, tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(956);
             _snk_result(tmp_6);  SNK_CHECK(956);
             returning = true;
             return;
@@ -532,12 +530,10 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
                     SNK_KEEP(failed);
             // L965: step(*values)
             Any tmp_9 = py::dyn::bound(values, "values");  SNK_KEEP(tmp_9); SNK_CHECK(965);
-            Any tmp_10 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_9});
-                    SNK_KEEP(tmp_10); SNK_CHECK(965);
+            Any tmp_10 = py::dyn::positional_of(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(965);
             Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_11); SNK_CHECK(965);
-            py::dyn::run(py::dyn::Op(37), "/*", {step, tmp_10, tmp_11});
-                    SNK_DROP(item_2, tmp_10, tmp_11, tmp_8, tmp_9); SNK_CHECK(965);
+                    SNK_DROP(item_2, tmp_8, tmp_9); SNK_CHECK(965);
+            py::dyn::call_spread(step, tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(965);
             returning = true;
             return;
         }
@@ -926,14 +922,12 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
 // Returns the keys of the row.
 list<str> Row::keys()
 {
-    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L499: return list(self._snk_names)
-    Any tmp_1 = py::dyn::box_list(py::load(_snk_names), "list[str]");
-            SNK_KEEP(tmp_1); SNK_CHECK(499);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(499);
-    list<str> tmp_3 = py::dyn::to_list_str(tmp_2);  SNK_CHECK(499);
-    return tmp_3;
+    Any tmp_1 = py::dyn::box_list(py::load(_snk_names), "list[str]");  SNK_CHECK(499);
+    list<str> tmp_2 = py::dyn::given_strs(tmp_1);  SNK_CHECK(499);
+    return tmp_2;
 }
 
 // L501: def __len__(self) -> int:

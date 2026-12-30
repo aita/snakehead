@@ -1,0 +1,7 @@
+snakehead-interface 1
+module os.path (../../stdlib/os/path.py)
+imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
+cpp-interface 30f8c224faa24dad16e79ec6af0c27ef

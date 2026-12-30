@@ -24,39 +24,39 @@ file shlex.impl.cpp ../../stdlib/shlex.py
 162 57 self.read(1)
 166 59 def close(self):
 174 66 def __init__(self, instream: Any = None, infile: Any = None, posix: bool = False,
-182 68 if isinstance(instream, str):
-186 69 instream = _Text(instream)
-188 70 if instream is None:
-189 71 instream = _NoInput()
-191 72 self.instream = instream
-192 73 self.infile = infile
-193 74 self.posix = posix
-194 75 if posix:
-196 76 self.eof = None
-198 78 self.eof = ''
-200 79 self.commenters: str = '#'
-201 80 self.wordchars: str = ('abcdfeghijklmnopqrstuvwxyz'
-207 82 if self.posix:
-209 83 self.wordchars += ('ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
-213 85 self.whitespace: str = ' \t\r\n'
-214 86 self.whitespace_split: bool = False
-215 87 self.quotes: str = '\'"'
-216 88 self.escape: str = '\\'
-217 89 self.escapedquotes: str = '"'
-218 90 self.state = ' '
-219 91 self.pushback = []
-220 92 self.lineno: int = 1
-221 93 self.debug: int = 0
-222 94 self.token = ''
-223 95 self.filestack = []
-224 96 self.source = None
-229 97 if not punctuation_chars:
-231 98 punctuation_chars = ''
-235 99 elif punctuation_chars is True:
-237 100 punctuation_chars = '();<>|&'
-240 101 self._punctuation_chars = punctuation_chars
-249 102 if punctuation_chars:
-251 104 self._pushback_chars = []
+183 68 if isinstance(instream, str):
+187 69 instream = _Text(instream)
+189 70 if instream is None:
+190 71 instream = _NoInput()
+192 72 self.instream = instream
+193 73 self.infile = infile
+194 74 self.posix = posix
+195 75 if posix:
+197 76 self.eof = None
+199 78 self.eof = ''
+201 79 self.commenters: str = '#'
+202 80 self.wordchars: str = ('abcdfeghijklmnopqrstuvwxyz'
+208 82 if self.posix:
+210 83 self.wordchars += ('ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
+214 85 self.whitespace: str = ' \t\r\n'
+215 86 self.whitespace_split: bool = False
+216 87 self.quotes: str = '\'"'
+217 88 self.escape: str = '\\'
+218 89 self.escapedquotes: str = '"'
+219 90 self.state = ' '
+220 91 self.pushback = []
+221 92 self.lineno: int = 1
+222 93 self.debug: int = 0
+223 94 self.token = ''
+224 95 self.filestack = []
+225 96 self.source = None
+230 97 if not punctuation_chars:
+232 98 punctuation_chars = ''
+236 99 elif punctuation_chars is True:
+238 100 punctuation_chars = '();<>|&'
+241 101 self._punctuation_chars = punctuation_chars
+250 102 if punctuation_chars:
+252 104 self._pushback_chars = []
 254 106 self.wordchars += '~-./*?='
 256 108 t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
 263 109 self.wordchars = self.wordchars.translate(t)
@@ -264,40 +264,40 @@ file shlex.impl.cpp ../../stdlib/shlex.py
 1868 348 if not comments:
 1869 349 lex.commenters = ''
 1875 350 return list(lex)
-1883 353 def join(split_command: Any) -> str:
-1888 355 return ' '.join(quote(arg) for arg in split_command)
-l 1892 1901
-l 1902 1908
-1913 358 def quote(s: str) -> str:
-1917 359 """Return a shell-escaped version of the string *s*."""
-1919 360 if not s:
-1920 361 return "''"
-1924 363 safe = True
-1931 364 for c in s.encode("utf-8", "surrogatepass"):
-1934 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
-2354 367 safe = False
-2355 368 break
-2361 370 if safe:
-2363 371 return s
-2366 375 return "'" + s.replace("'", "'\"'\"'") + "'"
-2370 0 
-g 2460
-g 2463
-g 2466
-g 2469
-g 2485
-g 2488
-g 2491
-g 2557
-g 2566
-g 2570
-g 2576
-g 2579
-g 2582
-g 2585
-g 2588
-g 2597
-g 2600
+1881 353 def join(split_command: Any) -> str:
+1886 355 return ' '.join(quote(arg) for arg in split_command)
+l 1890 1899
+l 1900 1906
+1911 358 def quote(s: str) -> str:
+1915 359 """Return a shell-escaped version of the string *s*."""
+1917 360 if not s:
+1918 361 return "''"
+1922 363 safe = True
+1929 364 for c in s.encode("utf-8", "surrogatepass"):
+1932 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
+2352 367 safe = False
+2353 368 break
+2359 370 if safe:
+2361 371 return s
+2364 375 return "'" + s.replace("'", "'\"'\"'") + "'"
+2368 0 
+g 2458
+g 2461
+g 2464
+g 2467
+g 2483
+g 2486
+g 2489
+g 2555
+g 2564
+g 2568
+g 2574
+g 2577
+g 2580
+g 2583
+g 2586
+g 2595
+g 2598
 file std_shlex.cppm std_shlex.py
 0 41 main()
 file std_shlex.impl.cpp std_shlex.py

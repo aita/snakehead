@@ -86,12 +86,10 @@ str result(Any f, tuple_of<Any> _dyn_args)
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
         // L31: x = f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(31);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        Any x = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(x); SNK_CHECK_GC(31);
+        Any x = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(x); SNK_CHECK(31);
         // L32: return type(x).__name__ + " " + repr(x)
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);

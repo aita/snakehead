@@ -345,7 +345,7 @@ void main()
     bool held80_4 = py::dyn::eq(tmp_17, d);  SNK_CHECK(80);
     Any held80_5 = py::dyn::run(py::dyn::Op(49), "dict/a,b", {py::box(Int(1)), py::box(Int(x))});
             SNK_KEEP(held80_5); SNK_CHECK_GC(80);
-    Any held80_6 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(held80_6); SNK_CHECK_GC(80);
+    Any held80_6 = py::dyn::empty_dict();  SNK_KEEP(held80_6); SNK_CHECK(80);
     py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);  SNK_CHECK_GC(80);
     list<Int> vals = [] {
         static constexpr std::int32_t snk_rows_[] = {

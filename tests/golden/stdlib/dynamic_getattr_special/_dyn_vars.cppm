@@ -158,7 +158,7 @@ Any attributes_to_sort(Any of);
 // L125: def object_dict(of):
 Any object_dict(Any of);
 
-// L137: def object_dict_or(of, default, /):
+// L139: def object_dict_or(of, default, /):
 // getattr(of, "__dict__", default)
 SNK_SMALL Any object_dict_or(Any of, Any default_);
 

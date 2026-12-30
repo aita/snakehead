@@ -137,57 +137,56 @@ f 581 711 108 money
 763 153 print(not e, not g)
 f 715 767 140 bags
 770 156 def shapes():
-788 157 for s in [Shape(1), Square(3)]:
-804 158 print(s.describe(), s.area(), s.sides, s.name)
-815 159 sq = Square(2)
-817 160 m = sq.area
-819 161 print(m(), m)
-821 162 sq.size = 5
-826 163 print(m(), sq.describe())
-831 164 sq.color = "red"
-833 165 sq.size = sq.size + 1
-842 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
-856 167 setattr(sq, "weight", 9)
-859 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-868 169 try:
-870 170 print(Shape(1).color)
-l 869 874
-875 172 print("AE", e)
-l 875 876
-877 173 try:
-878 174 sq.missing()
+795 157 for s in [Shape(1), Square(3)]:
+811 158 print(s.describe(), s.area(), s.sides, s.name)
+822 159 sq = Square(2)
+824 160 m = sq.area
+826 161 print(m(), m)
+828 162 sq.size = 5
+833 163 print(m(), sq.describe())
+838 164 sq.color = "red"
+840 165 sq.size = sq.size + 1
+850 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
+863 167 setattr(sq, "weight", 9)
+865 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
+871 169 try:
+873 170 print(Shape(1).color)
+l 872 877
+878 172 print("AE", e)
 l 878 879
-880 176 print("AE", e)
-l 880 881
-882 177 try:
-883 178 sq.area(1)
+880 173 try:
+881 174 sq.missing()
+l 881 882
+883 176 print("AE", e)
 l 883 884
-885 180 print("TE", e)
-l 885 886
-887 181 try:
-888 182 sq()
+885 177 try:
+886 178 sq.area(1)
+l 886 887
+888 180 print("TE", e)
 l 888 889
-890 184 print("TE", e)
-l 890 891
-892 185 try:
-893 186 len(sq)
+890 181 try:
+891 182 sq()
+l 891 892
+893 184 print("TE", e)
 l 893 894
-895 188 print("TE", e)
-l 895 896
-f 771 897 156 shapes
-900 0 
-909 9 rate = 1
-911 84 sides = 0
-913 85 name = "shape"
-915 101 sides = 4
-917 102 name = "square"
-919 192 money()
-920 193 bags()
-921 194 shapes()
-f 901 922 1 <module>
-926 0 
-g 1015
-g 1020
+895 185 try:
+896 186 len(sq)
+l 896 897
+898 188 print("TE", e)
+l 898 899
+f 771 900 156 shapes
+903 0 
+912 9 rate = 1
+914 84 sides = 0
+916 85 name = "shape"
+918 101 sides = 4
+920 102 name = "square"
+922 192 money()
+923 193 bags()
+924 194 shapes()
+f 904 925 1 <module>
+929 0 
+g 1018
 g 1023
 g 1026
 g 1029
@@ -197,17 +196,18 @@ g 1038
 g 1041
 g 1044
 g 1047
-g 1082
+g 1050
 g 1085
-g 1090
+g 1088
 g 1093
 g 1096
 g 1099
 g 1102
 g 1105
-g 1118
-g 1135
-g 1139
+g 1108
+g 1121
+g 1138
 g 1142
 g 1145
-g 1170
+g 1148
+g 1173

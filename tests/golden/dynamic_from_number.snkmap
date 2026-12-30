@@ -10,11 +10,11 @@ file dynamic_from_number.impl.cpp dynamic_from_number.py
 39 15 def says(*args):
 48 16 try:
 50 17 print(repr(float.from_number(*args)))
-l 49 62
-64 19 print(type(e).__name__ + ":", e)
-l 63 66
-f 40 67 15 says
-70 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
+l 49 61
+63 19 print(type(e).__name__ + ":", e)
+l 62 65
+f 40 66 15 says
+69 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
 g 111
 112 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
 124 23 says(x)
@@ -22,7 +22,7 @@ g 111
 129 25 says(1, 2)
 131 26 make = float.from_number
 136 27 print(make(3), hasattr(float, "from_number"), list(map(float.from_number, [1, 2])))
-f 71 153 1 <module>
+f 70 153 1 <module>
 157 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
 g 201
 202 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:

@@ -459,6 +459,7 @@ Any has(Any x)
 {
     SNK_DEF("has", 42, Any);
 
+    static constinit const py::dyn::Site site_send_1{"send"};
     // L43: return (
     //          [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
     //          getattr(x, "send", None) is None,
@@ -473,9 +474,9 @@ Any has(Any x)
             comp.append(tmp_1);  SNK_CHECK(44);
         }
     }
-    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("send")), Any()});
-            SNK_KEEP(tmp_3); SNK_DROP(comp, x); SNK_CHECK_GC(45);
+    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_GC();
+    Any tmp_3 = py::dyn::getattr_or(site_send_1, x, Any());
+            SNK_KEEP(tmp_3); SNK_DROP(x); SNK_CHECK_GC(45);
     Any tmp_4 = py::box(
             tmp_3.is_none());  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_GC();
     return py::box(std::pair<Any, Any>{tmp_2, tmp_4});

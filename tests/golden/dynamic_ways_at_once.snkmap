@@ -252,7 +252,7 @@ l 913 914
 1700 106 d.update(other._snk_held())
 1705 108 d.update(other)
 1710 111 def _new(cls, *args):
-1717 113 return cls(*args)
+1716 113 return cls(*args)
 1724 404 def _count_of(item):
 1739 405 return item[1]
 1748 0 
@@ -336,15 +336,15 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 175 127 def __contains__(self, value):
 180 128 return value in self._snk_l
 189 131 def __getitem__(self, i):
-198 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+199 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 204 133 return i._snk_get(self._snk_l)
 214 134 return self._snk_l[i]
 233 136 def __setitem__(self, i, value):
-244 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+245 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 253 138 i._snk_set(self._snk_l, value)
 261 140 self._snk_l[i] = value
 279 142 def __delitem__(self, i):
-290 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+291 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 299 144 i._snk_del(self._snk_l)
 307 146 del self._snk_l[i]
 325 148 def __eq__(self, other):
@@ -510,30 +510,30 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 68 202 given = yield value
 91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
 101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 181 for value in it:
-122 185 return None
-126 186 given = None
-127 187 thrown = None
-128 188 while True:
-129 189 try:
-130 190 if thrown is not None:
-131 191 if not hasattr(it, "throw"):
-143 192 raise thrown
-153 193 value = it.throw(thrown)
-160 194 elif given is None:
-161 195 value = next(it)
-169 197 value = it.send(given)
-l 130 177
-179 199 return stop.value
-l 178 181
-182 189 try:
-186 200 thrown = None
-189 201 try:
-198 204 if hasattr(it, "close"):
-202 205 it.close()
-205 206 raise
-209 201 try:
-213 208 thrown = e
+112 181 for value in it:
+121 185 return None
+125 186 given = None
+126 187 thrown = None
+127 188 while True:
+128 189 try:
+129 190 if thrown is not None:
+130 191 if not hasattr(it, "throw"):
+142 192 raise thrown
+152 193 value = it.throw(thrown)
+159 194 elif given is None:
+160 195 value = next(it)
+168 197 value = it.send(given)
+l 129 176
+178 199 return stop.value
+l 177 180
+181 189 try:
+185 200 thrown = None
+188 201 try:
+197 204 if hasattr(it, "close"):
+200 205 it.close()
+203 206 raise
+207 201 try:
+211 208 thrown = e
 file dynamic_ways_at_once.cppm dynamic_ways_at_once.py
 35 15 class Canvas(object):
 57 43 class Stack(list):
@@ -589,178 +589,178 @@ f 367 371 170 __iter__
 374 8 def attempt(f, *args):
 380 9 try:
 382 10 print(f(*args))
-l 381 389
-391 12 print(type(e).__name__, e)
-l 390 394
-f 375 395 8 attempt
-402 37 c.plot = lambda *args: "own " + str(args)
-f 403 411 37 <lambda>
-418 53 def walk(xs):
-422 54 total = 0
-431 55 for x in xs:
-434 56 total += x
-437 57 if x == 2 and len(xs) < 6:
-442 58 xs.append(10)
-448 59 return total, len(xs), bool(xs)
-f 419 455 53 walk
-458 65 def lists(xs, d):
-466 66 a = [x + 1 for x in xs]
-487 67 b = []
-491 68 for x in xs:
-493 69 b.append(x)
-498 70 e = []
-503 71 for x in xs:
-507 72 if x > 1:
-509 73 break
-511 74 e.append(x)
-514 75 f = [(k, v) for k, v in d.items()]
-525 76 g = []
-526 77 for x in g:
-528 78 g.append(x)
-530 79 h = [y for x in a for y in (x, x)]
-545 80 b.extend(range(20))
-552 81 a.append("end")
-557 82 return a, b, e, f, g, h
-f 459 559 65 lists
-562 89 def grows(xs):
-567 90 out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
-589 91 for x in xs:
-592 92 out.append(x)
-593 93 if len(xs) < 8:
-594 94 xs.append(x + 1)
-599 95 return out
-f 563 600 89 grows
-603 101 def sorts():
-608 102 for n in range(0, 20):
-616 103 for r in (False, True):
-619 104 a = [("b", "a", "ab", "", "é", "zz", "a\0")[(i * 5 + n) % 7] + "x" * (i % 2) for i in range(n)]
-635 105 b = list(a)
-636 106 b.sort(reverse=r)
-637 107 if b != sorted(a, reverse=r):
-638 108 print("wrong", a)
-645 109 a = ["b", "a", "c"]
-646 110 a.sort()
-647 111 print(a)
-648 112 same = ["x" * 2, "a", "".join(["x", "x"])]
-651 113 first = same[0]
-652 114 same.sort()
-654 115 print(same, same[1] is first)
-f 604 657 101 sorts
-660 122 def deletes():
-664 123 d = {}
-670 124 for i in range(60):
-671 125 d[i] = i
-672 126 d[str(i)] = i
-673 127 if i % 3 == 0:
-674 128 del d[i]
-676 129 if i % 5 == 0:
-677 130 del d[str(i)]
-681 131 print(len(d), list(d)[:5], list(d)[-3:])
-695 132 for key in (0, "0", (1, 2), None, [1]):
-704 133 try:
-705 134 del d[key]
-l 705 706
-708 136 print(type(e).__name__, e)
-l 707 711
-716 137 for key in list(d):
-721 138 del d[key]
-724 139 print(d)
-725 140 d["again"] = 1
-726 141 print(d)
-f 661 727 122 deletes
-730 147 def unread(pairs):
-735 148 n = 0
-741 149 for i, (a, b) in enumerate(pairs):
-755 150 n += a
-759 151 x, y = n, i
-768 152 return x
-f 731 769 147 unread
-771 32 attempt(lambda: c.plot(0, 1, *colour))
-f 772 786 32 <lambda>
-788 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-f 789 797 34 <lambda>
-799 35 attempt(lambda: c.with_default(1, *(2,)))
-f 800 807 35 <lambda>
-809 36 attempt(lambda: c.with_default(1, *(2, 3)))
-f 810 817 36 <lambda>
-819 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-f 820 832 38 <lambda>
-834 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-f 835 842 40 <lambda>
-844 119 attempt(lambda: ["b", 1, "a"].sort())
-f 845 854 119 <lambda>
-857 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-884 5 import collections
-885 0 
-890 30 c = Canvas()
-895 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
-915 32 attempt(lambda: c.plot(0, 1, *colour))
-g 918
-919 32 attempt(lambda: c.plot(0, 1, *colour))
-923 33 print(c.seen)
-925 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-g 928
-929 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-932 35 attempt(lambda: c.with_default(1, *(2,)))
-g 935
-936 35 attempt(lambda: c.with_default(1, *(2,)))
-939 36 attempt(lambda: c.with_default(1, *(2, 3)))
-g 942
-943 36 attempt(lambda: c.with_default(1, *(2, 3)))
-946 37 c.plot = lambda *args: "own " + str(args)
-g 952
-953 37 c.plot = lambda *args: "own " + str(args)
-957 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-g 960
-961 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-963 39 c.other = 5
-966 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-g 969
-970 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-974 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
-994 85 print(lists([1, 2, 3], {"a": 1}))
-999 86 print(lists((), {}))
-1004 98 print(grows([1, 2]))
-1008 118 sorts()
-1010 119 attempt(lambda: ["b", 1, "a"].sort())
-g 1013
-1014 119 attempt(lambda: ["b", 1, "a"].sort())
-1017 144 deletes()
-1020 155 attempt(unread, [(1, 2), (3, 4)])
-g 1026
-1027 155 attempt(unread, [(1, 2), (3, 4)])
-1033 156 attempt(unread, [(1, 2), (3, 4, 5)])
-g 1039
-1040 156 attempt(unread, [(1, 2), (3, 4, 5)])
-1047 157 attempt(unread, [(1, 2), 3])
-g 1053
-1054 157 attempt(unread, [(1, 2), 3])
-1060 182 g = outer()
-1065 183 print(next(g), g.send("x"), list(g))
-1081 185 counter = collections.Counter()
-1086 186 for word in "a b a c b a".split():
-1092 187 counter[word] += 1
-1103 188 counter["z"] += 0
-1110 189 print(counter, counter["none"], len(counter))
-1119 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
-1147 199 one, two = Item(1), Item(1)
-1151 200 t = (1, 2)
-1155 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
-f 858 1166 1 <module>
-1170 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1312
-1313 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1315
-1316 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1318
-1319 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1322
-1323 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1338
-1339 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1353
-1354 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1368
-1369 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1387
-1388 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+l 381 387
+389 12 print(type(e).__name__, e)
+l 388 392
+f 375 393 8 attempt
+400 37 c.plot = lambda *args: "own " + str(args)
+f 401 409 37 <lambda>
+416 53 def walk(xs):
+420 54 total = 0
+429 55 for x in xs:
+432 56 total += x
+435 57 if x == 2 and len(xs) < 6:
+440 58 xs.append(10)
+446 59 return total, len(xs), bool(xs)
+f 417 453 53 walk
+456 65 def lists(xs, d):
+464 66 a = [x + 1 for x in xs]
+485 67 b = []
+489 68 for x in xs:
+491 69 b.append(x)
+496 70 e = []
+501 71 for x in xs:
+505 72 if x > 1:
+507 73 break
+509 74 e.append(x)
+512 75 f = [(k, v) for k, v in d.items()]
+523 76 g = []
+524 77 for x in g:
+526 78 g.append(x)
+528 79 h = [y for x in a for y in (x, x)]
+543 80 b.extend(range(20))
+550 81 a.append("end")
+555 82 return a, b, e, f, g, h
+f 457 557 65 lists
+560 89 def grows(xs):
+565 90 out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
+587 91 for x in xs:
+590 92 out.append(x)
+591 93 if len(xs) < 8:
+592 94 xs.append(x + 1)
+597 95 return out
+f 561 598 89 grows
+601 101 def sorts():
+606 102 for n in range(0, 20):
+614 103 for r in (False, True):
+617 104 a = [("b", "a", "ab", "", "é", "zz", "a\0")[(i * 5 + n) % 7] + "x" * (i % 2) for i in range(n)]
+633 105 b = list(a)
+634 106 b.sort(reverse=r)
+635 107 if b != sorted(a, reverse=r):
+636 108 print("wrong", a)
+643 109 a = ["b", "a", "c"]
+644 110 a.sort()
+645 111 print(a)
+646 112 same = ["x" * 2, "a", "".join(["x", "x"])]
+649 113 first = same[0]
+650 114 same.sort()
+652 115 print(same, same[1] is first)
+f 602 655 101 sorts
+658 122 def deletes():
+662 123 d = {}
+668 124 for i in range(60):
+669 125 d[i] = i
+670 126 d[str(i)] = i
+671 127 if i % 3 == 0:
+672 128 del d[i]
+674 129 if i % 5 == 0:
+675 130 del d[str(i)]
+679 131 print(len(d), list(d)[:5], list(d)[-3:])
+693 132 for key in (0, "0", (1, 2), None, [1]):
+702 133 try:
+703 134 del d[key]
+l 703 704
+706 136 print(type(e).__name__, e)
+l 705 709
+714 137 for key in list(d):
+719 138 del d[key]
+722 139 print(d)
+723 140 d["again"] = 1
+724 141 print(d)
+f 659 725 122 deletes
+728 147 def unread(pairs):
+733 148 n = 0
+739 149 for i, (a, b) in enumerate(pairs):
+753 150 n += a
+757 151 x, y = n, i
+766 152 return x
+f 729 767 147 unread
+769 32 attempt(lambda: c.plot(0, 1, *colour))
+f 770 784 32 <lambda>
+786 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+f 787 795 34 <lambda>
+797 35 attempt(lambda: c.with_default(1, *(2,)))
+f 798 805 35 <lambda>
+807 36 attempt(lambda: c.with_default(1, *(2, 3)))
+f 808 815 36 <lambda>
+817 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+f 818 830 38 <lambda>
+832 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+f 833 840 40 <lambda>
+842 119 attempt(lambda: ["b", 1, "a"].sort())
+f 843 852 119 <lambda>
+855 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+882 5 import collections
+883 0 
+888 30 c = Canvas()
+893 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
+913 32 attempt(lambda: c.plot(0, 1, *colour))
+g 916
+917 32 attempt(lambda: c.plot(0, 1, *colour))
+921 33 print(c.seen)
+923 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+g 926
+927 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+930 35 attempt(lambda: c.with_default(1, *(2,)))
+g 933
+934 35 attempt(lambda: c.with_default(1, *(2,)))
+937 36 attempt(lambda: c.with_default(1, *(2, 3)))
+g 940
+941 36 attempt(lambda: c.with_default(1, *(2, 3)))
+944 37 c.plot = lambda *args: "own " + str(args)
+g 950
+951 37 c.plot = lambda *args: "own " + str(args)
+955 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+g 958
+959 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+961 39 c.other = 5
+964 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+g 967
+968 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+972 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
+992 85 print(lists([1, 2, 3], {"a": 1}))
+997 86 print(lists((), {}))
+1002 98 print(grows([1, 2]))
+1006 118 sorts()
+1008 119 attempt(lambda: ["b", 1, "a"].sort())
+g 1011
+1012 119 attempt(lambda: ["b", 1, "a"].sort())
+1015 144 deletes()
+1018 155 attempt(unread, [(1, 2), (3, 4)])
+g 1024
+1025 155 attempt(unread, [(1, 2), (3, 4)])
+1031 156 attempt(unread, [(1, 2), (3, 4, 5)])
+g 1037
+1038 156 attempt(unread, [(1, 2), (3, 4, 5)])
+1045 157 attempt(unread, [(1, 2), 3])
+g 1051
+1052 157 attempt(unread, [(1, 2), 3])
+1058 182 g = outer()
+1063 183 print(next(g), g.send("x"), list(g))
+1079 185 counter = collections.Counter()
+1084 186 for word in "a b a c b a".split():
+1090 187 counter[word] += 1
+1101 188 counter["z"] += 0
+1108 189 print(counter, counter["none"], len(counter))
+1117 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
+1145 199 one, two = Item(1), Item(1)
+1149 200 t = (1, 2)
+1153 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
+f 856 1164 1 <module>
+1168 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1310
+1311 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1313
+1314 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1316
+1317 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1320
+1321 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1336
+1337 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1351
+1352 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1366
+1367 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1385
+1386 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over

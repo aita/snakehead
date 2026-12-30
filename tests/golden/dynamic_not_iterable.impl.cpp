@@ -83,7 +83,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L11: f(1, *x)
     Any tmp_1 =
@@ -99,8 +99,7 @@ Any lambda_closure_3::operator()()
             {py::box(Int(1)), std::visit([](const auto& v) { return py::box(v); }, x)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(11);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(11);
     return tmp_4;
 }
 

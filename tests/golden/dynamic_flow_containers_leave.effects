@@ -4,7 +4,7 @@ _take: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, Ze
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 103 is a generator, whose call allocates its frame
 _take: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 403 resumes a generator, which may do anything
-starmap: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 661 is a generator, whose call allocates its frame
+starmap: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 662 is a generator, whose call allocates its frame
 [../../stdlib/math.py]
 prod: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 607 resumes a generator, which may do anything
 $init: may raise ValueError; noalloc

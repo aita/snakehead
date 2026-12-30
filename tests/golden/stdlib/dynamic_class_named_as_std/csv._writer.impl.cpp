@@ -248,7 +248,9 @@ void Writer::writerows(list<list<str>> rows)
         ::snk::csv::_core::Dialect* arg56 =
                 py::dyn::to_object<::snk::csv::_core::Dialect>(dialect, false);
                 SNK_KEEP(arg56); SNK_CHECK(56);
-        list<str> list56 = py::dyn::to_list_str(from56);  SNK_DROP(from56); SNK_CHECK(56);
+        list<str> list56 = py::dyn::given<py::dyn::Given::Keep>(from56,
+                [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+                SNK_DROP(from56); SNK_CHECK(56);
         str gives56 = ::snk::csv::_core::join_strs(list56, arg56);  SNK_DROP(arg56); SNK_CHECK(56);
         str gave56 = gives56;  SNK_KEEP(gave56);
         py::dyn::call(write, {py::box(gave56)});  SNK_DROP(gave56); SNK_CHECK(56);

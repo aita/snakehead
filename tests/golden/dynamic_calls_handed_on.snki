@@ -1,0 +1,21 @@
+snakehead-interface 1
+module dynamic_calls_handed_on (dynamic_calls_handed_on.py)
+imports _dyn_builtins
+def deco(f: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f
+def _decorated_g(x: Any, y: Any, z: Any) -> Any: may raise RecursionError; may allocate; escapes x, y, z
+def _decorated_many(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise RecursionError; may allocate; escapes _dyn_a, _dyn_k
+def two(a: Any, b: Any) -> Any: may raise RecursionError; may allocate; escapes a, b
+def posonly(a: Any, _dyn_k: dict[str, Any]) -> Any: may raise RecursionError; may allocate; escapes a, _dyn_k
+class C: heap
+  field x: Any
+  field y: Any
+  def __init__(x: Any, y: Any) -> None: noalloc; escapes x, y
+  def __call__(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> tuple[Any, Any, Any]: may raise RecursionError; noalloc; escapes _dyn_a, _dyn_k
+  def m(a: Any, b: Any) -> Any: may raise RecursionError; may allocate; escapes a, b
+def show(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a, _dyn_k
+def bad(m: Any) -> None: may raise UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes m
+def grow(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_k
+def clear(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, KeyboardInterrupt; may allocate
+cpp-interface 1e5ad00ce91fa5387f5d591d4c430f90

@@ -51,58 +51,58 @@ f 219 231 44 each
 234 77 def f(c): c.n = 9
 f 235 240 77 f
 243 0 
-329 4 count = 0
-331 7 class A_0(P_0): pass
-334 8 class B_0(P_0): pass
-338 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
-350 14 def setup(cls, v): cls.value = v
-353 15 class A_1(P_1): pass
-356 16 class B_1(P_1): pass
-359 17 A_1.setup(1); B_1.setup(2)
-362 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
-370 19 P_1.setup(3)
-371 20 class C_1(P_1): pass
-375 21 print(C_1.value, C_1().value, A_1().value)
-382 25 def go(self): type(self).seen = 1; return self.seen
-385 26 class N_2(M_2): pass
-389 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
-397 31 items = {}
-400 32 total = 0
-402 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
-405 36 class R1_3(Reg_3): pass
-414 37 class R2_3(Reg_3): total = 100
-419 38 R1_3.add("a"); R1_3.add("b"); R2_3.add("c")
-423 39 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
-433 40 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
-455 41 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
-467 42 o = R1_3(); o.total = "own"; print(o.total, R1_3.total); R1_3.total += 1; print(o.total, R1_3().total)
-487 43 setattr(R2_3, "last", 5); print(R2_3.last, getattr(R2_3, "nope", None))
-497 45 print(each([Reg_3, R1_3, R2_3]))
-501 49 fields = None
-503 54 return cls
-506 55 class U_4(Model_4): a = 1
-515 56 class V_4(Model_4): a = 1; b = 2
-528 57 print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
-541 61 n = 0
-545 64 print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
-553 68 n = 0
-556 69 class A_6(P_6): pass
-559 70 A_6.n = 5
-561 71 print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
-576 75 n = 0
-582 76 P_7.n += 1; P_7.m = 3; print(P_7.n, P_7.m, P_7().m)
-597 78 f(P_7); print(P_7.n)
-602 82 n = 0
-605 84 P_8(); print(P_8.n)
-610 88 pass
-613 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
-f 244 634 1 <module>
-638 0 
-g 861
-g 910
-g 973
-g 1007
+338 4 count = 0
+340 7 class A_0(P_0): pass
+343 8 class B_0(P_0): pass
+347 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
+359 14 def setup(cls, v): cls.value = v
+362 15 class A_1(P_1): pass
+365 16 class B_1(P_1): pass
+368 17 A_1.setup(1); B_1.setup(2)
+371 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
+379 19 P_1.setup(3)
+380 20 class C_1(P_1): pass
+384 21 print(C_1.value, C_1().value, A_1().value)
+392 25 def go(self): type(self).seen = 1; return self.seen
+395 26 class N_2(M_2): pass
+399 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
+407 31 items = {}
+410 32 total = 0
+412 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
+415 36 class R1_3(Reg_3): pass
+424 37 class R2_3(Reg_3): total = 100
+429 38 R1_3.add("a"); R1_3.add("b"); R2_3.add("c")
+433 39 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
+444 40 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
+465 41 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
+477 42 o = R1_3(); o.total = "own"; print(o.total, R1_3.total); R1_3.total += 1; print(o.total, R1_3().total)
+498 43 setattr(R2_3, "last", 5); print(R2_3.last, getattr(R2_3, "nope", None))
+507 45 print(each([Reg_3, R1_3, R2_3]))
+511 49 fields = None
+513 54 return cls
+516 55 class U_4(Model_4): a = 1
+525 56 class V_4(Model_4): a = 1; b = 2
+538 57 print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
+552 61 n = 0
+556 64 print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
+565 68 n = 0
+568 69 class A_6(P_6): pass
+571 70 A_6.n = 5
+573 71 print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
+589 75 n = 0
+595 76 P_7.n += 1; P_7.m = 3; print(P_7.n, P_7.m, P_7().m)
+612 78 f(P_7); print(P_7.n)
+617 82 n = 0
+620 84 P_8(); print(P_8.n)
+625 88 pass
+628 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
+f 244 638 1 <module>
+642 0 
+g 865
+g 914
+g 977
 g 1011
-g 1086
-g 1164
-g 1228
+g 1015
+g 1090
+g 1168
+g 1232

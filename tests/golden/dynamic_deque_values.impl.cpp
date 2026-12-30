@@ -54,18 +54,16 @@ SNK_SMALL void Hist::append(Any x)
 void show(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("show", 6, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4,
-            (str) tmp_5);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (str) tmp_4, (str) tmp_5);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L7: r = f(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(7);
-        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(7);
+        r = tmp_3;  SNK_KEEP(r);
     } SNK_EXCEPT(Exception, e) {
         // L8: r = type(e).__name__ + ": " + str(e)
         str tmp_4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_4); SNK_GC();

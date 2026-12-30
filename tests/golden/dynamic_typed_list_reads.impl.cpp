@@ -149,12 +149,12 @@ void use(Any l, Int n)
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "all", {l});  SNK_KEEP(tmp_13); SNK_CHECK_GC(41);
     bool held41 = py::dyn::to_bool(tmp_13);  SNK_CHECK(41);
     Any held42 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(held42); SNK_CHECK_GC(42);
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(43);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(43);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(l);  SNK_KEEP(loop_2); SNK_CHECK_GC(43);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(43);
         str tmp_14 = py::dyn::as_str(py::dyn::str_text(x_2));  SNK_KEEP(tmp_14); SNK_CHECK(43);
-        py::dyn::setitem(comp, py::box(tmp_14), x_2);  SNK_DROP(tmp_14); SNK_CHECK(43);
+        py::dyn::include_item(comp, py::box(tmp_14), x_2);  SNK_DROP(tmp_14); SNK_CHECK(43);
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(43);
     py::print_in_turn(held38, held39, held40, held41, held42, comp);  SNK_CHECK_GC(37);

@@ -15,10 +15,10 @@ f 33 45 3 number
 91 11 number(*a)
 g 97
 98 11 number(*a)
-l 90 106
-108 13 print(type(e).__name__, e)
-l 107 111
-116 21 print(number("101", Two()))
-f 49 119 1 <module>
-123 0 
-g 160
+l 90 104
+106 13 print(type(e).__name__, e)
+l 105 109
+114 21 print(number("101", Two()))
+f 49 117 1 <module>
+121 0 
+g 158

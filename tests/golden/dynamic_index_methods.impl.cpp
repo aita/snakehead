@@ -484,11 +484,10 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"takes", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(142);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(py::make<Spread>())});
+    Any tmp_8 = py::dyn::positional_of(py::box(py::make<Spread>()));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(142);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(142);
-    Any held142_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});
-            SNK_KEEP(held142_3); SNK_CHECK_GC(142);
+    Any held142_3 = py::dyn::call_spread(tmp_7, tmp_8, tmp_9);  SNK_KEEP(held142_3); SNK_CHECK(142);
     py::print_in_turn(held142, held142_2, held142_3);  SNK_CHECK_GC(142);
     // L143: first, second = Unpacked()
     std::pair<Any, Any> values_1 = py::dyn::as_pair(

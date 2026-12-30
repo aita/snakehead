@@ -233,8 +233,7 @@ void snk_h_top()
             list<Int> comp = py::range_list(0, n_2, 1);  SNK_KEEP(comp);
             Any tmp_23 = py::dyn::box_copy(comp);  SNK_KEEP(tmp_23); SNK_CHECK(21);
             str digest_2 = dynamic_pickle_plain::digest(tmp_23);  SNK_KEEP(digest_2); SNK_CHECK(21);
-            Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                    SNK_KEEP(comp_2); SNK_CHECK(21);
+            Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(21);
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int n_3 = dynamic_pickle_plain::n;  SNK_KEEP(n_3);
             Int i_to_1 = n_3;  SNK_KEEP(i_to_1);
@@ -251,13 +250,13 @@ void snk_h_top()
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(21);
                     Any snk_u = py::box(i_big_1);  SNK_KEEP(snk_u);
                     str tmp_24 = py::to_str(i_big_1);  SNK_KEEP(tmp_24); SNK_CHECK(21);
-                    py::dyn::setitem(comp_2, snk_u, py::box(tmp_24));  SNK_CHECK(21);
+                    py::dyn::include_item(comp_2, snk_u, py::box(tmp_24));  SNK_CHECK(21);
                 }
             } else {
                 for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(21);
                     const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
-                        py::dyn::setitem(comp_2, py::box(Int(i)), py::box(py::to_str(Int(i))));
+                        py::dyn::include_item(comp_2, py::box(Int(i)), py::box(py::to_str(Int(i))));
                                 SNK_CHECK(21);
                     }
                 }

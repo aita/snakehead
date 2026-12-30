@@ -1054,19 +1054,18 @@ list<Any> Random::snk_h_own_7_choices_Random(Any population, Any weights, Any cu
     if (weights.is_none()) {
         value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {weights});  SNK_CHECK(379);
-        list<double> tmp_3 = py::dyn::to_list_float(tmp_2);  SNK_CHECK(379);
-        value_1 = Optional<list<double>>{py::some, tmp_3};  SNK_KEEP(value_1);
+        list<double> tmp_2 = py::dyn::given_floats(weights);  SNK_CHECK(379);
+        value_1 = Optional<list<double>>{py::some, tmp_2};  SNK_KEEP(value_1);
     }
+            SNK_DROP(weights);
     Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
     if (cum_weights.is_none()) {
         value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
     } else {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {cum_weights});  SNK_CHECK(379);
-        list<double> tmp_5 = py::dyn::to_list_float(tmp_4);  SNK_CHECK(379);
-        value_2 = Optional<list<double>>{py::some, tmp_5};  SNK_KEEP(value_2);
+        list<double> tmp_3 = py::dyn::given_floats(cum_weights);  SNK_CHECK(379);
+        value_2 = Optional<list<double>>{py::some, tmp_3};  SNK_KEEP(value_2);
     }
-            SNK_DROP(cum_weights, weights);
+            SNK_DROP(cum_weights);
     list<Int> _weighted_1 = _weighted(tmp_1, value_1, value_2, k);
             SNK_KEEP(_weighted_1); SNK_DROP(k, value_1, value_2); SNK_CHECK(379);
     for (Int at : _weighted_1) {  SNK_KEEP(at);
@@ -1078,8 +1077,8 @@ list<Any> Random::snk_h_own_7_choices_Random(Any population, Any weights, Any cu
         //           w = None if weights is None else list(weights)
         //           c = None if cum_weights is None else list(cum_weights)
         //           return [population[j] for j in self._weighted(len(population), w, c, k)]
-        Any tmp_6 = py::dyn::getitem(population, py::box(at));  SNK_CHECK(379);
-        comp.append(tmp_6);  SNK_CHECK(379);
+        Any tmp_4 = py::dyn::getitem(population, py::box(at));  SNK_CHECK(379);
+        comp.append(tmp_4);  SNK_CHECK(379);
     }
 
     return comp;

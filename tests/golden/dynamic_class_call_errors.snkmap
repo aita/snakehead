@@ -26,22 +26,22 @@ f 74 86 52 __repr__
 94 60 self.b = b
 f 90 95 58 __init__
 98 67 def main():
-108 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-115 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-126 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-139 71 try:
-141 72 c(*args, **kw)
-146 73 print(c.__name__, args, kw, "ok")
-l 140 150
-152 75 print(c.__name__, args, kw, e)
-l 151 157
-f 99 164 67 main
-167 0 
-174 25 z = 1
-177 52 class N(NamedTuple):
-181 78 main()
-f 168 182 1 <module>
-186 0 
-g 350
-g 381
-g 495
+107 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+114 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+125 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+138 71 try:
+140 72 c(*args, **kw)
+143 73 print(c.__name__, args, kw, "ok")
+l 139 147
+149 75 print(c.__name__, args, kw, e)
+l 148 154
+f 99 161 67 main
+164 0 
+171 25 z = 1
+174 52 class N(NamedTuple):
+178 78 main()
+f 165 179 1 <module>
+183 0 
+g 347
+g 378
+g 492

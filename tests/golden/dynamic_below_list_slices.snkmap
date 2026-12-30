@@ -33,15 +33,15 @@ g 32
 181 127 def __contains__(self, value):
 186 128 return value in self._snk_l
 195 131 def __getitem__(self, i):
-204 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+205 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 210 133 return i._snk_get(self._snk_l)
 220 134 return self._snk_l[i]
 239 136 def __setitem__(self, i, value):
-250 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+251 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 259 138 i._snk_set(self._snk_l, value)
 267 140 self._snk_l[i] = value
 285 142 def __delitem__(self, i):
-296 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+297 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 305 144 i._snk_del(self._snk_l)
 313 146 del self._snk_l[i]
 331 148 def __eq__(self, other):

@@ -1219,7 +1219,7 @@ SNK_SMALL void OrderedDict::init_(Any other, dict<str, Any> _dyn_kwds)
     // L293: self.update(other, **kwds)
     Any tmp_2 = py::box(this);  SNK_KEEP(tmp_2); SNK_CHECK(293);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*0", {other});  SNK_KEEP(tmp_3); SNK_CHECK(293);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_4); SNK_CHECK(293);
+    Any tmp_4 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_4); SNK_CHECK(293);
     py::dyn::run(py::dyn::Op(36), "update/*", {tmp_2, tmp_3, tmp_4});  SNK_CHECK(293);
 }
 
@@ -2074,7 +2074,7 @@ void Counter::init_(Any iterable, dict<str, Any> _dyn_kwds)
     Any tmp_2 = py::box(this);  SNK_KEEP(tmp_2); SNK_CHECK(416);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*0", {iterable});
             SNK_KEEP(tmp_3); SNK_CHECK(416);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_4); SNK_CHECK(416);
+    Any tmp_4 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_4); SNK_CHECK(416);
     py::dyn::run(py::dyn::Op(36), "update/*", {tmp_2, tmp_3, tmp_4});  SNK_CHECK(416);
 }
 
@@ -3692,8 +3692,7 @@ Any ChainMap::new_child(Any m, dict<str, Any> _dyn_kwargs)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS_IN(py::ctx(), this, m, _dyn_kwargs, (Any) kwargs, (Any) snk_u, (Any) tmp_2,
-                    (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), this, m, _dyn_kwargs, (Any) kwargs, (Any) snk_u, (Any) tmp_2);
 
     Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs);
     if (m.is_none()) {
@@ -3710,8 +3709,9 @@ Any ChainMap::new_child(Any m, dict<str, Any> _dyn_kwargs)
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {m, this->maps});
             SNK_KEEP(tmp_2); SNK_CHECK(759);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(759);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_2, tmp_3});  SNK_CHECK(759);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(_dyn_kwargs, kwargs, m); SNK_CHECK(759);
+    Any tmp_4 = py::dyn::call_spread(snk_u, tmp_2, tmp_3);  SNK_CHECK(759);
     return tmp_4;
 }
 
@@ -3740,7 +3740,7 @@ Any ChainMap::copy()
 
     static constinit const py::dyn::Site site_copy_1{"copy"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5);
+                    (Any) tmp_4);
     // L768: return type(self)(self.maps[0].copy(), *self.maps[1:])
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::getitem(this->maps, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(768);
@@ -3755,8 +3755,9 @@ Any ChainMap::copy()
             SNK_KEEP(tmp_3); SNK_CHECK(768);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*01", {tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_CHECK(768);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK(768);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_4, tmp_5});  SNK_CHECK(768);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(768);
+    Any tmp_6 = py::dyn::call_spread(snk_u, tmp_4, tmp_5);  SNK_CHECK(768);
     return tmp_6;
 }
 
@@ -3774,16 +3775,15 @@ Any ChainMap::snk_u_ZuZucopy_Zu()
 // New ChainMap from maps[1:].
 Any ChainMap::parents()
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
     // L776: return type(self)(*self.maps[1:])
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::getslice(this->maps, py::box(Int(1)), Any(), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(776);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK(776);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(776);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_2, tmp_3});  SNK_CHECK(776);
+    Any tmp_2 = py::dyn::positional_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(776);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_DROP(tmp_1); SNK_CHECK(776);
+    Any tmp_4 = py::dyn::call_spread(snk_u, tmp_2, tmp_3);  SNK_CHECK(776);
     return tmp_4;
 }
 
@@ -3920,8 +3920,9 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_keys_1{"keys"};
+    static constinit const py::dyn::Site site_keys_2{"keys"};
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) key, (Any) value,
+            SNK_ROOTS_IN(py::ctx(), this, other, (Any) kwds, (Any) key, (Any) value,
                     (Any) _dyn_key_815_12, (py::dyn::Loop) loop_1, (Any) item818_16,
                     (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held, (Any) item820_12,
                     (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held_2);
@@ -3941,8 +3942,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     //       else:
     //           for key, value in other:
     //               self[key] = value
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {other, py::box(str("keys"))});
-            SNK_DROP(_dyn_kwds); SNK_CHECK(814);
+    Any tmp_2 = py::box(py::dyn::hasattr_of(site_keys_1, other));  SNK_CHECK(814);
     bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(814);
     if (tmp_3) {
         Any _dyn_key_815_12;  SNK_KEEP(_dyn_key_815_12);
@@ -3951,7 +3951,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
         Any tmp_4 = py::dyn::is_exactly_plainly<ChainMap>(other)
                 ? py::dyn::as_a<ChainMap>(other)->keys() : py::dyn::is_a_plainly<DictBase>(other)
                 ? py::dyn::as_a<DictBase>(other)->keys()
-                : py::dyn::callmethod(site_keys_1, other, {});  SNK_CHECK(815);
+                : py::dyn::callmethod(site_keys_2, other, {});  SNK_CHECK(815);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK(815);
         while (loop_1.next(_dyn_key_815_12)) {  SNK_KEEP(_dyn_key_815_12);
             key = _dyn_key_815_12;  SNK_KEEP(key);
@@ -4143,14 +4143,14 @@ SNK_SMALL void _fill(Any d, Any other)
 // L111: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), cls, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), cls, _dyn_args, (Any) args, (Any) tmp_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     // L113: return cls(*args)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(113);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(113);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});  SNK_CHECK(113);
+    Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(113);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(_dyn_args, args); SNK_CHECK(113);
+    Any tmp_3 = py::dyn::call_spread(cls, tmp_1, tmp_2);  SNK_CHECK(113);
     return tmp_3;
 }
 

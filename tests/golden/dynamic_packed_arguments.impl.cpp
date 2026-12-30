@@ -47,14 +47,14 @@ SNK_SMALL Int Log::add(tuple_of<Any> _dyn_parts)
 // L6: def tries(f, *a):
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tries", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("tries", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L7: return f(*a)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, f, tmp_1, tmp_2); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(7);
+    Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(7);
     return tmp_3;
 }
 

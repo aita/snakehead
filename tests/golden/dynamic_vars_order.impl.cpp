@@ -30,12 +30,12 @@ constexpr const char* snk_file_ = "dynamic_vars_order.py";
 // L4: def __init__(self, k):
 SNK_SMALL void Base::init_(Int k)
 {
-    SNK_DEF("__init__", 4, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 4, void);
 
+    static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(this, k);
     this->a = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
     if (k != 0) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("b")), py::box(Int(2))});  SNK_CHECK_GC(6);
+        py::dyn::setattr_value(site_b_1, py::box(this), py::box(Int(2)));  SNK_CHECK_GC(6);
     }
 }
 
@@ -81,12 +81,12 @@ SNK_SMALL void Mid::init_()
 // L20: def __init__(self, k):
 SNK_SMALL void Lazy::init_(Int k)
 {
-    SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 20, void);
 
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, k);
     this->q = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
     if (k != 0) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("x")), py::box(Int(7))});  SNK_CHECK_GC(22);
+        py::dyn::setattr_value(site_x_1, py::box(this), py::box(Int(7)));  SNK_CHECK_GC(22);
     }
 }
 
@@ -168,11 +168,11 @@ SNK_SMALL void E::init_(Int code)
 // L52: def __init__(self, k):
 SNK_SMALL void Few::init_(Int k)
 {
-    SNK_DEF("__init__", 52, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 52, void);
 
+    static constinit const py::dyn::Site site_p_1{"p"};  SNK_ROOTS(this, k);
     if (k != 0) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("p")), py::box(Int(1))});  SNK_CHECK_GC(53);
+        py::dyn::setattr_value(site_p_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(53);
     }
 }
 

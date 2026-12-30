@@ -591,22 +591,22 @@ g 181
 187 197 self._snk_found.clear()
 188 198 return func
 192 200 def __call__(self, *args, **kw):
-203 201 if not args:
-206 202 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-212 203 return self.dispatch(type(args[0]))(*args, **kw)
-221 205 def __repr__(self):
-227 206 return repr(self.__wrapped__)
-232 195 return lambda f: self.register(cls, f)
-242 0 
-252 15 _missing = object()
-255 18 def reduce(function, iterable, initial=_missing, /):
-259 35 _kwd_mark = (object(),)
-266 0 
-g 325
-g 328
-g 331
-g 336
-g 341
+202 201 if not args:
+205 202 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+211 203 return self.dispatch(type(args[0]))(*args, **kw)
+220 205 def __repr__(self):
+226 206 return repr(self.__wrapped__)
+231 195 return lambda f: self.register(cls, f)
+241 0 
+251 15 _missing = object()
+254 18 def reduce(function, iterable, initial=_missing, /):
+258 35 _kwd_mark = (object(),)
+265 0 
+g 324
+g 327
+g 330
+g 335
+g 340
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py

@@ -86,15 +86,14 @@ SNK_SMALL Any Named::_make(Any iterable)
     SNK_DEF("_make", 48, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L48: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(48);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(48);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(48);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(48);
     return tmp_3;
 }
 
@@ -325,15 +324,15 @@ void typed()
     Any tmp_7 = py::dyn::box_list(big, "list[float]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(114);
     dynamic_pickle_objects::show("big", tmp_7, true);  SNK_CHECK(114);
     // L115: show("numbered", {i: i * i for i in range(1000)})
-    Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(115);
+    Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(115);
     for (std::int64_t i_2 = 0; i_2 < 1000; i_2++) {  SNK_GC();
-        py::dyn::setitem(comp_2, py::box(Int(i_2)), py::box(Int(i_2 * i_2)));  SNK_CHECK(115);
+        py::dyn::include_item(comp_2, py::box(Int(i_2)), py::box(Int(i_2 * i_2)));  SNK_CHECK(115);
     }
     dynamic_pickle_objects::show("numbered", comp_2, true);  SNK_CHECK(115);
     // L116: show("numbered", {i: i * i for i in range(2001)})
-    Any comp_3 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_3); SNK_CHECK_GC(116);
+    Any comp_3 = py::dyn::empty_dict();  SNK_KEEP(comp_3); SNK_CHECK(116);
     for (std::int64_t i_3 = 0; i_3 < 2001; i_3++) {  SNK_GC();
-        py::dyn::setitem(comp_3, py::box(Int(i_3)), py::box(Int(i_3 * i_3)));  SNK_CHECK(116);
+        py::dyn::include_item(comp_3, py::box(Int(i_3)), py::box(Int(i_3 * i_3)));  SNK_CHECK(116);
     }
     dynamic_pickle_objects::show("numbered", comp_3, true);  SNK_CHECK(116);
     // L117: show("one", [[5], {"k": 1}])

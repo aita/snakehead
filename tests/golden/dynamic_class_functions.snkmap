@@ -26,8 +26,8 @@ f 105 132 31 m
 141 42 def twice(self):
 143 43 return self.a * 2
 147 39 class I(NamedTuple):
-f 148 162 39 _make
-165 51 def reads(c, o):
+f 148 161 39 _make
+164 51 def reads(c, o):
 175 52 g = c.m
 176 53 out = [hasattr(c, n) for n in ("m", "__len__", "s", "zz", "v")]
 186 54 try:
@@ -48,7 +48,7 @@ l 189 192
 219 62 getattr(c, "__len__")(o),
 220 63 callable(g),
 221 64 getattr(c, "zz", None),
-f 166 222 51 reads
+f 165 222 51 reads
 224 71 table = {"m": B.m, "v": lambda o: o.v}
 f 225 233 71 <lambda>
 f 236 244 71 <lambda>

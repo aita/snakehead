@@ -124,7 +124,7 @@ SNK_SMALL Any L::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     Any tmp_2 = py::dyn::method_there(site_snk_special_call_1, tmp_1);
             SNK_KEEP(tmp_2); SNK_CHECK(13);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_KEEP(tmp_3); SNK_CHECK(13);
     Any tmp_4 = py::dyn::run(py::dyn::Op(36), "_snk_special___call__/*", {tmp_2, a, tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
     return tmp_4;
@@ -553,13 +553,13 @@ SNK_SMALL Any k(Any o)
 
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_x_3{"x"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L126: return o.x(3), hasattr(o, "x"), callable(o.x)
     Any tmp_1 = py::dyn::callmethod(site_x_1, o, {py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(126);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("x"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
-    Any tmp_3 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
+    Any tmp_2 = py::box(py::dyn::hasattr_of(site_x_2, o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
+    Any tmp_3 = py::dyn::getattr(site_x_3, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(o, tmp_3); SNK_CHECK_GC(126);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});

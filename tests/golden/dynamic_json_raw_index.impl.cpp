@@ -34,6 +34,7 @@ Any of(str text, Int idx)
 {
     SNK_DEF("of", 8, Any);
 
+    static constinit const py::dyn::Site site_pos_1{"pos"};
     Any result = {};
     bool returning = false;
             SNK_ROOTS(text, idx, result, (::snk::json::decoder::JSONDecoder*) jsondecoder_1,
@@ -52,10 +53,9 @@ Any of(str text, Int idx)
         // L12: return type(e).__name__, str(e), getattr(e, "pos", None)
         Any tmp_1 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_1); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(e), py::box(str("pos")), Any()});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        Any tmp_4 = py::dyn::getattr_or(site_pos_1, py::box(e), Any());
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         result = py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_3, tmp_4});
                 SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_GC();
         returning = true;

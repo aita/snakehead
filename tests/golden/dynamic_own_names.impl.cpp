@@ -170,9 +170,8 @@ void p(tuple_of<Any> _dyn_a, Optional<py::str> sep, Optional<py::str> end)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(py::str("sep")), std::visit([](const auto& v) { return py::box(v); }, sep),
             py::box(py::str("end")), std::visit([](const auto& v) { return py::box(v); }, end)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, a, tmp_2});
-            SNK_DROP(_dyn_a, a, end, sep, tmp_1, tmp_2); SNK_CHECK_GC(14);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, end, sep); SNK_CHECK_GC(14);
+    py::dyn::call_spread(tmp_1, a, tmp_2);  SNK_CHECK(14);
 }
 
 // L24: def f(x):
@@ -194,18 +193,20 @@ Any m(Any v)
 
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_x_3{"x"};
+    static constinit const py::dyn::Site site_x_4{"x"};
     bool matched = false;
             SNK_ROOTS(v, (Any) part_object, (Any) tmp_1, (Int) tmp_3, (Any) part_object_2,
                     (Any) tmp_4);
     if (py::any_is_object<Pt>(v)) {
         Any part_object = v;  SNK_KEEP(part_object);
         // L38: Pt(1)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(py::str("x"))});
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_x_1, part_object));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
         if (tmp_2) {
             Int tmp_3 = py::dyn::is_exactly<Pt>(part_object) ? py::dyn::as_a<Pt>(part_object)->x
-                    : py::dyn::attr_as<Int>(site_x_1, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(38);
+                    : py::dyn::attr_as<Int>(site_x_2, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(38);
             if (tmp_3 == 1) {
                 matched = true;
                 return py::box(py::str("one"));
@@ -218,12 +219,12 @@ Any m(Any v)
         if (py::any_is_object<Pt>(v)) {
             Any part_object_2 = v;  SNK_KEEP(part_object_2);
             // L39: Pt(x=y)
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {part_object_2, py::box(py::str("x"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+            Any tmp_4 = py::box(py::dyn::hasattr_of(site_x_3, part_object_2));
+                    SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
             bool tmp_5 = py::dyn::truth(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(39);
             if (tmp_5) {
                 Int y = py::dyn::is_exactly<Pt>(part_object_2) ? py::dyn::as_a<Pt>(part_object_2)->x
-                        : py::dyn::attr_as<Int>(site_x_2, part_object_2);  SNK_CHECK(39);
+                        : py::dyn::attr_as<Int>(site_x_4, part_object_2);  SNK_CHECK(39);
                 matched = true;
                 return py::box(y);
             }

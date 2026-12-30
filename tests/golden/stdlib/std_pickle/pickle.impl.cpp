@@ -64,6 +64,7 @@ void Pickler::init_(Any file, Optional<Int> protocol, bool fix_imports)
 {
     SNK_LIB_FRAME(void);
 
+    static constinit const py::dyn::Site site_write_1{"write"};
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, file, protocol, name, (Any) _protocol_1,
                     (Writer_*) _writer_1, (Any) tmp_1, (py::shadow::ErasedWide) held,
@@ -78,8 +79,7 @@ void Pickler::init_(Any file, Optional<Int> protocol, bool fix_imports)
             0) = py::stored<Any>(this, py::box(_writer_1));
     // L1873: if not hasattr(file, "write"):
     //            raise TypeError("file must have a 'write' attribute")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {file, py::box(str("write"))});
-            SNK_KEEP(tmp_1); SNK_CHECK(1873);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_write_1, file));  SNK_KEEP(tmp_1); SNK_CHECK(1873);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(1873);
     if (!tmp_2) {
         // L1874: raise TypeError("file must have a 'write' attribute")
@@ -5748,12 +5748,10 @@ Any Reader_::make(Any cls, Any args)
         }
         plans = py::box(value_1);  SNK_KEEP(plans);
         // L909: x = cls(*args)
-        Any tmp_25 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_25); SNK_CHECK(909);
+        Any tmp_25 = py::dyn::positional_of(args);  SNK_KEEP(tmp_25); SNK_CHECK(909);
         Any tmp_26 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_26); SNK_CHECK(909);
-        x = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_25, tmp_26});
-                SNK_KEEP(x); SNK_CHECK(909);
+        x = py::dyn::call_spread(cls, tmp_25, tmp_26);  SNK_KEEP(x); SNK_CHECK(909);
         Int count910_27 = 0;  SNK_KEEP(count910_27);
         Any counted910_27;  SNK_KEEP(counted910_27);
         // L910: for i, plan in enumerate(plans):
@@ -12219,12 +12217,11 @@ Any _call(Any func, Any args)
     Any n = py::dyn::unbound();
     Any first = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), func, args, n, first, c, (Any) tmp_1, (Any) tmp_5, (Any) tmp_6,
-                    (Int) tmp_8, (Any) value_1, (Any) value_2, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_18, (Any) tmp_23, (Any) tmp_26, (Any) tmp_27, (Any) value_4,
-                    (Any) tmp_31, (Any) value_6, (Any) tmp_39, (Any) tmp_50, (Any) tmp_51,
-                    (Any) tmp_53, (Any) tmp_65, (Any) tmp_66, (Any) tmp_74, (Any) tmp_75,
-                    (Any) tmp_83, (Any) tmp_84, (Any) tmp_86, (Any) value_11, (Any) snk_u,
+            SNK_ROOTS_IN(py::ctx(), func, args, n, first, c, (Any) tmp_1, (Any) tmp_5, (Int) tmp_8,
+                    (Any) value_1, (Any) value_2, (Any) tmp_11, (Any) tmp_12, (Any) tmp_18,
+                    (Any) tmp_23, (Any) tmp_26, (Any) tmp_27, (Any) value_4, (Any) tmp_31,
+                    (Any) value_6, (Any) tmp_39, (Any) tmp_50, (Any) tmp_53, (Any) tmp_65,
+                    (Any) tmp_74, (Any) tmp_83, (Any) tmp_86, (Any) value_11, (Any) snk_u,
                     (Any) tmp_99, (Any) tmp_100, (Any) tmp_101, (Any) tmp_103, (Any) part_chained_0,
                     (Any) part_chained_1, (Any) tmp_110, (Any) tmp_111, (Any) tmp_113,
                     (Any) tmp_114, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_4);
@@ -12259,11 +12256,9 @@ Any _call(Any func, Any args)
     }
     if (or_1) {
         // L1796: return func(*args)
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_5); SNK_CHECK(1796);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_6); SNK_CHECK(1796);
-        Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_5, tmp_6});
-                SNK_DROP(tmp_5, tmp_6); SNK_CHECK(1796);
+        Any tmp_5 = py::dyn::positional_of(args);  SNK_KEEP(tmp_5); SNK_CHECK(1796);
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(1796);
+        Any tmp_7 = py::dyn::call_spread(func, tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(1796);
         return tmp_7;
     }
     // L1797: n = len(args)
@@ -12556,7 +12551,7 @@ Any _call(Any func, Any args)
                     bool tmp_36 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK(1813);
                     Any value_6;  SNK_KEEP(value_6);
                     if (tmp_36) {
-                        Any tmp_37 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_CHECK(1813);
+                        Any tmp_37 = py::dyn::empty_dict();  SNK_CHECK(1813);
                         value_6 = tmp_37;  SNK_KEEP(value_6);
                     } else {
                         Any tmp_38 = py::dyn::run(py::dyn::Op(49), "dict", {first});
@@ -12658,12 +12653,11 @@ Any _call(Any func, Any args)
                     }
                     if (value_7) {
                         // L1816: return func(*args)
-                        Any tmp_50 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                        Any tmp_50 = py::dyn::positional_of(args);
                                 SNK_KEEP(tmp_50); SNK_CHECK(1816);
-                        Any tmp_51 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                SNK_KEEP(tmp_51); SNK_CHECK(1816);
-                        Any tmp_52 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_50, tmp_51});
-                                SNK_DROP(tmp_50, tmp_51); SNK_CHECK(1816);
+                        Any tmp_51 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(1816);
+                        Any tmp_52 = py::dyn::call_spread(func, tmp_50, tmp_51);
+                                SNK_DROP(tmp_50); SNK_CHECK(1816);
                         return tmp_52;
                     }
                 } else {
@@ -12787,13 +12781,12 @@ Any _call(Any func, Any args)
                                 }
                             }
                             // L1821: return func(*args)
-                            Any tmp_65 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                            Any tmp_65 = py::dyn::positional_of(args);
                                     SNK_KEEP(tmp_65); SNK_CHECK(1821);
                             Any tmp_66 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                    SNK_KEEP(tmp_66); SNK_CHECK(1821);
-                            Any tmp_67 = py::dyn::run(py::dyn::Op(37), "/*",
-                                    {func, tmp_65, tmp_66});
-                                    SNK_DROP(tmp_65, tmp_66); SNK_CHECK(1821);
+                                    SNK_CHECK(1821);
+                            Any tmp_67 = py::dyn::call_spread(func, tmp_65, tmp_66);
+                                    SNK_DROP(tmp_65); SNK_CHECK(1821);
                             return tmp_67;
                         }
                     } else {
@@ -12890,13 +12883,12 @@ Any _call(Any func, Any args)
                             }
                             if (value_9) {
                                 // L1824: return func(*args)
-                                Any tmp_74 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                                Any tmp_74 = py::dyn::positional_of(args);
                                         SNK_KEEP(tmp_74); SNK_CHECK(1824);
                                 Any tmp_75 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                        SNK_KEEP(tmp_75); SNK_CHECK(1824);
-                                Any tmp_76 = py::dyn::run(py::dyn::Op(37), "/*",
-                                        {func, tmp_74, tmp_75});
-                                        SNK_DROP(tmp_74, tmp_75); SNK_CHECK(1824);
+                                        SNK_CHECK(1824);
+                                Any tmp_76 = py::dyn::call_spread(func, tmp_74, tmp_75);
+                                        SNK_DROP(tmp_74); SNK_CHECK(1824);
                                 return tmp_76;
                             }
                         } else {
@@ -12990,13 +12982,12 @@ Any _call(Any func, Any args)
                                 }
                                 if (value_10) {
                                     // L1827: return func(*args)
-                                    Any tmp_83 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                                    Any tmp_83 = py::dyn::positional_of(args);
                                             SNK_KEEP(tmp_83); SNK_CHECK(1827);
                                     Any tmp_84 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                            SNK_KEEP(tmp_84); SNK_CHECK(1827);
-                                    Any tmp_85 = py::dyn::run(py::dyn::Op(37), "/*",
-                                            {func, tmp_83, tmp_84});
-                                            SNK_DROP(tmp_83, tmp_84); SNK_CHECK(1827);
+                                            SNK_CHECK(1827);
+                                    Any tmp_85 = py::dyn::call_spread(func, tmp_83, tmp_84);
+                                            SNK_DROP(tmp_83); SNK_CHECK(1827);
                                     return tmp_85;
                                 }
                             } else {

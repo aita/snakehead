@@ -632,18 +632,18 @@ l 3440 3441
 3677 748 return dict(self.items()) == other
 3684 749 return NotImplemented
 3690 751 def new_child(self, m=None, **kwargs):
-3699 755 if m is None:
-3700 756 m = kwargs
-3704 757 elif kwargs:
-3706 758 m.update(kwargs)
-3710 759 return type(self)(m, *self.maps)
+3698 755 if m is None:
+3699 756 m = kwargs
+3703 757 elif kwargs:
+3705 758 m.update(kwargs)
+3709 759 return type(self)(m, *self.maps)
 3720 762 def fromkeys(cls, iterable, value=None, /):
 3727 764 return cls(dict.fromkeys(iterable, value))
 3737 766 def copy(self):
 3745 768 return type(self)(self.maps[0].copy(), *self.maps[1:])
-3764 770 def __copy__(self):
-3769 771 return self.copy()
-3775 774 def parents(self):
+3765 770 def __copy__(self):
+3770 771 return self.copy()
+3776 774 def parents(self):
 3781 776 return type(self)(*self.maps[1:])
 3791 778 def __setitem__(self, key, value):
 3796 779 self.maps[0][key] = value
@@ -676,9 +676,9 @@ l 3909 3911
 3912 806 try:
 3914 810 return default
 3918 812 def update(self, other=(), /, **kwds):
-3930 813 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-3934 812 def update(self, other=(), /, **kwds):
-3944 814 if hasattr(other, "keys"):
+3931 813 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+3935 812 def update(self, other=(), /, **kwds):
+3945 814 if hasattr(other, "keys"):
 3951 815 for key in other.keys():
 3959 816 self[key] = other[key]
 3967 818 for key, value in other:
@@ -708,7 +708,7 @@ l 3909 3911
 4134 106 d.update(other._snk_held())
 4139 108 d.update(other)
 4144 111 def _new(cls, *args):
-4151 113 return cls(*args)
+4150 113 return cls(*args)
 4158 203 def _is_set(x):
 4162 204 name = type(x).__name__
 4169 205 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
@@ -939,39 +939,39 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 108 149 given = self.args + args if args else self.args
 119 150 if not keywords:
 122 151 return func(*given)
-131 152 return func(*given, **keywords)
-137 153 given = dict(self.keywords)
-139 154 given.update(keywords)
-141 155 return self.func(*self.args, *args, **given)
-152 157 def __repr__(self):
-163 158 args = [repr(self.func)]
-173 159 args.extend([repr(x) for x in self.args])
-186 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-205 161 return f"functools.partial({', '.join(args)})"
-211 18 def reduce(function, iterable, initial=_missing, /):
-215 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-222 18 def reduce(function, iterable, initial=_missing, /):
-226 20 try:
-228 21 it = iter(iterable)
-l 227 230
-232 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 231 235
-242 24 if initial is _missing:
-244 25 value = next(it, _missing)
-248 26 if value is _missing:
-251 27 raise TypeError("reduce() of empty iterable with no initial value")
-255 29 value = initial
-261 30 for element in it:
-264 31 value = function(value, element)
-267 32 return value
-271 0 
-281 15 _missing = object()
-284 18 def reduce(function, iterable, initial=_missing, /):
-288 35 _kwd_mark = (object(),)
-295 0 
+129 152 return func(*given, **keywords)
+133 153 given = dict(self.keywords)
+135 154 given.update(keywords)
+137 155 return self.func(*self.args, *args, **given)
+147 157 def __repr__(self):
+158 158 args = [repr(self.func)]
+168 159 args.extend([repr(x) for x in self.args])
+181 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+200 161 return f"functools.partial({', '.join(args)})"
+206 18 def reduce(function, iterable, initial=_missing, /):
+210 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+217 18 def reduce(function, iterable, initial=_missing, /):
+221 20 try:
+223 21 it = iter(iterable)
+l 222 225
+227 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 226 230
+237 24 if initial is _missing:
+239 25 value = next(it, _missing)
+243 26 if value is _missing:
+246 27 raise TypeError("reduce() of empty iterable with no initial value")
+250 29 value = initial
+256 30 for element in it:
+259 31 value = function(value, element)
+262 32 return value
+266 0 
+276 15 _missing = object()
+279 18 def reduce(function, iterable, initial=_missing, /):
+283 35 _kwd_mark = (object(),)
+290 0 
+g 339
 g 344
 g 349
-g 354
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -1002,23 +1002,23 @@ f 75 176 8 dijkstra
 210 20 return out[::-1]
 f 180 213 17 path
 224 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 225 238 26 _make
-f 243 252 26 __repr__
-255 0 
-277 3 import collections, heapq, functools, operator
-280 0 
-286 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
-298 22 print(g.dijkstra("a")[0], g.path("a", "d"))
-310 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
-351 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-g 357
-358 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-384 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
-401 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 256 426 1 <module>
-430 0 
-g 488
-g 491
-g 494
-g 514
-g 517
+f 225 236 26 _make
+f 241 250 26 __repr__
+253 0 
+275 3 import collections, heapq, functools, operator
+278 0 
+284 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+296 22 print(g.dijkstra("a")[0], g.path("a", "d"))
+308 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
+349 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+g 355
+356 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+382 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
+399 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 254 424 1 <module>
+428 0 
+g 486
+g 489
+g 492
+g 512
+g 515

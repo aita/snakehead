@@ -953,11 +953,10 @@ Any snk_u_gZd2_closure_34::operator()()
             SNK_KEEP(tmp_1); SNK_CHECK(148);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_args, py::FaultKind::NameError,
             "name 'args' is not defined"), 148);  SNK_GC(); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {dynamic_array_ops::args});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(148);
+    Any tmp_2 = py::dyn::positional_of(dynamic_array_ops::args);  SNK_KEEP(tmp_2); SNK_CHECK(148);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(148);
-    Any r = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(r); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(148);
+    Any r = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);
+            SNK_KEEP(r); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(148);
     return py::box(std::pair<Any, Any>{r, b});
 }
 

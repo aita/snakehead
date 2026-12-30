@@ -165,8 +165,8 @@ Any rd(Any t)
     Any r;
             SNK_ROOTS(t, comp, r, (Optional<str>) tmp_1, (::snk::io::StringIO*) stringio_1, (Any) f,
                     (::snk::_dyn_csv::DictReader*) dictreader_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<str>) tmp_6,
-                    (::snk::csv::Reader*) reader_1, (Any) tmp_7);
+                    (Any) tmp_3, (Any) tmp_4, (list<str>) tmp_5, (::snk::csv::Reader*) reader_1,
+                    (Any) tmp_6);
     Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(t, "str | None");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     ::snk::io::StringIO* stringio_1 =
@@ -189,19 +189,18 @@ Any rd(Any t)
             SNK_KEEP(r); SNK_CHECK_GC(12);
     Any tmp_3 = py::box(comp);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::callmethod(site_splitlines_1, t, {});  SNK_KEEP(tmp_4); SNK_CHECK(12);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
-    list<str> tmp_6 = py::dyn::to_list_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
-    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_6),
+    list<str> tmp_5 = py::dyn::given_strs(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
+    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_5),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
             SNK_KEEP(reader_1); SNK_CHECK_GC(12);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
-            SNK_KEEP(tmp_7);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
+            SNK_KEEP(tmp_6);
             SNK_DROP(dictreader_1, f, loop_1, reader_1, comp, r, stringio_1, tmp_1);
-            SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(12);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_7});
+            SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(12);
+    return py::box(std::pair<Any, Any>{tmp_3, tmp_6});
 }
 
 Iterator<Any>* _genexpr_9_69_closure_0::operator()(Any _gen_iter)

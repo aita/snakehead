@@ -211,7 +211,7 @@ Any churn()
         }
     }
     kept = py::box(comp);  SNK_KEEP(kept); SNK_GC();
-    Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(83);
+    Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(83);
     Any k_2;  SNK_KEEP(k_2);
     // L83: {k: k.n for k in kept}
     py::dyn::Loop loop_1 = py::dyn::loop(kept);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
@@ -219,22 +219,21 @@ Any churn()
         // L83: {k: k.n for k in kept}
         Any tmp_2 = py::dyn::is_a<Node>(k_2) ? py::dyn::as_a<Node>(k_2)->n
                 : py::dyn::getattr(site_n_1, k_2);  SNK_CHECK(83);
-        py::dyn::setitem(comp_2, k_2, tmp_2);  SNK_CHECK(83);
+        py::dyn::include_item(comp_2, k_2, tmp_2);  SNK_CHECK(83);
     }
             SNK_KEEP(k_2); SNK_CHECK_GC(83);
     index = comp_2;  SNK_KEEP(index);
     for (std::int64_t i = 0; i < 30; ) {  SNK_GC_POLL(84);
         const std::int64_t i_end_1 = py::range_block_end(i, 30, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Any comp_3 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                    SNK_KEEP(comp_3); SNK_CHECK(85);
+            Any comp_3 = py::dyn::empty_dict();  SNK_KEEP(comp_3); SNK_CHECK(85);
             for (std::int64_t j = 0; j < 200; ) {  SNK_GC_POLL(85);
                 const std::int64_t j_end_1 = py::range_block_end(j, 200, 1);
                 for (; j < j_end_1; j++) {  SNK_GC();
                     // L85: {Node(j): j for j in range(200)}
                     Any tmp_3 = py::box(py::init(py::make<Node>(), py::box(Int(j))));
                             SNK_KEEP(tmp_3); SNK_CHECK(85);
-                    py::dyn::setitem(comp_3, tmp_3, py::box(Int(j)));
+                    py::dyn::include_item(comp_3, tmp_3, py::box(Int(j)));
                             SNK_DROP(tmp_3); SNK_CHECK(85);
                 }
             }

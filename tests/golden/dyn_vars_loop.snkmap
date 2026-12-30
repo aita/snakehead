@@ -168,32 +168,22 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 478 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 481 118 d = _vars_in_any_order(of)
 484 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-499 125 def object_dict(of):
-504 126 if isinstance(of, type):
-515 127 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-518 128 _vars_in_any_order(of)   # (or its TypeError)
-520 129 slotted = _slotted.get(type(of))
-528 130 if slotted is None:
-530 131 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-545 132 if slotted:
-549 133 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-558 134 return ObjectDict(of)
-565 7 from _dyn_collections import DictBase
-570 0 
-574 122 _slotted = {}   # whether the classes seen have __slots__
-582 7 from _dyn_collections import DictBase
-g 643
-644 7 from _dyn_collections import DictBase
-g 646
-647 7 from _dyn_collections import DictBase
-g 649
-650 7 from _dyn_collections import DictBase
-g 652
-653 7 from _dyn_collections import DictBase
-g 655
-656 7 from _dyn_collections import DictBase
-g 658
-659 7 from _dyn_collections import DictBase
+498 125 def object_dict(of):
+504 126 if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+521 127 return ObjectDict(of)
+527 128 if isinstance(of, type):
+532 129 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+535 130 _vars_in_any_order(of)   # (or its TypeError)
+537 131 slotted = _slotted.get(type(of))
+545 132 if slotted is None:
+547 133 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+562 134 if slotted:
+566 135 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+576 136 return ObjectDict(of)
+583 7 from _dyn_collections import DictBase
+588 0 
+592 122 _slotted = {}   # whether the classes seen have __slots__
+600 7 from _dyn_collections import DictBase
 g 661
 662 7 from _dyn_collections import DictBase
 g 664
@@ -206,32 +196,44 @@ g 673
 674 7 from _dyn_collections import DictBase
 g 676
 677 7 from _dyn_collections import DictBase
-g 680
-681 7 from _dyn_collections import DictBase
-g 683
-684 7 from _dyn_collections import DictBase
-g 686
-687 7 from _dyn_collections import DictBase
-g 689
-690 7 from _dyn_collections import DictBase
-g 692
-693 7 from _dyn_collections import DictBase
-g 695
-696 7 from _dyn_collections import DictBase
+g 679
+680 7 from _dyn_collections import DictBase
+g 682
+683 7 from _dyn_collections import DictBase
+g 685
+686 7 from _dyn_collections import DictBase
+g 688
+689 7 from _dyn_collections import DictBase
+g 691
+692 7 from _dyn_collections import DictBase
+g 694
+695 7 from _dyn_collections import DictBase
 g 698
 699 7 from _dyn_collections import DictBase
 g 701
 702 7 from _dyn_collections import DictBase
 g 704
 705 7 from _dyn_collections import DictBase
-g 709
-710 7 from _dyn_collections import DictBase
+g 707
+708 7 from _dyn_collections import DictBase
+g 710
+711 7 from _dyn_collections import DictBase
 g 713
 714 7 from _dyn_collections import DictBase
 g 716
 717 7 from _dyn_collections import DictBase
 g 719
 720 7 from _dyn_collections import DictBase
+g 722
+723 7 from _dyn_collections import DictBase
+g 727
+728 7 from _dyn_collections import DictBase
+g 731
+732 7 from _dyn_collections import DictBase
+g 734
+735 7 from _dyn_collections import DictBase
+g 737
+738 7 from _dyn_collections import DictBase
 file dyn_vars_loop.cppm dyn_vars_loop.py
 30 6 class N:
 52 12 class M:
@@ -260,13 +262,13 @@ f 70 94 25 shown
 127 39 return out
 f 105 128 35 pairs
 131 0 
-154 13 z = 1
-157 42 n = N(a=1, b="x")
-164 43 n.c = 3
-167 44 print(pairs(n), pairs(N()))
-173 45 m = M()
-177 46 m.q = 2
-180 47 setattr(m, "r", [3])
+155 13 z = 1
+158 42 n = N(a=1, b="x")
+165 43 n.c = 3
+168 44 print(pairs(n), pairs(N()))
+175 45 m = M()
+179 46 m.q = 2
+182 47 setattr(m, "r", [3])
 186 48 m.a = "changed"
 193 49 print(pairs(m), pairs(M()))
 200 50 k = K()

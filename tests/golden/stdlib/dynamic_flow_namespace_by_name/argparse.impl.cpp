@@ -1350,8 +1350,8 @@ Any Section_::format_help()
     Any heading = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, join, item_help, current_indent, heading_text, t, heading,
                     (list<Any>) comp, (Any) item173_42, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
-                    (Any) snk_u, (Any) tmp_8, (str) tmp_9, (Any) tmp_10, (str) tmp_11, (str) tmp_12,
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4, (Any) snk_u,
+                    (Any) tmp_8, (str) tmp_9, (Any) tmp_10, (str) tmp_11, (str) tmp_12,
                     (Any) tmp_13, (str) tmp_14);
     if (!this->parent.is_none()) {
         static_cast<void>(py::dyn::is_a_plainly<HelpFormatter>(this->formatter)
@@ -1366,11 +1366,9 @@ Any Section_::format_help()
     while (loop_1.next(item173_42)) {  SNK_KEEP(item173_42);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item173_42, 2));  SNK_KEEP(held);
         auto& [func, args] = held;  SNK_CHECK(173);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK(173);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(173);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(173);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(173);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(173);
+        Any tmp_3 = py::dyn::call_spread(func, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(173);
         comp.append(tmp_3);  SNK_CHECK(173);
     }
             SNK_KEEP(item173_42); SNK_CHECK(173);
@@ -5123,9 +5121,8 @@ ArgumentParser* SubParsersAction_::add_parser(Any name, Any deprecated, dict<str
 
     // L1264: parser = self._parser_class(**kwargs)
     Any snk_u_1 = py::box(this);  SNK_KEEP(snk_u_1);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_10); SNK_CHECK(1264);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-            SNK_KEEP(tmp_11); SNK_CHECK(1264);
+    Any tmp_10 = py::dyn::no_arguments();  SNK_KEEP(tmp_10); SNK_CHECK(1264);
+    Any tmp_11 = py::dyn::keywords_of(kwargs);  SNK_KEEP(tmp_11); SNK_CHECK(1264);
     parser = py::dyn::run(py::dyn::Op(36), "_parser_class/*", {snk_u_1, tmp_10, tmp_11});
             SNK_KEEP(parser); SNK_CHECK(1264);
     if (!choice_action.is_none()) {
@@ -5513,14 +5510,17 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     static constinit const py::dyn::Site site_nargs_1{"nargs"};
     static constinit const py::dyn::Site site_type_1{"type"};
     static constinit const py::dyn::Site site_type_2{"type"};
+    static constinit const py::dyn::Site site_get_validation_formatter_1{
+            "_get_validation_formatter"};
+    static constinit const py::dyn::Site site_get_validation_formatter_2{
+            "_get_validation_formatter"};
     static constinit const py::dyn::Site site_format_args_1{"_format_args"};
             SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwargs, (Any) args, (Any) kwargs,
                     (Any) chars, (Any) dest, (Any) action_name, (Any) action_class, (Any) action,
                     (Any) type_func, (Any) formatter, (Any) tmp_3, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_14, (Any) tmp_15, (str) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22, (str) tmp_24,
-                    (Any) registry_name, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (str) tmp_29,
-                    (str) tmp_30, (Any) tmp_31);
+                    (Any) registry_name, (Any) tmp_25, (Any) tmp_26, (str) tmp_29, (str) tmp_30);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
@@ -5616,16 +5616,14 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
         // L1504: kwargs = self._get_positional_kwargs(*args, **kwargs)
         Any tmp_8 = py::dyn::method_there(site_get_positional_kwargs_1, py::box(this));
                 SNK_KEEP(tmp_8); SNK_CHECK(1504);
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-                SNK_KEEP(tmp_9); SNK_CHECK(1504);
+        Any tmp_9 = py::dyn::keywords_of(kwargs);  SNK_KEEP(tmp_9); SNK_CHECK(1504);
         kwargs = py::dyn::run(py::dyn::Op(36), "_get_positional_kwargs/*", {tmp_8, args, tmp_9});
                 SNK_KEEP(kwargs); SNK_DROP(tmp_8, tmp_9); SNK_CHECK(1504);
     } else {
         // L1508: kwargs = self._get_optional_kwargs(*args, **kwargs)
         Any tmp_10 = py::dyn::method_there(site_get_optional_kwargs_1, py::box(this));
                 SNK_KEEP(tmp_10); SNK_CHECK(1508);
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-                SNK_KEEP(tmp_11); SNK_CHECK(1508);
+        Any tmp_11 = py::dyn::keywords_of(kwargs);  SNK_KEEP(tmp_11); SNK_CHECK(1508);
         kwargs = py::dyn::run(py::dyn::Op(36), "_get_optional_kwargs/*", {tmp_10, args, tmp_11});
                 SNK_KEEP(kwargs); SNK_DROP(tmp_10, tmp_11); SNK_CHECK(1508);
     }
@@ -5672,11 +5670,9 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
                 1522);
     }
     // L1523: action = action_class(**kwargs)
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_18); SNK_CHECK(1523);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-            SNK_KEEP(tmp_19); SNK_CHECK(1523);
-    action = py::dyn::run(py::dyn::Op(37), "/*", {action_class, tmp_18, tmp_19});
-            SNK_KEEP(action); SNK_CHECK(1523);
+    Any tmp_18 = py::dyn::no_arguments();  SNK_KEEP(tmp_18); SNK_CHECK(1523);
+    Any tmp_19 = py::dyn::keywords_of(kwargs);  SNK_KEEP(tmp_19); SNK_CHECK(1523);
+    action = py::dyn::call_spread(action_class, tmp_18, tmp_19);  SNK_KEEP(action); SNK_CHECK(1523);
 
     // L1527: if not action.option_strings and action.nargs == 0:
     //            raise ValueError(f'action {action_name!r} is not valid for positional arguments')
@@ -5708,7 +5704,8 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     // L1532: if not callable(type_func):
     //            raise TypeError(f'{type_func!r} is not callable')
     Any tmp_27 = py::dyn::run(py::dyn::Op(49), "callable", {type_func});
-            SNK_KEEP(tmp_27); SNK_CHECK(1532);
+            SNK_DROP(registry_name, tmp_15, tmp_18, tmp_19, tmp_20, tmp_25, tmp_26);
+            SNK_CHECK(1532);
     bool tmp_28 = py::dyn::truth(tmp_27);  SNK_CHECK(1532);
     if (!tmp_28) {
         // L1533: raise TypeError(f'{type_func!r} is not callable')
@@ -5735,14 +5732,13 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     //                formatter._format_args(action, None)
     //            except TypeError:
     //                raise ValueError("length of metavar tuple does not match nargs")
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(this), py::box(str("_get_validation_formatter"))});
-            SNK_KEEP(tmp_31); SNK_CHECK(1540);
+    Any tmp_31 = py::box(py::dyn::hasattr_of(site_get_validation_formatter_1, py::box(this)));
+            SNK_CHECK(1540);
     bool tmp_32 = py::dyn::truth(tmp_31);  SNK_CHECK(1540);
     if (tmp_32) {
         // L1541: formatter = getattr(self, '_get_validation_formatter')()
-        Any tmp_33 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(this), py::box(str("_get_validation_formatter"))});  SNK_CHECK(1541);
+        Any tmp_33 = py::dyn::getattr(site_get_validation_formatter_2, py::box(this));
+                SNK_CHECK(1541);
         formatter = py::dyn::call(tmp_33, {});  SNK_KEEP(formatter); SNK_CHECK(1541);
         SNK_TRY {
             static_cast<void>(py::dyn::is_a_plainly<HelpFormatter>(formatter)
@@ -5755,8 +5751,6 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
                     py::box(str("length of metavar tuple does not match nargs"))), 1545);
         } SNK_END_TRY
     }
-            SNK_DROP(registry_name, tmp_15, tmp_18, tmp_19, tmp_20, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_31);
     _check_help(action);  SNK_CHECK(1546);
     // L1547: return self._add_action(action)
     Any _add_action_1 = _add_action(action);  SNK_CHECK(1547);
@@ -5771,7 +5765,7 @@ ArgumentGroup_* ActionsContainer_::add_argument_group(tuple_of<Any> _dyn_args,
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwargs, (Any) args, (Any) kwargs,
-                    (Any) group, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+                    (Any) group, (Any) snk_u, (Any) tmp_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
@@ -5781,10 +5775,9 @@ ArgumentGroup_* ActionsContainer_::add_argument_group(tuple_of<Any> _dyn_args,
     Any snk_u = py::box(&ArgumentGroup_::descriptor);  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(this), args});
             SNK_KEEP(tmp_1); SNK_CHECK(1550);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(1550);
-    group = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(group); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK(1550);
+    Any tmp_2 = py::dyn::keywords_of(kwargs);  SNK_CHECK(1550);
+    group = py::dyn::call_spread(snk_u, tmp_1, tmp_2);
+            SNK_KEEP(group); SNK_DROP(snk_u, tmp_1); SNK_CHECK(1550);
     py::dyn::callmethod(site_append_1, this->_action_groups, {group});  SNK_CHECK(1551);
     // L1552: return group
     ArgumentGroup_* tmp_3 = py::dyn::to_object<ArgumentGroup_>(group, false);  SNK_CHECK(1552);
@@ -5798,7 +5791,7 @@ MutuallyExclusiveGroup_* ActionsContainer_::add_mutually_exclusive_group(dict<st
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS_IN(py::ctx(), this, _dyn_kwargs, (Any) kwargs, (Any) group, (Any) snk_u,
-                    (Any) tmp_1, (Any) tmp_2);
+                    (Any) tmp_1);
 
     Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs);
     Any group = py::dyn::unbound();  SNK_KEEP(group);
@@ -5806,10 +5799,9 @@ MutuallyExclusiveGroup_* ActionsContainer_::add_mutually_exclusive_group(dict<st
     Any snk_u = py::box(&MutuallyExclusiveGroup_::descriptor);  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*0", {py::box(this)});
             SNK_KEEP(tmp_1); SNK_CHECK(1555);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(1555);
-    group = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(group); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK(1555);
+    Any tmp_2 = py::dyn::keywords_of(kwargs);  SNK_CHECK(1555);
+    group = py::dyn::call_spread(snk_u, tmp_1, tmp_2);
+            SNK_KEEP(group); SNK_DROP(snk_u, tmp_1); SNK_CHECK(1555);
     py::dyn::callmethod(site_append_1, this->_mutually_exclusive_groups, {group});  SNK_CHECK(1556);
     // L1557: return group
     MutuallyExclusiveGroup_* tmp_3 = py::dyn::to_object<MutuallyExclusiveGroup_>(group, false);
@@ -6508,9 +6500,12 @@ void ActionsContainer_::_check_help(Any action)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_help_1{"help"};
+    static constinit const py::dyn::Site site_get_validation_formatter_1{
+            "_get_validation_formatter"};
+    static constinit const py::dyn::Site site_get_validation_formatter_2{
+            "_get_validation_formatter"};
     static constinit const py::dyn::Site site_expand_help_1{"_expand_help"};
-    Any formatter = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, action, formatter, (Any) tmp_1, (Any) tmp_3);
+    Any formatter = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, action, formatter);
     // L1729: if action.help and hasattr(self, "_get_validation_formatter"):
     //            formatter = getattr(self, '_get_validation_formatter')()
     //            try:
@@ -6518,17 +6513,16 @@ void ActionsContainer_::_check_help(Any action)
     //            except (ValueError, TypeError, KeyError) as exc:
     //                raise ValueError('badly formed help string') from exc
     Any tmp_1 = py::dyn::is_a<Action>(action) ? py::dyn::as_a<Action>(action)->help
-            : py::dyn::getattr(site_help_1, action);  SNK_KEEP(tmp_1); SNK_CHECK(1729);
+            : py::dyn::getattr(site_help_1, action);  SNK_CHECK(1729);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(1729);
     if (tmp_2) {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {py::box(this), py::box(str("_get_validation_formatter"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(1729);
+        Any tmp_3 = py::box(py::dyn::hasattr_of(site_get_validation_formatter_1, py::box(this)));
+                SNK_CHECK(1729);
         bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(1729);
         if (tmp_4) {
             // L1730: formatter = getattr(self, '_get_validation_formatter')()
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "getattr",
-                    {py::box(this), py::box(str("_get_validation_formatter"))});  SNK_CHECK(1730);
+            Any tmp_5 = py::dyn::getattr(site_get_validation_formatter_2, py::box(this));
+                    SNK_CHECK(1730);
             formatter = py::dyn::call(tmp_5, {});  SNK_KEEP(formatter); SNK_CHECK(1730);
             SNK_TRY {
                 static_cast<void>(py::dyn::is_a_plainly<HelpFormatter>(formatter)
@@ -6758,7 +6752,7 @@ SubParsersAction_* ArgumentParser::add_subparsers(dict<str, Any> _dyn_kwargs)
             SNK_ROOTS_IN(py::ctx(), this, _dyn_kwargs, (Any) kwargs, (Any) title, (Any) description,
                     (Any) formatter, (Any) positionals, (Any) groups, (Any) parsers_class,
                     (Any) action, (Any) tmp_1, (Any) tmp_4, (ArgumentGroup_*) add_argument_group_1,
-                    (Any) tmp_5, (Any) snk_u, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
+                    (Any) tmp_5, (Any) snk_u, (Any) tmp_7, (Any) tmp_8);
 
     Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs);
     Any title = py::dyn::unbound();  SNK_KEEP(title);
@@ -6866,12 +6860,12 @@ SubParsersAction_* ArgumentParser::add_subparsers(dict<str, Any> _dyn_kwargs)
     parsers_class = _pop_action_class(kwargs, py::box(str("parsers")));
             SNK_KEEP(parsers_class); SNK_CHECK(1935);
     // L1936: action = parsers_class(option_strings=[], **kwargs)
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_8); SNK_CHECK(1936);
+    Any tmp_8 = py::dyn::no_arguments();  SNK_KEEP(tmp_8); SNK_CHECK(1936);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*01",
             {py::box(str("option_strings")), py::box(list<Any>::to_fill()), kwargs});
-            SNK_KEEP(tmp_9); SNK_CHECK(1936);
-    action = py::dyn::run(py::dyn::Op(37), "/*", {parsers_class, tmp_8, tmp_9});
-            SNK_KEEP(action); SNK_DROP(tmp_1, tmp_5, tmp_8, tmp_9); SNK_CHECK(1936);
+            SNK_DROP(tmp_1, tmp_5); SNK_CHECK(1936);
+    action = py::dyn::call_spread(parsers_class, tmp_8, tmp_9);
+            SNK_KEEP(action); SNK_DROP(tmp_8); SNK_CHECK(1936);
     // L1937: action._color = self.color
     SNK_REQUIRE(py::field_set_ok(this, &ArgumentParser::fields_set_, 9, "color"), 1937);
     static_cast<void>(py::dyn::is_exactly<SubParsersAction_>(action)

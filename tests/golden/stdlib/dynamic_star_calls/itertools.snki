@@ -2,4 +2,4 @@ snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes function, iterable
-cpp-interface a7b8cdb1bf5f0267e7f7e13b7451c25a
+cpp-interface 506aa5ec58dbac0e39e5ed0f1f0f72df

@@ -159,15 +159,15 @@ g 331
 480 127 def __contains__(self, value):
 485 128 return value in self._snk_l
 494 131 def __getitem__(self, i):
-503 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+504 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 509 133 return i._snk_get(self._snk_l)
 519 134 return self._snk_l[i]
 538 136 def __setitem__(self, i, value):
-549 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+550 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 558 138 i._snk_set(self._snk_l, value)
 566 140 self._snk_l[i] = value
 584 142 def __delitem__(self, i):
-595 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+596 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 604 144 i._snk_del(self._snk_l)
 612 146 del self._snk_l[i]
 630 148 def __eq__(self, other):
@@ -441,125 +441,125 @@ c 352 383 36 <genexpr>
 421 25 def tried(f, *args):
 431 26 try:
 433 27 return f(*args)
-l 432 441
-444 29 return type(e).__name__, str(e)
-l 442 450
-451 26 try:
-f 422 454 25 tried
-456 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-f 457 461 33 <genexpr>
-463 36 r.extend(x for x in (7, 8))
-f 464 468 36 <genexpr>
-470 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-f 471 481 47 <lambda>
-f 484 494 47 <lambda>
-f 497 508 47 <lambda>
-f 511 521 47 <lambda>
-f 524 532 47 <lambda>
-f 535 542 47 <lambda>
-544 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
-f 545 553 48 <lambda>
-f 556 566 48 <lambda>
-f 569 582 48 <lambda>
-584 59 m.sort(key=lambda x: -x, reverse=True)
-f 585 591 59 <lambda>
-593 61 print(tried(lambda: Row([1, "a"]).sort()))
-f 594 607 61 <lambda>
-610 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-679 0 
-686 11 def __init__(self, name, items=()):
-690 32 r = Row()
-696 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-728 34 r.extend((1, 2))
-734 35 r.extend("xy")
-740 36 r.extend(x for x in (7, 8))
-753 37 r += {9: 0}
-759 38 r += range(2)
-764 39 r.append(r)
-771 40 print(len(r), r[7], r[-1] is r)
-778 41 r.pop()
-780 42 print(r.pop(Two(1)), r.pop(True), r.pop(-1), r)
-799 43 r.insert(Two(1), "in")
-807 44 r.insert(True, "one")
-813 45 r.insert(-100, "first")
-820 46 print(r, r[Two(2)], r[True], r.index(7), r.index(7, 2, 99), r.count("x"))
-840 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 843
-844 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 848
-849 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 853
-854 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 858
-859 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 863
-864 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 868
-869 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 873
-874 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 878
-879 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 883
-884 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-892 49 print(tried(bad))
-899 50 m = Row([3, 1, 2])
-904 51 kept = m
-906 52 m *= 2
-910 53 print(m is kept, m, m * 0, 2 * Row([1]))
-922 54 m *= -1
-926 55 print(m, m is kept)
-929 56 m.extend([3, 1, 2])
-936 57 m.sort()
-937 58 print(m)
-939 59 m.sort(key=lambda x: -x, reverse=True)
-g 943
-944 59 m.sort(key=lambda x: -x, reverse=True)
-947 60 print(m)
-949 61 print(tried(lambda: Row([1, "a"]).sort()))
-g 952
-953 61 print(tried(lambda: Row([1, "a"]).sort()))
-957 62 m.__init__([9])
-959 63 print(m)
-960 64 m.__init__()
-962 65 print(m, m == [], bool(m))
-966 66 m.__init__(m)
-968 67 print(m)
-970 68 print(Named("n"), Named("n").name, Named("n", [1, 2]), len(Named("e", "")))
-986 69 again = Named("n", [1])
-990 70 again.append(2)
-997 71 print(again, again + [3], [0] + again, again == [1, 2], again < [2])
-1007 72 again.extend(again)
-1013 73 print(again)
-1015 74 again += again
-1019 75 print(len(again), list(reversed(again))[:2], sum(again), 2 in again)
-1033 90 b = Bag(a=1)
-1038 91 b.__init__({"b": 2}, c=3)
-1045 92 print(b, len(b), b.get("a"), sorted(b))
-1053 93 c = Counts(4)
-1057 94 c["x"] = c["x"] + 1
-1062 95 print(c, c["y"], c.start, "y" in c)
-1075 112 again = Kept([1, 2, 3])
-1080 113 again.__init__([9])
-1083 114 print(again, len(again))
-1085 115 again.__init__()
-1086 116 print(again)
-1088 117 kept = KeptDict([("k", 1)], y=2)
-1094 118 kept.__init__(w=3)
-1097 119 print(kept, sorted(kept))
-f 611 1113 1 <module>
-1117 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1311
-1312 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1332
-1333 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1335
-1336 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1369
-1370 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1372
-1373 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1395
-1396 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1420
-1421 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+l 432 439
+442 29 return type(e).__name__, str(e)
+l 440 448
+449 26 try:
+f 422 452 25 tried
+454 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
+f 455 459 33 <genexpr>
+461 36 r.extend(x for x in (7, 8))
+f 462 466 36 <genexpr>
+468 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+f 469 479 47 <lambda>
+f 482 492 47 <lambda>
+f 495 506 47 <lambda>
+f 509 519 47 <lambda>
+f 522 530 47 <lambda>
+f 533 540 47 <lambda>
+542 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
+f 543 551 48 <lambda>
+f 554 564 48 <lambda>
+f 567 580 48 <lambda>
+582 59 m.sort(key=lambda x: -x, reverse=True)
+f 583 589 59 <lambda>
+591 61 print(tried(lambda: Row([1, "a"]).sort()))
+f 592 605 61 <lambda>
+608 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+677 0 
+684 11 def __init__(self, name, items=()):
+688 32 r = Row()
+694 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
+726 34 r.extend((1, 2))
+732 35 r.extend("xy")
+738 36 r.extend(x for x in (7, 8))
+751 37 r += {9: 0}
+757 38 r += range(2)
+762 39 r.append(r)
+769 40 print(len(r), r[7], r[-1] is r)
+776 41 r.pop()
+778 42 print(r.pop(Two(1)), r.pop(True), r.pop(-1), r)
+797 43 r.insert(Two(1), "in")
+805 44 r.insert(True, "one")
+811 45 r.insert(-100, "first")
+818 46 print(r, r[Two(2)], r[True], r.index(7), r.index(7, 2, 99), r.count("x"))
+838 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 841
+842 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 846
+847 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 851
+852 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 856
+857 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 861
+862 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 866
+867 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 871
+872 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 876
+877 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 881
+882 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+890 49 print(tried(bad))
+897 50 m = Row([3, 1, 2])
+902 51 kept = m
+904 52 m *= 2
+908 53 print(m is kept, m, m * 0, 2 * Row([1]))
+920 54 m *= -1
+924 55 print(m, m is kept)
+927 56 m.extend([3, 1, 2])
+934 57 m.sort()
+935 58 print(m)
+937 59 m.sort(key=lambda x: -x, reverse=True)
+g 941
+942 59 m.sort(key=lambda x: -x, reverse=True)
+945 60 print(m)
+947 61 print(tried(lambda: Row([1, "a"]).sort()))
+g 950
+951 61 print(tried(lambda: Row([1, "a"]).sort()))
+955 62 m.__init__([9])
+957 63 print(m)
+958 64 m.__init__()
+960 65 print(m, m == [], bool(m))
+964 66 m.__init__(m)
+966 67 print(m)
+968 68 print(Named("n"), Named("n").name, Named("n", [1, 2]), len(Named("e", "")))
+984 69 again = Named("n", [1])
+988 70 again.append(2)
+995 71 print(again, again + [3], [0] + again, again == [1, 2], again < [2])
+1005 72 again.extend(again)
+1011 73 print(again)
+1013 74 again += again
+1017 75 print(len(again), list(reversed(again))[:2], sum(again), 2 in again)
+1031 90 b = Bag(a=1)
+1036 91 b.__init__({"b": 2}, c=3)
+1043 92 print(b, len(b), b.get("a"), sorted(b))
+1051 93 c = Counts(4)
+1055 94 c["x"] = c["x"] + 1
+1060 95 print(c, c["y"], c.start, "y" in c)
+1073 112 again = Kept([1, 2, 3])
+1078 113 again.__init__([9])
+1081 114 print(again, len(again))
+1083 115 again.__init__()
+1084 116 print(again)
+1086 117 kept = KeptDict([("k", 1)], y=2)
+1092 118 kept.__init__(w=3)
+1095 119 print(kept, sorted(kept))
+f 609 1111 1 <module>
+1115 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1309
+1310 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1330
+1331 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1333
+1334 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1367
+1368 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1370
+1371 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1393
+1394 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1418
+1419 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""

@@ -31,10 +31,10 @@ file itertools.cppm ../../stdlib/itertools.py
 170 113 total = first[0]
 173 114 yield total
 178 115 for element in it:
-247 661 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-303 666 for a, b in iterable:
-307 667 yield function(a, b)
-340 666 for a, b in iterable:
+247 662 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+303 667 for a, b in iterable:
+307 668 yield function(a, b)
+340 667 for a, b in iterable:
 405 402 def _take[T](it: Iterator[T]) -> list[T]:
 412 403 for x in it:
 414 404 return [x]
@@ -192,47 +192,47 @@ f 347 356 121 __delitem__
 370 84 print(repr(x), type(x).__name__)
 f 366 374 83 show
 377 0 
-415 5 import functools
-416 6 import itertools
-417 0 
-420 87 show((V(1) + 2.5).x)
-424 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-g 430
-431 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-438 89 show((S(1) + 2).x)
-442 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-g 448
-449 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-457 91 show((N(1) - 2).x)
-461 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-g 469
-470 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-484 93 show((2 * R(1)).x)
-489 94 show((R(1) * 2).x)
-493 95 show(math.prod([R(4)], start=2.5).x)
-499 96 show((T(1) + 2.5).x)
-503 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-g 509
-510 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-518 98 show((D(1) + 2.5).x)
-521 99 held = {"k": [D(1), 2]}
-527 100 show(functools.reduce(operator.add, held["k"]).x)
-g 533
-534 100 show(functools.reduce(operator.add, held["k"]).x)
-542 101 show((L(1) + 2.5).x)
-545 102 box = Box([L(1)])
-548 103 box.xs.append(2)
-551 104 show(functools.reduce(operator.add, box.xs).x)
-g 557
-558 104 show(functools.reduce(operator.add, box.xs).x)
-564 105 show((A(1) + 2.5).x)
-567 106 mixed = [A(1), 2]
-572 107 mixed = mixed if len(mixed) > 1 else 3
-578 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 586
-587 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-l 592 598
-l 599 600
+416 5 import functools
+417 6 import itertools
+418 0 
+421 87 show((V(1) + 2.5).x)
+425 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+g 431
+432 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+439 89 show((S(1) + 2).x)
+443 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+g 449
+450 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+458 91 show((N(1) - 2).x)
+462 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+g 470
+471 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+485 93 show((2 * R(1)).x)
+490 94 show((R(1) * 2).x)
+494 95 show(math.prod([R(4)], start=2.5).x)
+500 96 show((T(1) + 2.5).x)
+504 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+g 510
+511 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+519 98 show((D(1) + 2.5).x)
+522 99 held = {"k": [D(1), 2]}
+528 100 show(functools.reduce(operator.add, held["k"]).x)
+g 534
+535 100 show(functools.reduce(operator.add, held["k"]).x)
+543 101 show((L(1) + 2.5).x)
+546 102 box = Box([L(1)])
+549 103 box.xs.append(2)
+552 104 show(functools.reduce(operator.add, box.xs).x)
+g 558
+559 104 show(functools.reduce(operator.add, box.xs).x)
+565 105 show((A(1) + 2.5).x)
+568 106 mixed = [A(1), 2]
+573 107 mixed = mixed if len(mixed) > 1 else 3
+579 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 587
+588 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+l 598 603
+l 604 605
 609 130 print((Kept(1) + 2.5).x)
 612 131 d = Dropper()
 613 132 del d[Kept(4)]

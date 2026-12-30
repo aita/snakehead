@@ -96,7 +96,7 @@ Any deep(Any o, Any f)
         or_1 = tmp_1;
     }
     if (or_1) {
-        Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(17);
+        Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(17);
         Any item17_63;  SNK_KEEP(item17_63);
         Any tmp_2 = py::dyn::callmethod(site_items_1, o, {});  SNK_CHECK(17);
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(17);
@@ -105,7 +105,7 @@ Any deep(Any o, Any f)
             auto& [k, v_2] = held;  SNK_CHECK(17);
             Any deep_2 = dynamic_default_calls_later::deep(k, f);  SNK_KEEP(deep_2); SNK_CHECK(17);
             Any deep_3 = dynamic_default_calls_later::deep(v_2, f);  SNK_CHECK(17);
-            py::dyn::setitem(comp_2, deep_2, deep_3);  SNK_DROP(deep_2); SNK_CHECK(17);
+            py::dyn::include_item(comp_2, deep_2, deep_3);  SNK_DROP(deep_2); SNK_CHECK(17);
         }
                 SNK_DROP(loop_2, item17_63); SNK_CHECK_GC(17);
         return comp_2;

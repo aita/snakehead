@@ -1,5 +1,5 @@
 [../../stdlib/itertools.py]
-starmap: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 661 is a generator, whose call allocates its frame
+starmap: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 662 is a generator, whose call allocates its frame
 [../../stdlib/operator.py]
 mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
 [../../stdlib/functools.py]

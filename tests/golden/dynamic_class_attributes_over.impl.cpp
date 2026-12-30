@@ -295,10 +295,11 @@ void snk_h_top()
                     (Any) b_4, (Any) a_3, (Any) a_4, (Any) a_5, (Any) b_5, (Any) tmp_14,
                     (Int) held55_6, (Any) held55_8, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (py::shadow::ErasedWide) held_2, (Any) f_item_1, (Any) tmp_20,
-                    (S*) s_1, (S*) s_2, (Any) tmp_21);
+                    (S*) s_2, (Any) tmp_21);
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
     static constinit const py::dyn::Site site_a_17{"a"};
+    static constinit const py::dyn::Site site_a_18{"a"};
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     dynamic_class_attributes_over::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_h_set_b = false;
@@ -547,7 +548,11 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_18); SNK_DROP(_str_1, a_1, a_2, a_3, a_4, a_5, b_1, b_2);
+            SNK_DROP(b_3, b_4, b_5, comp, held15_2, held15_3, held15_4, held15_5);
+            SNK_DROP(held15_6, held15_7, held15_8, held15_9, held15, held15_10, held19_2, held19);
+            SNK_DROP(held32, held32_2, held32_3, held33, held33_2, held55_8, held55_2, tmp_1);
+            SNK_DROP(tmp_13, tmp_14, values_1); SNK_CHECK_GC(56);
     {
         auto&& held_2 = list<Any>{tmp_15, tmp_16, tmp_17, tmp_18};  SNK_KEEP(held_2);
         for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
@@ -568,22 +573,17 @@ void snk_h_top()
     dynamic_class_attributes_over::snk_h_set_s = true;
     // L63: s.a = 2; print(s.a)
     Any tmp_20 = py::box(Int(2));  SNK_KEEP(tmp_20); SNK_GC();
-    S* s_1 = dynamic_class_attributes_over::s;  SNK_KEEP(s_1);
-    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_20);
+    S* s_1 = dynamic_class_attributes_over::s;
+    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_20);  SNK_DROP(tmp_20);
     S* s_2 = dynamic_class_attributes_over::s;  SNK_KEEP(s_2);
     SNK_REQUIRE(py::field_set_ok(s_2, &S::fields_set_, 0, "a"), 63);
-    py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_CHECK_GC(63);
+    py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_DROP(s_2); SNK_CHECK_GC(63);
     if (::snk::snakehead_sys::_sys_platform == "aix") {
         py::dyn::setattr(site_a_17, py::box(&S::descriptor), py::box(Int(4)));  SNK_CHECK_GC(64);
     }
     // L65: print(hasattr(S(), "a"))
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(py::make<S>()), py::box(str("a"))});
-            SNK_KEEP(tmp_21); SNK_DROP(_str_1, a_1, a_2, a_3, a_4, a_5, b_1, b_2);
-            SNK_DROP(b_3, b_4, b_5, s_1, s_2, comp, held15_2, held15_3);
-            SNK_DROP(held15_4, held15_5, held15_6, held15_7, held15_8, held15_9, held15, held15_10);
-            SNK_DROP(held19_2, held19, held32, held32_2, held32_3, held33, held33_2, held55_8);
-            SNK_DROP(held55_2, tmp_1, tmp_13, tmp_14, tmp_20, values_1); SNK_CHECK_GC(65);
+    Any tmp_21 = py::box(py::dyn::hasattr_of(site_a_18, py::box(py::make<S>())));
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(65);
     py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(65);
 }
 

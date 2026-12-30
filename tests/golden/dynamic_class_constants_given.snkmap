@@ -168,44 +168,36 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 478 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 481 118 d = _vars_in_any_order(of)
 484 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-499 125 def object_dict(of):
-505 126 if isinstance(of, type):
-515 127 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-518 128 _vars_in_any_order(of)   # (or its TypeError)
-520 129 slotted = _slotted.get(type(of))
-526 130 if slotted is None:
-528 131 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-543 132 if slotted:
-547 133 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-556 134 return ObjectDict(of)
-563 7 from _dyn_collections import DictBase
-568 0 
-572 122 _slotted = {}   # whether the classes seen have __slots__
-580 7 from _dyn_collections import DictBase
-g 641
-642 7 from _dyn_collections import DictBase
-g 644
-645 7 from _dyn_collections import DictBase
-g 647
-648 7 from _dyn_collections import DictBase
-g 650
-651 7 from _dyn_collections import DictBase
-g 653
-654 7 from _dyn_collections import DictBase
-g 656
-657 7 from _dyn_collections import DictBase
-g 659
-660 7 from _dyn_collections import DictBase
-g 662
-663 7 from _dyn_collections import DictBase
-g 665
-666 7 from _dyn_collections import DictBase
-g 668
-669 7 from _dyn_collections import DictBase
-g 671
-672 7 from _dyn_collections import DictBase
-g 674
-675 7 from _dyn_collections import DictBase
+498 125 def object_dict(of):
+506 126 if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+520 127 return ObjectDict(of)
+526 128 if isinstance(of, type):
+531 129 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+534 130 _vars_in_any_order(of)   # (or its TypeError)
+536 131 slotted = _slotted.get(type(of))
+542 132 if slotted is None:
+544 133 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+559 134 if slotted:
+563 135 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+572 136 return ObjectDict(of)
+579 7 from _dyn_collections import DictBase
+584 0 
+588 122 _slotted = {}   # whether the classes seen have __slots__
+596 7 from _dyn_collections import DictBase
+g 657
+658 7 from _dyn_collections import DictBase
+g 660
+661 7 from _dyn_collections import DictBase
+g 663
+664 7 from _dyn_collections import DictBase
+g 666
+667 7 from _dyn_collections import DictBase
+g 669
+670 7 from _dyn_collections import DictBase
+g 672
+673 7 from _dyn_collections import DictBase
+g 675
+676 7 from _dyn_collections import DictBase
 g 678
 679 7 from _dyn_collections import DictBase
 g 681
@@ -216,22 +208,32 @@ g 687
 688 7 from _dyn_collections import DictBase
 g 690
 691 7 from _dyn_collections import DictBase
-g 693
-694 7 from _dyn_collections import DictBase
-g 696
-697 7 from _dyn_collections import DictBase
-g 699
-700 7 from _dyn_collections import DictBase
-g 702
-703 7 from _dyn_collections import DictBase
-g 707
-708 7 from _dyn_collections import DictBase
-g 711
-712 7 from _dyn_collections import DictBase
-g 714
-715 7 from _dyn_collections import DictBase
-g 717
-718 7 from _dyn_collections import DictBase
+g 694
+695 7 from _dyn_collections import DictBase
+g 697
+698 7 from _dyn_collections import DictBase
+g 700
+701 7 from _dyn_collections import DictBase
+g 703
+704 7 from _dyn_collections import DictBase
+g 706
+707 7 from _dyn_collections import DictBase
+g 709
+710 7 from _dyn_collections import DictBase
+g 712
+713 7 from _dyn_collections import DictBase
+g 715
+716 7 from _dyn_collections import DictBase
+g 718
+719 7 from _dyn_collections import DictBase
+g 723
+724 7 from _dyn_collections import DictBase
+g 727
+728 7 from _dyn_collections import DictBase
+g 730
+731 7 from _dyn_collections import DictBase
+g 733
+734 7 from _dyn_collections import DictBase
 file dynamic_class_constants_given.cppm dynamic_class_constants_given.py
 33 4 class V:
 76 12 class W(V): pass
@@ -260,39 +262,39 @@ f 175 183 26 <lambda>
 f 186 195 26 <lambda>
 f 198 206 26 <lambda>
 209 0 
-271 8 def up(self): return V.UP.x + self.x
-280 9 V.ZERO = V(0)
-282 10 V.UP = V(1)
-285 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
-302 12 class W(V): pass
-309 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
-325 14 W.UP = V(10)
-328 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
-350 22 print(total(W(0), 3000), total(V(0), 3000))
-355 23 w = W(1)
-358 24 w.UP = V(7)
-362 25 print(w.UP.x, W.UP.x, vars(w).keys())
-379 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 382
+275 8 def up(self): return V.UP.x + self.x
+284 9 V.ZERO = V(0)
+286 10 V.UP = V(1)
+289 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
+306 12 class W(V): pass
+313 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
+329 14 W.UP = V(10)
+332 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
+354 22 print(total(W(0), 3000), total(V(0), 3000))
+359 23 w = W(1)
+362 24 w.UP = V(7)
+366 25 print(w.UP.x, W.UP.x, vars(w).keys())
 383 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 387
-388 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 392
-393 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-399 27 try: print(f())
-l 400 403
-404 28 except AttributeError as e: print(e)
-l 404 406
-409 30 try: print(V.LATE)
-l 410 414
-416 31 except AttributeError as e: print(e)
-l 415 418
-419 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
-446 33 V.LATE = 4; print(V.LATE, W.LATE)
-453 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
-f 210 473 1 <module>
-477 0 
-g 544
+g 386
+387 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 391
+392 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 396
+397 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+408 27 try: print(f())
+l 409 412
+413 28 except AttributeError as e: print(e)
+l 413 415
+418 30 try: print(V.LATE)
+l 419 423
+425 31 except AttributeError as e: print(e)
+l 424 427
+428 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
+449 33 V.LATE = 4; print(V.LATE, W.LATE)
+456 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
+f 210 476 1 <module>
+480 0 
 g 547
 g 550
 g 553
+g 556

@@ -239,19 +239,16 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_mixed_values_T_snk_as_text_1{
             "_snk_plain_dynamic_enum_mixed_values_T_snk_as_text"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L26: loud
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_enum_mixed_values_T_snk_as_text_1,
             py::box(&T::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(26);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(26);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(26);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(26);
     return tmp_4;
 }
 

@@ -153,11 +153,11 @@ SNK_SMALL Any tup(Int a)
 // L36: def keyed(a):
 Any keyed(Int a)
 {
-    SNK_DEF("keyed", 36, Any);  SNK_ROOTS(a, (Any) comp);
+    SNK_DEF("keyed", 36, Any);
 
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(37);
+    Any comp = py::dyn::empty_dict();  SNK_CHECK(37);  SNK_ROOTS(a, comp);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-        py::dyn::setitem(comp, py::box(Int(k)),
+        py::dyn::include_item(comp, py::box(Int(k)),
                 py::box(std::pair<Any, Any>{py::box(Int(k)), py::box(a)}));  SNK_CHECK(37);
     }
     return comp;
@@ -166,11 +166,11 @@ Any keyed(Int a)
 // L40: def dl(a):
 Any dl(Int a)
 {
-    SNK_DEF("dl", 40, Any);  SNK_ROOTS(a, (Any) comp);
+    SNK_DEF("dl", 40, Any);
 
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(41);
+    Any comp = py::dyn::empty_dict();  SNK_CHECK(41);  SNK_ROOTS(a, comp);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-        py::dyn::setitem(comp, py::box(Int(k)),
+        py::dyn::include_item(comp, py::box(Int(k)),
                 py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(k)), py::box(a)})}));
                 SNK_CHECK(41);
     }

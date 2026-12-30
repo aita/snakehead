@@ -287,7 +287,7 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
             SNK_ROOTS(_dyn_a, result, (Any) a, (Any) i, (Any) e, (Any) last,
                     (Int) _dyn_i_74_12_from_1, (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_74_12_to_1,
                     (py::RangeLoop<true>) _dyn_i_74_12_range_1, (Int) _dyn_i_74_12_big_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_7, (Any) tmp_8, (BaseException*) tmp_9);
+                    (Any) tmp_3, (Any) tmp_7, (Any) tmp_8, (BaseException*) tmp_9);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any i = py::dyn::unbound();  SNK_KEEP(i);
     Any e = py::dyn::unbound();  SNK_KEEP(e);
@@ -318,12 +318,9 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
             i = py::box(_dyn_i_74_12_big_1);  SNK_KEEP(i);
             SNK_TRY {
                 // L76: return f(*a)
-                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                        SNK_KEEP(tmp_3); SNK_CHECK(76);
-                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                        SNK_KEEP(tmp_4); SNK_CHECK(76);
-                Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_3, tmp_4});
-                        SNK_DROP(tmp_3, tmp_4); SNK_CHECK(76);
+                Any tmp_3 = py::dyn::positional_of(a);  SNK_KEEP(tmp_3); SNK_CHECK(76);
+                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(76);
+                Any tmp_5 = py::dyn::call_spread(f, tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(76);
                 result = tmp_5;  SNK_KEEP(result);
                 returning = true;
             } SNK_EXCEPT(BaseException, _snk_caught_77_16) {

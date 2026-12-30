@@ -194,7 +194,9 @@ Any _asdict_inner(Any obj, Any dict_factory)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_default_factory_1{"default_factory"};
+    static constinit const py::dyn::Site site_default_factory_2{"default_factory"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_items_3{"items"};
@@ -206,7 +208,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
                     (py::dyn::Loop) loop_1, (Any) tmp_4, (list<Any>) comp_2, (Any) name_2,
                     (py::dyn::Loop) loop_2, (Any) _asdict_inner_2, (Any) tmp_7, (Any) tmp_9,
                     (Any) tmp_11, (list<Any>) comp_3, (Any) v_2, (py::dyn::Loop) loop_3,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (list<Any>) comp_4, (Any) v_3,
+                    (Any) tmp_12, (Any) tmp_13, (list<Any>) comp_4, (Any) v_3,
                     (py::dyn::Loop) loop_4, (list<Any>) comp_5, (Any) v_4, (py::dyn::Loop) loop_5,
                     (Any) tmp_16, (Any) tmp_18, (Any) tmp_20, (Any) item70_16,
                     (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held, (Any) _asdict_inner_6,
@@ -248,7 +250,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         bool tmp_3 = py::dyn::is_same(dict_factory, tmp_2);  SNK_CHECK_GC(58);
         if (tmp_3) {
             // L59: return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
-            Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(59);
+            Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(59);
             Any name;  SNK_KEEP(name);
             py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK_GC(59);
             while (loop_1.next(name)) {  SNK_KEEP(name); SNK_GC_POLL(59);
@@ -257,7 +259,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
                 Any tmp_5 = py::box(&py::dict_type);  SNK_CHECK(59);
                 Any _asdict_inner_1 = _dyn_dataclasses::_asdict_inner(tmp_4, tmp_5);
                         SNK_DROP(tmp_4); SNK_CHECK(59);
-                py::dyn::setitem(comp, name, _asdict_inner_1);  SNK_CHECK(59);
+                py::dyn::include_item(comp, name, _asdict_inner_1);  SNK_CHECK(59);
             }
                     SNK_DROP(loop_1, name); SNK_CHECK_GC(59);
             return comp;
@@ -284,7 +286,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
     //          return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
     bool tmp_8 = py::dyn::is_tuple_value(obj);  SNK_CHECK(61);
     if (tmp_8) {
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr", {obj, py::box(str("_fields"))});
+        Any tmp_9 = py::box(py::dyn::hasattr_of(site_fields_1, obj));
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
         bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(61);
         if (tmp_10) {
@@ -299,13 +301,12 @@ Any _asdict_inner(Any obj, Any dict_factory)
                 comp_3.append(_asdict_inner_3);  SNK_CHECK(62);
             }
                     SNK_KEEP(v_2); SNK_CHECK_GC(62);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(comp_3)});
+            Any tmp_12 = py::dyn::positional_of(py::box(comp_3));
                     SNK_KEEP(tmp_12); SNK_CHECK_GC(62);
             Any tmp_13 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_13); SNK_CHECK_GC(62);
-            Any tmp_14 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_11, tmp_12, tmp_13});
-                    SNK_KEEP(tmp_14); SNK_DROP(loop_3, comp_3, v_2, tmp_11, tmp_12, tmp_13);
-                    SNK_CHECK_GC(62);
+                    SNK_KEEP(tmp_13); SNK_DROP(loop_3, comp_3, v_2); SNK_CHECK_GC(62);
+            Any tmp_14 = py::dyn::call_spread(tmp_11, tmp_12, tmp_13);
+                    SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK(62);
             return tmp_14;
         }
                 SNK_DROP(tmp_9);
@@ -368,13 +369,13 @@ Any _asdict_inner(Any obj, Any dict_factory)
         //          for k, v in obj.items():
         //              result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
         //          return result
-        Any tmp_18 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {obj, py::box(str("default_factory"))});  SNK_KEEP(tmp_18); SNK_CHECK_GC(68);
+        Any tmp_18 = py::box(py::dyn::hasattr_of(site_default_factory_1, obj));
+                SNK_KEEP(tmp_18); SNK_CHECK_GC(68);
         bool tmp_19 = py::dyn::truth(tmp_18);  SNK_CHECK(68);
         if (tmp_19) {
             // L69: result = type(obj)(obj.default_factory)
             Any tmp_20 = py::dyn::type_of(obj);  SNK_KEEP(tmp_20); SNK_CHECK(69);
-            Any tmp_21 = py::dyn::getattr(site_default_factory_1, obj);  SNK_CHECK(69);
+            Any tmp_21 = py::dyn::getattr(site_default_factory_2, obj);  SNK_CHECK(69);
             result = py::dyn::call(tmp_20, {tmp_21});
                     SNK_KEEP(result); SNK_DROP(tmp_20); SNK_CHECK(69);
             Any item70_16;  SNK_KEEP(item70_16);
@@ -403,12 +404,11 @@ Any _asdict_inner(Any obj, Any dict_factory)
         //         in obj.items()}
         bool tmp_23 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(49), "typeis", {obj, py::box(str("dict"))}));
-                SNK_CHECK_GC(73);
+                SNK_DROP(tmp_18); SNK_CHECK_GC(73);
         if (tmp_23) {
             // L74: return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v
             //         in obj.items()}
-            Any comp_6 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                    SNK_KEEP(comp_6); SNK_CHECK_GC(74);
+            Any comp_6 = py::dyn::empty_dict();  SNK_KEEP(comp_6); SNK_CHECK(74);
             Any item74_87;  SNK_KEEP(item74_87);
             Any tmp_24 = py::dyn::callmethod(site_items_2, obj, {});  SNK_CHECK(74);
             py::dyn::Loop loop_7 = py::dyn::loop(tmp_24);  SNK_KEEP(loop_7); SNK_CHECK_GC(74);
@@ -419,13 +419,12 @@ Any _asdict_inner(Any obj, Any dict_factory)
                         SNK_KEEP(_asdict_inner_8); SNK_CHECK(74);
                 Any _asdict_inner_9 = _dyn_dataclasses::_asdict_inner(v_5, dict_factory);
                         SNK_CHECK(74);
-                py::dyn::setitem(comp_6, _asdict_inner_8, _asdict_inner_9);
+                py::dyn::include_item(comp_6, _asdict_inner_8, _asdict_inner_9);
                         SNK_DROP(_asdict_inner_8); SNK_CHECK(74);
             }
                     SNK_DROP(loop_7, item74_87); SNK_CHECK_GC(74);
             return comp_6;
         }
-                SNK_DROP(tmp_18);
         // L76: return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory))
         //         for k, v in obj.items()])
         Any tmp_25 = py::dyn::type_of(obj);  SNK_KEEP(tmp_25); SNK_CHECK(76);
@@ -501,7 +500,9 @@ Any _astuple_inner(Any obj, Any tuple_factory)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_default_factory_1{"default_factory"};
+    static constinit const py::dyn::Site site_default_factory_2{"default_factory"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_items_3{"items"};
@@ -512,13 +513,13 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             SNK_ROOTS(obj, tuple_factory, names, result, k, v, (list<Any>) comp, (Any) name,
                     (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7,
                     (list<Any>) comp_2, (Any) v_2, (py::dyn::Loop) loop_2, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (list<Any>) comp_3, (Any) v_3, (py::dyn::Loop) loop_3,
-                    (list<Any>) comp_4, (Any) v_4, (py::dyn::Loop) loop_4, (Any) tmp_12,
-                    (Any) tmp_14, (Any) tmp_16, (Any) item109_16, (py::dyn::Loop) loop_5,
-                    (py::shadow::ErasedWide) held, (Any) _astuple_inner_5, (Any) comp_5,
-                    (Any) item113_91, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2,
-                    (Any) _astuple_inner_7, (Any) tmp_21, (list<Any>) comp_6, (Any) item115_99,
-                    (py::dyn::Loop) loop_7, (py::shadow::ErasedWide) held_3, (Any) _astuple_inner_9,
+                    (list<Any>) comp_3, (Any) v_3, (py::dyn::Loop) loop_3, (list<Any>) comp_4,
+                    (Any) v_4, (py::dyn::Loop) loop_4, (Any) tmp_12, (Any) tmp_14, (Any) tmp_16,
+                    (Any) item109_16, (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held,
+                    (Any) _astuple_inner_5, (Any) comp_5, (Any) item113_91, (py::dyn::Loop) loop_6,
+                    (py::shadow::ErasedWide) held_2, (Any) _astuple_inner_7, (Any) tmp_21,
+                    (list<Any>) comp_6, (Any) item115_99, (py::dyn::Loop) loop_7,
+                    (py::shadow::ErasedWide) held_3, (Any) _astuple_inner_9,
                     (Any) _astuple_inner_10, (Any) tmp_23, (Any) deepcopy_1);
     // L95: if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
     //          return obj
@@ -568,7 +569,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
     //           return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
     bool tmp_4 = py::dyn::is_tuple_value(obj);  SNK_CHECK(100);
     if (tmp_4) {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr", {obj, py::box(str("_fields"))});
+        Any tmp_5 = py::box(py::dyn::hasattr_of(site_fields_1, obj));
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(100);
         bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(100);
         if (tmp_6) {
@@ -583,13 +584,12 @@ Any _astuple_inner(Any obj, Any tuple_factory)
                 comp_2.append(_astuple_inner_2);  SNK_CHECK(101);
             }
                     SNK_KEEP(v_2); SNK_CHECK_GC(101);
-            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(comp_2)});
+            Any tmp_8 = py::dyn::positional_of(py::box(comp_2));
                     SNK_KEEP(tmp_8); SNK_CHECK_GC(101);
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_9); SNK_CHECK_GC(101);
-            Any tmp_10 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});
-                    SNK_KEEP(tmp_10); SNK_DROP(loop_2, comp_2, v_2, tmp_7, tmp_8, tmp_9);
-                    SNK_CHECK_GC(101);
+                    SNK_KEEP(tmp_9); SNK_DROP(loop_2, comp_2, v_2); SNK_CHECK_GC(101);
+            Any tmp_10 = py::dyn::call_spread(tmp_7, tmp_8, tmp_9);
+                    SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(101);
             return tmp_10;
         }
                 SNK_DROP(tmp_5);
@@ -652,13 +652,13 @@ Any _astuple_inner(Any obj, Any tuple_factory)
         //           for k, v in obj.items():
         //               result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
         //           return result
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {obj, py::box(str("default_factory"))});  SNK_KEEP(tmp_14); SNK_CHECK_GC(107);
+        Any tmp_14 = py::box(py::dyn::hasattr_of(site_default_factory_1, obj));
+                SNK_KEEP(tmp_14); SNK_CHECK_GC(107);
         bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(107);
         if (tmp_15) {
             // L108: result = type(obj)(obj.default_factory)
             Any tmp_16 = py::dyn::type_of(obj);  SNK_KEEP(tmp_16); SNK_CHECK(108);
-            Any tmp_17 = py::dyn::getattr(site_default_factory_1, obj);  SNK_CHECK(108);
+            Any tmp_17 = py::dyn::getattr(site_default_factory_2, obj);  SNK_CHECK(108);
             result = py::dyn::call(tmp_16, {tmp_17});
                     SNK_KEEP(result); SNK_DROP(tmp_16); SNK_CHECK(108);
             Any item109_16;  SNK_KEEP(item109_16);
@@ -687,12 +687,11 @@ Any _astuple_inner(Any obj, Any tuple_factory)
         //         k, v in obj.items()}
         bool tmp_19 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(49), "typeis", {obj, py::box(str("dict"))}));
-                SNK_CHECK_GC(112);
+                SNK_DROP(tmp_14); SNK_CHECK_GC(112);
         if (tmp_19) {
             // L113: return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for
             //         k, v in obj.items()}
-            Any comp_5 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                    SNK_KEEP(comp_5); SNK_CHECK_GC(113);
+            Any comp_5 = py::dyn::empty_dict();  SNK_KEEP(comp_5); SNK_CHECK(113);
             Any item113_91;  SNK_KEEP(item113_91);
             Any tmp_20 = py::dyn::callmethod(site_items_2, obj, {});  SNK_CHECK(113);
             py::dyn::Loop loop_6 = py::dyn::loop(tmp_20);  SNK_KEEP(loop_6); SNK_CHECK_GC(113);
@@ -703,13 +702,12 @@ Any _astuple_inner(Any obj, Any tuple_factory)
                         SNK_KEEP(_astuple_inner_7); SNK_CHECK(113);
                 Any _astuple_inner_8 = _dyn_dataclasses::_astuple_inner(v_5, tuple_factory);
                         SNK_CHECK(113);
-                py::dyn::setitem(comp_5, _astuple_inner_7, _astuple_inner_8);
+                py::dyn::include_item(comp_5, _astuple_inner_7, _astuple_inner_8);
                         SNK_DROP(_astuple_inner_7); SNK_CHECK(113);
             }
                     SNK_DROP(loop_6, item113_91); SNK_CHECK_GC(113);
             return comp_5;
         }
-                SNK_DROP(tmp_14);
         // L115: return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v,
         //         tuple_factory)) for k, v in obj.items()])
         Any tmp_21 = py::dyn::type_of(obj);  SNK_KEEP(tmp_21); SNK_CHECK(115);
@@ -789,7 +787,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
             SNK_ROOTS_IN(py::ctx(), obj, _dyn_changes, (Any) changes, (Any) f, (Any) _names_1,
                     (Any) _dyn_f_139_4, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) tmp_1,
                     (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
+                    (Any) tmp_12, (Any) tmp_13);
 
     Any changes = py::box(_dyn_changes);  SNK_KEEP(changes);
     Any f = py::dyn::unbound();  SNK_KEEP(f);
@@ -867,13 +865,12 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         }
                 SNK_DROP(tmp_1, tmp_7);
     }
-            SNK_KEEP(_dyn_f_139_4); SNK_CHECK(139);
+            SNK_DROP(_dyn_changes, _dyn_f_139_4, _names_1, f, fields_1, loop_1); SNK_CHECK(139);
     // L149: return type(obj)(**changes)
-    Any tmp_12 = py::dyn::type_of(obj);  SNK_KEEP(tmp_12); SNK_CHECK(149);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_13); SNK_CHECK(149);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {changes});
-            SNK_KEEP(tmp_14); SNK_CHECK(149);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_12, tmp_13, tmp_14});  SNK_CHECK(149);
+    Any tmp_12 = py::dyn::type_of(obj);  SNK_KEEP(tmp_12); SNK_DROP(obj); SNK_CHECK(149);
+    Any tmp_13 = py::dyn::no_arguments();  SNK_KEEP(tmp_13); SNK_CHECK(149);
+    Any tmp_14 = py::dyn::keywords_of(changes);  SNK_DROP(changes); SNK_CHECK(149);
+    Any tmp_15 = py::dyn::call_spread(tmp_12, tmp_13, tmp_14);  SNK_CHECK(149);
     return tmp_15;
 }
 

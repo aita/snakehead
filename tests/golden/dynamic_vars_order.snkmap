@@ -168,44 +168,36 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 479 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 482 118 d = _vars_in_any_order(of)
 485 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-500 125 def object_dict(of):
-506 126 if isinstance(of, type):
-516 127 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-519 128 _vars_in_any_order(of)   # (or its TypeError)
-521 129 slotted = _slotted.get(type(of))
-527 130 if slotted is None:
-529 131 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-544 132 if slotted:
-548 133 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-557 134 return ObjectDict(of)
-564 7 from _dyn_collections import DictBase
-569 0 
-573 122 _slotted = {}   # whether the classes seen have __slots__
-581 7 from _dyn_collections import DictBase
-g 642
-643 7 from _dyn_collections import DictBase
-g 645
-646 7 from _dyn_collections import DictBase
-g 648
-649 7 from _dyn_collections import DictBase
-g 651
-652 7 from _dyn_collections import DictBase
-g 654
-655 7 from _dyn_collections import DictBase
-g 657
-658 7 from _dyn_collections import DictBase
-g 660
-661 7 from _dyn_collections import DictBase
-g 663
-664 7 from _dyn_collections import DictBase
-g 666
-667 7 from _dyn_collections import DictBase
-g 669
-670 7 from _dyn_collections import DictBase
-g 672
-673 7 from _dyn_collections import DictBase
-g 675
-676 7 from _dyn_collections import DictBase
+499 125 def object_dict(of):
+507 126 if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+521 127 return ObjectDict(of)
+527 128 if isinstance(of, type):
+532 129 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+535 130 _vars_in_any_order(of)   # (or its TypeError)
+537 131 slotted = _slotted.get(type(of))
+543 132 if slotted is None:
+545 133 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+560 134 if slotted:
+564 135 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+573 136 return ObjectDict(of)
+580 7 from _dyn_collections import DictBase
+585 0 
+589 122 _slotted = {}   # whether the classes seen have __slots__
+597 7 from _dyn_collections import DictBase
+g 658
+659 7 from _dyn_collections import DictBase
+g 661
+662 7 from _dyn_collections import DictBase
+g 664
+665 7 from _dyn_collections import DictBase
+g 667
+668 7 from _dyn_collections import DictBase
+g 670
+671 7 from _dyn_collections import DictBase
+g 673
+674 7 from _dyn_collections import DictBase
+g 676
+677 7 from _dyn_collections import DictBase
 g 679
 680 7 from _dyn_collections import DictBase
 g 682
@@ -216,22 +208,32 @@ g 688
 689 7 from _dyn_collections import DictBase
 g 691
 692 7 from _dyn_collections import DictBase
-g 694
-695 7 from _dyn_collections import DictBase
-g 697
-698 7 from _dyn_collections import DictBase
-g 700
-701 7 from _dyn_collections import DictBase
-g 703
-704 7 from _dyn_collections import DictBase
-g 708
-709 7 from _dyn_collections import DictBase
-g 712
-713 7 from _dyn_collections import DictBase
-g 715
-716 7 from _dyn_collections import DictBase
-g 718
-719 7 from _dyn_collections import DictBase
+g 695
+696 7 from _dyn_collections import DictBase
+g 698
+699 7 from _dyn_collections import DictBase
+g 701
+702 7 from _dyn_collections import DictBase
+g 704
+705 7 from _dyn_collections import DictBase
+g 707
+708 7 from _dyn_collections import DictBase
+g 710
+711 7 from _dyn_collections import DictBase
+g 713
+714 7 from _dyn_collections import DictBase
+g 716
+717 7 from _dyn_collections import DictBase
+g 719
+720 7 from _dyn_collections import DictBase
+g 724
+725 7 from _dyn_collections import DictBase
+g 728
+729 7 from _dyn_collections import DictBase
+g 731
+732 7 from _dyn_collections import DictBase
+g 734
+735 7 from _dyn_collections import DictBase
 file dynamic_vars_order.cppm dynamic_vars_order.py
 35 3 class Base:
 65 7 class D(Base):
@@ -245,8 +247,8 @@ file dynamic_vars_order.cppm dynamic_vars_order.py
 324 54 class More(Few):
 file dynamic_vars_order.impl.cpp dynamic_vars_order.py
 31 4 def __init__(self, k):
-35 5 self.a = 1
-36 6 if k: self.b = 2
+36 5 self.a = 1
+37 6 if k: self.b = 2
 f 32 40 4 __init__
 43 8 def __init__(self, k):
 47 9 super().__init__(k)
@@ -260,8 +262,8 @@ f 55 59 12 __init__
 78 17 self.z = 3
 f 63 79 14 __init__
 82 20 def __init__(self, k):
-86 21 self.q = 1
-87 22 if k: self.x = 7
+87 21 self.q = 1
+88 22 if k: self.x = 7
 f 83 91 20 __init__
 94 27 def __init__(self, k):
 98 28 self.z = 0
@@ -285,7 +287,7 @@ f 116 156 40 __init__
 165 49 self.extra = 1
 f 160 166 46 __init__
 169 52 def __init__(self, k):
-173 53 if k: self.p = 1
+174 53 if k: self.p = 1
 f 170 177 52 __init__
 180 55 def __init__(self, k):
 184 56 super().__init__(k)

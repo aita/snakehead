@@ -158,15 +158,15 @@ g 325
 474 127 def __contains__(self, value):
 479 128 return value in self._snk_l
 488 131 def __getitem__(self, i):
-497 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+498 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 503 133 return i._snk_get(self._snk_l)
 513 134 return self._snk_l[i]
 532 136 def __setitem__(self, i, value):
-543 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+544 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 552 138 i._snk_set(self._snk_l, value)
 560 140 self._snk_l[i] = value
 578 142 def __delitem__(self, i):
-589 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+590 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 598 144 i._snk_del(self._snk_l)
 606 146 del self._snk_l[i]
 624 148 def __eq__(self, other):
@@ -1375,45 +1375,45 @@ file json.impl.cpp ../../stdlib/json/__init__.py
 150 180 if cls is None:
 151 181 cls = JSONEncoder
 157 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
-174 188 for chunk in iterable:
-178 189 fp.write(chunk)
-226 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
-235 238 if (not skipkeys and ensure_ascii and
-239 242 return _default_encoder.encode(obj)
-246 243 if cls is None:
-247 244 cls = JSONEncoder
-254 245 text: str = cls(
-269 250 return text
-292 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-304 273 return loads(fp.read(),
-g 315
-316 273 return loads(fp.read(),
-371 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-380 314 if s.startswith('\ufeff'):
-383 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
-389 318 if (cls is None and object_hook is None and
-392 321 return _default_decoder.decode(s)
-398 322 if cls is None:
-399 323 cls = JSONDecoder
-401 324 if object_hook is not None:
-402 325 kw['object_hook'] = object_hook
+172 188 for chunk in iterable:
+176 189 fp.write(chunk)
+224 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
+233 238 if (not skipkeys and ensure_ascii and
+237 242 return _default_encoder.encode(obj)
+244 243 if cls is None:
+245 244 cls = JSONEncoder
+252 245 text: str = cls(
+266 250 return text
+289 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+301 273 return loads(fp.read(),
+g 312
+313 273 return loads(fp.read(),
+370 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+379 314 if s.startswith('\ufeff'):
+382 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+388 318 if (cls is None and object_hook is None and
+391 321 return _default_decoder.decode(s)
+397 322 if cls is None:
+398 323 cls = JSONDecoder
+400 324 if object_hook is not None:
+401 325 kw['object_hook'] = object_hook
 404 326 if object_pairs_hook is not None:
 405 327 kw['object_pairs_hook'] = object_pairs_hook
-407 328 if parse_float is not None:
-408 329 kw['parse_float'] = parse_float
-410 330 if parse_int is not None:
-411 331 kw['parse_int'] = parse_int
-413 332 if parse_constant is not None:
-414 333 kw['parse_constant'] = parse_constant
-417 334 return cls(**kw).decode(s)
-431 112 from json.decoder import JSONDecodeError, JSONDecoder
-438 113 from json.encoder import JSONEncoder
-439 0 
-446 115 __version__ = '2.0.9'
-448 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-452 123 _default_encoder = JSONEncoder()
-458 124 _default_decoder = JSONDecoder()
-466 112 from json.decoder import JSONDecodeError, JSONDecoder
+408 328 if parse_float is not None:
+409 329 kw['parse_float'] = parse_float
+412 330 if parse_int is not None:
+413 331 kw['parse_int'] = parse_int
+416 332 if parse_constant is not None:
+417 333 kw['parse_constant'] = parse_constant
+421 334 return cls(**kw).decode(s)
+432 112 from json.decoder import JSONDecodeError, JSONDecoder
+439 113 from json.encoder import JSONEncoder
+440 0 
+447 115 __version__ = '2.0.9'
+449 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+453 123 _default_encoder = JSONEncoder()
+459 124 _default_decoder = JSONDecoder()
+467 112 from json.decoder import JSONDecodeError, JSONDecoder
 file dynamic_below_list.cppm dynamic_below_list.py
 31 4 class L(list): pass
 41 5 class D(dict): pass
@@ -1448,27 +1448,27 @@ f 138 144 22 f
 497 23 print(f(*L([1, 2]), **D(x=1)))
 g 505
 506 23 print(f(*L([1, 2]), **D(x=1)))
-522 24 try: {L(): 1}
-l 523 529
-531 25 except TypeError as e: print(e)
-l 530 533
-534 26 try: L([1])[4]
-l 535 544
-546 27 except IndexError as e: print(e)
-l 545 548
-549 28 try: L([1]).remove(4)
-l 550 554
-556 29 except ValueError as e: print(e)
-l 555 558
-560 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
-571 31 import json
-573 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
-585 35 print(list(grow(L([1, 2, 3]))))
-f 148 605 1 <module>
-609 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 723
-724 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+519 24 try: {L(): 1}
+l 520 526
+528 25 except TypeError as e: print(e)
+l 527 530
+531 26 try: L([1])[4]
+l 532 541
+543 27 except IndexError as e: print(e)
+l 542 545
+546 28 try: L([1]).remove(4)
+l 547 551
+553 29 except ValueError as e: print(e)
+l 552 555
+557 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
+568 31 import json
+570 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
+582 35 print(list(grow(L([1, 2, 3]))))
+f 148 602 1 <module>
+606 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 720
+721 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 724
+725 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
 g 727
 728 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 730
-731 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""

@@ -103,8 +103,7 @@ void main()
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) c, (py::shadow::ErasedWide) held_2,
                     (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held_3, (Any) kw, (Any) tmp_6, (Any) held73,
-                    (Any) print_arg0);
+                    (py::shadow::ErasedWide) held_3, (Any) kw, (Any) held73, (Any) print_arg0);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -138,10 +137,8 @@ void main()
                         for (Any kw : held_3) {  SNK_KEEP(kw); SNK_GC_POLL(70);
                             SNK_TRY {
                                 // L72: c(*args, **kw)
-                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                                        SNK_KEEP(tmp_6); SNK_CHECK(72);
-                                py::dyn::run(py::dyn::Op(37), "/*", {c, args, tmp_6});
-                                        SNK_DROP(tmp_6); SNK_CHECK(72);
+                                Any tmp_6 = py::dyn::keywords_of(kw);  SNK_CHECK(72);
+                                py::dyn::call_spread(c, args, tmp_6);  SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
                                 Any held73 = py::dyn::getattr(site_name_1, c);
                                         SNK_KEEP(held73); SNK_CHECK(73);

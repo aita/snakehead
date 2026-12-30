@@ -571,7 +571,8 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     yield _as_tuple(*result)
     if n == 0:
         return
-    i = r - 1
+    last = r - 1 if r < n else n - 2   # (the last of all n places has nothing after it to change with)
+    i = last
     while i >= 0:
         j = cycles[i] - 1
         if j == 0:
@@ -590,7 +591,7 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
             for k in range(i, r):
                 result[k] = pool[indices[k]]
             yield _as_tuple(*result)
-            i = r - 1
+            i = last
 
 
 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:

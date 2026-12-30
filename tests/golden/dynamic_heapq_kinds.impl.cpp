@@ -542,13 +542,12 @@ void snk_h_top()
             (Any) counted71_15, (std::pair<Int, Any>) values_1, (Any) _dyn_kind_71_0_1,
             (py::shadow::ErasedWide) held_2, (Any) tmp_15, (Int) i_1, (Any) snk_u, (Any) snk_u_1,
             (list<Any>) comp, (list<Int>) numbers_1, (Int) n_2, (Any) kind_1, (Any) items,
-            (Any) order_1, (Any) tmp_17, (Any) tmp_18, (list<Any>) comp_2,
-            (py::shadow::ErasedWide) held_3, (Any) kind, (list<Any>) comp_3, (list<Int>) numbers_2,
-            (Int) n_3, (Any) order_2, (Int) tmp_21, (Any) order_3, (Any) tmp_23, (Any) tmp_24,
-            (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_4, (Any) bad_item_1,
-            (py::shadow::ErasedWide) held_5, (Any) bad_1, (Any) h_3, (list<Any>) comp_4, (Any) h_4,
-            (Any) tmp_28, (Any) h_5, (Any) h_6, (Any) n, (Any) tmp_29, (Any) h_7, (str) held98,
-            (Any) h_8, (Any) held98_2);
+            (Any) order_1, (Any) tmp_17, (list<Any>) comp_2, (py::shadow::ErasedWide) held_3,
+            (Any) kind, (list<Any>) comp_3, (list<Int>) numbers_2, (Int) n_3, (Any) order_2,
+            (Int) tmp_21, (Any) order_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
+            (py::shadow::ErasedWide) held_4, (Any) bad_item_1, (py::shadow::ErasedWide) held_5,
+            (Any) bad_1, (Any) h_3, (list<Any>) comp_4, (Any) h_4, (Any) tmp_28, (Any) h_5,
+            (Any) h_6, (Any) n, (Any) tmp_29, (Any) h_7, (str) held98, (Any) h_8, (Any) held98_2);
 
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::random::snk_h_init();  SNK_CHECK(6);
@@ -719,10 +718,10 @@ void snk_h_top()
                     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*001",
                             {snk_u, snk_u_1, order_1});  SNK_KEEP(tmp_17); SNK_CHECK(73);
                     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                            SNK_KEEP(tmp_18); SNK_CHECK(73);
-                    py::dyn::run(py::dyn::Op(37), "/*", {tmp_15, tmp_17, tmp_18});
-                            SNK_DROP(items, numbers_1, order_1, comp, snk_u, snk_u_1, tmp_15);
-                            SNK_DROP(tmp_17, tmp_18); SNK_CHECK(73);
+                            SNK_DROP(items, numbers_1, order_1, comp, snk_u, snk_u_1);
+                            SNK_CHECK(73);
+                    py::dyn::call_spread(tmp_15, tmp_17, tmp_18);
+                            SNK_DROP(tmp_15, tmp_17); SNK_CHECK(73);
                 }
             }
                     SNK_DROP(_dyn_kind_71_0_1, values_1);

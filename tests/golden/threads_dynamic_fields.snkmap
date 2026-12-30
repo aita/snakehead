@@ -112,21 +112,21 @@ file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
 38 18 self.xs: list[int] = []
 f 29 39 11 __init__
 42 21 def work(o, k, bad):
-70 22 values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
-97 23 for i in range(2000):
-98 24 o.v = values[i % 8]
-99 25 v = o.v
-100 26 t = type(v).__name__
-102 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
-104 28 bad.append(t)
-108 29 if t == "tuple" and v[0] != v[1]:
-113 30 bad.append(v)
-118 31 if t == "str" and v.strip("s") != "":
-123 32 bad.append(v)
-128 33 if t == "Node" and v.v not in range(4):
-133 34 bad.append("node")
-137 35 setattr(o, "name", str(k) * 3)
-144 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
+71 22 values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
+98 23 for i in range(2000):
+99 24 o.v = values[i % 8]
+100 25 v = o.v
+101 26 t = type(v).__name__
+103 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
+105 28 bad.append(t)
+109 29 if t == "tuple" and v[0] != v[1]:
+114 30 bad.append(v)
+119 31 if t == "str" and v.strip("s") != "":
+124 32 bad.append(v)
+129 33 if t == "Node" and v.v not in range(4):
+134 34 bad.append("node")
+138 35 setattr(o, "name", str(k) * 3)
+145 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
 150 37 bad.append("name")
 152 38 o.next = values[7]
 154 39 o.n = 10**25 + k

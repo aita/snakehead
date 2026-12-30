@@ -51,6 +51,7 @@ void work(Any o, Any k, Any bad)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_v_3{"v"};
     static constinit const py::dyn::Site site_append_4{"append"};
+    static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_n_1{"n"};
@@ -141,8 +142,7 @@ void work(Any o, Any k, Any bad)
         py::dyn::run(py::dyn::Op(49), "setattr", {o, snk_u_1, snk_u_2});  SNK_CHECK(35);
         // L36: if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
         //          bad.append("name")
-        Any tmp_19 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(str("name"))});
-                SNK_KEEP(tmp_19); SNK_CHECK(36);
+        Any tmp_19 = py::dyn::getattr(site_name_1, o);  SNK_KEEP(tmp_19); SNK_CHECK(36);
         bool tmp_20 = py::dyn::is_not_in(tmp_19,
                 py::box(std::tuple<Any, Any, Any, Any, Any>{py::box(str("n")), py::box(str("000")),
                 py::box(str("111")), py::box(str("222")), py::box(str("333"))}));  SNK_CHECK(36);

@@ -137,32 +137,32 @@ f 323 347 121 takes
 453 142 print(any(Asked()), all(Asked()), takes(*Spread()))
 g 485
 486 142 print(any(Asked()), all(Asked()), takes(*Spread()))
-494 143 first, second = Unpacked()
-501 144 print(first, second, index_any(Hidden(), (1, "t")), hidden.at, hidden.v, update, dropped.gone)
-516 145 print(operator.getitem(library, "ab"), library.at, added.held, ByInt()[1])
-525 146 seen = Seen()
-527 147 seen["A"] = 1
-530 148 print(list(seen), 1 in seen, seen.log)
-f 351 546 1 <module>
-550 0 
-g 685
-g 688
-g 692
-g 708
-g 723
-g 739
-g 746
-g 767
-g 782
-g 796
-g 820
-g 823
-g 839
-g 842
-g 857
-g 860
-g 875
-g 878
-g 896
-g 899
-g 902
+493 143 first, second = Unpacked()
+500 144 print(first, second, index_any(Hidden(), (1, "t")), hidden.at, hidden.v, update, dropped.gone)
+515 145 print(operator.getitem(library, "ab"), library.at, added.held, ByInt()[1])
+524 146 seen = Seen()
+526 147 seen["A"] = 1
+529 148 print(list(seen), 1 in seen, seen.log)
+f 351 545 1 <module>
+549 0 
+g 684
+g 687
+g 691
+g 707
+g 722
+g 738
+g 745
+g 766
+g 781
+g 795
+g 819
+g 822
+g 838
+g 841
+g 856
+g 859
+g 874
+g 877
+g 895
+g 898
+g 901

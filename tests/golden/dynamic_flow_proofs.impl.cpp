@@ -452,6 +452,7 @@ void calls_back()
     py::stack<Sink> sink_obj;  SNK_KEEP(sink_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
+    static constinit const py::dyn::Site site_p_1{"p"};
     py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
     Sink* s = py::init(sink_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(132);
     s->write(py::format("a", " ", 1, ""));  SNK_CHECK_GC(133);
@@ -462,7 +463,7 @@ void calls_back()
             py::init(box_obj_1.make(), py::box(s->flushed))->v));  SNK_CHECK_GC(135);
     Asked* a = py::init(py::make<Asked>());  SNK_KEEP(a);
     // L137: show(hasattr(a, "p"))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(a), py::box(str("p"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_p_1, py::box(a)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(137);
     dynamic_flow_proofs::show(tmp_1);  SNK_CHECK(137);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(

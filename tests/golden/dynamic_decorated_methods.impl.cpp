@@ -218,15 +218,13 @@ Any M::snk_u_Zusnk_plain_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu(Any o)
 // L50: def make(cls, d):
 Any M::make(Any d)
 {
-    SNK_DEF("make", 50, Any);
-    SNK_ROOTS(this, d, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("make", 50, Any);  SNK_ROOTS(this, d, (Any) snk_u, (Any) tmp_1);
 
     // L51: return cls(**d)
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d});  SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(d, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::no_arguments();  SNK_KEEP(tmp_1); SNK_CHECK(51);
+    Any tmp_2 = py::dyn::keywords_of(d);  SNK_DROP(d); SNK_CHECK(51);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(51);
     return tmp_3;
 }
 
@@ -234,16 +232,15 @@ Any M::make(Any d)
 Any M::made(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("made", 54, Any);
-    SNK_ROOTS(this, _dyn_a, (Any) a, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(this, _dyn_a, (Any) a, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L55: return cls(*a, z=1)
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(55);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("z")), py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(55);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(55);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(55);
     return tmp_3;
 }
 
@@ -290,8 +287,7 @@ Any _decorated_w_closure_0::operator()(Any self, tuple_of<Any> _dyn_a, dict<str,
     SNK_DEF("w", 7, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) held9, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) held9, (Any) tmp_1);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L9: print("call", f.__name__, a, k)
@@ -299,11 +295,9 @@ Any _decorated_w_closure_0::operator()(Any self, tuple_of<Any> _dyn_a, dict<str,
     py::print_in_turn("call", held9, a, k);  SNK_CHECK_GC(9);
     // L10: return f(self, *a, **k)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, _dyn_k, a, k, self, held9, tmp_1, tmp_2);
-            SNK_CHECK_GC(10);
+            SNK_KEEP(tmp_1); SNK_DROP(_dyn_a, _dyn_k, a, self, held9); SNK_CHECK_GC(10);
+    Any tmp_2 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(10);
+    Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(10);
     return tmp_3;
 }
 
@@ -337,17 +331,16 @@ Any log(Any f)
 Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("w", 17, Any);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (list<Any>) comp, (Int) i_from_1, (Any) tmp_1,
-            (Int) tmp_2, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_3,
-            (Any) tmp_5);
+    SNK_ROOTS(_dyn_k, (Any) a, (Any) k, (list<Any>) comp, (Int) i_from_1, (Any) tmp_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L18: [f(*a, **k) for i in range(n)]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(18);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
     Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -361,10 +354,8 @@ Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(18);
             // L18: [f(*a, **k) for i in range(n)]
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                    SNK_KEEP(tmp_3); SNK_CHECK(18);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_3});
-                    SNK_DROP(tmp_3); SNK_CHECK(18);
+            Any tmp_3 = py::dyn::keywords_of(k);  SNK_CHECK(18);
+            Any tmp_4 = py::dyn::call_spread(f, a, tmp_3);  SNK_CHECK(18);
             comp.append(tmp_4);  SNK_CHECK(18);
         }
                 SNK_GC();
@@ -373,15 +364,13 @@ Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L18: [f(*a, **k) for i in range(n)]
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                        SNK_KEEP(tmp_5); SNK_CHECK(18);
-                Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_5});
-                        SNK_DROP(tmp_5); SNK_CHECK(18);
+                Any tmp_5 = py::dyn::keywords_of(k);  SNK_CHECK(18);
+                Any tmp_6 = py::dyn::call_spread(f, a, tmp_5);  SNK_CHECK(18);
                 comp.append(tmp_6);  SNK_CHECK(18);
             }
         }
     }
-            SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1);
+            SNK_DROP(a, k);
     return py::box(comp);
 }
 
@@ -432,8 +421,7 @@ Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_go_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_go"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -443,11 +431,9 @@ Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_go_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(30);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(30);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(30);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(30);
     return tmp_4;
 }
 
@@ -479,8 +465,7 @@ Any twice_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_twice_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_twice"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -490,11 +475,9 @@ Any twice_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_twice_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(35);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(35);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(35);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(35);
     return tmp_4;
 }
 
@@ -527,8 +510,7 @@ Any gen_closure_5::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dy
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_gen_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_gen"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -538,11 +520,9 @@ Any gen_closure_5::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dy
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_gen_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(40);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(40);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(40);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(40);
     return tmp_4;
 }
 
@@ -574,8 +554,7 @@ Any snk_u_ZuZuadd_Zu_closure_6::operator()(Any self, tuple_of<Any> _dyn_a, dict<
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_add_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as___add__"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -585,11 +564,9 @@ Any snk_u_ZuZuadd_Zu_closure_6::operator()(Any self, tuple_of<Any> _dyn_a, dict<
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_add_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(45);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(45);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(45);
     return tmp_4;
 }
 
@@ -622,19 +599,16 @@ Any go_closure_7::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_N_snk_as_go_1{
             "_snk_plain_dynamic_decorated_methods_N_snk_as_go"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L59: log
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_N_snk_as_go_1,
             py::box(&N::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(59);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(59);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(59);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(59);
     return tmp_4;
 }
 

@@ -80,8 +80,10 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_hexdigest_1{"hexdigest"};
+    static constinit const py::dyn::Site site_hexdigest_2{"hexdigest"};
     static constinit const py::dyn::Site site_got_1{"got"};
     static constinit const py::dyn::Site site_compress_1{"compress"};
+    static constinit const py::dyn::Site site_compress_2{"compress"};
     static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (py::array<Int>) tmp_3,
                     (py::shadow::ErasedWide) held, (Any) d_item_1,
@@ -187,13 +189,13 @@ void snk_h_top()
                     // L35: print(h.hexdigest() if hasattr(h, "hexdigest") else
                     //         type(h.got[0]).__name__)
                     Any h_2 = dynamic_bytes_like::h;  SNK_KEEP(h_2);
-                    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                            {h_2, py::box(str("hexdigest"))});  SNK_KEEP(tmp_10); SNK_CHECK(35);
+                    Any tmp_10 = py::box(py::dyn::hasattr_of(site_hexdigest_1, h_2));
+                            SNK_KEEP(tmp_10); SNK_CHECK(35);
                     bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(35);
                     Any value_1;  SNK_KEEP(value_1);
                     if (tmp_11) {
                         Any h_3 = dynamic_bytes_like::h;
-                        Any tmp_12 = py::dyn::callmethod(site_hexdigest_1, h_3, {});  SNK_CHECK(35);
+                        Any tmp_12 = py::dyn::callmethod(site_hexdigest_2, h_3, {});  SNK_CHECK(35);
                         value_1 = tmp_12;  SNK_KEEP(value_1);
                     } else {
                         Any h_4 = dynamic_bytes_like::h;  SNK_KEEP(h_4);
@@ -344,8 +346,8 @@ void snk_h_top()
                     SNK_TRY {
                         // L46: o.compress(bad) if hasattr(o, "compress") else o.update(bad)
                         Any o_3 = dynamic_bytes_like::o;  SNK_KEEP(o_3);
-                        Any tmp_30 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {o_3, py::box(str("compress"))});  SNK_KEEP(tmp_30); SNK_CHECK(46);
+                        Any tmp_30 = py::box(py::dyn::hasattr_of(site_compress_1, o_3));
+                                SNK_KEEP(tmp_30); SNK_CHECK(46);
                         bool tmp_31 = py::dyn::truth(tmp_30);  SNK_CHECK(46);
                         Any value_2;  SNK_KEEP(value_2);
                         if (tmp_31) {
@@ -353,7 +355,7 @@ void snk_h_top()
                             Any bad_1 = dynamic_bytes_like::bad;  SNK_KEEP(bad_1);
                             Any tmp_32 = py::dyn::is_exactly_plainly<Other>(o_4)
                                     ? py::dyn::as_a<Other>(o_4)->compress(bad_1)
-                                    : py::dyn::callmethod(site_compress_1, o_4, {bad_1});
+                                    : py::dyn::callmethod(site_compress_2, o_4, {bad_1});
                                     SNK_DROP(bad_1, o_4); SNK_CHECK(46);
                             value_2 = tmp_32;  SNK_KEEP(value_2);
                         } else {

@@ -2194,59 +2194,55 @@ bytes FileIO::_take(Int n)
 
     if (n >= 16384 && this->_waits == 0) {
         Int left = _size_left();  SNK_KEEP(left); SNK_CHECK(619);
-        if (n > left) {
-            this->_left = py::stored<Int>(this, -1);
-            left = _size_left();  SNK_KEEP(left); SNK_CHECK(622);
-        }
         if (left >= 16384) {
-            // L624: return self._once(min(n, left))   # (all there is, so that nothing is copied)
-            bytes _once_1 = _once(py::min_of<Int>(n, left));  SNK_CHECK(624);
+            // L621: return self._once(min(n, left))   # (all there is, so that nothing is copied)
+            bytes _once_1 = _once(py::min_of<Int>(n, left));  SNK_CHECK(621);
             return _once_1;
         }
         n = py::min_of<Int>(n, 262144);  SNK_KEEP(n);
     }
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, this->_fd, n,
-            this->_waits));  SNK_KEEP(r); SNK_CHECK(626);
+            this->_waits));  SNK_KEEP(r); SNK_CHECK(623);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(628);
+        py::check_signals();  SNK_CHECK(625);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, this->_fd, n,
-                this->_waits));  SNK_KEEP(r); SNK_CHECK(629);
+                this->_waits));  SNK_KEEP(r); SNK_CHECK(626);
     }
             SNK_DROP(n);
     if (r < 0) {
-        // L631: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(631);
-        SNK_RAISE(os_error_1, 631);
+        // L628: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(628);
+        SNK_RAISE(os_error_1, 628);
     }
     if (this->_waits != 0) {
-        py::check_signals();  SNK_CHECK(633);
+        py::check_signals();  SNK_CHECK(630);
     }
     _gave(r);
-    // L635: return ffi.buffer(lib.sys_data(), r)[:]
+    // L632: return ffi.buffer(lib.sys_data(), r)[:]
     py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
-            SNK_CHECK(635);
-    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, r);  SNK_CHECK(635);
-    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(635);
+            SNK_CHECK(632);
+    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, r);  SNK_CHECK(632);
+    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(632);
     return tmp_2;
 }
 
-// L637: def _size_left(self) -> int:
+// L634: def _size_left(self) -> int:
 SNK_SMALL Int FileIO::_size_left()
 {
     SNK_LIB_FRAME(Int);
 
     if (this->_left < 0) {
-        // L639: self._left = lib.sys_size_left(self._fd)
+        // L636: self._left = lib.sys_size_left(self._fd)
         Int sys_size_left_1 = py::ffi::int_result(
-                py::host_call(ffi_fn_snakehead_system_sys_size_left_, this->_fd));  SNK_CHECK(639);
+                py::host_call(ffi_fn_snakehead_system_sys_size_left_, this->_fd));  SNK_CHECK(636);
         this->_left = py::stored<Int>(this, sys_size_left_1);
     }
     return this->_left;
 }
 
-// L642: def _gave(self, n: int) -> None:
+// L639: def _gave(self, n: int) -> None:
 // A read gave n bytes.
 SNK_SMALL void FileIO::_gave(Int n)
 {
@@ -2255,7 +2251,7 @@ SNK_SMALL void FileIO::_gave(Int n)
     }
 }
 
-// L647: def _once(self, n: int) -> bytes:
+// L644: def _once(self, n: int) -> bytes:
 // The same of a file on a disk, read where the bytes stay.
 bytes FileIO::_once(Int n)
 {
@@ -2264,31 +2260,31 @@ bytes FileIO::_once(Int n)
             (Int) a0_1, (py::ffi::CData*) a1_1);
 
     bytes data = py::unset_bytes(n);  SNK_KEEP(data);
-    // L650: r = lib.sys_read_to(self._fd, data, 0, n)
+    // L647: r = lib.sys_read_to(self._fd, data, 0, n)
     Int a0 = this->_fd;  SNK_KEEP(a0);
     py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_to_, a0, a1, Int(0),
-            n));  SNK_KEEP(r); SNK_DROP(a1); SNK_CHECK(650);
+            n));  SNK_KEEP(r); SNK_DROP(a1); SNK_CHECK(647);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(652);
-        // L653: r = lib.sys_read_to(self._fd, data, 0, n)
+        py::check_signals();  SNK_CHECK(649);
+        // L650: r = lib.sys_read_to(self._fd, data, 0, n)
         Int a0_1 = this->_fd;  SNK_KEEP(a0_1);
         py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_to_, a0_1, a1_1,
-                Int(0), n));  SNK_KEEP(r); SNK_DROP(a1_1); SNK_CHECK(653);
+                Int(0), n));  SNK_KEEP(r); SNK_DROP(a1_1); SNK_CHECK(650);
     }
     if (r < 0) {
-        // L655: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(655);
-        SNK_RAISE(os_error_1, 655);
+        // L652: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(652);
+        SNK_RAISE(os_error_1, 652);
     }
     _gave(r);
     return r == n ? data : data.slice(0, r);
 }
 
-// L659: def _take_into(self, buffer: bytearray) -> int:
+// L656: def _take_into(self, buffer: bytearray) -> int:
 // The same into a bytearray, from its start: how many bytes.
 Int FileIO::_take_into(bytearray buffer)
 {
@@ -2297,30 +2293,30 @@ Int FileIO::_take_into(bytearray buffer)
     std::int64_t n = py::len(buffer).value();  SNK_ROOTS_IN(py::ctx(), this, buffer, (Int) r);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, this->_fd, Int(n),
-            this->_waits));  SNK_KEEP(r); SNK_CHECK(662);
+            this->_waits));  SNK_KEEP(r); SNK_CHECK(659);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(664);
+        py::check_signals();  SNK_CHECK(661);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, this->_fd,
-                Int(n), this->_waits));  SNK_KEEP(r); SNK_CHECK(665);
+                Int(n), this->_waits));  SNK_KEEP(r); SNK_CHECK(662);
     }
     if (r < 0) {
-        // L667: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(667);
-        SNK_RAISE(os_error_1, 667);
+        // L664: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(664);
+        SNK_RAISE(os_error_1, 664);
     }
     if (this->_waits != 0) {
-        py::check_signals();  SNK_CHECK(669);
+        py::check_signals();  SNK_CHECK(666);
     }
     _gave(r);
-    // L671: ffi.memmove(buffer, lib.sys_data(), r)
+    // L668: ffi.memmove(buffer, lib.sys_data(), r)
     py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
-            SNK_CHECK(671);
-    py::ffi::memmove(buffer, sys_data_1, r);  SNK_CHECK(671);
+            SNK_CHECK(668);
+    py::ffi::memmove(buffer, sys_data_1, r);  SNK_CHECK(668);
     return r;
 }
 
-// L674: def _whole(self, n: int) -> bytes:
+// L671: def _whole(self, n: int) -> bytes:
 // The next n bytes of a file on a disk, or what there is, read where they stay.
 bytes FileIO::_whole(Int n)
 {
@@ -2331,20 +2327,20 @@ bytes FileIO::_whole(Int n)
     bytes data = py::unset_bytes(n);  SNK_KEEP(data);
     Int at = 0;  SNK_KEEP(at);
     while (at < n) {
-        // L679: r = lib.sys_read_to(self._fd, data, at, n - at)
+        // L676: r = lib.sys_read_to(self._fd, data, at, n - at)
         Int a0 = this->_fd;  SNK_KEEP(a0);
         py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_to_, a0, a1, at,
-                n - at));  SNK_KEEP(r); SNK_DROP(a1); SNK_CHECK(679);
+                n - at));  SNK_KEEP(r); SNK_DROP(a1); SNK_CHECK(676);
         if (r == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(681);
+            py::check_signals();  SNK_CHECK(678);
             continue;
         }
         if (r < 0) {
-            // L684: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(684);
-            SNK_RAISE(os_error_1, 684);
+            // L681: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(681);
+            SNK_RAISE(os_error_1, 681);
         }
         if (r == 0) {
             return data.slice(0, at);
@@ -2355,7 +2351,7 @@ bytes FileIO::_whole(Int n)
     return data;
 }
 
-// L691: def read(self, size: int | None = -1, /) -> bytes:
+// L688: def read(self, size: int | None = -1, /) -> bytes:
 // Read at most size bytes, returned as bytes.
 //
 // If size is less than 0, read all bytes in the file making
@@ -2368,23 +2364,30 @@ bytes FileIO::read(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
 
-    _check_closed();  SNK_CHECK(701);  SNK_ROOTS_IN(py::ctx(), this, size);
+    _check_closed();  SNK_CHECK(698);  SNK_ROOTS_IN(py::ctx(), this, size, (Int) tmp_1);
     if (!(static_cast<std::int64_t>(this->_flags.low_bits() & 1ULL) != 0)) {
-        // L703: raise UnsupportedOperation("File not open for reading")
+        // L700: raise UnsupportedOperation("File not open for reading")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File not open for reading"))), 703);
+                py::box(str("File not open for reading"))), 700);
     }
     if (size == none || *size < 0) {
-        // L705: return self.readall()
-        bytes readall_1 = readall();  SNK_CHECK(705);
+        // L702: return self.readall()
+        bytes readall_1 = readall();  SNK_CHECK(702);
         return readall_1;
     }
-    // L706: return self._take(size)
-    bytes _take_1 = _take(*size);  SNK_CHECK(706);
+    // L703: if size > self._left >= 16384:   # (the file may have grown since, or its place been
+    //         moved by another holder of the descriptor)
+    //           self._left = -1
+    Int tmp_1 = this->_left;  SNK_KEEP(tmp_1);
+    if (*size > tmp_1 && tmp_1 >= 16384) {
+        this->_left = py::stored<Int>(this, -1);
+    }
+    // L705: return self._take(size)
+    bytes _take_1 = _take(*size);  SNK_CHECK(705);
     return _take_1;
 }
 
-// L708: def readall(self) -> bytes:
+// L707: def readall(self) -> bytes:
 // Read all data from the file, returned as bytes.
 //
 // Reads until either there is an error or read() returns size 0
@@ -2394,28 +2397,28 @@ bytes FileIO::readall()
 {
     SNK_LIB_FRAME(bytes);
 
-    _check_closed();  SNK_CHECK(715);
+    _check_closed();  SNK_CHECK(714);
             SNK_ROOTS_IN(py::ctx(), this, (Int) left, (bytes) value_1, (bytes) first, (Int) n,
                     (bytes) more, (list<bytes>) parts);
     if (!(static_cast<std::int64_t>(this->_flags.low_bits() & 1ULL) != 0)) {
-        // L717: raise UnsupportedOperation("File not open for reading")
+        // L716: raise UnsupportedOperation("File not open for reading")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File not open for reading"))), 717);
+                py::box(str("File not open for reading"))), 716);
     }
     if (this->_waits != 0) {
-        // L719: return self._all_that_comes()
-        bytes _all_that_comes_1 = _all_that_comes();  SNK_CHECK(719);
+        // L718: return self._all_that_comes()
+        bytes _all_that_comes_1 = _all_that_comes();  SNK_CHECK(718);
         return _all_that_comes_1;
     }
-    Int left = _size_left();  SNK_KEEP(left); SNK_CHECK(720);
-    // L721: first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left +
+    Int left = _size_left();  SNK_KEEP(left); SNK_CHECK(719);
+    // L720: first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left +
     //         1)
     bytes value_1;  SNK_KEEP(value_1);
     if (left >= 262144 && this->_waits == 0) {
-        bytes _whole_1 = _whole(left);  SNK_CHECK(721);
+        bytes _whole_1 = _whole(left);  SNK_CHECK(720);
         value_1 = _whole_1;  SNK_KEEP(value_1);
     } else {
-        bytes _take_1 = _take(left + 1);  SNK_CHECK(721);
+        bytes _take_1 = _take(left + 1);  SNK_CHECK(720);
         value_1 = _take_1;  SNK_KEEP(value_1);
     }
     bytes first = value_1;  SNK_KEEP(first); SNK_DROP(value_1);
@@ -2423,13 +2426,13 @@ bytes FileIO::readall()
         return first;
     }
     Int n = py::max_of<Int>(py::len(first), 65536);  SNK_KEEP(n);
-    bytes more = _take(65536);  SNK_KEEP(more); SNK_CHECK(725);
+    bytes more = _take(65536);  SNK_KEEP(more); SNK_CHECK(724);
     if (py::len(more) == 0) {
         return first;
     }
     list<bytes> parts{first, more};  SNK_KEEP(parts); SNK_DROP(first);
     while (py::len(more) != 0) {
-        more = _take(n);  SNK_KEEP(more); SNK_CHECK(730);
+        more = _take(n);  SNK_KEEP(more); SNK_CHECK(729);
         parts.append(more);
         n = py::min_of<Int>(2 * n, 67108864);  SNK_KEEP(n);
     }
@@ -2437,7 +2440,7 @@ bytes FileIO::readall()
     return py::bytes_literal<"">().join(parts);
 }
 
-// L735: def _all_that_comes(self) -> bytes:
+// L734: def _all_that_comes(self) -> bytes:
 // What a pipe gives until its end, gathered in C's buffer.
 bytes FileIO::_all_that_comes()
 {
@@ -2447,53 +2450,53 @@ bytes FileIO::_all_that_comes()
     while (true) {
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_on_, this->_fd,
-                n, this->_waits));  SNK_KEEP(r); SNK_CHECK(739);
+                n, this->_waits));  SNK_KEEP(r); SNK_CHECK(738);
         if (r > 0) {
             n += r;  SNK_KEEP(n);
         } else if (r == 0) {
-            py::check_signals();  SNK_CHECK(743);
-            // L744: return ffi.buffer(lib.sys_data(), n)[:] if n > 0 else b""
+            py::check_signals();  SNK_CHECK(742);
+            // L743: return ffi.buffer(lib.sys_data(), n)[:] if n > 0 else b""
             bytes value_1;  SNK_KEEP(value_1);
             if (n > 0) {
                 py::ffi::CData* sys_data_1 =
                         py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
-                        SNK_CHECK(744);
-                py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_CHECK(744);
-                bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(744);
+                        SNK_CHECK(743);
+                py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_CHECK(743);
+                bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(743);
                 value_1 = tmp_2;  SNK_KEEP(value_1);
             } else {
                 value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
             }
             return value_1;
         } else if (r == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(746);
+            py::check_signals();  SNK_CHECK(745);
         } else {
-            // L748: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(748);
-            SNK_RAISE(os_error_1, 748);
+            // L747: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(747);
+            SNK_RAISE(os_error_1, 747);
         }
     }
     py::unreachable();
 }
 
-// L750: def readinto(self, buffer: bytearray, /) -> int:
+// L749: def readinto(self, buffer: bytearray, /) -> int:
 // Same as RawIOBase.readinto().
 Int FileIO::readinto(bytearray buffer)
 {
     SNK_LIB_FRAME(Int);
 
-    _check_closed();  SNK_CHECK(752);  SNK_ROOTS_IN(py::ctx(), this, buffer);
+    _check_closed();  SNK_CHECK(751);  SNK_ROOTS_IN(py::ctx(), this, buffer);
     if (!(static_cast<std::int64_t>(this->_flags.low_bits() & 1ULL) != 0)) {
-        // L754: raise UnsupportedOperation("File not open for reading")
+        // L753: raise UnsupportedOperation("File not open for reading")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File not open for reading"))), 754);
+                py::box(str("File not open for reading"))), 753);
     }
-    // L755: return self._take_into(buffer)
-    Int _take_into_1 = _take_into(buffer);  SNK_CHECK(755);
+    // L754: return self._take_into(buffer)
+    Int _take_into_1 = _take_into(buffer);  SNK_CHECK(754);
     return _take_into_1;
 }
 
-// L757: def write(self, data: bytes, /) -> int:
+// L756: def write(self, data: bytes, /) -> int:
 // Write buffer b to file, return number of bytes written.
 //
 // Only makes one system call, so not all of the data may be written.
@@ -2502,41 +2505,41 @@ Int FileIO::write(bytes data)
 {
     SNK_LIB_FRAME(Int);
 
-    _check_closed();  SNK_CHECK(763);
+    _check_closed();  SNK_CHECK(762);
             SNK_ROOTS_IN(py::ctx(), this, data, (py::ffi::CData*) a0, (py::ffi::CData*) a1, (Int) r,
                     (py::ffi::CData*) a0_1, (py::ffi::CData*) a1_1);
     if (!(static_cast<std::int64_t>(this->_flags.low_bits() & 2ULL) != 0)) {
-        // L765: raise UnsupportedOperation("File not open for writing")
+        // L764: raise UnsupportedOperation("File not open for writing")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File not open for writing"))), 765);
+                py::box(str("File not open for writing"))), 764);
     }
-    // L766: r = lib.file_write(self._file, data, 0, len(data))
+    // L765: r = lib.file_write(self._file, data, 0, len(data))
     py::ffi::CData* a0 = this->_file;  SNK_KEEP(a0);
     py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_write_, a0, a1, Int(0),
-            py::len(data)));  SNK_KEEP(r); SNK_DROP(a0, a1); SNK_CHECK(766);
+            py::len(data)));  SNK_KEEP(r); SNK_DROP(a0, a1); SNK_CHECK(765);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(768);
-        // L769: r = lib.file_write(self._file, data, 0, len(data))
+        py::check_signals();  SNK_CHECK(767);
+        // L768: r = lib.file_write(self._file, data, 0, len(data))
         py::ffi::CData* a0_1 = this->_file;  SNK_KEEP(a0_1);
         py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_write_, a0_1, a1_1,
-                Int(0), py::len(data)));  SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(769);
+                Int(0), py::len(data)));  SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(768);
     }
     if (r < 0) {
-        // L771: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(771);
-        SNK_RAISE(os_error_1, 771);
+        // L770: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(770);
+        SNK_RAISE(os_error_1, 770);
     }
     if (r < py::len(data)) {
-        py::check_signals();  SNK_CHECK(773);
+        py::check_signals();  SNK_CHECK(772);
     }
     return r;
 }
 
-// L776: def close(self) -> None:
+// L775: def close(self) -> None:
 // Close the file.
 //
 // A closed file cannot be used for further I/O operations.  close() may be
@@ -2545,10 +2548,10 @@ SNK_SMALL void FileIO::close()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    _end(false);  SNK_CHECK(782);
+    _end(false);  SNK_CHECK(781);
 }
 
-// L784: def _end(self, drain: bool) -> None:
+// L783: def _end(self, drain: bool) -> None:
 // Closed; drain: what waits written first, by whichever thread it came.
 void FileIO::_end(bool drain)
 {
@@ -2558,60 +2561,60 @@ void FileIO::_end(bool drain)
         this->_closed = true;
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_close_, this->_file,
-                drain ? Int(1) : Int(0)));  SNK_KEEP(r); SNK_CHECK(788);
+                drain ? Int(1) : Int(0)));  SNK_KEEP(r); SNK_CHECK(787);
         while (r == ::snk::snakehead_files::EINTR_ && drain) {
             SNK_TRY {
-                py::check_signals();  SNK_CHECK(791);
+                py::check_signals();  SNK_CHECK(790);
             } SNK_EXCEPT(BaseException) {
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_close_, this->_file,
-                        Int(0)));  SNK_CHECK(793);
-                // L794: raise
-                SNK_REQUIRE(py::reraise(), 794);  SNK_PASS();
+                        Int(0)));  SNK_CHECK(792);
+                // L793: raise
+                SNK_REQUIRE(py::reraise(), 793);  SNK_PASS();
             } SNK_END_TRY
             r =
                     py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_close_,
-                    this->_file, Int(1)));  SNK_KEEP(r); SNK_CHECK(795);
+                    this->_file, Int(1)));  SNK_KEEP(r); SNK_CHECK(794);
         }
         if (r < 0) {
-            // L797: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(797);
-            SNK_RAISE(os_error_1, 797);
+            // L796: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(796);
+            SNK_RAISE(os_error_1, 796);
         }
     }
 }
 
-// L801: def _start_buffer(self, size: int) -> None:
+// L800: def _start_buffer(self, size: int) -> None:
 SNK_SMALL void FileIO::_start_buffer(Int size)
 {
     SNK_LIB_FRAME(void);
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_buffer_, this->_file,
-            size));  SNK_CHECK(802);
+            size));  SNK_CHECK(801);
     if (r < 0) {
-        // L804: raise MemoryError()
-        SNK_RAISE(py::exception_with<MemoryError>(), 804);
+        // L803: raise MemoryError()
+        SNK_RAISE(py::exception_with<MemoryError>(), 803);
     }
 }
 
-// L806: def _pending(self) -> int:
+// L805: def _pending(self) -> int:
 SNK_SMALL Int FileIO::_pending()
 {
     SNK_LIB_FRAME(Int);
 
-    // L807: return lib.file_pending(self._file)
+    // L806: return lib.file_pending(self._file)
     Int file_pending_1 = py::ffi::int_result(
-            py::host_call(ffi_fn_snakehead_system_file_pending_, this->_file));  SNK_CHECK(807);
+            py::host_call(ffi_fn_snakehead_system_file_pending_, this->_file));  SNK_CHECK(806);
     return file_pending_1;
 }
 
-// L809: def _put(self, data: bytes) -> None:
+// L808: def _put(self, data: bytes) -> None:
 void FileIO::_put(bytes data)
 {
     SNK_LIB_FRAME(void);
 
     std::int64_t n = py::len(data).value();
-    // L811: if lib.file_put_now(self._file, data, n):
+    // L810: if lib.file_put_now(self._file, data, n):
     //           return
     py::ffi::CData* a0 = this->_file;
             SNK_ROOTS_IN(py::ctx(), this, data, a0, (py::ffi::CData*) a1, (Int) at,
@@ -2619,65 +2622,65 @@ void FileIO::_put(bytes data)
     py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int file_put_now_1 = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_file_put_now_, a0, a1, Int(n)));
-            SNK_DROP(a0, a1); SNK_CHECK(811);
+            SNK_DROP(a0, a1); SNK_CHECK(810);
     if (file_put_now_1 != 0) {
         return;
     }
     Int at = 0;  SNK_KEEP(at);
     while (at < py::small(n)) {
-        // L815: r = lib.file_put(self._file, data, at, n - at)
+        // L814: r = lib.file_put(self._file, data, at, n - at)
         py::ffi::CData* a0_1 = this->_file;  SNK_KEEP(a0_1);
         py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_put_, a0_1, a1_1, at,
-                Int(n - at.value())));  SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(815);
+                Int(n - at.value())));  SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(814);
         if (r >= 0) {
             at += r;  SNK_KEEP(at);
             if (at < py::small(n)) {
-                py::check_signals();  SNK_CHECK(819);
+                py::check_signals();  SNK_CHECK(818);
             }
         } else if (r == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(821);
+            py::check_signals();  SNK_CHECK(820);
         } else if (this->_closed) {
-            // L823: raise ValueError("write to closed file")   # (by another thread)
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 823);
+            // L822: raise ValueError("write to closed file")   # (by another thread)
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 822);
         } else {
-            // L825: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(825);
-            SNK_RAISE(os_error_1, 825);
+            // L824: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(824);
+            SNK_RAISE(os_error_1, 824);
         }
     }
 }
 
-// L827: def _flush_pending(self) -> None:
+// L826: def _flush_pending(self) -> None:
 void FileIO::_flush_pending()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) r);
 
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_flush_, this->_file));
-            SNK_KEEP(r); SNK_CHECK(828);
+            SNK_KEEP(r); SNK_CHECK(827);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(830);
+        py::check_signals();  SNK_CHECK(829);
         r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_file_flush_, this->_file));
-                SNK_KEEP(r); SNK_CHECK(831);
+                SNK_KEEP(r); SNK_CHECK(830);
     }
     if (r < 0) {
-        // L833: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(833);
-        SNK_RAISE(os_error_1, 833);
+        // L832: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(832);
+        SNK_RAISE(os_error_1, 832);
     }
 }
 
-// L844: def __init__(self, raw: FileIO, buffer_size: int) -> None:
+// L843: def __init__(self, raw: FileIO, buffer_size: int) -> None:
 void BufferedFile::init_(FileIO* raw, Int buffer_size)
 {
     SNK_LIB_FRAME(void);
 
     IOBase::init_();
     if (buffer_size <= 0) {
-        // L847: raise ValueError("buffer size must be strictly positive")
+        // L846: raise ValueError("buffer size must be strictly positive")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("buffer size must be strictly positive"))), 847);
+                py::box(str("buffer size must be strictly positive"))), 846);
     }
     this->raw = raw;
     this->_size = py::stored<Int>(this, buffer_size);
@@ -2686,105 +2689,105 @@ void BufferedFile::init_(FileIO* raw, Int buffer_size)
     this->_at = py::stored<Int>(this, -1);
 }
 
-// L855: def closed(self) -> bool:
+// L854: def closed(self) -> bool:
 SNK_SMALL bool BufferedFile::closed()
 {
     return this->raw->_closed;
 }
 
-// L859: def name(self) -> str:
+// L858: def name(self) -> str:
 SNK_SMALL str BufferedFile::name()
 {
     SNK_LIB_FRAME(str);
 
-    // L860: return self.raw.name
-    str name_1 = this->raw->name();  SNK_CHECK(860);
+    // L859: return self.raw.name
+    str name_1 = this->raw->name();  SNK_CHECK(859);
     return name_1;
 }
 
-// L863: def mode(self) -> str:
+// L862: def mode(self) -> str:
 SNK_SMALL str BufferedFile::mode()
 {
     return this->raw->mode();
 }
 
-// L866: def _shown(self, kind: str) -> str:
+// L865: def _shown(self, kind: str) -> str:
 SNK_SMALL str BufferedFile::_shown(str kind)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, kind);
 
-    // L867: return f"<_io.{kind} name={self.raw.shown_name()}>"
-    str shown_name_1 = this->raw->shown_name();  SNK_CHECK(867);
+    // L866: return f"<_io.{kind} name={self.raw.shown_name()}>"
+    str shown_name_1 = this->raw->shown_name();  SNK_CHECK(866);
     return py::format("<_io.", kind, " name=", shown_name_1, ">");
 }
 
-// L869: def fileno(self) -> int:
+// L868: def fileno(self) -> int:
 SNK_SMALL Int BufferedFile::fileno()
 {
     SNK_LIB_FRAME(Int);
 
-    // L870: return self.raw.fileno()
-    Int fileno_1 = this->raw->fileno();  SNK_CHECK(870);
+    // L869: return self.raw.fileno()
+    Int fileno_1 = this->raw->fileno();  SNK_CHECK(869);
     return fileno_1;
 }
 
-// L872: def isatty(self) -> bool:
+// L871: def isatty(self) -> bool:
 SNK_SMALL bool BufferedFile::isatty()
 {
     SNK_LIB_FRAME(bool);
 
-    // L873: return self.raw.isatty()
-    bool isatty_1 = this->raw->isatty();  SNK_CHECK(873);
+    // L872: return self.raw.isatty()
+    bool isatty_1 = this->raw->isatty();  SNK_CHECK(872);
     return isatty_1;
 }
 
-// L875: def readable(self) -> bool:
+// L874: def readable(self) -> bool:
 bool BufferedFile::readable()
 {
     SNK_LIB_FRAME(bool);
 
-    // L876: return self.raw.readable()
-    bool readable_1 = this->raw->readable();  SNK_CHECK(876);
+    // L875: return self.raw.readable()
+    bool readable_1 = this->raw->readable();  SNK_CHECK(875);
     return readable_1;
 }
 
-// L878: def writable(self) -> bool:
+// L877: def writable(self) -> bool:
 bool BufferedFile::writable()
 {
     SNK_LIB_FRAME(bool);
 
-    // L879: return self.raw.writable()
-    bool writable_1 = this->raw->writable();  SNK_CHECK(879);
+    // L878: return self.raw.writable()
+    bool writable_1 = this->raw->writable();  SNK_CHECK(878);
     return writable_1;
 }
 
-// L881: def seekable(self) -> bool:
+// L880: def seekable(self) -> bool:
 SNK_SMALL bool BufferedFile::seekable()
 {
     SNK_LIB_FRAME(bool);
 
-    // L882: return self.raw.seekable()
-    bool seekable_1 = this->raw->seekable();  SNK_CHECK(882);
+    // L881: return self.raw.seekable()
+    bool seekable_1 = this->raw->seekable();  SNK_CHECK(881);
     return seekable_1;
 }
 
-// L884: def flush(self) -> None:
+// L883: def flush(self) -> None:
 void BufferedFile::flush()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->raw->_closed) {
-        // L886: raise ValueError("flush of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush of closed file"))), 886);
+        // L885: raise ValueError("flush of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush of closed file"))), 885);
     }
-    _settle();  SNK_CHECK(887);
+    _settle();  SNK_CHECK(886);
 }
 
-// L889: def _settle(self) -> None:
+// L888: def _settle(self) -> None:
 // What waits to be written to the system.
 void BufferedFile::_settle() {}
 
-// L892: def close(self) -> None:
+// L891: def close(self) -> None:
 void BufferedFile::close()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
@@ -2792,122 +2795,122 @@ void BufferedFile::close()
     if (!this->raw->_closed) {
         bool flushed = false;
         SNK_TRY {
-            flush();  SNK_CHECK(896);
+            flush();  SNK_CHECK(895);
             flushed = true;
         } SNK_FINALLY {
-            _shut(flushed);  SNK_CHECK(899);
+            _shut(flushed);  SNK_CHECK(898);
         } SNK_END_TRY
     }
 }
 
-// L901: def _shut(self, flushed: bool) -> None:
+// L900: def _shut(self, flushed: bool) -> None:
 // The raw file closed, no operation of another thread's under way: what came since the flush is
 //         written.
 void BufferedFile::_shut(bool flushed)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    _enter();  SNK_CHECK(903);
+    _enter();  SNK_CHECK(902);
     SNK_TRY {
-        this->raw->_end(flushed);  SNK_CHECK(905);
+        this->raw->_end(flushed);  SNK_CHECK(904);
     } SNK_FINALLY {
         _drop();
         py::threading::unclaim(this);
     } SNK_END_TRY
 }
 
-// L910: def _drop(self) -> None:
+// L909: def _drop(self) -> None:
 SNK_SMALL void BufferedFile::_drop()
 {
     this->_data = py::stored<bytes>(this, py::bytes_literal<"">());
     this->_pos = 0;
 }
 
-// L914: def _enter_open(self, what: str) -> None:
+// L913: def _enter_open(self, what: str) -> None:
 // _enter() of a file that is open: another thread may have closed it meanwhile.
 void BufferedFile::_enter_open(str what)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, what);
 
-    _enter();  SNK_CHECK(916);
+    _enter();  SNK_CHECK(915);
     if (this->raw->_closed) {
         py::threading::unclaim(this);
-        // L919: raise ValueError(f"{what} {'to' if what == 'write' else 'of'} closed file")
+        // L918: raise ValueError(f"{what} {'to' if what == 'write' else 'of'} closed file")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format(what, " ", what == "write" ? "to" : "of", " closed file"))),
-                919);
+                918);
     }
 }
 
-// L921: def readinto(self, buffer: bytearray, /) -> int:
+// L920: def readinto(self, buffer: bytearray, /) -> int:
 Int BufferedFile::readinto(bytearray buffer)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, buffer, (bytes) data);
 
-    bytes data = read(Optional<Int>{py::some, py::len(buffer)});  SNK_KEEP(data); SNK_CHECK(922);
-    buffer.set_slice(nullptr, py::len(data), data);  SNK_CHECK(923);
+    bytes data = read(Optional<Int>{py::some, py::len(buffer)});  SNK_KEEP(data); SNK_CHECK(921);
+    buffer.set_slice(nullptr, py::len(data), data);  SNK_CHECK(922);
     return py::len(data);
 }
 
-// L1195: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
+// L1194: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
 void BufferedWriter::init_(FileIO* raw, Int buffer_size)
 {
     SNK_LIB_FRAME(void);
 
-    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(1196);
-    // L1197: if not raw.writable():
+    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(1195);
+    // L1196: if not raw.writable():
     //            raise UnsupportedOperation("File or stream is not writable.")
-    bool writable_1 = raw->writable();  SNK_CHECK(1197);
+    bool writable_1 = raw->writable();  SNK_CHECK(1196);
     if (!writable_1) {
-        // L1198: raise UnsupportedOperation("File or stream is not writable.")
+        // L1197: raise UnsupportedOperation("File or stream is not writable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not writable."))), 1198);
+                py::box(str("File or stream is not writable."))), 1197);
     }
-    raw->_start_buffer(buffer_size);  SNK_CHECK(1199);
+    raw->_start_buffer(buffer_size);  SNK_CHECK(1198);
 }
 
-// L1201: def __enter__(self) -> "BufferedWriter":
+// L1200: def __enter__(self) -> "BufferedWriter":
 SNK_SMALL BufferedWriter* BufferedWriter::enter_()
 {
     SNK_LIB_FRAME(BufferedWriter*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    _check_closed();  SNK_CHECK(1202);
+    _check_closed();  SNK_CHECK(1201);
     return this;
 }
 
-// L1205: def __repr__(self) -> str:
+// L1204: def __repr__(self) -> str:
 SNK_SMALL str BufferedWriter::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1206: return self._shown("BufferedWriter")
-    str _shown_1 = _shown("BufferedWriter");  SNK_CHECK(1206);
+    // L1205: return self._shown("BufferedWriter")
+    str _shown_1 = _shown("BufferedWriter");  SNK_CHECK(1205);
     return _shown_1;
 }
 
-// L1208: def readable(self) -> bool:
+// L1207: def readable(self) -> bool:
 SNK_SMALL bool BufferedWriter::readable()
 {
     return false;
 }
 
-// L1211: def _settle(self) -> None:
+// L1210: def _settle(self) -> None:
 SNK_SMALL void BufferedWriter::_settle()
 {
     SNK_LIB_FRAME(void);
 
-    // L1212: if self.raw._pending() > 0:
+    // L1211: if self.raw._pending() > 0:
     //            self.raw._flush_pending()
-    Int _pending_1 = this->raw->_pending();  SNK_CHECK(1212);
+    Int _pending_1 = this->raw->_pending();  SNK_CHECK(1211);
             SNK_ROOTS_IN(py::ctx(), this, _pending_1);
     if (_pending_1 > 0) {
-        this->raw->_flush_pending();  SNK_CHECK(1213);
+        this->raw->_flush_pending();  SNK_CHECK(1212);
     }
 }
 
-// L1215: def write(self, data: bytes, /) -> int:
+// L1214: def write(self, data: bytes, /) -> int:
 // Write buffer b to the IO stream.
 //
 // Return the number of bytes written, which is always
@@ -2917,65 +2920,65 @@ Int BufferedWriter::write(bytes data)
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, data);
 
     if (this->raw->_closed) {
-        // L1222: raise ValueError("write to closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 1222);
+        // L1221: raise ValueError("write to closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 1221);
     }
-    this->raw->_put(data);  SNK_CHECK(1223);
+    this->raw->_put(data);  SNK_CHECK(1222);
     return py::len(data);
 }
 
-// L1226: def seek(self, offset: int, whence: int = 0, /) -> int:
+// L1225: def seek(self, offset: int, whence: int = 0, /) -> int:
 Int BufferedWriter::seek(Int offset, Int whence)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, offset, whence, (str) value_1);
 
     if (this->raw->_closed) {
-        // L1228: raise ValueError("seek of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1228);
+        // L1227: raise ValueError("seek of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1227);
     }
     if (whence < 0 || whence > 2) {
-        // L1230: raise ValueError(f"whence value {whence} unsupported")
+        // L1229: raise ValueError(f"whence value {whence} unsupported")
         str value_1 = py::format("whence value ", whence, " unsupported");
-                SNK_KEEP(value_1); SNK_CHECK(1230);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1230);
+                SNK_KEEP(value_1); SNK_CHECK(1229);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1229);
     }
-    // L1231: if not self.raw.seekable():
+    // L1230: if not self.raw.seekable():
     //            raise UnsupportedOperation("File or stream is not seekable.")
-    bool seekable_1 = this->raw->seekable();  SNK_CHECK(1231);
+    bool seekable_1 = this->raw->seekable();  SNK_CHECK(1230);
     if (!seekable_1) {
-        // L1232: raise UnsupportedOperation("File or stream is not seekable.")
+        // L1231: raise UnsupportedOperation("File or stream is not seekable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not seekable."))), 1232);
+                py::box(str("File or stream is not seekable."))), 1231);
     }
-    _settle();  SNK_CHECK(1233);
-    // L1234: return self.raw.seek(offset, whence)
-    Int seek_1 = this->raw->seek(offset, whence);  SNK_CHECK(1234);
+    _settle();  SNK_CHECK(1232);
+    // L1233: return self.raw.seek(offset, whence)
+    Int seek_1 = this->raw->seek(offset, whence);  SNK_CHECK(1233);
     return seek_1;
 }
 
-// L1236: def tell(self) -> int:
+// L1235: def tell(self) -> int:
 SNK_SMALL Int BufferedWriter::tell()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1237: return self.raw.seek(0, 1) + self.raw._pending()
-    Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1237);
-    Int _pending_1 = this->raw->_pending();  SNK_CHECK(1237);
+    // L1236: return self.raw.seek(0, 1) + self.raw._pending()
+    Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1236);
+    Int _pending_1 = this->raw->_pending();  SNK_CHECK(1236);
     return seek_1 + _pending_1;
 }
 
-// L1239: def truncate(self, size: int | None = None, /) -> int:
+// L1238: def truncate(self, size: int | None = None, /) -> int:
 Int BufferedWriter::truncate(Optional<Int> size)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, size);
 
     if (this->raw->_closed) {
-        // L1241: raise ValueError("truncate of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("truncate of closed file"))), 1241);
+        // L1240: raise ValueError("truncate of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("truncate of closed file"))), 1240);
     }
-    _settle();  SNK_CHECK(1242);
-    // L1243: return self.raw.truncate(size)
-    Int truncate_1 = this->raw->truncate(size);  SNK_CHECK(1243);
+    _settle();  SNK_CHECK(1241);
+    // L1242: return self.raw.truncate(size)
+    Int truncate_1 = this->raw->truncate(size);  SNK_CHECK(1242);
     return truncate_1;
 }
 
@@ -2983,68 +2986,68 @@ Int BufferedWriter::truncate(Optional<Int> size)
 
 namespace snk::io {
 
-// L2647: def __init__(self, which: int) -> None:
+// L2646: def __init__(self, which: int) -> None:
 SNK_SMALL void Standard_::init_(Int which)
 {
     IOBase::init_();
     this->_which = py::stored<Int>(this, which);
 }
 
-// L2652: def name(self) -> str:
+// L2651: def name(self) -> str:
 SNK_SMALL str Standard_::name()
 {
     return this->_which == 1 ? str("<stdout>") : str("<stderr>");
 }
 
-// L2655: def fileno(self) -> int:
+// L2654: def fileno(self) -> int:
 SNK_SMALL Int Standard_::fileno()
 {
     return this->_which;
 }
 
-// L2658: def isatty(self) -> bool:
+// L2657: def isatty(self) -> bool:
 SNK_SMALL bool Standard_::isatty()
 {
     SNK_LIB_FRAME(bool);
 
-    // L2659: return lib.sys_isatty(self._which) != 0
+    // L2658: return lib.sys_isatty(self._which) != 0
     Int sys_isatty_1 = py::ffi::int_result(
-            py::host_call(ffi_fn_snakehead_system_sys_isatty_, this->_which));  SNK_CHECK(2659);
+            py::host_call(ffi_fn_snakehead_system_sys_isatty_, this->_which));  SNK_CHECK(2658);
     return sys_isatty_1 != 0;
 }
 
-// L2661: def writable(self) -> bool:
+// L2660: def writable(self) -> bool:
 SNK_SMALL bool Standard_::writable()
 {
     return true;
 }
 
-// L2664: def write(self, data: bytes, /) -> int:
+// L2663: def write(self, data: bytes, /) -> int:
 Int Standard_::write(bytes data)
 {
     SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, data, (Int) r);
 
-    _check_closed();  SNK_CHECK_GC(2665);
+    _check_closed();  SNK_CHECK_GC(2664);
     Int r = py::write_output(this->_which, data);  SNK_KEEP(r); SNK_GC();
     if (r < 0) {
-        // L2668: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(2668);
-        SNK_RAISE(os_error_1, 2668);
+        // L2667: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(2667);
+        SNK_RAISE(os_error_1, 2667);
     }
     return py::len(data);
 }
 
-// L2671: def flush(self) -> None:
+// L2670: def flush(self) -> None:
 void Standard_::flush()
 {
     SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (Int) r);
 
-    _check_closed();  SNK_CHECK_GC(2672);
+    _check_closed();  SNK_CHECK_GC(2671);
     Int r = py::flush_output(this->_which);  SNK_KEEP(r); SNK_GC();
     if (r < 0) {
-        // L2675: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(2675);
-        SNK_RAISE(os_error_1, 2675);
+        // L2674: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(2674);
+        SNK_RAISE(os_error_1, 2674);
     }
 }
 
@@ -3345,7 +3348,7 @@ bool BufferedReader_ZuZuiter_Zu::snk_h_step(bytes& out)
                 py::threading::unclaim_now(self);
             }
             if (py::len(line) == 0) {
-                // L960: line = self.readline()
+                // L959: line = self.readline()
                 readline_1 = self->readline(Optional<Int>{py::some, -1});  SNK_LEAVE_PASS();
                 line = readline_1;
                 if (py::len(line) == 0) {
@@ -3353,7 +3356,7 @@ bool BufferedReader_ZuZuiter_Zu::snk_h_step(bytes& out)
                     return false;
                 }
             }
-            // L963: yield line
+            // L962: yield line
             out = line;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -3395,14 +3398,14 @@ bool BufferedRandom_ZuZuiter_Zu::snk_h_step(bytes& out)
     case 0:
         self->_check_closed();  SNK_LEAVE_PASS();
         while (true) {
-            // L1278: line = self.readline()
+            // L1277: line = self.readline()
             readline_1 = self->readline(Optional<Int>{py::some, -1});  SNK_LEAVE_PASS();
             line = readline_1;
             if (py::len(line) == 0) {
                 state = -1;
                 return false;
             }
-            // L1281: yield line
+            // L1280: yield line
             out = line;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -3444,14 +3447,14 @@ bool TextIOBase_ZuZuiter_Zu::snk_h_step(str& out)
     case 0:
         self->_check_closed();  SNK_LEAVE_PASS();
         while (true) {
-            // L1782: line = self.readline()
+            // L1781: line = self.readline()
             readline_1 = self->readline(-1);  SNK_LEAVE_PASS();
             line = readline_1;
             if (py::len(line) == 0) {
                 state = -1;
                 return false;
             }
-            // L1785: yield line
+            // L1784: yield line
             out = line;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -3495,7 +3498,7 @@ bool TextIOBase_Zusnk_then_close_first::snk_h_step(str& out)
     case 0:
         SNK_TRY {
             {
-                // L1797: line = self.readline()
+                // L1796: line = self.readline()
                 str readline_1 = self->readline(-1);
                 if (py::raised())
                     return;
@@ -3507,7 +3510,7 @@ bool TextIOBase_Zusnk_then_close_first::snk_h_step(str& out)
                 return;
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         if (py::len(line) != 0) {
-            // L1801: yield line
+            // L1800: yield line
             out = line;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -3541,13 +3544,13 @@ TextIOBase_Zusnk_then_close_iterate::TextIOBase_Zusnk_then_close_iterate(TextIOB
 {
 }
 
-// L1810: try (finally): the body, to its next yield (false when it ends)
+// L1809: try (finally): the body, to its next yield (false when it ends)
 bool TextIOBase_Zusnk_then_close_iterate::body_1(str& out)
 {
     switch (tstate_1) {
     case 0:
         while (true) {
-            // L1812: line = self.readline()
+            // L1811: line = self.readline()
             readline_1 = self->readline(-1);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -3559,7 +3562,7 @@ bool TextIOBase_Zusnk_then_close_iterate::body_1(str& out)
                 tstate_1 = 0;
                 return false;
             }
-            // L1815: yield line
+            // L1814: yield line
             out = line;
             tstate_1 = 1;
             return true;
@@ -3583,7 +3586,7 @@ bool TextIOBase_Zusnk_then_close_iterate::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1810: try:
+        // L1809: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -3649,7 +3652,7 @@ bool TextIOBase_Zusnk_iterate::snk_h_step(str& out)
         while (true) {
             SNK_TRY {
                 {
-                    // L1787: def __next__(self) -> str:
+                    // L1786: def __next__(self) -> str:
                     //            line = self.readline()
                     //            if not line:
                     //                raise StopIteration
@@ -3667,7 +3670,7 @@ bool TextIOBase_Zusnk_iterate::snk_h_step(str& out)
                 return false;
             }
 
-            // L1787: def __next__(self) -> str:
+            // L1786: def __next__(self) -> str:
             //            line = self.readline()
             //            if not line:
             //                raise StopIteration
@@ -3725,7 +3728,7 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(str& out)
                 py::threading::unclaim_now(self);
             }
             if (py::len(line) == 0) {
-                // L2264: line = self.readline()
+                // L2263: line = self.readline()
                 readline_1 = self->readline(-1);  SNK_LEAVE_PASS();
                 line = readline_1;
                 if (py::len(line) == 0) {
@@ -3734,7 +3737,7 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(str& out)
                     return false;
                 }
             }
-            // L2268: yield line
+            // L2267: yield line
             out = line;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -3778,7 +3781,7 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(str& out)
         while (true) {
             SNK_TRY {
                 {
-                    // L2270: def __next__(self) -> str:
+                    // L2269: def __next__(self) -> str:
                     //            self._telling = False
                     //            line = self.readline()
                     //            if not line:
@@ -3798,7 +3801,7 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(str& out)
                 return false;
             }
 
-            // L2270: def __next__(self) -> str:
+            // L2269: def __next__(self) -> str:
             //            self._telling = False
             //            line = self.readline()
             //            if not line:
@@ -4087,66 +4090,66 @@ Iterator<bytes>* BinaryBase_::_snk_iterate()
     return py::make<io::BinaryBase_ZuZusnk_iterate>(this);
 }
 
-// L930: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
+// L929: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
 void BufferedReader::init_(FileIO* raw, Int buffer_size)
 {
     SNK_LIB_FRAME(void);
 
-    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(931);
-    // L932: if not raw.readable():
+    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(930);
+    // L931: if not raw.readable():
     //           raise UnsupportedOperation("File or stream is not readable.")
-    bool readable_1 = raw->readable();  SNK_CHECK(932);
+    bool readable_1 = raw->readable();  SNK_CHECK(931);
     if (!readable_1) {
-        // L933: raise UnsupportedOperation("File or stream is not readable.")
+        // L932: raise UnsupportedOperation("File or stream is not readable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not readable."))), 933);
+                py::box(str("File or stream is not readable."))), 932);
     }
 }
 
-// L935: def __enter__(self) -> "BufferedReader":
+// L934: def __enter__(self) -> "BufferedReader":
 BufferedReader* BufferedReader::enter_()
 {
     SNK_LIB_FRAME(BufferedReader*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    _check_closed();  SNK_CHECK(936);
+    _check_closed();  SNK_CHECK(935);
     return this;
 }
 
-// L939: def __repr__(self) -> str:
+// L938: def __repr__(self) -> str:
 str BufferedReader::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L940: return self._shown("BufferedReader")
-    str _shown_1 = _shown("BufferedReader");  SNK_CHECK(940);
+    // L939: return self._shown("BufferedReader")
+    str _shown_1 = _shown("BufferedReader");  SNK_CHECK(939);
     return _shown_1;
 }
 
-// L942: def _own_repr(self) -> str:
+// L941: def _own_repr(self) -> str:
 str BufferedReader::_own_repr()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L943: return repr(self)
-    str tmp_1 = str(repr_text(this));  SNK_CHECK(943);
+    // L942: return repr(self)
+    str tmp_1 = str(repr_text(this));  SNK_CHECK(942);
     return tmp_1;
 }
 
-// L945: def writable(self) -> bool:
+// L944: def writable(self) -> bool:
 bool BufferedReader::writable()
 {
     return false;
 }
 
-// L948: def __iter__(self) -> Iterator[bytes]:
+// L947: def __iter__(self) -> Iterator[bytes]:
 Iterator<bytes>* BufferedReader::snk_u_ZuZuiter_Zu()
 {
     return py::make<io::BufferedReader_ZuZuiter_Zu>(this);
 }
 
-// L967: def _took(self, n: int) -> None:
+// L966: def _took(self, n: int) -> None:
 // The raw file gave n bytes.
 void BufferedReader::_took(Int n)
 {
@@ -4155,13 +4158,13 @@ void BufferedReader::_took(Int n)
     }
 }
 
-// L972: def _fill(self) -> bool:
+// L971: def _fill(self) -> bool:
 // More bytes ahead, after the ones there; False at the end of the file.
 bool BufferedReader::_fill()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (bytes) more);
 
-    bytes more = this->raw->_take(this->_size);  SNK_KEEP(more); SNK_CHECK(974);
+    bytes more = this->raw->_take(this->_size);  SNK_KEEP(more); SNK_CHECK(973);
     if (py::len(more) == 0) {
         return false;
     }
@@ -4174,7 +4177,7 @@ bool BufferedReader::_fill()
     return true;
 }
 
-// L982: def _next(self, n: int) -> bytes:
+// L981: def _next(self, n: int) -> bytes:
 // Up to n of the bytes read ahead.
 bytes BufferedReader::_next(Int n)
 {
@@ -4185,7 +4188,7 @@ bytes BufferedReader::_next(Int n)
     return out_;
 }
 
-// L988: def _some(self, n: int) -> bytes:
+// L987: def _some(self, n: int) -> bytes:
 // The next n bytes, or what there is before the end; all of them where n is less than 0.
 bytes BufferedReader::_some(Int n)
 {
@@ -4198,12 +4201,12 @@ bytes BufferedReader::_some(Int n)
         return _next(n);
     }
     if (n >= 0 && n - have < this->_size) {
-        // L994: while n > len(self._data) - self._pos and self._fill():
+        // L993: while n > len(self._data) - self._pos and self._fill():
         //           pass
         while (true) {
             bool and_1 = n > py::len(this->_data) - this->_pos;
             if (and_1) {
-                bool _fill_1 = _fill();  SNK_CHECK(994);
+                bool _fill_1 = _fill();  SNK_CHECK(993);
                 and_1 = _fill_1;
             }
             if (!and_1)
@@ -4215,14 +4218,14 @@ bytes BufferedReader::_some(Int n)
             py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(ahead);
     _drop();
     if (n < 0) {
-        bytes rest = this->raw->readall();  SNK_KEEP(rest); SNK_CHECK(1000);
+        bytes rest = this->raw->readall();  SNK_KEEP(rest); SNK_CHECK(999);
         _took(py::len(rest));
         return py::len(ahead) != 0 ? ahead + rest : rest;
     }
     list<bytes> parts = py::len(ahead) != 0 ? list<bytes>{ahead} : list<bytes>();
             SNK_KEEP(parts); SNK_DROP(ahead);
     while (have < n) {
-        bytes more = this->raw->_take(n - have);  SNK_CHECK(1007);
+        bytes more = this->raw->_take(n - have);  SNK_CHECK(1006);
         if (py::len(more) == 0) {
             break;
         }
@@ -4237,7 +4240,7 @@ bytes BufferedReader::_some(Int n)
     return py::bytes_literal<"">().join(parts);
 }
 
-// L1017: def read(self, size: int | None = -1, /) -> bytes:
+// L1016: def read(self, size: int | None = -1, /) -> bytes:
 // Read and return up to n bytes.
 //
 // If the size argument is omitted, None, or negative, read and
@@ -4257,14 +4260,14 @@ bytes BufferedReader::read(Optional<Int> size)
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) n, (bytes) out_);
     if (this->raw->_closed) {
-        // L1033: raise ValueError("read of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1033);
+        // L1032: raise ValueError("read of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1032);
     }
     Int n = size == none ? Int(-1) : *size;  SNK_KEEP(n); SNK_DROP(size);
     if (n < -1) {
-        // L1036: raise ValueError("read length must be non-negative or -1")
+        // L1035: raise ValueError("read length must be non-negative or -1")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("read length must be non-negative or -1"))), 1036);
+                py::box(str("read length must be non-negative or -1"))), 1035);
     }
     if (n >= 0 && py::threading::claim_now(this)) {
         if (n <= py::len(this->_data) - this->_pos) {
@@ -4275,10 +4278,10 @@ bytes BufferedReader::read(Optional<Int> size)
         }
         py::threading::unclaim_now(this);
     }
-    _enter_open("read");  SNK_CHECK(1044);
+    _enter_open("read");  SNK_CHECK(1043);
     SNK_TRY {
-        // L1046: return self._some(n)
-        bytes _some_1 = _some(n);  SNK_CHECK(1046);
+        // L1045: return self._some(n)
+        bytes _some_1 = _some(n);  SNK_CHECK(1045);
         result = _some_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4286,24 +4289,24 @@ bytes BufferedReader::read(Optional<Int> size)
     return result;
 }
 
-// L1050: def readinto(self, buffer: bytearray, /) -> int:
+// L1049: def readinto(self, buffer: bytearray, /) -> int:
 Int BufferedReader::readinto(bytearray buffer)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, buffer, result, (Int) got, (bytes) data);
     if (this->raw->_closed) {
-        // L1052: raise ValueError("readinto of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readinto of closed file"))), 1052);
+        // L1051: raise ValueError("readinto of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readinto of closed file"))), 1051);
     }
     std::int64_t n = py::len(buffer).value();
-    _enter_open("readinto");  SNK_CHECK(1054);
+    _enter_open("readinto");  SNK_CHECK(1053);
     SNK_TRY {
         Int got = 0;  SNK_KEEP(got);
         if (n >= 16384 && this->_pos == py::len(this->_data)) {
             _drop();
-            // L1059: got = self.raw._take_into(buffer)
-            Int _take_into_1 = this->raw->_take_into(buffer);  SNK_CHECK(1059);
+            // L1058: got = self.raw._take_into(buffer)
+            Int _take_into_1 = this->raw->_take_into(buffer);  SNK_CHECK(1058);
             got = _take_into_1;  SNK_KEEP(got);
             _took(got);
             if (got == py::small(n) || got == 0) {
@@ -4311,8 +4314,8 @@ Int BufferedReader::readinto(bytearray buffer)
                 return;
             }
         }
-        bytes data = _some(py::small(n) - got);  SNK_KEEP(data); SNK_CHECK(1063);
-        buffer.set_slice(got, got + py::len(data), data);  SNK_CHECK(1064);
+        bytes data = _some(py::small(n) - got);  SNK_KEEP(data); SNK_CHECK(1062);
+        buffer.set_slice(got, got + py::len(data), data);  SNK_CHECK(1063);
         result = got + py::len(data);  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4320,7 +4323,7 @@ Int BufferedReader::readinto(bytearray buffer)
     return result;
 }
 
-// L1069: def read1(self, size: int | None = -1, /) -> bytes:
+// L1068: def read1(self, size: int | None = -1, /) -> bytes:
 // Read and return up to size bytes, with at most one read() call to the underlying raw stream.
 bytes BufferedReader::read1(Optional<Int> size)
 {
@@ -4328,22 +4331,22 @@ bytes BufferedReader::read1(Optional<Int> size)
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) n);
     if (this->raw->_closed) {
-        // L1072: raise ValueError("read of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1072);
+        // L1071: raise ValueError("read of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1071);
     }
     Int n = size == none || *size < 0 ? this->_size : *size;  SNK_KEEP(n); SNK_DROP(size);
     if (n == 0) {
         return py::bytes_literal<"">();
     }
-    _enter_open("read");  SNK_CHECK(1076);
+    _enter_open("read");  SNK_CHECK(1075);
     SNK_TRY {
         if (this->_pos >= py::len(this->_data)) {
-            bytes more = this->raw->_take(n);  SNK_CHECK(1079);
+            bytes more = this->raw->_take(n);  SNK_CHECK(1078);
             _took(py::len(more));
             result = more;  SNK_KEEP(result);
             return;
         }
-        // L1082: return self._next(n)
+        // L1081: return self._next(n)
         bytes _next_1 = _next(n);
         result = _next_1;  SNK_KEEP(result);
     } SNK_FINALLY {
@@ -4352,34 +4355,34 @@ bytes BufferedReader::read1(Optional<Int> size)
     return result;
 }
 
-// L1086: def _piece(self, n: int) -> bytes:
+// L1085: def _piece(self, n: int) -> bytes:
 bytes BufferedReader::_piece(Int n)
 {
     SNK_LIB_FRAME(bytes);
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, n, result, (Int) mod_1);
     if (this->raw->_closed) {
-        // L1088: raise ValueError("read of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1088);
+        // L1087: raise ValueError("read of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1087);
     }
-    _enter_open("read");  SNK_CHECK(1089);
+    _enter_open("read");  SNK_CHECK(1088);
     SNK_TRY {
         if (this->_pos >= py::len(this->_data)) {
-            // L1092: if self._size % n != 0:   # (one that holds no whole pieces: as read1())
+            // L1091: if self._size % n != 0:   # (one that holds no whole pieces: as read1())
             //            more = self.raw._take(n)
             //            self._took(len(more))
             //            return more
             Int mod_1{};
-            SNK_REQUIRE(py::mod(this->_size, n, mod_1), 1092);  SNK_KEEP(mod_1);
+            SNK_REQUIRE(py::mod(this->_size, n, mod_1), 1091);  SNK_KEEP(mod_1);
             if (mod_1 != 0) {
-                bytes more = this->raw->_take(n);  SNK_CHECK(1093);
+                bytes more = this->raw->_take(n);  SNK_CHECK(1092);
                 _took(py::len(more));
                 result = more;  SNK_KEEP(result);
                 return;
             }
-            _fill();  SNK_CHECK(1096);
+            _fill();  SNK_CHECK(1095);
         }
-        // L1097: return self._next(n)
+        // L1096: return self._next(n)
         bytes _next_1 = _next(n);
         result = _next_1;  SNK_KEEP(result);
     } SNK_FINALLY {
@@ -4388,7 +4391,7 @@ bytes BufferedReader::_piece(Int n)
     return result;
 }
 
-// L1101: def peek(self, size: int = 0, /) -> bytes:
+// L1100: def peek(self, size: int = 0, /) -> bytes:
 // Return bytes from the stream without advancing the position.
 bytes BufferedReader::peek(Int size)
 {
@@ -4396,13 +4399,13 @@ bytes BufferedReader::peek(Int size)
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, result);
     if (this->raw->_closed) {
-        // L1104: raise ValueError("peek of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("peek of closed file"))), 1104);
+        // L1103: raise ValueError("peek of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("peek of closed file"))), 1103);
     }
-    _enter_open("peek");  SNK_CHECK(1105);
+    _enter_open("peek");  SNK_CHECK(1104);
     SNK_TRY {
         if (this->_pos >= py::len(this->_data)) {
-            _fill();  SNK_CHECK(1108);
+            _fill();  SNK_CHECK(1107);
         }
         result = this->_data.slice(this->_pos,
                 py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(result);
@@ -4412,7 +4415,7 @@ bytes BufferedReader::peek(Int size)
     return result;
 }
 
-// L1113: def readline(self, size: int | None = -1, /) -> bytes:
+// L1112: def readline(self, size: int | None = -1, /) -> bytes:
 bytes BufferedReader::readline(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
@@ -4420,8 +4423,8 @@ bytes BufferedReader::readline(Optional<Int> size)
     bytes result = {};
             SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) limit, (Int) end, (bytes) line);
     if (this->raw->_closed) {
-        // L1115: raise ValueError("readline of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readline of closed file"))), 1115);
+        // L1114: raise ValueError("readline of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readline of closed file"))), 1114);
     }
     Int limit = size == none ? Int(-1) : *size;  SNK_KEEP(limit); SNK_DROP(size);
     if (limit < 0 && py::threading::claim_now(this)) {
@@ -4434,10 +4437,10 @@ bytes BufferedReader::readline(Optional<Int> size)
         }
         py::threading::unclaim_now(this);
     }
-    _enter_open("readline");  SNK_CHECK(1125);
+    _enter_open("readline");  SNK_CHECK(1124);
     SNK_TRY {
-        // L1127: return self._long_line(limit)
-        bytes _long_line_1 = _long_line(limit);  SNK_CHECK(1127);
+        // L1126: return self._long_line(limit)
+        bytes _long_line_1 = _long_line(limit);  SNK_CHECK(1126);
         result = _long_line_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4445,7 +4448,7 @@ bytes BufferedReader::readline(Optional<Int> size)
     return result;
 }
 
-// L1131: def _long_line(self, limit: int) -> bytes:
+// L1130: def _long_line(self, limit: int) -> bytes:
 // The next line, or limit bytes of it.
 bytes BufferedReader::_long_line(Int limit)
 {
@@ -4463,14 +4466,14 @@ bytes BufferedReader::_long_line(Int limit)
         this->_pos = py::stored<Int>(this, stop);
         left -= py::len(part);  SNK_KEEP(left);
         parts.append(part);
-        // L1144: if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
+        // L1143: if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
         //            return b"".join(parts) if len(parts) > 1 else part
         bool or_1 = end > 0 && stop == py::small(end);
         if (!or_1) {
             or_1 = limit >= 0 && left == 0;
         }
         if (!or_1) {
-            bool _fill_1 = _fill();  SNK_CHECK(1144);
+            bool _fill_1 = _fill();  SNK_CHECK(1143);
             or_1 = !_fill_1;
         }
         if (or_1) {
@@ -4482,7 +4485,7 @@ bytes BufferedReader::_long_line(Int limit)
     py::unreachable();
 }
 
-// L1147: def seek(self, offset: int, whence: int = 0, /) -> int:
+// L1146: def seek(self, offset: int, whence: int = 0, /) -> int:
 Int BufferedReader::seek(Int offset, Int whence)
 {
     SNK_LIB_FRAME(Int);
@@ -4490,30 +4493,30 @@ Int BufferedReader::seek(Int offset, Int whence)
     Int result = 0;
             SNK_ROOTS_IN(py::ctx(), this, offset, whence, result, (str) value_1, (Int) ahead);
     if (this->raw->_closed) {
-        // L1149: raise ValueError("seek of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1149);
+        // L1148: raise ValueError("seek of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1148);
     }
     if (whence < 0 || whence > 2) {
-        // L1151: raise ValueError(f"whence value {whence} unsupported")
+        // L1150: raise ValueError(f"whence value {whence} unsupported")
         str value_1 = py::format("whence value ", whence, " unsupported");
-                SNK_KEEP(value_1); SNK_CHECK(1151);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1151);
+                SNK_KEEP(value_1); SNK_CHECK(1150);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1150);
     }
-    _enter_open("seek");  SNK_CHECK(1152);
+    _enter_open("seek");  SNK_CHECK(1151);
     SNK_TRY {
-        // L1154: if not self.raw.seekable():
+        // L1153: if not self.raw.seekable():
         //            raise UnsupportedOperation("File or stream is not seekable.")
-        bool seekable_1 = this->raw->seekable();  SNK_CHECK(1154);
+        bool seekable_1 = this->raw->seekable();  SNK_CHECK(1153);
         if (!seekable_1) {
-            // L1155: raise UnsupportedOperation("File or stream is not seekable.")
+            // L1154: raise UnsupportedOperation("File or stream is not seekable.")
             SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                    py::box(str("File or stream is not seekable."))), 1155);
+                    py::box(str("File or stream is not seekable."))), 1154);
         }
         Int ahead = py::len(this->_data) - this->_pos;  SNK_KEEP(ahead);
         if (ahead > 0 && whence != 2) {
             if (this->_at < 0) {
-                // L1160: self._at = self.raw.seek(0, 1)
-                Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1160);
+                // L1159: self._at = self.raw.seek(0, 1)
+                Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1159);
                 this->_at = py::stored<Int>(this, seek_1);
             }
             Int here = this->_at - ahead;
@@ -4527,8 +4530,8 @@ Int BufferedReader::seek(Int offset, Int whence)
         if (whence == 1) {
             offset -= ahead;  SNK_KEEP(offset);
         }
-        // L1168: self._at = self.raw.seek(offset, whence)
-        Int seek_2 = this->raw->seek(offset, whence);  SNK_CHECK(1168);
+        // L1167: self._at = self.raw.seek(offset, whence)
+        Int seek_2 = this->raw->seek(offset, whence);  SNK_CHECK(1167);
         this->_at = py::stored<Int>(this, seek_2);
         _drop();
         result = this->_at;  SNK_KEEP(result);
@@ -4538,16 +4541,16 @@ Int BufferedReader::seek(Int offset, Int whence)
     return result;
 }
 
-// L1174: def tell(self) -> int:
+// L1173: def tell(self) -> int:
 Int BufferedReader::tell()
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result);
-    _enter();  SNK_CHECK(1175);
+    _enter();  SNK_CHECK(1174);
     SNK_TRY {
-        // L1177: self._at = self.raw.seek(0, 1)
-        Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1177);
+        // L1176: self._at = self.raw.seek(0, 1)
+        Int seek_1 = this->raw->seek(0, 1);  SNK_CHECK(1176);
         this->_at = py::stored<Int>(this, seek_1);
         result = py::own::sub<2>(this->_at, py::len(this->_data) - this->_pos);  SNK_KEEP(result);
     } SNK_FINALLY {
@@ -4556,112 +4559,112 @@ Int BufferedReader::tell()
     return result;
 }
 
-// L1182: def truncate(self, size: int | None = None, /) -> int:
+// L1181: def truncate(self, size: int | None = None, /) -> int:
 Int BufferedReader::truncate(Optional<Int> size)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    _check_closed();  SNK_CHECK(1183);
-    // L1184: raise UnsupportedOperation("truncate")
-    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("truncate"))), 1184);
+    _check_closed();  SNK_CHECK(1182);
+    // L1183: raise UnsupportedOperation("truncate")
+    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("truncate"))), 1183);
 }
 
-// L1254: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
+// L1253: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
 void BufferedRandom::init_(FileIO* raw, Int buffer_size)
 {
     SNK_LIB_FRAME(void);
 
-    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(1255);
-    // L1256: if not raw.seekable():
+    BufferedFile::init_(raw, buffer_size);  SNK_CHECK(1254);
+    // L1255: if not raw.seekable():
     //            raise UnsupportedOperation("File or stream is not seekable.")
-    bool seekable_1 = raw->seekable();  SNK_CHECK(1256);
+    bool seekable_1 = raw->seekable();  SNK_CHECK(1255);
     if (!seekable_1) {
-        // L1257: raise UnsupportedOperation("File or stream is not seekable.")
+        // L1256: raise UnsupportedOperation("File or stream is not seekable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not seekable."))), 1257);
+                py::box(str("File or stream is not seekable."))), 1256);
     }
-    // L1258: if not raw.readable():
+    // L1257: if not raw.readable():
     //            raise UnsupportedOperation("File or stream is not readable.")
-    bool readable_1 = raw->readable();  SNK_CHECK(1258);
+    bool readable_1 = raw->readable();  SNK_CHECK(1257);
     if (!readable_1) {
-        // L1259: raise UnsupportedOperation("File or stream is not readable.")
+        // L1258: raise UnsupportedOperation("File or stream is not readable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not readable."))), 1259);
+                py::box(str("File or stream is not readable."))), 1258);
     }
-    // L1260: if not raw.writable():
+    // L1259: if not raw.writable():
     //            raise UnsupportedOperation("File or stream is not writable.")
-    bool writable_1 = raw->writable();  SNK_CHECK(1260);
+    bool writable_1 = raw->writable();  SNK_CHECK(1259);
     if (!writable_1) {
-        // L1261: raise UnsupportedOperation("File or stream is not writable.")
+        // L1260: raise UnsupportedOperation("File or stream is not writable.")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("File or stream is not writable."))), 1261);
+                py::box(str("File or stream is not writable."))), 1260);
     }
-    // L1262: if lib.random_buffer(raw._file, buffer_size) < 0:
+    // L1261: if lib.random_buffer(raw._file, buffer_size) < 0:
     //            raise MemoryError()
     Int random_buffer_1 = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_random_buffer_, raw->_file, buffer_size));
-            SNK_CHECK(1262);
+            SNK_CHECK(1261);
     if (random_buffer_1 < 0) {
-        // L1263: raise MemoryError()
-        SNK_RAISE(py::exception_with<MemoryError>(), 1263);
+        // L1262: raise MemoryError()
+        SNK_RAISE(py::exception_with<MemoryError>(), 1262);
     }
 }
 
-// L1265: def __enter__(self) -> "BufferedRandom":
+// L1264: def __enter__(self) -> "BufferedRandom":
 BufferedRandom* BufferedRandom::enter_()
 {
     SNK_LIB_FRAME(BufferedRandom*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    _check_closed();  SNK_CHECK(1266);
+    _check_closed();  SNK_CHECK(1265);
     return this;
 }
 
-// L1269: def __repr__(self) -> str:
+// L1268: def __repr__(self) -> str:
 str BufferedRandom::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1270: return self._shown("BufferedRandom")
-    str _shown_1 = _shown("BufferedRandom");  SNK_CHECK(1270);
+    // L1269: return self._shown("BufferedRandom")
+    str _shown_1 = _shown("BufferedRandom");  SNK_CHECK(1269);
     return _shown_1;
 }
 
-// L1272: def _own_repr(self) -> str:
+// L1271: def _own_repr(self) -> str:
 str BufferedRandom::_own_repr()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1273: return repr(self)
-    str tmp_1 = str(repr_text(this));  SNK_CHECK(1273);
+    // L1272: return repr(self)
+    str tmp_1 = str(repr_text(this));  SNK_CHECK(1272);
     return tmp_1;
 }
 
-// L1275: def __iter__(self) -> Iterator[bytes]:
+// L1274: def __iter__(self) -> Iterator[bytes]:
 Iterator<bytes>* BufferedRandom::snk_u_ZuZuiter_Zu()
 {
     return py::make<io::BufferedRandom_ZuZuiter_Zu>(this);
 }
 
-// L1283: def flush(self) -> None:
+// L1282: def flush(self) -> None:
 void BufferedRandom::flush()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->raw->_closed) {
-        // L1285: raise ValueError("flush of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush of closed file"))), 1285);
+        // L1284: raise ValueError("flush of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush of closed file"))), 1284);
     }
-    _enter_open("flush");  SNK_CHECK(1286);
+    _enter_open("flush");  SNK_CHECK(1285);
     SNK_TRY {
-        _rest(0);  SNK_CHECK(1288);
+        _rest(0);  SNK_CHECK(1287);
     } SNK_FINALLY {
         py::threading::unclaim(this);
     } SNK_END_TRY
 }
 
-// L1294: def _rest(self, apart: int) -> None:
+// L1293: def _rest(self, apart: int) -> None:
 // What waits written, nothing read ahead; apart: the raw file is used by itself next.
 void BufferedRandom::_rest(Int apart)
 {
@@ -4669,22 +4672,22 @@ void BufferedRandom::_rest(Int apart)
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_settle_,
-            this->raw->_file, apart));  SNK_KEEP(r); SNK_CHECK(1296);
+            this->raw->_file, apart));  SNK_KEEP(r); SNK_CHECK(1295);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(1298);
+        py::check_signals();  SNK_CHECK(1297);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_settle_,
-                this->raw->_file, apart));  SNK_KEEP(r); SNK_CHECK(1299);
+                this->raw->_file, apart));  SNK_KEEP(r); SNK_CHECK(1298);
     }
             SNK_DROP(apart);
     if (r < 0) {
-        // L1301: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1301);
-        SNK_RAISE(os_error_1, 1301);
+        // L1300: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1300);
+        SNK_RAISE(os_error_1, 1300);
     }
 }
 
-// L1303: def _fill(self) -> bool:
+// L1302: def _fill(self) -> bool:
 // The buffer read anew, once what was there is read; False at the end of the file.
 bool BufferedRandom::_fill()
 {
@@ -4692,35 +4695,35 @@ bool BufferedRandom::_fill()
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_fill_,
-            this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1305);
+            this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1304);
     while (r == ::snk::snakehead_files::EINTR_) {
-        py::check_signals();  SNK_CHECK(1307);
+        py::check_signals();  SNK_CHECK(1306);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_fill_,
-                this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1308);
+                this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1307);
     }
     if (r < 0) {
-        // L1310: raise os_error(r)
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1310);
-        SNK_RAISE(os_error_1, 1310);
+        // L1309: raise os_error(r)
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1309);
+        SNK_RAISE(os_error_1, 1309);
     }
     return r > 0;
 }
 
-// L1313: def _next(self, n: int) -> bytes:
+// L1312: def _next(self, n: int) -> bytes:
 // The next n of the bytes there.
 bytes BufferedRandom::_next(Int n)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L1315: return ffi.buffer(lib.random_take(self.raw._file, n), n)[:] if n > 0 else b""
+    // L1314: return ffi.buffer(lib.random_take(self.raw._file, n), n)[:] if n > 0 else b""
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, n, value_1);
     if (n > 0) {
         py::ffi::CData* random_take_1 =
                 py::host_call_allocating(ffi_fn_snakehead_system_random_take_, this->raw->_file, n);
-                SNK_CHECK(1315);
-        py::ffi::Buffer* tmp_1 = py::ffi::buffer(random_take_1, n);  SNK_CHECK(1315);
-        bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(1315);
+                SNK_CHECK(1314);
+        py::ffi::Buffer* tmp_1 = py::ffi::buffer(random_take_1, n);  SNK_CHECK(1314);
+        bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(1314);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     } else {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
@@ -4728,7 +4731,7 @@ bytes BufferedRandom::_next(Int n)
     return value_1;
 }
 
-// L1317: def _some(self, n: int, unit: int) -> bytes:
+// L1316: def _some(self, n: int, unit: int) -> bytes:
 // The next n bytes, or what there is before the end; all of them where n is less than 0. More than
 // the buffer holds comes straight from the system, a multiple of unit (CPython's read() leaves the
 // rest to the buffer, its readinto() does not).
@@ -4740,34 +4743,34 @@ bytes BufferedRandom::_some(Int n, Int unit)
 
     Int ahead = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-            SNK_KEEP(ahead); SNK_CHECK(1321);
+            SNK_KEEP(ahead); SNK_CHECK(1320);
     if (0 <= n && n <= ahead) {
-        // L1323: return self._next(n)
-        bytes _next_1 = _next(n);  SNK_CHECK(1323);
+        // L1322: return self._next(n)
+        bytes _next_1 = _next(n);  SNK_CHECK(1322);
         return _next_1;
     }
-    // L1324: parts = [self._next(ahead)]
-    bytes _next_2 = _next(ahead);  SNK_CHECK(1324);
+    // L1323: parts = [self._next(ahead)]
+    bytes _next_2 = _next(ahead);  SNK_CHECK(1323);
     list<bytes> parts{_next_2};  SNK_KEEP(parts);
     Int have = ahead;  SNK_KEEP(have);
     if (n < 0) {
-        _rest(1);  SNK_CHECK(1327);
-        // L1328: parts.append(self.raw.readall())
-        bytes readall_1 = this->raw->readall();  SNK_CHECK(1328);
+        _rest(1);  SNK_CHECK(1326);
+        // L1327: parts.append(self.raw.readall())
+        bytes readall_1 = this->raw->readall();  SNK_CHECK(1327);
         parts.append(readall_1);
         return py::bytes_literal<"">().join(parts);
     }
     bytes more;  SNK_KEEP(more);
     if (n - have >= this->_size) {
-        _rest(1);  SNK_CHECK(1331);
+        _rest(1);  SNK_CHECK(1330);
         while (n - have >= py::max_of<Int>(unit, this->_size)) {
-            // L1333: more = self.raw._take((n - have) // unit * unit)
+            // L1332: more = self.raw._take((n - have) // unit * unit)
             FileIO* self_1 = this->raw;  SNK_KEEP(self_1);
             Int floordiv_1{};
-            SNK_REQUIRE(py::own::floordiv<1>(n - have, unit, floordiv_1), 1333);
+            SNK_REQUIRE(py::own::floordiv<1>(n - have, unit, floordiv_1), 1332);
                     SNK_KEEP(floordiv_1);
             more = self_1->_take(py::own::mul<1>(floordiv_1, unit));
-                    SNK_KEEP(more); SNK_DROP(self_1); SNK_CHECK(1333);
+                    SNK_KEEP(more); SNK_DROP(self_1); SNK_CHECK(1332);
             if (py::len(more) == 0) {
                 return py::bytes_literal<"">().join(parts);
             }
@@ -4776,23 +4779,23 @@ bytes BufferedRandom::_some(Int n, Int unit)
         }
     }
             SNK_DROP(unit);
-    // L1338: while have < n and self._fill():
+    // L1337: while have < n and self._fill():
     //            more = self._next(min(n - have, lib.random_ahead(self.raw._file)))
     //            parts.append(more)
     //            have += len(more)
     while (true) {
         bool and_1 = have < n;
         if (and_1) {
-            bool _fill_1 = _fill();  SNK_CHECK(1338);
+            bool _fill_1 = _fill();  SNK_CHECK(1337);
             and_1 = _fill_1;
         }
         if (!and_1)
             break;
-        // L1339: more = self._next(min(n - have, lib.random_ahead(self.raw._file)))
+        // L1338: more = self._next(min(n - have, lib.random_ahead(self.raw._file)))
         Int random_ahead_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-                SNK_KEEP(random_ahead_1); SNK_CHECK(1339);
-        more = _next(py::min_of<Int>(n - have, random_ahead_1));  SNK_KEEP(more); SNK_CHECK(1339);
+                SNK_KEEP(random_ahead_1); SNK_CHECK(1338);
+        more = _next(py::min_of<Int>(n - have, random_ahead_1));  SNK_KEEP(more); SNK_CHECK(1338);
         parts.append(more);
         have += py::len(more);  SNK_KEEP(have);
     }
@@ -4800,7 +4803,7 @@ bytes BufferedRandom::_some(Int n, Int unit)
     return py::bytes_literal<"">().join(parts);
 }
 
-// L1344: def read(self, size: int | None = -1, /) -> bytes:
+// L1343: def read(self, size: int | None = -1, /) -> bytes:
 // Read and return up to n bytes.
 bytes BufferedRandom::read(Optional<Int> size)
 {
@@ -4810,34 +4813,34 @@ bytes BufferedRandom::read(Optional<Int> size)
             SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) n, (Int) random_ahead_1,
                     (bytes) out_);
     if (this->raw->_closed) {
-        // L1347: raise ValueError("read of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1347);
+        // L1346: raise ValueError("read of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1346);
     }
     Int n = size == none ? Int(-1) : *size;  SNK_KEEP(n); SNK_DROP(size);
     if (n < -1) {
-        // L1350: raise ValueError("read length must be non-negative or -1")
+        // L1349: raise ValueError("read length must be non-negative or -1")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("read length must be non-negative or -1"))), 1350);
+                py::box(str("read length must be non-negative or -1"))), 1349);
     }
     if (n >= 0 && py::threading::claim_now(this)) {
-        // L1352: if n <= lib.random_ahead(self.raw._file):
+        // L1351: if n <= lib.random_ahead(self.raw._file):
         //            out = self._next(n)
         //            _leave_now(self)
         //            return out
         Int random_ahead_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-                SNK_KEEP(random_ahead_1); SNK_CHECK(1352);
+                SNK_KEEP(random_ahead_1); SNK_CHECK(1351);
         if (n <= random_ahead_1) {
-            bytes out_ = _next(n);  SNK_KEEP(out_); SNK_CHECK(1353);
+            bytes out_ = _next(n);  SNK_KEEP(out_); SNK_CHECK(1352);
             py::threading::unclaim_now(this);
             return out_;
         }
         py::threading::unclaim_now(this);
     }
-    _enter_open("read");  SNK_CHECK(1357);
+    _enter_open("read");  SNK_CHECK(1356);
     SNK_TRY {
-        // L1359: return self._some(n, self._size)
-        bytes _some_1 = _some(n, this->_size);  SNK_CHECK(1359);
+        // L1358: return self._some(n, self._size)
+        bytes _some_1 = _some(n, this->_size);  SNK_CHECK(1358);
         result = _some_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4845,7 +4848,7 @@ bytes BufferedRandom::read(Optional<Int> size)
     return result;
 }
 
-// L1363: def readinto(self, buffer: bytearray, /) -> int:
+// L1362: def readinto(self, buffer: bytearray, /) -> int:
 Int BufferedRandom::readinto(bytearray buffer)
 {
     SNK_LIB_FRAME(Int);
@@ -4853,21 +4856,21 @@ Int BufferedRandom::readinto(bytearray buffer)
     Int result = 0;
             SNK_ROOTS_IN(py::ctx(), this, buffer, result, (Int) random_ahead_1, (bytes) data);
     if (this->raw->_closed) {
-        // L1365: raise ValueError("readinto of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readinto of closed file"))), 1365);
+        // L1364: raise ValueError("readinto of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readinto of closed file"))), 1364);
     }
-    _enter_open("readinto");  SNK_CHECK(1366);
+    _enter_open("readinto");  SNK_CHECK(1365);
     SNK_TRY {
-        // L1368: if lib.random_ahead(self.raw._file) == 0:
+        // L1367: if lib.random_ahead(self.raw._file) == 0:
         //            self._rest(0)   # (for a buffer of no length too)
         Int random_ahead_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-                SNK_KEEP(random_ahead_1); SNK_CHECK(1368);
+                SNK_KEEP(random_ahead_1); SNK_CHECK(1367);
         if (random_ahead_1 == 0) {
-            _rest(0);  SNK_CHECK(1369);
+            _rest(0);  SNK_CHECK(1368);
         }
-        bytes data = _some(py::len(buffer), 1);  SNK_KEEP(data); SNK_CHECK(1370);
-        buffer.set_slice(nullptr, py::len(data), data);  SNK_CHECK(1371);
+        bytes data = _some(py::len(buffer), 1);  SNK_KEEP(data); SNK_CHECK(1369);
+        buffer.set_slice(nullptr, py::len(data), data);  SNK_CHECK(1370);
         result = py::len(data);  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4875,7 +4878,7 @@ Int BufferedRandom::readinto(bytearray buffer)
     return result;
 }
 
-// L1376: def read1(self, size: int | None = -1, /) -> bytes:
+// L1375: def read1(self, size: int | None = -1, /) -> bytes:
 // Read and return up to size bytes, with at most one read() call to the underlying raw stream.
 bytes BufferedRandom::read1(Optional<Int> size)
 {
@@ -4883,27 +4886,27 @@ bytes BufferedRandom::read1(Optional<Int> size)
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) n, (Int) ahead);
     if (this->raw->_closed) {
-        // L1379: raise ValueError("read of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1379);
+        // L1378: raise ValueError("read of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("read of closed file"))), 1378);
     }
     Int n = size == none || *size < 0 ? this->_size : *size;  SNK_KEEP(n); SNK_DROP(size);
     if (n == 0) {
         return py::bytes_literal<"">();
     }
-    _enter_open("read");  SNK_CHECK(1383);
+    _enter_open("read");  SNK_CHECK(1382);
     SNK_TRY {
         Int ahead = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-                SNK_KEEP(ahead); SNK_CHECK(1385);
+                SNK_KEEP(ahead); SNK_CHECK(1384);
         if (ahead == 0) {
-            _rest(1);  SNK_CHECK(1387);
-            // L1388: return self.raw._take(n)
-            bytes _take_1 = this->raw->_take(n);  SNK_CHECK(1388);
+            _rest(1);  SNK_CHECK(1386);
+            // L1387: return self.raw._take(n)
+            bytes _take_1 = this->raw->_take(n);  SNK_CHECK(1387);
             result = _take_1;  SNK_KEEP(result);
             return;
         }
-        // L1389: return self._next(min(n, ahead))
-        bytes _next_1 = _next(py::min_of<Int>(n, ahead));  SNK_CHECK(1389);
+        // L1388: return self._next(min(n, ahead))
+        bytes _next_1 = _next(py::min_of<Int>(n, ahead));  SNK_CHECK(1388);
         result = _next_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4911,7 +4914,7 @@ bytes BufferedRandom::read1(Optional<Int> size)
     return result;
 }
 
-// L1393: def peek(self, size: int = 0, /) -> bytes:
+// L1392: def peek(self, size: int = 0, /) -> bytes:
 // Return bytes from the stream without advancing the position.
 bytes BufferedRandom::peek(Int size)
 {
@@ -4919,19 +4922,19 @@ bytes BufferedRandom::peek(Int size)
 
     bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, result, (Int) n, (bytes) there);
     if (this->raw->_closed) {
-        // L1396: raise ValueError("peek of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("peek of closed file"))), 1396);
+        // L1395: raise ValueError("peek of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("peek of closed file"))), 1395);
     }
-    _enter_open("peek");  SNK_CHECK(1397);
+    _enter_open("peek");  SNK_CHECK(1396);
     SNK_TRY {
-        _rest(0);  SNK_CHECK(1399);
-        _fill();  SNK_CHECK(1400);
+        _rest(0);  SNK_CHECK(1398);
+        _fill();  SNK_CHECK(1399);
         Int n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_ahead_,
-                this->raw->_file));  SNK_KEEP(n); SNK_CHECK(1401);
-        bytes there = _next(n);  SNK_KEEP(there); SNK_CHECK(1402);
+                this->raw->_file));  SNK_KEEP(n); SNK_CHECK(1400);
+        bytes there = _next(n);  SNK_KEEP(there); SNK_CHECK(1401);
         py::host_call_allocating(ffi_fn_snakehead_system_random_take_, this->raw->_file, -n);
-                SNK_CHECK(1403);
+                SNK_CHECK(1402);
         result = there;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -4939,7 +4942,7 @@ bytes BufferedRandom::peek(Int size)
     return result;
 }
 
-// L1408: def readline(self, size: int | None = -1, /) -> bytes:
+// L1407: def readline(self, size: int | None = -1, /) -> bytes:
 bytes BufferedRandom::readline(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
@@ -4949,51 +4952,51 @@ bytes BufferedRandom::readline(Optional<Int> size)
             SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) limit, (Int) end, (bytes) line,
                     (list<bytes>) parts, (Int) left, (Int) value_1, (Int) stop);
     if (this->raw->_closed) {
-        // L1410: raise ValueError("readline of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readline of closed file"))), 1410);
+        // L1409: raise ValueError("readline of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("readline of closed file"))), 1409);
     }
     Int limit = size == none ? Int(-1) : *size;  SNK_KEEP(limit); SNK_DROP(size);
     Int end;  SNK_KEEP(end);
     if (limit < 0 && py::threading::claim_now(this)) {
         end =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_line_,
-                this->raw->_file));  SNK_KEEP(end); SNK_CHECK(1413);
+                this->raw->_file));  SNK_KEEP(end); SNK_CHECK(1412);
         if (end > 0) {
-            bytes line = _next(end);  SNK_KEEP(line); SNK_CHECK(1415);
+            bytes line = _next(end);  SNK_KEEP(line); SNK_CHECK(1414);
             py::threading::unclaim_now(this);
             return line;
         }
         py::threading::unclaim_now(this);
     }
-    _enter_open("readline");  SNK_CHECK(1419);
+    _enter_open("readline");  SNK_CHECK(1418);
     SNK_TRY {
-        // L1421: end = lib.random_line(self.raw._file)
+        // L1420: end = lib.random_line(self.raw._file)
         Int random_line_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_line_, this->raw->_file));
-                SNK_CHECK(1421);
+                SNK_CHECK(1420);
         end = random_line_1;  SNK_KEEP(end);
         list<bytes> parts;  SNK_KEEP(parts);
         Int left = limit;  SNK_KEEP(left);
         while (true) {
-            // L1425: stop = end if end > 0 else lib.random_ahead(self.raw._file)
+            // L1424: stop = end if end > 0 else lib.random_ahead(self.raw._file)
             Int value_1;  SNK_KEEP(value_1);
             if (end > 0) {
                 value_1 = end;  SNK_KEEP(value_1);
             } else {
                 Int random_ahead_1 = py::ffi::int_result(
                         py::host_call(ffi_fn_snakehead_system_random_ahead_, this->raw->_file));
-                        SNK_CHECK(1425);
+                        SNK_CHECK(1424);
                 value_1 = random_ahead_1;  SNK_KEEP(value_1);
             }
             Int stop = value_1;  SNK_KEEP(stop);
             if (limit >= 0) {
                 stop = py::min_of<Int>(stop, left);  SNK_KEEP(stop);
             }
-            // L1428: parts.append(self._next(stop))
-            bytes _next_1 = _next(stop);  SNK_CHECK(1428);
+            // L1427: parts.append(self._next(stop))
+            bytes _next_1 = _next(stop);  SNK_CHECK(1427);
             parts.append(_next_1);
             left -= stop;  SNK_KEEP(left);
-            // L1430: if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not
+            // L1429: if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not
             //         self._fill():
             //            return b"".join(parts)
             bool or_1 = end > 0 && stop == end;
@@ -5001,7 +5004,7 @@ bytes BufferedRandom::readline(Optional<Int> size)
                 or_1 = limit >= 0 && left == 0;
             }
             if (!or_1) {
-                bool _fill_1 = _fill();  SNK_CHECK(1430);
+                bool _fill_1 = _fill();  SNK_CHECK(1429);
                 or_1 = !_fill_1;
             }
             if (or_1) {
@@ -5009,10 +5012,10 @@ bytes BufferedRandom::readline(Optional<Int> size)
                 returning = true;
                 return;
             }
-            // L1432: end = lib.random_line(self.raw._file)
+            // L1431: end = lib.random_line(self.raw._file)
             Int random_line_2 = py::ffi::int_result(
                     py::host_call(ffi_fn_snakehead_system_random_line_, this->raw->_file));
-                    SNK_CHECK(1432);
+                    SNK_CHECK(1431);
             end = random_line_2;  SNK_KEEP(end);
         }
                 SNK_DROP(parts);
@@ -5024,7 +5027,7 @@ bytes BufferedRandom::readline(Optional<Int> size)
     py::unreachable();
 }
 
-// L1436: def write(self, data: bytes, /) -> int:
+// L1435: def write(self, data: bytes, /) -> int:
 // Write buffer b to the IO stream.
 Int BufferedRandom::write(bytes data)
 {
@@ -5034,44 +5037,44 @@ Int BufferedRandom::write(bytes data)
             SNK_ROOTS_IN(py::ctx(), this, data, result, (py::ffi::CData*) a0, (py::ffi::CData*) a1,
                     (Int) done, (Int) at, (py::ffi::CData*) a0_1, (py::ffi::CData*) a1_1, (Int) r);
     if (this->raw->_closed) {
-        // L1439: raise ValueError("write to closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 1439);
+        // L1438: raise ValueError("write to closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("write to closed file"))), 1438);
     }
     std::int64_t n = py::len(data).value();
     if (py::threading::claim_now(this)) {
-        // L1442: done = lib.random_put_now(self.raw._file, data, n)
+        // L1441: done = lib.random_put_now(self.raw._file, data, n)
         py::ffi::CData* a0 = this->raw->_file;  SNK_KEEP(a0);
         py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
         Int done = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_put_now_, a0, a1, Int(n)));
-                SNK_KEEP(done); SNK_DROP(a0, a1); SNK_CHECK(1442);
+                SNK_KEEP(done); SNK_DROP(a0, a1); SNK_CHECK(1441);
         py::threading::unclaim_now(this);
         if (done != 0) {
             return py::small(n);
         }
     }
-    _enter_open("write");  SNK_CHECK(1446);
+    _enter_open("write");  SNK_CHECK(1445);
     SNK_TRY {
         Int at = 0;  SNK_KEEP(at);
         while (at < py::small(n)) {
-            // L1450: r = lib.random_put(self.raw._file, data, at, n - at)
+            // L1449: r = lib.random_put(self.raw._file, data, at, n - at)
             py::ffi::CData* a0_1 = this->raw->_file;  SNK_KEEP(a0_1);
             py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
             Int r =
                     py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_put_, a0_1,
                     a1_1, at, Int(n - at.value())));
-                    SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(1450);
+                    SNK_KEEP(r); SNK_DROP(a0_1, a1_1); SNK_CHECK(1449);
             if (r >= 0) {
                 at += r;  SNK_KEEP(at);
                 if (at < py::small(n)) {
-                    py::check_signals();  SNK_CHECK(1454);
+                    py::check_signals();  SNK_CHECK(1453);
                 }
             } else if (r == ::snk::snakehead_files::EINTR_) {
-                py::check_signals();  SNK_CHECK(1456);
+                py::check_signals();  SNK_CHECK(1455);
             } else {
-                // L1458: raise os_error(r)
-                OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1458);
-                SNK_RAISE(os_error_1, 1458);
+                // L1457: raise os_error(r)
+                OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1457);
+                SNK_RAISE(os_error_1, 1457);
             }
         }
         result = py::small(n);  SNK_KEEP(result);
@@ -5081,60 +5084,60 @@ Int BufferedRandom::write(bytes data)
     return result;
 }
 
-// L1463: def seek(self, offset: int, whence: int = 0, /) -> int:
+// L1462: def seek(self, offset: int, whence: int = 0, /) -> int:
 Int BufferedRandom::seek(Int offset, Int whence)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, offset, whence, result, (str) value_1, (Int) r);
     if (this->raw->_closed) {
-        // L1465: raise ValueError("seek of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1465);
+        // L1464: raise ValueError("seek of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("seek of closed file"))), 1464);
     }
     if (whence < 0 || whence > 2) {
-        // L1467: raise ValueError(f"whence value {whence} unsupported")
+        // L1466: raise ValueError(f"whence value {whence} unsupported")
         str value_1 = py::format("whence value ", whence, " unsupported");
-                SNK_KEEP(value_1); SNK_CHECK(1467);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1467);
+                SNK_KEEP(value_1); SNK_CHECK(1466);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 1466);
     }
     Int r;  SNK_KEEP(r);
     if (py::threading::claim_now(this)) {
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_near_,
-                this->raw->_file, offset, whence));  SNK_KEEP(r); SNK_CHECK(1469);
+                this->raw->_file, offset, whence));  SNK_KEEP(r); SNK_CHECK(1468);
         py::threading::unclaim_now(this);
         if (r >= 0) {
             return r;
         }
     }
-    _enter_open("seek");  SNK_CHECK(1473);
+    _enter_open("seek");  SNK_CHECK(1472);
     SNK_TRY {
-        // L1475: r = lib.random_near(self.raw._file, offset, whence)
+        // L1474: r = lib.random_near(self.raw._file, offset, whence)
         Int random_near_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_near_, this->raw->_file, offset,
-                whence));  SNK_CHECK(1475);
+                whence));  SNK_CHECK(1474);
         r = random_near_1;  SNK_KEEP(r);
         if (r >= 0) {
             result = r;  SNK_KEEP(result);
             return;
         }
-        // L1478: r = lib.random_seek(self.raw._file, offset, whence)
+        // L1477: r = lib.random_seek(self.raw._file, offset, whence)
         Int random_seek_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_random_seek_, this->raw->_file, offset,
-                whence));  SNK_CHECK(1478);
+                whence));  SNK_CHECK(1477);
         r = random_seek_1;  SNK_KEEP(r);
         while (r == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(1480);
-            // L1481: r = lib.random_seek(self.raw._file, offset, whence)
+            py::check_signals();  SNK_CHECK(1479);
+            // L1480: r = lib.random_seek(self.raw._file, offset, whence)
             Int random_seek_2 = py::ffi::int_result(
                     py::host_call(ffi_fn_snakehead_system_random_seek_, this->raw->_file, offset,
-                    whence));  SNK_CHECK(1481);
+                    whence));  SNK_CHECK(1480);
             r = random_seek_2;  SNK_KEEP(r);
         }
         if (r < 0) {
-            // L1483: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1483);
-            SNK_RAISE(os_error_1, 1483);
+            // L1482: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1482);
+            SNK_RAISE(os_error_1, 1482);
         }
         result = r;  SNK_KEEP(result);
     } SNK_FINALLY {
@@ -5143,22 +5146,22 @@ Int BufferedRandom::seek(Int offset, Int whence)
     return result;
 }
 
-// L1488: def tell(self) -> int:
+// L1487: def tell(self) -> int:
 Int BufferedRandom::tell()
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (Int) r);
-    _check_closed();  SNK_CHECK(1489);
-    _enter();  SNK_CHECK(1490);
+    _check_closed();  SNK_CHECK(1488);
+    _enter();  SNK_CHECK(1489);
     SNK_TRY {
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_random_tell_,
-                this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1492);
+                this->raw->_file));  SNK_KEEP(r); SNK_CHECK(1491);
         if (r < 0) {
-            // L1494: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1494);
-            SNK_RAISE(os_error_1, 1494);
+            // L1493: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(1493);
+            SNK_RAISE(os_error_1, 1493);
         }
         result = r;  SNK_KEEP(result);
     } SNK_FINALLY {
@@ -5167,21 +5170,21 @@ Int BufferedRandom::tell()
     return result;
 }
 
-// L1499: def truncate(self, size: int | None = None, /) -> int:
+// L1498: def truncate(self, size: int | None = None, /) -> int:
 Int BufferedRandom::truncate(Optional<Int> size)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, size, result);
     if (this->raw->_closed) {
-        // L1501: raise ValueError("truncate of closed file")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("truncate of closed file"))), 1501);
+        // L1500: raise ValueError("truncate of closed file")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("truncate of closed file"))), 1500);
     }
-    _enter_open("truncate");  SNK_CHECK(1502);
+    _enter_open("truncate");  SNK_CHECK(1501);
     SNK_TRY {
-        _rest(1);  SNK_CHECK(1504);
-        // L1505: return self.raw.truncate(size)
-        Int truncate_1 = this->raw->truncate(size);  SNK_CHECK(1505);
+        _rest(1);  SNK_CHECK(1503);
+        // L1504: return self.raw.truncate(size)
+        Int truncate_1 = this->raw->truncate(size);  SNK_CHECK(1504);
         result = truncate_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -5189,24 +5192,24 @@ Int BufferedRandom::truncate(Optional<Int> size)
     return result;
 }
 
-// L1713: def encoding(self) -> str:
+// L1712: def encoding(self) -> str:
 // Encoding of the text stream.
 str TextIOBase::encoding()
 {
     SNK_LIB_FRAME(str);
 
-    // L1715: raise UnsupportedOperation("encoding")
-    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("encoding"))), 1715);
+    // L1714: raise UnsupportedOperation("encoding")
+    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("encoding"))), 1714);
 }
 
-// L1718: def errors(self) -> str | None:
+// L1717: def errors(self) -> str | None:
 // The error setting of the decoder or encoder.
 Optional<str> TextIOBase::errors()
 {
     return Optional<str>{py::nothing};
 }
 
-// L1722: def read(self, size: int | None = -1, /) -> str:
+// L1721: def read(self, size: int | None = -1, /) -> str:
 // Read at most size characters from stream.
 //
 // Read from underlying buffer until we have size characters or we hit EOF.
@@ -5215,11 +5218,11 @@ str TextIOBase::read(Optional<Int> size)
 {
     SNK_LIB_FRAME(str);
 
-    // L1728: raise UnsupportedOperation("read")
-    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("read"))), 1728);
+    // L1727: raise UnsupportedOperation("read")
+    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("read"))), 1727);
 }
 
-// L1730: def write(self, s: str, /) -> int:
+// L1729: def write(self, s: str, /) -> int:
 // Write string s to stream.
 //
 // Return the number of characters written
@@ -5228,11 +5231,11 @@ Int TextIOBase::write(str s)
 {
     SNK_LIB_FRAME(Int);
 
-    // L1736: raise UnsupportedOperation("write")
-    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("write"))), 1736);
+    // L1735: raise UnsupportedOperation("write")
+    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("write"))), 1735);
 }
 
-// L1738: def readline(self, size: int = -1, /) -> str:
+// L1737: def readline(self, size: int = -1, /) -> str:
 // Read until newline or EOF.
 //
 // Return an empty string if EOF is hit immediately.
@@ -5241,11 +5244,11 @@ str TextIOBase::readline(Int size)
 {
     SNK_LIB_FRAME(str);
 
-    // L1744: raise UnsupportedOperation("readline")
-    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("readline"))), 1744);
+    // L1743: raise UnsupportedOperation("readline")
+    SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("readline"))), 1743);
 }
 
-// L1746: def readlines(self, hint: int | None = -1, /) -> list[str]:
+// L1745: def readlines(self, hint: int | None = -1, /) -> list[str]:
 // Return a list of lines from the stream.
 //
 // hint can be specified to control the number of lines read: no more
@@ -5255,23 +5258,23 @@ list<str> TextIOBase::readlines(Optional<Int> hint)
 {
     SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1753: return self._snk_readlines(hint)
-    list<str> _snk_readlines_1 = _snk_readlines(hint);  SNK_CHECK(1753);
+    // L1752: return self._snk_readlines(hint)
+    list<str> _snk_readlines_1 = _snk_readlines(hint);  SNK_CHECK(1752);
     return _snk_readlines_1;
 }
 
-// L1755: def _snk_readlines(self, hint: int | None) -> list[str]:
+// L1754: def _snk_readlines(self, hint: int | None) -> list[str]:
 list<str> TextIOBase::_snk_readlines(Optional<Int> hint)
 {
     SNK_LIB_FRAME(list<str>);
     SNK_ROOTS_IN(py::ctx(), this, hint, (Int) most, (list<str>) lines, (Int) n);
 
-    _check_closed();  SNK_CHECK(1756);
+    _check_closed();  SNK_CHECK(1755);
     Int most = hint == none ? Int(-1) : *hint;  SNK_KEEP(most); SNK_DROP(hint);
     list<str> lines;  SNK_KEEP(lines);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
-        str line = readline(-1);  SNK_CHECK(1761);
+        str line = readline(-1);  SNK_CHECK(1760);
         if (py::len(line) == 0) {
             return lines;
         }
@@ -5285,7 +5288,7 @@ list<str> TextIOBase::_snk_readlines(Optional<Int> hint)
     py::unreachable();
 }
 
-// L1769: def writelines(self, lines: Iterator[str], /) -> None:
+// L1768: def writelines(self, lines: Iterator[str], /) -> None:
 // Write a list of lines to stream.
 //
 // Line separators are not added, so it is usual for each of the
@@ -5295,158 +5298,158 @@ void TextIOBase::writelines(Iterator<str>* lines)
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, lines, (str) line, (Iterator<str>*) generator_1);
 
-    _check_closed();  SNK_CHECK(1775);
+    _check_closed();  SNK_CHECK(1774);
     str line;  SNK_KEEP(line);
-    // L1776: for line in lines:
+    // L1775: for line in lines:
     //            self.write(line)
     Iterator<str>* generator_1 = lines;  SNK_KEEP(generator_1);
     while (generator_1->next(line)) {  SNK_KEEP(line);
-        write(line);  SNK_CHECK(1777);
+        write(line);  SNK_CHECK(1776);
     }
-            SNK_KEEP(line); SNK_CHECK(1776);
+            SNK_KEEP(line); SNK_CHECK(1775);
 }
 
-// L1779: def __iter__(self) -> Iterator[str]:
+// L1778: def __iter__(self) -> Iterator[str]:
 Iterator<str>* TextIOBase::snk_u_ZuZuiter_Zu()
 {
     return py::make<io::TextIOBase_ZuZuiter_Zu>(this);
 }
 
-// L1787: def __next__(self) -> str:
+// L1786: def __next__(self) -> str:
 str TextIOBase::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) line);
 
-    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(1788);
+    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(1787);
     if (py::len(line) == 0) {
-        // L1790: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 1790);
+        // L1789: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 1789);
     }
     return line;
 }
 
-// L1795: def _snk_then_close_first(self) -> Iterator[str]:
+// L1794: def _snk_then_close_first(self) -> Iterator[str]:
 Iterator<str>* TextIOBase::_snk_then_close_first()
 {
     return py::make<io::TextIOBase_Zusnk_then_close_first>(this);
 }
 
-// L1803: def _snk_then_close___next__(self) -> str:
+// L1802: def _snk_then_close___next__(self) -> str:
 str TextIOBase::snk_u_Zusnk_then_close_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(str);
 
     str result = {};  SNK_ROOTS_IN(py::ctx(), this, result);
     SNK_TRY {
-        // L1805: return self.__next__()
-        str _next_1 = snk_u_ZuZunext_Zu();  SNK_CHECK(1805);
+        // L1804: return self.__next__()
+        str _next_1 = snk_u_ZuZunext_Zu();  SNK_CHECK(1804);
         result = _next_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        close();  SNK_CHECK(1807);
+        close();  SNK_CHECK(1806);
     } SNK_END_TRY
     return result;
 }
 
-// L1809: def _snk_then_close_iterate(self) -> Iterator[str]:
+// L1808: def _snk_then_close_iterate(self) -> Iterator[str]:
 Iterator<str>* TextIOBase::_snk_then_close_iterate()
 {
     return py::make<io::TextIOBase_Zusnk_then_close_iterate>(this);
 }
 
-// L1819: def _snk_then_close_read(self, size: int | None = -1, /) -> str:
+// L1818: def _snk_then_close_read(self, size: int | None = -1, /) -> str:
 str TextIOBase::_snk_then_close_read(Optional<Int> size)
 {
     SNK_LIB_FRAME(str);
 
     str result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result);
     SNK_TRY {
-        // L1821: return self.read(size)
-        str read_1 = read(size);  SNK_CHECK(1821);
+        // L1820: return self.read(size)
+        str read_1 = read(size);  SNK_CHECK(1820);
         result = read_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        close();  SNK_CHECK(1823);
+        close();  SNK_CHECK(1822);
     } SNK_END_TRY
     return result;
 }
 
-// L1825: def _snk_then_close_readline(self, size: int = -1, /) -> str:
+// L1824: def _snk_then_close_readline(self, size: int = -1, /) -> str:
 str TextIOBase::_snk_then_close_readline(Int size)
 {
     SNK_LIB_FRAME(str);
 
     str result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result);
     SNK_TRY {
-        // L1827: return self.readline(size)
-        str readline_1 = readline(size);  SNK_CHECK(1827);
+        // L1826: return self.readline(size)
+        str readline_1 = readline(size);  SNK_CHECK(1826);
         result = readline_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        close();  SNK_CHECK(1829);
+        close();  SNK_CHECK(1828);
     } SNK_END_TRY
     return result;
 }
 
-// L1831: def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
+// L1830: def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
 list<str> TextIOBase::_snk_then_close_readlines(Optional<Int> hint)
 {
     SNK_LIB_FRAME(list<str>);
 
     list<str> result = {};  SNK_ROOTS_IN(py::ctx(), this, hint, result);
     SNK_TRY {
-        // L1833: return self._snk_readlines(hint)  # (a computed setattr() may store another
+        // L1832: return self._snk_readlines(hint)  # (a computed setattr() may store another
         //         readlines)
-        list<str> _snk_readlines_1 = _snk_readlines(hint);  SNK_CHECK(1833);
+        list<str> _snk_readlines_1 = _snk_readlines(hint);  SNK_CHECK(1832);
         result = _snk_readlines_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        close();  SNK_CHECK(1835);
+        close();  SNK_CHECK(1834);
     } SNK_END_TRY
     return result;
 }
 
-// L1837: def _snk_then_close_write(self, data: str, /) -> int:
+// L1836: def _snk_then_close_write(self, data: str, /) -> int:
 Int TextIOBase::_snk_then_close_write(str data)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, data, result);
     SNK_TRY {
-        // L1839: return self.write(data)
-        Int write_1 = write(data);  SNK_CHECK(1839);
+        // L1838: return self.write(data)
+        Int write_1 = write(data);  SNK_CHECK(1838);
         result = write_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         SNK_TRY {
-            close();  SNK_CHECK(1842);
+            close();  SNK_CHECK(1841);
         } SNK_EXCEPT(OSError, e) {
             io::_ignored(py::format("<_io.", py::type_attr_name(py::type_of(this)), ">"), e);
-                    SNK_CHECK(1844);
+                    SNK_CHECK(1843);
         } SNK_END_TRY
     } SNK_END_TRY
     return result;
 }
 
-// L1846: def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
+// L1845: def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
 void TextIOBase::_snk_then_close_writelines(Iterator<str>* lines)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, lines);
 
     SNK_TRY {
-        writelines(lines);  SNK_CHECK(1848);
+        writelines(lines);  SNK_CHECK(1847);
     } SNK_FINALLY {
         SNK_TRY {
-            close();  SNK_CHECK(1851);
+            close();  SNK_CHECK(1850);
         } SNK_EXCEPT(OSError, e) {
             io::_ignored(py::format("<_io.", py::type_attr_name(py::type_of(this)), ">"), e);
-                    SNK_CHECK(1853);
+                    SNK_CHECK(1852);
         } SNK_END_TRY
     } SNK_END_TRY
 }
 
-// L1787: def __next__(self) -> str:
+// L1786: def __next__(self) -> str:
 Iterator<str>* TextIOBase::_snk_iterate()
 {
     return py::make<io::TextIOBase_Zusnk_iterate>(this);
 }
 
-// L1927: def __init__(self, buffer: BufferedIOBase, encoding: str | None = None, errors: str | None
+// L1926: def __init__(self, buffer: BufferedIOBase, encoding: str | None = None, errors: str | None
 //         = None, newline: str | None = None, line_buffering: bool = False, write_through: bool =
 //         False) -> None:
 void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Optional<str> errors,
@@ -5457,12 +5460,12 @@ void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Option
             (Int) sys_is_windows_1);
 
     IOBase::init_();
-    io::_check_newline(newline);  SNK_CHECK(1930);
+    io::_check_newline(newline);  SNK_CHECK(1929);
     this->buffer = buffer;
     this->_encoding = py::stored<str>(this,
             encoding == none || *encoding == "locale" ? "utf-8" : *encoding);  SNK_DROP(encoding);
-    // L1933: self._kind = _codec_kind(self._encoding)
-    Int _codec_kind_1 = io::_codec_kind(this->_encoding);  SNK_CHECK(1933);
+    // L1932: self._kind = _codec_kind(self._encoding)
+    Int _codec_kind_1 = io::_codec_kind(this->_encoding);  SNK_CHECK(1932);
     this->_kind = py::stored<Int>(this, _codec_kind_1);
     this->_codec = py::stored<str>(this, this->_kind < 2 ? "utf-8" : this->_encoding);
     this->_errors = py::stored<str>(this, errors == none ? "strict" : *errors);  SNK_DROP(errors);
@@ -5473,13 +5476,13 @@ void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Option
     this->_universal = newline == none || *newline == "";
     this->_translate = newline == none;
     this->_end = py::stored<str>(this, newline == none || *newline == "" ? "\n" : *newline);
-    // L1945: self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else
+    // L1944: self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else
     //         "\n" if newline == "" else newline
     str value_1;  SNK_KEEP(value_1);
     if (newline == none) {
         Int sys_is_windows_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_sys_is_windows_));
-                SNK_KEEP(sys_is_windows_1); SNK_CHECK(1945);
+                SNK_KEEP(sys_is_windows_1); SNK_CHECK(1944);
         value_1 = sys_is_windows_1 != 0 ? str("\r\n") : str("\n");  SNK_KEEP(value_1);
     } else {
         value_1 = *newline == "" ? "\n" : *newline;  SNK_KEEP(value_1);
@@ -5495,18 +5498,18 @@ void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Option
     this->_redirects = 0;
     this->_telling = true;
     this->_starting = this->_kind == 1;
-    // L1955: self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and
+    // L1954: self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and
     //         buffer.tell() != 0)
     bool and_1 = this->_kind == 1;
     if (and_1) {
-        bool writable_1 = buffer->writable();  SNK_CHECK(1955);
+        bool writable_1 = buffer->writable();  SNK_CHECK(1954);
         and_1 = writable_1;
     }
     if (and_1) {
-        bool seekable_1 = buffer->seekable();  SNK_CHECK(1955);
+        bool seekable_1 = buffer->seekable();  SNK_CHECK(1954);
         bool and_2 = seekable_1;
         if (and_2) {
-            Int tell_1 = buffer->tell();  SNK_CHECK(1955);
+            Int tell_1 = buffer->tell();  SNK_CHECK(1954);
             and_2 = tell_1 != 0;
         }
         and_1 = !and_2;
@@ -5514,35 +5517,35 @@ void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Option
     this->_mark_due = and_1;
 }
 
-// L1957: def __enter__(self) -> "TextIOWrapper":
+// L1956: def __enter__(self) -> "TextIOWrapper":
 TextIOWrapper* TextIOWrapper::enter_()
 {
     SNK_LIB_FRAME(TextIOWrapper*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    _check_closed();  SNK_CHECK(1958);
+    _check_closed();  SNK_CHECK(1957);
     return this;
 }
 
-// L1961: def _check_closed(self) -> None:
+// L1960: def _check_closed(self) -> None:
 void TextIOWrapper::_check_closed()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    // L1962: if self.closed:
+    // L1961: if self.closed:
     //            raise ValueError("I/O operation on closed file.")
-    bool closed_1 = closed();  SNK_CHECK(1962);  SNK_ROOTS(this);
+    bool closed_1 = closed();  SNK_CHECK(1961);  SNK_ROOTS(this);
     if (closed_1) {
-        // L1963: raise ValueError("I/O operation on closed file.")
+        // L1962: raise ValueError("I/O operation on closed file.")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("I/O operation on closed file."))),
-                1963);
+                1962);
     }
     if (this->_kept != 0) {
-        _take_kept();  SNK_CHECK_GC(1965);
+        _take_kept();  SNK_CHECK_GC(1964);
     }
 }
 
-// L1967: def _snk_redirect(self, which: int, on: bool, /) -> None:
+// L1966: def _snk_redirect(self, which: int, on: bool, /) -> None:
 // contextlib.redirect_stdout (which = 1) or redirect_stderr (2) to this object begins, or ends.
 void TextIOWrapper::_snk_redirect(Int which, bool on)
 {
@@ -5559,7 +5562,7 @@ void TextIOWrapper::_snk_redirect(Int which, bool on)
         return;
     }
     if (on) {
-        _check_closed();  SNK_CHECK(1977);
+        _check_closed();  SNK_CHECK(1976);
         if (this->_kept == 0) {
             this->_kept = py::stored<Int>(this, py::open_kept_output());
         }
@@ -5578,11 +5581,11 @@ void TextIOWrapper::_snk_redirect(Int which, bool on)
         py::close_kept_output(number);
     }
     if (py::len(text) != 0) {
-        write(text);  SNK_CHECK(1992);
+        write(text);  SNK_CHECK(1991);
     }
 }
 
-// L1994: def _take_kept(self) -> None:
+// L1993: def _take_kept(self) -> None:
 void TextIOWrapper::_take_kept()
 {
     SNK_LIB_DEF_RECURSIVE(void);
@@ -5591,12 +5594,12 @@ void TextIOWrapper::_take_kept()
     this->_kept = 0;  SNK_ROOTS(this, number, (str) text);
     str text = py::take_kept_output(number);  SNK_KEEP(text); SNK_GC();
     if (py::len(text) != 0) {
-        write(text);  SNK_CHECK(1999);
+        write(text);  SNK_CHECK(1998);
     }
     this->_kept = py::stored<Int>(this, number);
 }
 
-// L2002: def __repr__(self) -> str:
+// L2001: def __repr__(self) -> str:
 str TextIOWrapper::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -5608,9 +5611,9 @@ str TextIOWrapper::repr_()
     str shown = "";  SNK_ROOTS_IN(py::ctx(), this, buffer, shown, (str) shown_name_1);
     if (py::is<BufferedFile>(buffer)) {
         shown_room = 0;
-        // L2006: shown = " name=" + buffer.raw.shown_name()
+        // L2005: shown = " name=" + buffer.raw.shown_name()
         str shown_name_1 = static_cast<BufferedFile*>(buffer)->raw->shown_name();
-                SNK_KEEP(shown_name_1); SNK_CHECK(2006);
+                SNK_KEEP(shown_name_1); SNK_CHECK(2005);
         shown = " name=" + shown_name_1;  SNK_KEEP(shown); SNK_DROP(shown_name_1);
     } else if (py::is<Standard_>(buffer)) {
         shown_room = 0;
@@ -5624,40 +5627,40 @@ str TextIOWrapper::repr_()
     return py::format("<_io.TextIOWrapper", shown, " encoding=", py::repr(this->_encoding), ">");
 }
 
-// L2013: def _own_repr(self) -> str:
+// L2012: def _own_repr(self) -> str:
 str TextIOWrapper::_own_repr()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L2014: return repr(self)
-    str tmp_1 = str(repr_text(this));  SNK_CHECK(2014);
+    // L2013: return repr(self)
+    str tmp_1 = str(repr_text(this));  SNK_CHECK(2013);
     return tmp_1;
 }
 
-// L2017: def encoding(self) -> str:
+// L2016: def encoding(self) -> str:
 // Encoding of the text stream.
 str TextIOWrapper::encoding()
 {
     return this->_encoding;
 }
 
-// L2022: def errors(self) -> str | None:
+// L2021: def errors(self) -> str | None:
 // The error setting of the decoder or encoder.
 Optional<str> TextIOWrapper::errors()
 {
     return Optional<str>{py::some, this->_errors};
 }
 
-// L2027: def newlines(self) -> str | None:
+// L2026: def newlines(self) -> str | None:
 // Line endings translated so far.
 Optional<str> TextIOWrapper::newlines()
 {
     SNK_LIB_FRAME(Optional<str>);
 
-    // L2029: return _shown_line_ends(self._seen) if self._universal else None
+    // L2028: return _shown_line_ends(self._seen) if self._universal else None
     Optional<str> value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
     if (this->_universal) {
-        Optional<str> _shown_line_ends_1 = io::_shown_line_ends(this->_seen);  SNK_CHECK(2029);
+        Optional<str> _shown_line_ends_1 = io::_shown_line_ends(this->_seen);  SNK_CHECK(2028);
         value_1 = _shown_line_ends_1;  SNK_KEEP(value_1);
     } else {
         value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
@@ -5665,36 +5668,36 @@ Optional<str> TextIOWrapper::newlines()
     return value_1;
 }
 
-// L2032: def closed(self) -> bool:
+// L2031: def closed(self) -> bool:
 bool TextIOWrapper::closed()
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    // L2033: return self.buffer.closed
-    bool closed_1 = this->buffer->closed();  SNK_CHECK(2033);
+    // L2032: return self.buffer.closed
+    bool closed_1 = this->buffer->closed();  SNK_CHECK(2032);
     return closed_1;
 }
 
-// L2036: def name(self) -> str:
+// L2035: def name(self) -> str:
 str TextIOWrapper::name()
 {
     SNK_LIB_FRAME(str);
 
     BufferedIOBase* buffer = this->buffer;
     if (py::is<BufferedFile>(buffer)) {
-        // L2039: return buffer.name
-        str name_1 = static_cast<BufferedFile*>(buffer)->name();  SNK_CHECK(2039);
+        // L2038: return buffer.name
+        str name_1 = static_cast<BufferedFile*>(buffer)->name();  SNK_CHECK(2038);
         return name_1;
     }
     if (py::is<Standard_>(buffer)) {
         return static_cast<Standard_*>(buffer)->name();
     }
-    // L2042: raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
+    // L2041: raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
     SNK_RAISE(py::exception_with<AttributeError>(
-            py::box(str("'_io.BytesIO' object has no attribute 'name'"))), 2042);
+            py::box(str("'_io.BytesIO' object has no attribute 'name'"))), 2041);
 }
 
-// L2044: def reconfigure(self, *, line_buffering: bool | None = None, write_through: bool | None =
+// L2043: def reconfigure(self, *, line_buffering: bool | None = None, write_through: bool | None =
 //         None) -> None:
 // Reconfigure the text stream with new parameters.
 //
@@ -5705,7 +5708,7 @@ void TextIOWrapper::reconfigure(Optional<bool> line_buffering, Optional<bool> wr
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (BufferedIOBase*) buffer);
 
-    flush();  SNK_CHECK(2051);
+    flush();  SNK_CHECK(2050);
     if (line_buffering != none) {
         this->line_buffering = *line_buffering;
         BufferedIOBase* buffer = this->buffer;  SNK_KEEP(buffer);
@@ -5718,91 +5721,91 @@ void TextIOWrapper::reconfigure(Optional<bool> line_buffering, Optional<bool> wr
     }
 }
 
-// L2060: def fileno(self) -> int:
+// L2059: def fileno(self) -> int:
 Int TextIOWrapper::fileno()
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
-    // L2061: return self.buffer.fileno()
-    Int fileno_1 = this->buffer->fileno();  SNK_CHECK(2061);
+    // L2060: return self.buffer.fileno()
+    Int fileno_1 = this->buffer->fileno();  SNK_CHECK(2060);
     return fileno_1;
 }
 
-// L2063: def isatty(self) -> bool:
+// L2062: def isatty(self) -> bool:
 bool TextIOWrapper::isatty()
 {
     SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this);
 
-    // L2064: return self.buffer.isatty()
-    bool isatty_1 = this->buffer->isatty();  SNK_CHECK_GC(2064);
+    // L2063: return self.buffer.isatty()
+    bool isatty_1 = this->buffer->isatty();  SNK_CHECK_GC(2063);
     return isatty_1;
 }
 
-// L2066: def readable(self) -> bool:
+// L2065: def readable(self) -> bool:
 bool TextIOWrapper::readable()
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    // L2067: return self.buffer.readable()
-    bool readable_1 = this->buffer->readable();  SNK_CHECK(2067);
+    // L2066: return self.buffer.readable()
+    bool readable_1 = this->buffer->readable();  SNK_CHECK(2066);
     return readable_1;
 }
 
-// L2069: def writable(self) -> bool:
+// L2068: def writable(self) -> bool:
 bool TextIOWrapper::writable()
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    // L2070: return self.buffer.writable()
-    bool writable_1 = this->buffer->writable();  SNK_CHECK(2070);
+    // L2069: return self.buffer.writable()
+    bool writable_1 = this->buffer->writable();  SNK_CHECK(2069);
     return writable_1;
 }
 
-// L2072: def seekable(self) -> bool:
+// L2071: def seekable(self) -> bool:
 bool TextIOWrapper::seekable()
 {
     SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this);
 
-    // L2073: return self.buffer.seekable()
-    bool seekable_1 = this->buffer->seekable();  SNK_CHECK_GC(2073);
+    // L2072: return self.buffer.seekable()
+    bool seekable_1 = this->buffer->seekable();  SNK_CHECK_GC(2072);
     return seekable_1;
 }
 
-// L2075: def flush(self) -> None:
+// L2074: def flush(self) -> None:
 void TextIOWrapper::flush()
 {
     SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
-    _check_closed();  SNK_CHECK_GC(2076);
+    _check_closed();  SNK_CHECK_GC(2075);
     this->_telling = true;
-    this->buffer->flush();  SNK_CHECK(2078);
+    this->buffer->flush();  SNK_CHECK(2077);
 }
 
-// L2080: def close(self) -> None:
+// L2079: def close(self) -> None:
 void TextIOWrapper::close()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    // L2081: if not self.buffer.closed:
+    // L2080: if not self.buffer.closed:
     //            self._check_closed()
     //            self._forget()
     //            try:
     //                self.flush()
     //            finally:
     //                self.buffer.close()
-    bool closed_1 = this->buffer->closed();  SNK_CHECK(2081);  SNK_ROOTS(this);
+    bool closed_1 = this->buffer->closed();  SNK_CHECK(2080);  SNK_ROOTS(this);
     if (!closed_1) {
-        _check_closed();  SNK_CHECK_GC(2082);
+        _check_closed();  SNK_CHECK_GC(2081);
         _forget();
         SNK_TRY {
-            flush();  SNK_CHECK(2085);
+            flush();  SNK_CHECK(2084);
         } SNK_FINALLY {
-            this->buffer->close();  SNK_CHECK(2087);
+            this->buffer->close();  SNK_CHECK(2086);
         } SNK_END_TRY
     }
 }
 
-// L2091: def _decode(self, data: bytes, final: bool) -> str:
+// L2090: def _decode(self, data: bytes, final: bool) -> str:
 // The text of the next bytes, what cannot be decoded yet left in _tail; bytes that are no text
 //         leave
 // _tail as it was.
@@ -5833,7 +5836,7 @@ str TextIOWrapper::_decode(bytes data, bool final)
         if (this->_kind < 2) {
             n =
                     py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_utf8_whole_,
-                    py::ffi::of_bytes(data), n));  SNK_KEEP(n); SNK_CHECK(2110);
+                    py::ffi::of_bytes(data), n));  SNK_KEEP(n); SNK_CHECK(2109);
         }
         if (held && n == 0) {
             this->_tail = py::stored<bytes>(this, py::bytes_literal<"\015">() + data);
@@ -5847,9 +5850,9 @@ str TextIOWrapper::_decode(bytes data, bool final)
     }
     str text;  SNK_KEEP(text);
     if (this->_plain) {
-        text = data.decode_utf8();  SNK_KEEP(text); SNK_CHECK(2118);
+        text = data.decode_utf8();  SNK_KEEP(text); SNK_CHECK(2117);
     } else {
-        text = data.decode_named(this->_codec, this->_errors);  SNK_KEEP(text); SNK_CHECK(2120);
+        text = data.decode_named(this->_codec, this->_errors);  SNK_KEEP(text); SNK_CHECK(2119);
     }
     if (held) {
         text = "\r" + text;  SNK_KEEP(text);
@@ -5871,7 +5874,7 @@ str TextIOWrapper::_decode(bytes data, bool final)
     return text;
 }
 
-// L2137: def _more(self) -> bool:
+// L2136: def _more(self) -> bool:
 // The next piece of the buffer decoded, in place of the text there; False at the end.
 bool TextIOWrapper::_more()
 {
@@ -5880,9 +5883,9 @@ bool TextIOWrapper::_more()
     while (true) {
         this->_text = py::stored<str>(this, "");
         this->_at = 0;
-        bytes data = this->buffer->_piece(8192);  SNK_KEEP(data); SNK_CHECK(2142);
-        // L2143: self._text = self._decode(data, not data)
-        str _decode_1 = _decode(data, py::len(data) == 0);  SNK_CHECK(2143);
+        bytes data = this->buffer->_piece(8192);  SNK_KEEP(data); SNK_CHECK(2141);
+        // L2142: self._text = self._decode(data, not data)
+        str _decode_1 = _decode(data, py::len(data) == 0);  SNK_CHECK(2142);
         this->_text = py::stored<str>(this, _decode_1);
         if (py::len(this->_text) != 0) {
             return true;
@@ -5895,28 +5898,28 @@ bool TextIOWrapper::_more()
     py::unreachable();
 }
 
-// L2149: def _start_reading(self) -> None:
+// L2148: def _start_reading(self) -> None:
 void TextIOWrapper::_start_reading()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    _check_closed();  SNK_CHECK(2150);
-    // L2151: if not self.buffer.readable():
+    _check_closed();  SNK_CHECK(2149);
+    // L2150: if not self.buffer.readable():
     //            raise UnsupportedOperation("not readable")
-    bool readable_1 = this->buffer->readable();  SNK_CHECK(2151);
+    bool readable_1 = this->buffer->readable();  SNK_CHECK(2150);
     if (!readable_1) {
-        // L2152: raise UnsupportedOperation("not readable")
-        SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("not readable"))), 2152);
+        // L2151: raise UnsupportedOperation("not readable")
+        SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("not readable"))), 2151);
     }
 }
 
-// L2154: def read(self, size: int | None = -1, /) -> str:
+// L2153: def read(self, size: int | None = -1, /) -> str:
 str TextIOWrapper::read(Optional<Int> size)
 {
     SNK_LIB_FRAME(str);
 
     str result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result, (str) out_);
-    _start_reading();  SNK_CHECK(2155);
+    _start_reading();  SNK_CHECK(2154);
     if (size != none && *size >= 0 && py::threading::claim_now(this)) {
         if (*size <= py::len(this->_text) - this->_at) {
             str out_ = this->_text.slice(this->_at, this->_at + *size);  SNK_KEEP(out_);
@@ -5926,10 +5929,10 @@ str TextIOWrapper::read(Optional<Int> size)
         }
         py::threading::unclaim_now(this);
     }
-    _enter();  SNK_CHECK(2163);
+    _enter();  SNK_CHECK(2162);
     SNK_TRY {
-        // L2165: return self._some(size)
-        str _some_1 = _some(size);  SNK_CHECK(2165);
+        // L2164: return self._some(size)
+        str _some_1 = _some(size);  SNK_CHECK(2164);
         result = _some_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -5937,7 +5940,7 @@ str TextIOWrapper::read(Optional<Int> size)
     return result;
 }
 
-// L2169: def _some(self, size: int | None) -> str:
+// L2168: def _some(self, size: int | None) -> str:
 str TextIOWrapper::_some(Optional<Int> size)
 {
     SNK_LIB_FRAME(str);
@@ -5947,9 +5950,9 @@ str TextIOWrapper::_some(Optional<Int> size)
     if (size == none || *size < 0) {
         str ahead = this->_text.slice(this->_at,
                 py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(ahead);
-        // L2172: rest = self._decode(self.buffer.read(), True)
-        bytes read_1 = this->buffer->read(Optional<Int>{py::some, -1});  SNK_CHECK(2172);
-        str rest = _decode(read_1, true);  SNK_KEEP(rest); SNK_CHECK(2172);
+        // L2171: rest = self._decode(self.buffer.read(), True)
+        bytes read_1 = this->buffer->read(Optional<Int>{py::some, -1});  SNK_CHECK(2171);
+        str rest = _decode(read_1, true);  SNK_KEEP(rest); SNK_CHECK(2171);
         _forget();
         return py::len(ahead) != 0 ? ahead + rest : rest;
     }
@@ -5960,7 +5963,7 @@ str TextIOWrapper::_some(Optional<Int> size)
     }
     list<str> parts{out_};  SNK_KEEP(parts);
     Int left = *size - py::len(out_);  SNK_KEEP(left); SNK_DROP(out_, size);
-    // L2181: while left > 0 and self._more():
+    // L2180: while left > 0 and self._more():
     //            part = self._text[:left]
     //            self._at = len(part)
     //            left -= len(part)
@@ -5968,7 +5971,7 @@ str TextIOWrapper::_some(Optional<Int> size)
     while (true) {
         bool and_1 = left > 0;
         if (and_1) {
-            bool _more_1 = _more();  SNK_CHECK(2181);
+            bool _more_1 = _more();  SNK_CHECK(2180);
             and_1 = _more_1;
         }
         if (!and_1)
@@ -5981,7 +5984,7 @@ str TextIOWrapper::_some(Optional<Int> size)
     return str("").join(parts);
 }
 
-// L2188: def _line_end(self, start: int) -> int:
+// L2187: def _line_end(self, start: int) -> int:
 // Where the line of _text that start is in ends, after its end; 0 where it goes on.
 Int TextIOWrapper::_line_end(Int start)
 {
@@ -5997,13 +6000,13 @@ Int TextIOWrapper::_line_end(Int start)
     return i < 0 ? Int(0) : py::small(i.value() + py::len(this->_end).value());
 }
 
-// L2199: def readline(self, size: int = -1, /) -> str:
+// L2198: def readline(self, size: int = -1, /) -> str:
 str TextIOWrapper::readline(Int size)
 {
     SNK_LIB_FRAME(str);
 
     str result = {};  SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) end, (str) line);
-    _start_reading();  SNK_CHECK(2200);
+    _start_reading();  SNK_CHECK(2199);
     if (size < 0 && this->_end == "\n" && (this->_translate || !this->_universal) &&
             py::threading::claim_now(this)) {
         Int end = this->_text.find("\n", this->_at) + 1;  SNK_KEEP(end);
@@ -6015,10 +6018,10 @@ str TextIOWrapper::readline(Int size)
         }
         py::threading::unclaim_now(this);
     }
-    _enter();  SNK_CHECK(2209);
+    _enter();  SNK_CHECK(2208);
     SNK_TRY {
-        // L2211: return self._line(size)
-        str _line_1 = _line(size);  SNK_CHECK(2211);
+        // L2210: return self._line(size)
+        str _line_1 = _line(size);  SNK_CHECK(2210);
         result = _line_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);
@@ -6026,7 +6029,7 @@ str TextIOWrapper::readline(Int size)
     return result;
 }
 
-// L2215: def _line(self, size: int) -> str:
+// L2214: def _line(self, size: int) -> str:
 str TextIOWrapper::_line(Int size)
 {
     SNK_LIB_FRAME(str);
@@ -6034,7 +6037,7 @@ str TextIOWrapper::_line(Int size)
             (str) held, (bytes) snk_u, (bytes) raw);
 
     if (size == 0 && py::len(this->_text) == 0) {
-        _more();  SNK_CHECK(2218);
+        _more();  SNK_CHECK(2217);
     }
     Int end = _line_end(this->_at);  SNK_KEEP(end);
     if (end > 0 && size < 0) {
@@ -6054,18 +6057,18 @@ str TextIOWrapper::_line(Int size)
                 this->_text.endswith("\r")) {
             str held = this->_text.slice(this->_at,
                     py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(held);
-            // L2234: raw = self._raw[self._bytes_read() :]
+            // L2233: raw = self._raw[self._bytes_read() :]
             bytes snk_u = this->_raw;  SNK_KEEP(snk_u);
-            Int _bytes_read_1 = _bytes_read();  SNK_CHECK(2234);
+            Int _bytes_read_1 = _bytes_read();  SNK_CHECK(2233);
             bytes raw = snk_u.slice(_bytes_read_1,
                     py::int_constant<std::int64_t{9223372036854775807}>());
                     SNK_KEEP(raw); SNK_DROP(snk_u);
-            // L2235: if self._more():
+            // L2234: if self._more():
             //            self._text = held + self._text
             //            self._raw = raw + self._raw
             //            end = self._line_end(0)
             //            continue
-            bool _more_1 = _more();  SNK_CHECK(2235);
+            bool _more_1 = _more();  SNK_CHECK(2234);
             if (_more_1) {
                 this->_text = py::stored<str>(this, held + this->_text);
                 this->_raw = py::stored<bytes>(this, raw + this->_raw);
@@ -6080,14 +6083,14 @@ str TextIOWrapper::_line(Int size)
         this->_at = py::stored<Int>(this, stop);
         n = py::own::add<1>(n, py::len(part));  SNK_KEEP(n);
         parts.append(part);
-        // L2246: if (end > 0 and stop == end) or n == size or not self._more():
+        // L2245: if (end > 0 and stop == end) or n == size or not self._more():
         //            return "".join(parts)
         bool or_1 = end > 0 && stop == end;
         if (!or_1) {
             or_1 = n == size;
         }
         if (!or_1) {
-            bool _more_2 = _more();  SNK_CHECK(2246);
+            bool _more_2 = _more();  SNK_CHECK(2245);
             or_1 = !_more_2;
         }
         if (or_1) {
@@ -6099,28 +6102,28 @@ str TextIOWrapper::_line(Int size)
     py::unreachable();
 }
 
-// L2250: def __iter__(self) -> Iterator[str]:
+// L2249: def __iter__(self) -> Iterator[str]:
 Iterator<str>* TextIOWrapper::snk_u_ZuZuiter_Zu()
 {
     return py::make<io::TextIOWrapper_ZuZuiter_Zu>(this);
 }
 
-// L2270: def __next__(self) -> str:
+// L2269: def __next__(self) -> str:
 str TextIOWrapper::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(str);
 
     this->_telling = false;  SNK_ROOTS_IN(py::ctx(), this, (str) line);
-    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(2272);
+    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(2271);
     if (py::len(line) == 0) {
         this->_telling = true;
-        // L2275: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 2275);
+        // L2274: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 2274);
     }
     return line;
 }
 
-// L2278: def _forget(self) -> None:
+// L2277: def _forget(self) -> None:
 // Drop what was read ahead.
 void TextIOWrapper::_forget()
 {
@@ -6130,18 +6133,18 @@ void TextIOWrapper::_forget()
     this->_raw = py::stored<bytes>(this, py::bytes_literal<"">());
 }
 
-// L2287: def write(self, s: str, /) -> int:
+// L2286: def write(self, s: str, /) -> int:
 Int TextIOWrapper::write(str s)
 {
     SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, s, (str) text, (bytes) data);
 
-    _check_closed();  SNK_CHECK_GC(2288);
-    // L2289: if not self.buffer.writable():
+    _check_closed();  SNK_CHECK_GC(2287);
+    // L2288: if not self.buffer.writable():
     //            raise UnsupportedOperation("not writable")
-    bool writable_1 = this->buffer->writable();  SNK_CHECK(2289);
+    bool writable_1 = this->buffer->writable();  SNK_CHECK(2288);
     if (!writable_1) {
-        // L2290: raise UnsupportedOperation("not writable")
-        SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("not writable"))), 2290);
+        // L2289: raise UnsupportedOperation("not writable")
+        SNK_RAISE(py::exception_with<UnsupportedOperation>(py::box(str("not writable"))), 2289);
     }
     str text = s;  SNK_KEEP(text);
     if (this->_written_end != "\n" && s.contains("\n")) {
@@ -6150,10 +6153,10 @@ Int TextIOWrapper::write(str s)
             SNK_GC();
     bytes data;  SNK_KEEP(data);
     if (this->_plain) {
-        data = py::encode_utf8(text);  SNK_KEEP(data); SNK_CHECK_GC(2295);
+        data = py::encode_utf8(text);  SNK_KEEP(data); SNK_CHECK_GC(2294);
     } else {
         data = py::encode_named(text, this->_codec, this->_errors);
-                SNK_KEEP(data); SNK_CHECK_GC(2297);
+                SNK_KEEP(data); SNK_CHECK_GC(2296);
         if (this->_mark_due) {
             this->_mark_due = false;
             data = py::bytes_literal<"\357\273\277">() + data;  SNK_KEEP(data); SNK_GC();
@@ -6161,19 +6164,19 @@ Int TextIOWrapper::write(str s)
     }
             SNK_DROP(text);
     if (py::len(this->_text) != 0 || py::len(this->_tail) != 0) {
-        _enter();  SNK_CHECK(2302);
+        _enter();  SNK_CHECK(2301);
         _forget();
         py::threading::unclaim(this);  SNK_GC();
     }
-    this->buffer->write(data);  SNK_DROP(data); SNK_CHECK(2305);
+    this->buffer->write(data);  SNK_DROP(data); SNK_CHECK(2304);
     if (this->write_through || this->line_buffering && (s.contains("\n") || s.contains("\r"))) {
-        this->buffer->flush();  SNK_CHECK(2307);
+        this->buffer->flush();  SNK_CHECK(2306);
     }
             SNK_GC();
     return py::len(s);
 }
 
-// L2312: def _bytes_read(self) -> int:
+// L2311: def _bytes_read(self) -> int:
 // How many bytes of _raw the first _at characters of _text are.
 Int TextIOWrapper::_bytes_read()
 {
@@ -6188,30 +6191,30 @@ Int TextIOWrapper::_bytes_read()
     }
             SNK_ROOTS_IN(py::ctx(), this, raw);
     if (this->_plain && !raw.contains(py::bytes_literal<"\015">())) {
-        // L2320: return len(self._text[: self._at].encode("utf-8"))
-        bytes tmp_1 = py::encode_utf8(this->_text.slice(0, this->_at));  SNK_CHECK(2320);
+        // L2319: return len(self._text[: self._at].encode("utf-8"))
+        bytes tmp_1 = py::encode_utf8(this->_text.slice(0, this->_at));  SNK_CHECK(2319);
         return py::len(tmp_1);
     }
     std::int64_t low = 1;
     std::int64_t high = py::len(raw).value();
     while (low < high) {
         std::int64_t middle = py::floordiv64(low + high, 2);
-        // L2326: if self._characters(raw[:middle]) >= self._at:
+        // L2325: if self._characters(raw[:middle]) >= self._at:
         //            high = middle
         //        else:
         //            low = middle + 1
-        Int _characters_1 = _characters(raw.slice(0, middle));  SNK_CHECK(2326);
+        Int _characters_1 = _characters(raw.slice(0, middle));  SNK_CHECK(2325);
         if (_characters_1 >= this->_at) {
             high = middle;
         } else {
             low = middle + 1;
         }
     }
-    // L2330: if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+    // L2329: if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
     //            low += 1
     if (this->_translate) {
         Int item_1{};
-        SNK_REQUIRE(raw.item(low - 1, item_1), 2330);
+        SNK_REQUIRE(raw.item(low - 1, item_1), 2329);
         if (item_1 == 13 && py::small(low) < py::len(raw) && raw.unchecked(low) == 10) {
             low += 1;
         }
@@ -6219,30 +6222,30 @@ Int TextIOWrapper::_bytes_read()
     return py::small(low);
 }
 
-// L2334: def _characters(self, data: bytes) -> int:
+// L2333: def _characters(self, data: bytes) -> int:
 Int TextIOWrapper::_characters(bytes data)
 {
     SNK_LIB_FRAME(Int);
 
-    // L2335: n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+    // L2334: n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
     Int value_1;
             SNK_ROOTS_IN(py::ctx(), this, data, value_1, (py::ffi::CData*) a0, (Int) n, (str) text);
     if (this->_kind < 2) {
         py::ffi::CData* a0 = py::ffi::of_bytes(data);  SNK_KEEP(a0);
         Int sys_utf8_whole_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_sys_utf8_whole_, a0, py::len(data)));
-                SNK_DROP(a0); SNK_CHECK(2335);
+                SNK_DROP(a0); SNK_CHECK(2334);
         value_1 = sys_utf8_whole_1;  SNK_KEEP(value_1);
     } else {
         value_1 = py::len(data);  SNK_KEEP(value_1);
     }
     Int n = value_1;  SNK_KEEP(n);
     str text = data.slice(0, n).decode_named(this->_codec, this->_errors);
-            SNK_KEEP(text); SNK_DROP(data); SNK_CHECK(2336);
+            SNK_KEEP(text); SNK_DROP(data); SNK_CHECK(2335);
     return this->_translate ? py::len(text) - text.count("\r\n") : py::len(text);
 }
 
-// L2339: def tell(self) -> int:
+// L2338: def tell(self) -> int:
 // Return the stream position as an opaque number.
 //
 // The return value of tell() can be given as input to seek(), to restore a
@@ -6252,32 +6255,32 @@ Int TextIOWrapper::tell()
     SNK_LIB_DEF_RECURSIVE(Int);
 
     Int result = 0;  SNK_ROOTS(this, result, (Int) ahead, (Int) tmp_1);
-    _check_closed();  SNK_CHECK_GC(2345);
-    // L2346: if not self.buffer.seekable():
+    _check_closed();  SNK_CHECK_GC(2344);
+    // L2345: if not self.buffer.seekable():
     //            raise UnsupportedOperation("underlying stream is not seekable")
-    bool seekable_1 = this->buffer->seekable();  SNK_CHECK(2346);
+    bool seekable_1 = this->buffer->seekable();  SNK_CHECK(2345);
     if (!seekable_1) {
-        // L2347: raise UnsupportedOperation("underlying stream is not seekable")
+        // L2346: raise UnsupportedOperation("underlying stream is not seekable")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("underlying stream is not seekable"))), 2347);
+                py::box(str("underlying stream is not seekable"))), 2346);
     }
     if (!this->_telling) {
-        // L2349: raise OSError("telling position disabled by next() call")
+        // L2348: raise OSError("telling position disabled by next() call")
         SNK_RAISE(py::exception_with<OSError>(
-                py::box(str("telling position disabled by next() call"))), 2349);
+                py::box(str("telling position disabled by next() call"))), 2348);
     }
-    flush();  SNK_CHECK(2350);
-    _enter();  SNK_CHECK(2351);
+    flush();  SNK_CHECK(2349);
+    _enter();  SNK_CHECK(2350);
     SNK_TRY {
         Int ahead = py::len(this->_tail);  SNK_KEEP(ahead);
         if (py::len(this->_text) != 0) {
-            // L2355: ahead += len(self._raw) - self._bytes_read()
+            // L2354: ahead += len(self._raw) - self._bytes_read()
             Int tmp_1 = py::len(this->_raw);  SNK_KEEP(tmp_1);
-            Int _bytes_read_1 = _bytes_read();  SNK_CHECK(2355);
+            Int _bytes_read_1 = _bytes_read();  SNK_CHECK(2354);
             ahead += tmp_1 - _bytes_read_1;  SNK_KEEP(ahead);
         }
-        // L2356: return self.buffer.tell() - ahead
-        Int tell_1 = this->buffer->tell();  SNK_CHECK(2356);
+        // L2355: return self.buffer.tell() - ahead
+        Int tell_1 = this->buffer->tell();  SNK_CHECK(2355);
         result = tell_1 - ahead;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);  SNK_GC();
@@ -6285,7 +6288,7 @@ Int TextIOWrapper::tell()
     return result;
 }
 
-// L2360: def seek(self, cookie: int, whence: int = 0, /) -> int:
+// L2359: def seek(self, cookie: int, whence: int = 0, /) -> int:
 // Set the stream position, and return the new stream position.
 //
 // cookie
@@ -6308,63 +6311,63 @@ Int TextIOWrapper::seek(Int cookie, Int whence)
 {
     SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, cookie, whence, (str) value_1, (str) value_2);
 
-    _check_closed();  SNK_CHECK_GC(2380);
-    // L2381: if not self.buffer.seekable():
+    _check_closed();  SNK_CHECK_GC(2379);
+    // L2380: if not self.buffer.seekable():
     //            raise UnsupportedOperation("underlying stream is not seekable")
-    bool seekable_1 = this->buffer->seekable();  SNK_CHECK(2381);
+    bool seekable_1 = this->buffer->seekable();  SNK_CHECK(2380);
     if (!seekable_1) {
-        // L2382: raise UnsupportedOperation("underlying stream is not seekable")
+        // L2381: raise UnsupportedOperation("underlying stream is not seekable")
         SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                py::box(str("underlying stream is not seekable"))), 2382);
+                py::box(str("underlying stream is not seekable"))), 2381);
     }
     if (whence == 1) {
         if (cookie != 0) {
-            // L2385: raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+            // L2384: raise UnsupportedOperation("can't do nonzero cur-relative seeks")
             SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                    py::box(str("can't do nonzero cur-relative seeks"))), 2385);
+                    py::box(str("can't do nonzero cur-relative seeks"))), 2384);
         }
-        cookie = tell();  SNK_KEEP(cookie); SNK_CHECK(2386);
+        cookie = tell();  SNK_KEEP(cookie); SNK_CHECK(2385);
     } else if (whence == 2) {
         if (cookie != 0) {
-            // L2389: raise UnsupportedOperation("can't do nonzero end-relative seeks")
+            // L2388: raise UnsupportedOperation("can't do nonzero end-relative seeks")
             SNK_RAISE(py::exception_with<UnsupportedOperation>(
-                    py::box(str("can't do nonzero end-relative seeks"))), 2389);
+                    py::box(str("can't do nonzero end-relative seeks"))), 2388);
         }
-        flush();  SNK_CHECK(2390);
-        Int end = _go(0, 2);  SNK_CHECK(2391);
+        flush();  SNK_CHECK(2389);
+        Int end = _go(0, 2);  SNK_CHECK(2390);
         this->_mark_due = this->_kind == 1 && end == 0;
         return end;
     } else if (whence != 0) {
-        // L2395: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+        // L2394: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
         str value_1 = py::format("invalid whence (", whence, ", should be 0, 1 or 2)");
-                SNK_KEEP(value_1); SNK_CHECK_GC(2395);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 2395);
+                SNK_KEEP(value_1); SNK_CHECK_GC(2394);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 2394);
     }
             SNK_DROP(whence);
     if (cookie < 0) {
-        // L2397: raise ValueError(f"negative seek position {cookie}")
+        // L2396: raise ValueError(f"negative seek position {cookie}")
         str value_2 = py::format("negative seek position ", cookie);
-                SNK_KEEP(value_2); SNK_CHECK_GC(2397);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 2397);
+                SNK_KEEP(value_2); SNK_CHECK_GC(2396);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 2396);
     }
-    flush();  SNK_CHECK(2398);
-    _go(cookie, 0);  SNK_CHECK(2399);
+    flush();  SNK_CHECK(2397);
+    _go(cookie, 0);  SNK_CHECK(2398);
     this->_starting = this->_kind == 1 && cookie == 0;
     this->_mark_due = this->_starting;
     return cookie;
 }
 
-// L2404: def _go(self, offset: int, whence: int) -> int:
+// L2403: def _go(self, offset: int, whence: int) -> int:
 Int TextIOWrapper::_go(Int offset, Int whence)
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
     Int result = 0;  SNK_ROOTS(this, offset, whence, result);
-    _enter();  SNK_CHECK_GC(2405);
+    _enter();  SNK_CHECK_GC(2404);
     SNK_TRY {
         _forget();
-        // L2408: return self.buffer.seek(offset, whence)
-        Int seek_1 = this->buffer->seek(offset, whence);  SNK_CHECK(2408);
+        // L2407: return self.buffer.seek(offset, whence)
+        Int seek_1 = this->buffer->seek(offset, whence);  SNK_CHECK(2407);
         result = seek_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::threading::unclaim(this);  SNK_GC();
@@ -6372,18 +6375,18 @@ Int TextIOWrapper::_go(Int offset, Int whence)
     return result;
 }
 
-// L2412: def truncate(self, pos: int | None = None, /) -> int:
+// L2411: def truncate(self, pos: int | None = None, /) -> int:
 Int TextIOWrapper::truncate(Optional<Int> pos)
 {
     SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, pos);
 
-    flush();  SNK_CHECK_GC(2413);
-    // L2414: return self.buffer.truncate(pos)
-    Int truncate_1 = this->buffer->truncate(pos);  SNK_CHECK(2414);
+    flush();  SNK_CHECK_GC(2412);
+    // L2413: return self.buffer.truncate(pos)
+    Int truncate_1 = this->buffer->truncate(pos);  SNK_CHECK(2413);
     return truncate_1;
 }
 
-// L2270: def __next__(self) -> str:
+// L2269: def __next__(self) -> str:
 Iterator<str>* TextIOWrapper::_snk_iterate()
 {
     return py::make<io::TextIOWrapper_Zusnk_iterate>(this);
@@ -6503,7 +6506,7 @@ SNK_SMALL std::variant<Int, str> _name_of(
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(file))};
 }
 
-// L1670: def _codec_kind(encoding: str) -> int:
+// L1669: def _codec_kind(encoding: str) -> int:
 // How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
 // (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of.
 SNK_SMALL Int _codec_kind(str encoding)
@@ -6513,31 +6516,31 @@ SNK_SMALL Int _codec_kind(str encoding)
     if (encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig") {
         return 1;
     }
-    // L1676: return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead:
+    // L1675: return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead:
     //         ignore[cpython-may-diff]
-    bytes tmp_1 = py::encode_named("é", encoding, "replace");  SNK_CHECK(1676);
+    bytes tmp_1 = py::encode_named("é", encoding, "replace");  SNK_CHECK(1675);
     return py::len(tmp_1) == 2 ? Int(0) : Int(2);
 }
 
-// L1683: def _open_kept_output() -> int:
+// L1682: def _open_kept_output() -> int:
 SNK_SMALL Int _open_kept_output()
 {
     return py::open_kept_output();
 }
 
-// L1687: def _close_kept_output(number: int, /) -> None:
+// L1686: def _close_kept_output(number: int, /) -> None:
 SNK_SMALL void _close_kept_output(Int number)
 {
     py::close_kept_output(number);
 }
 
-// L1691: def _take_kept_output(number: int, /) -> str:
+// L1690: def _take_kept_output(number: int, /) -> str:
 SNK_SMALL str _take_kept_output(Int number)
 {
     return py::take_kept_output(number);
 }
 
-// L1695: def _push_output(which: int, to: int, /) -> None:
+// L1694: def _push_output(which: int, to: int, /) -> None:
 // What goes to the output `which` (1 or 2) is kept under the number, or goes to the other output
 //         (-1 or -2).
 SNK_SMALL void _push_output(Int which, Int to)
@@ -6545,13 +6548,13 @@ SNK_SMALL void _push_output(Int which, Int to)
     py::push_output(which, to);
 }
 
-// L1701: def _pop_output(which: int, to: int, /) -> None:
+// L1700: def _pop_output(which: int, to: int, /) -> None:
 SNK_SMALL void _pop_output(Int which, Int to)
 {
     py::pop_output(which, to);
 }
 
-// L1862: def _line_ends(text: str) -> int:
+// L1861: def _line_ends(text: str) -> int:
 Int _line_ends(str text)
 {
     Int crs = text.count("\r");
@@ -6569,13 +6572,13 @@ Int _line_ends(str text)
     return seen;
 }
 
-// L1875: def _shown_line_ends(seen: int) -> str | None:
+// L1874: def _shown_line_ends(seen: int) -> str | None:
 Optional<str> _shown_line_ends(Int seen)
 {
     SNK_LIB_FRAME(Optional<str>);
 
     list<str> comp;
-    // L1876: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+    // L1875: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},
                 std::pair<Int, str>{LF_, "\n"}, std::pair<Int, str>{CRLF_, "\r\n"}};
@@ -6591,51 +6594,51 @@ Optional<str> _shown_line_ends(Int seen)
         return Optional<str>{py::nothing};
     }
     if (py::len(found) > 1) {
-        // L1881: raise TypeError("newlines: the text has line ends of several kinds, which str |
+        // L1880: raise TypeError("newlines: the text has line ends of several kinds, which str |
         //         None cannot hold here")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
                 "newlines: the text has line ends of several kinds, which str | None cannot hold here"))),
-                1881);
+                1880);
     }
     return Optional<str>{py::some, found.unchecked(0)};
 }
 
-// L1885: def _check_newline(newline: str | None) -> None:
+// L1884: def _check_newline(newline: str | None) -> None:
 void _check_newline(Optional<str> newline)
 {
     SNK_LIB_FRAME(void);
 
     if (newline != none && (*newline != "" && *newline != "\n" && *newline != "\r" &&
             *newline != "\r\n")) {
-        // L1887: raise ValueError(f"illegal newline value: {newline}")
+        // L1886: raise ValueError(f"illegal newline value: {newline}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("illegal newline value: ", *newline))), 1887);
+                py::box(py::format("illegal newline value: ", *newline))), 1886);
     }
 }
 
-// L2629: def _write_output(which: int, data: bytes, /) -> int:
+// L2628: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL Int _write_output(Int which, bytes data)
 {
     return py::write_output(which, data);
 }
 
-// L2635: def _flush_output(which: int, /) -> int:
+// L2634: def _flush_output(which: int, /) -> int:
 SNK_SMALL Int _flush_output(Int which)
 {
     return py::flush_output(which);
 }
 
-// L2639: def _output_lines(which: int, on: bool, /) -> None:
+// L2638: def _output_lines(which: int, on: bool, /) -> None:
 // Whether what is printed goes out at the end of each line.
 SNK_SMALL void _output_lines(Int which, bool on)
 {
     py::output_lines(which, on);
 }
 
-// L2683: def _ignored(file: str, e: OSError) -> None:
+// L2682: def _ignored(file: str, e: OSError) -> None:
 // The end of a file without a name after its one write: an error of what still waited is told, as
 //         CPython's
 // finalizer tells it, not raised.
@@ -6644,21 +6647,21 @@ void _ignored(str file, OSError* e)
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), file, e, (TextIOWrapper*) self_1, (str) tmp_1, (str) tmp_2);
 
-    // L2686: _sys_stderr().write(f"Exception ignored while finalizing file
+    // L2685: _sys_stderr().write(f"Exception ignored while finalizing file
     //         {file}:\n{type(e).__name__}: {e}\n")
-    TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2686);
+    TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2685);
     TextIOWrapper* self_1 = _sys_stderr_1;  SNK_KEEP(self_1);
     str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);
-    str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK(2686);
+    str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK(2685);
     self_1->write(py::format("Exception ignored while finalizing file ", file, ":\n", tmp_1, ": ",
-            tmp_2, "\n"));  SNK_CHECK(2686);
+            tmp_2, "\n"));  SNK_CHECK(2685);
 }
 
 }  // namespace snk::io
 
 namespace snk::io {
 
-// L2704: def _sys_stdout() -> TextIOWrapper:
+// L2703: def _sys_stdout() -> TextIOWrapper:
 // sys.stdout
 SNK_SMALL TextIOWrapper* _sys_stdout()
 {
@@ -6672,16 +6675,16 @@ SNK_SMALL TextIOWrapper* _sys_stdout()
     TextIOWrapper* f = py::init_rooted(py::make<TextIOWrapper>(),
             py::init(py::make<Standard_>(), 1), Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, false, false);
-            SNK_KEEP(f); SNK_CHECK(2710);
+            SNK_KEEP(f); SNK_CHECK(2709);
     f->mode = py::stored<str>(f, "w");
-    // L2712: f.line_buffering = f.isatty()
-    bool isatty_1 = f->isatty();  SNK_CHECK(2712);
+    // L2711: f.line_buffering = f.isatty()
+    bool isatty_1 = f->isatty();  SNK_CHECK(2711);
     f->line_buffering = isatty_1;
     io::_stdout = py::stored_global<TextIOWrapper*>(f);
     return f;
 }
 
-// L2717: def _sys_stderr() -> TextIOWrapper:
+// L2716: def _sys_stderr() -> TextIOWrapper:
 // sys.stderr
 SNK_SMALL TextIOWrapper* _sys_stderr()
 {
@@ -6695,7 +6698,7 @@ SNK_SMALL TextIOWrapper* _sys_stderr()
     TextIOWrapper* f = py::init_rooted(py::make<TextIOWrapper>(),
             py::init(py::make<Standard_>(), 2), Optional<str>{py::nothing},
             Optional<str>{py::some, "backslashreplace"}, Optional<str>{py::nothing}, true, false);
-            SNK_KEEP(f); SNK_CHECK(2723);
+            SNK_KEEP(f); SNK_CHECK(2722);
     f->mode = py::stored<str>(f, "w");
     io::_stderr = py::stored_global<TextIOWrapper*>(f);
     return f;
@@ -6705,7 +6708,7 @@ SNK_SMALL TextIOWrapper* _sys_stderr()
 
 namespace snk::io {
 
-// L2807: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+// L2806: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
 BufferedIOBase* _buffered(FileIO* raw, str mode, Int buffering)
 {
     SNK_LIB_FRAME(BufferedIOBase*);
@@ -6716,30 +6719,30 @@ BufferedIOBase* _buffered(FileIO* raw, str mode, Int buffering)
             SNK_ROOTS_IN(py::ctx(), raw, mode, result, size);
     if (mode.contains("+")) {
         SNK_TRY {
-            // L2811: return BufferedRandom(raw, size)
+            // L2810: return BufferedRandom(raw, size)
             BufferedRandom* bufferedrandom_1 = py::init(py::make<BufferedRandom>(), raw, size);
-                    SNK_CHECK(2811);
+                    SNK_CHECK(2810);
             result = bufferedrandom_1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(OSError) {
             returning = false;
-            raw->close();  SNK_CHECK(2813);
-            // L2814: raise
-            SNK_REQUIRE(py::reraise(), 2814);  SNK_PASS();
+            raw->close();  SNK_CHECK(2812);
+            // L2813: raise
+            SNK_REQUIRE(py::reraise(), 2813);  SNK_PASS();
         } SNK_END_TRY
         if (returning)
             return result;
     }
             SNK_DROP(result);
     if (mode.contains("r")) {
-        // L2816: return BufferedReader(raw, size)
+        // L2815: return BufferedReader(raw, size)
         BufferedReader* bufferedreader_1 = py::init(py::make<BufferedReader>(), raw, size);
-                SNK_CHECK(2816);
+                SNK_CHECK(2815);
         return bufferedreader_1;
     }
-    // L2817: return BufferedWriter(raw, size)
+    // L2816: return BufferedWriter(raw, size)
     BufferedWriter* bufferedwriter_1 = py::init(py::make<BufferedWriter>(), raw, size);
-            SNK_CHECK(2817);
+            SNK_CHECK(2816);
     return bufferedwriter_1;
 }
 
@@ -6747,7 +6750,7 @@ BufferedIOBase* _buffered(FileIO* raw, str mode, Int buffering)
 
 namespace snk::io {
 
-// L2833: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None,
+// L2832: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None,
 //         errors: str | None, newline: str | None, closefd: bool) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() with a mode that is not known here (pathlib's).
@@ -6759,31 +6762,31 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
             std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
             TextIOWrapper*>);
 
-    std::int64_t count2836_16 = 0;
+    std::int64_t count2835_16 = 0;
             SNK_ROOTS_IN(py::ctx(), file, mode, buffering, encoding, errors, newline,
-                    (py::shadow::ErasedWide) held, (str) counted2836_16,
+                    (py::shadow::ErasedWide) held, (str) counted2835_16,
                     (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (FileIO*) raw,
                     (TextIOWrapper*) f, (BufferedIOBase*) _buffered_1, (Int) size);
     {
         auto&& held = mode.chars();  SNK_KEEP(held);
-        for (str counted2836_16 : held) {  SNK_KEEP(counted2836_16);
-            auto held_2 = std::pair<Int, str>{count2836_16, counted2836_16};  SNK_KEEP(held_2);
+        for (str counted2835_16 : held) {  SNK_KEEP(counted2835_16);
+            auto held_2 = std::pair<Int, str>{count2835_16, counted2835_16};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
-            count2836_16 += 1;
+            count2835_16 += 1;
             if (!py::text_has("rwxabt+", c) || mode.slice(0, i).contains(c)) {
-                // L2838: raise ValueError(f"invalid mode: {mode!r}")
+                // L2837: raise ValueError(f"invalid mode: {mode!r}")
                 SNK_RAISE(py::exception_with<ValueError>(
-                        py::box(py::format("invalid mode: ", py::repr(mode)))), 2838);
+                        py::box(py::format("invalid mode: ", py::repr(mode)))), 2837);
             }
         }
     }
     bool binary = mode.contains("b");
     if (binary && mode.contains("t")) {
-        // L2841: raise ValueError("can't have text and binary mode at once")
+        // L2840: raise ValueError("can't have text and binary mode at once")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("can't have text and binary mode at once"))), 2841);
+                py::box(str("can't have text and binary mode at once"))), 2840);
     }
-    // L2842: if len([c for c in mode if c in "rwxa"]) > 1:
+    // L2841: if len([c for c in mode if c in "rwxa"]) > 1:
     //            raise ValueError("must have exactly one of create/read/write/append mode")
     std::int64_t len_of_comp = 0;
     {
@@ -6795,38 +6798,38 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
         }
     }
     if (len_of_comp > 1) {
-        // L2843: raise ValueError("must have exactly one of create/read/write/append mode")
+        // L2842: raise ValueError("must have exactly one of create/read/write/append mode")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("must have exactly one of create/read/write/append mode"))), 2843);
+                py::box(str("must have exactly one of create/read/write/append mode"))), 2842);
     }
     if (binary && encoding != none) {
-        // L2845: raise ValueError("binary mode doesn't take an encoding argument")
+        // L2844: raise ValueError("binary mode doesn't take an encoding argument")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("binary mode doesn't take an encoding argument"))), 2845);
+                py::box(str("binary mode doesn't take an encoding argument"))), 2844);
     }
     if (binary && errors != none) {
-        // L2847: raise ValueError("binary mode doesn't take an errors argument")
+        // L2846: raise ValueError("binary mode doesn't take an errors argument")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("binary mode doesn't take an errors argument"))), 2847);
+                py::box(str("binary mode doesn't take an errors argument"))), 2846);
     }
     if (binary && newline != none) {
-        // L2849: raise ValueError("binary mode doesn't take a newline argument")
+        // L2848: raise ValueError("binary mode doesn't take a newline argument")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("binary mode doesn't take a newline argument"))), 2849);
+                py::box(str("binary mode doesn't take a newline argument"))), 2848);
     }
     if (buffering == 0 && !binary) {
-        // L2851: raise ValueError("can't have unbuffered text I/O")
+        // L2850: raise ValueError("can't have unbuffered text I/O")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("can't have unbuffered text I/O"))),
-                2851);
+                2850);
     }
     FileIO* raw = py::init_rooted(py::make<FileIO>(), file, mode.replace("t", ""), closefd);
-            SNK_KEEP(raw); SNK_CHECK(2852);
+            SNK_KEEP(raw); SNK_CHECK(2851);
     if (buffering == 0) {
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
                 TextIOWrapper*>{std::in_place_index<3>, raw};
     }
     if (!binary) {
-        // L2856: line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and
+        // L2855: line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and
         //         raw.isatty())
         bool or_1 = buffering == 1;
         if (!or_1) {
@@ -6835,7 +6838,7 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
                 and_1 = raw->_waits != 0;
             }
             if (and_1) {
-                bool isatty_1 = raw->isatty();  SNK_CHECK(2856);
+                bool isatty_1 = raw->isatty();  SNK_CHECK(2855);
                 and_1 = isatty_1;
             }
             or_1 = and_1;
@@ -6843,18 +6846,18 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
         bool line_buffering = or_1;
         TextIOWrapper* f;
         SNK_TRY {
-            // L2858: f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline,
+            // L2857: f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline,
             //         line_buffering)
             BufferedIOBase* _buffered_1 = io::_buffered(raw, mode, buffering);
-                    SNK_KEEP(_buffered_1); SNK_CHECK(2858);
+                    SNK_KEEP(_buffered_1); SNK_CHECK(2857);
             TextIOWrapper* textiowrapper_1 =
                     py::init_rooted(py::make<TextIOWrapper>(), _buffered_1, encoding, errors,
-                    newline, line_buffering, false);  SNK_DROP(_buffered_1); SNK_CHECK(2858);
+                    newline, line_buffering, false);  SNK_DROP(_buffered_1); SNK_CHECK(2857);
             f = textiowrapper_1;  SNK_KEEP(f);
         } SNK_EXCEPT_OF(Exception, (LookupError, ValueError)) {
-            raw->close();  SNK_CHECK(2860);
-            // L2861: raise
-            SNK_REQUIRE(py::reraise(), 2861);  SNK_PASS();
+            raw->close();  SNK_CHECK(2859);
+            // L2860: raise
+            SNK_REQUIRE(py::reraise(), 2860);  SNK_PASS();
         } SNK_END_TRY
         f->mode = py::stored<str>(f, mode);
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
@@ -6864,27 +6867,27 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
     Int size = buffering > 1 ? buffering : Int(DEFAULT_BUFFER_SIZE);
             SNK_KEEP(size); SNK_DROP(buffering);
     if (mode.contains("+")) {
-        // L2866: return BufferedRandom(raw, size)
+        // L2865: return BufferedRandom(raw, size)
         BufferedRandom* bufferedrandom_1 = py::init(py::make<BufferedRandom>(), raw, size);
-                SNK_CHECK(2866);
+                SNK_CHECK(2865);
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
                 TextIOWrapper*>{std::in_place_index<0>, bufferedrandom_1};
     }
     if (mode.contains("r")) {
-        // L2868: return BufferedReader(raw, size)
+        // L2867: return BufferedReader(raw, size)
         BufferedReader* bufferedreader_1 = py::init(py::make<BufferedReader>(), raw, size);
-                SNK_CHECK(2868);
+                SNK_CHECK(2867);
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
                 TextIOWrapper*>{std::in_place_index<1>, bufferedreader_1};
     }
-    // L2869: return BufferedWriter(raw, size)
+    // L2868: return BufferedWriter(raw, size)
     BufferedWriter* bufferedwriter_1 = py::init(py::make<BufferedWriter>(), raw, size);
-            SNK_CHECK(2869);
+            SNK_CHECK(2868);
     return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{
             std::in_place_index<2>, bufferedwriter_1};
 }
 
-// L2872: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
+// L2871: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
 //         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
@@ -6896,15 +6899,15 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
             std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
             TextIOWrapper*>);  SNK_ROOTS_IN(py::ctx(), file);
 
-    // L2875: return open_as(file, mode, buffering, encoding, errors, newline, True)
+    // L2874: return open_as(file, mode, buffering, encoding, errors, newline, True)
     std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
             TextIOWrapper*> open_as_1 = io::open_as(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, file},
-            mode, buffering, encoding, errors, newline, true);  SNK_CHECK(2875);
+            mode, buffering, encoding, errors, newline, true);  SNK_CHECK(2874);
     return open_as_1;
 }
 
-// L2899: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
+// L2898: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
 //         None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True)
 //         -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open file and return a stream.  Raise OSError upon failure.
@@ -6938,17 +6941,17 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
     SNK_ROOTS_IN(py::ctx(), file, mode, buffering, encoding, errors, newline);
 
     if (closefd && file.index() == 2) {
-        // L2923: return open_dynamic(file, mode, buffering, encoding, errors, newline)
+        // L2922: return open_dynamic(file, mode, buffering, encoding, errors, newline)
         std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
                 TextIOWrapper*> open_dynamic_1 =
                 io::open_dynamic(*std::get_if<2>(&file), mode, buffering, encoding, errors,
-                newline);  SNK_CHECK(2923);
+                newline);  SNK_CHECK(2922);
         return open_dynamic_1;
     }
-    // L2924: return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+    // L2923: return open_as(file, mode, buffering, encoding, errors, newline, closefd)
     std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
             TextIOWrapper*> open_as_1 = io::open_as(file, mode, buffering, encoding, errors,
-            newline, closefd);  SNK_CHECK(2924);
+            newline, closefd);  SNK_CHECK(2923);
     return open_as_1;
 }
 

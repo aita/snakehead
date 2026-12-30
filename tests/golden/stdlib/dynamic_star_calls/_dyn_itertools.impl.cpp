@@ -38,7 +38,7 @@ bool _starred::body_1(Any& out)
         while (generator_1->next(_dyn_args_183_4)) {
             args = _dyn_args_183_4;
             // L184: yield function(*args)
-            tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            tmp_2 = py::dyn::positional_of(args);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -48,7 +48,7 @@ bool _starred::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {function, tmp_2, tmp_3});
+            tmp_4 = py::dyn::call_spread(function, tmp_2, tmp_3);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;

@@ -185,7 +185,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
             SNK_ROOTS_IN(py::ctx(), obj, _dyn_changes, (Any) changes, (Any) f, (Any) _names_1,
                     (Any) _dyn_f_139_4, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) tmp_1,
                     (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
+                    (Any) tmp_12, (Any) tmp_13);
 
     Any changes = py::box(_dyn_changes);  SNK_KEEP(changes);
     Any f = py::dyn::unbound();  SNK_KEEP(f);
@@ -263,13 +263,12 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         }
                 SNK_DROP(tmp_1, tmp_7);
     }
-            SNK_KEEP(_dyn_f_139_4); SNK_CHECK(139);
+            SNK_DROP(_dyn_changes, _dyn_f_139_4, _names_1, f, fields_1, loop_1); SNK_CHECK(139);
     // L149: return type(obj)(**changes)
-    Any tmp_12 = py::dyn::type_of(obj);  SNK_KEEP(tmp_12); SNK_CHECK(149);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_13); SNK_CHECK(149);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {changes});
-            SNK_KEEP(tmp_14); SNK_CHECK(149);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_12, tmp_13, tmp_14});  SNK_CHECK(149);
+    Any tmp_12 = py::dyn::type_of(obj);  SNK_KEEP(tmp_12); SNK_DROP(obj); SNK_CHECK(149);
+    Any tmp_13 = py::dyn::no_arguments();  SNK_KEEP(tmp_13); SNK_CHECK(149);
+    Any tmp_14 = py::dyn::keywords_of(changes);  SNK_DROP(changes); SNK_CHECK(149);
+    Any tmp_15 = py::dyn::call_spread(tmp_12, tmp_13, tmp_14);  SNK_CHECK(149);
     return tmp_15;
 }
 

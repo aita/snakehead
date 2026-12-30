@@ -399,19 +399,20 @@ Any CC::v()
 
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
+    static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
             SNK_ROOTS(this, (Any) tmp_1, (Int) _snk_compute_v_1, (Any) tmp_3);
     // L91: cached_property
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(this), py::box(str("_snk_cached_v"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_cached_v_1, py::box(this)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(91);
     if (!tmp_2) {
         // L91: cached_property
         Int _snk_compute_v_1 = _snk_compute_v();  SNK_KEEP(_snk_compute_v_1); SNK_CHECK(91);
-        py::dyn::setattr(site_snk_cached_v_1, py::box(this), py::box(_snk_compute_v_1));
+        py::dyn::setattr(site_snk_cached_v_2, py::box(this), py::box(_snk_compute_v_1));
                 SNK_CHECK_GC(91);
     }
     // L91: cached_property
-    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_2, py::box(this));
+    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_3, py::box(this));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
     return tmp_3;
 }
@@ -499,15 +500,13 @@ SNK_SMALL Any getattr(tuple_of<Any> _dyn_a)
 
 Any _decorated_inner_closure_2::operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
 {
-    SNK_DEF("inner", 18, Any);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("inner", 18, Any);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L19: return f(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(19);
+    Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(19);
     return tmp_2;
 }
 
@@ -540,15 +539,13 @@ Any deco(Any f)
 Any snk_u_Zudecorated_innerZd_2_closure_3::operator()(tuple_of<Any> _dyn_a,
         py::dict<str, Any> _dyn_k)
 {
-    SNK_DEF("inner", 22, Any);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("inner", 22, Any);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L23: return f(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(23);
+    Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(23);
     return tmp_2;
 }
 
@@ -630,7 +627,7 @@ namespace snk::dynamic_shadowed_builtins {
 // L59: def pr(*a, **k):
 SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
 {
-    SNK_DEF("pr", 59, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pr", 59, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
@@ -653,9 +650,8 @@ SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, a, tmp_2});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(59);
+    Any tmp_2 = py::dyn::keywords_of(k);  SNK_CHECK(59);
+    py::dyn::call_spread(tmp_1, a, tmp_2);  SNK_CHECK(59);
 }
 
 // L61: def g(n):
@@ -706,67 +702,70 @@ Any mm(Any x)
     SNK_DEF("mm", 71, Any);
 
     static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_a_2{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    static constinit const py::dyn::Site site_a_2{"a"};
+    static constinit const py::dyn::Site site_a_3{"a"};
+    static constinit const py::dyn::Site site_b_3{"b"};
+    static constinit const py::dyn::Site site_b_4{"b"};
+    static constinit const py::dyn::Site site_a_4{"a"};
     bool matched = false;
             SNK_ROOTS(x, (Any) part_object, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) b,
                     (Any) part_object_2, (Any) tmp_7, (Any) tmp_9, (Any) tmp_11, (Any) a);
     if (py::any_is_object<M>(x)) {
         Any part_object = x;  SNK_KEEP(part_object);
         // L73: M(1, b)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("a"))});
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_a_1, part_object));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(73);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(73);
         if (tmp_2) {
             Any tmp_3 = py::dyn::is_exactly<M>(part_object) ? py::dyn::as_a<M>(part_object)->a
-                    : py::dyn::getattr(site_a_1, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(73);
-            bool tmp_4 = py::dyn::eq(tmp_3, py::box(Int(1)));  SNK_CHECK_GC(73);
+                    : py::dyn::getattr(site_a_2, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(73);
+            bool tmp_4 = py::dyn::eq(tmp_3, py::box(Int(1)));  SNK_DROP(tmp_3); SNK_CHECK_GC(73);
             if (tmp_4) {
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {part_object, py::box(str("b"))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(73);
+                Any tmp_5 = py::box(py::dyn::hasattr_of(site_b_1, part_object));
+                        SNK_KEEP(tmp_5); SNK_CHECK_GC(73);
                 bool tmp_6 = py::dyn::truth(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(73);
                 if (tmp_6) {
                     Any b = py::dyn::is_exactly<M>(part_object) ? py::dyn::as_a<M>(part_object)->b
-                            : py::dyn::getattr(site_b_1, part_object);  SNK_KEEP(b); SNK_CHECK(73);
+                            : py::dyn::getattr(site_b_2, part_object);  SNK_KEEP(b); SNK_CHECK(73);
                     matched = true;
                     return b;
                 }
             }
-                    SNK_DROP(tmp_3);
         }
-                SNK_DROP(part_object, tmp_1);
+                SNK_DROP(part_object);
     }
             SNK_GC();
     if (!matched) {
         if (py::any_is_object<M>(x)) {
             Any part_object_2 = x;  SNK_KEEP(part_object_2);
             // L74: M(a=a, b=2)
-            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {part_object_2, py::box(str("a"))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(74);
-            bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(74);
+            Any tmp_7 = py::box(py::dyn::hasattr_of(site_a_3, part_object_2));
+                    SNK_KEEP(tmp_7); SNK_CHECK_GC(74);
+            bool tmp_8 = py::dyn::truth(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(74);
             if (tmp_8) {
-                Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {part_object_2, py::box(str("b"))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(74);
+                Any tmp_9 = py::box(py::dyn::hasattr_of(site_b_3, part_object_2));
+                        SNK_KEEP(tmp_9); SNK_CHECK_GC(74);
                 bool tmp_10 = py::dyn::truth(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(74);
                 if (tmp_10) {
                     Any tmp_11 = py::dyn::is_exactly<M>(part_object_2)
                             ? py::dyn::as_a<M>(part_object_2)->b
-                            : py::dyn::getattr(site_b_2, part_object_2);
+                            : py::dyn::getattr(site_b_4, part_object_2);
                             SNK_KEEP(tmp_11); SNK_CHECK(74);
                     bool tmp_12 = py::dyn::eq(tmp_11, py::box(Int(2)));
                             SNK_DROP(tmp_11); SNK_CHECK_GC(74);
                     if (tmp_12) {
                         Any a = py::dyn::is_exactly<M>(part_object_2)
                                 ? py::dyn::as_a<M>(part_object_2)->a
-                                : py::dyn::getattr(site_a_2, part_object_2);
+                                : py::dyn::getattr(site_a_4, part_object_2);
                                 SNK_KEEP(a); SNK_CHECK(74);
                         matched = true;
                         return a;
                     }
                 }
             }
-                    SNK_DROP(part_object_2, tmp_7);
+                    SNK_DROP(part_object_2);
         }
                 SNK_GC();
     }

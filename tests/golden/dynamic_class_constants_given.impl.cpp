@@ -267,6 +267,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_LATE_10{"LATE"};
     static constinit const py::dyn::Site site_LATE_11{"LATE"};
     static constinit const py::dyn::Site site_LATE_12{"LATE"};
+    static constinit const py::dyn::Site site_LATE_13{"LATE"};
+    static constinit const py::dyn::Site site_LATE_14{"LATE"};
+    static constinit const py::dyn::Site site_LATE_15{"LATE"};
+    static constinit const py::dyn::Site site_LATE_16{"LATE"};
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
@@ -390,7 +394,12 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(26);
+            SNK_KEEP(tmp_25);
+            SNK_DROP(object_dict_1, held11_2, held11_4, held11, held13_3, held15_2, held15_3);
+            SNK_DROP(held15_4, held15_5, held15, held22_2, held22, held25_2, held25_3, held25);
+            SNK_DROP(snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
     {
         auto&& held = list<Any>{tmp_23, tmp_24, tmp_25};  SNK_KEEP(held);
         for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
@@ -423,51 +432,45 @@ void snk_h_top()
             SNK_KEEP(held32); SNK_CHECK_GC(32);
     Any tmp_30 = py::box(py::init(py::make<W>(), py::box(Int(0))));
             SNK_KEEP(tmp_30); SNK_CHECK_GC(32);
-    Any held32_2 = py::dyn::getattr(site_LATE_3, tmp_30);  SNK_KEEP(held32_2); SNK_CHECK(32);
-    Any held32_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(&V::descriptor), py::box(str("LATE"))});  SNK_KEEP(held32_3); SNK_CHECK_GC(32);
-    Any held32_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(&W::descriptor), py::box(str("LATE"))});  SNK_KEEP(held32_4); SNK_CHECK_GC(32);
+    Any held32_2 = py::dyn::getattr(site_LATE_3, tmp_30);
+            SNK_KEEP(held32_2); SNK_DROP(tmp_30); SNK_CHECK(32);
+    Any held32_3 = py::box(py::dyn::hasattr_of(site_LATE_4, py::box(&V::descriptor)));
+            SNK_KEEP(held32_3); SNK_CHECK_GC(32);
+    Any held32_4 = py::box(py::dyn::hasattr_of(site_LATE_5, py::box(&W::descriptor)));
+            SNK_KEEP(held32_4); SNK_CHECK_GC(32);
     Any tmp_31 = py::box(py::init(py::make<V>(), py::box(Int(0))));
             SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
-    Any held32_5 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_31, py::box(str("LATE"))});
-            SNK_KEEP(held32_5); SNK_CHECK_GC(32);
-    Any held32_6 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(&V::descriptor), py::box(str("LATE")), Any()});
-            SNK_KEEP(held32_6);
-            SNK_DROP(object_dict_1, held11_2, held11_4, held11, held13_3, held15_2, held15_3);
-            SNK_DROP(held15_4, held15_5, held15, held22_2, held22, held25_2, held25_3, held25);
-            SNK_DROP(snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(32);
+    Any held32_5 = py::box(py::dyn::hasattr_of(site_LATE_6, tmp_31));
+            SNK_KEEP(held32_5); SNK_DROP(tmp_31); SNK_CHECK_GC(32);
+    Any held32_6 = py::dyn::getattr_or(site_LATE_7, py::box(&V::descriptor), Any());
+            SNK_KEEP(held32_6); SNK_CHECK_GC(32);
     py::print_in_turn(held32, held32_2, held32_3, held32_4, held32_5, held32_6);
             SNK_DROP(held32, held32_2, held32_3, held32_4, held32_5, held32_6); SNK_CHECK_GC(32);
-    py::dyn::setattr(site_LATE_4, py::box(&V::descriptor), py::box(Int(4)));  SNK_CHECK_GC(33);
+    py::dyn::setattr(site_LATE_8, py::box(&V::descriptor), py::box(Int(4)));  SNK_CHECK_GC(33);
     // L33: print(V.LATE, W.LATE)
-    Any held33 = py::dyn::getattr(site_LATE_5, py::box(&V::descriptor));
+    Any held33 = py::dyn::getattr(site_LATE_9, py::box(&V::descriptor));
             SNK_KEEP(held33); SNK_CHECK_GC(33);
-    Any held33_2 = py::dyn::getattr(site_LATE_6, py::box(&W::descriptor));
+    Any held33_2 = py::dyn::getattr(site_LATE_10, py::box(&W::descriptor));
             SNK_KEEP(held33_2); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2);  SNK_DROP(held33, held33_2); SNK_CHECK_GC(33);
     const py::Descriptor* object34_0 = &W::descriptor;  SNK_KEEP(object34_0);
-    Any aug_item34_0 = py::dyn::getattr(site_LATE_7, py::box(object34_0));
+    Any aug_item34_0 = py::dyn::getattr(site_LATE_11, py::box(object34_0));
             SNK_KEEP(aug_item34_0); SNK_CHECK_GC(34);
     aug_item34_0 = py::dyn::iadd(aug_item34_0, py::box(Int(1)));
             SNK_KEEP(aug_item34_0); SNK_CHECK_GC(34);
-    py::dyn::setattr(site_LATE_8, py::box(object34_0), aug_item34_0);
+    py::dyn::setattr(site_LATE_12, py::box(object34_0), aug_item34_0);
             SNK_DROP(aug_item34_0, object34_0); SNK_CHECK_GC(34);
     const py::Descriptor* object34_13 = &V::descriptor;  SNK_KEEP(object34_13);
-    Any aug_item34_13 = py::dyn::getattr(site_LATE_9, py::box(object34_13));
+    Any aug_item34_13 = py::dyn::getattr(site_LATE_13, py::box(object34_13));
             SNK_KEEP(aug_item34_13); SNK_CHECK_GC(34);
     aug_item34_13 = py::dyn::iadd(aug_item34_13, py::box(Int(10)));
             SNK_KEEP(aug_item34_13); SNK_CHECK_GC(34);
-    py::dyn::setattr(site_LATE_10, py::box(object34_13), aug_item34_13);
+    py::dyn::setattr(site_LATE_14, py::box(object34_13), aug_item34_13);
             SNK_DROP(aug_item34_13, object34_13); SNK_CHECK_GC(34);
     // L34: print(V.LATE, W.LATE)
-    Any held34 = py::dyn::getattr(site_LATE_11, py::box(&V::descriptor));
+    Any held34 = py::dyn::getattr(site_LATE_15, py::box(&V::descriptor));
             SNK_KEEP(held34); SNK_CHECK_GC(34);
-    Any held34_2 = py::dyn::getattr(site_LATE_12, py::box(&W::descriptor));
+    Any held34_2 = py::dyn::getattr(site_LATE_16, py::box(&W::descriptor));
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2);  SNK_DROP(held34, held34_2); SNK_CHECK_GC(34);
 }

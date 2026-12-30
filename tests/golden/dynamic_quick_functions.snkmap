@@ -97,229 +97,229 @@ f 816 846 182 carry
 867 47 def show(f, *args):
 878 48 try:
 880 49 r = f(*args)
-l 879 887
-889 51 print(type(e).__name__, e)
-891 52 return
-l 888 892
-893 48 try:
-895 53 if isinstance(r, Vec):
-897 54 print(type(r).__name__, repr(r.x), repr(r.y))
-908 56 print(type(r).__name__, repr(r))
-f 868 914 47 show
-917 72 def fails_late(v):
-922 73 v.move(1, "b")
-f 918 926 72 fails_late
-929 119 def first(shapes, p):
-938 120 best = None
-939 121 n = 0
-947 122 for s in shapes:
-950 123 n += 1
-951 124 t = s.hit(p.unit())
-1149 125 if t is not None and t > 0:
-1154 126 if best is None or t < best:
-1160 127 best = t
-1167 128 return best, n
-f 930 1168 119 first
-1171 131 def any_hit(shapes, p):
-1185 132 for s in shapes:
-1187 133 t = s.hit(p.unit())
-1384 134 if t is not None and t > 0.5:
-1387 135 return True
-1393 136 return False
-f 1172 1394 131 any_hit
-1397 149 def counted(n, start):
-1401 150 total = start
-1403 151 i = 0
-1410 152 while i < n:
-1414 153 if i % 3 == 0:
-1415 154 total += i * 2
-1417 156 total -= 1
-1419 157 i += 1
-1422 158 return total, i
-f 1398 1423 149 counted
-1426 194 def deep(v, n):
-1434 195 if n == 0:
-1437 196 return v.length()
-1443 197 return deep(v, n - 1)
-f 1427 1446 194 deep
-1449 215 def put_two(o):
-1455 216 return o.put(1, 2)
-f 1450 1458 215 put_two
-1461 219 def put_one(o):
-1481 220 return o.put(1)
-f 1462 1482 219 put_one
-1485 223 def get_three(o):
-1505 224 return o.get(1, 2)
-f 1486 1506 223 get_three
-1509 227 def get_two(o):
-1515 228 return o.get(1)
-f 1510 1518 227 get_two
-1521 231 def tells(f, o):
-1527 232 try:
-1529 233 return f(o)
-l 1528 1532
-1534 235 return "TypeError"
-l 1533 1536
-1537 232 try:
-f 1522 1540 231 tells
-1542 67 show(lambda: v + Vec(1, 0.5))
-f 1543 1554 67 <lambda>
-f 1557 1568 67 <lambda>
-f 1571 1582 67 <lambda>
-1584 68 show(lambda: v == Vec(x, y))
-f 1585 1599 68 <lambda>
-1601 78 show(lambda: v)
-f 1602 1610 78 <lambda>
-f 1613 1621 78 <lambda>
-f 1624 1632 78 <lambda>
-1634 82 show(lambda: v)
-f 1635 1643 82 <lambda>
-f 1646 1654 82 <lambda>
-f 1657 1665 82 <lambda>
-1667 87 u.kind = lambda: "own"
-f 1668 1672 87 <lambda>
-1674 90 w.kind = lambda: "own too"
-f 1675 1679 90 <lambda>
-1681 190 show(lambda: e.a)
-f 1682 1690 190 <lambda>
-f 1693 1701 190 <lambda>
-f 1704 1712 190 <lambda>
-1714 191 show(lambda: e.b)
-f 1715 1723 191 <lambda>
-f 1726 1734 191 <lambda>
-f 1737 1745 191 <lambda>
-1748 5 import math
-1759 0 
-1761 59 big = 2 ** 61
-1780 60 values = [(3, 4), (3.0, 4), (0.5, -0.0), (big, big), (True, 2), (2 ** 53, 1.0), (2 ** 53 + 1, 1.0), (1e308, 1e308), (0, 0), (-0.0, 0), ("a", 1), (None, 2)]
-1796 61 for x, y in values:
-1806 62 v = Vec(x, y)
-1812 63 show(v.dot, Vec(2, 3))
-1819 64 show(v.scale, 2)
-1824 65 show(v.length)
-1829 66 show(v.unit)
-1834 67 show(lambda: v + Vec(1, 0.5))
-g 1837
-1838 67 show(lambda: v + Vec(1, 0.5))
-1841 68 show(lambda: v == Vec(x, y))
-g 1844
-1845 68 show(lambda: v == Vec(x, y))
-1854 76 v = Vec(1, 2)
-1859 77 show(fails_late, v)
-g 1865
-1866 77 show(fails_late, v)
-1871 78 show(lambda: v)
-g 1874
-1875 78 show(lambda: v)
-1877 79 v = Vec(1, 2)
-1881 80 v.move(big, big)
-1885 81 v.move(big, big)
-1889 82 show(lambda: v)
-g 1892
-1893 82 show(lambda: v)
-1896 85 u = Vec(1, 2)
-1899 86 print(u.told(), Loud(1, 2).told())
-1904 87 u.kind = lambda: "own"
-g 1907
-1908 87 u.kind = lambda: "own"
-1912 88 print(u.told())
-1914 89 w = Loud(3, 4)
-1917 90 w.kind = lambda: "own too"
-g 1920
-1921 90 w.kind = lambda: "own too"
-1925 91 print(w.told(), Loud(3, 4).told())
-1930 139 shapes = [Disc(Vec(0, 0), 2), Box(Vec(1, 1), 1), Disc(Vec(5, 5), 1.5), Box(Vec(9, 9), big)]
-1946 140 for p in (Vec(1, 1), Vec(3.0, 4.0), Vec(0, 0)):
-1955 141 show(first, shapes, p)
-g 1961
-1962 141 show(first, shapes, p)
-1968 142 show(any_hit, shapes, p)
-g 1974
-1975 142 show(any_hit, shapes, p)
-1985 143 show(first, [], Vec(0, 0))
-g 1991
-1992 143 show(first, [], Vec(0, 0))
-1998 144 show(any_hit, [], Vec(0, 0))
-g 2004
-2005 144 show(any_hit, [], Vec(0, 0))
-2011 145 show(first, shapes + [Odd()], Vec(1, 1))
-g 2017
-2018 145 show(first, shapes + [Odd()], Vec(1, 1))
-2025 146 show(first, shapes[:1] + [3], Vec(1, 1))
-g 2031
-2032 146 show(first, shapes[:1] + [3], Vec(1, 1))
-2041 161 for start in (0, 0.5, big * 2 - 5, True):
-2052 162 show(counted, 20, start)
-g 2058
-2059 162 show(counted, 20, start)
-2067 163 show(counted, "a", 0)
-g 2073
-2074 163 show(counted, "a", 0)
-2078 186 for way in (1, 1.0, True, 0, -1, "1", None):
-2088 187 e = Edge(Vec(1, 2), Vec(3, 4))
-2095 188 e.way = way
-2099 189 e.carry()
-2102 190 show(lambda: e.a)
-g 2105
-2106 190 show(lambda: e.a)
-2109 191 show(lambda: e.b)
-g 2112
-2113 191 show(lambda: e.b)
-2121 200 show(deep, Vec(3, 4), 50)
-g 2127
-2128 200 show(deep, Vec(3, 4), 50)
-2135 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
-g 2143
-2144 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
-g 2151
-2152 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
-g 2160
-2161 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
-g 2169
-2170 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
-f 1749 2188 1 <module>
-2192 5 import math
-g 2348
-2349 5 import math
-g 2351
-2352 5 import math
-g 2354
-2355 5 import math
-g 2357
-2358 5 import math
-g 2360
-2361 5 import math
-g 2363
-2364 5 import math
-g 2366
-2367 5 import math
-g 2369
-2370 5 import math
-g 2372
-2373 5 import math
-g 2375
-2376 5 import math
-g 2389
-2390 5 import math
-g 2412
-2413 5 import math
-g 2433
-2434 5 import math
-g 2450
-2451 5 import math
-g 2467
-2468 5 import math
-g 2489
-2490 5 import math
-g 2494
-2495 5 import math
-g 2497
-2498 5 import math
-g 2500
-2501 5 import math
-g 2524
-2525 5 import math
-g 2528
-2529 5 import math
-g 2533
-2534 5 import math
+l 879 885
+887 51 print(type(e).__name__, e)
+889 52 return
+l 886 890
+891 48 try:
+893 53 if isinstance(r, Vec):
+895 54 print(type(r).__name__, repr(r.x), repr(r.y))
+906 56 print(type(r).__name__, repr(r))
+f 868 912 47 show
+915 72 def fails_late(v):
+920 73 v.move(1, "b")
+f 916 924 72 fails_late
+927 119 def first(shapes, p):
+936 120 best = None
+937 121 n = 0
+945 122 for s in shapes:
+948 123 n += 1
+949 124 t = s.hit(p.unit())
+1147 125 if t is not None and t > 0:
+1152 126 if best is None or t < best:
+1158 127 best = t
+1165 128 return best, n
+f 928 1166 119 first
+1169 131 def any_hit(shapes, p):
+1183 132 for s in shapes:
+1185 133 t = s.hit(p.unit())
+1382 134 if t is not None and t > 0.5:
+1385 135 return True
+1391 136 return False
+f 1170 1392 131 any_hit
+1395 149 def counted(n, start):
+1399 150 total = start
+1401 151 i = 0
+1408 152 while i < n:
+1412 153 if i % 3 == 0:
+1413 154 total += i * 2
+1415 156 total -= 1
+1417 157 i += 1
+1420 158 return total, i
+f 1396 1421 149 counted
+1424 194 def deep(v, n):
+1432 195 if n == 0:
+1435 196 return v.length()
+1441 197 return deep(v, n - 1)
+f 1425 1444 194 deep
+1447 215 def put_two(o):
+1453 216 return o.put(1, 2)
+f 1448 1456 215 put_two
+1459 219 def put_one(o):
+1479 220 return o.put(1)
+f 1460 1480 219 put_one
+1483 223 def get_three(o):
+1503 224 return o.get(1, 2)
+f 1484 1504 223 get_three
+1507 227 def get_two(o):
+1513 228 return o.get(1)
+f 1508 1516 227 get_two
+1519 231 def tells(f, o):
+1525 232 try:
+1527 233 return f(o)
+l 1526 1530
+1532 235 return "TypeError"
+l 1531 1534
+1535 232 try:
+f 1520 1538 231 tells
+1540 67 show(lambda: v + Vec(1, 0.5))
+f 1541 1552 67 <lambda>
+f 1555 1566 67 <lambda>
+f 1569 1580 67 <lambda>
+1582 68 show(lambda: v == Vec(x, y))
+f 1583 1597 68 <lambda>
+1599 78 show(lambda: v)
+f 1600 1608 78 <lambda>
+f 1611 1619 78 <lambda>
+f 1622 1630 78 <lambda>
+1632 82 show(lambda: v)
+f 1633 1641 82 <lambda>
+f 1644 1652 82 <lambda>
+f 1655 1663 82 <lambda>
+1665 87 u.kind = lambda: "own"
+f 1666 1670 87 <lambda>
+1672 90 w.kind = lambda: "own too"
+f 1673 1677 90 <lambda>
+1679 190 show(lambda: e.a)
+f 1680 1688 190 <lambda>
+f 1691 1699 190 <lambda>
+f 1702 1710 190 <lambda>
+1712 191 show(lambda: e.b)
+f 1713 1721 191 <lambda>
+f 1724 1732 191 <lambda>
+f 1735 1743 191 <lambda>
+1746 5 import math
+1757 0 
+1759 59 big = 2 ** 61
+1778 60 values = [(3, 4), (3.0, 4), (0.5, -0.0), (big, big), (True, 2), (2 ** 53, 1.0), (2 ** 53 + 1, 1.0), (1e308, 1e308), (0, 0), (-0.0, 0), ("a", 1), (None, 2)]
+1794 61 for x, y in values:
+1804 62 v = Vec(x, y)
+1810 63 show(v.dot, Vec(2, 3))
+1817 64 show(v.scale, 2)
+1822 65 show(v.length)
+1827 66 show(v.unit)
+1832 67 show(lambda: v + Vec(1, 0.5))
+g 1835
+1836 67 show(lambda: v + Vec(1, 0.5))
+1839 68 show(lambda: v == Vec(x, y))
+g 1842
+1843 68 show(lambda: v == Vec(x, y))
+1852 76 v = Vec(1, 2)
+1857 77 show(fails_late, v)
+g 1863
+1864 77 show(fails_late, v)
+1869 78 show(lambda: v)
+g 1872
+1873 78 show(lambda: v)
+1875 79 v = Vec(1, 2)
+1879 80 v.move(big, big)
+1883 81 v.move(big, big)
+1887 82 show(lambda: v)
+g 1890
+1891 82 show(lambda: v)
+1894 85 u = Vec(1, 2)
+1897 86 print(u.told(), Loud(1, 2).told())
+1902 87 u.kind = lambda: "own"
+g 1905
+1906 87 u.kind = lambda: "own"
+1910 88 print(u.told())
+1912 89 w = Loud(3, 4)
+1915 90 w.kind = lambda: "own too"
+g 1918
+1919 90 w.kind = lambda: "own too"
+1923 91 print(w.told(), Loud(3, 4).told())
+1928 139 shapes = [Disc(Vec(0, 0), 2), Box(Vec(1, 1), 1), Disc(Vec(5, 5), 1.5), Box(Vec(9, 9), big)]
+1944 140 for p in (Vec(1, 1), Vec(3.0, 4.0), Vec(0, 0)):
+1953 141 show(first, shapes, p)
+g 1959
+1960 141 show(first, shapes, p)
+1966 142 show(any_hit, shapes, p)
+g 1972
+1973 142 show(any_hit, shapes, p)
+1983 143 show(first, [], Vec(0, 0))
+g 1989
+1990 143 show(first, [], Vec(0, 0))
+1996 144 show(any_hit, [], Vec(0, 0))
+g 2002
+2003 144 show(any_hit, [], Vec(0, 0))
+2009 145 show(first, shapes + [Odd()], Vec(1, 1))
+g 2015
+2016 145 show(first, shapes + [Odd()], Vec(1, 1))
+2023 146 show(first, shapes[:1] + [3], Vec(1, 1))
+g 2029
+2030 146 show(first, shapes[:1] + [3], Vec(1, 1))
+2039 161 for start in (0, 0.5, big * 2 - 5, True):
+2050 162 show(counted, 20, start)
+g 2056
+2057 162 show(counted, 20, start)
+2065 163 show(counted, "a", 0)
+g 2071
+2072 163 show(counted, "a", 0)
+2076 186 for way in (1, 1.0, True, 0, -1, "1", None):
+2086 187 e = Edge(Vec(1, 2), Vec(3, 4))
+2093 188 e.way = way
+2097 189 e.carry()
+2100 190 show(lambda: e.a)
+g 2103
+2104 190 show(lambda: e.a)
+2107 191 show(lambda: e.b)
+g 2110
+2111 191 show(lambda: e.b)
+2119 200 show(deep, Vec(3, 4), 50)
+g 2125
+2126 200 show(deep, Vec(3, 4), 50)
+2133 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
+g 2141
+2142 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
+g 2149
+2150 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
+g 2158
+2159 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
+g 2167
+2168 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
+f 1747 2186 1 <module>
+2190 5 import math
+g 2346
+2347 5 import math
+g 2349
+2350 5 import math
+g 2352
+2353 5 import math
+g 2355
+2356 5 import math
+g 2358
+2359 5 import math
+g 2361
+2362 5 import math
+g 2364
+2365 5 import math
+g 2367
+2368 5 import math
+g 2370
+2371 5 import math
+g 2373
+2374 5 import math
+g 2387
+2388 5 import math
+g 2410
+2411 5 import math
+g 2431
+2432 5 import math
+g 2448
+2449 5 import math
+g 2465
+2466 5 import math
+g 2487
+2488 5 import math
+g 2492
+2493 5 import math
+g 2495
+2496 5 import math
+g 2498
+2499 5 import math
+g 2522
+2523 5 import math
+g 2526
+2527 5 import math
+g 2531
+2532 5 import math

@@ -13,8 +13,8 @@ class reduces.<locals>.C: heap
   field a: Any
   field b: Any
   def __init__() -> None: may raise RecursionError; may allocate
-  def __reduce__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self
-  def __setstate__(state: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self, state
+  def __reduce__() -> Any: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self
+  def __setstate__(state: Any) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self, state
 def reduces() -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate
 class raises.<locals>.Wrong(ValueError): heap
   field what: Any

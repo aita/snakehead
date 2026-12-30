@@ -192,12 +192,11 @@ Any singledispatch::register_(Any cls, Any func)
 Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kw, (Any) args, (Any) kw, (str) tmp_2,
-            (Any) tmp_3, (Any) tmp_4, (Any) dispatch_1, (Any) tmp_5);
+    SNK_ROOTS_IN(py::ctx(), this, _dyn_kw, (Any) args, (Any) kw, (str) tmp_2, (Any) dispatch_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw);
+    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_DROP(_dyn_kw);
     // L201: if not args:
     //           raise TypeError(f"{self.__name__} requires at least 1 positional argument")
     bool tmp_1 = py::dyn::truth(args);  SNK_CHECK(201);
@@ -209,11 +208,11 @@ Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _d
                 py::box(py::format(tmp_2, " requires at least 1 positional argument"))), 202);
     }
     // L203: return self.dispatch(type(args[0]))(*args, **kw)
-    Any tmp_3 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(203);
-    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(203);
+    Any tmp_3 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(203);
+    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_CHECK(203);
     Any dispatch_1 = dispatch(tmp_4);  SNK_KEEP(dispatch_1); SNK_CHECK(203);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});  SNK_KEEP(tmp_5); SNK_CHECK(203);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {dispatch_1, args, tmp_5});  SNK_CHECK(203);
+    Any tmp_5 = py::dyn::keywords_of(kw);  SNK_DROP(kw); SNK_CHECK(203);
+    Any tmp_6 = py::dyn::call_spread(dispatch_1, args, tmp_5);  SNK_CHECK(203);
     return tmp_6;
 }
 

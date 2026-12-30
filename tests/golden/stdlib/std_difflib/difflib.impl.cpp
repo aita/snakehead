@@ -4944,8 +4944,7 @@ Any SequenceMatcher::_snk_numbered()
                     SNK_KEEP(tmp_5); SNK_CHECK(390);
             if (tmp_5.is_none()) {
                 // L391: self._snk_numbers = {c: x for x, c in enumerate(places.names)}
-                Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-                        SNK_KEEP(comp); SNK_CHECK(391);
+                Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(391);
                 Int count391_58 = 0;  SNK_KEEP(count391_58);
                 Any counted391_58;  SNK_KEEP(counted391_58);
                 Any tmp_6 = py::dyn::getattr(site_names_1, places);
@@ -4956,7 +4955,7 @@ Any SequenceMatcher::_snk_numbered()
                             SNK_KEEP(held);
                     auto& [x, c] = held;
                     count391_58 += 1;  SNK_KEEP(count391_58);
-                    py::dyn::setitem(comp, c, x);  SNK_CHECK(391);
+                    py::dyn::include_item(comp, c, x);  SNK_CHECK(391);
                 }
                         SNK_KEEP(counted391_58); SNK_CHECK(391);
                 py::dyn::setattr(site_snk_numbers_3, py::box(this), comp);  SNK_CHECK(391);

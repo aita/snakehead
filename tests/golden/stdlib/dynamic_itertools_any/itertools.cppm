@@ -1955,6 +1955,7 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_570_13 = 0;
     list<T> snk_h_comp_570_13;
     list<T> result;
+    Int last;
     Int i;
     Int j;
     Int moved;
@@ -2065,9 +2066,10 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        i = r - 1;
+        last = r < py::small(n) ? r - 1 : py::small(n - 2);
+        i = last;
         while (i >= 0) {
-            // L576: j = cycles[i] - 1
+            // L577: j = cycles[i] - 1
             item_1 = Int{};
             if (!cycles.item(i, item_1)) {
                 state = -1;
@@ -2075,14 +2077,14 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             }
             j = item_1 - 1;
             if (j == 0) {
-                // L578: moved = indices[i]
+                // L579: moved = indices[i]
                 item_2 = Int{};
                 if (!indices.item(i, item_2)) {
                     state = -1;
                     return py::raised_out(this);
                 }
                 moved = item_2;
-                // L579: for k in range(i, n - 1):
+                // L580: for k in range(i, n - 1):
                 //           indices[k] = indices[k + 1]
                 k_from_1 = i;
                 k_to_1 = Int(n - 1);
@@ -2091,7 +2093,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                 k_cut_1 = false;
                 py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                 for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {
-                    // L580: indices[k] = indices[k + 1]
+                    // L581: indices[k] = indices[k + 1]
                     item_3 = Int{};
                     if (!indices.item(k + 1, item_3)) {
                         state = -1;
@@ -2108,14 +2110,14 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                 i -= 1;
             } else {
                 cycles.set_unchecked(i.value(), j);
-                // L587: swapped = indices[i]
+                // L588: swapped = indices[i]
                 item_4 = Int{};
                 if (!indices.item(i, item_4)) {
                     state = -1;
                     return py::raised_out(this);
                 }
                 swapped = item_4;
-                // L588: indices[i] = indices[n - j]
+                // L589: indices[i] = indices[n - j]
                 item_5 = Int{};
                 if (!indices.item(py::small(n) - j, item_5)) {
                     state = -1;
@@ -2123,7 +2125,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                 }
                 indices.set_unchecked(i.value(), item_5);
                 indices.set(n - j.value(), swapped);
-                // L590: for k in range(i, r):
+                // L591: for k in range(i, r):
                 //           result[k] = pool[indices[k]]
                 k_from_2 = i;
                 k_to_2 = r;
@@ -2132,7 +2134,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                 k_cut_2 = false;
                 py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
                 for (k = k_a_2; k < k_b_2 || py::range_cut(k_cut_2); k++) {
-                    // L591: result[k] = pool[indices[k]]
+                    // L592: result[k] = pool[indices[k]]
                     item_6 = Int{};
                     if (!indices.item(k, item_6)) {
                         state = -1;
@@ -2150,12 +2152,12 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                             SNK_LEAVE_PASS();
                 }
                         SNK_LEAVE_PASS();
-                // L592: yield _as_tuple(*result)
+                // L593: yield _as_tuple(*result)
                 out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));  SNK_KEEP(out);
                 state = 2;
                 return true;
             case 2:;  SNK_LEAVE_PASS();
-                i = py::small(r.value() - 1);
+                i = last;
             }
         }
     }
@@ -2196,6 +2198,7 @@ template <class T> void _permutations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_v_k_570_13);
     py::trace(t, this->snk_h_comp_570_13);
     py::trace(t, this->result);
+    py::trace(t, this->last);
     py::trace(t, this->i);
     py::trace(t, this->j);
     py::trace(t, this->moved);

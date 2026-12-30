@@ -100,6 +100,7 @@ Any tests(Any v)
     static constinit const py::dyn::Site site_append_10{"append"};
     static constinit const py::dyn::Site site_append_11{"append"};
     static constinit const py::dyn::Site site_append_12{"append"};
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_append_13{"append"};
     static constinit const py::dyn::Site site_append_14{"append"};
     static constinit const py::dyn::Site site_append_15{"append"};
@@ -206,8 +207,7 @@ Any tests(Any v)
     }
     // L29: if not hasattr(v, "upper"):
     //          out.append(f(v))
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "hasattr", {v, py::box(str("upper"))});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
+    Any tmp_25 = py::box(py::dyn::hasattr_of(site_upper_1, v));  SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
     bool tmp_26 = py::dyn::truth(tmp_25);  SNK_CHECK(29);
     if (!tmp_26) {
         // L30: out.append(f(v))
