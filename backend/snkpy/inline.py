@@ -77,6 +77,9 @@ class Inliner:
         t = known[pc][w >> 8 & 255]
         return self.method(self.k.all[t], func.code[pc + 1]) if t >= 0 else ""
 
+    def quiet(self, native: str) -> bool:
+        return native in self.image.signatures and self.image.signatures[native].effects is not None
+
     def ends_in_raise(self, code: Code, start: int) -> bool:
         return code.f.code[code.block(start)[-1]] & 255 in [RAISE, RERAISE]
 
@@ -105,6 +108,8 @@ class Inliner:
                     if more < 0:
                         return -1
                     n += more
+                elif op == CALLN and not self.quiet(self.image.natives[f.code[pc + 1]]):
+                    return -1
                 elif op not in [RET, RET0] and not self.allowed[op]:
                     return -1
         if n > LONGEST:

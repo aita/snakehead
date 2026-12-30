@@ -42,6 +42,9 @@ def main() -> int:
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         return 1
+    # (the natives whose effects are known: a line's third word; whoever has none may do anything)
+    lines = [x for x in (HERE.parent / "snkpy" / "natives.sig").read_text().splitlines() if len(x.split()) > 1 and x[0] != "#"]
+    (gen / "natives_sig.inc").write_text("static const unsigned char natives_sig[] = {" + ",".join(map(str, "\n".join(lines).encode())) + "};\n")
     # (the program's own main is not wanted)
     sources = [s for s in sorted(gen.glob("*.cpp")) if s.name != "mir_lib_main.cpp"] + [HERE / "shim.cpp"]
     sources += sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "gc.cpp"]

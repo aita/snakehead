@@ -3,6 +3,8 @@
 // a runtime of its own become one object that shows nothing but these functions (build.py). Every call has to be made on one thread.
 #include "mir_lib.hpp"
 
+#include "natives_sig.inc"   // (build.py: natives.sig's text)
+
 #include <cstring>
 
 namespace py = snakehead;
@@ -30,10 +32,11 @@ extern "C" [[gnu::visibility("default")]] long snkmir_open(const unsigned char* 
     const bool raised = snakehead::guarded_call([&] {
         SNK_DEF("open", 1, void);
         start();
-        py::list<py::Int> data;
-        SNK_ROOTS(data);
+        py::list<py::Int> data, signatures;
+        SNK_ROOTS(data, signatures);
         fill(data, bytes, size);
-        const py::Int r = snk::mir_lib::open_image(data);
+        fill(signatures, natives_sig, sizeof natives_sig);
+        const py::Int r = snk::mir_lib::open_image(data, signatures);
         if (!snakehead::raised())
             n = static_cast<long>(r.value());
     });

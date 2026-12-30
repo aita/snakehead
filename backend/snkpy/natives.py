@@ -32,6 +32,8 @@ def read_signatures(text: str) -> dict[str, Signature]:
         params, arrow, result = words[1].partition(">")
         if not arrow or len(result) != 1 or words[0] in out:
             raise ValueError(f"natives.sig: {line}")
-        effects = None if words[2:] == [] else [w for w in words[2:] if w != "pure"]
+        effects: list[str] | None = None
+        if len(words) > 2:
+            effects = [w for w in words[2:] if w != "pure"]
         out[words[0]] = Signature(params, result, effects)
     return out

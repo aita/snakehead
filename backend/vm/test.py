@@ -215,6 +215,22 @@ class Program:
             self.line(depth, r.choice([f"fs[{self.index()}] = {self.float_(1)}", f"bs[{self.index()}] = {self.cond()}", f"bs[{self.index()}] = True",
                                        f"ns[{self.index()}] = i1 % 1024", "fs, gs = gs, fs"]))
             return
+        if self.calls and r.random() < 0.3:
+            some = ["a = P(i0 & 255, x0, i1 > 3, None)", "s = st[k & 7]", "s = s[-4:] + st[i0 & 3]", "s = str(i1 & 1023)", "dd[k & 7] = i0 & 1023", "ds[st[k & 7]] = x0", "tt = (i1, x1)", "i0 = tt[0]",
+                    "x1 = tt[1]", "i0 = abs(i0)", "i1 += max(i0, i2)", "x0 = math.sqrt(x0 * x0)", "vs.append(x0)", "ps.append(a)", "a = ps[-1]", "us = [i0, k]", "us = us[:3]", "i1 += len(s) + len(dd)", "x2 = x2 % 7.5",
+                    "i2 = i2 ** 2 % 1000003", "zs = [k, x0, None, True]"]  # fmt: skip
+            hard = ["i0 += dd[i1 & 15]", "x0 = ds[s]", "i0 = int(x0)", "i1 = int(s)", "s = s[i0 & 7]", "i2 += us[k]", "x0 = math.sqrt(x1)", "i2 = 1 << (i1 & 127)"]
+            if r.random() < 0.4:
+                self.line(depth, "try:")
+                self.line(depth + 1, r.choice(hard))
+                self.line(depth, "except (KeyError, ValueError, IndexError, OverflowError) as e:")
+                self.line(depth + 1, r.choice(["i1 += len(str(e))", "x1 = 0.25", "s = 'none'"]))
+            elif r.random() < 0.3:
+                self.line(depth, r.choice(["if s == st[k & 7]:", "if s < 'c':", "if (k & 7) in dd:", "if s in ds:", "if 'b' in s:"]))
+                self.line(depth + 1, r.choice(some))
+            else:
+                self.line(depth, r.choice([*some, r.choice(hard)]))
+            return
         if self.calls and r.random() < 0.35:
             text = r.choice(["i0 = g{j}(i1, k, x1, a, p)", "x0 = f{j}(k, i2 & 1023, x1, a, q)", "i2 = a.m(i0 & 65535)", "a.set(k)", "x2 = a.h(x0)", "i1 += g{j}(k, 3, 0.5, ps[k & 3], None)"]).format(j=r.randrange(3))
             if r.random() < 0.4:
@@ -293,7 +309,7 @@ class Program:
             self.line(0, "")
             self.line(0, "")
         if self.objects:
-            self.out += ["from __future__ import annotations", "from typing import Any", ""]
+            self.out += ["from __future__ import annotations", "import math", "from typing import Any", ""]
             self.out += OBJECTS.strip("\n").split("\n") + ["", ""]
         if self.calls:
             for j in range(3):
@@ -308,7 +324,8 @@ class Program:
                 self.line(1, text)
             at = 2
         if self.objects:
-            for text in ("ps = make()", "a = ps[1]", "p: P | None = ps[2]", "q: P | None = None", "zs: list[Any] = [1, 2.5, None, True]", "us = [1, 2]", "vs = [0.5]", "ts = [True]", "cs = [a]"):
+            for text in ("ps = make()", "a = ps[1]", "p: P | None = ps[2]", "q: P | None = None", "zs: list[Any] = [1, 2.5, None, True]", "us = [1, 2]", "vs = [0.5]", "ts = [True]", "cs = [a]",
+                         *(["st = list('abcdefgh')", "s = 'abcd'", "dd = {1: 2, 3: 4}", "ds = {'a': 0.5, 'c': 2.5}", "tt = (1, 0.5)"] if self.calls else [])):  # fmt: skip
                 self.line(at, text)
         self.loop(at, 2)
         if self.r.random() < 0.5:
@@ -320,6 +337,8 @@ class Program:
         if self.objects:
             self.line(at, "print([p is x for x in ps], q is None, [a is x for x in ps], [(x.v % 1000000007, x.w, x.next is None, x.o, said(x.z), x.b) for x in ps])")
             self.line(at, "print(G, H is a, [said(z) for z in zs[:20]], len(zs), us[:9], us[-1], len(us), vs[-1], len(vs), sum([1 for t in ts if t]), len(cs), cs[-1] is a, sum([c.v % 1009 for c in cs]))")
+        if self.calls:
+            self.line(at, "print(s, dd, ds, tt, us, len(ps))")
         self.line(1, "print(show(i0), show(i1), show(i2), i0 > 0, k, x0, x1, x2)" if self.dynamic else "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
         self.line(0, "")
         self.line(0, "")
@@ -330,7 +349,7 @@ class Program:
             if self.calls:
                 self.line(1, "try:")
                 self.line(2, f"f({a})")
-                self.line(1, "except (ValueError, OverflowError) as e:")
+                self.line(1, "except (KeyError, IndexError, ValueError, OverflowError) as e:")
                 self.line(2, "print(e)")
                 self.line(1, "G = 0")
             else:

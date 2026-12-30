@@ -118,14 +118,17 @@ class Emitter:
     def source(self, v: int) -> int:
         if self.f.what[v] == MADE:
             return self.place[v]
-        if self.f.what[v] == SYM:
-            raise Refused("an address as an argument")
         return VALUE + v
 
     def move(self, to: int, source: int, floats: bool) -> None:
         asm = self.asm
         if source >= VALUE:
             v = source - VALUE
+            if self.f.what[v] == SYM:
+                asm.symbol(to if to >= 0 else RAX, self.f.symbols[self.f.num[v]])
+                if to < 0:
+                    asm.store(to, RAX)
+                return
             if self.f.what[v] == INT:
                 n = self.word(v)
                 if to >= 0:
@@ -516,10 +519,7 @@ class Emitter:
             else:
                 asm.movsd(w, q)
         elif kind == ITOP or kind == PTOI:
-            if f.what[a[0]] == SYM:
-                asm.symbol(w, f.symbols[f.num[a[0]]])
-            else:
-                self.move(w, self.source(a[0]), False)
+            self.move(w, self.source(a[0]), False)
         elif kind == LOAD:
             base = self.int_register(a[0], RAX)
             if floats:

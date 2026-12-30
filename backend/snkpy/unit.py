@@ -23,10 +23,11 @@ from snkbe.table import core_table
 from snkbe.tidy import reduce_params, tidy
 from snkpy import image as im
 from snkpy.flow import Flow
-from snkpy.front import D_EQ, D_GE, D_ITEM, D_LEN, VERSIONS, Front, Refused
+from snkpy.front import D_EQ, D_GE, D_ITEM, D_LEN, VERSIONS, WRITES, Front, Refused
 from snkpy.image import Func, read_image
 from snkpy.kinds import *
 from snkpy.inline import LONGEST, Inliner
+from snkpy.natives import read_signatures
 from snkpy.opcodes import *
 from snkpy.ops import extend
 from snkx64.alloc import Refused as NoCode
@@ -42,9 +43,17 @@ for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, L
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
 
+# Instructions that a function of the VM's does (mir.inc, mir_do), as it does them for the interpreter: none runs code of the program, so
+# the collector does nothing meanwhile (`helped` says for which types)
+HELPED = [False] * 256
+for number in [NEW, NEWLIST, NEWTUP, NEWDICT, STRLEN, SGET, CONCAT, STRMUL, SLICE, SIN, JOIN, TOSTR, REPR, FIXED, LSLICE, EQS, NES, LTS, LES, GTS, GES]:
+    HELPED[number] = ALLOWED[number] = True
+for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARSEI, PARSEF, F2I, ABSI, CALLN]:
+    HELPED[number] = ALLOWED[number] = True
+
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED = range(11)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO = range(12)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -66,6 +75,7 @@ class Way:
         self.env = env
         self.kinds = kinds
         self.counts = counts  # a guard that failed, or an instruction that is not taken
+        self.raises = False  # an exception is on its way
         self.asks = False  # ... for which it might be enough to know what was recorded
 
 
@@ -81,6 +91,7 @@ class Unit(Front):
         self.every = every
         self.body: list[bool] = []  # by pc: a block of the loop begins there
         self.stop: list[str] = [""] * len(func.code)  # why it is not taken: the unit is left before it
+        self.dirty = 0  # the VM's registers that are written on the way: what they held at first is not there any more
         self.touched = 0  # the registers that the loop reads or writes
         self.loaded = [-1] * func.nregs  # what they held at first
         self.twins: dict[int, list[tuple[int, int]]] = {}  # by pc: registers that nothing reads, and one that holds the same
@@ -213,14 +224,23 @@ class Unit(Front):
         elif op == DYN2 and self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT:
             self.regs[a] = K_ANY
         elif op == EQT:
-            if not self.numbers(self.get(b), self.get(c)) or self.f.code[pc + 1] >> 30 & 1:
-                raise Refused("whether two objects are equal")
             self.regs[a] = K_BOOL
+            if self.numbers(self.get(b), self.get(c)) and not self.f.code[pc + 1] >> 30 & 1:
+                return
+            t = self.f.code[pc + 1] & 0x3FFFFFFF
+            if not self.simple(t) and not (self.image.types[t][0] == im.OPT and self.simple(self.image.types[t][1])):
+                raise Refused("whether two objects are equal")
+        elif HELPED[op]:
+            self.helped(pc)
+            if WRITES[op]:
+                self.set(a, self.given(pc))
+                if op == CALLN and self.regs[a] == K_ANY:
+                    raise Refused("a native that gives an Any")
         elif op == TGET:
             self.regs[a] = self.given(pc)
         else:
             super().step(pc)
-        if (op in [LGET, GETF, GETFC, TGET, GETG] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
+        if (op in [LGET, GETF, GETFC, TGET, GETG, DGET] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
             held = self.inside(self.seen_words[pc])[0]
             self.regs[a] = K_SMALL if held == K_INT else held
             return
@@ -260,6 +280,28 @@ class Unit(Front):
         if t[0] == im.OPT and self.image.types[t[1]][0] == im.CLASS or t[0] == im.CLASS:
             return 2
         return 1 if t[0] == im.LIST else 0
+
+    def simple(self, t: int) -> bool:
+        """The image's type t: an int, a float, a bool or a str, whose operations run no code of the program."""
+        return 0 <= t < len(self.image.types) and self.image.types[t][0] in [im.INT, im.FLOAT, im.BOOL, im.STR]
+
+    def helped(self, pc: int) -> None:
+        """Refused, if an instruction that the VM does could run code of the program."""
+        op, _, b, c = self.parts(pc)
+        if op == NEW:
+            n = self.f.code[pc] >> 16
+            if self.image.classrefs[n] not in self.image.classes:
+                raise Refused("a new object of a class that is not the image's")
+        elif op == TOSTR or op == REPR or op == LIN:
+            if not self.simple(self.f.code[pc + 1]):
+                raise Refused("a text or a search that may ask an object")
+        elif op == DGET or op == DSET or op == DIN:
+            d = self.type_of(c if op == DIN else self.f.code[pc] >> 8 & 255 if op == DSET else b)
+            if d[0] != im.DICT or not self.simple(d[1]):
+                raise Refused("a dict whose keys are objects")
+        elif op == CALLN:
+            if self.native(pc).effects is None:
+                raise Refused(f"the native {self.image.natives[self.f.code[pc + 1]]}")
 
     def plain_class(self, r: int) -> bool:
         """Whether the fields of the object in register r start where most objects' do: not an exception's or a host class's."""
@@ -437,7 +479,7 @@ class Unit(Front):
             self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
         elif op == DYN and self.get(b) == K_ANY:
             self.env[a] = self.op("py::list::len", [self.words_list(b)])[0]
-        elif op == EQT:
+        elif op == EQT and self.numbers(self.get(b), self.get(c)) and not self.f.code[pc + 1] >> 30 & 1:
             which = self.f.code[pc + 1] >> 31  # (not equal)
             t, u = self.get(b), self.get(c)
             if t <= K_INT and u <= K_INT:
@@ -485,8 +527,23 @@ class Unit(Front):
         elif op == LAPPEND or LAPPENDI <= op <= LAPPENDR:
             xs = self.words_list(a) if op == LAPPEND else self.read(a, self.k.ref)
             x = self.stored(b, self.item_type(op, LAPPENDI))
-            self.guard(self.op("py::list::full", [xs])[0])
-            self.op(f"py::list::append<{self.item_word(op, LAPPENDI)}>", [xs, x])
+            room, full = self.b.branch(self.op("py::list::full", [xs])[0], -1, [], -1, [])
+            none: list[int] = []
+            ways: list[int] = []
+            if room >= 0:
+                self.b.enter([room], none, 0)
+                self.do(pc)
+                ways.append(self.b.go(-1, []))
+            if full >= 0:
+                self.b.enter([full], none, 0)
+                self.op(f"py::list::append<{self.item_word(op, LAPPENDI)}>", [xs, x])
+                ways.append(self.b.go(-1, []))
+            self.b.enter([e for e in ways if e >= 0], none, 0)
+        elif HELPED[op] or op == EQT:
+            self.do(pc)
+            if WRITES[op]:
+                self.dirty |= 1 << a
+                self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives) if gives != K_NONE else -1
         else:
             return False
         return True
@@ -561,6 +618,30 @@ class Unit(Front):
                     if op in [SETF, SETFS, LSET, LAPPEND, LSETI, LSETR, LAPPENDI, LAPPENDR]:
                         return True
         return False
+
+    def do(self, pc: int) -> None:
+        """The VM does the instruction, from its own registers, which get what it reads."""
+        m = self.b
+        some = self.masks[pc]
+        for r in range(self.f.nregs):
+            if some >> r & 1:
+                at = self.offset(self.file, 8 * r)
+                if self.get(r) == K_NONE:
+                    self.core("store word", [m.number(T_I64, 0), at])
+                else:
+                    self.write(self.have(r), self.regs[r], self.known[pc][r], at)
+        self.dirty |= some
+        regions = self.open_at(pc)
+        inner, base, shift = ITSELF, 0, 0
+        if regions:
+            x = self.f.regions[regions[-1]]
+            inner, base, shift = x.function, x.start, x.shift
+        args = [self.offset(self.file, 8 * shift), self.place(WORD + (inner << 20) + pc - base), self.place(FUNCTION + inner)]
+        raised = self.runtime(f"vm {DO}", args, [T_PTR, T_PTR, T_PTR], [T_I64])
+        way = self.leaves(pc, self.regs, False)
+        way.raises = True
+        _, on = m.branch(self.core("set", [raised, m.number(T_I64, 0)]), way.block, [], -1, [])
+        m.enter([on] if on >= 0 else [], [], 0)
 
     def room(self) -> None:
         """Leaves at once if the frames and the registers of the calls that were put in would have none."""
@@ -773,7 +854,7 @@ class Unit(Front):
                     continue
                 x = held[k]
                 k += 1
-                if not self.live[w.pc] >> r & 1 or m.find(w.env[r]) == m.find(self.loaded[r]) and self.loaded[r] >= 0:
+                if not self.live[w.pc] >> r & 1 or m.find(w.env[r]) == m.find(self.loaded[r]) and self.loaded[r] >= 0 and not self.dirty >> r & 1:
                     continue
                 if lost:
                     lost = False
@@ -787,7 +868,7 @@ class Unit(Front):
                 elif w.kinds[q] == K_NONE:
                     self.core("store word", [m.number(T_I64, 0), at])
             self.clear_window(w)
-            m.give([m.number(T_I64, self.write_frames(w))])
+            m.give([m.number(T_I64, self.write_frames(w) | (1 << 32 if w.raises else 0))])
 
     def write(self, x: int, t: int, to: int, at: int) -> None:
         """A value into a VM register whose type is `to`."""
@@ -831,8 +912,10 @@ class Session:
         self.guards = 0
         self.recorded: list[int] = []
 
-    def open(self, data: bytes) -> int:
-        self.images.append(Kinds(read_image(data), self.table))
+    def open(self, data: bytes, signatures: str) -> int:
+        image = read_image(data)
+        image.signatures = read_signatures(signatures)
+        self.images.append(Kinds(image, self.table))
         self.inliners.append(Inliner(self.images[-1], ALLOWED, MOST))
         self.known.append({})
         return len(self.images) - 1

@@ -37,6 +37,7 @@ std::uint64_t mir_now()
     return static_cast<std::uint64_t>(t.tv_sec) * 1000000000u + static_cast<std::uint64_t>(t.tv_nsec);
 }
 
+extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f);
 // What the code names (unit.py, PLACES)
 const void* mir_place(std::int64_t which, MirLoop* loop)
 {
@@ -65,6 +66,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 8: return &frame_last;
     case 9: return regs + SNAKEHEAD_VM_REGISTERS;
     case 10: return &regs_used;
+    case 11: return reinterpret_cast<const void*>(&mir_do);
     default:
         // a function (of the image, or the loop's own) or a word of its code (inline.py)
         if (which >= std::int64_t{1} << 40) {
@@ -114,6 +116,47 @@ long mir_layout()
     static_assert(sizeof(Frame) == 48 && offsetof(Frame, ip) == 8 && offsetof(Frame, base) == 16 && offsetof(Frame, ret) == 24 && offsetof(Frame, mode) == 26
                   && offsetof(Frame, gen) == 32 && offsetof(Frame, jret) == 40);   // (unit.py, write_frames)
     return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32);
+}
+
+// An instruction that the code of a loop has the VM do (unit.py, HELPED): 1 if it raised. None of them runs code of the program or takes a
+// step of the collector
+extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f)
+{
+    const std::uint32_t ins = *ip, a = opA(ins), b = opB(ins);
+    const Image* const im = f->image;
+    switch (static_cast<Op>(ins & 0xff)) {
+    case NEW: R[a] = wp(new_object(im->classrefs[opBx(ins)].vc)); return 0;
+    case NEWTUP: return static_cast<std::int64_t>(h_newtup(R, ins, im, ip, nullptr));
+    case STRLEN: return static_cast<std::int64_t>(h_strlen(R, ins, im, ip, nullptr));
+    case SGET: return static_cast<std::int64_t>(h_sget(R, ins, im, ip, nullptr));
+    case CONCAT: return static_cast<std::int64_t>(h_concat(R, ins, im, ip, nullptr)) != 0 || raised() ? 1 : 0;
+    case EQS: return static_cast<std::int64_t>(h_eqs(R, ins, im, ip, nullptr));
+    case NES: return static_cast<std::int64_t>(h_nes(R, ins, im, ip, nullptr));
+    case DGET: return static_cast<std::int64_t>(h_dget(R, ins, im, ip, nullptr));
+    case DSET: return static_cast<std::int64_t>(h_dset(R, ins, im, ip, nullptr)) != 0 || raised() ? 1 : 0;
+    case DIN: return static_cast<std::int64_t>(h_din(R, ins, im, ip, nullptr));
+    case LIN: return static_cast<std::int64_t>(h_whole<op_lin>(R, ins, im, ip, nullptr));
+    case ISINST: return static_cast<std::int64_t>(h_isinst(R, ins, im, ip, nullptr));
+    case POWF: return static_cast<std::int64_t>(h_powf(R, ins, im, ip, nullptr));
+    case EQT: return static_cast<std::int64_t>(h_eqt(R, ins, im, ip, nullptr));
+    case CALLN: return static_cast<std::int64_t>(h_calln(R, ins, im, ip, nullptr));
+    case LAPPEND: case LAPPENDI: case LAPPENDF: case LAPPENDB: case LAPPENDR: return static_cast<std::int64_t>(h_append(R, ins, im, ip, nullptr));
+    case F2I: {
+        const Word v = wI(to_int(R[b].f));
+        if (raised())
+            return 1;
+        R[a] = v;
+        return 0;
+    }
+    case ABSI: {
+        const Word v = wI(abs_int(iv(R[b])));
+        if (raised())
+            return 1;
+        R[a] = v;
+        return 0;
+    }
+    default: return static_cast<std::int64_t>(h_more(R, ins, im, ip, nullptr));
+    }
 }
 
 const void* optimise(Word* R, Frame*, MirLoop* loop)
