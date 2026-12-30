@@ -260,7 +260,8 @@ let listed_range (b : stmt list) (into : var) : stmt list option =
    or shorter than that.) *)
 let walked (into : var) (loop : stmt) : expr option =
   let plain (x : expr) = match x.e with
-    | Local v -> not v.boxed && not v.vmaybe && v.vforward = None
+    (* (not the list itself, [for x in g: g.append(x)], which has no value where it is made) *)
+    | Local v -> v != into && not v.boxed && not v.vmaybe && v.vforward = None
     | Field ({ e = Self | Local { boxed = false; vmaybe = false; vforward = None; vglobal = None; _ }; ty = TClass c; _ }, _, _) -> not c.value
     | _ -> false in
   let given (s : stmt) = match s.s with ExprStmt { e = Call (Builtin { bk = Append; _ }, { e = Local c; _ } :: _, _); _ } -> c == into | _ -> false in

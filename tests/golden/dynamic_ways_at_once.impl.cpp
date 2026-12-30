@@ -522,7 +522,7 @@ Any lists(Any xs, dict<str, Int> d)
     }
             SNK_CHECK(75);
     f = py::box(comp_2);  SNK_KEEP(f); SNK_GC();
-    list<Any> g = list<Any>::with_room(py::room_of(g));  SNK_KEEP(g);
+    list<Any> g = list<Any>::to_fill();  SNK_KEEP(g);
     for (Any x_item_1 : g) {  SNK_KEEP(x_item_1); SNK_GC();
         x = x_item_1;  SNK_KEEP(x); SNK_POLL(77);
         g.append(x);  SNK_CHECK(78);
