@@ -385,7 +385,7 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 554 197 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
 559 198 items.insert(index, value)
 569 200 def pop(self, index=-1, /):
-575 205 if isinstance(index, int):
+575 205 if isinstance(index, int) and not isinstance(index, bool):
 577 206 return self._snk_l.pop(index)
 585 207 items: Any = self._snk_l
 590 208 return items.pop(index)

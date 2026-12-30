@@ -5466,20 +5466,18 @@ g 3658
 3659 1892 return False
 g 3728
 3729 1892 return False
-g 3735
-3736 1892 return False
-g 3772
-3773 1892 return False
-g 3829
-3830 1892 return False
+g 3769
+3770 1892 return False
+g 3826
+3827 1892 return False
+g 3898
+3899 1892 return False
 g 3901
 3902 1892 return False
 g 3904
 3905 1892 return False
 g 3907
 3908 1892 return False
-g 3910
-3911 1892 return False
 file re.cppm ../../stdlib/re/__init__.py
 210 204 class _Template[AnyStr: (str, bytes)]:
 224 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
@@ -7433,22 +7431,20 @@ g 4207
 4208 54 _MESSAGES: Final[dict[int, str]] = {
 g 4259
 4260 54 _MESSAGES: Final[dict[int, str]] = {
-g 4310
-4311 54 _MESSAGES: Final[dict[int, str]] = {
-g 4314
-4315 54 _MESSAGES: Final[dict[int, str]] = {
-g 4318
-4319 54 _MESSAGES: Final[dict[int, str]] = {
-g 4322
-4323 54 _MESSAGES: Final[dict[int, str]] = {
-g 4325
-4326 54 _MESSAGES: Final[dict[int, str]] = {
-g 4329
-4330 54 _MESSAGES: Final[dict[int, str]] = {
-g 4332
-4333 54 _MESSAGES: Final[dict[int, str]] = {
-g 4335
-4336 54 _MESSAGES: Final[dict[int, str]] = {
+g 4308
+4309 54 _MESSAGES: Final[dict[int, str]] = {
+g 4312
+4313 54 _MESSAGES: Final[dict[int, str]] = {
+g 4316
+4317 54 _MESSAGES: Final[dict[int, str]] = {
+g 4320
+4321 54 _MESSAGES: Final[dict[int, str]] = {
+g 4323
+4324 54 _MESSAGES: Final[dict[int, str]] = {
+g 4327
+4328 54 _MESSAGES: Final[dict[int, str]] = {
+g 4330
+4331 54 _MESSAGES: Final[dict[int, str]] = {
 file xml.etree.ElementPath.cppm ../../stdlib/xml/etree/ElementPath.py
 44 253 class _Tokens:
 62 407 class _SelectorContext:

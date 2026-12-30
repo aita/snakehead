@@ -871,7 +871,7 @@ Any ListObject::pop(Any index)
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
             SNK_ROOTS_IN(py::ctx(), this, index, (list<Any>) snk_u, (Any) items);
-    if (py::any_is_int(index)) {
+    if (py::any_is_int(index) && !py::any_is_bool(index)) {
         // L206: return self._snk_l.pop(index)
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 206);
         list<Any> snk_u = py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,

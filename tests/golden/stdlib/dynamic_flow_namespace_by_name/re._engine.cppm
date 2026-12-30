@@ -46,7 +46,7 @@ using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000whole\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000masks\000before\000width\000after\000find\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000heads\000places\000needed\000set\000run\000_look_ahead\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000match\000search\000";
+        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000whole\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000masks\000before\000width\000after\000find\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000heads\000places\000needed\000set\000run\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000match\000search\000";
 
 }  // namespace snk::re::_engine
 
@@ -520,13 +520,13 @@ inline constexpr py::Member Program_members_[] =
         static_cast<std::uint32_t>(offsetof(Program, set) - py::object_offset_of<Program>), 0, 0, 0,
         0, nullptr}, {248, py::MemberKind::Field, 1038, &Program_types_[15],
         static_cast<std::uint32_t>(offsetof(Program, run) - py::object_offset_of<Program>), 0, 0, 0,
-        0, nullptr}, {252, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        0, nullptr}};
 inline constexpr std::uint16_t Program_by_name_[] =
-        {16, 13, 7, 9, 0, 10, 1, 4, 8, 12, 2, 5, 11, 15, 3, 14, 6};
+        {13, 7, 9, 0, 10, 1, 4, 8, 12, 2, 5, 11, 15, 3, 14, 6};
 inline constexpr py::MemberRef Program_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
         {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}};
-inline constexpr py::TypeTable Program_table_{reflect_pool_, Program_members_, Program_by_name_, 17,
+inline constexpr py::TypeTable Program_table_{reflect_pool_, Program_members_, Program_by_name_, 16,
         nullptr, nullptr, nullptr, 0, Program_vars_, 16, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
@@ -562,13 +562,13 @@ inline constexpr py::FieldType Repeat_Zutypes_[] =
         {py::Kind::Class, 0, true, 0, &Repeat_::descriptor, nullptr},
         {py::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Repeat_Zumembers_[] =
-        {{264, py::MemberKind::Field, 1038, &Repeat_Zutypes_[0],
+        {{252, py::MemberKind::Field, 1038, &Repeat_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Repeat_, count) - py::object_offset_of<Repeat_>), 0, 0,
         0, 0, nullptr}, {177, py::MemberKind::Field, 1038, &Repeat_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Repeat_, node) - py::object_offset_of<Repeat_>), 0, 0,
-        0, 0, nullptr}, {270, py::MemberKind::Field, 1038, &Repeat_Zutypes_[2],
+        0, 0, nullptr}, {258, py::MemberKind::Field, 1038, &Repeat_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Repeat_, prev) - py::object_offset_of<Repeat_>), 0, 0,
-        0, 0, nullptr}, {275, py::MemberKind::Field, 1038, &Repeat_Zutypes_[3],
+        0, 0, nullptr}, {263, py::MemberKind::Field, 1038, &Repeat_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Repeat_, last_ptr) - py::object_offset_of<Repeat_>), 0,
         0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Repeat_Zuby_name_[] = {0, 3, 1, 2};
@@ -619,27 +619,27 @@ inline constexpr py::FieldType Frame_Zutypes_[] =
         {py::Kind::Class, 0, false, 0, &Frame_::descriptor, nullptr},
         {py::Kind::Class, 0, true, 0, &Frame_::descriptor, nullptr}};
 inline constexpr py::Member Frame_Zumembers_[] =
-        {{284, py::MemberKind::Field, 1038, &Frame_Zutypes_[0],
+        {{272, py::MemberKind::Field, 1038, &Frame_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Frame_, jump) - py::object_offset_of<Frame_>), 0, 0, 0,
         0, nullptr}, {177, py::MemberKind::Field, 1038, &Frame_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Frame_, node) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {289, py::MemberKind::Field, 1038, &Frame_Zutypes_[2],
+        0, nullptr}, {277, py::MemberKind::Field, 1038, &Frame_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Frame_, ptr) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {293, py::MemberKind::Field, 1038, &Frame_Zutypes_[3],
+        0, nullptr}, {281, py::MemberKind::Field, 1038, &Frame_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Frame_, toplevel) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {264, py::MemberKind::Field, 1038, &Frame_Zutypes_[4],
+        0, 0, nullptr}, {252, py::MemberKind::Field, 1038, &Frame_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Frame_, count) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {302, py::MemberKind::Field, 1038, &Frame_Zutypes_[5],
+        0, nullptr}, {290, py::MemberKind::Field, 1038, &Frame_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Frame_, lastmark) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {311, py::MemberKind::Field, 1038, &Frame_Zutypes_[6],
+        0, 0, nullptr}, {299, py::MemberKind::Field, 1038, &Frame_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Frame_, lastindex) - py::object_offset_of<Frame_>), 0,
-        0, 0, 0, nullptr}, {275, py::MemberKind::Field, 1038, &Frame_Zutypes_[7],
+        0, 0, 0, nullptr}, {263, py::MemberKind::Field, 1038, &Frame_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Frame_, last_ptr) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {321, py::MemberKind::Field, 1038, &Frame_Zutypes_[8],
+        0, 0, nullptr}, {309, py::MemberKind::Field, 1038, &Frame_Zutypes_[8],
         static_cast<std::uint32_t>(offsetof(Frame_, rep) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {325, py::MemberKind::Field, 1038, &Frame_Zutypes_[9],
+        0, nullptr}, {313, py::MemberKind::Field, 1038, &Frame_Zutypes_[9],
         static_cast<std::uint32_t>(offsetof(Frame_, below) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {331, py::MemberKind::Field, 1038, &Frame_Zutypes_[10],
+        0, nullptr}, {319, py::MemberKind::Field, 1038, &Frame_Zutypes_[10],
         static_cast<std::uint32_t>(offsetof(Frame_, above) - py::object_offset_of<Frame_>), 0, 0, 0,
         0, nullptr}};
 inline constexpr std::uint16_t Frame_Zuby_name_[] = {10, 9, 4, 0, 7, 6, 5, 1, 2, 8, 3};
@@ -723,41 +723,41 @@ inline constexpr py::FieldType State_types_[] =
         nullptr}, {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
         {py::Kind::Class, 0, false, 0, &Frame_::descriptor, nullptr}};
 inline constexpr py::Member State_members_[] =
-        {{337, py::MemberKind::Field, 1038, &State_types_[0],
+        {{325, py::MemberKind::Field, 1038, &State_types_[0],
         static_cast<std::uint32_t>(offsetof(State, program) - py::object_offset_of<State>), 0, 0, 0,
         0, nullptr}, {26, py::MemberKind::Field, 1038, &State_types_[1],
         static_cast<std::uint32_t>(offsetof(State, text) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {345, py::MemberKind::Field, 1038, &State_types_[2],
+        nullptr}, {333, py::MemberKind::Field, 1038, &State_types_[2],
         static_cast<std::uint32_t>(offsetof(State, begin) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {351, py::MemberKind::Field, 1038, &State_types_[3],
+        0, nullptr}, {339, py::MemberKind::Field, 1038, &State_types_[3],
         static_cast<std::uint32_t>(offsetof(State, start) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {357, py::MemberKind::Field, 1038, &State_types_[4],
+        0, nullptr}, {345, py::MemberKind::Field, 1038, &State_types_[4],
         static_cast<std::uint32_t>(offsetof(State, end) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {289, py::MemberKind::Field, 1038, &State_types_[5],
+        nullptr}, {277, py::MemberKind::Field, 1038, &State_types_[5],
         static_cast<std::uint32_t>(offsetof(State, ptr) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {361, py::MemberKind::Field, 1038, &State_types_[6],
+        nullptr}, {349, py::MemberKind::Field, 1038, &State_types_[6],
         static_cast<std::uint32_t>(offsetof(State, marks) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {302, py::MemberKind::Field, 1038, &State_types_[7],
+        0, nullptr}, {290, py::MemberKind::Field, 1038, &State_types_[7],
         static_cast<std::uint32_t>(offsetof(State, lastmark) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {311, py::MemberKind::Field, 1038, &State_types_[8],
+        0, 0, nullptr}, {299, py::MemberKind::Field, 1038, &State_types_[8],
         static_cast<std::uint32_t>(offsetof(State, lastindex) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {367, py::MemberKind::Field, 1038, &State_types_[9],
+        0, 0, nullptr}, {355, py::MemberKind::Field, 1038, &State_types_[9],
         static_cast<std::uint32_t>(offsetof(State, must_advance) - py::object_offset_of<State>), 0,
-        0, 0, 0, nullptr}, {380, py::MemberKind::Field, 1038, &State_types_[10],
+        0, 0, 0, nullptr}, {368, py::MemberKind::Field, 1038, &State_types_[10],
         static_cast<std::uint32_t>(offsetof(State, match_all) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {390, py::MemberKind::Field, 1038, &State_types_[11],
+        0, 0, nullptr}, {378, py::MemberKind::Field, 1038, &State_types_[11],
         static_cast<std::uint32_t>(offsetof(State, repeat) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {397, py::MemberKind::Field, 1038, &State_types_[12],
+        0, nullptr}, {385, py::MemberKind::Field, 1038, &State_types_[12],
         static_cast<std::uint32_t>(offsetof(State, saved) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {403, py::MemberKind::Field, 1038, &State_types_[13],
+        0, nullptr}, {391, py::MemberKind::Field, 1038, &State_types_[13],
         static_cast<std::uint32_t>(offsetof(State, steps) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {409, py::MemberKind::Field, 1038, &State_types_[14],
+        0, nullptr}, {397, py::MemberKind::Field, 1038, &State_types_[14],
         static_cast<std::uint32_t>(offsetof(State, top) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {413, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {419, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {425, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {433, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {439, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        nullptr}, {401, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {407, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {413, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {421, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {427, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t State_by_name_[] =
         {17, 15, 2, 4, 8, 7, 6, 18, 10, 9, 0, 5, 11, 16, 12, 19, 3, 13, 1, 14};
 inline constexpr py::MemberRef State_vars_[] =

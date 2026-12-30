@@ -4303,8 +4303,6 @@ static const py::dyn::Param snk_dyn_XMLScanner_params0_[] = {{"encoding", 0, fal
 static const py::dyn::Param snk_dyn_XMLScanner_params1_[] = {{"data", 0, false}};
 static const py::dyn::Param snk_dyn_XMLScanner_params2_[] = {{"data", 0, false}};
 static const py::dyn::Param snk_dyn_XMLScanner_params4_[] = {{"code", 0, false}};
-static const py::dyn::Param snk_dyn_XMLScanner_params7_[] =
-        {{"data", 0, false}, {"raw", 0, false}, {"end", 0, false}};
 static const py::dyn::Method snk_dyn_XMLScanner_methods_[] = {
     {"__init__", snk_dyn_XMLScanner_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -4331,15 +4329,10 @@ static const py::dyn::Method snk_dyn_XMLScanner_methods_[] = {
     {"next", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<XMLScanner*>(o)->next()); }},
-    {"_start_plain", snk_dyn_XMLScanner_params7_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_bytes(a[1]);
-        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<XMLScanner*>(o)->_start_plain(a0_, a1_, a2_)); }},
 };
 static const py::dyn::Param snk_dyn_XMLScanner_init_[] = {{"encoding", 0, false}};
 static const py::dyn::ClassTable snk_dyn_XMLScanner_{&XMLScanner::descriptor,
-        snk_dyn_XMLScanner_fields_, 7, snk_dyn_XMLScanner_methods_, 8, nullptr, 0, nullptr,
+        snk_dyn_XMLScanner_fields_, 7, snk_dyn_XMLScanner_methods_, 7, nullptr, 0, nullptr,
         snk_dyn_XMLScanner_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");

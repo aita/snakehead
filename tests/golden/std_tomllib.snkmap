@@ -3070,20 +3070,18 @@ g 3654
 3655 1892 return False
 g 3724
 3725 1892 return False
-g 3731
-3732 1892 return False
-g 3768
-3769 1892 return False
-g 3825
-3826 1892 return False
+g 3765
+3766 1892 return False
+g 3822
+3823 1892 return False
+g 3894
+3895 1892 return False
 g 3897
 3898 1892 return False
 g 3900
 3901 1892 return False
 g 3903
 3904 1892 return False
-g 3906
-3907 1892 return False
 file re.cppm ../../stdlib/re/__init__.py
 355 204 class _Template[AnyStr: (str, bytes)]:
 369 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
