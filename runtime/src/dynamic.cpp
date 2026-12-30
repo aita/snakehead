@@ -3417,7 +3417,7 @@ const ClassTable* plain_named(const Any& a)
 // Keys whose hash and == run no code of the program's: a str, a small int, a bool, a float, None, bytes, and a tuple or a NamedTuple of such
 // values (`deep` levels). false: another key.
 // The hash of a str or a bytes that has it
-SNAKEHEAD_INLINE bool hash_kept(const Any& a, std::int64_t& h)
+SNK_AT_ONCE bool hash_kept(const Any& a, std::int64_t& h)
 {
     const std::int64_t kept = a.type() == &BytesObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const BytesObject*>(a.object_unchecked())->kept_hash()
         : a.type() == &StrObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const StrObject*>(a.object_unchecked())->kept_hash() : 0;
