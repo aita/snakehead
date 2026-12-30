@@ -36,17 +36,13 @@ module S = Set.Make (struct type t = atom let compare = compare end)
 type v = Top | Of of S.t
 
 let cap = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_CAP") int_of_string_opt with Some n -> n | None -> 16   (* a set of more is anything *)
-(* ... but where it is all tuples, or all functions and classes, as the entries of a table are: then a few more *)
-let too_many s =
-  let n = S.cardinal s in
-  n > cap && (n > 4 * cap || not (S.for_all (function Tup _ -> true | _ -> false) s || S.for_all (function Fn _ | Cls _ -> true | _ -> false) s))
 let none = Of S.empty
 let one a = Of (S.singleton a)
 let of_list l = Of (S.of_list l)
 (* The members of both, taken as sets alone (join, below, is what the solving uses) *)
 let union a b = match a, b with
   | Top, _ | _, Top -> Top
-  | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if too_many s then Top else Of s
+  | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if S.cardinal s > cap then Top else Of s
 let atoms = function Top -> [] | Of s -> S.elements s
 let same a b = match a, b with Top, Top -> true | Of x, Of y -> S.equal x y | _ -> false
 let empty = function Of s -> S.is_empty s | Top -> false
@@ -258,6 +254,11 @@ let squeeze (x : S.t) =
         | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Iter g -> Iter (o g)
         | a -> a) x
   end
+(* A set of tuples alone, or of named functions and classes, as the entries of a table are, may have a few more *)
+let too_many s =
+  let n = S.cardinal s in
+  n > cap && (n > 4 * cap || not (S.for_all (function Tup _ -> true | _ -> false) s
+                                  || S.for_all (function Fn f -> (match (fn_of f).body with Def _ -> true | _ -> false) | Cls _ -> true | _ -> false) s))
 let union a b = match a, b with
   | Top, _ | _, Top -> Top
   | Of x, Of y ->
