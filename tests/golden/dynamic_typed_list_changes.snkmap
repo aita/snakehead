@@ -82,10 +82,10 @@ f 27 35 7 __init__
 38 14 def __index__(self):
 40 15 return 1
 57 47 l.extend(x for x in [n])
-c 51 80 47 _genexpr_47_12_gen
-c 84 115 47 _genexpr_47_12_gen
-c 152 181 47 _genexpr_47_12_gen2
-c 185 216 47 _genexpr_47_12_gen2
+c 51 80 47 <genexpr>
+c 84 115 47 <genexpr>
+c 152 181 47 <genexpr>
+c 185 216 47 <genexpr>
 254 18 def tries(f, *a):
 260 19 try:
 262 20 print(f(*a))
@@ -94,8 +94,8 @@ l 261 269
 l 270 273
 f 255 274 18 tries
 276 47 l.extend(x for x in [n])
-f 277 281 47 _genexpr_47_12
-f 284 288 47 _genexpr_47_12
+f 277 281 47 <genexpr>
+f 284 288 47 <genexpr>
 291 61 def steps(l):
 295 62 l[::2] = [1]
 f 292 297 61 steps

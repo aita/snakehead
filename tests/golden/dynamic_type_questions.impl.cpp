@@ -499,7 +499,7 @@ _genexpr_60_8_gen::_genexpr_60_8_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L60: for: the body, to its next yield (false when it ends)
 bool _genexpr_60_8_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_60_8_gen", 60);
+    SNK_PART_OF("<genexpr>", 60);
 
     switch (tstate_1) {
     case 0:
@@ -532,7 +532,7 @@ bool _genexpr_60_8_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_60_8_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_60_8_gen", 60);
+    SNK_PART_OF("<genexpr>", 60);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -800,7 +800,7 @@ Any exactly(Any x)
 
 Iterator<Any>* _genexpr_60_8_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_60_8", 60, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 60, Iterator<Any>*);
 
     return py::make<dynamic_type_questions::_genexpr_60_8_gen>(_gen_iter);
 }

@@ -5,7 +5,7 @@
 
 class cell:
     def __init__(self, name):
-        self._name = name
+        self._snk_name = name
 
     def __getattr__(self, attr):
-        raise NameError(f"cannot access free variable '{self._name}' where it is not associated with a value in enclosing scope")
+        raise NameError(f"cannot access free variable '{self._snk_name}' where it is not associated with a value in enclosing scope")

@@ -2,19 +2,41 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a list, being worked through** (first measured 2026-12-30, on the register VM). What the language
+**Status: a list, being worked through** (first measured 2026-12-30, on the register VM; what is built since is in section "Built"). What the language
 files of CPython 3.14.6's `Lib/test` need that Snakehead does not have, in untyped programs
 (`# snakehead: dynamic`). It comes from `tests/cpython_survey.py` ([cpython-survey.md](../cpython-survey.md)), which since then also
 runs the files' doctests and the code they expect a SyntaxError of.
 
 70 files, 4390 programs, 805 of them left out (they do not run in CPython alone):
 
-| same | part | differs | rejected |
-|---:|---:|---:|---:|
-| 2008 | 422 | 80 | 1075 |
+| | same | part | differs | rejected |
+|---|---:|---:|---:|---:|
+| first | 2008 | 422 | 80 | 1075 |
+| now | 2109 | 412 | 75 | 989 |
+
+The tables below are of the first count.
 
 "Programs" below is about how many of them the feature stops; one program can stop at several. The size is an estimate of the
 work on both engines: small is within a day, medium some days, large more.
+
+## Built
+
+Each in dynamic code, on both engines, with a case in `tests/vm/cases/dynamic_*.py`:
+
+| What | Where |
+|---|---|
+| a function or a class defined again, which was silently one class | `syntax/redefined.ml` |
+| code that CPython refuses after parsing (typed code too) | `syntax/scope_errors.ml` |
+| an exception class in a variable, called with arguments | the runtimes |
+| `collections.abc` in `isinstance()`, as values and as bases; names of `types`; `import types` in a function | `syntax/abcs.ml`, `syntax/twins.ml`, `syntax/module_forms.ml` |
+| `...` as a value, `property()` called, a property's deleter, `__class__`, `__hash__ = None`, a decorator under `@staticmethod`, `for o.x in xs` | `syntax/small_forms.ml` |
+| `__new__` | `syntax/new_method.ml` |
+| `del x` at a module's top, `del o.x`, `delattr()`, statements of a class's body | `semantic/before_dynamic.ml` |
+| variables that nested generators share | `syntax/cells.ml` |
+| docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
+| `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
+
+Async generators wait for an event loop, without which a program can drive one only by hand.
 
 ## Accepted, or run, with another result
 

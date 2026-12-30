@@ -76,6 +76,7 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
   let rec stores (e : A.expr) = match e.desc with A.Attribute (_, "__doc__") -> true | A.Tuple xs | A.List xs -> List.exists stores xs | _ -> false in
   let rec stmt (s : A.stmt) : A.stmt = match s.s with
     | A.Assign (ts, v) when List.exists stores ts -> { s with s = A.Assign (ts, Ctxmgr.map_expr expr v) }
+    | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, h, Option.map (Ctxmgr.map_expr expr) v, simple) }
     | A.FunctionDef f ->
       let bare = Ctxmgr.map_stmt expr { s with s = A.FunctionDef { f with body = [] } } in
       (match bare.s with A.FunctionDef g -> { s with s = A.FunctionDef { g with body = List.map stmt f.body } } | _ -> s)

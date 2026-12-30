@@ -175,7 +175,7 @@ c 959 1035 43 Service__dyn_co_Service_named
 c 1069 1149 48 Dearer__dyn_co_Dearer_price
 1192 114 async def inner(k):
 1206 115 return await Wait(k) + n
-c 1183 1258 114 _dyn_co_inner_gen
+c 1183 1258 114 _dyn_co_inner
 1289 8 def __init__(self, what):
 1291 9 self.what = what
 1295 11 def __await__(self):

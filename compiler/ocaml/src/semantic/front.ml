@@ -939,6 +939,7 @@ and load_unit ?(again = false) st (u : unit_) =
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
+        Syntax.Scope_errors.check parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)
@@ -1043,6 +1044,7 @@ and load_unit ?(again = false) st (u : unit_) =
           Hashtbl.replace Types.dynamic_mods u.cname ();
           if not whole then Hashtbl.replace Types.mixed_mods u.cname ();
           let ast = if Stdmods.in_dir u.path then ast else Class_consts.slice_objects ast in
+          let ast = if Stdmods.in_dir u.path || forced then ast else Before_dynamic.module_ (Class_consts.unpacked ast) in
           Dynamic.own_kinds := if Stdmods.in_dir u.path then [ "Enum" ] else Dynamic.enum_kinds;
           Dynamic.module_ ~path:u.path ~md:u.pyname ?package:u.package ~known:(if forced then !Dynamic.known else [])
             ~note:(fun tree ->
@@ -3317,7 +3319,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Syntax.Docs.asked := false; Hashtbl.reset Class_consts.without_end; Hashtbl.reset Class_consts.stored_hinted; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Syntax.Docs.asked := false; Hashtbl.reset Class_consts.stored_hinted; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;

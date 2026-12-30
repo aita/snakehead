@@ -104,24 +104,26 @@ inline constexpr py::TypeTable E_table_{reflect_pool_, nullptr, nullptr, 0, null
 inline std::uint64_t hash_key(E* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
-inline Any a{};
-inline bool snk_h_set_a{};
+inline Any g{};
+inline bool snk_h_set_g{};
+inline Any kk{};
+inline bool snk_h_set_kk{};
+inline Any n{};
+inline bool snk_h_set_n{};
 inline str c{};
 inline bool snk_h_set_c{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline fn<Any()> g{};
-inline bool snk_h_set_g{};
+inline fn<Any()> snk_u_gZd1{};
+inline bool snk_h_set_gZd1{};
+inline Any a{};
+inline bool snk_h_set_a{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline Any kk{};
-inline bool snk_h_set_kk{};
 inline fn<Any()> d{};
 inline bool snk_h_set_d{};
 inline Any o{};
 inline bool snk_h_set_o{};
-inline Any n{};
-inline bool snk_h_set_n{};
 inline fn<Any()> ia{};
 inline bool snk_h_set_ia{};
 inline fn<Any()> im{};
@@ -134,6 +136,8 @@ inline Any m{};
 inline bool snk_h_set_m{};
 inline Any args{};
 inline bool snk_h_set_args{};
+inline fn<Any()> snk_u_gZd2{};
+inline bool snk_h_set_gZd2{};
 
 }  // namespace snk::dynamic_array_ops
 
@@ -231,7 +235,7 @@ struct g_closure_71 {
 Any partial();
 
 // L34: def g():
-struct g_closure_0 {
+struct snk_u_gZd1_closure_0 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -469,7 +473,7 @@ struct lambda_closure_33 {
 };
 
 // L146: def g():
-struct g_closure_34 {
+struct snk_u_gZd2_closure_34 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -730,21 +734,23 @@ struct lambda_closure_70 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, a);
+    py::trace(tracer, g);
+    py::trace(tracer, kk);
+    py::trace(tracer, n);
     py::trace(tracer, c);
     py::trace(tracer, v);
-    py::trace(tracer, g);
+    py::trace(tracer, snk_u_gZd1);
+    py::trace(tracer, a);
     py::trace(tracer, k);
-    py::trace(tracer, kk);
     py::trace(tracer, d);
     py::trace(tracer, o);
-    py::trace(tracer, n);
     py::trace(tracer, ia);
     py::trace(tracer, im);
     py::trace(tracer, ss);
     py::trace(tracer, s2);
     py::trace(tracer, m);
     py::trace(tracer, args);
+    py::trace(tracer, snk_u_gZd2);
 }
 
 // dynamic_array_ops.py's top, which the initialisation runs.

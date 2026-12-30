@@ -34,7 +34,7 @@ _genexpr_9_69_gen::_genexpr_9_69_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L9: for: the body, to its next yield (false when it ends)
 bool _genexpr_9_69_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_9_69_gen", 9);
+    SNK_PART_OF("<genexpr>", 9);
 
     switch (tstate_1) {
     case 0:
@@ -73,7 +73,7 @@ bool _genexpr_9_69_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_9_69_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_9_69_gen", 9);
+    SNK_PART_OF("<genexpr>", 9);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -198,7 +198,7 @@ Any rd(str t)
 
 Iterator<Any>* _genexpr_9_69_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_9_69", 9, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 9, Iterator<Any>*);
 
     return py::make<dynamic_csv_writer::_genexpr_9_69_gen>(_gen_iter);
 }

@@ -23,11 +23,11 @@ c 44 70 6 plain
 139 63 yield 3
 c 100 152 60 values
 192 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-c 186 216 31 _genexpr_31_27_gen
-c 220 252 31 _genexpr_31_27_gen
+c 186 216 31 <genexpr>
+c 220 252 31 <genexpr>
 295 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-c 289 319 49 _genexpr_49_50_gen
-c 323 355 49 _genexpr_49_50_gen
+c 289 319 49 <genexpr>
+c 323 355 49 <genexpr>
 393 14 def sends(g):
 413 15 out = []
 417 16 try:
@@ -62,9 +62,9 @@ f 459 482 42 has
 506 57 print(list(x))
 f 486 509 52 bound
 511 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-f 512 516 31 _genexpr_31_27
+f 512 516 31 <genexpr>
 518 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-f 519 523 49 _genexpr_49_50
+f 519 523 49 <genexpr>
 526 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
 556 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 582 66 bound(values())

@@ -398,24 +398,6 @@ let note_module (m : A.module_) =
   Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
-(* The attributes that some module deletes (del o.x): no fields, but attributes that an object may not have. Lifetime: a program. *)
-let deleted = Late_fields.deleted
-let note_deleted (body : A.stmt list) =
-  let named_delattr = ref 0 and constant = ref 0 in
-  let expr (e : A.expr) = (match e.desc with
-      | A.Call ({ desc = A.Name "delattr"; _ }, [ _; { desc = A.Constant (A.Str n); _ } ], []) -> Hashtbl.replace deleted n (); incr constant
-      | A.Name "delattr" -> incr named_delattr   (* (each call's own among them) *)
-      | _ -> ()); e in
-  let rec stmt (s : A.stmt) =
-    (match s.s with
-     | A.Delete ts -> List.iter (fun (t : A.expr) -> match t.desc with A.Attribute (_, n) -> Hashtbl.replace deleted n () | _ -> ()) ts
-     | A.FunctionDef f -> List.iter stmt f.body
-     | A.ClassDef c -> List.iter stmt c.cbody
-     | _ -> ());
-    List.iter (List.iter stmt) (Ast_walk.blocks s) in
-  List.iter (fun s -> stmt s; ignore (Ctxmgr.map_stmt expr s)) body;
-  if !named_delattr > !constant then Late_fields.any_deleted := true
-
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
   (* (a special method is called with whatever a dynamic operation meets; an operator's own, and an index's, keeps the type that the solver has for
      what it meets, which such a call converts to) *)
@@ -443,8 +425,7 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
   (* (at the REPL's prompt a later chunk's class may override any: a call looks a plain method up by its
      name, and the others give an Any for it) *)
   let more = (Hashtbl.mem gives_more (!path, Anys.at at) || (!Class_consts.open_ended && not looked_up && not (returns_value f.body)))
-             && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false)
-             || Hashtbl.mem Class_consts.without_end (!path, Anys.at at) in
+             && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false) in
   let returns = match f.returns with
     | Some r when not more -> Some r
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
@@ -512,13 +493,6 @@ and cls (c : A.classdef) : A.classdef =
         when not (List.exists (fun (d : A.expr) -> match d.desc with A.Name ("property" | "cached_property") | A.Attribute _ -> true | _ -> false) decorators) ->
         Some fname
       | _ -> None) c.cbody in
-  let methods = if may_lack then List.of_seq (Hashtbl.to_seq_keys deleted) @ methods else methods in
-  (* (such an attribute comes after the fields, wherever __init__ sets it) *)
-  if may_lack && Hashtbl.length deleted > 0 then
-    List.iter (fun (s : A.stmt) -> match s.s with
-        | A.FunctionDef ({ fname = "__init__"; _ } as f) ->
-          (match List.filter (Hashtbl.mem deleted) (assigned_fields ~surely:false f.body) with [] -> () | ns -> not_in_order ("+" ^ c.cname) ns)
-        | _ -> ()) c.cbody;
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
@@ -1730,21 +1704,6 @@ let computed_handlers (body : A.stmt list) =
     List.map stmt body in
   scope ~top:true [] body
 
-(* del x at the module's top: x is read, which raises where it is unbound, and is unbound from there on. A module's name (import os; del os)
-   stays: nothing is freed by taking it away *)
-let deleted_names (body : A.stmt list) =
-  let imported = List.concat_map Ast_walk.import_names body in
-  let rec stmt (s : A.stmt) = match s.s with
-    | A.FunctionDef _ | A.ClassDef _ -> [ s ]
-    | A.Delete ts ->
-      let rec flat (t : A.expr) = match t.desc with A.Tuple xs | A.List xs -> List.concat_map flat xs | _ -> [ t ] in
-      List.concat_map (fun (t : A.expr) -> match t.desc with
-          | A.Name n when List.mem n imported -> [ { s with s = A.Pass } ]
-          | A.Name _ -> [ { A.s = A.Expr t; sloc = t.loc }; { A.s = A.Assign ([ t ], A.mk (A.Name unbound_name) t.loc); sloc = { t.loc with col = t.loc.end_col } } ]
-          | _ -> [ { s with s = A.Delete [ t ] } ]) (List.concat_map flat ts)
-    | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
-  List.concat_map stmt body
-
 (* except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
    given first and which unbinds e as it ends:
 
@@ -1898,27 +1857,6 @@ let class_attrs (body : A.stmt list) =
         let file = !Syntax.Diag.file in
         Hashtbl.filter_map_inplace (fun (f, k, _) loc -> if f = file && k = c.cname then None else Some loc) attr_places;
         Hashtbl.filter_map_inplace (fun (f, k, _) v -> if f = file && k = c.cname then None else Some v) attr_values;
-        (* a statement of the body that is more than a name's value (for i in ...: table[i] = i, a, b = 1, 2, if DEBUG: level = 2) runs where the
-           values are given, over the variables that hold them; the names that such statements alone bind begin unbound *)
-        let runs (b : A.stmt) = match b.s with
-          | A.For _ | A.While _ | A.If _ | A.With _ | A.Try _ | A.AugAssign _ | A.Assign (([] | _ :: _ :: _ | [ { desc = A.Tuple _ | A.List _ | A.Subscript _ | A.Attribute _; _ } ]), _)
-          | A.Expr { desc = A.Call _; _ } | A.Delete _ | A.Assert _ ->
-            let rec defines (x : A.stmt) = match x.s with
-              | A.FunctionDef _ | A.ClassDef _ | A.Import _ | A.ImportFrom _ -> true
-              | _ -> List.exists (List.exists defines) (Ast_walk.blocks x) in
-            not (defines b) && Hashtbl.length (Ast_walk.handler_names [ b ]) = 0
-          | _ -> false in
-        let runs b = c.cdecorators = [] && Syntax.Nested.kind c = None && runs b in
-        let ran = List.filter runs c.cbody in
-        let cbody = List.filter (fun (b : A.stmt) -> not (runs b) && (match b.s with
-            (* (a text that is no docstring) *)
-            | A.Expr { desc = A.Constant _; _ } -> b == List.hd c.cbody
-            | _ -> true)) c.cbody in
-        let plain = List.filter_map (fun (b : A.stmt) -> match b.s with A.Assign ([ { desc = A.Name n; _ } ], _) -> Some n | _ -> None) cbody in
-        let begun = List.concat_map (fun (b : A.stmt) ->
-            Hashtbl.fold (fun n () l -> if List.mem n plain then l else (n, A.mk (A.Name unbound_name) b.sloc, b.sloc) :: l) (Ast_walk.assigned_names [ b ]) []) ran
-                    |> List.sort_uniq (fun (a, _, _) (b, _, _) -> compare a b) in
-        let c = { c with cbody = (if cbody = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else cbody) } in
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -1926,19 +1864,18 @@ let class_attrs (body : A.stmt list) =
               when String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n && n <> "__doc__" ->
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
-            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when Hashtbl.mem Class_consts.stored_hinted n && c.cdecorators = [] && Syntax.Nested.kind c = None ->
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when Hashtbl.mem Class_consts.stored_hinted (c.cname, n) && c.cdecorators = [] && Syntax.Nested.kind c = None ->
               Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
         let rest = slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in
-        let late = List.filter (fun (n, _, _) -> not (List.exists (fun (m, _, _) -> m = n) begun)) late in
-        let attrs = begun @ attrs @ late in
+        let attrs = attrs @ late in
         List.iter (fun (n, _, (at : A.loc)) ->
             List.iter (fun (b : A.stmt) -> match b.s with
                 | A.FunctionDef f when f.fname = n && compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0 ->
                   Syntax.Diag.error at "%s, a method of the class, given another value in its body is not supported yet" n
                 | _ -> ()) rest) attrs;
-        if attrs = [] && ran = [] then [ { s with s = A.ClassDef c } ]
+        if attrs = [] then [ s ]
         else
           let made = List.filter_map (fun (n, _, loc) -> special_def loc n) attrs in
           let rest = rest @ made in
@@ -1964,24 +1901,10 @@ let class_attrs (body : A.stmt list) =
           let set n v sloc =
             let var = A.mk (A.Name (class_attr_global c.cname n)) sloc in
             { A.s = (if is_given n then A.AnnAssign (var, any_ann sloc, Some v, true) else A.Assign ([ var ], v)); sloc } in
-          let names = List.map (fun (n, _, _) -> n) attrs in
-          let placed (b : A.stmt) =
-            (* (not in a lambda's or a comprehension's own scope: the body's names are not seen there) *)
-            let var (e : A.expr) = Ast_walk.replace_names (fun n l -> if List.mem n names then Some (A.mk (A.Name (class_attr_global c.cname n)) l) else None) e in
-            Ast_walk.map_own_exprs var b in
-          let ran = ref ran in
-          let before (at : A.loc) =
-            let now, rest = List.partition (fun (b : A.stmt) -> compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0) !ran in
-            ran := rest;
-            List.map placed now in
-          let first = ref (List.length begun) in
-          let sets = List.concat_map (fun (n, v, sloc) ->
-              let runs_first = if !first > 0 then (decr first; []) else before sloc in
-              runs_first @
+          { s with s = A.ClassDef { c with cbody } }
+          :: List.concat_map (fun (n, v, sloc) ->
               set n v sloc
-              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs in
-          let last = before { s.sloc with line = max_int } in
-          { s with s = A.ClassDef { c with cbody } } :: sets @ last
+              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs
       | _ -> [ s ]) body
 
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A
@@ -2537,10 +2460,9 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   path := p;
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
   note_stores ~std:(Stdmods.in_dir p) m.body;
-  if not (Stdmods.in_dir p) then note_deleted m.body;
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (deleted_names (computed_handlers (own_match_args body)))))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args body))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

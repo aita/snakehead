@@ -441,6 +441,8 @@ void snk_h_top()
     dynamic_function_attributes::snk_u_Zudyncls_HasZd_n =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyncls_HasZd_n = false;
+    dynamic_function_attributes::_snk_target_66_4 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = false;
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = false;
@@ -453,8 +455,8 @@ void snk_h_top()
                     (Any) held31_3, (Any) _dyn_attr_fibcacheof_2, (Any) held31_4, (str) tmp_3,
                     (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held65,
                     (list<Any>) comp, (Any) held65_2, (py::shadow::ErasedWide) held,
-                    (Int) snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1,
-                    (Int) _dyn_dyn_attr_countn_66_0_1, (Any) held91, (Any) held91_2, (Any) held91_3,
+                    (Int) snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1,
+                    (Int) _dyn_snk_target_66_4_66_0_1, (Any) held91, (Any) held91_2, (Any) held91_3,
                     (Any) held91_4);
 
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(Any());
@@ -550,17 +552,22 @@ void snk_h_top()
     py::print_in_turn(held65, held65_2);  SNK_DROP(held65_2, held65); SNK_CHECK_GC(65);
     {
         auto&& held = list<Int>{10, 20};  SNK_KEEP(held);
-        for (Int snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1 : held) {
-                    SNK_KEEP(snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1); SNK_GC();
-            dynamic_function_attributes::snk_u_Zudyn_Zudyn_attr_countZdn_66_0 =
-                    snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1;  SNK_POLL(66);
-            dynamic_function_attributes::snk_h_set_Zudyn_Zudyn_attr_countZdn_66_0 = true;
+        for (Int snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1 : held) {
+                    SNK_KEEP(snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1); SNK_GC();
+            dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0 =
+                    snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1;  SNK_POLL(66);
+            dynamic_function_attributes::snk_h_set_Zudyn_Zusnk_target_66_4_66_0 = true;
             // L66: count.n
-            Int _dyn_dyn_attr_countn_66_0_1 =
-                    dynamic_function_attributes::snk_u_Zudyn_Zudyn_attr_countZdn_66_0;
-                    SNK_KEEP(_dyn_dyn_attr_countn_66_0_1);
+            Int _dyn_snk_target_66_4_66_0_1 =
+                    dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0;
+                    SNK_KEEP(_dyn_snk_target_66_4_66_0_1);
+            dynamic_function_attributes::_snk_target_66_4 =
+                    py::stored_global<Any>(py::box(_dyn_snk_target_66_4_66_0_1));
+            dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = true;
+            // L66: count.n
+            Any _snk_target_66_4_1 = dynamic_function_attributes::_snk_target_66_4;
             dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
-                    py::stored_global<Any>(py::box(_dyn_dyn_attr_countn_66_0_1));
+                    py::stored_global<Any>(_snk_target_66_4_1);
             dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
             // L67: print(count())
             Any count_2 = dynamic_function_attributes::count();  SNK_CHECK(67);

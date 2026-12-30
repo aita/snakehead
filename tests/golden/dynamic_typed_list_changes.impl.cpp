@@ -49,7 +49,7 @@ _genexpr_47_12_gen::_genexpr_47_12_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L47: for: the body, to its next yield (false when it ends)
 bool _genexpr_47_12_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_47_12_gen", 47);
+    SNK_PART_OF("<genexpr>", 47);
 
     switch (tstate_1) {
     case 0:
@@ -82,7 +82,7 @@ bool _genexpr_47_12_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_47_12_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_47_12_gen", 47);
+    SNK_PART_OF("<genexpr>", 47);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -150,7 +150,7 @@ _genexpr_47_12_gen2::_genexpr_47_12_gen2(Any _gen_iter) : _gen_iter(_gen_iter) {
 // L47: for: the body, to its next yield (false when it ends)
 bool _genexpr_47_12_gen2::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_47_12_gen2", 47);
+    SNK_PART_OF("<genexpr>", 47);
 
     switch (tstate_1) {
     case 0:
@@ -183,7 +183,7 @@ bool _genexpr_47_12_gen2::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_47_12_gen2::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_47_12_gen2", 47);
+    SNK_PART_OF("<genexpr>", 47);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -275,14 +275,14 @@ void tries(Any f, tuple_of<Any> _dyn_a)
 
 Iterator<Any>* _genexpr_47_12_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_47_12", 47, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 47, Iterator<Any>*);
 
     return py::make<dynamic_typed_list_changes::_genexpr_47_12_gen>(_gen_iter);
 }
 
 Iterator<Any>* _genexpr_47_12_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_47_12", 47, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 47, Iterator<Any>*);
 
     return py::make<dynamic_typed_list_changes::_genexpr_47_12_gen2>(_gen_iter);
 }

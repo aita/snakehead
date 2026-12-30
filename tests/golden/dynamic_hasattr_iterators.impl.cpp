@@ -81,7 +81,7 @@ _genexpr_22_12_gen::_genexpr_22_12_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L22: for: the body, to its next yield (false when it ends)
 bool _genexpr_22_12_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_22_12_gen", 22);
+    SNK_PART_OF("<genexpr>", 22);
 
     switch (tstate_1) {
     case 0:
@@ -114,7 +114,7 @@ bool _genexpr_22_12_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_22_12_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_22_12_gen", 22);
+    SNK_PART_OF("<genexpr>", 22);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -230,7 +230,7 @@ void f(str name, Any v)
 
 Iterator<Any>* _genexpr_22_12_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_22_12", 22, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 22, Iterator<Any>*);
 
     return py::make<dynamic_hasattr_iterators::_genexpr_22_12_gen>(_gen_iter);
 }

@@ -105,14 +105,14 @@ struct n_closure_5 {
 Any counted(Int i);
 
 // L65: def n():
-struct n_closure_6 {
+struct snk_u_nZd2_closure_6 {
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L68: def n():
-struct n_closure_7 {
+struct snk_u_nZd1_closure_7 {
     Int operator()();
 
     void trace_fields(py::Tracer&) const;

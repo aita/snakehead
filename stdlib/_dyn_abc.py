@@ -8,21 +8,21 @@ from typing import Protocol, runtime_checkable
 
 class _Items:
     def __init__(self, sequence):
-        self._sequence = sequence
-        self._next = 0
+        self._snk_sequence = sequence
+        self._snk_next = 0
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        if self._sequence is None:
+        if self._snk_sequence is None:
             raise StopIteration
         try:
-            value = self._sequence[self._next]
+            value = self._snk_sequence[self._snk_next]
         except IndexError:
-            self._sequence = None
+            self._snk_sequence = None
             raise StopIteration from None
-        self._next += 1
+        self._snk_next += 1
         return value
 
 

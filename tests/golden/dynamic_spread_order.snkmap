@@ -46,10 +46,10 @@ f 30 46 25 only
 61 53 yield from ("i", "j")
 c 52 76 52 Items___iter__
 116 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-c 110 140 65 _genexpr_65_62_gen
-c 144 176 65 _genexpr_65_62_gen
-c 213 243 65 _genexpr_65_62_gen2
-c 247 279 65 _genexpr_65_62_gen2
+c 110 140 65 <genexpr>
+c 144 176 65 <genexpr>
+c 213 243 65 <genexpr>
+c 247 279 65 <genexpr>
 317 52 def __iter__(self):
 f 318 322 52 __iter__
 325 6 def only(*a, end=""):
@@ -82,8 +82,8 @@ g 470
 471 62 return only(*say(xs), end=say("e"))
 f 455 481 61 call
 483 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-f 484 488 65 _genexpr_65_62
-f 491 495 65 _genexpr_65_62
+f 484 488 65 <genexpr>
+f 491 495 65 <genexpr>
 497 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
 503 0 
 528 29 names = ["up"]

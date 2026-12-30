@@ -397,15 +397,7 @@ let completes (body : stmt list) =
 let params (ps : param list) = List.fold_left (fun acc p -> S.add p.pvar.vid acc) S.empty ps
 
 (* A function returning a value may not reach its end (CPython would return None). *)
-let check_end ~md ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
-  let special = String.length what > 4 && String.starts_with ~prefix:"__" what && String.ends_with ~suffix:"__" what in
-  if st <> [] && ret <> TNone && ret <> TAny && not special && Hashtbl.mem Types.dynamic_mods md && not (Stdmods.is_std_module md) then
-    Option.iter (fun (_, _, path) ->
-        let key = (path, Anys.at loc) in
-        if not (Hashtbl.mem Class_consts.without_end key) then begin
-          Hashtbl.replace Class_consts.without_end key ();
-          raise Class_consts.Load_again
-        end) (Hashtbl.find_opt Log_calls.places md);
+let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
   if st <> [] && ret <> TNone then
     Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
@@ -432,7 +424,7 @@ let check_func (f : func) =
   init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
   dynamic_fn := Hashtbl.mem Types.dynamic_mods f.fmod;
   let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
-  if f.generator = None then check_end ~md:f.fmod ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
+  if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
 (* Field [f] is not assigned by the __post_init__ [m]: at the field where [m]'s class declares it, else at [m] *)
 let not_by_post_init (m : meth) f =
@@ -496,4 +488,4 @@ let check_meth (m : meth) =
        | [] -> ());
       st) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
-  if m.mname <> "__init__" then check_end ~md:m.mcls.cmod ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st
+  if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

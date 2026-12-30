@@ -102,12 +102,9 @@ let plain_texts ~md (m : A.module_) : A.module_ =
       | _ -> s) m.body }
 
 (* The attributes with a hint and a value in the body of a class of dynamic code (x: int = 1) that something stores: in the next load
-   they are what `x = 1` is there. Lifetime: one program. *)
-let stored_hinted : (string, unit) Hashtbl.t = Hashtbl.create 4
-
-(* The functions of dynamic code whose hint gives a type and whose end can be reached, where CPython gives None: by the module's path and
-   the def's place. The hint says nothing in the next load. Lifetime: one program. *)
-let without_end : (string * (int * int), unit) Hashtbl.t = Hashtbl.create 4
+   they are what `x = 1` is there. By the class's name and the attribute's: the type, where it is a plain one, for what conflicts with the
+   hint (Hint_conflicts). Lifetime: one program. *)
+let stored_hinted : (string * string, Hir.ty option) Hashtbl.t = Hashtbl.create 4
 
 (* Whether o[a:b] of dynamic code may give a class of the program a slice object: each such module that writes a slice
    imports the class (stdlib/_dyn_slice.py) when the program is loaded again. Lifetime: one program. *)

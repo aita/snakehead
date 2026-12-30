@@ -218,6 +218,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
+- In dynamic code an attribute that the module deletes (`del o.x`, `delattr(o, "x")`) comes after the others in `vars(o)` too. One that only
+  another module deletes, or whose class gives it a hint, cannot be deleted: a TypeError that says so.
+- Dynamic code's classes of `collections.abc` are asked by what an object has: an object of the program's that has every method of `Mapping`
+  is one without deriving from it or being registered, where CPython says no. `keys()`, `items()` and `values()` of a class below `Mapping`
+  give a dict's views of the keys and values as they are then. An abstract method that a class leaves out is no error when an object is made.
+- `g.__doc__` of a function that several modules define by one name, with other docstrings, is a TypeError where `g` is a variable.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,

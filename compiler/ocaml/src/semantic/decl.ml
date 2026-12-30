@@ -2002,8 +2002,9 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if not cls.dataclass then begin
           (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
              then a read of it is CPython's AttributeError (Unset.late_fields) *)
-          if d <> None && cls.ckind = CKPlain && dynamic_now () && not (Stdmods.in_std_module ()) && not (Hashtbl.mem Class_consts.stored_hinted f) then begin
-            Hashtbl.replace Class_consts.stored_hinted f ();
+          if d <> None && cls.ckind = CKPlain && dynamic_now () && not (Stdmods.in_std_module ()) && not (Hashtbl.mem Class_consts.stored_hinted (cls.cname, f)) then begin
+            let t = match ann_ty menv ann with (TInt | TFloat | TBool | TStr) as t -> Some t | _ -> None | exception Syntax.Diag.Error _ -> None in
+            Hashtbl.replace Class_consts.stored_hinted (cls.cname, f) t;
             raise Class_consts.Load_again
           end;
           if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";

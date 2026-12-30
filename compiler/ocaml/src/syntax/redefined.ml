@@ -20,7 +20,9 @@ module W = Ast_walk
 
 let written_name = Made.written_name
 
+(* (`_`, as singledispatch's implementations are named, is a name that nothing reads) *)
 let defines (s : A.stmt) = match s.s with
+  | A.FunctionDef { fname = "_"; _ } -> None
   | A.FunctionDef f when not (List.exists Overloads.is_overload f.decorators) -> Some f.fname
   | A.ClassDef c -> Some c.cname
   | _ -> None
