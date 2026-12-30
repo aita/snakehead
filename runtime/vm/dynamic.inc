@@ -7615,12 +7615,27 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             for (auto& [n_, c] : linker.classes)
                 if (c->descp == d)
                     vc = c;
+            if (vc == nullptr && kws.empty())
+                for (const BuiltinExc& b : builtin_excs)
+                    if (b.desc == d) {
+                        shade_word(x[0] = wp(b.make()));
+                        set_exception_args_from(x, n);
+                        return raised() ? Word() : x[0];
+                    }
             if (vc == nullptr)
                 return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
                 shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)
                 dyn_call(init, x, n, 1, kws);
+                if (raised())
+                    return Word();
+                obj = x[0];
+            } else if (vc->exception) {   // BaseException's: its args
+                if (!kws.empty())
+                    return throw_text<TypeError>(short_name(vc) + "() takes no keyword arguments"), Word();
+                shade_word(x[0] = obj);
+                set_exception_args_from(x, n);
                 if (raised())
                     return Word();
                 obj = x[0];

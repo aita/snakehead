@@ -7806,6 +7806,7 @@ and type_value fs (e : A.expr) =
       if c.tparams <> [] then error loc "the generic class %s as a type object is not supported yet" n;
       mk (TypeRef (TClass c)) (TType (TClass c)) loc
     | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc
+    | Some (GVar _) when dynamic_now () -> check_expr fs e   (* (a type a variable holds) *)
     | Some _ -> error loc "%s is not a type" n
     | None -> (
       let t = match n with
@@ -15416,6 +15417,7 @@ and nested_generator fs loc (f : A.funcdef) =
     let n = if k = 1 then f.fname ^ "_gen" else Printf.sprintf "%s_gen%d" f.fname k in
     if Hashtbl.mem fs.menv.globals n || List.exists (fun (g : func) -> g.name = n) mctx.lifted then fresh_name (k + 1) else n in
   let name = fresh_name 1 in
+  Syntax.Ctxmgr.name_source name loc.line (Option.value (Syntax.Ctxmgr.source_name f.fname loc.line) ~default:f.fname);   (* (what CPython calls it) *)
   let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) inner.captures in
   let lifted = make_func ~body:(share_targets body) ?generator ~fmod:!cur_mod ~name ~fsig:{ fsig with params = cap_params @ params } ~floc:loc
       { f with fname = name } in
@@ -15613,6 +15615,7 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
       A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name n)) loc
     else name n in
   let fname = Printf.sprintf "_genexpr_%d_%d" loc.line loc.col in
+  Syntax.Ctxmgr.name_source fname loc.line "<genexpr>";
   let f = { A.fname;
             fargs = { A.posonlyargs = []; args = arg "_gen_iter" :: List.map param captured; vararg = None; kwonlyargs = [];
                       kw_defaults = []; kwarg = None; defaults = [] };

@@ -363,7 +363,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
       @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s%s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone itself;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Syntax.Redefined.written_name (Semantic.Decl.ctor_shown c))) generated data_ref (List.length data) clone itself;
         ] in
     let refusals =
       { methods = List.map (fun (me : meth) ->

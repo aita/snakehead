@@ -954,6 +954,10 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
+        (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
+        let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
+                     && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+          then Syntax.Redefined.module_ ast else ast in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
         Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
