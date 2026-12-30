@@ -996,6 +996,7 @@ and load_unit ?(again = false) st (u : unit_) =
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Abcs.module_ ast else ast in
       let ast = if dynamic && (u.pyname = Syntax.Abcs.own_module || not (Stdmods.in_dir u.path)) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Small_forms.module_ ast else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path ast else ast in
       let ast = if not dynamic then ast

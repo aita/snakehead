@@ -674,10 +674,17 @@ bool item_as(const Any& x, T& out)
             out = nullptr;
             return true;
         }
+        if constexpr (std::is_same_v<T, const Descriptor*>) {   // (a class)
+            if (x.kind() != Kind::Type)
+                return false;
+            out = x.type_value();
+            return true;
+        } else {
         if (!any_is_object<std::remove_pointer_t<T>>(x))
             return false;
         out = static_cast<T>(x.object());
         return true;
+        }
     } else {
         return item_from(x, out);
     }
@@ -780,6 +787,7 @@ struct HeldText {
         else if constexpr (std::is_same_v<T, str>) return "str";
         else if constexpr (std::is_same_v<T, bytes>) return "bytes";
         else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
+        else if constexpr (std::is_same_v<T, const Descriptor*>) return "type";
         else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
         else if constexpr (std::is_same_v<T, std::monostate>) return "None";
         else return "Any";
