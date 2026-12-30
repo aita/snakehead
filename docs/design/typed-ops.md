@@ -24,7 +24,7 @@ The JIT's helpers were timed at each instruction (a patch, not kept). The larges
 | | part of the time | cycles each |
 |---|---|---|
 | `DSET`, `DGET` | 3.7%, 3.0% | 146, 125 |
-| natives of bytes (`slice`, `decode_utf8`, `append`, ...) | 10% together | 42 to 99 |
+| natives of bytes (`slice`, `decode_utf8`, `append`, ...) | 12% together | 42 to 154 |
 | `EQS` | 2.8% | 50 |
 | `NEWLIST` | 1.5% | 96 |
 
@@ -63,7 +63,7 @@ Today `a * b` of two `u32` is three moves into a window, the last of them a cons
 
 | | |
 |---|---|
-| the VM's text | 5 KB for all of it, the helper and the 30 stencils |
+| the VM's text | 5 KB for all of it, the helper and the 24 stencils |
 | lines | the JIT 55, the stencils 57; the instruction 12 more in `vmgen.ml`, 6 in the check of images, 1 in the interpreter |
 | images | smaller with the instruction: `fixed.py` 7,432 to 7,220 bytes |
 | the Python port | the number of the instruction is in its table. It does not write it: `fixed_call` would, some 8 lines |
