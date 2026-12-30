@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file dynamic_generator_falls_off.cppm dynamic_generator_falls_off.py
+56 6 def g(i):
+80 12 def through(i):
+106 17 def always(i):
+130 22 def twice(i):
+file dynamic_generator_falls_off.impl.cpp dynamic_generator_falls_off.py
+41 7 if i > 3:
+43 8 return "pair"
+48 9 yield i
+c 32 64 6 g
+104 13 r = yield from g(i)
+117 14 print("gave", r)
+c 94 126 12 through
+166 18 yield i
+176 19 return i + 1
+c 156 182 17 always
+222 23 r = yield from always(i)
+235 24 print(r + 1)
+c 212 244 22 twice
+271 27 print(list(through(1)), list(through(5)), list(twice(3)))
+f 272 316 1 <module>

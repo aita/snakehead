@@ -17,7 +17,7 @@ ByBoth.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError,
 Asked.__getitem__: may raise IndexError; may allocate: line 49 allocates a list
 Spread.__getitem__: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 54 allocates a list
 Unpacked.__getitem__: may raise IndexError; may allocate: line 59 allocates a list
-Hidden.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+Hidden.__getitem__: noraise; may allocate: line 64 allocates a str
 Hidden.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 runs a dynamic operation, which may do anything
 Keyed.keys: noraise; may allocate: line 73 allocates a list
 Keyed.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 76 runs a dynamic operation, which may do anything

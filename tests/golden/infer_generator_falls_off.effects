@@ -1,0 +1,6 @@
+g: noraise; may allocate: line 5 is a generator, whose call allocates its frame
+through: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+always: noraise; may allocate: line 14 is a generator, whose call allocates its frame
+twice: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 22 allocates a list
+$start: noraise; may allocate: line 22 calls $init, which allocates a list (line 22)

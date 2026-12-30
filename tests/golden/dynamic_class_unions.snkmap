@@ -6,9 +6,9 @@ file dynamic_class_unions.cppm dynamic_class_unions.py
 133 69 class Scaled:
 149 77 class Circle:
 170 90 class Square:
-207 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-252 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-260 149 print(type(some).__name__, some.size, tried(lambda: some.r))
+207 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+218 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+263 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
 file dynamic_class_unions.impl.cpp dynamic_class_unions.py
 g 31
 37 42 def __init__(self, x, y):
@@ -112,84 +112,87 @@ f 479 493 117 mixed
 534 126 best = (s, h)
 543 127 return best
 f 498 544 121 nearest
-546 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-f 547 554 133 <lambda>
-f 557 564 133 <lambda>
-f 567 574 133 <lambda>
-f 577 583 133 <lambda>
-f 586 610 133 <lambda>
-612 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-f 613 619 134 <lambda>
-621 149 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 622 631 149 <lambda>
-634 130 def main():
-675 131 v, p = Vector(1, 2.5), Point(0.5, 1)
-682 132 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
-721 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-727 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-737 135 late = [Late(3, 4), v]
-741 136 print([a - v for a in late], [a + v for a in late])
-757 137 shapes = [Circle(1), Square(2.5), Circle(0.5)]
-766 138 print([s.area() for s in shapes], sum(s.area() for s in shapes))
-l 782 795
-l 796 799
-804 139 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
-812 140 for d in (0, 0.5, 0.75, 4):
-817 141 found = nearest(shapes, d)
-821 142 print(d, None if found is None else (type(found[0]).__name__, found[1]))
-841 143 print([colour(n) for n in range(4)])
-854 144 some = shapes[0]
-857 145 for s in shapes:
-860 146 if s.area() > some.area():
-881 147 some = s
-884 148 some.size = 7
-898 149 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 635 925 130 main
-928 152 main()
-f 929 933 1 <module>
-g 1072
-1073 152 main()
-g 1077
-1078 152 main()
-g 1082
-1083 152 main()
-g 1087
-1088 152 main()
+546 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 547 556 136 <lambda>
+559 130 def resized(shapes):
+567 131 some = shapes[0]
+576 132 for s in shapes:
+579 133 if s.area() > some.area():
+600 134 some = s
+603 135 some.size = 7
+617 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 560 640 130 resized
+642 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+f 643 650 142 <lambda>
+f 653 660 142 <lambda>
+f 663 670 142 <lambda>
+f 673 679 142 <lambda>
+f 682 706 142 <lambda>
+708 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+f 709 715 143 <lambda>
+718 139 def main():
+750 140 v, p = Vector(1, 2.5), Point(0.5, 1)
+757 141 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
+796 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+802 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+812 144 late = [Late(3, 4), v]
+816 145 print([a - v for a in late], [a + v for a in late])
+832 146 shapes = [Circle(1), Square(2.5), Circle(0.5)]
+841 147 print([s.area() for s in shapes], sum(s.area() for s in shapes))
+l 857 870
+l 871 874
+879 148 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
+887 149 for d in (0, 0.5, 0.75, 4):
+892 150 found = nearest(shapes, d)
+896 151 print(d, None if found is None else (type(found[0]).__name__, found[1]))
+920 152 print([colour(n) for n in range(4)])
+932 153 resized(shapes)
+f 719 933 139 main
+936 156 main()
+f 937 941 1 <module>
+g 1080
+1081 156 main()
+g 1085
+1086 156 main()
 g 1090
-1091 152 main()
-g 1093
-1094 152 main()
-g 1096
-1097 152 main()
-g 1099
-1100 152 main()
-g 1129
-1130 152 main()
-g 1134
-1135 152 main()
-g 1139
-1140 152 main()
+1091 156 main()
+g 1095
+1096 156 main()
+g 1098
+1099 156 main()
+g 1101
+1102 156 main()
+g 1104
+1105 156 main()
+g 1107
+1108 156 main()
+g 1137
+1138 156 main()
 g 1142
-1143 152 main()
-g 1145
-1146 152 main()
-g 1164
-1165 152 main()
-g 1167
-1168 152 main()
-g 1190
-1191 152 main()
-g 1194
-1195 152 main()
-g 1223
-1224 152 main()
-g 1227
-1228 152 main()
-g 1230
-1231 152 main()
-g 1260
-1261 152 main()
-g 1264
-1265 152 main()
-g 1267
-1268 152 main()
+1143 156 main()
+g 1147
+1148 156 main()
+g 1150
+1151 156 main()
+g 1153
+1154 156 main()
+g 1172
+1173 156 main()
+g 1175
+1176 156 main()
+g 1198
+1199 156 main()
+g 1202
+1203 156 main()
+g 1231
+1232 156 main()
+g 1235
+1236 156 main()
+g 1238
+1239 156 main()
+g 1268
+1269 156 main()
+g 1272
+1273 156 main()
+g 1275
+1276 156 main()

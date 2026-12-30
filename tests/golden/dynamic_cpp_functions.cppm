@@ -197,7 +197,7 @@ struct lambda_closure_10 {
 
 // L66: lambda v:
 struct lambda_closure_11 {
-    Any operator()(Any v);
+    Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;
 };

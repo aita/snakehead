@@ -23,8 +23,8 @@ namespace snk::dynamic_yield_from {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator,
-        py::KeyError, py::Object, py::StopIteration, py::ValueError, py::fn, py::list, py::str,
-        py::tuple_of;
+        py::KeyError, py::Object, py::StopIteration, py::ValueError, py::dict, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_yield_from.py";
 
@@ -1195,8 +1195,7 @@ void snk_h_top()
             py::print(use_5);  SNK_CHECK(72);
             // L73: print(use(f({"a": 1}), None))
             Any f_6 = dynamic_yield_from::f;  SNK_KEEP(f_6);
-            Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                    {py::box(str("a")), py::box(Int(1))});  SNK_KEEP(tmp_18); SNK_CHECK(73);
+            Any tmp_18 = py::dyn::boxed(dict<str, Int>{{"a", 1}});  SNK_KEEP(tmp_18); SNK_CHECK(73);
             Any tmp_19 = py::dyn::call(f_6, {tmp_18});  SNK_KEEP(tmp_19); SNK_CHECK(73);
             Any use_6 = dynamic_yield_from::use(tmp_19, tuple_of<Any>{Any()});
                     SNK_KEEP(use_6); SNK_CHECK(73);
