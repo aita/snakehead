@@ -301,6 +301,7 @@ UNTYPED = {
 DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
             ("dynamic_star_calls.py", "$init"), ("dynamic_tuples_put.py", "main"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
+            ("dynamic_enum_isinstance.py", "e"),   # (the base that the first two of its values have)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_protocol_classes.py", "either"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
