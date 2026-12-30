@@ -150,8 +150,8 @@ let variants (m : Names.modinfo) =
                   (* (its own call of itself is of its own type) *)
                   if List.for_all (fun (a, b) -> T.eq_type a b) !l then None else Some (u, !l)) all in
               let ground (_, l) = List.for_all (fun (_, b) -> Trans.tvars b [] = []) l in
-              if not (List.for_all ground instances) && not of_each then begin
-                (* (used by a function of any type too: that one stays, and the units' are beside it) *)
+              if not of_each then begin
+                (* (that of any type stays, and the units' is beside it: one of each type would import the modules of those) *)
                 let l = List.fold_left (fun acc (u, types) ->
                     let key = Trans.within u (fun () -> Trans.type_key types) in
                     if List.mem_assoc key acc then acc else (key, types) :: acc) []
