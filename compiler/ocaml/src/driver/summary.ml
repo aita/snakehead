@@ -69,7 +69,7 @@ let dataclass_line (c : cls) =
   let param (f : field) =
     Printf.sprintf "%s%s: %s%s" (if f.fopts.fkw_only then "*" else "") f.fname (ty_name f.fty)
       (match (f.fopts.ffactory, f.fdefault) with
-       | Some fx, _ -> " = factory " ^ strip_locs (Syntax.Dump.expr fx)
+       | Some fx, _ -> " = factory " ^ strip_locs (Syntax.Dump.expr (H1.Tree.to_syntax fx))
        | None, Some d -> " = " ^ default_text d
        | None, None -> "") in
   let flags = List.filter_map (fun (b, n) -> if b then Some n else None)

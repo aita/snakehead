@@ -9,7 +9,7 @@
    - the four comprehensions are one node, of a kind.
 
    Types in it:
-   - a hint (a parameter's, a variable's, a result's; a type parameter's bound) is in the language of types: [hint], the syntax
+   - a hint (a parameter's, a variable's, a result's; a type parameter's bound; a class's base) is in the language of types: [hint], the syntax
      tree's expression, which Types reads.
    - a type written where a value stands (`Box[int](x)`, `cast(T, x)`, `isinstance(x, T)`, `except E`, a pattern's class) is an
      expression as any other. Only the checker knows that it is a type, from what the names in it stand for; it then reads it as
@@ -146,7 +146,7 @@ and funcdef = {
 
 and classdef = {
   cname : string;
-  bases : expr list;
+  bases : hint list;
   keywords : keyword list;
   cbody : stmt list;
   cdecorators : expr list;
@@ -155,6 +155,8 @@ and classdef = {
 
 and withitem = { context_expr : expr; optional_vars : expr option }
 and handler = { htype : expr option; hname : string option; hbody : stmt list; hloc : loc }
+
+type module_ = { body : stmt list }
 
 let no_loc = S.no_loc
 let type_statement = S.type_statement

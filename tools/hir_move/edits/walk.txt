@@ -11,18 +11,6 @@
 ==
   | A.Comp (kind, xs, gs) -> let xs, gs = comp xs gs in mk (A.Comp (kind, xs, gs))
 @@
-            | A.AnnAssign ({ desc = A.Name (m, _); _ }, { desc = A.Name ("Final", _); _ }, Some v, _) when m = n -> int_value (depth + 1) v
-==
-            | S.AnnAssign ({ desc = S.Name m; _ }, { desc = S.Name "Final"; _ }, Some v, _) when m = n -> int_value (depth + 1) (Lower.of_syntax v)
-@@
-        List.find_map (fun (s : A.stmt) ->
-            match s.s with
-            | S.Ann
-==
-        List.find_map (fun (s : S.stmt) ->
-            match s.s with
-            | S.Ann
-@@
     | x -> go x
     | exception Diag
 ==
@@ -54,13 +42,29 @@ Option.iter hint f.returns;
 ==
 | A.AnnAssign (t, a, v, _) -> e t; hint a; Option.iter e v
 @@
-List.exists assigns_name (Syntax.Ast_walk.children e)
-==
-List.exists assigns_name (children e)
-@@
     | A.Comp (`List, [ x ], gs) -> A.Comp (`List, [ m x ], gens gs)
     | A.Comp (`Set, [ x ], gs) -> A.Comp (`Set, [ m x ], gens gs)
     | A.Comp (`Dict, [ k; v ], gs) -> A.Comp (`Dict, [ m k; m v ], gens gs)
     | A.Comp (`Gen, [ x ], gs) -> A.Comp (`Gen, [ m x ], gens gs)
 ==
     | A.Comp (kind, xs, gs) -> A.Comp (kind, List.map m xs, gens gs)
+@@
+    List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
+==
+    List.iter hint c.bases; List.iter e c.cdecorators; b c.cbody
+@@
+(match ann.desc with A.Name ("TypeAlias", _) -> false
+==
+(match ann.desc with S.Name "TypeAlias" -> false
+@@
+        List.iter expr (c.cdecorators @ c.bases);
+==
+        List.iter expr c.cdecorators;
+@@
+List.iter expr c.bases; List.iter expr c.cdecorators
+==
+List.iter expr (List.map Lower.of_syntax c.bases); List.iter expr c.cdecorators
+@@
+      A.ClassDef { c with bases = List.map m c.bases; cbody = b c.cbody; cdecorators
+==
+      A.ClassDef { c with cbody = b c.cbody; cdecorators

@@ -31,6 +31,8 @@ let type_only_reads : (string, (string * A.loc) list) Hashtbl.t = Hashtbl.create
 
 let error = Syntax.Diag.error
 
+let const_shape e = Decl.const_shape (H1.Lower.of_syntax e)
+
 (* The module's C++ name: the file's name made an identifier (my-prog -> my_prog,
    class -> class_). *)
 let identifier base =
@@ -1047,7 +1049,7 @@ and load_unit ?(again = false) st (u : unit_) =
             ~note:(fun tree ->
                 if not (Stdmods.in_dir u.path) then Hashtbl.replace Dropped_hints.trees u.path (u.display, tree);
                 if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
-            (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
+            (Def_defaults.module_ ~const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
         end
         else
           let ast = if Stdmods.in_dir u.path then ast else Syntax.Local_classes.without_hooks ast in
@@ -1061,7 +1063,7 @@ and load_unit ?(again = false) st (u : unit_) =
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
-          Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
+          Def_defaults.module_ ~const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -3697,7 +3699,7 @@ and load_program_once ~first ~again ~project source : program =
   all_classes := [];
   attr_checks := [];
   Check.reflect_checks := [];
-  H1.Lower.reset ();
+  H1.Walk.var_cache := [];
   program_reflects := false;
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();

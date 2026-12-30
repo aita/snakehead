@@ -1,0 +1,73 @@
+@@
+{ A.desc = A.Name (en.ename, _); loc = s.sloc }
+==
+{ S.desc = S.Name en.ename; loc = s.sloc }
+@@
+      let cname = { A.desc = A.Name (cls.cname, _); loc = s.sloc } in
+==
+      let cname = { S.desc = S.Name cls.cname; loc = s.sloc } in
+@@
+          let names = List.map (fun (t : A.type_param) -> A.mk (A.Name (t.tname, A.Made)) s.sloc) tps in
+          A.mk (A.Subscript (cname, (match names with [ n ] -> n | ns -> A.mk (A.Tuple ns) s.sloc))) s.sloc in
+==
+          let names = List.map (fun (t : A.type_param) -> S.mk (S.Name t.tname) s.sloc) tps in
+          S.mk (S.Subscript (cname, (match names with [ n ] -> n | ns -> S.mk (S.Tuple ns) s.sloc))) s.sloc in
+@@
+let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.expr) =
+==
+let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.hint) =
+@@
+not (generic && List.exists (fun (t : A.type_param) -> W.exists_expr (fun (e : A.expr) -> A.is_name t.tname e) ann) f.type_params)
+==
+not (generic && List.exists (fun (t : A.type_param) -> SW.exists_expr (fun (e : A.hint) -> e.desc = S.Name t.tname) ann) f.type_params)
+@@
+Some { ann with desc = A.Name (tname, A.Made) }
+==
+Some { ann with desc = S.Name tname }
+@@
+returns = Some (e (A.Name ("int", A.Made)));
+==
+returns = Some (S.mk (S.Name "int") sloc);
+@@
+        let t = ann_ty menv v in
+        if t = TNone
+==
+        let t = ann_ty menv (A.as_hint v) in
+        if t = TNone
+@@
+Some (_, xs) -> xs | None -> [] in
+==
+Some (_, xs) -> List.map Lower.of_syntax xs | None -> [] in
+@@
+-> Some [ ann_ty menv t ]
+==
+-> Some [ ann_ty menv (A.as_hint t) ]
+@@
+Def_defaults.checking := Some d;
+==
+Def_defaults.checking := Some (A.to_syntax d);
+@@
+let is_overload_dec = Syntax.Overloads.is_overload
+==
+let is_overload_dec d = Syntax.Overloads.is_overload (A.to_syntax d)
+@@
+(snd (Stdmods.split_cpp f.decorators));
+==
+(snd (split_cpp f.decorators));
+@@
+let cpp, decorators = Stdmods.split_cpp f.decorators in
+==
+let cpp, decorators = split_cpp f.decorators in
+@@
+(Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc));
+==
+(Option.map Lower.of_body (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc)));
+@@
+let is_overload_dec d = Syntax
+==
+(* the decorators apart: a standard module's @cpp(...), and the others *)
+let split_cpp (ds : A.expr list) =
+  let cpp, _ = Stdmods.split_cpp (List.map A.to_syntax ds) in
+  (cpp, if cpp = None then ds else List.filter (fun d -> not (Stdmods.is_cpp_decorator (A.to_syntax d))) ds)
+
+let is_overload_dec d = Syntax

@@ -24,9 +24,6 @@ module Lower = H1.Lower
 
 let error = Syntax.Diag.error
 
-(* a function's or a method's body: its record holds the syntax tree still *)
-let body_of (f : S.funcdef) = Lower.body f.body
-
 (* the type that an expression writes, where a value stands *)
 let written_type menv (e : A.expr) = ann_ty menv (A.as_hint e)
 
@@ -228,7 +225,7 @@ let frame_summary_attribute loc (c : cls) attr =
 (* Each module's AST body, by C++ module name: another member's check may follow one of its
    classes first (ensure_fields in an import cycle), and W.module_body must then be that
    module's body (its names, its global declarations). Filled as each module's phases begin. *)
-let module_bodies : (string, S.stmt list) Hashtbl.t = Hashtbl.create 8
+let module_bodies : (string, A.stmt list) Hashtbl.t = Hashtbl.create 8
 
 (* The set constants of each, made when the first is met (Ast_walk.shared_sets) *)
 let module_sets : (string, (string list, A.expr list) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
@@ -244,8 +241,8 @@ let def_time_var_read loc n =
   let read_later =
     if field then Printf.sprintf "make the field with field(default_factory=lambda: %s), or default it to None and set it in __post_init__" n
     else Printf.sprintf "read it in the body (a default of None, then `x = %s if x is None else x`)" n in
-  match SW.final_value n with
-  | Some { desc = S.Tuple _; _ } ->
+  match W.final_value n with
+  | Some { desc = A.Tuple _; _ } ->
     (* only a Final of a scalar is a constant (Ast_walk.final_scalar) *)
     error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but only a Final of an int, float, bool or str is a constant yet, so a tuple is a variable here: write the tuple itself in the default, or %s" n where n read_later
   | Some _ ->
@@ -766,7 +763,7 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name (n, _); _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
-  (* what random.choice() is given in typed code (Dynamic.of_sequence): a list, or a list of the items of a str or a tuple *)
+  (* what random.choice() is given in typed code (W.of_sequence): a list, or a list of the items of a str or a tuple *)
   | A.Call ({ desc = A.Name ("_vars_in_any_order", _); _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_vars.py) *)
     program_reflects := true;
     dyn_vars ~any_order:true loc (to_any a.loc (check_expr fs a))
@@ -1460,7 +1457,7 @@ and is_quiet fs (e : A.expr) = match e.desc with
     (match fs.self_cls with
      | Some c when is_self fs { e with desc = A.Name ("self", A.Made) } && not fs.in_init && find_field c x <> None ->
        (match find_method c "__init__" with
-        | Some m -> List.mem x (Dynamic.assigned_fields ~surely:true m.mast.body)
+        | Some m -> List.mem x (W.init_fields ~surely:true m.mast.body)
         | None -> false)
      | _ -> false)
   | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _ | A.Float _); _ }) -> true
@@ -2100,7 +2097,7 @@ and set_display (elts : A.expr list) : A.expr list * bool =
     let shared = match Hashtbl.find_opt module_sets !cur_mod with
       | Some t -> t
       | None ->
-        let t = match Hashtbl.find_opt module_bodies !cur_mod with Some b -> W.shared_sets (Lower.body b) | None -> Hashtbl.create 1 in
+        let t = match Hashtbl.find_opt module_bodies !cur_mod with Some b -> W.shared_sets b | None -> Hashtbl.create 1 in
         Hashtbl.replace module_sets !cur_mod t;
         t in
     let first = Option.value (Hashtbl.find_opt shared key) ~default:kept in
@@ -2468,7 +2465,7 @@ and check_name fs loc n =
        | None -> x)
      | _ -> x)
   | None ->
-    if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n && List.mem n (SW.rebound_globals !W.module_body) then
+    if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n && List.mem n (W.rebound_globals !W.module_body) then
       (* a function may have assigned it through `global` before this line: CPython reads that *)
       error loc "module variable %s is read here before the top's own assignment of it; a function that assigns it through `global` may have run first, which this check does not follow: not supported (a compile-time difference; assign %s at the top before this line)" n n
     else if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
@@ -2480,7 +2477,7 @@ and check_name fs loc n =
     else if n = "self" && fs.self_cls <> None && fctx.binding = Instance then begin
       (* (what an inner function reads is the variable, which the method may bind again before the call) *)
       (match fctx.meth with
-       | Some m when fs.outer <> None && Hashtbl.mem (W.assigned_names (body_of m.mast)) "self" ->
+       | Some m when fs.outer <> None && Hashtbl.mem (W.assigned_names m.mast.body) "self" ->
          error loc "self read in a function inside a method that assigns self is not supported yet: give the variable another name"
        | _ -> ());
       (* in a closure: captured, by it and by the closures it is in *)
@@ -2509,7 +2506,7 @@ and check_name fs loc n =
             error loc "%s, whose types are inferred, is used as a function value of %d parameter(s) but has %d: not supported yet (a compile-time difference: mypy accepts it); add hints to %s"
               f.name (List.length tys) (List.length f.fsig.params) f.name;
           template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
-            ~in_init:false ~body:(body_of f.fast) ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
+            ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
         mk (FuncRef f) (function_value (f.fmod ^ "." ^ f.name) f.name call) loc
       | Some (GFunc f) when gc_function "collect" f -> collected_count loc
       | Some (GFunc f) when dynamic_now () && Stdmods.is_std_module f.fmod && f.fmod <> !cur_mod && called_as_value fs loc n f <> None ->
@@ -2861,9 +2858,9 @@ and const_getter fs loc (o : cls) attr =
         if not (List.exists (fun (x : const) -> x.kname = attr) k.classvars || List.mem_assoc attr k.moved) then
           error k.cloc "%s.%s, a constant of the class %s, is something else in %s: not supported" root.cname attr root.cname k.cname;
         let l = k.cloc in
-        let args = { S.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
+        let args = { A.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
                      kw_defaults = []; kwarg = None; defaults = [] } in
-        let mast = { S.fname = name; fargs = args; body = []; decorators = [ S.mk (S.Name "classmethod") l ]; returns = None; type_params = []; is_async = false } in
+        let mast = { A.fname = name; fargs = args; body = []; decorators = [ A.mk (A.Name ("classmethod", A.Made)) l ]; returns = None; type_params = []; is_async = false } in
         let value = expect_ty l ~target:ret (constant_value fs l k attr) in
         let m = { mname = name; mcls = k; msig = { params = []; ret }; mbody = [ mk_stmt (Return (Some value)) l ]; mloc = l; mdoc = None; mast;
                   mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
@@ -3383,7 +3380,7 @@ and field_of_implicit_init (c : cls) attr =
               | _ -> [] in
             own @ List.concat_map values (W.blocks s)) body in
       let init = m.mcls.cname ^ ".__init__" in
-      match values (body_of m.mast) with
+      match values m.mast.body with
       | [] -> None
       | vs ->
         (* the parameter the field is assigned from, where it is one without a hint *)
@@ -3571,7 +3568,7 @@ and calls_own_operator op (a : expr) (b : expr) =
     let found = ref false in
     let rec expr (e : A.expr) = (match e.desc with A.Name ("NotImplemented", _) -> found := true | _ -> ()); List.iter expr (W.children e) in
     let rec stmt (s : A.stmt) = List.iter expr (W.own_exprs s); List.iter (List.iter stmt) (W.blocks s) in
-    List.iter stmt (body_of m.mast); !found in
+    List.iter stmt m.mast.body; !found in
   match a.ty, names with
   | TClass c, Some (n, r) when dynamic_now () && dyn_object a && c.ckind = CKPlain && not c.value && c.chost = None && c.tparams = [] && c.targs = []
                                && Hashtbl.mem dynamic_mods c.cmod && not (Dynamic.is_stored n || Dynamic.is_stored r) ->
@@ -4824,7 +4821,7 @@ and shown_class fs (params : param list) (args : A.expr list) (xs : expr list) =
     List.map2 (fun p (x : expr) ->
         if p.pname <> Dunders.shown_param then x
         else mk (Str (class_text fs n)) TStr f.loc) params xs
-  | ({ desc = A.Attribute (o, "default_factory"); _ } as f) :: _ when W.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
+  | ({ desc = A.Attribute (o, "default_factory"); _ } as f) :: _ when Dunders.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
     let shown = check_expr fs { f with desc = A.Attribute (o, "_shown") } in
     List.map2 (fun p (x : expr) -> if p.pname = Dunders.shown_param then shown else x) params xs
   | _ -> xs
@@ -5036,9 +5033,9 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
 and name_value fs n =
   let top = match !top_scope with Some t -> t == fs | None -> false in
   if List.mem n fs.param_names then None   (* bound by the call too *)
-  else if Hashtbl.mem fs.local_names n && not top then Option.map Lower.of_syntax (Re_groups.single_value (Lower.back_block fs.body_ast) n)
+  else if Hashtbl.mem fs.local_names n && not top then Re_groups.single_value fs.body_ast n
   else if lookup_local fs n <> None && not top then None
-  else Option.map Lower.of_syntax (Re_groups.single_value !W.module_body n)
+  else Re_groups.single_value !W.module_body n
 
 (* The groups of the pattern [p] gives re's functions (Re_groups), a literal or a name bound to one,
    or to re.compile() of one; None where nothing says *)
@@ -5149,7 +5146,7 @@ and called_only n (def : A.stmt) body =
   let used = W.exists_expr (fun x -> A.is_name n x) in
   let rec names (s : A.stmt) = match s.s with
     | A.FunctionDef f -> List.exists names f.body || List.exists used (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults @ f.decorators)
-    | A.ClassDef c -> List.exists names c.cbody || List.exists used (c.bases @ c.cdecorators)
+    | A.ClassDef c -> List.exists names c.cbody || List.exists used (List.map Lower.of_syntax c.bases @ c.cdecorators)
     | _ -> List.exists used (W.own_exprs s) || List.exists (List.exists names) (W.blocks s) in
   let rec stmt (s : A.stmt) = s == def || match s.s with
     | A.FunctionDef _ | A.ClassDef _ -> not (names s)
@@ -5289,7 +5286,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     | TOptional (TClass _ | TFunc _) -> error loc "this value may be None: test `is not None` first"
     (* type(self)(...) in a method that names Self: as cls(...), so that a class of a module checked
        later is made too *)
-    | TType (TClass k) when Decl.type_self (A.to_syntax f) && fctx.self_type && fctx.binding = Instance && fs.outer = None
+    | TType (TClass k) when Decl.type_self f && fctx.self_type && fctx.binding = Instance && fs.outer = None
                             && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws
                             && (Decl.makes_itself k || find_method k (Decl.maker_name k (List.length args) (List.filter_map (fun (k : A.keyword) -> k.arg) kws)) <> None) ->
       cls_call ~recv:(check_expr fs (A.mk (A.Name ("self", A.Made)) loc)) fs loc args kws
@@ -7109,7 +7106,7 @@ and sized fs (e : A.expr) =
       let own n = match find_method c n with Some m -> m.mcls.chost = None && not (Dunders.trusted m.mcls) | None -> false in
       own "__iter__" && own "__len__"
     | _ -> false in
-  if W.may_iterate ~builtin:(builtin_name fs) e && asks (check_expr fs e).ty then
+  if Dunders.may_iterate ~builtin:(builtin_name fs) e && asks (check_expr fs e).ty then
     A.mk (A.Call (A.mk (A.Name (Hidden.builtin "iter and len", A.Made)) e.loc, [ e ], [])) e.loc
   else e
 
@@ -7641,7 +7638,7 @@ and executor_submit fs loc (ex : expr) (args : A.expr list) (kws : A.keyword lis
       let tys = implicit_args ~fkey fs loc fn.name ps rest [] in
       List.iteri (fun i t -> sendable (List.nth rest i) (List.nth ps i) t) tys;
       let r = template_instance loc ~fkey ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
-          ~in_init:false ~body:(body_of fn.fast) ~params:ps ~is_gen:false tys in
+          ~in_init:false ~body:fn.fast.body ~params:ps ~is_gen:false tys in
       call_builtin JobSubmit (TJob r) loc [ ex; fx ]
     end else
       let xs = List.map2 (fun (a : A.expr) (p : param) ->
@@ -7951,7 +7948,7 @@ and set_by_init (c : cls) attr =
   let sets (m : meth) = m.mname = "__init__" && List.exists (fun (s : A.stmt) -> match s.s with
       | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> match t.desc with A.Attribute ({ desc = A.Name ("self", _); _ }, n) -> n = attr | _ -> false) ts
       | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name ("self", _); _ }, n); _ }, _, Some _, _) -> n = attr
-      | _ -> false) (body_of m.mast) in
+      | _ -> false) m.mast.body in
   let rec go (c : cls) = c.dataclass || List.exists sets c.methods || (match c.base with Some b -> go (generic_of b) | None -> false) in
   go (generic_of c)
 
@@ -8182,10 +8179,10 @@ and struct_typed m = struct_module m && !cur_mod <> m && not (dynamic_now ())
 (* What the module [m] assigns its variable [n], where it does once, at its top: the expression
    and that module *)
 and assigned_once m n =
-  let body = if m = !cur_mod then !SW.module_body else Option.value (Hashtbl.find_opt module_bodies m) ~default:[] in
-  if List.mem n (SW.rebound_globals body) then None
-  else match List.filter (fun s -> Hashtbl.mem (SW.assigned_names [ s ]) n) body with
-    | [ { S.s = S.Assign ([ { desc = S.Name _; _ } ], x) | S.AnnAssign ({ desc = S.Name _; _ }, _, Some x, _); _ } ] -> Some (m, Lower.of_syntax x)
+  let body = if m = !cur_mod then !W.module_body else Option.value (Hashtbl.find_opt module_bodies m) ~default:[] in
+  if List.mem n (W.rebound_globals body) then None
+  else match List.filter (fun s -> Hashtbl.mem (W.assigned_names [ s ]) n) body with
+    | [ { A.s = A.Assign ([ { desc = A.Name _; _ } ], x) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some x, _); _ } ] -> Some (m, x)
     | _ -> None
 
 (* ... of a module variable. Hir.var.vglobal is set after the top is checked, and a function
@@ -8620,7 +8617,7 @@ and ints_source fs (e : A.expr) = match e.desc with
     let v = A.mk (A.Name (Hidden.elt, A.Made)) e.loc in
     { e with desc = A.Comp (`List, [ v ], [ { A.target = v; iter = e; ifs = [] } ]) }
   (* (a memoryview gives its bytes, which are not its items where it is cast) *)
-  | _ when W.may_iterate ~builtin:(builtin_name fs) e && Bytes_check.is_view (check_expr fs e).ty -> e
+  | _ when Dunders.may_iterate ~builtin:(builtin_name fs) e && Bytes_check.is_view (check_expr fs e).ty -> e
   | _ -> as_list_arg fs e
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -9269,7 +9266,7 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when read && not (is_property m) -> error loc "super().%s of a method as a value is not supported yet: call it" attr
   | Some m when m.mhost <> None && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) ->
     error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
-  | Some m when not (dynamic_now ()) && m.msig.ret <> TNone && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) && Stdmods.gives_none m.mast.body ->
+  | Some m when not (dynamic_now ()) && m.msig.ret <> TNone && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) && W.gives_none m.mast.body ->
     error loc "super().%s of an abstract method without a body: it gives None in CPython, no %s (as mypy: give %s.%s a body)" attr (ty_name m.msig.ret) m.mcls.cname attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
@@ -9661,7 +9658,7 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
         | A.Return (Some e) when is_it e -> statements_too
         | _ -> List.exists (W.exists_expr is_it) (W.own_exprs s)) || List.exists (List.exists stmt) (W.blocks s) in
     List.exists stmt body in
-  if !typed_only && declines ~statements_too:(List.exists (fun (p : param) -> p.pty = TAny) m.msig.params) (body_of m.mast) then
+  if !typed_only && declines ~statements_too:(List.exists (fun (p : param) -> p.pty = TAny) m.msig.params) m.mast.body then
     error loc "whether %s.%s gives NotImplemented is known only when it runs" c.cname name;
   if implicit_meth m then
     mk (Call (Method m, b :: List.map snd args, order)) (instantiate_method fs loc m (List.map (fun (_, (x : expr)) -> x.ty) args)) loc
@@ -10222,7 +10219,7 @@ and home_env fs home =
 and objects_path (e : A.expr) = match e.desc with
   | A.Name _ -> true
   | A.Attribute (b, _) -> objects_path b
-  | A.Subscript (b, i) -> objects_path b && (objects_path i || W.is_constant i)
+  | A.Subscript (b, i) -> objects_path b && (objects_path i || Dunders.is_constant i)
   | _ -> false
 and objects_function fs (fn : func) (args : A.expr list) =
   match args with
@@ -10449,7 +10446,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let pt = pt_of i how in
       let a = match pt with
         | (TIter _ | TOptional (TIter _)) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home -> enum_as_list fs a
-        | TList _ when how = `One && Option.fold ~none:false ~some:(fun m -> Dynamic.chooses m name) home -> Lower.of_syntax (Dynamic.of_sequence (A.to_syntax a))
+        | TList _ when how = `One && Option.fold ~none:false ~some:(fun m -> Dynamic.chooses m name) home -> W.of_sequence a
         | _ -> a in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
@@ -11129,7 +11126,7 @@ and make_closure fs inner name loc params ret body =
            reads the variable when it runs; nonlocal in the closure: the closure writes it *)
         if n > 1 || List.mem v.vname inner.nonlocals then box fs loc v)
     inner.captures;
-  let fast = { S.fname = name; fargs = { S.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
+  let fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                           kwarg = None; defaults = [] };
                 body = []; decorators = []; returns = None; type_params = fctx.type_params; is_async = false } in
   let fn = make_func ~body:(share_targets body) ~captures:inner.captures ?captures_self:(if inner.uses_self then inner.self_cls else None)
@@ -11253,7 +11250,7 @@ and init_sets_args (c : cls) =
         | Some _, _ -> true
         | None, A.Return _ -> false
         | None, _ -> top rest) in
-    top (body_of m.mast)
+    top m.mast.body
     && (match m.mcls.base with
         | Some b when b.cbuiltin -> true
         | Some b -> (match find_method b "__init__" with None -> true | Some _ -> init_sets_args b)
@@ -11313,7 +11310,7 @@ and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
   let builtin_types = [ "int"; "float"; "str"; "bool"; "bytes"; "bytearray"; "object"; "list"; "dict"; "set"; "frozenset"; "tuple"; "type"; "complex" ] in
   let unsupported (e : S.expr) = error e.loc "get_type_hints() of %s: this annotation is not supported yet" c.cname in
   let rec strip g (e : S.expr) = match e.desc with
-    | S.Constant (S.Str s) -> strip g (SW.parse_string_annotation e.loc s)
+    | S.Constant (S.Str s) -> strip g (W.parse_string_annotation e.loc s)
     | S.Subscript ({ desc = S.Name n; _ }, { desc = S.Tuple (x :: _); _ }) when Hashtbl.find_opt g n = Some (GTyping "Annotated") -> strip g x
     | _ -> e in
   (* what a name of the annotation stands for, in its class's module *)
@@ -11387,13 +11384,13 @@ and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
   List.iter (fun (k : cls) ->
       let g = match Hashtbl.find_opt pctx.module_globals k.cmod with Some g -> g | None -> fs.menv.globals in
       let body = match Hashtbl.find_opt module_bodies k.cmod with Some b -> b | None -> [] in
-      let def = List.find_map (fun (s : S.stmt) -> match s.s with
-          | S.ClassDef d when d.cname = k.cname -> Some d | _ -> None) body in
+      let def = List.find_map (fun (s : A.stmt) -> match s.s with
+          | A.ClassDef d when d.cname = k.cname -> Some d | _ -> None) body in
       match def with
       | None -> error loc "get_type_hints() of %s: the class statement of %s is not found" c.cname k.cname
       | Some d ->
-        List.iter (fun (s : S.stmt) -> match s.s with
-            | S.AnnAssign ({ desc = S.Name n; _ }, ann, _, true) ->
+        List.iter (fun (s : A.stmt) -> match s.s with
+            | A.AnnAssign ({ desc = A.Name (n, _); _ }, ann, _, true) ->
               let v = value g ann in
               if List.mem_assoc n !entries then entries := List.map (fun (m, x) -> if m = n then (m, v) else (m, x)) !entries
               else entries := !entries @ [ (n, v) ]
@@ -11441,8 +11438,8 @@ and reflect_method ?(as_method = false) fs loc (o : A.expr) (n : A.expr) (r : A.
     if as_method then raise_ "TypeError" [ str_ "reflect.as_method() takes a bound method" ]
     else raise_ "TypeError" [ str_ ("'" ^ m ^ "' of '"); cls_name; str_ "' is not a method" ] in
   let other_sig m = raise_ "TypeError" [ str_ ("method '" ^ m ^ "' of '"); cls_name; str_ ("' is not a " ^ sig_text) ] in
-  let is_static (m : meth) = List.exists (fun (d : S.expr) -> match d.desc with
-      | S.Name ("staticmethod" | "classmethod") -> true | _ -> false) m.mast.decorators in
+  let is_static (m : meth) = List.exists (fun (d : A.expr) -> match d.desc with
+      | A.Name (("staticmethod" | "classmethod"), _) -> true | _ -> false) m.mast.decorators in
   (* what [m] gives, read on o (narrowed to [k] where k is a subclass of c) *)
   let answer (k : cls) (mname : string) =
     match find_field k mname, find_method k mname with
@@ -11666,7 +11663,7 @@ and fill_factories (c : cls) (params : param list) (xs : expr list) =
         (* (the dataclass whose __init__ this is: [c], or the one it inherits it from) *)
         let rec made_by (d : cls) =
           match List.find_opt (fun f -> Syntax.Own_member.unmarked f.fname = p.pname) (generic_of d).dfields, d.base with
-          | Some { fopts = { ffactory = Some fx; _ }; _ }, _ -> factory_value d p.pty (Lower.of_syntax fx)
+          | Some { fopts = { ffactory = Some fx; _ }; _ }, _ -> factory_value d p.pty fx
           | _, Some b -> made_by b
           | _, None -> assert false in
         made_by c) params xs
@@ -12163,7 +12160,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        (* (a method's binding is set by its caller, instantiate_method) *)
        with_binding (if self_cls = None then function_binding params else fctx.binding) @@ fun () ->
        let fs' = make_scope ~function_scope:true menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
-       (match self_cls with Some c when in_init -> init_shape c (Lower.back_block body) | _ -> ());
+       (match self_cls with Some c when in_init -> init_shape c body | _ -> ());
        ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)));
        if i.binding = None && not i.skipped then i.binding <- no_vote ()
      with ex ->
@@ -12307,9 +12304,9 @@ and reuse_instance key : ty option =
       Some r)
 
 and implicit_call fs loc (fn : func) args kws =
-  let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) ~body:(body_of fn.fast) fs loc fn.name fn.fsig.params args kws in
+  let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) ~body:fn.fast.body fs loc fn.name fn.fsig.params args kws in
   let r = template_instance loc ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
-      ~in_init:false ~body:(body_of fn.fast) ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret tys in
+      ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret tys in
   mk (Call (Func fn, [], [])) r loc
 
 and instantiate_method fs loc (m : meth) tys =
@@ -12318,16 +12315,16 @@ and instantiate_method fs loc (m : meth) tys =
   with_method m @@ fun () -> with_binding (method_binding m) @@ fun () ->
   with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
-    ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:(body_of m.mast)
+    ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
     ~params:m.msig.params ~is_gen:false ~declared:m.msig.ret ~no_vote:(fun () -> given_by_family fs loc m tys) tys
 
 (* What a method of dynamic code that only raises gives: it has no result of its own, so it says nothing of what a call
    of one of its family gives. The first below it, or else above, that gives something says it; None: none does *)
 and given_by_family fs loc (m : meth) tys : ty option =
-  let raises (m : meth) = match List.rev (body_of m.mast) with
+  let raises (m : meth) = match List.rev m.mast.body with
     | { A.s = A.Raise _; _ } :: _ ->
       let rec returns (s : A.stmt) = (match s.s with A.Return _ -> true | A.FunctionDef _ | A.ClassDef _ -> false | _ -> List.exists (List.exists returns) (W.blocks s)) in
-      not (List.exists returns (body_of m.mast))
+      not (List.exists returns m.mast.body)
     (* (an abstract one without a body: no class that leaves it so is made (Stdmods.missing_abstract), and none asks super() for it) *)
     | body -> Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls m.mname)
               && List.for_all (fun (s : A.stmt) -> match s.s with A.Pass | A.Expr { desc = A.Constant _; _ } -> true | _ -> false) body in
@@ -12342,7 +12339,7 @@ and given_by_family fs loc (m : meth) tys : ty option =
         | A.Attribute ({ desc = A.Name (c, _); _ }, n) -> n = m.mname && c <> "self"
         | _ -> false) || List.exists asks (W.children e) in
     let rec runs (s : A.stmt) = List.exists asks (W.stmt_exprs s) || List.exists (List.exists runs) (W.blocks s) in
-    if List.exists (fun (o : meth) -> List.exists runs (body_of o.mast)) (below m.mcls) then None else
+    if List.exists (fun (o : meth) -> List.exists runs o.mast.body) (below m.mcls) then None else
     let rec awaited (c : cls) = Option.value (Hashtbl.find_opt Implicit.based_on c.cname) ~default:0 > List.length c.subclasses || List.exists awaited c.subclasses in
     match List.find_map (fun (o : meth) ->
         if raises o || List.length o.msig.params <> List.length tys then None
@@ -12357,7 +12354,7 @@ and given_by_family fs loc (m : meth) tys : ty option =
 (* A call of an implicit method: its instance, and the same instance of each override (an
    override family shares one signature). *)
 and implicit_method_call fs loc (b : expr) (m : meth) args kws =
-  let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) ~body:(body_of m.mast) fs loc m.mname m.msig.params args kws in
+  let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) ~body:m.mast.body fs loc m.mname m.msig.params args kws in
   let r = instantiate_method fs loc m tys in
   (* the family: the topmost definition of the name and every override below it *)
   let rec up (c : cls) = match c.base with
@@ -13004,7 +13001,7 @@ and check_stmt_as fs (st : A.stmt) : stmt list =
    code must show it ([written]: d as the program writes it). *)
 and decorated_class fs loc (e : A.expr) (written : A.expr) =
   let shown (d : A.expr) ~called = match d.desc with
-    | A.Name (n, _) -> (match global_of fs n with Some (GFunc f) -> Syntax.Decorate.gives_back ~called f.fast | _ -> false)
+    | A.Name (n, _) -> (match global_of fs n with Some (GFunc f) -> Syntax.Decorate.gives_back ~called (Lower.back_def f.fast) | _ -> false)
     | _ -> false in
   let ok = match written.desc with A.Call (d, _, _) -> shown d ~called:true | _ -> shown written ~called:false in
   if not ok then
@@ -13184,7 +13181,7 @@ and bound_super fs loc shown (m : meth option) args kws =
   let bind, kws = List.partition (fun (k : A.keyword) -> k.arg = Some Dynamic.bind_keyword) kws in
   let str s = e (A.Constant (A.Str s)) in
   let held = Printf.sprintf "_super_args_%d_%d" loc.line loc.col in
-  let params, defaults = match m with Some m -> (m.msig.params, List.map (Option.map Lower.of_syntax) (Decl.default_exprs m.mast)) | None -> ([], []) in
+  let params, defaults = match m with Some m -> (m.msig.params, Decl.default_exprs m.mast) | None -> ([], []) in
   let kinds = String.concat "" (List.map (fun p -> match p.pkind with PosOnly -> "p" | Positional -> "n" | VarArgs -> "*" | KwOnly -> "k" | KwArgs -> "K") params) in
   let call = e (A.Call ((match bind with k :: _ -> k.value | [] -> e (A.Name (Dynamic.bind_name, A.Made))),
                         [ str shown; e (A.List (List.map (fun p -> str p.pname) params)); str kinds;
@@ -13388,7 +13385,7 @@ and once fs value (e : A.expr) : A.expr * stmt list =
   let kept = match e.desc with
     | A.Constant _ -> true
     | A.Name (n, _) -> (
-      (not (W.assigns_name value))
+      (not (Dunders.assigns_name value))
       && match lookup_local fs n with
       | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
       | None -> n = "self" && fs.self_cls <> None)
@@ -13748,11 +13745,11 @@ and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
   (* what [value] may assign another object to while it runs is held: anything but a constant, and
      a local that only this function's statements assign (kept as it is, for its narrowing) *)
   let kept (e : A.expr) =
-    W.is_constant e
+    Dunders.is_constant e
     || (match e.desc with
         | A.Name ("self", _) when fs.self_cls <> None && lookup_local fs "self" = None -> true
         | A.Name (n, _) -> (
-          (not (W.assigns_name value))
+          (not (Dunders.assigns_name value))
           && match lookup_local fs n with
           | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
           | None -> false)
@@ -14608,7 +14605,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             if dynamic_now () && unbind <> None then v.cname_ <- Hidden.scoped_cpp n h.hloc;
             let saved = fs.scoped in
             if renamed = None || not (List.exists in_loop h.hbody || List.mem n (W.nested_nonlocals fs.body_ast)
-                                     || (at_top && List.mem n (SW.rebound_globals !W.module_body))) then fs.scoped <- (n, v) :: fs.scoped;
+                                     || (at_top && List.mem n (W.rebound_globals !W.module_body))) then fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
@@ -15610,7 +15607,7 @@ and nested_def fs loc (f : A.funcdef) =
       mk (Local hv) t d.loc
     end in
   let hinted_param (x : A.arg) t = let v = new_var x.name t in note_param v x; v in
-  note_ret (Lower.back_def f);
+  note_ret f;
   let make (x : A.arg) t kind d = { pname = x.name; pty = t; pdefault = Option.map (default x t) d; pvar = hinted_param x t; pkind = kind } in
   let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
   let nargs = List.length positional and ndefaults = List.length a.defaults in
@@ -15719,7 +15716,7 @@ and nested_generator fs loc (f : A.funcdef) =
     (* in a method: the object through a local, captured as any other *)
     let held = "_gen_self" in
     let f' = match (Syntax.Mangle.stmt (fun n -> if n = "self" then held else n) { S.s = S.FunctionDef (Lower.back_def f); sloc = loc }).s with
-      | S.FunctionDef f' -> Lower.def f' | _ -> assert false in
+      | S.FunctionDef f' -> Lower.of_def f' | _ -> assert false in
     let set = if lookup_local fs held <> None then []
       else check_stmt fs { A.s = A.Assign ([ A.mk (A.Name (held, A.Made)) loc ], A.mk (A.Name ("self", A.Made)) loc); sloc = loc } in
     set @ nested_generator fs loc f'
@@ -15732,9 +15729,9 @@ and nested_generator fs loc (f : A.funcdef) =
   let params = List.map (fun (x : A.arg) ->
       let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
       { pname = x.name; pty = t; pdefault = None; pvar = (let v = new_var x.name t in note_param v x; v); pkind = Positional }) a.args in
-  note_ret (Lower.back_def f);
+  note_ret f;
   let ret = match f.returns with Some r -> if type_is_of fs.menv r <> None then TBool else ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
-  let fsig, generator = generator_of loc (Lower.back_def f) { params; ret } in
+  let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
   note_var var;   (* (a def, not a value of unknown making: Types.to_any) *)
   let inner = closure_scope ~gen_elt:generator fs ~ret:fsig.ret params f.body in
@@ -15759,7 +15756,7 @@ and nested_generator fs loc (f : A.funcdef) =
   Syntax.Ctxmgr.name_source name loc.line (Option.value (Syntax.Ctxmgr.source_name f.fname loc.line) ~default:f.fname);   (* (what CPython calls it) *)
   let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) inner.captures in
   let lifted = make_func ~body:(share_targets body) ?generator ~fmod:!cur_mod ~name ~fsig:{ fsig with params = cap_params @ params } ~floc:loc
-      { (Lower.back_def f) with fname = name } in
+      { f with fname = name } in
   mctx.lifted <- mctx.lifted @ [ lifted ];
   (* the closure: it makes the generator *)
   let args = List.map (fun (v : var) -> mk (Local v) v.vty loc) inner.captures
@@ -16099,7 +16096,7 @@ and items_taken fs (x : expr) : expr =
    whose values the comprehension takes as a loop over it does *)
 and iterator_arg fs (e : A.expr) =
   (match e.desc with A.Call ({ desc = A.Name (n, _); _ }, _, _) -> n = Hidden.builtin "iter and len" | _ -> false) ||
-  (W.may_iterate ~builtin:(builtin_name fs) e
+  (Dunders.may_iterate ~builtin:(builtin_name fs) e
    && (match (check_expr fs e).ty with
        | TIter _ | TGen _ -> true
        | t -> Dunders.find t "__iter__" <> None || Dunders.host_container t <> None)) ||
@@ -16259,7 +16256,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
           | A.Assign ([ { desc = A.Attribute ({ desc = A.Name ("self", _); _ }, g); _ } ], v) when g = f && empty_container v -> Some v
           | A.FunctionDef _ | A.ClassDef _ -> None
           | _ -> List.find_map (List.find_map stored) (W.blocks s) in
-        List.find_map (fun (m : meth) -> List.find_map stored (body_of m.mast)) c.methods in
+        List.find_map (fun (m : meth) -> List.find_map stored m.mast.body) c.methods in
     let x = match partial_value ~none_first:(filled <> None) fs (Option.value filled ~default:value) ~key ~stmt:loc ~target:("self." ^ f) with
       | Some x -> x
       | None -> unwiden (check_expr fs value) in
@@ -16348,7 +16345,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     let factory = { target with desc = A.Attribute (a_name tmp b.loc, "default_factory") } in
     let shown = match value.desc with
       | A.Name (n, _) when class_as_callable fs n -> A.mk (A.Constant (A.Str (class_text fs n))) value.loc
-      | A.Attribute (o, "default_factory") when W.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
+      | A.Attribute (o, "default_factory") when Dunders.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
         A.mk (A.Attribute (o, "_shown")) value.loc
       | _ -> A.mk (A.Constant (A.Str "<function>")) value.loc in
     (* v first, then obj *)
@@ -17009,7 +17006,7 @@ and with_body_context menv (tps : A.type_param list) k =
 and check_method menv (c : cls) (m : meth) : stmt list =
   if Class_consts.is_getter m.mname then m.mbody else   (* (const_getter gave it its body) *)
   let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
-      m.msig.params (body_of m.mast) in
+      m.msig.params m.mast.body in
   if m.mname = "__init__" then init_shape c m.mast.body;
   let saved_class = fctx.cls in
   fctx.cls <- Some c;
@@ -17017,8 +17014,8 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () -> Type_args.within_repr c m.mname @@ fun () ->
       with_method m @@ fun () -> with_binding (method_binding m) @@ fun () ->
       with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
-      match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
-      | true, Some _ when m.msig.ret = TNone && Stdmods.gives_none m.mast.body -> []
+      match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), W.trivial_abstract_body m.mast.body) with
+      | true, Some _ when m.msig.ret = TNone && W.gives_none m.mast.body -> []
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
         let loc = m.mloc in
@@ -17037,7 +17034,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
             soft_ops := saved_ops; soft_relaxed := saved_rel; rel in
           let body =
             try with_body_context menv (c.tparams @ m.mast.type_params)
-                  (fun () -> share_targets (check_block fs (body_of m.mast)))
+                  (fun () -> share_targets (check_block fs m.mast.body))
             with e -> ignore (finish ()); raise e in
           (body, finish ()) in
         let constrained_of tps =
@@ -17128,8 +17125,8 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:generator params (body_of f.fast) in
-             with_body_context menv keep (fun () -> for_combination (fun () -> share_targets (check_block fs (body_of f.fast))))) in
+             let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:generator params f.fast.body in
+             with_body_context menv keep (fun () -> for_combination (fun () -> share_targets (check_block fs f.fast.body)))) in
       (* an unconstrained type parameter stays a template parameter of the combination *)
       let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = keep } in
       (List.map snd binding, g)) in
@@ -17185,8 +17182,8 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params (body_of m.mast) in
-             with_body_context menv open_tps (fun () -> for_combination (fun () -> share_targets (check_block fs (body_of m.mast))))) in
+             let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
+             with_body_context menv open_tps (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))) in
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = keep } } in
       (List.map snd binding, g)) in
   Implicit.touch ();
@@ -17225,8 +17222,8 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
       Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
         (fun () ->
-           let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:(subst m.msig.ret) ~in_init:true ~gen_elt:None params (body_of m.mast) in
-           ignore (with_body_context menv [] (fun () -> for_combination (fun () -> share_targets (check_block fs (body_of m.mast))))));
+           let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:(subst m.msig.ret) ~in_init:true ~gen_elt:None params m.mast.body in
+           ignore (with_body_context menv [] (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))));
       let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
       (binding, drop (List.length saved_fields) c.fields)) bindings in
   c.fields <- saved_fields;
@@ -17298,8 +17295,8 @@ and check_function menv (f : func) : stmt list =
   | None ->
   let template () =
     let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
-        f.fsig.params (body_of f.fast) in
-    with_body_context menv f.fast.type_params (fun () -> share_targets (check_block fs (body_of f.fast))) in
+        f.fsig.params f.fast.body in
+    with_body_context menv f.fast.type_params (fun () -> share_targets (check_block fs f.fast.body)) in
   let bounds = type_param_bounds menv f.fast.type_params in
   let constrained = List.filter_map (fun (t : A.type_param) ->
       match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) f.fast.type_params in
@@ -17326,10 +17323,8 @@ let rec const_expr menv (e : A.expr) : expr =
   match W.float_special e with
   | Some f -> mk (Float (f, "")) TFloat e.loc
   | None ->
-    if not (Decl.const_shape (A.to_syntax e)) then error e.loc "a module constant must be a constant expression";
+    if not (Decl.const_shape e) then error e.loc "a module constant must be a constant expression";
     check_expr fs e
-
-let const_syntax menv e = const_expr menv (Lower.of_syntax e)
 
 (* The Annotated extras and the metadata of the classes' dataclass fields as constants (
    N5): a literal, an Enum member, or (an extra only) a value struct of constants; a metadata
@@ -17391,8 +17386,8 @@ let resolve_tags menv classes =
   List.iter (fun ((c : cls), _, _) ->
       List.iter (fun (f : field) ->
           let o = f.fopts in
-          if o.ftags_src <> [] && o.ftags = [] then o.ftags <- List.map (fun e -> value ~meta:false (Lower.of_syntax e)) o.ftags_src;
-          if o.fmeta_src <> [] && o.fmeta = [] then o.fmeta <- List.map (fun (k, v) -> (k, value ~meta:true (Lower.of_syntax v))) o.fmeta_src) c.dfields) classes
+          if o.ftags_src <> [] && o.ftags = [] then o.ftags <- List.map (value ~meta:false) o.ftags_src;
+          if o.fmeta_src <> [] && o.fmeta = [] then o.fmeta <- List.map (fun (k, v) -> (k, value ~meta:true v)) o.fmeta_src) c.dfields) classes
 
 (* -- the whole module ------------------------------------------------------------- *)
 
@@ -17406,8 +17401,8 @@ let module_env mod_name bindings =
   { globals }
 
 (* `import m`: a module of Snakehead's own (random, sys). *)
-let import_module menv ~stub_for (names : S.alias list) =
-  List.iter (fun (a : S.alias) ->
+let import_module menv ~stub_for (names : A.alias list) =
+  List.iter (fun (a : A.alias) ->
       let r = match a.aname with
         | "random" -> MRandom | "sys" -> MSys | "array" -> MArray
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
@@ -17424,9 +17419,9 @@ let import_module menv ~stub_for (names : S.alias list) =
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
-let import_stub menv (spec : Project.stubspec) modname (names : S.alias list) =
-  let sglobals, origin = Stubs.load ~signature:(fun ~loc menv f ~is_method -> signature ~const:const_syntax ~loc menv f ~is_method) spec in
-  List.iter (fun (a : S.alias) ->
+let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
+  let sglobals, origin = Stubs.load ~signature:(fun ~loc menv f ~is_method -> signature ~const:const_expr ~loc menv f ~is_method) spec in
+  List.iter (fun (a : A.alias) ->
       match Hashtbl.find_opt sglobals a.aname with
       | Some g -> Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) g
       | None -> (
@@ -17438,7 +17433,7 @@ let import_stub menv (spec : Project.stubspec) modname (names : S.alias list) =
 (* `from m import ffi, lib` of a module that cffi generates (snakehead.ffi, Ffi): lib a module
    whose C functions are host functions of this module (called through host_call; their C++ the
    wrapper Lower.Ffi_cpp writes into this module), their signatures read as a stub's. *)
-let import_cffi menv mod_name modname (names : S.alias list) =
+let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
   (* those a program calls through a library that ffi.dlopen opened: one for each type of function *)
   let fns = if Ffi.by_dlopen m then List.map (fun f -> { (Ffi.with_callee f) with name = f.Cdef.name }) (Ffi.callers m) else m.fns in
@@ -17447,21 +17442,21 @@ let import_cffi menv mod_name modname (names : S.alias list) =
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
         let fd = match (Syntax.Parse.module_once (Ffi.signature_text f)).body with
-          | [ { s = S.FunctionDef fd; _ } ] -> fd
+          | [ { s = S.FunctionDef fd; _ } ] -> Lower.of_def fd
           | _ -> failwith "internal error: Ffi.signature_text" in
-        let fsig = signature ~const:const_syntax ~loc:S.no_loc menv fd ~is_method:false in
+        let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
         let fsig = Cdata_check.signature m f fsig in
         let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.may_call_back () } in
         Hashtbl.replace cffi_funcs (mod_name, modname, f.name)
-          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:S.no_loc fd)) fns;
-  List.iter (fun (a : S.alias) ->
+          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) fns;
+  List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
 
 (* `from m import x` of the typing names, dataclasses, enum, collections.abc, types and Snakehead
    (`snakehead`). *)
-let import_names menv modname (names : S.alias list) =
+let import_names menv modname (names : A.alias list) =
   let lang = modname = "snakehead" in
-  List.iter (fun (a : S.alias) ->
+  List.iter (fun (a : A.alias) ->
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
@@ -17541,27 +17536,27 @@ let import_names menv modname (names : S.alias list) =
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it
    imports, __all__, the main guard's function and the definitions. *)
-let module_top menv ~mod_name ~stubs ~root (body : S.stmt list) =
+let module_top menv ~mod_name ~stubs ~root (body : A.stmt list) =
   let main = ref None and all = ref None and host_imports = ref [] and defs = Hashtbl.create 32 in
   let stub_for n = List.find_opt (fun (sp : Project.stubspec) -> sp.module_name = n) stubs in
-  List.iteri (fun i (s : S.stmt) ->
+  List.iteri (fun i (s : A.stmt) ->
       match s.s with
-      | S.Import names -> import_module menv ~stub_for names
-      | S.ImportFrom (Some modname, names, 0) when stub_for modname <> None ->
+      | A.Import names -> import_module menv ~stub_for names
+      | A.ImportFrom (Some modname, names, 0) when stub_for modname <> None ->
         let origin = import_stub menv (Option.get (stub_for modname)) modname names in
         if not (List.mem origin !host_imports) then host_imports := !host_imports @ [ origin ]
-      | S.ImportFrom (Some modname, names, 0) when Ffi.is_module modname -> import_cffi menv mod_name modname names
-      | S.ImportFrom (Some modname, names, 0) -> import_names menv modname names
-      | S.ImportFrom _ -> error s.sloc "relative imports are not supported"
-      | S.Expr { desc = S.Constant (S.Str _); _ } when i = 0 -> ()
-      | S.Assign ([ { desc = S.Name "__all__"; _ } ], { desc = S.List xs | S.Tuple xs; _ }) ->
-        all := Some (List.map (fun (x : S.expr) ->
-            match x.desc with S.Constant (S.Str n) -> n | _ -> error x.loc "__all__ must list names as strings") xs)
+      | A.ImportFrom (Some modname, names, 0) when Ffi.is_module modname -> import_cffi menv mod_name modname names
+      | A.ImportFrom (Some modname, names, 0) -> import_names menv modname names
+      | A.ImportFrom _ -> error s.sloc "relative imports are not supported"
+      | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
+      | A.Assign ([ { desc = A.Name ("__all__", _); _ } ], { desc = A.List xs | A.Tuple xs; _ }) ->
+        all := Some (List.map (fun (x : A.expr) ->
+            match x.desc with A.Constant (A.Str n) -> n | _ -> error x.loc "__all__ must list names as strings") xs)
       | _ -> (
-        match SW.is_main_guard s with
+        match W.is_main_guard s with
         | Some name -> if root then main := Some (name, s.sloc)
         | None -> (
-          match SW.def_name s with
+          match W.def_name s with
           | Some (("__getattr__" | "__dir__") as n) ->
             (* PEP 562: such a module answers names it has not bound; accepting it and ignoring
                the function would make those reads fail at run time *)
@@ -17581,7 +17576,7 @@ let dc_factories classes =
       List.iter (fun (f : field) ->
           match f.fopts.ffactory with
           | Some fx when not (List.memq f (inherited cls.base)) ->
-            let x = factory_value cls f.fty (Lower.of_syntax fx) in
+            let x = factory_value cls f.fty fx in
             if not f.fopts.finit || Hashtbl.length dynamic_mods > 0 then f.fopts.ffactory_x <- Some x
           | _ -> ()) cls.dfields;
       match (cls.dinit, List.find_opt (fun (f : field) -> (not f.fopts.finit) && f.fopts.ffactory <> None) cls.dfields) with
@@ -17705,7 +17700,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
     List.iter (fun fn ->
         if implicit_func fn && written fn.fsig.params then root @@ fun () ->
           ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
-                    ~in_init:false ~body:(body_of fn.fast) ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret
+                    ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret
                     (List.map (fun p -> p.pty) fn.fsig.params))) funcs;
     let fs0 = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
     List.iter (fun (cls, _, _) ->
@@ -17735,7 +17730,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
           if implicit_func fn && not (written fn.fsig.params) then
             unseen (fn.fmod ^ "." ^ fn.name) fn.floc_ (fun () ->
                 ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
-                          ~in_init:false ~body:(body_of fn.fast) ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret (anything fn.fsig.params)))) funcs
+                          ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret (anything fn.fsig.params)))) funcs
     end;
     mctx.closures <- []
   end;
@@ -17785,36 +17780,36 @@ let check_type_ids () =
    module's initialisation evaluates each such default where the def is, as a statement, and
    raises there (a call, which reads the default again, can never follow). Other defaults are
    constants, whose value is the same however often they are read. *)
-let def_time_raises (s : S.stmt) =
-  let of_def ?shadowed (f : S.funcdef) =
-    List.filter (SW.always_raises ?shadowed) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) in
+let def_time_raises (s : A.stmt) =
+  let of_def ?shadowed (f : A.funcdef) =
+    List.filter (W.always_raises ?shadowed) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) in
   let raising = match s.s with
-    | S.FunctionDef f -> of_def f
-    | S.ClassDef c ->
+    | A.FunctionDef f -> of_def f
+    | A.ClassDef c ->
       (* a name the class body binds (a field, a method) is the class's there, not the module's
          Final: such a default stays on the per-call path *)
-      let own = SW.assigned_names c.cbody in
-      List.iter (fun n -> Hashtbl.replace own n ()) (SW.other_bindings c.cbody);
-      List.concat_map (fun (m : S.stmt) -> match m.s with S.FunctionDef f -> of_def ~shadowed:(Hashtbl.mem own) f | _ -> []) c.cbody
+      let own = W.assigned_names c.cbody in
+      List.iter (fun n -> Hashtbl.replace own n ()) (W.other_bindings c.cbody);
+      List.concat_map (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> of_def ~shadowed:(Hashtbl.mem own) f | _ -> []) c.cbody
     | _ -> [] in
-  List.map (fun (d : S.expr) -> { S.s = S.Expr d; sloc = d.loc }) raising
+  List.map (fun (d : A.expr) -> { A.s = A.Expr d; sloc = d.loc }) raising
 
-let init_statements ?(type_checking = false) ~root (body : S.stmt list) =
-  List.concat (List.mapi (fun i (s : S.stmt) ->
-      if SW.marker_module s <> None then [ s ]
-      else if type_checking && SW.type_checking_block s <> None then []   (* read for types, not run *)
-      else if SW.is_main_guard s <> None then []   (* the generated main calls its function *)
-      else match SW.main_block s with
+let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
+  List.concat (List.mapi (fun i (s : A.stmt) ->
+      if W.marker_module s <> None then [ s ]
+      else if type_checking && W.type_checking_block s <> None then []   (* read for types, not run *)
+      else if W.is_main_guard s <> None then []   (* the generated main calls its function *)
+      else match W.main_block s with
         | Some b -> if root then b else []   (* `if __name__ == "__main__":` runs in the first module only *)
         | None ->
-          if SW.is_module_statement ~first:(i = 0) s then [ s ]
+          if W.is_module_statement ~first:(i = 0) s then [ s ]
           else if def_time_raises s <> [] then def_time_raises s
-          else if (match s.s with S.AnnAssign ({ desc = S.Name _; _ }, _, None, _) -> true | _ -> false) then [ s ]   (* its type alone *)
-          else if not (SW.is_module_var s) then []
+          else if (match s.s with A.AnnAssign ({ desc = A.Name _; _ }, _, None, _) -> true | _ -> false) then [ s ]   (* its type alone *)
+          else if not (W.is_module_var s) then []
           else match s.s with
-            | S.AnnAssign (t, { desc = S.Name "Final"; _ }, Some v, _) -> [ { s with s = S.Assign ([ t ], v) } ]
-            | S.AnnAssign (t, { desc = S.Subscript ({ desc = S.Name "Final"; _ }, a); _ }, v, simple) ->
-              [ { s with s = S.AnnAssign (t, a, v, simple) } ]
+            | A.AnnAssign (t, { desc = S.Name "Final"; _ }, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
+            | A.AnnAssign (t, { desc = S.Subscript ({ desc = S.Name "Final"; _ }, a); _ }, v, simple) ->
+              [ { s with s = A.AnnAssign (t, a, v, simple) } ]
             | _ -> [ s ]) body)
 
 (* The module variables an annotation types, declared before the bodies (which may read them);
@@ -17822,11 +17817,11 @@ let init_statements ?(type_checking = false) ~root (body : S.stmt list) =
    checked before that, an __init__, asks for an annotation). *)
 let is_gvar menv n = match Hashtbl.find_opt menv.globals n with Some (GVar _) -> true | _ -> false
 
-let declare_module_vars menv mod_name (stmts : S.stmt list) =
+let declare_module_vars menv mod_name (stmts : A.stmt list) =
   Hashtbl.reset pending_vars;
-  List.iter (fun (s : S.stmt) ->
+  List.iter (fun (s : A.stmt) ->
       match s.s with
-      | S.AnnAssign ({ desc = S.Name n; _ }, ann, _, _) -> (
+      | A.AnnAssign ({ desc = A.Name (n, _); _ }, ann, _, _) -> (
         match Hashtbl.find_opt menv.globals n with
         | Some (GVar _) -> ()
         | _ ->
@@ -17835,7 +17830,7 @@ let declare_module_vars menv mod_name (stmts : S.stmt list) =
           Hashtbl.replace menv.globals n (GVar v))
       | _ -> ()) stmts;
   (* the names the top assigns without an annotation: typed by the initialisation *)
-  Hashtbl.iter (fun n () -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace pending_vars n ()) (SW.assigned_names stmts)
+  Hashtbl.iter (fun n () -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace pending_vars n ()) (W.assigned_names stmts)
 
 (* The module's initialisation, checked as the body of a function of no parameters whose
    locals are the module variables: the function `$init` (C++ snk_h_init), which the lowering
@@ -17844,32 +17839,32 @@ let declare_module_vars menv mod_name (stmts : S.stmt list) =
    with an initialisation. Gives it and the closures in it. The variables become the module's
    (Hir.var.vglobal), read as such by its functions and by other modules. *)
 (* Where the initialisation's function is: its first statement. *)
-let init_loc (stmts : S.stmt list) = match stmts with s :: _ -> s.sloc | [] -> S.no_loc
+let init_loc (stmts : A.stmt list) = match stmts with s :: _ -> s.sloc | [] -> A.no_loc
 
 (* The initialisation's function, its body checked later (module_init ~keep): in an import
    cycle a member's import of this module runs it, and may be checked before it. *)
-let module_init_shell mod_name ~(loc : S.loc) =
+let module_init_shell mod_name ~(loc : A.loc) =
   match Hashtbl.find_opt mod_inits mod_name with
   | Some fn -> fn
   | None ->
     let name = Names.hidden "init" in
-    let args = { S.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-    let fast = { S.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+    let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
     let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body:[] fast in
     Hashtbl.replace mod_inits mod_name fn;
     fn
 
-let module_init_once ?(keep = false) menv mod_name ~(loc : S.loc) (stmts : S.stmt list) =
+let module_init_once ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
   (* the module variables: every name the top assigns (a loop's variable, a with target, a
      name unpacked...), not a definition's *)
   let names = Hashtbl.fold (fun n () acc -> if Hashtbl.mem menv.globals n && not (is_gvar menv n) then acc else n :: acc)
-      (SW.assigned_names stmts) [] in
-  let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] (List.map Lower.top_stmt stmts) in
+      (W.assigned_names stmts) [] in
+  let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] stmts in
   List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
   let saved_top = !top_scope in
   top_scope := Some fs;
   let saved_rebound = !Narrow.top_rebound and saved_in_top = !Narrow.in_top in
-  let rebound = lazy (SW.rebound_globals !SW.module_body) in
+  let rebound = lazy (W.rebound_globals !W.module_body) in
   Narrow.top_rebound := (fun v ->
       (match Hashtbl.find_opt fs.vars v.vname with Some x -> x == v | None -> false)
       && (Hashtbl.mem rebound_vars (mod_name, v.vname) || List.mem v.vname (Lazy.force rebound)));
@@ -17880,11 +17875,11 @@ let module_init_once ?(keep = false) menv mod_name ~(loc : S.loc) (stmts : S.stm
     with_body_context menv [] (fun () ->
       (* an import of a module imported above already runs nothing more *)
       let seen = Hashtbl.create 8 in
-      let stmts = List.filter (fun (s : S.stmt) ->
-          match SW.marker_module s with
+      let stmts = List.filter (fun (s : A.stmt) ->
+          match W.marker_module s with
           | Some c -> if Hashtbl.mem seen c then false else (Hashtbl.replace seen c (); true)
           | None -> true) stmts in
-      share_targets (check_block fs (List.map Lower.top_stmt stmts))) in
+      share_targets (check_block fs stmts)) in
   let closures = mctx.closures in
   mctx.closures <- saved;
   top_scope := saved_top;
@@ -17909,8 +17904,8 @@ let module_init_once ?(keep = false) menv mod_name ~(loc : S.loc) (stmts : S.stm
   else if body = [] && closures = [] then (None, vars, [])
   else begin
     let name = Names.hidden "init" in
-    let args = { S.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-    let fast = { S.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+    let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
     let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body fast in
     Hashtbl.replace mod_inits mod_name fn;
     (Some fn, vars, closures)
@@ -18307,26 +18302,26 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
    methods' defaults), a constant's value. A name the top binds by a def, a class, an import or
    a constant used there before the statement binding it is CPython's NameError, rejected when
    compiling (W.top_uses; annotations are not uses: CPython evaluates them lazily). *)
-let check_def_time ~mod_name (body : S.stmt list) =
+let check_def_time ~mod_name (body : A.stmt list) =
   let around n = function Some c -> String.starts_with ~prefix:(n ^ ".") c | None -> false in
   let inside own n = match own with Some c -> String.starts_with ~prefix:(c ^ ".") n | None -> false in
-  List.iter (fun (s : S.stmt) ->
+  List.iter (fun (s : A.stmt) ->
       let scope = match s.s with
-        | S.FunctionDef f -> Some (SW.def_time s.sloc, Printf.sprintf "the def statement of %s" f.fname)
-        | S.ClassDef c -> Some (s.sloc, Printf.sprintf "the class statement of %s" c.cname)
-        | S.AnnAssign ({ desc = S.Name n; _ }, _, Some _, _) when SW.is_module_constant s -> Some (s.sloc, Printf.sprintf "constant %s" n)
+        | A.FunctionDef f -> Some (W.def_time s.sloc, Printf.sprintf "the def statement of %s" f.fname)
+        | A.ClassDef c -> Some (s.sloc, Printf.sprintf "the class statement of %s" c.cname)
+        | A.AnnAssign ({ desc = A.Name (n, _); _ }, _, Some _, _) when W.is_module_constant s -> Some (s.sloc, Printf.sprintf "constant %s" n)
         | _ -> None in
       (* a class's own name in its body: bound only when the class statement ends *)
-      let own = match s.s with S.ClassDef c -> Some c.cname | _ -> None in
+      let own = match s.s with A.ClassDef c -> Some c.cname | _ -> None in
       Option.iter (fun (loc, what) ->
-          let late = List.filter (fun (u : SW.top_use) -> 
+          let late = List.filter (fun (u : W.top_use) -> 
               (* (a constant of a class names its variable, assigned after the class: Class_consts) *)
               not (Hashtbl.mem Class_consts.constant_of u.tu_name && own <> None && u.tu_line <= s.sloc.end_line)
               (* (a class defined inside this one is there above it, though its line is below: Syntax.Nested) *)
               && not (inside own u.tu_name)
               && (u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line) || around u.tu_name own))
-              (SW.uses_in_scope mod_name loc) in
-          match List.sort (fun (a : SW.top_use) b -> compare a.tu_line b.tu_line) late with
+              (W.uses_in_scope mod_name loc) in
+          match List.sort (fun (a : W.top_use) b -> compare a.tu_line b.tu_line) late with
           | [] -> ()
           | u :: _ when u.tu_import ->
             error s.sloc "%s uses %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
@@ -18342,10 +18337,10 @@ let check_def_time ~mod_name (body : S.stmt list) =
    initialisation (the module's top, `if __name__ == "__main__":` blocks included), then the
    function the main guard calls, if it has one (unless the initialisation calls it, where the
    guard is: [main] None). The generated main runs it. *)
-let module_start mod_name ~(loc : S.loc) ?(main_loc = loc) (init : func) (main : func option) =
+let module_start mod_name ~(loc : A.loc) ?(main_loc = loc) (init : func) (main : func option) =
   let name = Names.hidden "start" in
-  let args = { S.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-  let fast = { S.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+  let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+  let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
   let call loc (f : func) = mk_stmt (ExprStmt (mk (Call (Func f, [], [])) TNone loc)) loc in
   (* main's call at the guard's line: a frame of the start (the register VM shows one as
      <module>) is at the guard's call, as CPython's module frame is *)
@@ -18365,9 +18360,9 @@ let main_function menv main =
 
 (* The module's items in source order; an Enum's methods and the generator functions of
    generator methods after all the definitions (they may use any of them). *)
-let module_items menv (ordered : S.stmt list) enum_methods gen_method_funcs =
-  let items = List.filter_map (fun (s : S.stmt) ->
-      match SW.def_name s with
+let module_items menv (ordered : A.stmt list) enum_methods gen_method_funcs =
+  let items = List.filter_map (fun (s : A.stmt) ->
+      match W.def_name s with
       | None -> None
       | Some n -> (
         match Hashtbl.find_opt menv.globals n with
@@ -18398,7 +18393,7 @@ let () = ensure_fields_hook := fun c ->
    member, put back when it returns to this one (check_cycle). *)
 type module_state = {
   ms_mod : string;
-  ms_body : S.stmt list;
+  ms_body : A.stmt list;
   ms_foreign : (string, unit) Hashtbl.t;
   ms_closures : func list;
   ms_method_closures : (func * cls) list;
@@ -18433,7 +18428,8 @@ let restore_state s =
    that are (a member's not declared yet); [cyclic]: every member gets an initialisation (a
    member's import of another runs the other's, whichever has statements). *)
 let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ?(refresh = fun () -> [])
-    ?(foreign = []) ?(cyclic = false) ?(beside = []) ~reachable ~root ?(imports = []) ?(imported = []) (m : S.module_) =
+    ?(foreign = []) ?(cyclic = false) ?(beside = []) ~reachable ~root ?(imports = []) ?(imported = []) (tree : S.module_) =
+  let m = Lower.module_ tree in
   let menv_ = ref None in
   let menv () = Option.get !menv_ in
   let top = ref None and classes = ref [] and enum_methods = ref [] and ordered = ref [] and gen_methods = ref [] in
@@ -18446,15 +18442,14 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     reset_module ();
     enter_mod mod_name;
     Hashtbl.filter_map_inplace (fun (md, _, _) f -> if md = mod_name then None else Some f) cffi_funcs;
-    SW.module_body := m.body;
+    W.module_body := m.body;
     Hashtbl.replace module_bodies mod_name m.body;
-    ignore (Lower.module_ m.body);
     Hashtbl.remove module_sets mod_name;
     (* a Final whose value names another module's variable is a variable *)
     let fg = Hashtbl.create 8 in
     List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace fg n () | _ -> ()) bindings;
     List.iter (fun n -> Hashtbl.replace fg n ()) foreign;
-    SW.module_foreign := fg;
+    W.module_foreign := fg;
     Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
     menv_ := Some (module_env mod_name bindings);
     let menv = menv () in
@@ -18466,9 +18461,9 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* public names: __all__, or those not starting with _ *)
     (match all with
      | Some names ->
-       let loc_of n = match SW.dunder_all m.body with
-         | Some xs -> (match List.find_opt (fun (x : S.expr) -> x.desc = S.Constant (S.Str n)) xs with Some x -> x.loc | None -> S.no_loc)
-         | None -> S.no_loc in
+       let loc_of n = match W.dunder_all m.body with
+         | Some xs -> (match List.find_opt (fun (x : A.expr) -> x.desc = A.Constant (A.Str n)) xs with Some x -> x.loc | None -> A.no_loc)
+         | None -> A.no_loc in
        List.iter (fun n -> if not (Hashtbl.mem defs n || List.mem n imported) then error (loc_of n) "__all__ names %s, which is not defined" n) names
      | None -> ());
     (match main with
@@ -18476,12 +18471,12 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
      | _ -> ());
     let reached = Hashtbl.create 32 in
     List.iter (fun n -> if Hashtbl.mem defs n then Hashtbl.replace reached n ()) reachable;
-    ordered := List.filter (fun (s : S.stmt) ->
-        match SW.def_name s with Some n -> Hashtbl.mem reached n && Hashtbl.find defs n == s | None -> false) m.body in
+    ordered := List.filter (fun (s : A.stmt) ->
+        match W.def_name s with Some n -> Hashtbl.mem reached n && Hashtbl.find defs n == s | None -> false) m.body in
   (* Enums, then classes, so that annotations can name them *)
   let p1 () =
     let menv = menv () in
-    let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) (Lower.of_syntax v) in
+    let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) v in
     enum_methods := declare_enums menv ~check_value !ordered;
     classes := declare_classes menv mod_name !ordered in
   let p2 () =
@@ -18489,7 +18484,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     declare_aliases menv ~ordered:!ordered m.body;
     List.iter (class_header menv) !classes;
     Total_ordering.note !classes;
-    declare_constants menv ~const:const_syntax mod_name !ordered;
+    declare_constants menv ~const:const_expr mod_name !ordered;
     early_value_structs menv !classes in
   let p3 () =
     let menv = menv () in
@@ -18497,7 +18492,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
        struct Reg is a union, not a pointer *)
     declare_aliases menv ~ordered:!ordered m.body;
     classes := Eq_object.expand menv (Total_ordering.expand ~md:mod_name !ordered !classes);
-    gen_methods := List.concat_map (class_members menv ~const:const_syntax) !classes in
+    gen_methods := List.concat_map (class_members menv ~const:const_expr) !classes in
   let p3b () =
     let menv = menv () in
     protocol_members !classes;
@@ -18522,36 +18517,36 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* the first module's main guard with statements of the initialisation after it: its call
        runs where the guard is, inside the initialisation, as in CPython (those statements run
        after it) *)
-    guard_in_init := (match SW.main_guard m.body with
-      | Some (name, gloc) when root && List.exists (fun (s : S.stmt) -> s.sloc.line > gloc.line) stmts ->
+    guard_in_init := (match W.main_guard m.body with
+      | Some (name, gloc) when root && List.exists (fun (s : A.stmt) -> s.sloc.line > gloc.line) stmts ->
         Some (name, gloc)
       | _ -> None);
     init_stmts := (match !guard_in_init with
       | None -> stmts
       | Some (name, gloc) ->
-        let call = { S.s = S.Expr { desc = S.Call ({ desc = S.Name name; loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
-        let before, after = List.partition (fun (s : S.stmt) -> s.sloc.line < gloc.line) stmts in
+        let call = { A.s = A.Expr { desc = A.Call ({ desc = A.Name (name, A.Made); loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
+        let before, after = List.partition (fun (s : A.stmt) -> s.sloc.line < gloc.line) stmts in
         before @ (call :: after));
     declare_module_vars menv mod_name !init_stmts in
   let p3c () = declare_init () in
   let p4 () =
     let menv = menv () in
-    funcs := declare_functions menv ~const:const_syntax mod_name !ordered;
+    funcs := declare_functions menv ~const:const_expr mod_name !ordered;
     if not cyclic then declare_init ();
-    declare_overloads menv ~const:const_syntax m.body;
-    let ef, cm = enum_functions menv ~const:const_syntax mod_name !enum_methods in
+    declare_overloads menv ~const:const_expr m.body;
+    let ef, cm = enum_functions menv ~const:const_expr mod_name !enum_methods in
     enum_funcs := ef;
     class_methods := cm;
-    gen_method_funcs := generator_method_functions menv ~const:const_syntax mod_name !gen_methods;
+    gen_method_funcs := generator_method_functions menv ~const:const_expr mod_name !gen_methods;
     (* in a cycle, the initialisation's function exists before any member's is checked: a
        member's import of this one runs it *)
     if cyclic then ignore (module_init_shell mod_name ~loc:(init_loc !init_stmts)) in
   (* (dynamic code's abstract classes: what a call of one as a value raises) *)
   let abstract_notes () =
     if not (Hashtbl.mem dynamic_mods mod_name) || Stdmods.is_std_module mod_name then []
-    else List.filter_map (fun ((c : cls), _, (s : S.stmt)) ->
+    else List.filter_map (fun ((c : cls), _, (s : A.stmt)) ->
         if c.tparams = [] && c.ckind = CKPlain && Stdmods.checks_abstract c && Stdmods.missing_abstract c <> None then
-          Some { s with s = S.Expr (S.mk (S.Call (S.mk (S.Name Names.abstract) s.sloc, [ S.mk (S.Name c.cname) s.sloc ], [])) s.sloc) }
+          Some { s with s = A.Expr (a_call Names.abstract [ a_name c.cname s.sloc ] s.sloc) }
         else None) !classes in
   let init () =
     init_stmts := abstract_notes () @ !init_stmts;
@@ -18579,26 +18574,26 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
       (* (a computed default is read where another module's call leaves the argument out) *)
-      Def_defaults.is_hidden n || (Context.kept_for_tests ~private_:(SW.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (SW.is_private n)) in
-    let doc = SW.docstring m.body in
+      Def_defaults.is_hidden n || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+    let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in
     let defs_at = Hashtbl.create 16 in
-    List.iter (fun (s : S.stmt) ->
+    List.iter (fun (s : A.stmt) ->
         match s.s with
-        | S.FunctionDef f -> Hashtbl.replace defs_at f.fname s.sloc.line
-        | S.ClassDef c -> Hashtbl.replace defs_at c.cname s.sloc.line
+        | A.FunctionDef f -> Hashtbl.replace defs_at f.fname s.sloc.line
+        | A.ClassDef c -> Hashtbl.replace defs_at c.cname s.sloc.line
         | _ -> ()) m.body;
     (* the main guard's call, where it runs after the initialisation: what it calls runs before
        the definitions after the guard *)
-    let guard_call = match (SW.main_guard m.body, main_function menv main) with
+    let guard_call = match (W.main_guard m.body, main_function menv main) with
       | Some (_, gloc), Some mf when root && !guard_in_init = None ->
         [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
       | _ -> [] in
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : S.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside tree.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
@@ -18609,16 +18604,16 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let start = match init_fn with
       | Some i when root ->
         (* the guard's call statement, `main()` inside the `if` *)
-        let main_loc = List.fold_left (fun acc (s : S.stmt) ->
-            match (SW.is_main_guard s, s.s) with
-            | Some _, S.If (_, [ call ], _) -> Some call.sloc
+        let main_loc = List.fold_left (fun acc (s : A.stmt) ->
+            match (W.is_main_guard s, s.s) with
+            | Some _, A.If (_, [ call ], _) -> Some call.sloc
             | _ -> acc) None m.body in
         Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) ?main_loc i (if !guard_in_init = None then main else None))
       | _ -> None in
     let items = List.filter (function IFunc f -> not (Hashtbl.mem read_failed (f.fmod, f.floc_)) | _ -> true) (module_items menv !ordered !enum_methods !gen_method_funcs)
                 @ List.map (fun f -> IFunc f) mctx.lifted
                 @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
-    let private_names = List.filter (fun n -> not (public n)) (List.filter_map SW.def_name !ordered)
+    let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered)
                         @ List.map (fun (f : func) -> f.name) mctx.lifted in
     if flag_functions then begin
       List.iter (function

@@ -196,7 +196,7 @@ let global w (g : global) : W.json = match g with
 let beside result w =
   let states = Hashtbl.create 64 in
   let environment = W.list (fun (md, names) ->
-      let tree = match Hashtbl.find_opt Check.module_bodies md with Some b -> Tree_text.block b | None -> "" in
+      let tree = match Hashtbl.find_opt Check.module_bodies md with Some b -> block b | None -> "" in
       (* the members of its own Enums of dynamic code, each with the one it is another name of *)
       let enums = List.filter_map (function
           | n, GClass c when c.cmod = md && c.cname = n -> Option.map (fun ms -> (n, ms)) (Dynamic.enum_members c)

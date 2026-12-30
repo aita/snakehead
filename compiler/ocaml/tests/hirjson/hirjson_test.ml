@@ -81,6 +81,9 @@ let syntax : A.expr list =
          FormattedValue (a, 114, Some b); FormattedValue (a, -1, None); JoinedStr [ a; b ]; Attribute (a, "x"); Subscript (a, b);
          Starred a; Name "z"; List [ a ]; Tuple []; Slice (Some a, None, Some b); Slice (None, Some b, None) ]))
 
+(* as the records hold it *)
+let held = List.map H1.Lower.of_syntax syntax
+
 let definition : A.funcdef =
   (* the parts the format has (Write.definition) *)
   { fname = "sample"; body = []; decorators = syntax; returns = None; is_async = true;
@@ -126,12 +129,12 @@ let host = { cpp = "ns::f"; reenters = true; allocates = false }
 let new_func name =
   { (Semantic.Context.make_func ~fdoc:"doc" ~generator:TInt ~fails:true ~extern:host ~noalloc:(loc ()) ~noraise:(loc ())
        ~captures:[ var "c" ] ~captures_self:cls ~fcname:"cpp" ~fmod:"m" ~name ~fsig:signature ~floc:(loc ())
-       { definition with fname = name })
+       (H1.Lower.of_def { definition with fname = name }))
     with raises = [ cls ]; unsafe = Some (unsafe ()) }
 let func = new_func "f" and instance = new_func "f"
 
 let new_meth ?mhost name =
-  { mname = name; mcls = cls; msig = signature; mbody = []; mloc = loc (); mdoc = Some "doc"; mast = { definition with fname = name };
+  { mname = name; mcls = cls; msig = signature; mbody = []; mloc = loc (); mdoc = Some "doc"; mast = H1.Lower.of_def { definition with fname = name };
     mraises = [ cls ]; mfails = true; mvirtual = true; moverrides = []; mnoalloc = Some (loc ()); mnoraise = Some (loc ());
     munsafe = Some (unsafe ()); mhost; mmono = [] }
 let meth = new_meth "m" and other = new_meth "m2"
@@ -145,8 +148,8 @@ let tags = all "tagv" [ TagInt (-1L); TagFloat (Float.neg_infinity, "-1e999"); T
                         TagValue (cls, [ TagNone; TagInt 2L ]) ]
 let field =
   { fname = "x"; fty = TInt; fdefault = Some (int 1); floc = loc ();
-    fopts = { finit = false; frepr = false; fcompare = false; fhash = Some false; fkw_only = true; ffactory = Some (List.hd syntax);
-              ffactory_x = Some (int 2); finitvar = true; ftags_src = syntax; ftags = tags; fmeta_src = [ ("k", List.hd syntax) ];
+    fopts = { finit = false; frepr = false; fcompare = false; fhash = Some false; fkw_only = true; ffactory = Some (List.hd held);
+              ffactory_x = Some (int 2); finitvar = true; ftags_src = held; ftags = tags; fmeta_src = [ ("k", List.hd held) ];
               fmeta = [ ("k", TagInt 3L) ] } }
 
 (* the statements and the expressions *)

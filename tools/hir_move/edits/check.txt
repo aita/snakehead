@@ -7,9 +7,6 @@ let error = Syntax.Diag.error
 ==
 let error = Syntax.Diag.error
 
-(* a function's or a method's body: its record holds the syntax tree still *)
-let body_of (f : S.funcdef) = Lower.body f.body
-
 (* the type that an expression writes, where a value stands *)
 let written_type menv (e : A.expr) = ann_ty menv (A.as_hint e)
 @@
@@ -55,10 +52,6 @@ let sig_ty (t : A.expr) = match t.desc with A.Constant A.None_ -> TNone | _ -> w
     | A.Constant A.None_ -> TNone
     | _ -> written_type fs.menv t in
 @@
-Some b -> W.shared_sets b |
-==
-Some b -> W.shared_sets (Lower.body b) |
-@@
 Dynamic.constant_default args.defaults
 ==
 (fun d -> Dynamic.constant_default (A.to_syntax d)) args.defaults
@@ -66,34 +59,6 @@ Dynamic.constant_default args.defaults
 Dynamic.constant_default (List.nth args.defaults i)
 ==
 Dynamic.constant_default (A.to_syntax (List.nth args.defaults i))
-@@ 2
-(W.rebound_globals !W.module_body)
-==
-(SW.rebound_globals !W.module_body)
-@@
-        let args = { A.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
-==
-        let args = { S.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
-@@
-        let mast = { A.fname = name; fargs = args; body = []; decorators = [ A.mk (A.Name ("classmethod", A.Made)) l ]; returns
-==
-        let mast = { S.fname = name; fargs = args; body = []; decorators = [ S.mk (S.Name "classmethod") l ]; returns
-@@
-then Re_groups.single_value fs.body_ast n
-==
-then Option.map Lower.of_syntax (Re_groups.single_value (Lower.back_block fs.body_ast) n)
-@@
-  else Re_groups.single_value !W.module_body n
-==
-  else Option.map Lower.of_syntax (Re_groups.single_value !W.module_body n)
-@@
-when Decl.type_self f &&
-==
-when Decl.type_self (A.to_syntax f) &&
-@@
-Some x, _); _ } ] -> Some (m, x)
-==
-Some x, _); _ } ] -> Some (m, Lower.of_syntax x)
 @@
 (fun v -> W.const_value (constants v))
 ==
@@ -107,32 +72,6 @@ Log_calls.line_of f loc
 ==
 Log_calls.line_of (A.to_syntax f) loc
 @@
--> Dynamic.of_sequence a
-==
--> Lower.of_syntax (Dynamic.of_sequence (A.to_syntax a))
-@@
-  let fast = { A.fname = name; fargs = { A.posonlyargs = [];
-==
-  let fast = { S.fname = name; fargs = { S.posonlyargs = [];
-@@
-and get_type_hints fs loc (args : S.expr list) (kws : S.keyword list) =
-==
-and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
-@@
-    | [ { S.desc = S.Name n; _ } ] -> (
-        match global_of fs n with
-==
-    | [ { A.desc = A.Name (n, _); _ } ] -> (
-        match global_of fs n with
-@@
--> factory_value d p.pty fx
-==
--> factory_value d p.pty (Lower.of_syntax fx)
-@@
-Some c when in_init -> init_shape c body
-==
-Some c when in_init -> init_shape c (Lower.back_block body)
-@@
   match W.choice st with
   | Some loop when Typed_loops.is_refused loop ->
 ==
@@ -143,10 +82,6 @@ Dynamic.to_declare ~params:[] [ st ]
 ==
 Dynamic.to_declare ~params:[] [ Lower.back_stmt st ]
 @@
-Some m -> (m.msig.params, Decl.default_exprs m.mast)
-==
-Some m -> (m.msig.params, List.map (Option.map Lower.of_syntax) (Decl.default_exprs m.mast))
-@@
 with _ -> A.mk (A.Name (text, A.Made)) loc) }
 ==
 with _ -> S.mk (S.Name text) loc) }
@@ -154,24 +89,12 @@ with _ -> S.mk (S.Name text) loc) }
 None -> Some (A.mk (A.Name ((match retv with TVar n -> n | _ -> "?"), A.Made)) loc)) } in
 ==
 None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
-@@ 2
-  note_ret f;
-==
-  note_ret (Lower.back_def f);
-@@
-generator_of loc f { params; ret }
-==
-generator_of loc (Lower.back_def f) { params; ret }
-@@
-      { f with fname = name } in
-==
-      { (Lower.back_def f) with fname = name } in
 @@
     let f' = match (Syntax.Mangle.stmt (fun n -> if n = "self" then held else n) { A.s = A.FunctionDef f; sloc = loc }).s with
       | A.FunctionDef f' -> f' | _ -> assert false in
 ==
     let f' = match (Syntax.Mangle.stmt (fun n -> if n = "self" then held else n) { S.s = S.FunctionDef (Lower.back_def f); sloc = loc }).s with
-      | S.FunctionDef f' -> Lower.def f' | _ -> assert false in
+      | S.FunctionDef f' -> Lower.of_def f' | _ -> assert false in
 @@
 A.AnnAssign (a_name it loc, a_name "Any" loc, Some v, true)
 ==
@@ -193,73 +116,43 @@ returns = Some (A.mk (A.Subscript (name "Iterator", any)) loc);
 ==
 returns = Some (S.mk (S.Subscript (S.mk (S.Name "Iterator") loc, any)) loc);
 @@
-    if not (Decl.const_shape e) then
-==
-    if not (Decl.const_shape (A.to_syntax e)) then
-@@
-(* The Annotated extras and the metadata of the classes' dataclass fields as constants (
-==
-let const_syntax menv e = const_expr menv (Lower.of_syntax e)
-
-(* The Annotated extras and the metadata of the classes' dataclass fields as constants (
-@@
-List.map (value ~meta:false) o.ftags_src
-==
-List.map (fun e -> value ~meta:false (Lower.of_syntax e)) o.ftags_src
-@@
-(k, value ~meta:true v)
-==
-(k, value ~meta:true (Lower.of_syntax v))
-@@
-~gen_elt:None [] stmts in
-==
-~gen_elt:None [] (List.map Lower.top_stmt stmts) in
-@@
-      share_targets (check_block fs stmts)) in
-==
-      share_targets (check_block fs (List.map Lower.top_stmt stmts))) in
-@@
-  ms_body : A.stmt list;
-==
-  ms_body : S.stmt list;
-@@
   cm_ast : A.module_;
 ==
   cm_ast : S.module_;
-@@
-    Hashtbl.replace module_bodies mod_name m.body;
-==
-    Hashtbl.replace module_bodies mod_name m.body;
-    ignore (Lower.module_ m.body);
-@@
-~gen_elt:None [] []) v in
-    enum_methods
-==
-~gen_elt:None [] []) (Lower.of_syntax v) in
-    enum_methods
-@@ 8
-~const:const_expr
-==
-~const:const_syntax
-@@
-S.Expr (a_call Names.abstract [ a_name c.cname s.sloc ] s.sloc)
-==
-S.Expr (S.mk (S.Call (S.mk (S.Name Names.abstract) s.sloc, [ S.mk (S.Name c.cname) s.sloc ], [])) s.sloc)
-@@
-  let is_static (m : meth) = List.exists (fun (d : A.expr) -> match d.desc with
-      | A.Name (("staticmethod" | "classmethod"), _) -> true
-==
-  let is_static (m : meth) = List.exists (fun (d : S.expr) -> match d.desc with
-      | S.Name ("staticmethod" | "classmethod") -> true
 @@
 (ann : A.expr)
 ==
 (ann : A.hint)
 @@
-A.AnnAssign (a_name tmp value.loc, A.mk (A.Name ("Any", A.Made)) { value.loc with line = 0 },
+desc = A.Call ({ desc = A.Name (name, _); loc = gloc }, [], []);
 ==
-A.AnnAssign (a_name tmp value.loc, S.mk (S.Name "Any") { value.loc with line = 0 },
+desc = A.Call ({ desc = A.Name (name, A.Made); loc = gloc }, [], []);
 @@
-let x = factory_value cls f.fty fx in
+List.exists used (c.bases @ c.cdecorators)
 ==
-let x = factory_value cls f.fty (Lower.of_syntax fx) in
+List.exists used (List.map Lower.of_syntax c.bases @ c.cdecorators)
+@@
+Syntax.Decorate.gives_back ~called f.fast |
+==
+Syntax.Decorate.gives_back ~called (Lower.back_def f.fast) |
+@@
+?(imported = []) (m : A.module_) =
+  let menv_ = ref None in
+==
+?(imported = []) (tree : S.module_) =
+  let m = Lower.module_ tree in
+  let menv_ = ref None in
+@@
+?imports ?imported (m : A.module_) : module_ =
+==
+?imports ?imported (m : S.module_) : module_ =
+@@
+(Early_reads.may_read ~beside m.body)
+==
+(Early_reads.may_read ~beside tree.body)
+@@
+          | [ { s = A.FunctionDef fd; _ } ] -> fd
+          | _ -> failwith "internal error: Ffi.signature_text" in
+==
+          | [ { s = S.FunctionDef fd; _ } ] -> Lower.of_def fd
+          | _ -> failwith "internal error: Ffi.signature_text" in

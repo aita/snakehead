@@ -1,55 +1,23 @@
 (* SPDX-License-Identifier: MIT *)
-(* H1 from the syntax tree: what each name is, by the scopes. A module's tree is lowered whole, before a body of it is checked
-   ([module_]); a function's record holds the syntax tree still (Hir.func.fast, meth.mast), and [body] gives what its body was
-   lowered to: the same each time, since the checker knows a statement that it has met again by its node. *)
+(* H1 from the syntax tree: what each name is, by the scopes. A module's tree is lowered once, whole, when its check begins
+   ([module_]: Check.module_phases); the checker and the records it makes (Hir.func.fast, meth.mast) have H1 alone from there on. *)
 
 module S = Syntax.Ast
 module W = Syntax.Ast_walk
 module T = Tree
 
 (* The scopes around a name: the innermost first, then what the module's top binds. None: nothing is known of them *)
-type scope = { own : string -> bool; outer : string -> bool; top : string -> bool; made : bool;
-               at_top : bool  (** the module's top itself, no function *) }
+type scope = { own : string -> bool; outer : string -> bool; top : string -> bool; made : bool }
 
 let nothing _ = false
-let unknown = { own = nothing; outer = nothing; top = nothing; made = true; at_top = false }
+let unknown = { own = nothing; outer = nothing; top = nothing; made = true }
 
 let where sc n : T.where = if sc.made then Made else if sc.own n then Local else if sc.outer n then Outer else if sc.top n then Module else Builtin
 
 (* a comprehension's targets, of the scope around it but for the names *)
 let inside names sc = { sc with own = (fun n -> List.mem n names || sc.own n) }
 
-let function_scope own sc = { sc with own; outer = (fun n -> sc.own n || sc.outer n); at_top = false }
-
-(* -- which body was lowered to which, by the list itself --------------------------------------------------------- *)
-
-let first_line (l : S.loc) = Hashtbl.hash (l.line, l.col)
-
-module Of_syntax = Hashtbl.Make (struct
-    type t = S.stmt list
-    let equal = ( == )
-    let hash = function (s : S.stmt) :: _ -> first_line s.sloc | [] -> 0
-  end)
-
-module To_syntax = Hashtbl.Make (struct
-    type t = T.stmt list
-    let equal = ( == )
-    let hash = function (s : T.stmt) :: _ -> first_line s.sloc | [] -> 0
-  end)
-
-let lowered : T.stmt list Of_syntax.t = Of_syntax.create 256
-let written : S.stmt list To_syntax.t = To_syntax.create 256
-
-(* the statements of a module's top, which its initialisation takes one by one *)
-module Of_stmt = Hashtbl.Make (struct type t = S.stmt let equal = ( == ) let hash (s : t) = first_line s.sloc end)
-
-let lowered_top : T.stmt Of_stmt.t = Of_stmt.create 64
-
-(* another load of a program, whose modules are lowered again *)
-let reset () = Of_syntax.reset lowered; To_syntax.reset written; Of_stmt.reset lowered_top
-
-let same (a : S.stmt list) (u : T.stmt list) =
-  if a <> [] && u <> [] then (Of_syntax.replace lowered a u; To_syntax.replace written u a)
+let function_scope own sc = { sc with own; outer = (fun n -> sc.own n || sc.outer n) }
 
 (* -- the lowering ------------------------------------------------------------------------------------------------ *)
 
@@ -149,9 +117,7 @@ and stmt sc (st : S.stmt) : T.stmt =
     | S.Pass -> T.Pass
     | S.Break -> T.Break
     | S.Continue -> T.Continue in
-  let u = { T.s; sloc = st.sloc } in
-  if sc.at_top then Of_stmt.replace lowered_top st u;
-  u
+  { T.s; sloc = st.sloc }
 
 and funcdef sc (f : S.funcdef) : T.funcdef =
   let inner =
@@ -163,48 +129,34 @@ and funcdef sc (f : S.funcdef) : T.funcdef =
       if global = [] then sc
       else { sc with own = (fun n -> (not (List.mem n global)) && sc.own n); outer = (fun n -> (not (List.mem n global)) && sc.outer n) } in
   let body = block inner f.body in
-  same f.body body;
   { T.fname = f.fname; fargs = arguments sc f.fargs; body; decorators = List.map (expr sc) f.decorators; returns = f.returns;
     type_params = f.type_params; is_async = f.is_async }
 
 (* (what a class's body binds is its own there, and not seen in its methods) *)
 and classdef sc (c : S.classdef) : T.classdef =
   let own = if sc.made then Hashtbl.create 1 else W.assigned_names c.cbody in
-  let sc = { sc with at_top = false } in
   let here = { sc with own = (fun n -> Hashtbl.mem own n || sc.own n) } in
   let cbody = List.map (fun (s : S.stmt) -> match s.s with
       | S.FunctionDef f -> { T.s = T.FunctionDef (funcdef sc f); sloc = s.sloc }
       | _ -> stmt here s) c.cbody in
-  { T.cname = c.cname; bases = List.map (expr sc) c.bases; keywords = List.map (keyword sc) c.keywords; cbody;
+  { T.cname = c.cname; bases = c.bases; keywords = List.map (keyword sc) c.keywords; cbody;
     cdecorators = List.map (expr sc) c.cdecorators; ctype_params = c.ctype_params }
 
-(* A module's body, of the names that its top binds *)
-let module_ (body : S.stmt list) =
-  match Of_syntax.find_opt lowered body with
-  | Some u -> u
-  | None ->
-    let own = W.assigned_names body in
-    Hashtbl.iter (fun n () -> Hashtbl.replace own n ()) (W.handler_names body);
-    List.iter (fun n -> Hashtbl.replace own n ()) (W.other_bindings body);
-    let u = block { own = nothing; outer = nothing; top = Hashtbl.mem own; made = false; at_top = true } body in
-    same body u;
-    u
+(* A module, of the names that its top binds *)
+let module_ (m : S.module_) : T.module_ =
+  let own = W.assigned_names m.body in
+  Hashtbl.iter (fun n () -> Hashtbl.replace own n ()) (W.handler_names m.body);
+  List.iter (fun n -> Hashtbl.replace own n ()) (W.other_bindings m.body);
+  { T.body = block { own = nothing; outer = nothing; top = Hashtbl.mem own; made = false } m.body }
 
-(* What a body was lowered to. One that the checker made itself (from another's record, or for an instance) is lowered here,
-   with nothing said of its names. *)
-let body (b : S.stmt list) : T.stmt list =
-  match b with
-  | [] -> []
-  | _ -> (match Of_syntax.find_opt lowered b with Some u -> u | None -> let u = block unknown b in same b u; u)
-
-(* what is not of a module's tree *)
+(* What is not of a module's tree (a text the checker parses, a stub, a rewrite's): nothing is said of its names *)
 let of_syntax e = expr unknown e
 let of_stmt s = stmt unknown s
+let of_body b = block unknown b
+let of_def f = funcdef unknown f
+let of_class c = classdef unknown c
 
-(* a statement of a module's top, or one that is made for its initialisation *)
-let top_stmt s = match Of_stmt.find_opt lowered_top s with Some u -> u | None -> let u = of_stmt s in Of_stmt.replace lowered_top s u; u
-
-(* -- back: for the records that hold the syntax tree still -------------------------------------------------------- *)
+(* -- back: for the few rewrites that are of the syntax tree and are asked while checking (Mangle, Decorate, Overloads) -- *)
 
 let rec back_pattern (p : T.pattern) : S.pattern =
   let x = T.to_syntax and ps = List.map back_pattern in
@@ -219,10 +171,7 @@ let rec back_pattern (p : T.pattern) : S.pattern =
     | T.MatchOr l -> S.MatchOr (ps l) in
   { S.p = desc; ploc = p.ploc }
 
-let rec back_block (b : T.stmt list) : S.stmt list =
-  match b with
-  | [] -> []
-  | _ -> (match To_syntax.find_opt written b with Some a -> a | None -> List.map back_stmt b)
+let rec back_block (b : T.stmt list) : S.stmt list = List.map back_stmt b
 
 and back_stmt (u : T.stmt) : S.stmt =
   let x = T.to_syntax and b = back_block in
@@ -247,7 +196,7 @@ and back_stmt (u : T.stmt) : S.stmt =
       S.Match (x v, List.map (fun (c : T.match_case) -> { S.pattern = back_pattern c.pattern; guard = opt c.guard; mbody = b c.mbody }) cases)
     | T.FunctionDef f -> S.FunctionDef (back_def f)
     | T.ClassDef c ->
-      S.ClassDef { S.cname = c.cname; bases = xs c.bases; keywords = List.map T.keyword_to_syntax c.keywords; cbody = b c.cbody;
+      S.ClassDef { S.cname = c.cname; bases = c.bases; keywords = List.map T.keyword_to_syntax c.keywords; cbody = b c.cbody;
                    cdecorators = xs c.cdecorators; ctype_params = c.ctype_params }
     | T.Import l -> S.Import l
     | T.ImportFrom (m, l, level) -> S.ImportFrom (m, l, level)
@@ -258,12 +207,7 @@ and back_stmt (u : T.stmt) : S.stmt =
     | T.Continue -> S.Continue in
   { S.s; sloc = u.sloc }
 
-(* a def, whose body [body] gives again *)
 and back_def (f : T.funcdef) : S.funcdef =
-  let body = back_block f.body in
-  same body f.body;
-  { S.fname = f.fname; fargs = T.arguments_to_syntax f.fargs; body; decorators = List.map T.to_syntax f.decorators; returns = f.returns;
+  { S.fname = f.fname; fargs = T.arguments_to_syntax f.fargs; body = back_block f.body; decorators = List.map T.to_syntax f.decorators; returns = f.returns;
     type_params = f.type_params; is_async = f.is_async }
 
-(* a def that is not of a module's tree *)
-let def f = funcdef unknown f

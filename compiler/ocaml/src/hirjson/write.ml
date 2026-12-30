@@ -166,10 +166,13 @@ and argument ({ name; annotation; aloc } : A.arg) : json =
 let type_param ({ tname; tbound; tloc } : A.type_param) : json =
   obj [ ("name", str tname); ("bound", opt syntax tbound); ("loc", loc tloc) ]
 
+(* an expression that the records hold (H1), written as it was *)
+let h1 e = syntax (H1.Tree.to_syntax e)
+
 (* What the HIR reads of a definition's syntax once it is checked. Its parameters and its body
    are in the HIR, checked; its return annotation is the signature's; its name, the record's. *)
-let definition ({ fname = _name; fargs = _params; body = _body; decorators; returns = _result; type_params; is_async } : A.funcdef) =
-  [ ("async", bool is_async); ("type_params", list type_param type_params); ("decorators", list syntax decorators) ]
+let definition ({ fname = _name; fargs = _params; body = _body; decorators; returns = _result; type_params; is_async } : H1.Tree.funcdef) =
+  [ ("async", bool is_async); ("type_params", list type_param type_params); ("decorators", list h1 decorators) ]
 
 (* -- types ------------------------------------------------------------------------------- *)
 
@@ -272,10 +275,10 @@ and field_row w { fname; fty; fdefault; floc; fopts } : json =
   let { finit; frepr; fcompare; fhash; fkw_only; ffactory; ffactory_x; finitvar; ftags_src; ftags; fmeta_src; fmeta } = fopts in
   let pair f (n, x) : json = obj [ ("name", str n); ("value", f x) ] in
   obj [ ("name", str fname); ("type", ty w fty); ("loc", loc floc); ("default", opt (expr w) fdefault);
-           ("factory_syntax", opt syntax ffactory); ("factory", opt (expr w) ffactory_x); ("init", bool finit);
+           ("factory_syntax", opt h1 ffactory); ("factory", opt (expr w) ffactory_x); ("init", bool finit);
            ("repr", bool frepr); ("compare", bool fcompare); ("hash", opt bool fhash); ("keyword_only", bool fkw_only);
-           ("init_var", bool finitvar); ("tags_syntax", list syntax ftags_src); ("tags", list (tag w) ftags);
-           ("metadata_syntax", list (pair syntax) fmeta_src); ("metadata", list (pair (tag w)) fmeta) ]
+           ("init_var", bool finitvar); ("tags_syntax", list h1 ftags_src); ("tags", list (tag w) ftags);
+           ("metadata_syntax", list (pair h1) fmeta_src); ("metadata", list (pair (tag w)) fmeta) ]
 
 and tag w : tagv -> json = function
   | TagInt n -> node "int" [ ("value", int64 n) ]

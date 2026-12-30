@@ -2,7 +2,7 @@
 
 (test
  (name hirjson_test)
- (libraries syntax hir semantic hirjson compiler-libs.common)
+ (libraries syntax h1 hir semantic hirjson compiler-libs.common)
  (deps ../../src/hir/hir.ml ../../src/syntax/ast.ml)
  (flags
   (:standard -warn-error +8)))

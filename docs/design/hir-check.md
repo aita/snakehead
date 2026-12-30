@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: stages 1 and 2 are done on the branch `claude/05-hir-check`, for 0.5** (2026-12-30): `check.ml`, `narrow.ml` and the three files they hand expressions to
-(`array_check`, `bytes_check`, `cdata_check`) read H1, the HIR without types, and give the HIR they gave from the syntax tree. 0.4 is not touched.
+**Status: stages 1 to 3 are done on the branch `claude/05-hir-check`, for 0.5** (2026-12-30): the checker, its declarations (`check.ml`, `narrow.ml`, `decl.ml` and what they ask) and the records
+of the HIR (`fast`, `mast`, `ffactory`) have H1, the HIR without types, and give the HIR they gave from the syntax tree. 0.4 is not touched.
 
 ## The form
 
@@ -14,11 +14,11 @@ stays a translation from one tree into the other. Beside the syntax tree it says
 - what each name is, by the scopes alone: a local, an enclosing function's, the module's, a built-in's, or one the checker wrote itself;
 - the four comprehensions as one node of a kind;
 - what `global` and `nonlocal` do, by the names (the statements stay for the errors of a misplaced one);
-- a hint stays the syntax tree's expression, which `Types` reads as before.
+- a hint, and a class's base, stays the syntax tree's expression, which `Types` reads as before.
 
 `try`, `match` with its patterns, defs and classes are nodes of H1 too. Three things were decided with them:
 
-- **A type where a value stands** (`Box[int](x)`, `cast(T, x)`, `isinstance(x, T)`, `except E`, a pattern's class, a class's bases) is an expression as any other. The lowering cannot know that it is a type,
+- **A type where a value stands** (`Box[int](x)`, `cast(T, x)`, `isinstance(x, T)`, `except E`, a pattern's class) is an expression as any other. The lowering cannot know that it is a type,
   and a front end need not say so. The checker finds it from what the names stand for, and reads it by `Tree.as_hint`, which makes the hint from the expression alone: no node of its own, no kept syntax tree.
 - **Nothing is meant by identity, a table or a name's spelling** that was not before. The trial's number in each node is gone, and so are its tables from each expression to the other tree. The checker still tells the statement
   that it is checking, and a comprehension's marks, by the node. That is of one body while it is checked.
@@ -28,22 +28,27 @@ stays a translation from one tree into the other. Beside the syntax tree it says
 This is the least form. It is still near the syntax tree, and the numbers below hold for that: `with`, comprehensions, chained assignments and
 the calls by which `Dynamic` marks its own operations are not taken apart. Each that is would be a change of the checker's design.
 
-## The move (stage 2)
+## The move (stages 2 and 3)
 
 `python tools/hir_move/move.py` writes the files from 0.4's: substitutions by a script, then a list of edits, each an error where its text is no longer there ([README](../../tools/hir_move/README.md)).
 
 | | |
 |---|---|
-| `check.ml` | 739 of 18,788 lines differ: names and comprehensions by the script, 61 edits by hand |
-| `narrow.ml` | the script alone |
-| `array_check`, `bytes_check`, `cdata_check`, `context`, `crossing` | the script, and 6 edits |
-| `h1/walk.ml` | made by the script from `ast_walk.ml` and three more, 13 edits |
+| `check.ml` | 571 of 18,788 lines differ: names and comprehensions by the script, 36 edits by hand |
+| `decl.ml` | 172 of 3,200, 16 edits; 18 spans that read hints and bases |
+| `narrow`, `bytes_check`, `cdata_check`, `dunders`, `re_groups`, `own_eq` | the script alone |
+| `array_check`, `eq_object`, `total_ordering`, `context`, `crossing` | the script, and 12 edits |
+| `h1/walk.ml` | made by the script from `ast_walk.ml` and four more, 15 edits |
 
-**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 5,046 programs, 2,041 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
-planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: the same user time over all of them (347 s, 359 s of 0.4's).
+A module's tree is made H1 once, whole, where its check begins (`Check.module_phases`), and nothing after that finds one tree by the other: no table, no identity across them. What reads the records outside the checker (`lower`, `vm`,
+`hirjson`, `formal`, some thirty files) asks for type parameters, decorators and `async` for the most part, and changed in a dozen lines. The document of [hir-json.md](hir-json.md) is as it was.
 
-**The bridge that is left**, all in `h1/lower.ml`, goes with stage 3: the records (`fast`, `mast`, `ffactory`) hold the syntax tree, so a body is found by it (`Lower.body`, `top_stmt`), and a nested def is written back for its record
-(`back_def`). `Decl`, `Types` and some questions of `Dynamic` are asked in the syntax tree's form. The driver of a module (`check_module` and what declares) reads the module's own tree, as `Decl` does.
+**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: NPROG programs, NERR of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
+planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: the same user time over all of them (NEWT s, OLDT s of 0.4's).
+
+**Conversions that are left**, each of a small tree and by its form alone (`Tree.to_syntax`, `Lower.of_...`, `Lower.back_...`): a hint read from an expression; a text that the checker parses (a stub, C's signatures);
+and rewrites of the syntax tree that are asked for while checking (`Mangle` for a nested generator, `Overloads` and `Read_params` for `$eq_object`, `Decorate.gives_back`). The names in what they give are `Made`.
+`Early_reads`, and all that runs as a module is loaded, reads the syntax tree.
 
 ## What was tried
 
@@ -150,7 +155,7 @@ which source language comes first, as its rules say which of table 3's rows are 
 1. **The form.** (Done.) H1 in a library of its own, below `hir`, with `try`, `match` and defs, and types where values stand decided. No meaning by identity or by a made name's spelling, as the section above asks. Its text form for the replay, which can be the JSON of H1.
 2. **`check.ml` and `narrow.ml` in one go** (done), by the script, with a bridge at the edges (`decl`, `front`). In one go because the bodies' checker is one knot, and a half-moved one needs the bridge
    that this trial has. Held to 0.4's HIR by `hir_same_test.py`, then the push set.
-3. **The records**: `fast`, `mast`, `body_ast` hold the new form; the bridge goes. Measure the time here.
+3. **The records** (done): `fast`, `mast`, `body_ast` hold H1, and `decl.ml` reads it; the bridge is gone.
 4. **Use the names**: a lookup by what the lowering said. This is where the move begins to pay, and each step can be left out.
 5. **`compiler/python`** is not changed by hand: the port written by hand is frozen, and the translator of the OCaml (python_of_ocaml) takes its place. H1 keeps to what it translates: `Hashtbl.Make`, an `include` with functions
    defined again, types given again with their constructors. Until then the replay gives the port the syntax tree's text, written back from H1.

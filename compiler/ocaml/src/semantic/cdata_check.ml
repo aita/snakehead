@@ -55,11 +55,11 @@ let is_cdata t = data_of t <> None
 let make_class key name cpp data =
   let c = { (builtin_class name None) with cbuiltin = false; chost = Some cpp; frozen = true; drepr = false; deq = false } in
   (* the members the runtime's class has under CPython's names: its text, ==, and its hash *)
-  let mast name = { S.fname = name; fargs = { S.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] };
+  let mast name = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] };
                     body = []; decorators = []; returns = None; type_params = []; is_async = false } in
   let other = { pname = "other"; pty = TClass c; pdefault = None; pkind = Positional;
                 pvar = new_var "other" (TClass c) } in
-  let meth name ?(params = []) ret = { mname = name; mcls = c; msig = { params; ret }; mbody = []; mloc = S.no_loc; mdoc = None; mast = mast name;
+  let meth name ?(params = []) ret = { mname = name; mcls = c; msig = { params; ret }; mbody = []; mloc = A.no_loc; mdoc = None; mast = mast name;
                         mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None;
                         munsafe = None; mhost = None; mmono = [] } in
   c.methods <- [ meth "__repr__" TStr; meth "__eq__" ~params:[ other ] TBool; meth "__hash__" TInt ];

@@ -187,6 +187,88 @@ let def_name (s : A.stmt) =
   | A.Assign ([ { desc = A.Name (n, _); _ } ], _) -> Some n
   | _ -> None
 
+(* A `NAME: Final = value` of literals, names and operators on them: a module constant unless
+   a name in it is a module variable. *)
+let final_scalar (s : A.stmt) =
+  let rec scalar (e : A.expr) =
+    match e.desc with
+    | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true
+    | A.Call ({ desc = A.Name (("i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64" | "f32" | "f64"), _); _ }, [ a ], []) ->
+      scalar a   (* i32(3) *)
+    | A.BinOp (a, _, b) -> scalar a && scalar b
+    | A.UnaryOp (_, a) -> scalar a
+    | _ -> false in
+  match s.s with
+  | A.AnnAssign ({ desc = A.Name (n, _); _ }, { desc = S.Name "Final"; _ }, Some v, _) when scalar v -> Some (n, v)
+  | _ -> None
+
+let rec expr_names acc (e : A.expr) =
+  match e.desc with
+  | A.Name (n, _) -> n :: acc
+  | A.Attribute (x, _) | A.UnaryOp (_, x) -> expr_names acc x
+  | A.BinOp (a, _, b) -> expr_names (expr_names acc a) b
+  | A.Call (f, xs, _) -> List.fold_left expr_names (expr_names acc f) xs
+  | _ -> acc
+
+(* A type alias of the module [body] at statement [s]: its name and the type it names, as mypy
+   reads one. `Name: TypeAlias = T` is one whatever T is; an unannotated `Name = T` is one when T
+   reads as a type by its spelling: a subscript of a typing form (list[int], Literal["a"],
+   Callable[[int], None], Optional[Ship]) or of a generic class of [body], a union (Ship | None)
+   of such types, None and names of the builtin types and of classes and aliases of [body], or
+   such a name alone (`Vec = tuple[float, float]`, `Target = Ship`). Anything else stays a
+   module variable. [imported]: whether a name an import binds is another module's class or
+   alias (the loader knows: Front.imported_aliases). *)
+let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
+  let classes = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body in
+  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) classes in
+  let rec named ~aliases (v : A.expr) =
+    match v.desc with
+    | A.Name (("int" | "float" | "str" | "bool"), _) -> true
+    | A.Name (n, _) -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases || imported n
+    | _ -> form ~aliases v
+  and form ~aliases (v : A.expr) =
+    match v.desc with
+    | A.Subscript ({ desc = A.Name (n, _); _ }, _) ->
+      List.mem n [ "Literal"; "list"; "tuple"; "dict"; "set"; "frozenset"; "type"; "Callable"; "Iterator"; "Generator";
+                   "Coroutine"; "Optional"; "Union"; "Annotated" ] || generic n
+    | A.BinOp _ ->
+      let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
+      let ls = leaves v in
+      List.length ls > 1 && List.for_all (fun (x : A.expr) ->
+          match x.desc with
+          | A.Constant A.None_ -> true
+          | A.Name _ -> named ~aliases x
+          | _ -> form ~aliases x) ls
+    | _ -> false in
+  (* the aliases before [s], which a bare name may name *)
+  let rec before acc = function
+    | [] -> acc
+    | (st : A.stmt) :: _ when st == s -> acc
+    | (st : A.stmt) :: rest -> (
+      match st.s with
+      | A.AnnAssign ({ desc = A.Name (n, _); _ }, { desc = S.Name "TypeAlias"; _ }, Some _, _) -> before (n :: acc) rest
+      | A.Assign ([ { desc = A.Name (n, _); _ } ], v) when named ~aliases:acc v -> before (n :: acc) rest
+      | _ -> before acc rest) in
+  (* a name annotated as a variable at the top (`t: type[Ship]`, dynamic code's `t: Any = None`)
+     is a variable: assigning it a class later is no alias *)
+  let declared n = List.exists (fun (st : A.stmt) ->
+      match st.s with
+      | A.AnnAssign ({ desc = A.Name (m, _); _ }, ann, _, _) -> m = n && (match ann.desc with S.Name "TypeAlias" -> false | _ -> true)
+      | _ -> false) body in
+  match s.s with
+  | A.AnnAssign ({ desc = A.Name (n, _); _ }, { desc = S.Name "TypeAlias"; _ }, Some v, _) -> Some (n, v)
+  | A.Assign ([ { desc = A.Name (n, _); _ } ], v) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
+  | _ -> None
+
+(* The module whose top the questions below are about (Check and the loader set it), the names
+   its imports bind to other modules' variables ([module_foreign]: `from m import X`, and "m.X"
+   for m.X), and the names its top binds as variables, found once per module: those assigned
+   other than as a constant, and the Finals whose value names one or another module's
+   (`Y: Final = X + 1` with a variable X). *)
+let module_body : A.stmt list ref = ref []
+
+let var_cache : ((A.stmt list * (string, unit) Hashtbl.t) * (string, unit) Hashtbl.t) list ref = ref []
+
 (* Whether a constant expression holds an operation that always raises: a division or modulo
    by an int or float that is zero, or a shift by a negative int (literals, signs, + - * of
    them and the names of the module's `Final` constants of them, [module_body]). Such a value
@@ -208,9 +290,9 @@ let always_raises ?(shadowed = fun (_ : string) -> false) (e : A.expr) =
         | _ -> None)
       | A.Name (n, _) when shadowed n -> None   (* a class body's own name, not the module's *)
       | A.Name (n, _) ->
-        List.find_map (fun (s : S.stmt) ->
+        List.find_map (fun (s : A.stmt) ->
             match s.s with
-            | S.AnnAssign ({ desc = S.Name m; _ }, { desc = S.Name "Final"; _ }, Some v, _) when m = n -> int_value (depth + 1) (Lower.of_syntax v)
+            | A.AnnAssign ({ desc = A.Name (m, _); _ }, { desc = S.Name "Final"; _ }, Some v, _) when m = n -> int_value (depth + 1) v
             | _ -> None) !module_body
       | _ -> None in
   let rec zero_float (e : A.expr) =
@@ -223,6 +305,102 @@ let always_raises ?(shadowed = fun (_ : string) -> false) (e : A.expr) =
       | A.BinOp (_, (A.Div | A.FloorDiv | A.Mod), b) -> zero_float b || int_value 0 b = Some 0L
       | A.BinOp (_, (A.LShift | A.RShift), b) -> (match int_value 0 b with Some n -> Int64.compare n 0L < 0 | None -> false)
       | _ -> false) e
+
+let module_var_names () =
+  match List.find_opt (fun ((b, f), _) -> b == !module_body && f == !module_foreign) !var_cache with
+  | Some (_, t) -> t
+  | None ->
+    let t = Hashtbl.create 16 in
+    let finals = ref [] in
+    List.iter (fun (s : A.stmt) ->
+        match (final_scalar s, s.s) with
+        | Some (n, v), _ when always_raises v -> Hashtbl.replace t n ()   (* computed, and raises, at run time *)
+        | Some f, _ -> finals := f :: !finals
+        | None, _ when type_alias !module_body s <> None -> ()
+        | None, A.AnnAssign ({ desc = A.Name (n, _); _ }, _, Some _, _) -> Hashtbl.replace t n ()
+        | None, A.Assign (ts, _) -> List.iter (fun x -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)) ts
+        | None, (A.AugAssign (x, _, _) | A.For (x, _, _, _)) -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)
+        | _ -> ()) !module_body;
+    if !any_walrus then
+      List.iter (fun s -> List.iter (fun n -> Hashtbl.replace t n ()) (List.concat_map walrus_in (stmt_exprs s))) !module_body;
+    let changed = ref true in
+    while !changed do
+      changed := false;
+      List.iter (fun (n, v) ->
+          if (not (Hashtbl.mem t n)) && List.exists (fun x -> Hashtbl.mem t x || Hashtbl.mem !module_foreign x) (expr_names [] v) then begin
+            Hashtbl.replace t n ();
+            changed := true
+          end) !finals
+    done;
+    var_cache := ((!module_body, !module_foreign), t) :: !var_cache;
+    t
+
+(* Whether the module's top binds [n] by `n: Final = ...` (a variable all the same when its value
+   is not a constant of literals, names and operators: a call, a list). *)
+let final_value n =
+  List.find_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign ({ desc = A.Name (m, _); _ }, { desc = S.Name "Final" | S.Subscript ({ desc = S.Name "Final"; _ }, _); _ }, Some v, _) when m = n -> Some v
+      | _ -> None) !module_body
+
+(* A module constant: `NAME: Final = value` of literals, names and operators on them (folded,
+   a constexpr in C++), when no name in it is a module variable of the module ([module_body]). *)
+let is_module_constant (s : A.stmt) =
+  match final_scalar s with
+  | Some (n, _) -> not (Hashtbl.mem (module_var_names ()) n)
+  | None -> false
+
+(* A module variable: a name a top-level assignment binds that is not a constant, a type
+   alias (type_alias) or __all__ (its value is computed when the module is initialised). *)
+let is_module_var (s : A.stmt) =
+  (not (is_module_constant s))
+  && type_alias !module_body s = None
+  && (match s.s with
+      | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
+      | A.Assign ([ { desc = A.Name ("__all__", _); _ } ], _) -> false
+      | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
+      | _ -> false)
+
+(* `if __name__ == "__main__":` with any body (the main guard is the one that only calls a
+   function, is_main_guard): its body. *)
+let main_block (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Compare ({ desc = A.Name ("__name__", _); _ }, [ A.Eq ], [ { desc = A.Constant (A.Str "__main__"); _ } ]); _ }, body, []) ->
+    Some body
+  | _ -> None
+
+(* A statement of a module's top that runs when the module is initialised and binds no
+   definition: an expression, a compound statement, an assignment to anything but a single
+   name (`a, b = ...`, `x += 1`, `TABLE[0] = v`, `obj.f = v`), a del of an item or a slice. Not a docstring (the first
+   statement, a string). *)
+let is_module_statement ~first (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Constant (A.Str _); _ } when first -> false
+  | A.Expr { desc = A.Call ({ desc = A.Name (n, _); _ }, _, _); _ } when n = "$import" -> false
+  | A.Expr _ | A.For _ | A.While _ | A.With _ | A.Try _ | A.Match _ | A.AugAssign _ | A.Assert _ | A.Raise _ | A.Pass -> true
+  | A.If _ -> true
+  | A.Assign ([ { desc = A.Name _; _ } ], _) -> false
+  | A.Assign _ -> true
+  | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) -> false
+  | A.AnnAssign _ -> true
+  | A.Delete ts -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts
+  | _ -> false
+
+let marker_module (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Call ({ desc = A.Name (n, _); _ }, [ { desc = A.Constant (A.Str c); _ } ], []); _ } when n = import_marker -> Some c
+  | _ -> None
+
+(* `if __name__ == "__main__": main()`: the function it calls. *)
+let is_main_guard (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Compare ({ desc = A.Name ("__name__", _); _ }, [ A.Eq ], [ { desc = A.Constant (A.Str "__main__"); _ } ]); _ },
+          [ { s = A.Expr { desc = A.Call ({ desc = A.Name (main, _); _ }, [], []); _ }; _ } ], []) -> Some main
+  | _ -> None
+
+(* The main guard of a module (the last one, when it has several), with its place. *)
+let main_guard (body : A.stmt list) =
+  List.fold_left (fun acc (s : A.stmt) -> match is_main_guard s with Some m -> Some (m, s.sloc) | None -> acc) None body
 
 (* The value of an element CPython keeps as a constant; None for any other, and for an operation it
    does not fold (one that raises, `~True`, "%s" % 1, a result past the folding's limits) *)
@@ -440,13 +618,32 @@ let shared_sets (body : A.stmt list) : (string list, A.expr list) Hashtbl.t =
         List.iter expr (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
         unit_ (fun _ stmt -> List.iter stmt f.body)
       | A.ClassDef c ->
-        List.iter expr (c.cdecorators @ c.bases);
+        List.iter expr c.cdecorators;
         unit_ (fun _ stmt -> List.iter stmt c.cbody)
       | _ -> List.iter expr (stmt_exprs s); List.iter (List.iter stmt) (blocks s) in
     walk expr stmt;
     List.iter note (List.rev !own) in
   unit_ (fun _ stmt -> List.iter stmt body);
   t
+
+(* `if TYPE_CHECKING:`: CPython does not run the block (TYPE_CHECKING is False at run time), so
+   the checker reads it for types and the program does not emit it. *)
+let type_checking_block (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Name ("TYPE_CHECKING", _); _ }, body, []) -> Some body
+  | _ -> None
+
+(* A module's __all__: the elements of the list or tuple it is assigned. *)
+let dunder_all (body : A.stmt list) =
+  List.find_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name ("__all__", _); _ } ], { desc = A.List xs | A.Tuple xs; _ }) -> Some xs
+      | _ -> None) body
+
+let docstring (body : A.stmt list) =
+  match body with
+  | { s = A.Expr { desc = A.Constant (A.Str s); _ }; _ } :: _ -> Some s
+  | _ -> None
 
 (* `super().__init__(args)` as a statement: its arguments. *)
 let super_init (s : A.stmt) =
@@ -491,6 +688,17 @@ let rec contains_yield (body : A.stmt list) =
       | A.Assign (_, { desc = A.Yield _ | A.YieldFrom _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _ | A.YieldFrom _; _ }, _) -> true
       | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | _ -> List.exists contains_yield (blocks s)) body
+
+(* A yield inside a try with a finally block, or inside a with: what dropping the generator unfinished
+   leaves to run *)
+let rec yield_in_cleanup (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.Try (b, hs, o, fin) ->
+        (fin <> [] && List.exists contains_yield (b :: o :: List.map (fun (h : A.handler) -> h.hbody) hs))
+        || List.exists yield_in_cleanup (blocks s)
+      | A.With (_, b) -> contains_yield b
+      | _ -> List.exists yield_in_cleanup (blocks s)) body
 
 (* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
 let walrus_value n (es : A.expr list) =
@@ -576,6 +784,13 @@ let assigned_names (body : A.stmt list) =
   in
   List.iter stmt body;
   names
+
+(* The names that `del n` unbinds in a body, its blocks included *)
+let rec deleted_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Delete ts -> List.concat_map target_names ts
+      | _ -> List.concat_map deleted_names (blocks s)) body
 
 (* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
    values stay): the names left in it are assigned in some other way. *)
@@ -715,7 +930,7 @@ let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   let rec stmt (s : A.stmt) =
     match s.s with
     | A.FunctionDef f -> bind f.fname s.sloc; List.iter expr f.decorators; List.iter expr f.fargs.defaults
-    | A.ClassDef c -> bind c.cname s.sloc; List.iter expr c.bases; List.iter expr c.cdecorators
+    | A.ClassDef c -> bind c.cname s.sloc; List.iter expr (List.map Lower.of_syntax c.bases); List.iter expr c.cdecorators
     | A.Assign (ts, v) -> expr v; List.iter target ts
     | A.AugAssign (t, _, v) -> expr t; expr v
     | A.AnnAssign (t, _, v, _) -> Option.iter expr v; target t
@@ -745,6 +960,15 @@ let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   if !used then Some (Printf.sprintf "name '%s' is used prior to %s declaration" n kind)
   else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before %s declaration" n kind)
   else None
+
+(* The names some function of a module (a method, a nested def) declares `global`: the
+   module variables a function may rebind. *)
+let rec rebound_globals (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> List.map fst (global_decls f.body) @ rebound_globals f.body
+      | A.ClassDef c -> rebound_globals c.cbody
+      | _ -> List.concat_map rebound_globals (blocks s)) body
 
 (* The names a nested function's body declares nonlocal (not those of functions inside it). *)
 let rec nonlocal_names (body : A.stmt list) =
@@ -823,7 +1047,7 @@ let rec names_in_stmt acc (s : A.stmt) =
     args f.fargs; Option.iter hint f.returns; List.iter e f.decorators; b f.body
   | A.ClassDef c ->
     List.iter (fun (t : A.type_param) -> Option.iter hint t.tbound) c.ctype_params;
-    List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
+    List.iter hint c.bases; List.iter e c.cdecorators; b c.cbody
   | A.Return v -> Option.iter e v
   | A.Delete ts -> List.iter e ts
   | A.Assign (ts, v) -> List.iter e ts; e v
@@ -850,32 +1074,31 @@ let exit_call_module (s : A.stmt) =
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name (m, _); _ }, "exit"); _ }, _, _); _ } -> Some m
   | _ -> None
 
-let marker_module (s : A.stmt) =
+(* The names an import statement binds: `import a.b` binds a, `import a.b as c` c, `from m
+   import x as y` y (`from m import *` binds names this does not know). *)
+let import_names (s : A.stmt) =
   match s.s with
-  | A.Expr { desc = A.Call ({ desc = A.Name (n, _); _ }, [ { desc = A.Constant (A.Str c); _ } ], []); _ } when n = import_marker -> Some c
-  | _ -> None
+  | A.Import aliases ->
+    List.map (fun (a : A.alias) ->
+        match a.asname with Some n -> n | None -> List.hd (String.split_on_char '.' a.aname)) aliases
+  | A.ImportFrom (_, aliases, _) ->
+    List.filter_map (fun (a : A.alias) ->
+        if a.aname = "*" then None else Some (Option.value a.asname ~default:a.aname)) aliases
+  | _ -> []
 
-(* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
-let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false
+(* The names a body binds by an import or a class, its blocks included (not a nested def's or
+   class's body): what assigned_names leaves out. *)
+let rec import_class_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Import _ | A.ImportFrom _ -> import_names s
+      | A.ClassDef c -> [ c.cname ]
+      | _ -> List.concat_map import_class_names (blocks s)) body
 
-(* Whether [e] assigns a name itself (`:=`). *)
-let rec assigns_name (e : A.expr) =
-  (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists assigns_name (children e)
-
-let is_constant (e : A.expr) =
-  match e.desc with
-  | A.Constant _ | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> true
-  | _ -> false
-
-(* Whether [e] may give an object with an __iter__ of its class, so that its type is worth asking
-   (Check.iterator_arg): not a built-in's call, nor a display. *)
-let rec may_iterate ~builtin (e : A.expr) =
-  match e.desc with
-  | A.Name _ | A.Attribute _ | A.Subscript _ -> true
-  | A.Call ({ desc = A.Name (n, _); _ }, _, _) -> not (builtin n)
-  | A.Call ({ desc = A.Attribute (b, _); _ }, _, _) -> may_iterate ~builtin b
-  | A.Call ({ desc = A.Subscript _; _ }, _, _) | A.BinOp _ -> true
-  | _ -> false
+(* The names a body binds in its own scope that assigned_names leaves out: imports, classes and
+   `except ... as` names. *)
+let other_bindings (body : A.stmt list) =
+  import_class_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
 
 (* the statement that chooses between a copy and its loop *)
 let choice (s : A.stmt) = match s.s with
@@ -914,3 +1137,129 @@ let rec map_expr f (e : A.expr) : A.expr =
 
 and map_args f (a : A.arguments) =
   { a with defaults = List.map (map_expr f) a.defaults; kw_defaults = List.map (Option.map (map_expr f)) a.kw_defaults }
+
+let rec map_stmt f (s : A.stmt) : A.stmt =
+  let m = map_expr f and b = List.map (map_stmt f) in
+  let mo = Option.map m in
+  let rec pat (p : A.pattern) =
+    let p' = match p.p with
+      | A.MatchValue e -> A.MatchValue (m e)
+      | A.MatchSequence ps -> A.MatchSequence (List.map pat ps)
+      | A.MatchMapping (ks, ps, r) -> A.MatchMapping (List.map m ks, List.map pat ps, r)
+      | A.MatchClass (c, ps, ks, kps) -> A.MatchClass (m c, List.map pat ps, ks, List.map pat kps)
+      | A.MatchAs (q, n) -> A.MatchAs (Option.map pat q, n)
+      | A.MatchOr ps -> A.MatchOr (List.map pat ps)
+      | (A.MatchSingleton _ | A.MatchStar _) as d -> d in
+    { p with p = p' } in
+  let desc = match s.s with
+    | A.FunctionDef fd ->
+      A.FunctionDef { fd with fargs = map_args f fd.fargs; body = b fd.body; decorators = List.map m fd.decorators }
+    | A.ClassDef c ->
+      A.ClassDef { c with cbody = b c.cbody; cdecorators = List.map m c.cdecorators;
+                          keywords = List.map (fun (k : A.keyword) -> { k with value = m k.value }) c.keywords }
+    | A.Return v -> A.Return (mo v)
+    | A.Delete xs -> A.Delete (List.map m xs)
+    | A.Assign (ts, v) -> A.Assign (List.map m ts, m v)
+    | A.AugAssign (t, o, v) -> A.AugAssign (m t, o, m v)
+    | A.AnnAssign (t, a, v, simple) -> A.AnnAssign (m t, a, mo v, simple)
+    | A.For (t, it, body, o) -> A.For (m t, m it, b body, b o)
+    | A.While (c, body, o) -> A.While (m c, b body, b o)
+    | A.If (c, body, o) -> A.If (m c, b body, b o)
+    | A.With (items, body) ->
+      A.With (List.map (fun (it : A.withitem) -> { A.context_expr = m it.context_expr; optional_vars = mo it.optional_vars }) items, b body)
+    | A.Raise (x, y) -> A.Raise (mo x, mo y)
+    | A.Try (body, hs, o, fin) ->
+      A.Try (b body, List.map (fun (h : A.handler) -> { h with htype = mo h.htype; hbody = b h.hbody }) hs, b o, b fin)
+    | A.Assert (x, y) -> A.Assert (m x, mo y)
+    | A.Expr e -> A.Expr (m e)
+    | A.Match (x, cases) ->
+      A.Match (m x, List.map (fun (c : A.match_case) -> { A.pattern = pat c.pattern; guard = mo c.guard; mbody = b c.mbody }) cases)
+    | (A.Import _ | A.ImportFrom _ | A.Global _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue) as d -> d in
+  { s with s = desc }
+
+(* [body] with every place in it the [k]-th copy's (Ast.copied) *)
+let copy_body k (body : A.stmt list) =
+  let at = A.copied k in
+  let expr (e : A.expr) =
+    let arg (x : A.arg) = { x with aloc = at x.aloc } in
+    let desc = match e.desc with
+      | A.Lambda (a, b) ->
+        A.Lambda ({ a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                           kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg }, b)
+      | A.Call (f, xs, kws) -> A.Call (f, xs, List.map (fun (kw : A.keyword) -> { kw with kloc = at kw.kloc }) kws)
+      | d -> d in
+    { A.desc; loc = at e.loc } in
+  let rec pattern (p : A.pattern) =
+    let ps = List.map pattern in
+    { A.ploc = at p.ploc;
+      p = (match p.p with
+          | A.MatchSequence xs -> A.MatchSequence (ps xs)
+          | A.MatchMapping (ks, xs, r) -> A.MatchMapping (ks, ps xs, r)
+          | A.MatchClass (c, xs, ns, ys) -> A.MatchClass (c, ps xs, ns, ps ys)
+          | A.MatchAs (q, n) -> A.MatchAs (Option.map pattern q, n)
+          | A.MatchOr xs -> A.MatchOr (ps xs)
+          | (A.MatchValue _ | A.MatchSingleton _ | A.MatchStar _) as d -> d) } in
+  let rec stmt (s : A.stmt) =
+    let b = List.map stmt in
+    { A.sloc = at s.sloc;
+      s = (match s.s with
+          | A.FunctionDef g ->
+            let arg (x : A.arg) = { x with aloc = at x.aloc } in
+            let a = g.fargs in
+            A.FunctionDef { g with body = b g.body;
+                                   fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                                                    kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } }
+          | A.ClassDef c -> A.ClassDef { c with cbody = b c.cbody }
+          | A.If (c, x, o) -> A.If (c, b x, b o)
+          | A.While (c, x, o) -> A.While (c, b x, b o)
+          | A.For (t, it, x, o) -> A.For (t, it, b x, b o)
+          | A.With (items, x) -> A.With (items, b x)
+          | A.Try (x, hs, o, f) -> A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody; hloc = at h.hloc }) hs, b o, b f)
+          | A.Match (x, cs) -> A.Match (x, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; mbody = b c.mbody }) cs)
+          | d -> d) } in
+  List.map (fun s -> stmt (map_stmt expr s)) body
+
+(* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
+   NotImplementedError[(message)]. Gives the message the error reports when it runs. *)
+let trivial_abstract_body (body : A.stmt list) =
+  let msg = ref "" in
+  let ok = List.for_all (fun (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true
+      | A.Raise (Some { desc = A.Name ("NotImplementedError", _); _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name ("NotImplementedError", _); _ }, [], []); _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name ("NotImplementedError", _); _ }, [ { desc = A.Constant (A.Str m); _ } ], []); _ }, None) ->
+        msg := m; true
+      | _ -> false) body in
+  if ok then Some !msg else None
+
+(* Whether it only returns None, as CPython runs it: docstring, `...` and pass *)
+let gives_none (body : A.stmt list) =
+  List.for_all (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true | _ -> false) body
+
+let of_sequence (a : A.expr) = A.mk (A.Call (A.mk (A.Name ("<sequence>", A.Made)) a.loc, [ a ], [])) a.loc
+
+(* The fields of self a target assigns (self.x, (self.x, y)). *)
+let rec self_targets (t : A.expr) =
+  match t.desc with
+  | A.Attribute ({ desc = A.Name ("self", _); _ }, x) -> [ x ]
+  | A.Tuple xs | A.List xs -> List.concat_map self_targets xs
+  | A.Starred x -> self_targets x
+  | _ -> []
+
+(* The fields of self a block assigns, in order; with [~surely], only those every path through it
+   assigns. *)
+let rec init_fields ~surely (body : A.stmt list) =
+  let block = init_fields ~surely in
+  let both a b = if surely then List.filter (fun x -> List.mem x b) a else a @ b in
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign (ts, _) -> List.concat_map self_targets ts
+      | A.If (_, a, b) -> both (block a) (block b)
+      | A.With (items, a) -> List.concat_map (fun (w : A.withitem) -> List.concat_map self_targets (Option.to_list w.optional_vars)) items @ block a
+      | A.For (t, _, a, b) -> if surely then block b else self_targets t @ block a @ block b
+      | A.While (_, a, b) -> if surely then block b else block a @ block b
+      | A.Try (a, hs, b, c) ->
+        List.fold_left (fun acc (h : A.handler) -> both acc (block h.hbody)) (block a @ block b) hs @ block c
+      | A.Match (_, cases) -> if surely then [] else List.concat_map (fun (c : A.match_case) -> block c.mbody) cases
+      | _ -> []) body

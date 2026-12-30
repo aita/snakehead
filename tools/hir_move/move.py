@@ -54,6 +54,15 @@ MAKES = re.compile(r"(?:\b(?:mk|at|a|e|expr)|\bwith desc =) \(?$")
 
 
 def direct(s: str) -> str:
+    # an annotated assignment's hint is of the language of types, the syntax tree's
+    i = 0
+    while m := re.compile(r"\bA\.AnnAssign \(").search(s, i):
+        j = closing(s, m.end() - 1)
+        inner = parts(s[m.end():j - 1])
+        i = m.end()
+        if len(inner) == 4 and "A." in inner[1]:
+            at = s.index(inner[1], m.end() + len(inner[0]))
+            s = s[:at] + re.sub(r"\bA\.(?=\w)", "S.", inner[1]) + s[at + len(inner[1]):]
     # comprehensions: any of some kinds, then one
     def kinds(m: re.Match[str]) -> str:
         ks = re.findall(r"ListComp|SetComp|DictComp|GeneratorExp", m.group(0))
@@ -80,15 +89,12 @@ def direct(s: str) -> str:
     return s
 
 
-# What asks a function's record, which holds the syntax tree, for its body: the callee takes H1 but for these
-NOT_H1 = re.compile(r"(?:Dynamic\.assigned_fields ~surely:true|Stdmods\.\w+|init_shape c) $")
-
-
-def bodies(s: str) -> str:
-    """A body in a function's record, in H1; the questions that have a twin there."""
+def twins(s: str) -> str:
+    """The questions that have a twin in H1's walk."""
     s = re.sub(r"\bSyntax\.Ast_walk\.(%s)\b" % "|".join(SYNTAX["walk"]), r"W.\1", s)
-    s = re.sub(r"\b(\w+)\.(mast|fast)\.body\b", lambda m: m.group(0) if NOT_H1.search(s[max(0, m.start() - 60):m.start()]) else f"(body_of {m.group(1)}.{m.group(2)})", s)
-    return re.sub(r"\b(?:Syntax\.)?(?:%s)\b" % "|".join(rf"{Path(f).stem.capitalize()}\.{n}" for f, n in TWINS), lambda m: "W." + m.group(0).split(".")[-1], s)
+    for (f, n), new in RENAMED.items():
+        s = re.sub(rf"\b{Path(f).stem.capitalize()}\.{n}\b", f"W.{new}", s)
+    return re.sub(r"(?<!Syntax_\.)\b(?:Syntax\.)?(?:%s)\b" % "|".join(rf"{Path(f).stem.capitalize()}\.{n}" for f, n in TWINS), lambda m: "W." + m.group(0).split(".")[-1], s).replace("Syntax_.", "Syntax.")
 
 
 def functions(s: str) -> dict[str, tuple[int, int]]:
@@ -109,7 +115,20 @@ def on_syntax(s: str, names: list[str]) -> str:
         if n not in at:
             raise SystemExit(f"move.py: no function {n}")
     for p, e in sorted((at[n] for n in names), reverse=True):
-        s = s[:p] + re.sub(r"\b(?:W|Syntax\.Ast_walk)\.(?=[a-z])", "SW.", re.sub(r"\bA\.(?=\w)", "S.", s[p:e])) + s[e:]
+        s = s[:p] + re.sub(r"\b(?:W|Syntax\.Ast_walk)\.(?=[a-z])", "SW.", re.sub(r"\bA\.(?=\w)", "S.", s[p:e])).replace("Syntax.", "Syntax_.") + s[e:]
+    return s
+
+
+def hints(name: str, s: str) -> str:
+    """edits/NAME.hints: from one text to the next after it (a line each, `...` between), what is of the language of types, which is S there."""
+    p = HERE / "edits" / f"{name}.hints"
+    for span in p.read_text().strip("\n").split("\n\n") if p.exists() else []:
+        start, end = span.split("\n...\n")
+        if s.count(start) != 1 or end not in s[s.index(start):]:
+            raise SystemExit(f"move.py: a span of {name}.hints is there {s.count(start)} times, or has no end:\n{span}")
+        i = s.index(start)
+        j = s.index(end, i + len(start)) + len(end)
+        s = s[:i] + re.sub(r"\bA\.(?=\w)", "S.", s[i:j]) + s[j:]
     return s
 
 
@@ -136,10 +155,13 @@ def edited(name: str, s: str) -> str:
 
 # The functions that read a module's own tree (or the hints in one), which is the syntax tree
 SYNTAX: dict[str, list[str]] = {name: (HERE / "edits" / f"{name}.syntax").read_text().split() if (HERE / "edits" / f"{name}.syntax").exists() else []
-                                for name in ("check", "narrow", "cdata_check", "walk")}
+                                for name in ("check", "cdata_check", "total_ordering", "walk")}
 # ... and the walks of other files that go with H1's walk
-TWINS = [("semantic/dunders.ml", n) for n in ("is_path", "assigns_name", "is_constant", "may_iterate")] + [("semantic/typed_loops.ml", "choice"), ("syntax/ctxmgr.ml", "map_expr"), ("syntax/ctxmgr.ml", "map_args")]
-MOVED = ("check", "narrow", "array_check", "bytes_check", "cdata_check", "context", "crossing")
+TWINS = [("semantic/typed_loops.ml", "choice"), ("syntax/ctxmgr.ml", "map_expr"), ("syntax/ctxmgr.ml", "map_args"),
+         ("syntax/ctxmgr.ml", "map_stmt"), ("syntax/decorate.ml", "copy_body"), ("semantic/stdmods.ml", "trivial_abstract_body"), ("semantic/stdmods.ml", "gives_none"),
+         ("semantic/dynamic.ml", "of_sequence"), ("semantic/dynamic.ml", "self_targets"), ("semantic/dynamic.ml", "assigned_fields")]
+RENAMED = {("semantic/dynamic.ml", "assigned_fields"): "init_fields"}   # (the walk has another of the name)
+MOVED = ("check", "narrow", "array_check", "bytes_check", "cdata_check", "context", "crossing", "decl", "dunders", "eq_object", "total_ordering", "re_groups", "own_eq")
 
 
 @cache
@@ -155,21 +177,24 @@ def moved(rev: str) -> dict[str, str]:
     for name in MOVED:
         s = show(rev, f"semantic/{name}.ml")
         if name not in ("context", "crossing"):
-            s = bodies(direct(on_syntax(s, SYNTAX.get(name, []))))
-            s, n = re.subn(r"^module A = Syntax\.Ast\n(?:module W = Syntax\.Ast_walk\n)?", "", s, count=1, flags=re.M)
-            assert n == 1, name
+            s = twins(direct(hints(name, on_syntax(s, SYNTAX.get(name, [])))))
+            own = re.search(r"^module A = Syntax\.Ast\n(?:module W = Syntax\.Ast_walk\n)?", s, re.M)
+            assert own, name
+            s = s[:own.start()] + s[own.end():]
             # (after the modules that it opens, which have an A of their own)
-            last = [m.end() for m in re.finditer(r"^open \w+\n", s, re.M)][-1]
+            last = max([m.end() for m in re.finditer(r"^open \w+\n", s, re.M)] or [own.start()])
             s = s[:last] + HEADER + s[last:]
         out[f"semantic/{name}.ml"] = edited(name, s)
     # the walk of H1: the functions of the syntax tree's walk that the checker uses, over H1; the rest is the syntax tree's
     walk = []
-    for f, n in [("syntax/ast_walk.ml", n) for n in SYNTAX["walk"]] + TWINS:
+    at = functions(show(rev, "syntax/ast_walk.ml"))
+    for f, n in [("syntax/ast_walk.ml", n) for n in sorted(SYNTAX["walk"], key=lambda n: at[n])] + TWINS:
         s = show(rev, f)
         p, e = functions(s)[n]
         before = re.search(r"(?:^\(\*(?:(?!\*\)).)*\*\)\n)\Z", s[:p], re.S | re.M)   # its comment
-        walk.append((s[before.start():p] if before else "") + s[p:e].rstrip() + "\n")
-    text = edited("walk", direct("\n".join(walk)))
+        own = s[p:e] if (f, n) not in RENAMED else re.sub(rf"\b{n}\b", RENAMED[f, n], s[p:e])
+        walk.append((s[before.start():p] if before else "") + own.rstrip() + "\n")
+    text = edited("walk", re.sub(r"\b(?:Ctxmgr|Ast_walk)\.(?=[a-z])", "", direct("\n".join(walk))))
     out["h1/walk.ml"] = ("(* SPDX-License-Identifier: MIT *)\n(* Syntax.Ast_walk's questions, asked of H1. Those not here are of the syntax tree, or of no tree.\n"
                          "   (Written by tools/hir_move/move.py from ast_walk.ml: change it there.) *)\n\nmodule SW = Syntax.Ast_walk\nmodule S = Syntax.Ast\ninclude Syntax.Ast_walk\nmodule A = Tree\nmodule Diag = Syntax.Diag\n\n" + text)
     return out

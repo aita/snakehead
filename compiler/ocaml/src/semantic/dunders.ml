@@ -5,8 +5,12 @@
    must be; the calls themselves are made in Check (dunder and the functions after it), as calls
    of the method, so that the passes after the checker see what runs. *)
 
-module A = Syntax.Ast
 open Hir
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 let error = Syntax.Diag.error
 
@@ -138,7 +142,7 @@ let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t 
    those for which the test may hold and those for which it may not (an object of a class may be of
    one below it, which only the object says: it is among both); None for another test *)
 let operand_test (m : meth) other =
-  let tracked = not (Hashtbl.mem (Syntax.Ast_walk.assigned_names m.mast.body) other) in
+  let tracked = not (Hashtbl.mem (W.assigned_names m.mast.body) other) in
   let names (t : ty) = match t with
     | TClass c when c.tparams = [] -> List.map (fun (k : cls) -> (generic_of k).cname) (c :: strict_ancestors c)
     | TInt -> [ "int" ] | TFloat -> [ "float" ] | TStr -> [ "str" ] | TBool -> [ "bool"; "int" ]
@@ -149,8 +153,8 @@ let operand_test (m : meth) other =
     | _ -> false in
   let rec test left (e : A.expr) =
     match e.desc with
-    | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name x; _ }; t ], []) when x = other && tracked ->
-      let ts = List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n -> Some n | _ -> None) (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
+    | A.Call ({ desc = A.Name ("isinstance", _); _ }, [ { desc = A.Name (x, _); _ }; t ], []) when x = other && tracked ->
+      let ts = List.filter_map (fun (t : A.expr) -> match t.desc with A.Name (n, _) -> Some n | _ -> None) (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
       let holds m = List.exists (fun n -> List.mem n ts) (names m) in
       Some (List.filter (fun m -> holds m || List.exists (fun n -> may_be n m) ts) left, List.filter (fun m -> not (holds m)) left)
     | A.UnaryOp (A.Not, a) -> Option.map (fun (a, b) -> (b, a)) (test left a)
@@ -169,7 +173,7 @@ let declines ?given (m : meth) =
     match b with
     | _ when left = [] -> false
     | [] -> false
-    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> true
+    | { A.s = A.Return (Some { desc = A.Name ("NotImplemented", _); _ }); _ } :: _ -> true
     | { A.s = A.Return _ | A.Raise _; _ } :: _ -> false
     | ({ A.s = A.FunctionDef _ | A.ClassDef _; _ }) :: rest -> block left rest
     | { A.s = A.If (c, body, orelse); _ } :: rest -> (
@@ -178,7 +182,7 @@ let declines ?given (m : meth) =
         block yes body || block no orelse
         || block ((if leaves body then [] else yes) @ (if leaves orelse then [] else no)) rest
       | None -> block left body || block left orelse || block left rest)
-    | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
+    | s :: rest -> List.exists (block left) (W.blocks s) || block left rest in
   block (match (given, m.msig.params) with Some t, _ -> members t | None, [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
 
 (* The method of a class that __eq__ is for an `other` of any type (Eq_object); and those left out for an error *)
@@ -196,7 +200,7 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
     match b with
     | _ when left = [] -> `Yes
     | [] -> `On
-    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> `Yes
+    | { A.s = A.Return (Some { desc = A.Name ("NotImplemented", _); _ }); _ } :: _ -> `Yes
     | { A.s = A.Return (Some { desc = A.Constant A.None_; _ }); _ } :: _ when m.mname = eq_object -> `Yes   (* (its NotImplemented) *)
     | { A.s = A.Return (Some { desc = A.Constant (A.Bool false); _ }); _ } :: _ when or_false -> `Yes
     | { A.s = A.Return (Some ({ desc = A.Call _; _ } as c)); _ } :: _ when or_false && (match test left c with Some ([], _) -> true | _ -> false) -> `Yes
@@ -216,7 +220,7 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
           | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) -> true
           | A.AnnAssign _ -> false
           | _ -> true)
-        && not (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (Syntax.Ast_walk.stmt_exprs s)) ->
+        && not (List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (W.stmt_exprs s)) ->
       block left rest
     | _ -> `No in
   block (members t) m.mast.body = `Yes
@@ -381,9 +385,9 @@ let any_decline = ref false
 let rec order_declines (m : meth) =
   List.mem m.mname [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] && m.mcls.chost = None
   && (declines ~given:(TClass m.mcls) m
-      || (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with
-          | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, n) -> n = m.mname
-          | _ -> false)) (List.concat_map Syntax.Ast_walk.stmt_exprs m.mast.body)
+      || (List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
+          | A.Attribute ({ desc = A.Call ({ desc = A.Name ("super", _); _ }, _, _); _ }, n) -> n = m.mname
+          | _ -> false)) (List.concat_map W.stmt_exprs m.mast.body)
           && match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some k -> order_declines k | None -> false))
 
 (* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
@@ -413,7 +417,7 @@ let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute 
 
 (* Whether [e] assigns a name itself (`:=`). *)
 let rec assigns_name (e : A.expr) =
-  (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists assigns_name (Syntax.Ast_walk.children e)
+  (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists assigns_name (W.children e)
 
 let is_constant (e : A.expr) =
   match e.desc with
@@ -425,7 +429,7 @@ let is_constant (e : A.expr) =
 let rec may_iterate ~builtin (e : A.expr) =
   match e.desc with
   | A.Name _ | A.Attribute _ | A.Subscript _ -> true
-  | A.Call ({ desc = A.Name n; _ }, _, _) -> not (builtin n)
+  | A.Call ({ desc = A.Name (n, _); _ }, _, _) -> not (builtin n)
   | A.Call ({ desc = A.Attribute (b, _); _ }, _, _) -> may_iterate ~builtin b
   | A.Call ({ desc = A.Subscript _; _ }, _, _) | A.BinOp _ -> true
   | _ -> false
