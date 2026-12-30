@@ -188,6 +188,7 @@ only when an exception passes.
 | the corpora, 1,723 programs that compile | 1,243 the same, 477 with nothing taken in, 3 differ from themselves |
 | random programs, half of them functions in one another that raise, with the traceback printed | 500 the same, 200 more on the mini collector |
 | `tests/vm_test.py`, `tests/vm_jit_test.py`, with it on and off | pass |
+| `tests/selfhost_test.py --compiled`: the port's images against the compiler's, on CPython and compiled | 1,893 the same, none differs; 52 not ported before either |
 | `tests/loading_test.py`; a module's image with a mark put in | passes; refused |
 
 - **The corpora found an error that the random programs had not**: an argument `x if c else y`, whose two ways meet right before the call. Such arguments were then added to the random programs: 43 of 100 showed it, and none of 700 once it was mended.
@@ -196,7 +197,7 @@ only when an exception passes.
 **The place of an instruction taken in** can be had to the line only: the function it is of, the line in it and the lines of the calls. When the JIT's record is written out (step P1 of `bytecode-aot.md` 5.1, on
 `claude/05-bytecode-design`), a place there is a line from the function's start, a column and an operation, so the marks need the column and the operation too. Not done.
 
-**When `claude/05-baseline-jit` is merged with this**: there a word follows `LGETV`, `LSETV` and `LAPPENDV` (image version 34). `inline.ml` has its own list of the instructions that a word follows (`one_word`), and the three have to be added to it
-in the same merge, or code behind them is read wrongly.
+**When `claude/05-baseline-jit` is merged with this**: there a word follows `LGETV`, `LSETV` and `LAPPENDV` (image version 34). `inline.ml` has its own list of the instructions that a word follows (`one_word`; `ONE_WORD` in the port), and the three have to be added to both
+in the same merge, or code behind them is read wrongly. The branch `claude/05-inline-baseline` is that merge, tried and tested.
 
 **Left for later**: methods by a class's table (`CALLV`).
