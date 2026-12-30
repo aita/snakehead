@@ -271,7 +271,7 @@ JOBS = [
     # and the VM's below run it rewritten
     corpus("clang-no-opt", WEEK, LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
-    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
+    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"), py("tests/vm_fixed_test.py"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),

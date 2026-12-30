@@ -449,6 +449,22 @@ the cache it is, and 1.00 of the time at the place it had). CPython is 3.14.6 wi
 - **A `for` over a generator** resumes and suspends it by two functions that call none and so save no registers.
 - **`CALLN`** calls the native with no helper between; `a, b = b, a + b` makes no tuple (the compiler's; the interpreter gains too).
 
+- **Arithmetic of fixed widths.** `a * b` of two `u32` is a call of the native `fixed.op`, whose last argument, a constant, says the operation and the width. Where the JIT knows it, `+ - * & | ^` and the
+  conversion (`u8(x)`), of 8, 16 and 32 bits, are two stencils: the operation with no test for overflow, as its low bits are right in any case, and the cut to the width. A big int is the native's, as are `//`,
+  `%`, shifts and 64 bits. `f32(x)` is one stencil.
+- **`==` and `!=` of strs** (`EQS`, `NES`): one object, another length, another hash where both are known, else up to 32 bytes of text; a longer one is the helper's.
+
+`bench/vm_jit/fixed.py --scale 4`, the fastest of 15 runs, against the JIT above without these; the rest of `bench/vm_jit` takes the same time, and the VM's text is 4 KB larger:
+
+| ms | before | now | |
+|---|---|---|---|
+| fnv: `^` and `*` of `u32` | 15.5 | 3.6 | 4.3 |
+| xorshift: `^`, `+` and shifts of `u32` | 13.6 | 7.3 | 1.9 |
+| blur: `u8(x)`, and lists of them | 18.5 | 15.9 | 1.16 |
+| dot: `*` and `+` of `i32`, and lists of them | 12.9 | 8.4 | 1.5 |
+| mix: `f32(x)`, and lists of them | 9.9 | 8.3 | 1.2 |
+| kinds: words compared | 8.4 | 2.5 | 3.3 |
+
 | tried | gain | |
 |---|---|---|
 | a comparison of dynamic code and the `JF` after it as one stencil | 1.00 | not kept: 38 stencils more, 9 KB |
