@@ -816,6 +816,7 @@ let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subc
 
 (* the classes [enums] has rewritten, by their file: another whose base is an Enum has it from
    another module, where [enums] does not see what it is *)
+let enum_values : (string * string, [ `Int | `Float | `Str ]) Hashtbl.t = Hashtbl.create 8   (* what their members' values are (Enum_twins.value_kind) *)
 let own_enums : (string * string, (string * string) list) Hashtbl.t = Hashtbl.create 8   (* with their members' names, each with the one it is an alias of (or its own) *)
 
 (* The members' names of [c], an Enum of dynamic code *)
@@ -950,6 +951,9 @@ let enums (body : A.stmt list) =
                 Some { b with s = A.FunctionDef { f with fargs; body = base :: f.body } }
               | _ -> Some b) c.cbody in
           Hashtbl.replace known c.cname !init;
+          (match Enum_twins.value_kind c with
+           | Some k when !made <> [] -> Hashtbl.replace enum_values (!Syntax.Diag.file, c.cname) k
+           | _ -> Hashtbl.remove enum_values (!Syntax.Diag.file, c.cname));
           Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) (canonical (List.rev_map (fun (n, v, _) -> (n, v)) !made));
           begin
             if !made <> [] then Hashtbl.replace has_members c.cname ();
@@ -967,7 +971,9 @@ let enums (body : A.stmt list) =
               if List.mem n !seen then Syntax.Diag.error l "'%s' already defined as a member of %s (CPython raises TypeError)" n c.cname;
               seen := n :: !seen;
               let str = mk (A.Constant (A.Str n)) l in
-              let make v args = assign n l (hook "_add_" l [ var members l; mk (A.Call (mk (A.Name member_call) l, mk (A.Name c.cname) l :: str :: v :: args, [])) l ]) in
+              (* (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any) *)
+              let assign_member n l v = { A.s = A.AnnAssign (var n l, mk (A.Name c.cname) l, Some v, true); sloc = l } in
+              let make v args = assign_member n l (hook "_add_" l [ var members l; mk (A.Call (mk (A.Name member_call) l, mk (A.Name c.cname) l :: str :: v :: args, [])) l ]) in
               if not !init then [ make v [] ]
               else
                 (* __init__ takes a tuple's items, or the value *)
@@ -1928,6 +1934,13 @@ let own_values : (string, string) Hashtbl.t = Hashtbl.create 64   (* the attribu
 let any_own : (string, unit) Hashtbl.t = Hashtbl.create 8         (* the classes *)
 let loose : (string, unit) Hashtbl.t = Hashtbl.create 64          (* the attributes *)
 let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, each of its bases; an imported name, what it was *)
+
+(* What the value of a member of [c] is, where the class's body says it *)
+let enum_value (c : Hir.cls) : Hir.ty option =
+  if not (is_enum_class c) || is_value_enum c || !any_stored || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
+  else Option.map (function `Int -> Hir.TInt | `Float -> TFloat | `Str -> TStr)
+      (Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt enum_values (file, c.cname)))
+
 let dynamic_classes : (string, unit) Hashtbl.t = Hashtbl.create 64
 let class_values : (string * string, unit) Hashtbl.t = Hashtbl.create 64   (* a class, a name its body assigns *)
 (* The names of the program's properties: o.m(f()) of an Any runs the getter before f *)

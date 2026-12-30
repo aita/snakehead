@@ -163,6 +163,13 @@ let own_exprs (s : A.stmt) : A.expr list =
     x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
   | _ -> []
 
+(* Whether a body speaks, at any depth, of an attribute [n] *)
+let rec exists_attribute n (body : A.stmt list) =
+  let named (e : A.expr) = match e.desc with A.Attribute (_, x) -> x = n | _ -> false in
+  List.exists (fun (s : A.stmt) ->
+      List.exists (exists_expr named) (own_exprs s) || List.exists (exists_attribute n) (blocks s)
+      || (match s.s with A.FunctionDef f -> exists_attribute n f.body | A.ClassDef c -> exists_attribute n c.cbody | _ -> false)) body
+
 (* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
   own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)

@@ -65,6 +65,8 @@ let slices = Wild "<slice>"
 (* (what the methods of this name of a comparison give, of whatever class of the program) *)
 let compared n = Wild ("<" ^ n ^ ">")
 let comparisons = [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+(* (those that only an order asks for: what they are given is followed, as an operator's operand is) *)
+let order_methods = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]
 
 type kind = Plain | Static | Class_method | Getter | Setter
 (* A written hint: of built-in types, whose values the compiled program may convert to (an int given as a float),
@@ -402,7 +404,7 @@ and operated ?(items_alone = false) c =
   let k = cls_of c in
   if not k.opaque then
     List.iter (fun b -> Hashtbl.iter (fun n m ->
-        if (List.mem n item_methods || not items_alone && (List.mem n (Lazy.force operator_methods) || n = "__iter__" || n = "__next__")) && (fn_of m).kind = Plain then (give m (self_name (fn_of m)) (one (Obj (c, 0))); open_fn ~self:false m))
+        if (List.mem n item_methods || not items_alone && (List.mem n (Lazy.force operator_methods) || List.mem n order_methods || n = "__iter__" || n = "__next__")) && (fn_of m).kind = Plain then (give m (self_name (fn_of m)) (one (Obj (c, 0))); open_fn ~self:false m))
         (cls_of b).methods) k.mro
 
 (* What may be anything is indexed: it may be an object that is in such a place and has not left *)
@@ -511,6 +513,8 @@ and made ?(again = false) c =
         Hashtbl.iter (fun n m ->
             (* (an operator's own is called where an operator is, with what is there: binop) *)
             if List.mem n (Lazy.force operator_methods) then ()
+            (* (an order's where a comparison is, or what sorts: compare_, ordered) *)
+            else if List.mem n order_methods && (fn_of m).kind = Plain && not k.outside then ()
             (* (an index's is called where an index is: eval, assign; and with ints by what goes through the object: items, walked) *)
             else if List.mem n item_methods && (fn_of m).kind = Plain && not k.outside && not (s ()).all_index then ()
             (* (what they give goes to what iterates: items) *)
@@ -932,6 +936,15 @@ and class_values ~through c n =
       | Some (o, x) -> (match v with Top -> Top | Of s -> Of (S.map (function Fn f when (fn_of f).cls = None -> Bound (o, x, f) | a -> a) s)))
       (upto (cls_of c).mro))
 
+(* What an Enum gives its members, where the class's body says it: a name is a str, the values' type is that of the constants *)
+and enum_gives k n =
+  match n with
+  | "name" | "_name_" -> Some Str
+  | "value" -> Option.map (function `Int -> Int | `Float -> Float | `Str -> Str) (List.find_map (fun b -> Enum_twins.value_kind (cls_of b).cdef) k.mro)
+  | _ -> None
+(* (whether nothing stores an attribute of the name) *)
+and empty_named n = Hashtbl.find_all (s ()).named n <> [] && not (List.for_all (fun k -> empty (get k)) (Hashtbl.find_all (s ()).named n))
+
 (* A name that an object or a class answers in a way that is not followed: a special name that no class of
    its order binds, or one that a built-in exception has *)
 and not_followed k n =
@@ -973,7 +986,9 @@ and attribute v n =
                 | Class_method -> one (Bound_cls (c, m))) ms)
             | None -> none in
           let r = joins [ found; get (Field (c, x, n)); get (Wild n); class_values ~through:(Some (c, x)) c n ] in
-          if not_followed k n then (leave r; Top) else r
+          (match if k.enum && empty r && not (empty_named "_value_") then enum_gives k n else None with
+           | Some a -> one a
+           | None -> if not_followed k n then (leave r; Top) else r)
         end
       | Cls c ->
         let k = cls_of c in
@@ -1094,7 +1109,12 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
   let arg i = match List.nth_opt pos i with Some x -> x | None -> none in
   let last () = match List.rev pos with x :: _ -> x | [] -> none in
   let unknown groups = List.iter (fun k -> add k Top) groups; List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top in
-  let key () = Option.iter (fun k -> ignore (call_value k [ (match a with Lst g -> get (Elem g) | _ -> Top) ] [] ~star:false)) (List.assoc_opt "key" kw) in
+  let items_ () = match a with Lst g -> get (Elem g) | _ -> Top in
+  let key () = match List.assoc_opt "key" kw with
+    | None -> ordered (items_ ())
+    | Some k ->
+      if (match k with Of s -> S.mem None_ s | Top -> true) then ordered (items_ ());
+      ordered (call_value k [ items_ () ] [] ~star:false) in
   match a, n with
   | Lst g, ("append" | "insert") -> add (Elem g) (last ()); one None_
   | Lst g, "extend" -> add (Elem g) (items (arg 0)); one None_
@@ -1151,6 +1171,11 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
   let fresh mk from = let g = site u e.loc 0 in add (Elem g) from; one (mk g) in
   let called f xs = ignore (call_value f xs [] ~star:false) in
   let given k = List.assoc_opt k kw in
+  let by_key xs = match given "key" with
+    | None -> ordered xs
+    | Some k ->
+      if (match k with Of s -> S.mem None_ s | Top -> true) then ordered xs;
+      ordered (call_value k [ xs ] [] ~star:false) in
   (* (a call with a keyword or a number of arguments that the rules below do not know is not followed) *)
   let takes least most names =
     let k = List.length pos in
@@ -1194,7 +1219,7 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
      | _ -> List.iter leave pos; leave digits; Top)
   | "min" | "max" ->
     let xs = (match pos with [ x ] -> items x | xs -> joins xs) in
-    Option.iter (fun k -> called k [ xs ]) (given "key");
+    by_key xs;
     join xs (match given "default" with Some d -> d | None -> none)
   | "sum" ->
     (* (of no items it is the start itself, a bool as well) *)
@@ -1202,7 +1227,7 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
     (match items (arg 0), start with
      | Of s, Of t when S.for_all number s && S.for_all number t -> join (numbers (Of (S.union s t))) start
      | a, b -> asked_by_name "add"; leave a; leave b; Top)
-  | "sorted" -> let xs = items (arg 0) in Option.iter (fun k -> called k [ xs ]) (List.assoc_opt "key" kw); fresh (fun g -> Lst g) xs
+  | "sorted" -> let xs = items (arg 0) in by_key xs; fresh (fun g -> Lst g) xs
   | "list" -> fresh (fun g -> Lst g) (items (arg 0))
   | "set" | "frozenset" -> fresh (fun g -> St g) (items (arg 0))
   (* (iter(f, sentinel): what f gives) *)
@@ -1317,6 +1342,7 @@ and compare_ (ops : A.cmpop list) (vs : v list) =
     (* (what may be anything: a bool, or what a comparison of the program's classes gives; the libraries' give bools) *)
     | _ ->
       leave l; leave r;
+      (match op with A.Eq | A.NotEq -> () | A.Lt | A.Gt -> List.iter wild_read [ "__lt__"; "__gt__" ] | _ -> List.iter wild_read [ "__le__"; "__ge__" ]);
       let names = match op with
         | A.Eq -> [ "__eq__" ] | A.NotEq -> [ "__ne__" ] | A.Lt | A.Gt -> [ "__lt__"; "__gt__" ] | _ -> [ "__le__"; "__ge__" ] in
       joins (one Bool :: List.map (fun n -> get (compared n)) names) in
@@ -1324,6 +1350,18 @@ and compare_ (ops : A.cmpop list) (vs : v list) =
     | op :: ops, a :: (b :: _ as rest) -> join (two op a b) (if ops = [] then none else go ops rest)
     | _ -> none in
   go ops vs
+
+(* The values [v] are put in order (sorted(), min()): each may be compared with each *)
+and ordered v =
+  match v with
+  | Top -> List.iter wild_read [ "__lt__"; "__gt__" ]
+  | Of s ->
+    let objects = S.filter (function Obj _ -> true | _ -> false) s in
+    S.iter (function Lst _ | Tup _ as a -> leave_atom a | _ -> ()) s;   (* (their items may be compared) *)
+    if not (S.is_empty objects) then
+      S.iter (fun a -> match a with
+          | Obj (c, x) -> List.iter (fun n -> ignore (own_method c x n [ one a; v ])) [ "__lt__"; "__gt__" ]
+          | _ -> ()) objects
 
 (* An operator's method runs that may be of any class *)
 and asked_by_name name = List.iter wild_read [ "__" ^ name ^ "__"; "__r" ^ name ^ "__"; "__i" ^ name ^ "__" ]
@@ -2814,17 +2852,18 @@ let candidate (k : Anys.key) =
     !any
   | k -> hint_of k <> None
 
-(* The parameters of the __init__ of the program's classes that are no Anys and have no hint: tried with the
+(* The parameters of the operators' methods, and of the __init__ of the program's classes that are no Anys and have no hint: tried with the
    others, so that the checker knows a class's fields where it meets an object of it before a call that makes one
    ("the type of C.x is not known yet here"). One that is not taken loses its hint, and is what it was. *)
 let support : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
 let () = reset_hook := (fun () -> Hashtbl.reset support)
+let followed_operand fname = List.mem fname (Lazy.force operator_methods) || List.mem fname item_methods || List.mem fname order_methods
 let supporting () =
   let s = s () in
   let out = ref [] in
   for id = 0 to s.nfns - 1 do
     let f = s.fns.(id) in
-    if f.name = "__init__" && f.cls <> None && f.orig = id && fn_ok f then
+    if (f.name = "__init__" || followed_operand f.name) && f.cls <> None && f.orig = id && fn_ok f then
       List.iter (fun (x : A.arg) ->
           let k = Anys.Local (f.u.path, Anys.at f.loc, x.name) in
           if x.annotation = None && not (Hashtbl.mem Anys.names k) && not (Hashtbl.mem rejected k) && not (Hashtbl.mem Anys.whole f.u.path) && hint_of k <> None then
@@ -2910,7 +2949,7 @@ let worth () =
 
 let () = Anys.flow_untyped := (fun k -> !solved && hint_of k = None)
 let () = Anys.flow_operand := (fun k fname ->
-    !solved && (List.mem fname (Lazy.force operator_methods) || List.mem fname item_methods)
+    !solved && followed_operand fname
     && (if !all_names then not (Hashtbl.mem Anys.names k || Hashtbl.mem postponed k) && candidate k else Hashtbl.mem live k))
 
 (* The names among [tried] that the checked program [p] only ever makes Anys of: a parameter or a local, a field,

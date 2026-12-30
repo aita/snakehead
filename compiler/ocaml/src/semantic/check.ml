@@ -606,7 +606,7 @@ and as_ordinary : 'a. fscope -> (unit -> 'a) -> 'a option = fun fs f ->
 
 (* An object of a class of dynamic code's own standard modules (its Counter, its deque): what is done with it is found when it runs *)
 and of_dynamic_std (t : ty) =
-  let own (c : cls) = Hashtbl.mem dynamic_mods c.cmod && Stdmods.is_std_module c.cmod in
+  let own (c : cls) = Hashtbl.mem dynamic_mods c.cmod && Stdmods.is_std_module c.cmod && c.cmod <> Dynamic.enum_module || Dynamic.is_value_enum c in
   let rec go = function
     | TClass c -> own c || List.exists own (strict_ancestors c)
     | TOptional t | TMaybe t | TList t | TSet t | TFrozenSet t | TTupleOf t | TIter t -> go t
@@ -1640,7 +1640,9 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | TClass _, _ when dynamic_now () && dyn_boxable [ v ] -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
-  | TType _, _ when dynamic_now () -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ]   (* (cls[name] in an Enum) *)
+  | TType t, _ when dynamic_now () ->   (* (cls[name] in an Enum) *)
+    let x = dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ] in
+    (match t with TClass c when Dynamic.is_enum_class c && not (Dynamic.is_value_enum c) -> dyn_to loc ~target:t x | _ -> x)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* An index: a bool is the int it is, ("no", "yes")[ok] *)
@@ -2938,6 +2940,11 @@ and field_access fs loc (b : expr) attr =
   let bare c = ensure_fields fs.menv c ~reader:fs; find_field c attr = None && find_method c attr = None && const_owner c attr = None in
   match b.ty with
   | TClass _ when Cdata_check.is_cdata b.ty -> Cdata_check.attribute loc b attr
+  (* a member's value, in dynamic code, where each is a constant of one type *)
+  | TClass c when attr = "value" && Dynamic.enum_value c <> None && (match find_method c "value" with Some m -> is_property m && m.mcls.cmod = Dynamic.enum_module | None -> false) ->
+    let t = Option.get (Dynamic.enum_value c) in
+    let m = Option.get (find_method c "value") in
+    call_builtin_ (AnyGet t) t loc [ mk (Call (Method m, [ b ], [ 0 ])) TAny loc ] [ 0 ]
   | TArray _ when Array_check.attribute loc b attr <> None -> Option.get (Array_check.attribute loc b attr)
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
@@ -14130,6 +14137,11 @@ and range_args fs loc (args : A.expr list) =
 (* A loop over a value [it] of another type: a list, a dict's keys, a str's code points, a
    generator ([loop]: check_for's). *)
 and for_iterate fs (iter : A.expr) loop (it : expr) =
+  match it.e with
+  (* (the members of an Enum of dynamic code: objects of the class) *)
+  | TypeRef (TClass c as t) when dynamic_now () && Dynamic.is_enum_class c && not (Dynamic.is_value_enum c) ->
+    for_iterate fs iter loop (dyn_to it.loc ~target:(TList t) (dyn "builtin:list" TAny it.loc [ to_any it.loc it ]))
+  | _ ->
   let it = enum_class_value fs (settle (Raises "'NoneType' object is not iterable") it) in
   let it = match it.ty with TSet _ -> as_seq it | _ -> it in
   loop_over := Some it;
