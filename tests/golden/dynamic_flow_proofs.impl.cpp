@@ -400,10 +400,10 @@ SNK_SMALL bool used(N* x)
 // L121: def walrus():
 void walrus()
 {
-    SNK_DEF("walrus", 121, void);  SNK_ROOTS((N*) value_1, (N*) x, (N*) y);
+    SNK_DEF("walrus", 121, void);
 
-    N* value_1;
-    bool quick_1 = false;
+    N* value_1 = py::unset<N*>();
+    bool quick_1 = false;  SNK_ROOTS(value_1, (N*) x, (N*) y);
     if (!py::shadow::step_due()) {
         while (!quick_1) {
             value_1 = py::quick_made<N, &N::v, &N::nx>(Int(1),

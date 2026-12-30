@@ -88,7 +88,7 @@ SNK_SMALL str f(Int i)
     py::print("before", tmp_1);  SNK_CHECK_GC(9);
     py::class_object<snk_u_fZpZflocalsZgZpA>()->_snk_init_subclass_dynamic_hook_in_function_of_P(
             py::box(i * 2), dict<str, Any>());  SNK_DROP(i); SNK_CHECK_GC(10);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1 = py::unset<str>();  SNK_KEEP(value_1);
     bool quick_1 = false;
     while (!quick_1) {
         value_1 = str("hi");

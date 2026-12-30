@@ -1868,7 +1868,8 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         Int _snk_put_1 = _snk_put(out_, object, context, path, maxlevels, tmp_1);
                 SNK_KEEP(_snk_put_1); SNK_CHECK_GC(502);
         flags = py::box(_snk_put_1);  SNK_KEEP(flags); SNK_GC();
-        std::tuple<Any, Any, Any> value_1;  SNK_KEEP(value_1);
+        std::tuple<Any, Any, Any> value_1 = py::unset<std::tuple<Any, Any, Any>>();
+                SNK_KEEP(value_1);
         bool quick_1 = false;
         while (!quick_1) {
             const std::int64_t size_1 = py::dyn::quick_size(out_);
@@ -2256,7 +2257,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     // L572: rep = repr(object)
     str tmp_56 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_DROP(object); SNK_CHECK(572);
     rep = py::box(tmp_56);  SNK_KEEP(rep); SNK_GC();
-    std::tuple<Any, Any, Any> value_2;  SNK_KEEP(value_2);
+    std::tuple<Any, Any, Any> value_2 = py::unset<std::tuple<Any, Any, Any>>();  SNK_KEEP(value_2);
     bool quick_2 = false;
     while (!quick_2) {
         bool is_1 = false;

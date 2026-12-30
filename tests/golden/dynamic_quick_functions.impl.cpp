@@ -585,10 +585,10 @@ Any Disc::hit(Any p)
 
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
-            SNK_ROOTS(this, p, (Vec*) value_1, (Any) tmp_1, (Any) tmp_2, (Vec*) d,
-                    (std::variant<double, Int>) tmp_5, (Any) snk_u, (Any) tmp_6);
-    Vec* value_1;
+    Vec* value_1 = py::unset<Vec*>();
     bool quick_1 = false;
+            SNK_ROOTS(this, p, value_1, (Any) tmp_1, (Any) tmp_2, (Vec*) d,
+                    (std::variant<double, Int>) tmp_5, (Any) snk_u, (Any) tmp_6);
     if (!py::shadow::step_due()) {
         while (!quick_1) {
             const py::Descriptor* type_5 = p.type();
