@@ -3947,7 +3947,7 @@ and load_program_once ~first ~again ~project source : program =
     Check.check_type_ids ();
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     modules in
-  let units () = List.map (fun (u : unit_) ->
+  let units = List.map (fun (u : unit_) ->
       { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root; registered = (if registered project.register u then List.filter (fun n -> not (is_private_in u n)) (reached u) else []);
         imports = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] }) st.order in
   (* the flow of types over the program (Flow): its sets are found in the first load, on the trees of ordinary
@@ -3956,20 +3956,6 @@ and load_program_once ~first ~again ~project source : program =
   let flow_units (units : Infer.unit_in list) =
     List.map (fun (u : Infer.unit_in) -> { Flow.cname = u.cname; py = u.py; path = u.path; display = u.display; ast = u.ast; imports = u.imports;
                                            reachable = u.reachable; std = Stdmods.in_dir u.path }) units in
-  let ordinary = Hashtbl.length Types.dynamic_mods = 0 && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
-  let any_hinted (u : unit_) = not (Stdmods.in_dir u.path) && Any_hints.has u.ast in
-  if ordinary && not !Any_hints.filling && List.exists any_hinted st.order then Any_hints.seen := true;
-  let units =
-    if not !Any_hints.filling then units ()
-    else begin
-      (* ordinary modules' Any hints: the types that the solver finds, for this load alone *)
-      if not (ordinary && whole_program ~project st root reached) then failwith "Any hints";
-      Flow.solve_once (List.map (fun (u : Flow.unit_in) -> if not u.std && Any_hints.has u.ast then { u with ast = Any_hints.module_ ~solving:true ~path:u.path u.ast } else u) (flow_units (units ())));
-      if not !Flow.solved then failwith "Any hints";
-      List.iter (fun (u : unit_) -> if any_hinted u then u.ast <- Any_hints.module_ ~path:u.path u.ast) st.order;
-      Flow.reset ();
-      units ()
-    end in
   if not !Flow.solved && Hashtbl.length Anys.some = 0 && Hashtbl.length Types.marked_mods > 0
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then begin
@@ -4078,16 +4064,9 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let ids = !next_id, !next_site, Context.pctx.var_count in
   let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
-  Bare_hints.any_seen := false; Any_hints.seen := false;
+  Bare_hints.any_seen := false;
   let p = as_written () in
-  if !Any_hints.seen && not !program_reflects && not !Bare_hints.any_seen then
-    Syntax.Diag.already_said (fun () ->
-        from_start ();
-        Any_hints.filling := true;
-        match Fun.protect ~finally:(fun () -> Any_hints.filling := false) (fun () -> load_program ~project source) with
-        | p -> p
-        | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
-  else if not !Bare_hints.any_seen then p
+  if not !Bare_hints.any_seen then p
   else
     Syntax.Diag.already_said (fun () ->
         from_start ();
