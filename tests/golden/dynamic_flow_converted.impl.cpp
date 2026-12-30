@@ -120,8 +120,15 @@ SNK_SMALL Queue* idle(Any state_, Any work)
 // L53: def start(state, work):
 SNK_SMALL Queue* start(Any state_, Leaf* work)
 {
-    SNK_DEF("start", 53, Queue*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Queue, &Queue::first, &Queue::state_>(work, state_);
+        }
+    }
+    static constexpr py::Function fn_{"start", snk_file_, 53};
+    SNK_FRAME(Queue*);
+    SNK_ENTER();
     return py::init(py::make<Queue>(), work, state_);
 }
 
@@ -165,22 +172,55 @@ Node* chain(list<Int> items)
 
     Node* head = nullptr;
     std::int64_t count67_16 = 0;
-    for (Int counted67_16 : items) {  SNK_GC_WITH(items, head, counted67_16); SNK_POLL(67);
-        auto held = std::pair<Int, Int>{count67_16, counted67_16};
+            SNK_ROOTS(items, head, (Int) counted67_16, (py::shadow::ErasedWide) held,
+                    (Node*) value_1);
+    for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
+        auto held = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count67_16 += 1;
-        // L68: node = Leaf(i, x) if i % 2 else Node(i, x)
         Node* value_1;
-        if (py::mod64(i.value(), 2) != 0) {
-            Leaf* leaf_1 = py::init(py::make<Leaf>(), i, x);  SNK_CHECK(68);
-            value_1 = static_cast<Node*>(leaf_1);
-        } else {
-            Node* node_1 = py::init(py::make<Node>(), i, x);  SNK_CHECK(68);
-            value_1 = node_1;
+        bool quick_1 = false;
+        if (py::quick_room(1) && !py::gc::step_wanted()) {
+            while (!quick_1) {
+                std::int64_t i_13 = 0;
+                if (!py::quick_int(i, i_13))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::quick_mod(i_13, 2, n_1))
+                    break;
+                if (n_1 != 0) {
+                    std::int64_t x_7 = 0;
+                    if (!py::quick_int(x, x_7))
+                        break;
+                    value_1 = py::quick_made<Leaf, &Leaf::key, &Leaf::value, &Leaf::next>(Int(i_13),
+                            py::box(Int(x_7)), nullptr);
+                    quick_1 = true;
+                    break;
+                }
+                std::int64_t x_8 = 0;
+                if (!py::quick_int(x, x_8))
+                    break;
+                value_1 = py::quick_made<Node, &Node::key, &Node::value, &Node::next>(Int(i_13),
+                        py::box(Int(x_8)), nullptr);
+                quick_1 = true;
+                break;
+            }
         }
-        Node* node = value_1;
+                SNK_KEEP(value_1);
+        if (!quick_1) {
+            Node* value_2;
+            if (py::mod64(i.value(), 2) != 0) {
+                Leaf* leaf_1 = py::init(py::make<Leaf>(), i, x);  SNK_CHECK(68);
+                value_2 = static_cast<Node*>(leaf_1);
+            } else {
+                Node* node_1 = py::init(py::make<Node>(), i, x);  SNK_CHECK(68);
+                value_2 = node_1;
+            }
+            value_1 = value_2;  SNK_KEEP(value_1);
+        }
+        Node* node = value_1;  SNK_DROP(value_1);
         node->next = head;
-        head = node;
+        head = node;  SNK_KEEP(head);
     }
     return head;
 }
@@ -273,11 +313,11 @@ void main()
                     (Any) tmp_3, (Node*) tmp_4, (Any) held105_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (std::tuple<Any, Any, Any>) held_2, (Any) held107, (Any) held107_2,
                     (Any) tmp_8, (str) tmp_9, (str) tmp_10, (str) tmp_11, (Any) tmp_12,
-                    (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) held110, (Node*) value_1,
-                    (Any) held110_2, (Any) held110_3, (Node*) first_of_1, (Queue*) a, (Any) state_1,
-                    (Leaf*) leaf_1, (Queue*) b, (Node*) first, (Any) held115, (Node*) add_1,
-                    (Leaf*) leaf_2, (Node*) add_2, (Any) held115_4, (Any) held116, (str) held116_2,
-                    (Any) held116_3, (Any) held116_5);
+                    (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) held110, (Node*) value_3,
+                    (Any) held110_2, (Any) held110_3, (Node*) first_of_1, (Queue*) a,
+                    (Queue*) value_4, (Any) state_1, (Queue*) b, (Node*) first, (Any) held115,
+                    (Node*) add_1, (Leaf*) leaf_2, (Node*) add_2, (Any) held115_4, (Any) held116,
+                    (str) held116_2, (Any) held116_3, (Any) held116_5);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(99);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -346,9 +386,9 @@ void main()
     Any tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_KEEP(tmp_15); SNK_CHECK_GC(110);
     str held110 = py::dyn::as_str(py::dyn::repr_text(tmp_15));  SNK_KEEP(held110); SNK_CHECK(110);
     SNK_REQUIRE(py::not_none_attr_ok(head, "next"), 110);
-    Node* value_1 = py::not_none(head)->next;  SNK_KEEP(value_1);
-    SNK_REQUIRE(py::not_none_attr_ok(value_1, "weight"), 110);
-    Any held110_2 = py::dyn::callmethod(site_weight_1, py::box(py::not_none(value_1)), {});
+    Node* value_3 = py::not_none(head)->next;  SNK_KEEP(value_3);
+    SNK_REQUIRE(py::not_none_attr_ok(value_3, "weight"), 110);
+    Any held110_2 = py::dyn::callmethod(site_weight_1, py::box(py::not_none(value_3)), {});
             SNK_KEEP(held110_2); SNK_CHECK_GC(110);
     Any held110_3 = dynamic_flow_converted::total(Any());  SNK_KEEP(held110_3); SNK_CHECK_GC(110);
     py::print_in_turn(held110, held110_2, held110_3);  SNK_CHECK_GC(110);
@@ -368,10 +408,26 @@ void main()
     py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);  SNK_GC();
     Queue* a = dynamic_flow_converted::idle(py::box(Int(1)), dynamic_flow_converted::NO_NODE);
             SNK_KEEP(a); SNK_CHECK_GC(112);
-    // L113: b = start(True, Leaf(7, 8))
-    Any state_1 = py::box(true);  SNK_KEEP(state_1); SNK_GC();
-    Leaf* leaf_1 = py::init(py::make<Leaf>(), 7, 8);  SNK_KEEP(leaf_1); SNK_CHECK(113);
-    Queue* b = dynamic_flow_converted::start(state_1, leaf_1);  SNK_KEEP(b); SNK_CHECK(113);
+    Queue* value_4;
+    bool quick_3 = false;
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (!quick_3) {
+            value_4 = py::quick_made<Queue, &Queue::first, &Queue::state_>(
+                    py::quick_made<Leaf, &Leaf::key, &Leaf::value, &Leaf::next>(Int(7),
+                    py::box(Int(8)), nullptr), py::box(true));
+            quick_3 = true;
+            break;
+        }
+    }
+            SNK_KEEP(value_4); SNK_GC();
+    if (!quick_3) {
+        Any state_1 = py::box(true);  SNK_KEEP(state_1); SNK_GC();
+        Leaf* leaf_1 = py::init(py::make<Leaf>(), 7, 8);  SNK_CHECK(113);
+        Queue* start_1 = dynamic_flow_converted::start(state_1, leaf_1);
+                SNK_DROP(state_1); SNK_CHECK(113);
+        value_4 = start_1;  SNK_KEEP(value_4); SNK_CHECK(113);
+    }
+    Queue* b = value_4;  SNK_KEEP(b);
     Node* first = py::init(py::make<Node>(), 1, 2);  SNK_KEEP(first); SNK_CHECK(114);
     // L115: print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
     Any held115 = py::box(a->first);  SNK_KEEP(held115); SNK_GC();
@@ -390,11 +446,11 @@ void main()
             SNK_KEEP(held116); SNK_CHECK_GC(116);
     str held116_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->state_}));
             SNK_KEEP(held116_2);
-            SNK_DROP(add_1, add_2, back, first_of_1, head, held, leaf_1, leaf_2);
-            SNK_DROP(held105, held105_3, held105_4, held107, held107_2, held110, held110_2);
-            SNK_DROP(held110_3, held115, held115_4, state_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
-            SNK_DROP(tmp_9, value_1); SNK_CHECK_GC(116);
+            SNK_DROP(add_1, add_2, back, first_of_1, head, held, leaf_2, held105);
+            SNK_DROP(held105_3, held105_4, held107, held107_2, held110, held110_2, held110_3);
+            SNK_DROP(held115, held115_4, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_3); SNK_DROP(value_4);
+            SNK_CHECK_GC(116);
     Any held116_3 = a->state_;  SNK_KEEP(held116_3); SNK_DROP(a);
     Node* add_3 = b->add(first);  SNK_DROP(first); SNK_CHECK(116);
     bool held116_4 = py::same_object(add_3, b->first);

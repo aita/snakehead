@@ -100,6 +100,11 @@ Int lambda_closure_4::operator()(Int x)
     return py::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
 }
 
+Int lambda_closure_5::operator()(Int x)
+{
+    return py::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
+}
+
 // L15: def main() -> None:
 void main()
 {
@@ -681,7 +686,7 @@ void main()
     std::pair<Int, Iterator<Int>*> item48_35;  SNK_KEEP(item48_35);
     Iterator<Int>* iterable_3 = py::iter_list(list<Int>{1, 3, 2, 4, 5, 7, 9});
             SNK_KEEP(iterable_3); SNK_GC();
-    fn<Int(Int)> key = lambda_closure_4{};
+    fn<Int(Int)> key = lambda_closure_5{};
     Iterator<std::pair<Int, Iterator<Int>*>>* groupby_2 =
             ::snk::itertools::groupby<Int>(iterable_3, key);  SNK_DROP(iterable_3);
     Iterator<std::pair<Int, Iterator<Int>*>>* generator_16 = groupby_2;  SNK_KEEP(generator_16);
@@ -1018,5 +1023,7 @@ void lambda_closure_2::trace_fields(py::Tracer&) const {}
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_itertools

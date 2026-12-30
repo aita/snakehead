@@ -35,6 +35,13 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L12: lambda x:
+struct lambda_closure_1 {
+    double operator()(double x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // groupby_nan.py's top, which the initialisation runs.
 void snk_h_top();
 

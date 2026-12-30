@@ -7,7 +7,7 @@
 //
 // Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a method as
 //         their key, a
-// table of None for translate(), a set or a dict put where None was; the mean of floats, an int
+// table of None for translate(), a set or a dict put where None was; an int
 // raised to a power that is known when it runs.
 module;
 
@@ -57,66 +57,66 @@ export namespace snk::dynamic_infer_late_sets {
 
 struct KeysA;
 
-// L64: self.score
+// L62: self.score
 struct lambda_closure_15 {
     KeysA* self_;
     Int operator()(Int snk_h_key);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L64: self.score
+// L62: self.score
 struct lambda_closure_16 {
     KeysA* self_;
     Int operator()(Int snk_h_key);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L56: class KeysA:
+// L54: class KeysA:
 struct KeysA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int w{};
     Any dyn_attrs_{};
 
-    // L57: def __init__(self, w):
+    // L55: def __init__(self, w):
     SNK_SMALL void init_(Int w);
 
-    // L60: def score(self, x):
+    // L58: def score(self, x):
     SNK_SMALL Int score(Int x);
 
-    // L63: def best(self, xs):
+    // L61: def best(self, xs):
     std::pair<list<Int>, Int> best(list<Int> xs);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L99: class LateA:
+// L93: class LateA:
 struct LateA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<set<Int>> s{};
     Any dyn_attrs_{};
 
-    // L100: def __init__(self):
+    // L94: def __init__(self):
     SNK_SMALL void init_();
 
-    // L103: def put(self, x):
+    // L97: def put(self, x):
     SNK_SMALL Int put(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L136: class PowerA:
+// L130: class PowerA:
 struct PowerA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<double, Int> n{};
     Any dyn_attrs_{};
 
-    // L137: def __init__(self):
+    // L131: def __init__(self):
     SNK_SMALL void init_();
 
-    // L140: def up(self, k):
+    // L134: def up(self, k):
     std::variant<double, Int> up(Int k);
 
     void trace_fields(py::Tracer& t) const;
@@ -127,33 +127,33 @@ inline KeysA* keys_a{};
 inline LateA* late_a{};
 inline PowerA* power_a{};
 
-// L10: def text_f(s):
+// L8: def text_f(s):
 SNK_SMALL str text_f(str s);
 
-// L14: def text_k(w):
+// L12: def text_k(w):
 SNK_SMALL str text_k(str w);
 
-// L19: lambda c:
+// L17: lambda c:
 struct lambda_closure_1 {
     str operator()(str c);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L19: str.lower
+// L17: str.lower
 struct lambda_closure_2 {
     str operator()(str snk_h_key);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L18: def text_g(w):
+// L16: def text_g(w):
 std::tuple<list<str>, list<str>, list<str>> text_g(str w);
 
-// L22: def text_h(ws):
+// L20: def text_h(ws):
 SNK_SMALL std::tuple<list<str>, list<str>, list<str>> text_h(list<str> ws);
 
-// L33: lambda k:
+// L31: lambda k:
 struct lambda_closure_3 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -161,10 +161,10 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L32: def keys_f(c):
+// L30: def keys_f(c):
 str keys_f(dict<str, Int> c);
 
-// L37: lambda k:
+// L35: lambda k:
 struct lambda_closure_4 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -172,7 +172,7 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L37: lambda k:
+// L35: lambda k:
 struct lambda_closure_5 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -180,10 +180,10 @@ struct lambda_closure_5 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L36: def keys_g(c):
+// L34: def keys_g(c):
 std::pair<str, str> keys_g(dict<str, Int> c);
 
-// L41: lambda k:
+// L39: lambda k:
 struct lambda_closure_6 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -191,24 +191,24 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L41: lambda kv:
+// L39: lambda kv:
 struct lambda_closure_7 {
     Int operator()(std::pair<str, Int> kv);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L40: def keys_h(c):
+// L38: def keys_h(c):
 std::tuple<str, std::pair<str, Int>, Int> keys_h(dict<str, Int> c);
 
-// L45: lambda x:
+// L43: lambda x:
 struct lambda_closure_8 {
     Int operator()(str x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L45: s.count
+// L43: s.count
 struct lambda_closure_9 {
     str s;
     Int operator()(str snk_h_key);
@@ -216,10 +216,10 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L44: def keys_i(s):
+// L42: def keys_i(s):
 std::tuple<str, str, str, str> keys_i(str s);
 
-// L49: lambda k:
+// L47: lambda k:
 struct lambda_closure_10 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -227,7 +227,7 @@ struct lambda_closure_10 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L49: lambda k:
+// L47: lambda k:
 struct lambda_closure_11 {
     dict<str, Int> c;
     Int operator()(str k);
@@ -235,10 +235,10 @@ struct lambda_closure_11 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L48: def keys_j(c):
+// L46: def keys_j(c):
 std::tuple<str, str, list<str>> keys_j(dict<str, Int> c);
 
-// L75: lambda k:
+// L73: lambda k:
 struct lambda_closure_12 {
     dict<str, Int> freq;
     Int operator()(str k);
@@ -246,28 +246,25 @@ struct lambda_closure_12 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L71: def keys_m(ws):
+// L69: def keys_m(ws):
 list<str> keys_m(list<str> ws);
 
-// L81: def late_f(xs):
-SNK_SMALL double late_f(list<double> xs);
-
-// L85: def late_g(seen=None):
+// L79: def late_g(seen=None):
 SNK_SMALL Int late_g(Optional<set<str>> seen = Optional<set<str>>{py::nothing});
 
-// L92: def late_d(cache=None):
+// L86: def late_d(cache=None):
 SNK_SMALL Int late_d(Optional<dict<str, Int>> cache = Optional<dict<str, Int>>{py::nothing});
 
-// L110: def late_h():
+// L104: def late_h():
 Optional<set<Int>> late_h();
 
-// L123: def power_f(n):
+// L117: def power_f(n):
 std::variant<double, Int> power_f(Int n);
 
-// L129: def power_g(ds):
+// L123: def power_g(ds):
 std::variant<double, Int> power_g(list<Int> ds);
 
-// L151: d.get
+// L145: d.get
 struct lambda_closure_13 {
     dict<str, Int> d;
     Int operator()(str snk_h_key);
@@ -275,7 +272,7 @@ struct lambda_closure_13 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L151: d.get
+// L145: d.get
 struct lambda_closure_14 {
     dict<str, Int> d;
     Int operator()(str snk_h_key);
@@ -283,10 +280,10 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L150: def by_get(d):
+// L144: def by_get(d):
 std::pair<str, list<str>> by_get(dict<str, Int> d);
 
-// L68: keys_a.score
+// L66: keys_a.score
 struct lambda_closure_0 {
     Int operator()(Int snk_h_key);
 
@@ -309,10 +306,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a
-//         method as their key, a table of None for translate(), a set or a dict put where None was;
-//         the mean of floats, an int raised to a power that is known when it runs.""" import
-//         statistics from statistics import stdev def text_f(s):
+// L25: print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted("")) print(text_g("bAc"))
+//         print(text_h(["bb", "a"])) def keys_f(c):
 void snk_h_start();
 
 }  // namespace snk::dynamic_infer_late_sets

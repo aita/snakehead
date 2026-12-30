@@ -1,0 +1,28 @@
+snakehead-interface 1
+module dynamic_method_family_results (dynamic_method_family_results.py)
+imports abc
+class Shape(abc.ABC): heap
+  def area() -> float | int: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_method_family_results.Square, dynamic_method_family_results.Circle
+  def scale(k: int) -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_method_family_results.Square, dynamic_method_family_results.Circle
+class Square(Shape): heap
+  field s: int
+  def __init__(s: int) -> None: noalloc; escapes s
+  def area() -> float | int: may allocate
+  def scale(k: int) -> Any: may raise RecursionError; may allocate
+class Circle(Shape): heap
+  field r: int
+  def __init__(r: int) -> None: noalloc; escapes r
+  def area() -> float | int: may raise OverflowError; noalloc
+  def scale(k: int) -> Any: may raise RecursionError; may allocate
+def total(shapes: list[Shape]) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+class Node: heap
+  def value() -> str | None: virtual; noalloc; overridden in dynamic_method_family_results.Text
+  def put(v: float) -> float: noalloc; escapes v
+class Text(Node): heap
+  def value() -> str | None: noalloc
+  def put(v: int) -> int: may allocate
+class Other(Node): heap
+  def put(v: str) -> str: may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 760cfbb5dbeadb52897640ee4b9c785e

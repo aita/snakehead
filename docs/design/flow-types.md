@@ -713,7 +713,8 @@ that an `Any` is made of are dynamic code's in the whole image (`Vmgen.shared_di
 
 In code without hints, dynamic or not:
 
-- **`*args` and `**kwargs`**: one type for what all the calls give, and its hint, `*args: int`. A call that spreads a value into them (`f(*xs)`) still asks for a hint.
+- **`*args` and `**kwargs`**: one type for what all the calls give, and its hint, `*args: int`. A list or a tuple spread into `*args` gives its items; one
+  that would fill named parameters, and `**kw`, still ask for a hint.
 - **A class with a `__next__`** has the generator that a loop walks (`Syntax.Iterclass`) where its `__next__` has no hint too, and in dynamic code whose types are looked for.
 - **`with`** asks for the instances of `__enter__` and `__exit__`, whose parameters are `type[BaseException] | None`, `BaseException | None` and `TracebackType | None`.
 - **`super().f(...)`** of a method without hints.
@@ -730,6 +731,26 @@ In code without hints, dynamic or not:
 - **`functools.cache`** on a function or a method without hints: the program is loaded without the decorator first, and the types found are the hints of
   the next load (`Syntax.Memo`).
 
+- **An object that begins empty**, `deque()`, `Counter()`, `defaultdict(list)`, `Queue()`, of any generic class whose arguments say nothing of a type parameter: that
+  parameter is a partial type (`Check.infer_generic`), of a record as those of an empty list. A later `append(None)` or an object of a sibling class joins.
+- **A class's attribute that its body begins empty or None** (`items = []`, `best = None`): a partial type of the module variable that holds it, which the
+  attribute that objects have of their own over it shares (`Check.empty_attribute`).
+- **An attribute that a method other than `__init__` gives a value first**: the class's body declares it (`Late_attributes`), and the hint is written on the assignment,
+  `self.n: int = v`. Read before that it is CPython's AttributeError. Of a class whose bases are all of its module; `self.a, self.b = 1, 2` declares nothing yet. (Ordinary code; dynamic code
+  has `Late_fields`.)
+- **Methods as values**: `f = o.m`, `run(o.m)`, `key=o.m` are function values as functions without hints are. A list, a dict, a field and a parameter may hold several,
+  in ordinary code too, which are one group with one type; a lambda in a display that a name holds is one of them. A record names a function by its key (`"@fn:"`).
+- **A parameter whose default is None and that the body fills** (`if seen is None: seen = set()`, `path = path or []`): the partial type of the parameter is that container, or None.
+- **`itertools`**: `product()` and `zip_longest()` of iterables of several types, `groupby()` whose key gives another type than the items' (`Check.mixed_variant`). `chain()` of several types is not one of them:
+  mypy makes its items `object`.
+
+In dynamic code the solver follows classes below `abc.ABC` as any others, and a method whose overrides, with the same parameters, give several types has the union of them as its
+result, and so has each override (`Flow.result_set`).
+
+Not done: the fields of a `namedtuple()` (the solver has no `NamedTuple`s: `_replace` and `_make` make objects that no call shows), a decorator's `def inner(*args)` that wraps functions of
+several signatures (no one type but `Any` says it), `functools.partial`, `cmp_to_key`, `operator.itemgetter` and `argparse`'s namespace, whose results depend on the values given.
+
 In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
 
-Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, and the `tests/cases/dynamic_*.py` of the same names.
+Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, `empty_holders.py`, `class_attributes.py`, `late_attributes.py`, `method_values.py`,
+`lambda_tables.py`, `empty_defaults.py`, `mixed_iterables.py`, `spread_arguments.py`, `tests/cases/dynamic_method_family_results.py`, and the `tests/cases/dynamic_*.py` of the same names.

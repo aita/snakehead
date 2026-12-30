@@ -1,0 +1,8 @@
+tests/infer/empty_defaults.py:6: def gather(x: int, seen: set[int] | None = ...) -> set[int]
+tests/infer/empty_defaults.py:16: def alone(x: str, acc: list[str] | None = ...) -> list[str]
+tests/infer/empty_defaults.py:26: def fib(n: int, memo: dict[int, int] | None = ...) -> int
+tests/infer/empty_defaults.py:38: def walk(n: int, path: list[int] | None = ..., out: list[list[int]] | None = ...) -> list[list[int]]
+tests/infer/empty_defaults.py:52: def Tree.__init__(self, kids: list[str] | None = ..., meta: dict[str, int] | None = ...) -> None
+tests/infer/empty_defaults.py:56: def Tree.add(self, k: str) -> None
+tests/infer/empty_defaults.py:66: def once(f: Callable[[int], int] | None = ...) -> int
+tests/infer/empty_defaults.py:72: def inc(x: int) -> int

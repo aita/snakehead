@@ -275,54 +275,35 @@ fn<std::variant<double, Int>()> counter(std::variant<double, Int> step)
 }
 
 // L75: def work(out, i):
-void work(Any out_, Any i)
+void work(list<Any> out_, Int i)
 {
     SNK_DEF("work", 75, void);
-    SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
-            (Any) tmp_3, (list<Any>) kept, (Any) part_index, (Int) value_2, (Any) tmp_5,
-            (Any) item_1, (Node*) node, (Any) snk_u_1, (str) tmp_10);
+    SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (Any) tmp_1, (list<Any>) kept, (Node*) node,
+            (str) tmp_3);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
-    Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::add(py::box(Int(70)), i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
-    Any tmp_3 = py::dyn::add(i, py::box(0.5));  SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
-    list<Any> kept{tmp_2, tmp_3, i};  SNK_KEEP(kept);
-    // L77: node = Node(kept[i % 3])
-    Any part_index = py::dyn::mod(i, py::box(Int(3)));  SNK_KEEP(part_index); SNK_CHECK_GC(77);
-    Int value_2;  SNK_KEEP(value_2);
-    if (py::any_is_int(part_index)) {
-        Int tmp_4 = py::dyn::to_int(part_index);  SNK_CHECK(77);
-        value_2 = tmp_4;  SNK_KEEP(value_2);
-    } else {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(77);
-        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(77);
-        value_2 = tmp_6;  SNK_KEEP(value_2);
-    }
-            SNK_DROP(part_index, snk_u, tmp_1, tmp_2, tmp_3); SNK_GC();
-    Int part_index_result = value_2;
-    Any item_1{};
-    SNK_REQUIRE(kept.item(part_index_result, item_1), 77);  SNK_KEEP(item_1);
-    Node* node = py::init(node_obj.make(), item_1, nullptr);
-            SNK_KEEP(node); SNK_DROP(item_1); SNK_GC();
+    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(70 + i));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+    double value_1{};
+    SNK_REQUIRE(py::to_float(i, value_1), 76);
+    list<Any> kept{tmp_1, py::box(value_1 + 0.5), py::box(i)};
+            SNK_KEEP(kept); SNK_DROP(tmp_1); SNK_GC();
+    Node* node = py::init(node_obj.make(), kept.unchecked((i % 3).value()), nullptr);
+            SNK_KEEP(node); SNK_GC();
     for (std::int64_t k = 0; k < 300; k++) {  SNK_GC();
         // L79: node.value = node.value + kept[k % 2 if i % 2 else 2]
-        Any snk_u_1 = py::load(node->value);  SNK_KEEP(snk_u_1);
-        Any tmp_7 = py::dyn::mod(i, py::box(Int(2)));  SNK_CHECK(79);
-        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(79);
-        Any snk_u_2 = kept.unchecked((tmp_8 ? py::small(py::mod64(k, 2)) : Int(2)).value());
-        Any tmp_9 = py::dyn::add(snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK(79);
-        py::store(node, node->value, py::stored<Any>(node, tmp_9));
+        Any tmp_2 = py::dyn::add(py::load(node->value),
+                kept.unchecked((static_cast<std::int64_t>(i.low_bits() & 1ULL) != 0
+                ? py::small(py::mod64(k, 2)) : Int(2)).value()));  SNK_CHECK(79);
+        py::store(node, node->value, py::stored<Any>(node, tmp_2));
         // L80: out[i] = [str(node.value)] * 3
-        str tmp_10 = py::dyn::as_str(py::dyn::str_text(py::load(node->value)));
-                SNK_KEEP(tmp_10); SNK_CHECK(80);
-        Any tmp_11 = py::dyn::box_copy(list<str>{tmp_10} * 3);  SNK_DROP(tmp_10); SNK_CHECK(80);
-        py::dyn::setitem(out_, i, tmp_11);  SNK_CHECK(80);
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(py::load(node->value)));
+                SNK_KEEP(tmp_3); SNK_CHECK(80);
+        Any tmp_4 = py::dyn::box_copy(list<str>{tmp_3} * 3);  SNK_DROP(tmp_3); SNK_CHECK(80);
+        SNK_REQUIRE(out_.put(i, tmp_4), 80);  SNK_CHECK(78);
     }
-            SNK_DROP(kept);
-    py::dyn::setitem(out_, i, py::load(node->value));  SNK_CHECK(81);
+    SNK_REQUIRE(out_.put(i, py::load(node->value)), 81);  SNK_CHECK(0);
 }
 
 // L84: def main():
@@ -527,9 +508,8 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L100: [threading.Thread(target=work, args=(out, i)) for i in range(6)]
-            fn<void()> _call2_1 = ::snk::threading::_call2<Any, Any>(
-                    dynamic_int_or_float_more::work, py::box(out_), py::box(Int(i)));
-                    SNK_KEEP(_call2_1);
+            fn<void()> _call2_1 = ::snk::threading::_call2<list<Any>, Int>(
+                    dynamic_int_or_float_more::work, out_, py::small(i));  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
                     Optional<str>{py::nothing}, "work");  SNK_DROP(_call2_1); SNK_CHECK(100);

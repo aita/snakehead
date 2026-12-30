@@ -7,7 +7,7 @@
 //
 // Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a method as
 //         their key, a
-// table of None for translate(), a set or a dict put where None was; the mean of floats, an int
+// table of None for translate(), a set or a dict put where None was; an int
 // raised to a power that is known when it runs.
 module;
 
@@ -22,8 +22,6 @@ module;
 module dynamic_infer_late_sets;
 
 import snakehead;
-import _dyn_statistics;
-import statistics;
 
 namespace snk::dynamic_infer_late_sets {
 
@@ -34,380 +32,370 @@ using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_infer_late_sets.py";
 
-// L57: def __init__(self, w):
+// L55: def __init__(self, w):
 SNK_SMALL void KeysA::init_(Int w)
 {
     this->w = py::stored<Int>(this, w);
 }
 
-// L60: def score(self, x):
+// L58: def score(self, x):
 SNK_SMALL Int KeysA::score(Int x)
 {
     return x * this->w;
 }
 
-// L63: def best(self, xs):
+// L61: def best(self, xs):
 std::pair<list<Int>, Int> KeysA::best(list<Int> xs)
 {
-    SNK_DEF("best", 63, std::pair<list<Int>, Int>);
+    SNK_DEF("best", 61, std::pair<list<Int>, Int>);
     SNK_ROOTS(this, xs, (list<Int>) tmp_1, (Int) tmp_2);
 
-    // L64: return sorted(xs, key=self.score), max(xs, key=self.score)
+    // L62: return sorted(xs, key=self.score), max(xs, key=self.score)
     list<Int> tmp_1 = py::sorted_by(xs, lambda_closure_15{this}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     Int tmp_2 = py::list_max_by(xs, lambda_closure_16{this});
-            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(64);
+            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(62);
     return {tmp_1, tmp_2};
 }
 
-// L100: def __init__(self):
+// L94: def __init__(self):
 SNK_SMALL void LateA::init_()
 {
     this->s = py::stored<Optional<set<Int>>>(this, Optional<set<Int>>{py::nothing});
 }
 
-// L103: def put(self, x):
+// L97: def put(self, x):
 SNK_SMALL Int LateA::put(Int x)
 {
-    SNK_DEF("put", 103, Int);  SNK_ROOTS(this, x);
+    SNK_DEF("put", 97, Int);  SNK_ROOTS(this, x);
 
     if (this->s == none) {
         this->s = py::stored<Optional<set<Int>>>(this, Optional<set<Int>>{py::some, set<Int>()});
                 SNK_GC();
     }
-    // L106: self.s.add(x)
-    SNK_REQUIRE(py::holds_member<0>(this->s, "field 's' of 'LateA'", "set", "set|NoneType"), 106);
+    // L100: self.s.add(x)
+    SNK_REQUIRE(py::holds_member<0>(this->s, "field 's' of 'LateA'", "set", "set|NoneType"), 100);
     (*this->s).add(x);  SNK_DROP(x); SNK_GC();
-    // L107: return len(self.s)
-    SNK_REQUIRE(py::holds_member<0>(this->s, "field 's' of 'LateA'", "set", "set|NoneType"), 107);
+    // L101: return len(self.s)
+    SNK_REQUIRE(py::holds_member<0>(this->s, "field 's' of 'LateA'", "set", "set|NoneType"), 101);
     return py::len(*this->s);
 }
 
-// L137: def __init__(self):
+// L131: def __init__(self):
 SNK_SMALL void PowerA::init_()
 {
     this->n = py::stored<std::variant<double, Int>>(this,
             std::variant<double, Int>{std::in_place_index<1>, 0});
 }
 
-// L140: def up(self, k):
+// L134: def up(self, k):
 std::variant<double, Int> PowerA::up(Int k)
 {
-    SNK_DEF("up", 140, std::variant<double, Int>);  SNK_ROOTS(this, k, (Any) snk_u, (Any) tmp_1);
+    SNK_DEF("up", 134, std::variant<double, Int>);  SNK_ROOTS(this, k, (Any) snk_u, (Any) tmp_1);
 
-    // L141: self.n += 2 ** k
+    // L135: self.n += 2 ** k
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, this->n);
             SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(k));
-            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(141);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(141);
-    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(141);
+            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(135);
+    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(135);
+    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(135);
     this->n = py::stored<std::variant<double, Int>>(this, tmp_3);
     return this->n;
 }
 
-// L64: self.score
+// L62: self.score
 Int lambda_closure_15::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 64, Int);
+    SNK_DEF("<lambda>", 62, Int);
 
     return self_->score(key);
 }
 
-// L64: self.score
+// L62: self.score
 Int lambda_closure_16::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 64, Int);
+    SNK_DEF("<lambda>", 62, Int);
 
     return self_->score(key);
 }
 
-// L10: def text_f(s):
+// L8: def text_f(s):
 SNK_SMALL str text_f(str s)
 {
-    SNK_DEF("text_f", 10, str);
+    SNK_DEF("text_f", 8, str);
 
-    // L11: return s.translate({ord("a"): None, 98: None})
-    Int tmp_1 = py::ord("a");  SNK_CHECK(11);  SNK_ROOTS(tmp_1, (str) tmp_2);
+    // L9: return s.translate({ord("a"): None, 98: None})
+    Int tmp_1 = py::ord("a");  SNK_CHECK(9);  SNK_ROOTS(tmp_1, (str) tmp_2);
     str tmp_2 = py::str_translate(s,
             dict<Int, Optional<Int>>{{tmp_1, Optional<Int>{py::nothing}},
-            {98, Optional<Int>{py::nothing}}});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+            {98, Optional<Int>{py::nothing}}});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     return tmp_2;
 }
 
-// L14: def text_k(w):
+// L12: def text_k(w):
 SNK_SMALL str text_k(str w)
 {
-    SNK_DEF("text_k", 14, str);  SNK_ROOTS(w);
+    SNK_DEF("text_k", 12, str);  SNK_ROOTS(w);
 
     return str("").join(py::sorted(w.chars(), false));
 }
 
 str lambda_closure_1::operator()(str c)
 {
-    SNK_DEF("<lambda>", 19, str);  SNK_ROOTS(c);
+    SNK_DEF("<lambda>", 17, str);  SNK_ROOTS(c);
 
     return c.lower();
 }
 
 str lambda_closure_2::operator()(str key)
 {
-    SNK_DEF("<lambda>", 19, str);  SNK_ROOTS(key);
+    SNK_DEF("<lambda>", 17, str);  SNK_ROOTS(key);
 
     return key.lower();
 }
 
-// L18: def text_g(w):
+// L16: def text_g(w):
 std::tuple<list<str>, list<str>, list<str>> text_g(str w)
 {
-    SNK_DEF("text_g", 18, std::tuple<list<str>, list<str>, list<str>>);
+    SNK_DEF("text_g", 16, std::tuple<list<str>, list<str>, list<str>>);
     SNK_ROOTS(w, (list<str>) tmp_1, (list<str>) snk_u, (list<str>) tmp_2, (list<str>) snk_u_2,
             (list<str>) tmp_3);
 
-    // L19: return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w,
+    // L17: return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w,
     //         key=str.lower, reverse=True)
     list<str> tmp_1 = py::sorted(w.chars(), true);  SNK_KEEP(tmp_1); SNK_GC();
     list<str> snk_u = w.chars();  SNK_KEEP(snk_u); SNK_GC();
     fn<str(str)> snk_u_1 = lambda_closure_1{};
     list<str> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(19);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(17);
     list<str> snk_u_2 = w.chars();  SNK_KEEP(snk_u_2); SNK_DROP(w); SNK_GC();
     fn<str(str)> snk_u_3 = lambda_closure_2{};
     list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(19);
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(17);
     return {tmp_1, tmp_2, tmp_3};
 }
 
-// L22: def text_h(ws):
+// L20: def text_h(ws):
 SNK_SMALL std::tuple<list<str>, list<str>, list<str>> text_h(list<str> ws)
 {
-    SNK_DEF("text_h", 22, std::tuple<list<str>, list<str>, list<str>>);  SNK_ROOTS((set<str>) s);
+    SNK_DEF("text_h", 20, std::tuple<list<str>, list<str>, list<str>>);  SNK_ROOTS((set<str>) s);
 
-    set<str> s = py::set_of(ws);  SNK_KEEP(s); SNK_CHECK_GC(23);
+    set<str> s = py::set_of(ws);  SNK_KEEP(s); SNK_CHECK_GC(21);
     return {py::sorted(s.sorted(), true), py::sorted(s.sorted(), false), s.sorted()};
 }
 
 Int lambda_closure_3::operator()(str k)
 {
-    SNK_DEF("<lambda>", 33, Int);
+    SNK_DEF("<lambda>", 31, Int);
 
-    // L33: c[k]
+    // L31: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 33);
+    SNK_REQUIRE(c.item(k, item_1), 31);
     return item_1;
 }
 
-// L32: def keys_f(c):
+// L30: def keys_f(c):
 str keys_f(dict<str, Int> c)
 {
-    SNK_DEF("keys_f", 32, str);  SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1);
+    SNK_DEF("keys_f", 30, str);  SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1);
 
-    // L33: return max(c, key=lambda k: c[k])
+    // L31: return max(c, key=lambda k: c[k])
     list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_3{c};  SNK_DROP(c);
     str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(33);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(31);
     return tmp_1;
 }
 
 Int lambda_closure_4::operator()(str k)
 {
-    SNK_DEF("<lambda>", 37, Int);
+    SNK_DEF("<lambda>", 35, Int);
 
-    // L37: c[k]
+    // L35: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 37);
+    SNK_REQUIRE(c.item(k, item_1), 35);
     return item_1;
 }
 
 Int lambda_closure_5::operator()(str k)
 {
-    SNK_DEF("<lambda>", 37, Int);
+    SNK_DEF("<lambda>", 35, Int);
 
-    // L37: c[k]
+    // L35: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 37);
+    SNK_REQUIRE(c.item(k, item_1), 35);
     return item_1;
 }
 
-// L36: def keys_g(c):
+// L34: def keys_g(c):
 std::pair<str, str> keys_g(dict<str, Int> c)
 {
-    SNK_DEF("keys_g", 36, std::pair<str, str>);
+    SNK_DEF("keys_g", 34, std::pair<str, str>);
     SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (list<str>) snk_u_2, (str) tmp_2);
 
-    // L37: return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+    // L35: return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
     list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_4{c};
     str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(37);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(35);
     list<str> snk_u_2 = c.keys_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
     fn<Int(str)> snk_u_3 = lambda_closure_5{c};  SNK_DROP(c);
     str tmp_2 = py::list_min_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(37);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(35);
     return {tmp_1, tmp_2};
 }
 
 Int lambda_closure_6::operator()(str k)
 {
-    SNK_DEF("<lambda>", 41, Int);
+    SNK_DEF("<lambda>", 39, Int);
 
-    // L41: c[k]
+    // L39: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 41);
+    SNK_REQUIRE(c.item(k, item_1), 39);
     return item_1;
 }
 
 Int lambda_closure_7::operator()(std::pair<str, Int> kv)
 {
-    SNK_DEF("<lambda>", 41, Int);
+    SNK_DEF("<lambda>", 39, Int);
 
     return std::get<1>(kv);
 }
 
-// L40: def keys_h(c):
+// L38: def keys_h(c):
 std::tuple<str, std::pair<str, Int>, Int> keys_h(dict<str, Int> c)
 {
-    SNK_DEF("keys_h", 40, std::tuple<str, std::pair<str, Int>, Int>);
+    SNK_DEF("keys_h", 38, std::tuple<str, std::pair<str, Int>, Int>);
     SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (list<std::pair<str, Int>>) snk_u_2,
             (std::pair<str, Int>) tmp_2, (Int) tmp_3);
 
-    // L41: return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]),
+    // L39: return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]),
     //         max(c.values())
     list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_6{c};
     str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(41);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(39);
     list<std::pair<str, Int>> snk_u_2 = c.items_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
     fn<Int(std::pair<str, Int>)> snk_u_3 = lambda_closure_7{};
     std::pair<str, Int> tmp_2 = py::list_max_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(41);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(39);
     Int tmp_3 = py::list_max(c.values_view().list());
-            SNK_KEEP(tmp_3); SNK_DROP(c); SNK_CHECK_GC(41);
+            SNK_KEEP(tmp_3); SNK_DROP(c); SNK_CHECK_GC(39);
     return {tmp_1, tmp_2, tmp_3};
 }
 
 Int lambda_closure_8::operator()(str x)
 {
-    SNK_DEF("<lambda>", 45, Int);
+    SNK_DEF("<lambda>", 43, Int);
 
-    // L45: -ord(x)
-    Int tmp_1 = py::ord(x);  SNK_CHECK(45);
+    // L43: -ord(x)
+    Int tmp_1 = py::ord(x);  SNK_CHECK(43);
     return py::small(-tmp_1.value());
 }
 
 Int lambda_closure_9::operator()(str key)
 {
-    SNK_DEF("<lambda>", 45, Int);
+    SNK_DEF("<lambda>", 43, Int);
 
     return s.count(key);
 }
 
-// L44: def keys_i(s):
+// L42: def keys_i(s):
 std::tuple<str, str, str, str> keys_i(str s)
 {
-    SNK_DEF("keys_i", 44, std::tuple<str, str, str, str>);
+    SNK_DEF("keys_i", 42, std::tuple<str, str, str, str>);
     SNK_ROOTS(s, (str) tmp_1, (str) tmp_2, (list<str>) snk_u, (str) tmp_3, (set<str>) tmp_4,
             (list<str>) snk_u_2, (str) tmp_5);
 
-    // L45: return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-    str tmp_1 = py::list_max(s.chars());  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    str tmp_2 = py::list_min(s.chars());  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+    // L43: return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+    str tmp_1 = py::list_max(s.chars());  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_2 = py::list_min(s.chars());  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
     list<str> snk_u = s.chars();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_8{};
     str tmp_3 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(45);
-    set<str> tmp_4 = py::set_of(s.chars());  SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(43);
+    set<str> tmp_4 = py::set_of(s.chars());  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
     list<str> snk_u_2 = tmp_4.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
     fn<Int(str)> snk_u_3 = lambda_closure_9{s};  SNK_DROP(s);
     str tmp_5 = py::list_max_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_5); SNK_DROP(snk_u_2); SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_5); SNK_DROP(snk_u_2); SNK_CHECK_GC(43);
     return {tmp_1, tmp_2, tmp_3, tmp_5};
 }
 
 Int lambda_closure_10::operator()(str k)
 {
-    SNK_DEF("<lambda>", 49, Int);
+    SNK_DEF("<lambda>", 47, Int);
 
-    // L49: c[k]
+    // L47: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 49);
+    SNK_REQUIRE(c.item(k, item_1), 47);
     return item_1;
 }
 
 Int lambda_closure_11::operator()(str k)
 {
-    SNK_DEF("<lambda>", 49, Int);
+    SNK_DEF("<lambda>", 47, Int);
 
-    // L49: c[k]
+    // L47: c[k]
     Int item_1{};
-    SNK_REQUIRE(c.item(k, item_1), 49);
+    SNK_REQUIRE(c.item(k, item_1), 47);
     return item_1;
 }
 
-// L48: def keys_j(c):
+// L46: def keys_j(c):
 std::tuple<str, str, list<str>> keys_j(dict<str, Int> c)
 {
-    SNK_DEF("keys_j", 48, std::tuple<str, str, list<str>>);
+    SNK_DEF("keys_j", 46, std::tuple<str, str, list<str>>);
     SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (str) tmp_2, (list<str>) snk_u_2,
             (list<str>) tmp_3);
 
-    // L49: return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c,
+    // L47: return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c,
     //         key=lambda k: c[k], reverse=True)
     list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_10{c};
     str tmp_1 = py::list_max_by(snk_u, snk_u_1, "none");
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(47);
     str tmp_2 = py::list_max_or(c.keys_view().list(), "z");  SNK_KEEP(tmp_2); SNK_GC();
     list<str> snk_u_2 = c.keys_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
     fn<Int(str)> snk_u_3 = lambda_closure_11{c};  SNK_DROP(c);
     list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(47);
     return {tmp_1, tmp_2, tmp_3};
 }
 
 Int lambda_closure_12::operator()(str k)
 {
-    SNK_DEF("<lambda>", 75, Int);
+    SNK_DEF("<lambda>", 73, Int);
 
-    // L75: freq[k]
+    // L73: freq[k]
     Int item_1{};
-    SNK_REQUIRE(freq.item(k, item_1), 75);
+    SNK_REQUIRE(freq.item(k, item_1), 73);
     return item_1;
 }
 
-// L71: def keys_m(ws):
+// L69: def keys_m(ws):
 list<str> keys_m(list<str> ws)
 {
-    SNK_DEF("keys_m", 71, list<str>);
+    SNK_DEF("keys_m", 69, list<str>);
 
     dict<str, Int> freq;  SNK_ROOTS(ws, freq, (str) w, (list<str>) snk_u, (list<str>) tmp_1);
-    for (str w : ws) {  SNK_KEEP(w); SNK_GC_POLL(73);
+    for (str w : ws) {  SNK_KEEP(w); SNK_GC_POLL(71);
         freq.add_or(w, 0, 1);
     }
             SNK_DROP(ws);
-    // L75: return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+    // L73: return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
     list<str> snk_u = freq.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_12{freq};  SNK_DROP(freq);
     list<str> tmp_1 = py::sorted_by(snk_u, snk_u_1, true);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(75);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(73);
     return tmp_1.slice(0, 2);
 }
 
-// L81: def late_f(xs):
-SNK_SMALL double late_f(list<double> xs)
-{
-    SNK_DEF("late_f", 81, double);  SNK_ROOTS(xs);
-
-    // L82: return statistics.mean(xs)
-    double mean_1 = ::snk::statistics::mean(py::iter_list(xs));  SNK_DROP(xs); SNK_CHECK_GC(82);
-    return mean_1;
-}
-
-// L85: def late_g(seen=None):
+// L79: def late_g(seen=None):
 SNK_SMALL Int late_g(Optional<set<str>> seen)
 {
-    SNK_DEF("late_g", 85, Int);  SNK_ROOTS(seen);
+    SNK_DEF("late_g", 79, Int);  SNK_ROOTS(seen);
 
     if (seen == none) {
         seen = Optional<set<str>>{py::some, set<str>()};  SNK_KEEP(seen); SNK_GC();
@@ -416,25 +404,25 @@ SNK_SMALL Int late_g(Optional<set<str>> seen)
     return py::len(*seen);
 }
 
-// L92: def late_d(cache=None):
+// L86: def late_d(cache=None):
 SNK_SMALL Int late_d(Optional<dict<str, Int>> cache)
 {
-    SNK_DEF("late_d", 92, Int);  SNK_ROOTS(cache, (Int) item_1);
+    SNK_DEF("late_d", 86, Int);  SNK_ROOTS(cache, (Int) item_1);
 
     if (cache == none) {
         cache = Optional<dict<str, Int>>{py::some, dict<str, Int>()};  SNK_KEEP(cache); SNK_GC();
     }
     (*cache).set("k", 1);  SNK_GC();
-    // L96: return cache["k"]
+    // L90: return cache["k"]
     Int item_1{};
-    SNK_REQUIRE((*cache).item("k", item_1), 96);  SNK_KEEP(item_1); SNK_DROP(cache); SNK_GC();
+    SNK_REQUIRE((*cache).item("k", item_1), 90);  SNK_KEEP(item_1); SNK_DROP(cache); SNK_GC();
     return item_1;
 }
 
-// L110: def late_h():
+// L104: def late_h():
 Optional<set<Int>> late_h()
 {
-    SNK_DEF("late_h", 110, Optional<set<Int>>);
+    SNK_DEF("late_h", 104, Optional<set<Int>>);
 
     Optional<set<Int>> out_ = Optional<set<Int>>{py::nothing};  SNK_ROOTS(out_);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -446,89 +434,89 @@ Optional<set<Int>> late_h()
     return out_;
 }
 
-// L123: def power_f(n):
+// L117: def power_f(n):
 std::variant<double, Int> power_f(Int n)
 {
-    SNK_DEF("power_f", 123, std::variant<double, Int>);
+    SNK_DEF("power_f", 117, std::variant<double, Int>);
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
             SNK_ROOTS(n, t, (Any) snk_u, (Any) tmp_1);
-    // L125: t += 2 ** n
+    // L119: t += 2 ** n
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(n));
-            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(125);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(125);
-    t = py::num::read(tmp_2);  SNK_KEEP(t); SNK_CHECK(125);
+            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(119);
+    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(119);
+    t = py::num::read(tmp_2);  SNK_KEEP(t); SNK_CHECK(119);
     return t;
 }
 
-// L129: def power_g(ds):
+// L123: def power_g(ds):
 std::variant<double, Int> power_g(list<Int> ds)
 {
-    SNK_DEF("power_g", 129, std::variant<double, Int>);
+    SNK_DEF("power_g", 123, std::variant<double, Int>);
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
-    std::int64_t count131_16 = 0;
-            SNK_ROOTS(ds, t, (Int) counted131_16, (py::shadow::ErasedWide) held, (Any) snk_u_1,
+    std::int64_t count125_16 = 0;
+            SNK_ROOTS(ds, t, (Int) counted125_16, (py::shadow::ErasedWide) held, (Any) snk_u_1,
                     (Any) snk_u);
-    for (Int counted131_16 : ds) {  SNK_KEEP(counted131_16); SNK_GC_POLL(131);
-        auto held = std::pair<Int, Int>{count131_16, counted131_16};  SNK_KEEP(held);
+    for (Int counted125_16 : ds) {  SNK_KEEP(counted125_16); SNK_GC_POLL(125);
+        auto held = std::pair<Int, Int>{count125_16, counted125_16};  SNK_KEEP(held);
         auto& [i, d] = held;
-        count131_16 += 1;
-        // L132: t += d * 2 ** i
+        count125_16 += 1;
+        // L126: t += d * 2 ** i
         Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u_1);
         Any snk_u = py::box(d);  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(i));  SNK_CHECK(132);
-        Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(132);
-        Any tmp_3 = py::dyn::add(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(132);
-        t = py::num::read(tmp_3);  SNK_KEEP(t); SNK_CHECK(132);
+        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(i));  SNK_CHECK(126);
+        Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(126);
+        Any tmp_3 = py::dyn::add(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(126);
+        t = py::num::read(tmp_3);  SNK_KEEP(t); SNK_CHECK(126);
     }
     return t;
 }
 
 Int lambda_closure_13::operator()(str key)
 {
-    SNK_DEF("<lambda>", 151, Int);
+    SNK_DEF("<lambda>", 145, Int);
 
-    // L151: d.get
+    // L145: d.get
     Optional<Int> value_1 = d.get_or_none(key);
     SNK_REQUIRE(py::not_none_or(value_1,
-            "'<' not supported between instances of 'NoneType' and 'int'"), 151);
+            "'<' not supported between instances of 'NoneType' and 'int'"), 145);
     return py::not_none(value_1);
 }
 
 Int lambda_closure_14::operator()(str key)
 {
-    SNK_DEF("<lambda>", 151, Int);
+    SNK_DEF("<lambda>", 145, Int);
 
-    // L151: d.get
+    // L145: d.get
     Optional<Int> value_1 = d.get_or_none(key);
     SNK_REQUIRE(py::not_none_or(value_1,
-            "'<' not supported between instances of 'NoneType' and 'int'"), 151);
+            "'<' not supported between instances of 'NoneType' and 'int'"), 145);
     return py::not_none(value_1);
 }
 
-// L150: def by_get(d):
+// L144: def by_get(d):
 std::pair<str, list<str>> by_get(dict<str, Int> d)
 {
-    SNK_DEF("by_get", 150, std::pair<str, list<str>>);
+    SNK_DEF("by_get", 144, std::pair<str, list<str>>);
     SNK_ROOTS(d, (list<str>) snk_u, (str) tmp_1, (list<str>) snk_u_2, (list<str>) tmp_2);
 
-    // L151: return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
+    // L145: return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
     list<str> snk_u = d.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_1 = lambda_closure_13{d};
     str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(151);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(145);
     list<str> snk_u_2 = d.keys_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
     fn<Int(str)> snk_u_3 = lambda_closure_14{d};  SNK_DROP(d);
     list<str> tmp_2 = py::sorted_by(snk_u_2, snk_u_3, true);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(151);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(145);
     return {tmp_1, tmp_2};
 }
 
 Int lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 68, Int);
+    SNK_DEF("<lambda>", 66, Int);
 
     return dynamic_infer_late_sets::keys_a->score(key);
 }
@@ -545,97 +533,89 @@ void snk_h_top()
             (std::variant<double, Int>) power_f_2, (std::variant<double, Int>) power_g_1,
             (std::variant<double, Int>) up_1, (std::variant<double, Int>) up_2);
 
-    ::snk::statistics::snk_h_init();  SNK_CHECK_GC(0);
-    ::snk::_dyn_statistics::snk_h_init();  SNK_CHECK(6);
+    // L25: print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
 
-    // L27: print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-    str text_f_1 = dynamic_infer_late_sets::text_f("abcab");  SNK_KEEP(text_f_1); SNK_CHECK(27);
-    str text_k_1 = dynamic_infer_late_sets::text_k("hello");  SNK_KEEP(text_k_1); SNK_CHECK(27);
+    str text_f_1 = dynamic_infer_late_sets::text_f("abcab");  SNK_KEEP(text_f_1); SNK_CHECK_GC(25);
+    str text_k_1 = dynamic_infer_late_sets::text_k("hello");  SNK_KEEP(text_k_1); SNK_CHECK(25);
     py::print(text_f_1, text_k_1, py::sorted(str("añb").chars(), false),
-            py::sorted(str("").chars(), false));  SNK_DROP(text_f_1, text_k_1); SNK_CHECK_GC(27);
-    // L28: print(text_g("bAc"))
+            py::sorted(str("").chars(), false));  SNK_DROP(text_f_1, text_k_1); SNK_CHECK_GC(25);
+    // L26: print(text_g("bAc"))
     std::tuple<list<str>, list<str>, list<str>> text_g_1 = dynamic_infer_late_sets::text_g("bAc");
-            SNK_CHECK(28);
-    py::print(text_g_1);  SNK_CHECK_GC(28);
-    // L29: print(text_h(["bb", "a"]))
+            SNK_CHECK(26);
+    py::print(text_g_1);  SNK_CHECK_GC(26);
+    // L27: print(text_h(["bb", "a"]))
     std::tuple<list<str>, list<str>, list<str>> text_h_1 =
-            dynamic_infer_late_sets::text_h(list<str>{"bb", "a"});  SNK_CHECK(29);
-    py::print(text_h_1);  SNK_CHECK_GC(29);
+            dynamic_infer_late_sets::text_h(list<str>{"bb", "a"});  SNK_CHECK(27);
+    py::print(text_h_1);  SNK_CHECK_GC(27);
 
     dynamic_infer_late_sets::keys_d =
             py::stored_global<dict<str, Int>>(dict<str, Int>{{"a", 2}, {"b", 5}});
-    // L53: print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
+    // L51: print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
     str keys_f_1 = dynamic_infer_late_sets::keys_f(dynamic_infer_late_sets::keys_d);
-            SNK_KEEP(keys_f_1); SNK_CHECK(53);
+            SNK_KEEP(keys_f_1); SNK_CHECK(51);
     std::pair<str, str> keys_g_1 = dynamic_infer_late_sets::keys_g(dynamic_infer_late_sets::keys_d);
-            SNK_KEEP(keys_g_1); SNK_CHECK(53);
+            SNK_KEEP(keys_g_1); SNK_CHECK(51);
     std::tuple<str, std::pair<str, Int>, Int> keys_h_1 =
             dynamic_infer_late_sets::keys_h(dynamic_infer_late_sets::keys_d);
-            SNK_KEEP(keys_h_1); SNK_CHECK(53);
+            SNK_KEEP(keys_h_1); SNK_CHECK(51);
     std::tuple<str, str, str, str> keys_i_1 = dynamic_infer_late_sets::keys_i("hello");
-            SNK_KEEP(keys_i_1); SNK_CHECK(53);
+            SNK_KEEP(keys_i_1); SNK_CHECK(51);
     std::tuple<str, str, list<str>> keys_j_1 =
-            dynamic_infer_late_sets::keys_j(dynamic_infer_late_sets::keys_d);  SNK_CHECK(53);
+            dynamic_infer_late_sets::keys_j(dynamic_infer_late_sets::keys_d);  SNK_CHECK(51);
     py::print(keys_f_1, keys_g_1, keys_h_1, keys_i_1, keys_j_1);
-            SNK_DROP(keys_f_1, keys_g_1, keys_h_1, keys_i_1); SNK_CHECK_GC(53);
+            SNK_DROP(keys_f_1, keys_g_1, keys_h_1, keys_i_1); SNK_CHECK_GC(51);
 
     dynamic_infer_late_sets::keys_a = py::stored_global<KeysA*>(py::init(py::make<KeysA>(), -1));
-    // L68: print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+    // L66: print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
     std::pair<list<Int>, Int> best_1 = dynamic_infer_late_sets::keys_a->best(list<Int>{1, 3, 2});
-            SNK_KEEP(best_1); SNK_CHECK(68);
+            SNK_KEEP(best_1); SNK_CHECK(66);
     list<Int> snk_u = list<Int>{1, 3};
     fn<Int(Int)> snk_u_1 = lambda_closure_0{};
-    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
-    py::print(best_1, tmp_1);  SNK_DROP(best_1, tmp_1); SNK_CHECK_GC(68);
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+    py::print(best_1, tmp_1);  SNK_DROP(best_1, tmp_1); SNK_CHECK_GC(66);
 
-    // L78: print(keys_m("a b b c c c".split()))
+    // L76: print(keys_m("a b b c c c".split()))
     list<str> keys_m_1 = dynamic_infer_late_sets::keys_m(str("a b b c c c").split());
-            SNK_KEEP(keys_m_1); SNK_CHECK_GC(78);
-    py::print(keys_m_1);  SNK_DROP(keys_m_1); SNK_CHECK_GC(78);
+            SNK_KEEP(keys_m_1); SNK_CHECK_GC(76);
+    py::print(keys_m_1);  SNK_DROP(keys_m_1); SNK_CHECK_GC(76);
 
     dynamic_infer_late_sets::late_a = py::stored_global<LateA*>(py::init(py::make<LateA>()));
-    // L120: print(late_f([1.0, 2.0]), stdev([1.0, 2.0, 4.0]), statistics.median([3.5, 1.0]),
-    //         late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
-    double late_f_1 = dynamic_infer_late_sets::late_f(list<double>{1.0, 2.0});  SNK_CHECK(120);
-    double stdev_1 = ::snk::statistics::stdev(py::iter_list(list<double>{1.0, 2.0, 4.0}),
-            Optional<double>{py::nothing});  SNK_CHECK_GC(120);
-    double median_1 = ::snk::statistics::median(py::iter_list(list<double>{3.5, 1.0}));
-            SNK_CHECK_GC(120);
+    // L114: print(late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
     Int late_g_1 = dynamic_infer_late_sets::late_g(Optional<set<str>>{py::nothing});
-            SNK_KEEP(late_g_1); SNK_CHECK(120);
+            SNK_KEEP(late_g_1); SNK_CHECK(114);
     Int late_d_1 = dynamic_infer_late_sets::late_d(Optional<dict<str, Int>>{py::nothing});
-            SNK_KEEP(late_d_1); SNK_CHECK(120);
-    Int put_1 = dynamic_infer_late_sets::late_a->put(3);  SNK_KEEP(put_1); SNK_CHECK(120);
-    Int put_2 = dynamic_infer_late_sets::late_a->put(3);  SNK_KEEP(put_2); SNK_CHECK(120);
+            SNK_KEEP(late_d_1); SNK_CHECK(114);
+    Int put_1 = dynamic_infer_late_sets::late_a->put(3);  SNK_KEEP(put_1); SNK_CHECK(114);
+    Int put_2 = dynamic_infer_late_sets::late_a->put(3);  SNK_KEEP(put_2); SNK_CHECK(114);
     Optional<set<Int>> late_h_1 = dynamic_infer_late_sets::late_h();
-            SNK_KEEP(late_h_1); SNK_CHECK(120);
-    py::print(late_f_1, stdev_1, median_1, late_g_1, late_d_1, put_1, put_2,
-            dynamic_infer_late_sets::union_text_(late_h_1));  SNK_DROP(late_h_1); SNK_CHECK_GC(120);
+            SNK_KEEP(late_h_1); SNK_CHECK(114);
+    py::print(late_g_1, late_d_1, put_1, put_2, dynamic_infer_late_sets::union_text_(late_h_1));
+            SNK_DROP(late_h_1); SNK_CHECK_GC(114);
 
-    // L145: print(power_f(3), power_f(-1), power_g([1, 0, 1]))
+    // L139: print(power_f(3), power_f(-1), power_g([1, 0, 1]))
     std::variant<double, Int> power_f_1 = dynamic_infer_late_sets::power_f(3);
-            SNK_KEEP(power_f_1); SNK_CHECK(145);
+            SNK_KEEP(power_f_1); SNK_CHECK(139);
     std::variant<double, Int> power_f_2 = dynamic_infer_late_sets::power_f(-1);
-            SNK_KEEP(power_f_2); SNK_CHECK(145);
+            SNK_KEEP(power_f_2); SNK_CHECK(139);
     std::variant<double, Int> power_g_1 = dynamic_infer_late_sets::power_g(list<Int>{1, 0, 1});
-            SNK_KEEP(power_g_1); SNK_CHECK(145);
+            SNK_KEEP(power_g_1); SNK_CHECK(139);
     py::print(dynamic_infer_late_sets::union_text_(power_f_1),
             dynamic_infer_late_sets::union_text_(power_f_2),
             dynamic_infer_late_sets::union_text_(power_g_1));
-            SNK_DROP(power_f_1, power_f_2, power_g_1); SNK_CHECK_GC(145);
+            SNK_DROP(power_f_1, power_f_2, power_g_1); SNK_CHECK_GC(139);
     dynamic_infer_late_sets::power_a = py::stored_global<PowerA*>(py::init(py::make<PowerA>()));
-    // L147: print(power_a.up(3), power_a.up(0))
+    // L141: print(power_a.up(3), power_a.up(0))
     std::variant<double, Int> up_1 = dynamic_infer_late_sets::power_a->up(3);
-            SNK_KEEP(up_1); SNK_CHECK(147);
+            SNK_KEEP(up_1); SNK_CHECK(141);
     std::variant<double, Int> up_2 = dynamic_infer_late_sets::power_a->up(0);
-            SNK_KEEP(up_2); SNK_CHECK(147);
+            SNK_KEEP(up_2); SNK_CHECK(141);
     py::print(dynamic_infer_late_sets::union_text_(up_1),
-            dynamic_infer_late_sets::union_text_(up_2));  SNK_DROP(up_1, up_2); SNK_CHECK_GC(147);
+            dynamic_infer_late_sets::union_text_(up_2));  SNK_DROP(up_1, up_2); SNK_CHECK_GC(141);
 
-    // L154: print(by_get(keys_d))
+    // L148: print(by_get(keys_d))
     std::pair<str, list<str>> by_get_1 =
-            dynamic_infer_late_sets::by_get(dynamic_infer_late_sets::keys_d);  SNK_CHECK(154);
-    py::print(by_get_1);  SNK_CHECK_GC(154);
+            dynamic_infer_late_sets::by_get(dynamic_infer_late_sets::keys_d);  SNK_CHECK(148);
+    py::print(by_get_1);  SNK_CHECK_GC(148);
 }
 
 // The module's initialisation (dynamic_infer_late_sets.py's top): it runs once, at the first import
@@ -658,15 +638,13 @@ void snk_h_init()
     }
 }
 
-// L0: """Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a
-//         method as their key, a table of None for translate(), a set or a dict put where None was;
-//         the mean of floats, an int raised to a power that is known when it runs.""" import
-//         statistics from statistics import stdev def text_f(s):
+// L25: print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted("")) print(text_g("bAc"))
+//         print(text_h(["bb", "a"])) def keys_f(c):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_infer_late_sets::snk_h_init();  SNK_CHECK(0);
+    dynamic_infer_late_sets::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

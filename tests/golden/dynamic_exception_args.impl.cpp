@@ -27,21 +27,8 @@ constexpr const char* snk_file_ = "dynamic_exception_args.py";
 // L6: def f(x):
 Int f(std::variant<Int, str> x)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            bool is_1 = false;
-            if (!py::dyn::quick_truth(x, is_1))
-                break;
-            if (is_1) {
-                break;
-            }
-            return Int(1);
-        }
-    }
-    static constexpr py::Function fn_{"f", snk_file_, 6};
-    SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(x);
+    SNK_DEF("f", 6, Int);  SNK_ROOTS(x);
+
     // L7: if x:
     //         raise ValueError("a", x)
     bool tmp_1 = py::dyn::truth(std::visit([](const auto& v) { return py::box(v); }, x));

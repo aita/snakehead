@@ -86,9 +86,9 @@ Int find(list<Any> items, Any wanted)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(33);
             // L34: if items[i] is wanted:
             //          return i
-            Any item_1{};
-            SNK_REQUIRE(items.item(i_big_1, item_1), 34);
-            bool tmp_1 = py::dyn::is_same(item_1, wanted);  SNK_CHECK(34);
+            Any item_7{};
+            SNK_REQUIRE(items.item(i_big_1, item_7), 34);
+            bool tmp_1 = py::dyn::is_same(item_7, wanted);  SNK_CHECK(34);
             if (tmp_1) {
                 return i_big_1;
             }
@@ -100,9 +100,9 @@ Int find(list<Any> items, Any wanted)
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L34: if items[i] is wanted:
                 //          return i
-                Any item_2{};
-                SNK_REQUIRE(items.item(i, item_2), 34);
-                bool tmp_2 = py::dyn::is_same(item_2, wanted);  SNK_CHECK(34);
+                Any item_8{};
+                SNK_REQUIRE(items.item(i, item_8), 34);
+                bool tmp_2 = py::dyn::is_same(item_8, wanted);  SNK_CHECK(34);
                 if (tmp_2) {
                     return py::small(i);
                 }

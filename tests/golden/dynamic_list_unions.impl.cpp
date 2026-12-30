@@ -76,11 +76,11 @@ std::variant<list<str>, str> names(std::variant<list<str>, str, std::monostate> 
 // L28: def pick(k):
 SNK_SMALL std::variant<T*, list<Int>, str> pick(Int k)
 {
-    SNK_DEF("pick", 28, std::variant<T*, list<Int>, str>);  SNK_ROOTS(k);
+    SNK_DEF("pick", 28, std::variant<T*, list<Int>, str>);
 
     if (k == 0) {
         return std::variant<T*, list<Int>, str>{std::in_place_index<0>,
-                py::init(py::make<T>(), 1, py::box(list<Any>()))};
+                py::init(py::make<T>(), 1, py::box(list<Any>::to_fill()))};
     }
     if (k == 1) {
         return std::variant<T*, list<Int>, str>{std::in_place_index<2>, "text"};

@@ -60,7 +60,7 @@ void Q::init_(Any a)
 {
     SNK_DEF("__init__", 124, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, a, comp);
         comp.append(py::box(std::pair<Any, Any>{a, py::box(Int(i))}));  SNK_CHECK(125);
     }
@@ -106,7 +106,7 @@ void all_ways(Any l, Any v)
     l = py::dyn::iadd(l, py::box(list<Any>{v}));  SNK_KEEP(l); SNK_CHECK_GC(33);
     py::dyn::setslice(l, py::box(Int(1)), py::box(Int(2)), Any(), py::box(list<Any>{v, v}));
             SNK_CHECK_GC(34);
-    py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(0))});  SNK_CHECK_GC(35);
+    py::dyn::delitem(l, py::box(Int(0)));  SNK_CHECK_GC(35);
     py::dyn::callmethod(site_pop_1, l, {});  SNK_CHECK(36);
     py::dyn::callmethod(site_pop_2, l, {py::box(Int(0))});  SNK_CHECK_GC(37);
     py::dyn::callmethod(site_reverse_1, l, {});  SNK_CHECK(38);
@@ -315,7 +315,7 @@ Any pairs(str xs)
 {
     SNK_DEF("pairs", 115, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::int64_t count116_31 = 0;
             SNK_ROOTS(xs, comp, (py::shadow::ErasedWide) held, (str) counted116_31,
                     (py::shadow::ErasedWide) held_2);

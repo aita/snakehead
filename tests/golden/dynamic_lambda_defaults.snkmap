@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file dynamic_lambda_defaults.cppm dynamic_lambda_defaults.py
 file dynamic_lambda_defaults.impl.cpp dynamic_lambda_defaults.py
-24 4 def t(x): log.append(x); return x
-31 5 def call(f, *a, **k): return f(*a, **k)
-f 32 43 5 call
-50 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-f 51 62 6 <lambda>
-65 7 if call(lambda **k: k, a=1): print("yes")
-f 66 71 7 <lambda>
-74 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-f 75 86 8 <lambda>
-90 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-f 91 96 9 <lambda>
-f 101 112 9 <lambda>
-115 12 while (lambda *a, top=3: i < top)(): i += 1
-f 116 124 12 <lambda>
-131 0 
-141 3 log = []
-143 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-g 152
-153 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-164 7 if call(lambda **k: k, a=1): print("yes")
-g 170
-171 7 if call(lambda **k: k, a=1): print("yes")
-180 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-g 189
-190 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-206 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-g 215
-216 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-g 224
-225 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-235 10 print(x[1](), x[0](1))
-245 11 i = 0
-247 12 while (lambda *a, top=3: i < top)(): i += 1
-256 13 print(i, log)
-f 132 257 1 <module>
-261 0 
+25 4 def t(x): log.append(x); return x
+32 5 def call(f, *a, **k): return f(*a, **k)
+f 33 44 5 call
+51 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+f 52 63 6 <lambda>
+66 7 if call(lambda **k: k, a=1): print("yes")
+f 67 72 7 <lambda>
+75 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+f 76 87 8 <lambda>
+91 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+f 92 97 9 <lambda>
+f 102 113 9 <lambda>
+116 12 while (lambda *a, top=3: i < top)(): i += 1
+f 117 138 12 <lambda>
+145 0 
+155 3 log = []
+157 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+g 166
+167 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+178 7 if call(lambda **k: k, a=1): print("yes")
+g 184
+185 7 if call(lambda **k: k, a=1): print("yes")
+194 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+g 203
+204 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+220 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+g 229
+230 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+g 238
+239 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+249 10 print(x[1](), x[0](1))
+259 11 i = 0
+261 12 while (lambda *a, top=3: i < top)(): i += 1
+270 13 print(i, log)
+f 146 271 1 <module>
+275 0 

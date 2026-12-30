@@ -2,49 +2,49 @@ snakehead-sourcemap 1
 file dynamic_any_hints.cppm dynamic_any_hints.py
 53 8 class Vec:
 file dynamic_any_hints.impl.cpp dynamic_any_hints.py
-27 12 def __init__(self, x: Any, y: Any = 0) -> None:
-31 13 self.x = x
-32 14 self.y = y
-33 15 self.tag: Any = None
-f 28 34 12 __init__
-37 17 def dot(self, o: Any) -> Any:
-43 18 return self.x * o.x + self.y * o.y
-f 38 48 17 dot
-51 20 def scaled(self, k: Any) -> Any:
-55 21 if k == 0:
-56 22 return None
-60 23 return Vec(self.x * k, self.y * k)
-f 52 64 20 scaled
-67 8 class Vec:
-f 68 76 8 __repr__
-79 26 def anything(x: Any) -> Any:
-81 27 return x
-85 30 def total(xs: Any) -> Any:
-89 31 t: Any = 0
-93 32 for x in xs:
-96 33 t += x
-101 34 return t
-f 86 102 30 total
-105 40 def main() -> None:
-113 41 v = Vec(1, 2.5)
-116 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-135 43 v.x = "text"
-136 44 v.tag = [1, "a"]
-137 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-142 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-161 47 k: Any = 1
-162 48 k = k + 1
-163 49 print(k, type(k).__name__)
-f 106 164 40 main
-167 37 LIMIT: Any = 3
-173 52 main()
-f 168 174 1 <module>
-178 37 LIMIT: Any = 3
-g 229
-230 37 LIMIT: Any = 3
-g 236
-237 37 LIMIT: Any = 3
-g 240
-241 37 LIMIT: Any = 3
-g 244
-245 37 LIMIT: Any = 3
+28 12 def __init__(self, x: Any, y: Any = 0) -> None:
+32 13 self.x = x
+33 14 self.y = y
+34 15 self.tag: Any = None
+f 29 35 12 __init__
+38 17 def dot(self, o: Any) -> Any:
+44 18 return self.x * o.x + self.y * o.y
+f 39 49 17 dot
+52 20 def scaled(self, k: Any) -> Any:
+78 21 if k == 0:
+79 22 return None
+83 23 return Vec(self.x * k, self.y * k)
+f 53 87 20 scaled
+90 8 class Vec:
+f 91 99 8 __repr__
+102 26 def anything(x: Any) -> Any:
+104 27 return x
+108 30 def total(xs: Any) -> Any:
+112 31 t: Any = 0
+116 32 for x in xs:
+119 33 t += x
+124 34 return t
+f 109 125 30 total
+128 40 def main() -> None:
+136 41 v = Vec(1, 2.5)
+139 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+158 43 v.x = "text"
+159 44 v.tag = [1, "a"]
+160 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+165 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+184 47 k: Any = 1
+185 48 k = k + 1
+186 49 print(k, type(k).__name__)
+f 129 187 40 main
+190 37 LIMIT: Any = 3
+196 52 main()
+f 191 197 1 <module>
+201 37 LIMIT: Any = 3
+g 252
+253 37 LIMIT: Any = 3
+g 259
+260 37 LIMIT: Any = 3
+g 263
+264 37 LIMIT: Any = 3
+g 267
+268 37 LIMIT: Any = 3

@@ -26,8 +26,19 @@ constexpr const char* snk_file_ = "dynamic_target_types.py";
 // L18: def __init__(self, name):
 void Shape::init_(str name)
 {
-    SNK_DEF_LEAF("__init__", 18, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_1))
+            break;
+        py::quick_store<str>(this, this->name, name);
+        py::quick_store<Int>(this, this->kind, Int(n_1));
+        py::quick_store<Shape*>(this, this->next, nullptr);
+        return;
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 18};
+    SNK_FRAME(void);
     this->name = py::stored<str>(this, name);
     // L20: self.kind = Kind.NONE
     Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
@@ -39,8 +50,21 @@ void Shape::init_(str name)
 // L23: def grow(self):
 bool Shape::grow()
 {
-    SNK_DEF_LEAF("grow", 23, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _dyncls_Kind_SOME_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_SOME_1, n_1))
+            break;
+        const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_2))
+            break;
+        py::quick_store<Int>(this, this->kind, Int(n_1));
+        return n_1 != n_2;
+    }
+    static constexpr py::Function fn_{"grow", snk_file_, 23};
+    SNK_FRAME(bool);
     // L24: self.kind = Kind.SOME
     Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
             SNK_CHECK(24);
@@ -55,8 +79,22 @@ bool Shape::grow()
 // L29: def __init__(self, name):
 void Round::init_(str name)
 {
-    SNK_DEF("__init__", 29, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_1))
+                break;
+            py::quick_store<str>(this, this->name, name);
+            py::quick_store<Shape*>(this, this->next, nullptr);
+            py::quick_store<Int>(this, this->kind, Int(n_1));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_(name);  SNK_CHECK(30);
     // L31: self.kind = Kind.NONE
     Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
@@ -188,7 +226,7 @@ void chain(Int n)
     static constinit const py::dyn::Site site_next_3{"next"};
     static constinit const py::dyn::Site site_grow_2{"grow"};
             SNK_ROOTS(n, (std::tuple<Any, Any, Any>) held, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Shape*) value_1, (Shape*) s,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Shape*) value_2, (Shape*) s,
                     (Any) tmp_3, (Any) held46, (Int) held46_2, (Any) held46_3, (Int) held46_4,
                     (Any) boolop, (Shape*) tmp_6, (Any) tmp_7, (str) tmp_8);
     std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{Any(), Any(), Any()};
@@ -216,17 +254,17 @@ void chain(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
             // L37: s = Round(str(i)) if i % 2 else Shape(str(i))
-            Shape* value_1;
+            Shape* value_2;
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
                 str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(37);
                 Round* round_1 = py::init(py::make<Round>(), tmp_1);  SNK_CHECK(37);
-                value_1 = static_cast<Shape*>(round_1);  SNK_KEEP(value_1);
+                value_2 = static_cast<Shape*>(round_1);  SNK_KEEP(value_2);
             } else {
                 str tmp_2 = py::to_str(i_big_1);  SNK_CHECK(37);
                 Shape* shape_1 = py::init(py::make<Shape>(), tmp_2);  SNK_CHECK(37);
-                value_1 = shape_1;  SNK_KEEP(value_1);
+                value_2 = shape_1;  SNK_KEEP(value_2);
             }
-            Shape* s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+            Shape* s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
             if (!prev.is_none()) {
                 static_cast<void>(py::dyn::is_a<Shape>(prev)
                         ? static_cast<void>(py::dyn::as_a<Shape>(prev)->next =

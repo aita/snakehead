@@ -62,10 +62,10 @@ void turned(Int n);
 void held(Int n);
 
 // L50: def removed(n):
-void removed(Any n);
+void removed(Int n);
 
 // L55: def work(k):
-void work(Any k);
+SNK_SMALL void work(Int k);
 
 // L73: lambda x:
 struct lambda_closure_0 {

@@ -75,7 +75,7 @@ str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, A
     str tmp_1 = str(dynamic_packed_arguments::union_text_(first));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     list<str> tmp_2 = list<str>{tmp_1};  SNK_KEEP(tmp_2);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(rest));  SNK_KEEP(comp);
     for (Any r : rest) {  SNK_KEEP(r); SNK_GC_POLL(11);
         str tmp_3 = py::dyn::as_str(py::dyn::str_text(r));  SNK_CHECK(11);
         comp.append(tmp_3);

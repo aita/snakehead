@@ -8,6 +8,7 @@
 // *args and **kwargs without hints: the one type of what the calls give.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -25,8 +26,39 @@ constexpr const char* snk_file_ = "dynamic_gathered.py";
 // L4: def f(*args):
 Int f(tuple_of<Int> args)
 {
-    SNK_DEF("f", 4, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool left_1 = false;
+            std::int64_t t_1 = 0;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(args); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t t_2 = t_1;
+                std::int64_t a_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(args, i_1), a_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(t_2, a_1, n_1)) {
+                    left_1 = true;
+                    break;
+                }
+                t_1 = n_1;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t t_3 = t_1;
+            return Int(t_3);
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 4};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     Int t = 0;
     for (Int a : args) {  SNK_GC_WITH(args, t, a); SNK_POLL(6);
         t = py::own::add<1>(t, a);

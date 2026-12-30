@@ -855,6 +855,27 @@ let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
 let under a v = match a with Prims p -> join p v | As_given -> v | Unknown -> Top
 let () = annotation_of := (fun ?(ext = false) u e -> annotation ~ext u e)
 
+(* Whether the program names `register`, by which a class of abc's takes in one that is not below it. Kept for the state it is of *)
+let registering : (state * bool) option ref = ref None
+let registers () =
+  let s = s () in
+  match !registering with
+  | Some (t, b) when t == s -> b
+  | _ ->
+    let named = Hashtbl.fold (fun _ (u : unit_in) any -> any || not u.std && (
+        let found = ref false in
+        let rec expr (e : A.expr) =
+          (match e.desc with A.Attribute (_, "register") | A.Constant (A.Str "register") -> found := true | _ -> ());
+          List.iter expr (W.children e) in
+        let rec stmt (st : A.stmt) =
+          List.iter expr (W.stmt_exprs st); List.iter (List.iter stmt) (W.blocks st);
+          match st.s with
+          | A.FunctionDef d -> List.iter expr d.decorators; List.iter stmt d.body
+          | A.ClassDef c -> List.iter expr c.cdecorators; List.iter stmt c.cbody
+          | _ -> () in
+        List.iter stmt u.ast.body; !found)) s.by_cname false in
+    registering := Some (s, named); named
+
 let resolve ctx n =
   match List.assoc_opt n ctx.comp with
   | Some k -> Place k
@@ -2233,12 +2254,22 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
   let k = cls_of cid in
   let was = (k.mro, k.outside, k.opaque) in
   List.iter (fun b -> ignore (get (Shape b))) k.bases;
+  (* abc's ABC, which leaves a class's objects as they are; not in a program that registers classes *)
+  let is_abc (e : A.expr) = (match e.desc with
+      | A.Name n -> (match global u n 0 with
+          | Place (Glob (m, x)) -> x = "ABC" && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && v.py = "abc" | None -> false)
+          | _ -> false)
+      | A.Attribute ({ desc = A.Name "abc"; _ }, x) ->
+        x = "ABC" && W.binding_sites u.ast.body "abc" = 0
+        && List.exists (fun (st : A.stmt) -> match st.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "abc" && a.asname = None) als | _ -> false) u.ast.body
+      | _ -> false) && not (registers ()) in
   let opaque = ref (List.exists (fun d -> not (transparent d)) c.cdecorators || c.keywords <> []
                     || List.exists (fun n -> Hashtbl.mem k.binds n) unfollowed) in
   List.iter (fun x -> ignore (eval ctx x)) c.cdecorators;
   List.iter (fun (b : A.expr) ->
       match b.desc, eval ctx b with
       | A.Name "object", _ -> ()
+      | _ when is_abc b -> ()
       (* (a class below list that adds methods of its own names: what a list does is done with its items) *)
       | A.Name "list", _ when (match resolve ctx "list" with Builtin _ -> true | _ -> false)
                               && not (List.exists (fun (st : A.stmt) -> match st.s with A.FunctionDef d -> special d.fname || List.mem d.fname list_names | _ -> false) c.cbody)
@@ -3257,17 +3288,43 @@ let fn_ok (f : fn) =
 
 (* The methods that stand for one that nothing reaches: those of its name in the classes below. It is typed as they are,
    or the inference makes anything of it, and then of them (an override agrees with what it overrides). While no name of
-   the program is an Any it is not looked at, and needs no type *)
+   the program is an Any it is not looked at, and needs no type, but where they give several *)
 let overrides id =
   let s = s () in
   let f = s.fns.(id) in
   match f.cls with
-  | Some c when Hashtbl.length Anys.names > 0 && not f.reached && f.kind = Plain && not f.is_async && not (cls_of c).opaque && not f.u.std && f.name <> "__init__" ->
+  | Some c when not f.reached && f.kind = Plain && not f.is_async && not (cls_of c).opaque && not f.u.std && f.name <> "__init__" ->
     let below = List.filter (fun d -> d <> c && List.mem c (cls_of d).mro) (List.init s.ncls Fun.id) in
     let ms = List.concat_map (fun d -> Hashtbl.find_all (cls_of d).methods f.name) below in
     let ms = List.sort_uniq compare (List.filter (fun m -> s.fns.(m).reached) ms) in
-    if ms <> [] && List.for_all (fun m -> fn_ok s.fns.(m) && s.fns.(m).kind = Plain && not s.fns.(m).gen) ms then ms else []
+    if ms <> [] && List.for_all (fun m -> fn_ok s.fns.(m) && s.fns.(m).kind = Plain && not s.fns.(m).gen) ms
+       && (Hashtbl.length Anys.names > 0 || List.exists (fun m -> not (same (slot_set m (-1)) (slot_set (List.hd ms) (-1)))) ms) then ms else []
   | _ -> []
+
+(* What the result of a function is typed by: its set, or for a method that classes below or above have too, with the same parameters'
+   sets and results of several types, those of all of them, as an override has the signature of what it overrides. (Objects of the
+   program's classes alone: each its own, a narrower result is an override's to have. With other parameters each is a method of its
+   own: Decl.loosely.) *)
+let result_set id =
+  let s = s () in
+  let v = slot_set id (-1) in
+  let f = s.fns.(id) in
+  match f.cls with
+  | Some c when f.kind = Plain && not f.gen && not (String.starts_with ~prefix:"__" f.name) ->
+    let has d = Hashtbl.mem (cls_of d).methods f.name in
+    (match List.rev (List.filter has (cls_of c).mro) with
+     | [] -> v
+     | top :: _ ->
+       let family = List.filter (fun d -> has d && List.mem top (cls_of d).mro) (List.init s.ncls Fun.id) in
+       let ms = List.filter (fun m -> s.fns.(m).reached) (List.concat_map (fun d -> Hashtbl.find_all (cls_of d).methods f.name) family) in
+       let alike m = let g = s.fns.(m) in fn_ok g && g.kind = Plain && not g.gen && List.length (own_params m) = List.length (own_params id) in
+       let given m i = same (slot_set m i) (slot_set id i) in
+       if List.length ms < 2 || not (List.for_all alike ms)
+          || not (List.for_all (fun m -> List.for_all (given m) (List.init (List.length (own_params id)) Fun.id)) ms) then v
+       else
+         let all = List.fold_left (fun acc m -> union acc (slot_set m (-1))) none ms in
+         if same all v || List.for_all (function Obj _ | None_ -> true | _ -> false) (atoms all) then v else all)
+  | _ -> v
 
 let plain_hint_of (k : Anys.key) : string option =
   let s = s () in
@@ -3292,7 +3349,7 @@ let plain_hint_of (k : Anys.key) : string option =
     | _ -> None)
   | Anys.Result (path, at) -> (
     match Hashtbl.find_opt fn_at_place (path, at) with
-    | Some id when fn_ok s.fns.(id) && not s.fns.(id).gen -> text ~bare_none:true s.fns.(id).u 0 (slot_set id (-1))
+    | Some id when fn_ok s.fns.(id) && not s.fns.(id).gen -> text ~bare_none:true s.fns.(id).u 0 (result_set id)
     | Some id when overrides id <> [] ->
       let f = s.fns.(id) in
       let abstract = match f.body with

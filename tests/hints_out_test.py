@@ -39,7 +39,6 @@ GAPS = {
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
-    "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
@@ -99,7 +98,7 @@ REFUSED: dict[str, str] = {
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
     **dict.fromkeys((
         "cases/decorators_methods", "cases/decorators_methods_overrides",
-        "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
+        "cases/decorators_paramspec_state", "cases/identity_keys",
         "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
         "cases/genexp_stop_consumer",
@@ -108,7 +107,7 @@ REFUSED: dict[str, str] = {
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
         "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
         "cases/std_csv_sniffer",
-        "cases/std_shutil", "cases/std_zstd", "cases/threads_array",
+        "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((

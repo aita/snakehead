@@ -94,7 +94,7 @@ f 816 846 182 carry
 861 211 def get(self, a, b):
 863 212 return self.x + a + b
 867 47 def show(f, *args):
-878 48 try:
+877 48 try:
 880 49 r = f(*args)
 l 879 887
 889 51 print(type(e).__name__, e)

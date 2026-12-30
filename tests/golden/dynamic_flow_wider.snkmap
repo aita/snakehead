@@ -265,8 +265,8 @@ l 178 181
 213 208 thrown = e
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
+31 54 def add(a, b, /):
+50 56 return a + b
 file dynamic_flow_wider.cppm dynamic_flow_wider.py
 35 10 class Num:
 68 43 class Told(Num):
@@ -289,252 +289,252 @@ file dynamic_flow_wider.impl.cpp dynamic_flow_wider.py
 41 13 self.met = None
 f 37 42 11 __init__
 45 15 def __add__(self, o):
-50 16 self.met = o
-51 17 if isinstance(o, Num):
-53 18 return Num(self.n)
-59 19 return NotImplemented
-f 46 62 15 __add__
-65 21 def __radd__(self, o):
-69 22 self.met = o
-71 23 return Num(self.n)
-f 66 73 21 __radd__
-76 25 def __eq__(self, o):
-82 27 self.met = o
-84 28 return isinstance(o, Num) and self.n == o.n
-f 77 93 25 __eq__
-96 30 def __hash__(self):
-98 31 return 5
-102 33 def __lt__(self, o):
-108 34 return other_way(o, self)
-f 103 110 33 __lt__
-113 44 def __iadd__(self, o):
-117 45 self.met = o
-119 46 return 1.5 if o == 2 else self
-f 114 128 44 __iadd__
-131 157 def __init__(self, what):
-133 158 self.what = what
-137 217 def __init__(self, xs):
-139 218 self.xs = xs
-140 219 self.own = None
-156 86 k = 0
-158 87 while k < n:
-160 88 got = yield k
-165 89 if got is not None:
-167 90 yield got
-173 91 k += 1
-176 92 return "end"
-c 147 182 85 numbers
-222 96 end = yield from numbers(n)
-236 97 yield end
-c 212 248 95 around
-287 101 for q in ([1], [2]):
-296 102 yield q
-c 278 306 100 lists
-342 175 yield 1
-c 336 354 173 throwing
-369 174 try:
-378 177 kept = e
-380 178 yield kept.what
-c 358 395 173 throwing
-439 110 for q in self.xs:
-444 111 yield q
-c 433 463 109 Bag___iter__
-477 110 for q in self.xs:
-c 467 498 109 Bag___iter__
-543 121 def __next__(self):
-l 547 558
-l 559 566
-613 106 def __init__(self, xs):
-615 107 self.xs = xs
-619 109 def __iter__(self):
-f 620 624 109 __iter__
-627 115 def __init__(self):
-629 116 self.k = 0
-633 118 def __iter__(self):
-637 119 return self
-f 634 638 118 __iter__
-641 121 def __next__(self):
-645 122 self.k += 1
-646 123 if self.k > 3:
-648 124 raise StopIteration("done")
-650 125 return self.k if self.k < 3 else "three"
-f 642 651 121 __next__
-654 121 def __next__(self):
-f 655 659 121 _snk_iterate
-662 37 def other_way(a, b):
-671 38 a.met = b.n
-677 39 made = type(a)(str(b.n))   # (an object of a class that is known here only by its object)
-683 40 return made.n > str(a.n)
-f 663 691 37 other_way
-694 49 def show(*xs):
-699 50 print(" ".join([type(x).__name__ for x in xs]))
-f 695 706 49 show
-708 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-f 709 716 67 <lambda>
-f 719 726 67 <lambda>
-f 729 736 67 <lambda>
-f 739 746 67 <lambda>
-749 53 def operators():
-769 54 a, b = Num(1), Num(2)
-791 55 c = a + b
-793 56 show(a.met, c, c.met)
-798 57 c = 3 + a
-800 58 show(a.met, c)
-803 59 c = b.__radd__("s")
-805 60 show(b.met, c)
-808 61 r = a.__add__(4)
-810 62 show(a.met, r)
-814 63 show(sum([a, b], a), a.met, b.met)
-822 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
-g 828
-829 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
-836 65 print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
-852 66 show(a.met, b.met)
-859 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-872 68 t = Told(7)
-874 69 t += 1
-876 70 show(t, t.met)
-879 71 t += 2
-880 72 show(t)
-881 73 xs = [1]
-882 74 try:
-884 75 xs += Num(4)
-l 883 888
-890 77 print(e)
-l 889 892
-893 78 show(xs)
-898 79 for q in (Told(1), 2, "x"):
-904 80 w = q
-906 81 w += "y" if q == "x" else 1
-909 82 show(w)
-f 750 912 53 operators
-915 128 def generators():
-922 129 g = numbers(3)
-940 130 first = next(g)
-941 131 sent = g.send("sent")
-944 132 show(first, sent, next(g))
-947 133 print(list(around(2)))
-952 134 for q in lists():
-955 135 held = q
-956 136 held.append("s")
-958 137 show(held[0], held[-1])
-968 138 for q in list(Bag([[1], [2]])):
-976 139 q.append(None)
-978 140 show(q[-1])
-985 141 for q in Turns():
-989 142 last = q
-993 143 show(last, next(iter(Turns())), next(iter([]), None))
-1003 144 print(",".join(Bag(["a", "b"])), any(Bag([0, 1])), sorted(Bag([2, 1])), dict(enumerate(Bag("xy"))))
-1041 145 any_of = [Bag([2.5]), [1], "s"]
-1044 146 for b in any_of:
-1050 147 for q in b:
-1053 148 x = q
-1054 149 show(x)
-1059 150 a, b = Bag([1, "two"])
-1066 151 show(a, b)
-1067 152 star, *rest = Bag([1.5, 2, "three"])
-1095 153 show(star, rest[0], rest[1])
-f 916 1100 128 generators
-1103 169 def fail(e):
-1108 170 raise e
-f 1104 1113 169 fail
-1116 181 def text(e):
-1121 182 return str(e) + "!"
-f 1117 1124 181 text
-1127 185 def exceptions():
-1138 186 for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2, "none")):
-1176 187 try:
-1177 188 fail(e)
-l 1177 1178
-1179 190 caught = k
-1181 191 show(caught, caught.what)
-l 1179 1185
-1186 193 caught = v
-1187 194 show(caught)
-1189 195 print(text(caught), isinstance(caught, Low))
-l 1186 1192
-1193 197 show(o)
-1195 198 print(o.errno)
-l 1193 1197
-1201 199 try:
-1203 200 raise Below(None)
-l 1202 1205
-1206 201 except TypeError as e:
-1208 202 show(e)
-l 1207 1209
-1210 201 except TypeError as e:
-l 1210 1211
-l 1206 1212
-1213 203 except Known as e:
-1215 204 show(e.what)
-l 1214 1216
-1217 203 except Known as e:
-l 1217 1218
-l 1213 1219
-1220 205 g = throwing()
-1221 206 next(g)
-1223 207 show(g.throw(Known(2.5)))
-1230 208 try:
-1232 209 fail(Below([1]))
-l 1231 1236
-1237 210 except Exception as e:
-1239 211 kept = e
-l 1238 1240
-1241 210 except Exception as e:
-l 1241 1242
-l 1237 1243
-1245 212 kept.what.append("s")
-1252 213 show(kept.what[-1])
-f 1128 1259 185 exceptions
-1262 222 def copies():
-1273 223 p = Part([1])
-1276 224 q = copy.deepcopy(p)
-1279 225 q.xs.append("s")
-1280 226 q.own = 1.5
-1282 227 show(q, q.xs[-1], p.xs[-1], p.own)
-1288 228 r = copy.copy(p)
-1290 229 r.xs.append(None)
-1292 230 show(p.xs[-1], r.xs[0])
-1295 231 r.xs = "other"
-1296 232 show(p.xs, r.xs)
-1298 233 show(copy.copy(3), copy.deepcopy((1, "a"))[1], copy.copy({"k": p})["k"].xs)
-f 1263 1313 222 copies
-1316 236 def until(n):
-1320 237 while True:
-1321 238 for i in range(3):
-1322 239 if i == n:
-1323 240 return n
-1326 242 break   # (it leaves the outer loop: the result may be None)
-1328 237 while True:
-f 1317 1329 236 until
-1332 245 def buffers():
-1340 246 b = bytearray(b"abc")
-1342 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
-1356 248 b += b"x"
-1358 249 show(until(1), until(5))
-1367 250 print(b, 98 in b, [q for q in b][-1], b.pop())
-f 1333 1375 245 buffers
-1378 0 
-1382 5 import copy
-1383 6 import functools
-1385 253 operators()
-1386 254 generators()
-1387 255 exceptions()
-1388 256 copies()
-1389 257 buffers()
-f 1379 1390 1 <module>
-1394 0 
-g 1589
-g 1592
-g 1595
-g 1598
-g 1601
-g 1604
-g 1619
-g 1636
-g 1639
+62 16 self.met = o
+63 17 if isinstance(o, Num):
+65 18 return Num(self.n)
+71 19 return NotImplemented
+f 46 74 15 __add__
+77 21 def __radd__(self, o):
+90 22 self.met = o
+92 23 return Num(self.n)
+f 78 94 21 __radd__
+97 25 def __eq__(self, o):
+127 27 self.met = o
+129 28 return isinstance(o, Num) and self.n == o.n
+f 98 138 25 __eq__
+141 30 def __hash__(self):
+143 31 return 5
+147 33 def __lt__(self, o):
+153 34 return other_way(o, self)
+f 148 155 33 __lt__
+158 44 def __iadd__(self, o):
+177 45 self.met = o
+179 46 return 1.5 if o == 2 else self
+f 159 188 44 __iadd__
+191 157 def __init__(self, what):
+193 158 self.what = what
+197 217 def __init__(self, xs):
+199 218 self.xs = xs
+200 219 self.own = None
+216 86 k = 0
+218 87 while k < n:
+220 88 got = yield k
+225 89 if got is not None:
+227 90 yield got
+233 91 k += 1
+236 92 return "end"
+c 207 242 85 numbers
+282 96 end = yield from numbers(n)
+296 97 yield end
+c 272 308 95 around
+347 101 for q in ([1], [2]):
+356 102 yield q
+c 338 366 100 lists
+402 175 yield 1
+c 396 414 173 throwing
+429 174 try:
+438 177 kept = e
+440 178 yield kept.what
+c 418 455 173 throwing
+499 110 for q in self.xs:
+504 111 yield q
+c 493 523 109 Bag___iter__
+537 110 for q in self.xs:
+c 527 558 109 Bag___iter__
+603 121 def __next__(self):
+l 607 618
+l 619 626
+673 106 def __init__(self, xs):
+675 107 self.xs = xs
+679 109 def __iter__(self):
+f 680 684 109 __iter__
+687 115 def __init__(self):
+689 116 self.k = 0
+693 118 def __iter__(self):
+697 119 return self
+f 694 698 118 __iter__
+701 121 def __next__(self):
+705 122 self.k += 1
+706 123 if self.k > 3:
+708 124 raise StopIteration("done")
+710 125 return self.k if self.k < 3 else "three"
+f 702 711 121 __next__
+714 121 def __next__(self):
+f 715 719 121 _snk_iterate
+722 37 def other_way(a, b):
+731 38 a.met = b.n
+737 39 made = type(a)(str(b.n))   # (an object of a class that is known here only by its object)
+743 40 return made.n > str(a.n)
+f 723 751 37 other_way
+754 49 def show(*xs):
+759 50 print(" ".join([type(x).__name__ for x in xs]))
+f 755 766 49 show
+768 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+f 769 776 67 <lambda>
+f 779 786 67 <lambda>
+f 789 796 67 <lambda>
+f 799 806 67 <lambda>
+809 53 def operators():
+829 54 a, b = Num(1), Num(2)
+851 55 c = a + b
+853 56 show(a.met, c, c.met)
+858 57 c = 3 + a
+860 58 show(a.met, c)
+863 59 c = b.__radd__("s")
+865 60 show(b.met, c)
+868 61 r = a.__add__(4)
+870 62 show(a.met, r)
+874 63 show(sum([a, b], a), a.met, b.met)
+882 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
+g 888
+889 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
+896 65 print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
+912 66 show(a.met, b.met)
+919 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+932 68 t = Told(7)
+934 69 t += 1
+936 70 show(t, t.met)
+939 71 t += 2
+940 72 show(t)
+941 73 xs = [1]
+942 74 try:
+944 75 xs += Num(4)
+l 943 948
+950 77 print(e)
+l 949 952
+953 78 show(xs)
+958 79 for q in (Told(1), 2, "x"):
+964 80 w = q
+966 81 w += "y" if q == "x" else 1
+969 82 show(w)
+f 810 972 53 operators
+975 128 def generators():
+982 129 g = numbers(3)
+1000 130 first = next(g)
+1001 131 sent = g.send("sent")
+1004 132 show(first, sent, next(g))
+1007 133 print(list(around(2)))
+1012 134 for q in lists():
+1015 135 held = q
+1016 136 held.append("s")
+1018 137 show(held[0], held[-1])
+1028 138 for q in list(Bag([[1], [2]])):
+1036 139 q.append(None)
+1038 140 show(q[-1])
+1045 141 for q in Turns():
+1049 142 last = q
+1053 143 show(last, next(iter(Turns())), next(iter([]), None))
+1064 144 print(",".join(Bag(["a", "b"])), any(Bag([0, 1])), sorted(Bag([2, 1])), dict(enumerate(Bag("xy"))))
+1102 145 any_of = [Bag([2.5]), [1], "s"]
+1105 146 for b in any_of:
+1111 147 for q in b:
+1114 148 x = q
+1115 149 show(x)
+1120 150 a, b = Bag([1, "two"])
+1127 151 show(a, b)
+1128 152 star, *rest = Bag([1.5, 2, "three"])
+1156 153 show(star, rest[0], rest[1])
+f 976 1161 128 generators
+1164 169 def fail(e):
+1169 170 raise e
+f 1165 1174 169 fail
+1177 181 def text(e):
+1182 182 return str(e) + "!"
+f 1178 1185 181 text
+1188 185 def exceptions():
+1199 186 for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2, "none")):
+1237 187 try:
+1238 188 fail(e)
+l 1238 1239
+1240 190 caught = k
+1242 191 show(caught, caught.what)
+l 1240 1246
+1247 193 caught = v
+1248 194 show(caught)
+1250 195 print(text(caught), isinstance(caught, Low))
+l 1247 1253
+1254 197 show(o)
+1256 198 print(o.errno)
+l 1254 1258
+1262 199 try:
+1264 200 raise Below(None)
+l 1263 1266
+1267 201 except TypeError as e:
+1269 202 show(e)
+l 1268 1270
+1271 201 except TypeError as e:
+l 1271 1272
+l 1267 1273
+1274 203 except Known as e:
+1276 204 show(e.what)
+l 1275 1277
+1278 203 except Known as e:
+l 1278 1279
+l 1274 1280
+1281 205 g = throwing()
+1282 206 next(g)
+1284 207 show(g.throw(Known(2.5)))
+1291 208 try:
+1293 209 fail(Below([1]))
+l 1292 1297
+1298 210 except Exception as e:
+1300 211 kept = e
+l 1299 1301
+1302 210 except Exception as e:
+l 1302 1303
+l 1298 1304
+1306 212 kept.what.append("s")
+1313 213 show(kept.what[-1])
+f 1189 1320 185 exceptions
+1323 222 def copies():
+1334 223 p = Part([1])
+1337 224 q = copy.deepcopy(p)
+1340 225 q.xs.append("s")
+1341 226 q.own = 1.5
+1343 227 show(q, q.xs[-1], p.xs[-1], p.own)
+1349 228 r = copy.copy(p)
+1351 229 r.xs.append(None)
+1353 230 show(p.xs[-1], r.xs[0])
+1356 231 r.xs = "other"
+1357 232 show(p.xs, r.xs)
+1359 233 show(copy.copy(3), copy.deepcopy((1, "a"))[1], copy.copy({"k": p})["k"].xs)
+f 1324 1374 222 copies
+1377 236 def until(n):
+1381 237 while True:
+1382 238 for i in range(3):
+1383 239 if i == n:
+1384 240 return n
+1387 242 break   # (it leaves the outer loop: the result may be None)
+1389 237 while True:
+f 1378 1390 236 until
+1393 245 def buffers():
+1401 246 b = bytearray(b"abc")
+1403 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
+1417 248 b += b"x"
+1419 249 show(until(1), until(5))
+1428 250 print(b, 98 in b, [q for q in b][-1], b.pop())
+f 1394 1436 245 buffers
+1439 0 
+1443 5 import copy
+1444 6 import functools
+1446 253 operators()
+1447 254 generators()
+1448 255 exceptions()
+1449 256 copies()
+1450 257 buffers()
+f 1440 1451 1 <module>
+1455 0 
+g 1650
+g 1653
 g 1656
 g 1659
 g 1662
 g 1665
-g 1713
+g 1680
+g 1697
+g 1700
+g 1717
+g 1720
+g 1723
+g 1726
+g 1774

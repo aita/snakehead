@@ -162,8 +162,8 @@ Any again(Any n)
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
             SNK_ROOTS(n, out_, x, (Int) i_from_1, (Any) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4, (str) tmp_5);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L57: for i in range(n):
     //          if i:
     //              try:
@@ -190,15 +190,15 @@ Any again(Any n)
             if (i_big_1 != 0) {
                 SNK_TRY {
                     // L60: out.append(x)
-                    Any tmp_3 = py::dyn::bound(x, "x");  SNK_CHECK(60);
-                    py::dyn::callmethod(site_append_1, out_, {tmp_3});  SNK_CHECK(60);
+                    Any tmp_6 = py::dyn::bound(x, "x");  SNK_CHECK(60);
+                    py::dyn::callmethod(site_append_1, out_, {tmp_6});  SNK_CHECK(60);
                 } SNK_EXCEPT(UnboundLocalError, e) {
                     // L62: out.append(str(e))
-                    Any tmp_4 = py::dyn::method_there(site_append_2, out_);
-                            SNK_KEEP(tmp_4); SNK_CHECK(62);
-                    str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK(62);
-                    py::dyn::callmethod(site_append_3, tmp_4, {py::box(tmp_5)});
-                            SNK_DROP(tmp_4, tmp_5); SNK_CHECK(62);
+                    Any tmp_7 = py::dyn::method_there(site_append_2, out_);
+                            SNK_KEEP(tmp_7); SNK_CHECK(62);
+                    str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK(62);
+                    py::dyn::callmethod(site_append_3, tmp_7, {py::box(tmp_8)});
+                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(62);
                 } SNK_END_TRY
             }
             x = py::box(i_big_1);  SNK_KEEP(x);

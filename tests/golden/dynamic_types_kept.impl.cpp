@@ -117,7 +117,7 @@ bool in_turn::snk_h_step(Any& out)
             tmp_13 = py::dyn::getslice(left, py::box(Int(1)), Any(), Any());  SNK_LEAVE_CHECK(110);
             left = tmp_13;
             // L111: yield tuple(items[i] for i in order)
-            snk_h_comp_111_19 = list<Any>();
+            snk_h_comp_111_19 = list<Any>::to_fill();
             snk_h_part_running_111_19 = false;
             SNK_TRY {
                 py::dyn::Loop loop_1 = py::dyn::loop(order);  SNK_KEEP(loop_1);
@@ -405,7 +405,7 @@ void snk_h_top()
     Any held56_4 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(0.5)});
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(56);
@@ -468,7 +468,7 @@ void snk_h_top()
             SNK_KEEP(held59_5); SNK_CHECK_GC(59);
     py::print_in_turn(held59, held59_2, held59_3, held59_4, held59_5);  SNK_CHECK_GC(59);
 
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
 
     for (std::int64_t i_3 = 0; i_3 < 3; i_3++) {  SNK_GC();
 
@@ -484,7 +484,7 @@ void snk_h_top()
     // L64: print(squares, halves, [i > 0 for i in range(2)])
     Any held64 = dynamic_types_kept::squares;  SNK_KEEP(held64);
     list<std::variant<double, Int>> held64_2 = dynamic_types_kept::halves;  SNK_KEEP(held64_2);
-    list<Any> comp_7;  SNK_KEEP(comp_7);
+    list<Any> comp_7 = list<Any>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t i_5 = 0; i_5 < 2; i_5++) {  SNK_GC();
         comp_7.append(py::box(i_5 > 0));  SNK_CHECK(64);
     }
@@ -630,7 +630,7 @@ void snk_h_top()
             {dynamic_types_kept::PAIR, py::box(Int(3))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(92);
     py::print(tmp_7);  SNK_CHECK_GC(92);
     // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-    list<Any> comp_11;  SNK_KEEP(comp_11);
+    list<Any> comp_11 = list<Any>::to_fill();  SNK_KEEP(comp_11);
     Any v;  SNK_KEEP(v);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_types_kept::PAIR);
             SNK_KEEP(loop_2); SNK_CHECK_GC(93);
@@ -657,7 +657,7 @@ void snk_h_top()
     //         in PAIR))
     Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_12); SNK_CHECK_GC(94);
-    list<Any> comp_12;  SNK_KEEP(comp_12);
+    list<Any> comp_12 = list<Any>::to_fill();  SNK_KEEP(comp_12);
     bool part_running = false;
     SNK_TRY {
         Any v_4;  SNK_KEEP(v_4);

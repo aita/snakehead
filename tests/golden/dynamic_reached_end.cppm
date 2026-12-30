@@ -133,7 +133,7 @@ template <> inline Optional<Int> first<str>(list<str> xs, std::variant<Int, str>
     for (str counted12_16 : xs) {  SNK_POLL(12);
         auto [i, x] = std::pair<Int, str>{count12_16, counted12_16};
         count12_16 += 1;
-        if (std::variant<Int, str>{std::in_place_index<1>, x} == want) {
+        if (x == want) {
             return Optional<Int>{py::some, i};
         }
     }

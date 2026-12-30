@@ -1,0 +1,7 @@
+snakehead-interface 1
+module itertools (../../stdlib/itertools.py)
+imports 
+def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, ZeroDivisionError; may allocate; escapes iterable, func, initial
+def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, ZeroDivisionError; may allocate
+def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, ZeroDivisionError; may allocate; escapes predicate, iterable
+cpp-interface 11cd46737a69e7a39f814173bf8bf5e2

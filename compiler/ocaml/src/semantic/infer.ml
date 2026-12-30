@@ -114,12 +114,6 @@ let own_params ~is_method (f : A.funcdef) =
   let ps = if is_method && not (List.mem "staticmethod" (decorator_names f.decorators)) then (match ps with _ :: r -> r | [] -> []) else ps in
   ps @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg @ Option.to_list f.fargs.kwarg
 
-let is_empty_value (v : A.expr) =
-  match v.desc with
-  | A.List [] | A.Dict ([], []) -> true
-  | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
-  | _ -> false
-
 (* A class with a constrained type parameter (class Box[T: (int, float)]) whose __init__ sets a
    field without a hint: such a field's type may name the parameter, a hint mypy needs written
    (`self.x: T = x * 2`; Check.generic_field_sites). *)
@@ -141,6 +135,12 @@ let constrained_fields (c : A.classdef) =
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
 let has_gaps (units : unit_in list) =
+  (* (an object of a generic class of the program's, made with nothing: `s = Stack()`) *)
+  let generic = List.concat_map (fun (u : unit_in) -> List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c when c.ctype_params <> [] -> Some c.cname | _ -> None) u.ast.body) units in
+  let makes_empty (v : A.expr) = match v.desc with
+    | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
+    | _ -> false in
   let rec fn ~is_method (f : A.funcdef) =
     f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
   and body (b : A.stmt list) =
@@ -149,9 +149,11 @@ let has_gaps (units : unit_in list) =
         | A.FunctionDef f -> fn ~is_method:false f
         | A.ClassDef c ->
           List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
+          || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
           || constrained_fields c
-        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when is_empty_value v -> true
+        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.empty_holder v || makes_empty v -> true
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
+        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
 
@@ -441,6 +443,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
     let locals = first_by fst (List.concat_map (fun (_, f) -> f.locals) own
                                @ List.filter_map (fun v -> if v.vu.py = u.py then Some (v.vloc, v.vhint) else None) r.vars) in
     let local_hint (l : A.loc) = Option.map snd (locals l) in
+    let late = Hashtbl.create 4 in   (* (the assignments whose hint the class's body takes) *)
     let rec stmts (b : A.stmt list) = List.filter_map stmt b
     and stmt (s : A.stmt) : A.stmt option =
       let blocks d = Some { s with s = d } in
@@ -475,6 +478,17 @@ let apply (r : result) (u : unit_in) : A.module_ =
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body @ ends })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
+      (* (an attribute that a method gives a value first: Late_attributes) *)
+      | A.AnnAssign (t, ann, None, b) when Late_attributes.is_mark ann -> (
+        match local_hint s.sloc with
+        | Some ty -> Hashtbl.replace late s.sloc (); blocks (A.AnnAssign (t, written u ann.loc ty, None, b))
+        | None -> Some s)
+      | A.Assign _ when Hashtbl.mem late s.sloc -> Some s
+      (* (an attribute of a class whose objects have one too: the hint of the variable that holds the class's, which is this statement's) *)
+      | A.AnnAssign (t, ({ desc = A.Subscript (mark, own); _ } as ann), Some v, b) when Class_consts.mark_of ann <> None && W.empty_or_none own -> (
+        match local_hint s.sloc with
+        | Some ty -> blocks (A.AnnAssign (t, { ann with desc = A.Subscript (mark, written u own.loc ty) }, Some v, b))
+        | None -> Some s)
       | A.Assign ([ t ], v) -> (
         match local_hint s.sloc with
         | Some ty -> blocks (A.AnnAssign (t, written u t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
@@ -961,9 +975,7 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
 let rec resolve (t : ty) = match t with
   | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" ->
     (try function_type (String.sub n 4 (String.length n - 4)) with Unwritable _ -> t)
-  | TList t -> TList (resolve t) | TSet t -> TSet (resolve t) | TDict (a, b) -> TDict (resolve a, resolve b)
-  | TTuple ts -> TTuple (List.map resolve ts) | TOptional t -> TOptional (resolve t)
-  | TMaybe t -> TMaybe (resolve t)
+  | t when Implicit.mentions_placeholder t -> Types.map_ty resolve t
   | t -> t
 
 let rec all_stmts (b : A.stmt list) = List.concat_map (fun (s : A.stmt) -> s :: List.concat_map all_stmts (W.blocks s)) b
@@ -1146,7 +1158,8 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
-      | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
+      (* (functions found to be of one group, which no record says that an instance read) *)
+      | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) (reuse && Hashtbl.length Types.mixed_mods > 0)
       | () ->
         Implicit.active := false;
         if again () then (settled n; loop (n + 1) false)
@@ -1403,6 +1416,9 @@ let keep_cached (r : result) =
   !kept
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
+(* (a class's attribute, which a variable of the module holds: Class_consts) *)
+let shown_target t = Option.value (Hashtbl.find_opt Syntax.Diag.shown_names t) ~default:t
+
 let report (r : result) =
   let r = written_ones r in
   let lines = List.concat_map (fun ff ->
@@ -1411,7 +1427,7 @@ let report (r : result) =
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
         own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (v.vtarget ^ ": " ^ v.vhint))) r.vars
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (shown_target v.vtarget ^ ": " ^ v.vhint))) r.vars
               @ Hashtbl.fold (fun (file, (at : A.loc)) (t : Syntax.Memo.types) acc -> (file, at.line, t.line) :: acc) Syntax.Memo.found [] in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in

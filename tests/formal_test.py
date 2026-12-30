@@ -195,6 +195,9 @@ UNTYPED = {
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
     **{("tests/cases/generic_base_override_bare.py", f): "the hints of a generic class's method, with the base's arguments given" for f in ("Numbers._put", "Own.shown", "Texts._put")},
     ("tests/cases/std_sqlite3_many.py", "$init"): "tuples of narrower items than the type they go to",
+    **{("tests/cases/infer_none_defaults.py", u): "a dict that begins as the None of a parameter's default" for u in ("fib", "Tree.__init__")},
+    **{("tests/cases/infer_method_values.py", u): "the parameters of a method that is called as a value alone"
+       for u in ("Scale.by", "Scale.even", "Scale.both", "Plain.go", "Log.write")},
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
     ("tests/cases/std_json.py", "main"): "no local",
@@ -965,6 +968,10 @@ NARROWER = {("dynamic_bare_hints.py", "pick"), ("typing_cast.py", "pick"), ("typ
             ("eq_declined_dropped.py", "Dropped.__eq__"), ("eq_declined_dropped.py", "Asking.__eq__"), ("eq_declined_dropped.py", "Asking.ask"),
             ("eq_declined_dropped.py", "Chosen.__eq__"), ("eq_declined_dropped.py", "Last.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),
             ("hashable_bound.py", "Strict.__hash__"), ("log_limits.py", "Leaves.__repr__"), ("log_values.py", "Broken.__repr__"), ("log_values.py", "Quiet.__repr__"), ("text_dunders_raise_caught.py", "Bad.__repr__"),
+            # dynamic code: a method's result as its family's, a list of Anys, a field that starts as None
+            ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("dynamic_any_items.py", "mixed"),
+            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"),
+            ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),

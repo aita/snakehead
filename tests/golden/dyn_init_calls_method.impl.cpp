@@ -417,8 +417,8 @@ void snk_h_top()
             SNK_KEEP(held48_2); SNK_DROP(get_1, sheets_1, snk_u, snk_u_2, store_1);
             SNK_CHECK_GC(48);
     py::print_in_turn(held48, held48_2);  SNK_DROP(held48_2, held48); SNK_CHECK_GC(48);
-    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::box(list<Any>()));
-            SNK_GC();
+    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all =
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L94: s = Sub(3)
     Sub* sub_1 = py::init_rooted(py::make<Sub>(), 3);  SNK_KEEP(sub_1); SNK_CHECK_GC(94);

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -23,8 +24,17 @@ constexpr const char* snk_file_ = "dynamic_methods_give_family.py";
 // L15: def __init__(self, text):
 SNK_SMALL void Text::init_(str text)
 {
-    SNK_DEF("__init__", 15, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            py::quick_store<Any>(this, this->up, Any());
+            py::quick_store<str>(this, this->text, text);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Value::init_();  SNK_CHECK(16);
     this->text = py::stored<str>(this, text);
 }
@@ -32,8 +42,17 @@ SNK_SMALL void Text::init_(str text)
 // L21: def __init__(self, items):
 SNK_SMALL void Record::init_(Any items)
 {
-    SNK_DEF("__init__", 21, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            py::quick_store<Any>(this, this->up, Any());
+            py::quick_store<Any>(this, this->items, items);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Value::init_();  SNK_CHECK(22);
     this->items = py::stored<Any>(this, items);
 }
@@ -87,10 +106,10 @@ Record* Value::as_object()
 // L10: def other(self):
 Record* Value::other()
 {
-    SNK_DEF("other", 10, Record*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("other", 10, Record*);
 
     // L11: return Record({})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
     return record_1;
 }

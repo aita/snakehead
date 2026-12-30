@@ -8,6 +8,7 @@
 // A function with a default held in a variable, whose body calls one that is defined after it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -45,8 +46,19 @@ Int C::m(std::variant<Int, str> x, Any seen)
 // L3: def a(x, f=[]):
 SNK_SMALL std::variant<Int, str> a(std::variant<Int, str> x, Any f)
 {
-    SNK_DEF("a", 3, std::variant<Int, str>);  SNK_ROOTS(x, f);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_omitted(f)) {
+                const Any _dyndef_a_f_1 = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;
+                return x;
+            }
+            return x;
+        }
+    }
+    static constexpr py::Function fn_{"a", snk_file_, 3};
+    SNK_FRAME(std::variant<Int, str>);
+    SNK_ENTER();  SNK_ROOTS(x, f);
     // L3: []
     bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(3);
     if (tmp_1) {
@@ -64,8 +76,18 @@ SNK_SMALL std::variant<Int, str> inner(std::variant<Int, str> o, Any f)
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
 {
-    SNK_DEF("helper", 10, Int);  SNK_ROOTS((Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(s, size_1))
+                break;
+            return Int(size_1);
+        }
+    }
+    static constexpr py::Function fn_{"helper", snk_file_, 10};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
     // L10: return len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     return tmp_1;
@@ -104,7 +126,7 @@ Any deep(Any o, Any f)
                     (Any) item17_63, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held,
                     (Any) deep_2);
     if (py::any_is_list(o)) {
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any v;  SNK_KEEP(v);
         // L16: [deep(v, f) for v in o]
         py::dyn::Loop loop_1 = py::dyn::loop(o);  SNK_KEEP(loop_1); SNK_CHECK_GC(16);
@@ -156,7 +178,7 @@ void snk_h_top()
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L6: print(a(1), a("a"))
     std::variant<Int, str> a_1 = dynamic_default_calls_later::a(
             std::variant<Int, str>{std::in_place_index<0>, 1}, py::dyn::omitted_value());
@@ -167,7 +189,7 @@ void snk_h_top()
     py::print(dynamic_default_calls_later::union_text_(a_1),
             dynamic_default_calls_later::union_text_(a_2));  SNK_CHECK_GC(6);
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(8);
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(tmp_1);
             SNK_CHECK(8);
     dynamic_default_calls_later::c = py::stored_global<C*>(py::make<C>());

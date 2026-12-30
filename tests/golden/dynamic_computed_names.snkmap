@@ -3,44 +3,44 @@ file dynamic_computed_names.cppm dynamic_computed_names.py
 25 4 class P:
 45 13 class Q(P):
 file dynamic_computed_names.impl.cpp dynamic_computed_names.py
-23 6 def __init__(self, x):
-27 7 self.x = x
-28 8 self.items = [x]
-f 24 29 6 __init__
-32 9 def twice(self, n):
-37 10 return self.x * n
-f 33 39 9 twice
-42 11 def wide(self, a, b=2):
-46 12 return [a, b]
-f 43 47 11 wide
-50 14 def twice(self, n):
-52 15 return n
-56 16 def show(o, names):
-60 17 for n in names:
-62 18 print(n, getattr(o, n, None))
-f 57 66 16 show
-69 19 def call(o, n, *a):
-76 20 return getattr(o, n)(*a)
-f 70 83 19 call
-86 19 def call(o, n, *a):
-94 20 return getattr(o, n)(*a)
-f 87 100 19 call
-103 19 def call(o, n, *a):
-110 20 return getattr(o, n)(*a)
-f 104 118 19 call
-121 21 def fib(n):
-126 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 122 135 21 fib
-138 0 
-146 5 kind = "p"
-149 23 p = P(3)
-151 24 show(p, ["x", "items", "kind", "none"])
-155 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-166 26 getattr(p, "ite" + "ms").append("s")
-173 27 print(p.items, fib(10))
-f 139 176 1 <module>
-180 0 
-g 237
-g 240
-g 243
-g 265
+24 6 def __init__(self, x):
+28 7 self.x = x
+29 8 self.items = [x]
+f 25 30 6 __init__
+33 9 def twice(self, n):
+58 10 return self.x * n
+f 34 60 9 twice
+63 11 def wide(self, a, b=2):
+67 12 return [a, b]
+f 64 68 11 wide
+71 14 def twice(self, n):
+73 15 return n
+77 16 def show(o, names):
+81 17 for n in names:
+83 18 print(n, getattr(o, n, None))
+f 78 87 16 show
+90 19 def call(o, n, *a):
+97 20 return getattr(o, n)(*a)
+f 91 104 19 call
+107 19 def call(o, n, *a):
+115 20 return getattr(o, n)(*a)
+f 108 121 19 call
+124 19 def call(o, n, *a):
+131 20 return getattr(o, n)(*a)
+f 125 139 19 call
+142 21 def fib(n):
+147 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 143 156 21 fib
+159 0 
+167 5 kind = "p"
+170 23 p = P(3)
+172 24 show(p, ["x", "items", "kind", "none"])
+176 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+187 26 getattr(p, "ite" + "ms").append("s")
+194 27 print(p.items, fib(10))
+f 160 197 1 <module>
+201 0 
+g 258
+g 261
+g 264
+g 286

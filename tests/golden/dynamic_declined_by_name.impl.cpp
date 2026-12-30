@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -108,8 +109,27 @@ SNK_SMALL void M::init_(Int n)
 // L59: def __eq__(self, o):
 SNK_SMALL bool M::eq_(Any o)
 {
-    SNK_DEF("__eq__", 59, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<M>(o)) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(this->n, n_1))
+                    break;
+                if (!py::dyn::is_a<M>(o))
+                    break;
+                M* const object_1 = py::dyn::as_a<M>(o);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                return n_1 == n_2;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 59};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Int) tmp_2, (M*) tmp_3);
     if (!py::any_is_object<M>(o)) {
         // L61: return NotImplemented

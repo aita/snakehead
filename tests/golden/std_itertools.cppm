@@ -86,6 +86,13 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L48: lambda x:
+struct lambda_closure_5 {
+    Int operator()(Int x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L15: def main() -> None:
 void main();
 

@@ -1,0 +1,19 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[dynamic_method_family_results.py]
+Shape.area: may raise NotImplementedError; noalloc
+Shape.scale: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; may allocate: line 22 makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates
+Square.scale: noraise; may allocate: line 25 makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates
+Circle.__init__: noraise; noalloc
+Circle.area: may raise OverflowError; noalloc
+Circle.scale: noraise; may allocate: line 36 makes an int that has no range (`self.r` is a field of plain int), which may be a big int, which allocates
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 calls Square.area, which makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates (line 22)
+Node.value: noraise; noalloc
+Node.put: noraise; noalloc
+Text.value: noraise; noalloc
+Text.put: noraise; may allocate: line 67 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+Other.put: noraise; may allocate: line 72 allocates a str
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 calls $init, which runs a dynamic operation, which may do anything (line 8)

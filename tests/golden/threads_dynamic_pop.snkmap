@@ -142,44 +142,44 @@ f 153 191 26 turned
 f 195 238 33 held
 241 50 def removed(n):
 247 51 for _ in range(n):
-263 52 EQUAL.remove(Same(1))
-f 242 278 50 removed
-281 55 def work(k):
-293 56 if k == 0:
-295 57 taken_at(5000)
-303 58 elif k == 1:
-305 59 taken_last(5000)
-311 60 elif k == 2:
-313 61 turned(5000)
-315 63 held(5000)
-f 282 319 55 work
-321 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-f 322 329 73 <lambda>
-332 66 def main():
-340 67 for k in range(5):
-353 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
-370 69 for t in threads:
-372 70 t.start()
-377 71 for t in threads:
-379 72 t.join()
-383 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-391 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
-408 75 for t in threads:
-410 76 t.start()
-415 77 for t in threads:
-418 78 t.join()
-422 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
-f 333 441 66 main
-444 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-451 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
-463 9 ITEMS = list(ALL)
-467 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
-484 82 main()
-f 445 485 1 <module>
-489 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 540
-541 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 544
-545 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 547
-548 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+260 52 EQUAL.remove(Same(1))
+f 242 275 50 removed
+278 55 def work(k):
+282 56 if k == 0:
+283 57 taken_at(5000)
+284 58 elif k == 1:
+285 59 taken_last(5000)
+286 60 elif k == 2:
+287 61 turned(5000)
+289 63 held(5000)
+f 279 291 55 work
+293 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+f 294 301 73 <lambda>
+304 66 def main():
+318 67 for k in range(5):
+321 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
+335 69 for t in threads:
+337 70 t.start()
+339 71 for t in threads:
+341 72 t.join()
+344 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+352 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
+366 75 for t in threads:
+368 76 t.start()
+370 77 for t in threads:
+372 78 t.join()
+376 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
+f 305 395 66 main
+398 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+405 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
+417 9 ITEMS = list(ALL)
+421 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
+438 82 main()
+f 399 439 1 <module>
+443 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 494
+495 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 498
+499 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 501
+502 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so

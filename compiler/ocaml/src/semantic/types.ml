@@ -1797,6 +1797,7 @@ and nt_fits c ts =
 let rec same_container (a : ty) (b : ty) = match a, b with
   | TList _, TList _ | TSet _, TSet _ | TDict _, TDict _ -> true
   | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 (fun x y -> equal_ty x y || Implicit.is_placeholder x || Implicit.is_placeholder y || same_container x y) xs ys
+  | TClass { origin = Some g; _ }, TClass { origin = Some h; _ } -> g == h
   | _ -> false
 
 let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
@@ -1844,6 +1845,8 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
   | _ ->
     (match target, e.ty with
      | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle loc e.ty target
+     | TClass { origin = Some _; _ }, TClass { origin = Some _; _ } -> settle loc e.ty target
+     | TOptional (TClass { origin = Some _; _ } as t), TClass { origin = Some _; _ } -> settle loc e.ty t
      | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle loc e.ty t
      | TUnion ts, (TList _ | TDict _ | TSet _) -> (
        match List.filter (same_container e.ty) ts with
@@ -1874,16 +1877,24 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         Implicit.settled_fields key t;
         Implicit.changed key
+      (* (a function whose types are inferred, by its key) *)
+      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.function_key t <> None ->
+        Implicit.set_partial key ((if kind = "none" then "@fn?:" else "@fn:") ^ Option.get (Implicit.function_key t)); raise Implicit.Restart
       | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.nests key && Implicit.mentions_placeholder t && not (List.mem key (Implicit.waits_on t)) -> (
         match (match t with TList _ -> Some "@list" | TSet _ -> Some "@set" | TDict _ -> Some "@dict" | _ -> None) with
         | Some text -> Implicit.set_partial key (if kind = "none" then text ^ "?" else text); raise Implicit.Restart
         | None -> ())
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
+    | TOptional a, b when b <> TNone -> go a b   (* (an Iterable[T] | None given an Iterable[str]) *)
+    | TUnion [ a; TNone ], t when t <> TNone -> go a (match t with TUnion [ b; TNone ] -> b | b -> b)
     | TDict (a, b), TDict (c, d) -> go a c; go b d
     | TTuple xs, TTuple ys when List.length xs = List.length ys -> List.iter2 go xs ys
+    | TClass { origin = Some g; targs = xs; _ }, TClass { origin = Some h; targs = ys; _ } when g == h -> List.iter2 go xs ys
     | _ -> () in
   go target t
+
+let settle_part = settle
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
@@ -2641,5 +2652,5 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 
 let () =
   Implicit.equal_hook := equal_ty;
-  Implicit.joins_functions := mixed_now;
+  Implicit.joins_functions := (fun () -> !Implicit.active);
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

@@ -103,7 +103,7 @@ void snk_h_top()
             SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
     bool held22 = py::dyn::is_same(tmp_8, dynamic_tuple_identity_asked::p);
             SNK_DROP(tmp_8); SNK_CHECK_GC(22);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Int count22_37 = 0;  SNK_KEEP(count22_37);
     Any counted22_37;  SNK_KEEP(counted22_37);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_tuple_identity_asked::items);
