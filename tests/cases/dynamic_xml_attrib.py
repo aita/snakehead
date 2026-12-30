@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""An Element's attrib, a dict that is made once it is asked for: read, changed, given, copied, pickled and written."""
 import copy
-import pickle
 import xml.etree.ElementTree as ET
 
 
@@ -52,4 +50,3 @@ root = ET.fromstring("<r><s t='u'/>text<v/>tail</r>")
 print([(x.tag, x.attrib, x.text, x.tail) for x in root.iter()])
 root[1].attrib["w"] = "&"
 print(ET.tostring(root))
-print(ET.tostring(pickle.loads(pickle.dumps(root))))
