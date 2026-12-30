@@ -70,6 +70,13 @@ What it still lacks:
 
 **The baseline JIT is another matter.** Its stencils are C++ that clang compiles with `musttail` and a fixed set of registers (`runtime/vm/jit/`, 1,500 lines, and 2,300 that patch and place them).
 To write them in Snakehead, the core needs guaranteed tail calls, a calling convention that holds the VM's state in registers, and holes, constants filled in later. Until then they stay as they are.
+**The aim is that both parts go to Python** (section 5, V2), and they are two pieces of work:
+
+- **what patches and places the code** (`jit.inc`) needs raw memory and the port layer, so `system` is enough for it;
+- **the stencils** need the three things above. They are compiled when the VM is built and not while it runs, so what makes them may be slow, but it has to be
+  MIR's native back end, or C++ that Snakehead writes for clang with `musttail`. The second needs no back end, and can be tried first.
+
+A stencil has to stay as short and its compile as quick as today: some tens of microseconds for a function ([jit.md](jit.md) 9.8).
 
 ## 3. The VM itself
 
@@ -113,6 +120,8 @@ No step belongs to step 1 of MIR, and none is begun. Each is useful if the next 
 | 5 | the HIR to `py`, for functions on numbers | the same results as by C++ on MIR's interpreter | 2 |
 | 6 | a function ahead of time by MIR in a program that is otherwise C++ | the corpus by both routes | 5, and a native back end |
 | 7 | the natives, one group after another | each group: its tests, its size, its speed | 4 |
+| 8 | the baseline's part that patches and places | the JIT's tests and its time to compile are as before | 1 |
+| 9 | the baseline's stencils | the same code size and speed within 5%, on each processor there is one for | tail calls, the convention and holes in the core; 8 |
 
 **Step 3 decides the most for the least.** The VM's loop is tuned by hand, and whether Snakehead's C++ for it is as good is not known.
 
@@ -123,7 +132,8 @@ C++ stays the way in which a VM in Snakehead is built, at first: a program's VM 
 Asked as five points on 2026-12-30, and answered: 「3まで、4は保留、5はせるふほすとしてから、0.5でやりたい」. Read here as: the first three as proposed, the fourth on hold, the fifth in 0.5, once the compiler compiles itself.
 
 - **V1. What "the VM" in 0.6 covers: decided.** The loop, calls, handlers, and the border to the collector: steps 1 to 4 of section 4. The natives (step 7) come later.
-- **V2. The baseline JIT: decided.** It stays in C++.
+- **V2. The baseline JIT: decided.** It stays in C++ for 0.6, and **is to be in Python in the end, as the whole VM is**, the natives included (「vmもベースラインjitもいづれpythonにしたい」, the same day). No version is
+  set for that. Steps 7 to 9 of section 4 are the way there.
 - **V3. The order in SPEC.md 10 and [jit.md](jit.md) 9.10: to be confirmed.** They put the optimising JIT behind the native back end, the build from a recorded run and threads in the VM. The question was whether
   those are all to be done by 0.6, and it had no proposal to agree to. Until it is answered that order stands, and nothing is changed there.
 - **V4. F5** (an instruction written once, for the VM and for the JIT): **decided, on hold** until step 3 of section 4 has its answer.
