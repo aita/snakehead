@@ -20,6 +20,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+  So is one given to a `deque`, `defaultdict`, `Queue` or another object of the library that holds floats
+  (`deque([1.0])`, then `append(2)`). In dynamic code such an object keeps the int, unless a hint says that it holds floats.
 - A bool read as an int out of an `Any` (`isinstance(x, int)` holds for it) is a `TypeError`: test
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module dynamic_queue_int_float (dynamic_queue_int_float.py)
+imports queue
+def $init() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
+cpp-interface bc975089adf23161704cefa04e0a1dc0

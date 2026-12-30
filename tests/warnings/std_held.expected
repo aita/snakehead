@@ -1,0 +1,10 @@
+tests/warnings/std_held.py:5:10: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/warnings/std_held.py:6:11: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 3.0 (a float literal)
+tests/warnings/std_held.py:8:10: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: give it [float(x) for x in ...]
+tests/warnings/std_held.py:9:25: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: give it [float(x) for x in ...]
+tests/warnings/std_held.py:11:10: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 6.0 (a float literal)

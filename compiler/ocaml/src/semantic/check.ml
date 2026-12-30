@@ -4687,26 +4687,40 @@ and order_check loc (c : cls) =
 
 (* -- calls ------------------------------------------------------------------------ *)
 
+(* Of a parameter of the method [m] of the object [b]: where [m] is of a standard generic class and the parameter's type
+   names the class's (deque[T].append's x, defaultdict[K, V].__setitem__'s), whether a hint gives the type of [b] *)
+and held_by (b : expr) (m : meth) (p : param) =
+  if not (Stdmods.is_std_module m.mcls.cmod) then None else
+  match List.find_opt (fun (q : param) -> q.pname = p.pname) m.msig.params with
+  | Some q when has_type_var q.pty -> Some (hinted_place b)
+  | _ -> None
+
 (* Arguments to parameters: positional, then keywords, then defaults. The positional
    arguments past the parameters taken by position go to *args (a Pack, empty when there are
    none); `*xs` spreads a list or a tuple there, or fills parameters by position from a tuple
-   local, whose length is known. *)
-and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
+   local, whose length is known. [held]: a parameter that takes what an object of a standard generic class holds
+   (deque.append's), and whether a hint gives the object's type: CPython keeps such a value as it is, no C code
+   converts it, so an int among floats is as one given to a list is. *)
+and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
   let args = spread_literals args in
   (* a standard module's float parameter takes an int ([floats]: std_float) *)
-  let conv target (x : expr) = if floats then std_float fs target x else x in
+  let conv ?(held = false) target (x : expr) =
+    let kept = held && (match target with TInt | TFloat | TUnion _ -> true | _ -> false)
+               (* (dynamic code's bool for typed code's object, a deque[int], is the int, as in a list[int]) *)
+               && not (x.ty = TBool && (Hashtbl.mem marked_mods !cur_mod || mixed_now ()) && as_typed ()) in
+    if floats && not kept then std_float fs target x else x in
   (* what an argument is checked against: for an Iterable[T] parameter of a standard module a
      list[T], so that a literal ([], [1.0, 2.0]) or an inferred local is typed by it *)
   let guide ty = match ty with TIter t when floats -> TList t | ty -> ty in
   (* an argument of a standard module's function: a list literal for an Iterable[int] or
      Iterable[float] parameter has each item converted as an argument is ([1, 2.5], [True, 2]),
      where checked as a list[float] its ints would be warned about, its bools errors *)
-  let rec std_arg ty (a : A.expr) =
+  let rec std_arg ?held ty (a : A.expr) =
     let a = match ty with TIter _ when floats -> enum_as_list fs a | _ -> a in
     match (floats, ty, a.desc) with
     (* (random.choices' weights, which may be None) *)
-    | true, TOptional (TIter TFloat as t), _ when (match (check_expr fs a).ty with TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) -> std_arg t a
-    | _ when iters <> `No && Dunders.iterable_param ty <> None -> iterable_arg fs ~whole:(iters = `Whole) ?recv (Option.get (Dunders.iterable_param ty)) a
+    | true, TOptional (TIter TFloat as t), _ when (match (check_expr fs a).ty with TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) -> std_arg ?held t a
+    | _ when iters <> `No && Dunders.iterable_param ty <> None -> iterable_arg fs ~whole:(iters = `Whole) ?held ?recv (Option.get (Dunders.iterable_param ty)) a
     | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
       when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
       let items = List.map (fun (x : A.expr) -> expect_ty x.loc ~target:t (std_float fs t (check_expr fs ~expected:t x))) elts in
@@ -4716,12 +4730,12 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       let x = check_expr fs ~expected:(guide ty) a in
       if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
       else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list" TAny a.loc [ to_any a.loc x ])))
-    | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
+    | _ -> conv ?held ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
-  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (floats || hinted_var p.pvar) @@ fun () ->
+  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (Option.value (held p) ~default:(floats || hinted_var p.pvar)) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
     else
-      let x = std_arg p.pty a in
+      let x = std_arg ~held:(held p <> None) p.pty a in
       (* (every parameter `data` of a standard module takes what holds bytes: what they are at the call) *)
       let x = if not (floats && p.pty = TBytes && p.pname = "data") then x
         else if x.ty = TAny && dynamic_now () && not (Stdmods.in_std_module ()) then dyn_to a.loc ~target:TBytes (dyn "builtin:bytes_like" TAny a.loc [ x ])
@@ -4935,7 +4949,7 @@ and class_text fs n =
    CPython's C code calls iter() on what it is given. range(...) is the list of its ints, and
    for a constructor a generator expression the list of its items. [open_]: t is still to be
    inferred from the argument. *)
-and iterable_arg fs ~whole ?(open_ = false) ?recv t (a : A.expr) =
+and iterable_arg fs ~whole ?(open_ = false) ?(held = false) ?recv t (a : A.expr) =
   let a = enum_as_list fs a in
   let a = match a.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
@@ -4956,7 +4970,12 @@ and iterable_arg fs ~whole ?(open_ = false) ?recv t (a : A.expr) =
   | TTuple (u :: us) when List.for_all (equal_ty u) us && fixed_tuple_read x ->
     fst (iter_source fs (mk (ListLit (List.mapi (fun i _ -> tuple_item a.loc x i) (u :: us))) (TList u) a.loc))
   (* (ints for an Iterable[float], random.choices' weights: a copy of them as floats) *)
-  | TList (TInt | TBool) when t = TFloat -> std_float fs (TIter TFloat) x
+  | TList (TInt | TBool as u) when t = TFloat ->
+    (* (a deque keeps them) *)
+    if held then (match u with
+        | TInt -> warn_int_as_float x.loc ~hint:"give it [float(x) for x in ...]"
+        | _ -> error x.loc "expected an Iterable of float, got a list[bool]: CPython keeps the bools");
+    std_float fs (TIter TFloat) x
   | _ -> iter_for fs recv x
 
 (* The iterator of [x] given to a method of [recv]: where both are of one class with an
@@ -9728,7 +9747,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     else
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
-    let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~iters ~recv:b fs loc params args kws in
+    let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~held:(held_by b m) ~iters ~recv:b fs loc params args kws in
     (match memo_method fs m Syntax.Memo.cached with
     | Some g ->
       (* a method under functools.cache: the lookup, told how the call gives self and the others *)
@@ -9848,7 +9867,8 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
         let x = match (target, Dunders.as_dict x.ty) with
           | TDict _, Some k when Dunders.trusted c -> dunder_of fs at x k "_as_dict" [] ~order:[ 0 ]
           | _ -> x in
-        into ?who:(param (List.nth m.msig.params i).pvar) (hinted_var (List.nth m.msig.params i).pvar) (fun () -> expect_ty at ~target x)) args in
+        let p = List.nth m.msig.params i in
+        into ?who:(param p.pvar) (Option.value (held_by b m p) ~default:(hinted_var p.pvar)) (fun () -> expect_ty at ~target x)) args in
     List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, b :: xs, order)) t loc)
   end
@@ -10703,7 +10723,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | TIter TAny, (TList t | TTupleOf t) when dynamic_now () && how <> `Spread && t <> TAny -> any_items a.loc (to_any a.loc x)
         | TIter TAny, (TTuple _ | TStr) when dynamic_now () && how <> `Spread -> any_items a.loc (to_any a.loc x)
         | TOptional (TIter TFloat), TList (TInt | TBool) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
-          (* (random.choices' weights given as ints: a copy of them as floats) *)
+          (* (random.choices' weights given as ints: a copy of them as floats; but deque(ints) of floats, by its hint, would keep them) *)
+          if has_type_var (List.nth params i).pty then warn_int_as_float x.loc ~hint:"give it [float(x) for x in ...]";
           fst (iter_source fs (call_rt (runtime ~allocates:(Some "allocates a list") ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
         | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
@@ -11872,7 +11893,11 @@ and construct fs loc (c : cls) args kws =
   let args0 = args in
   let args, kws = if iters = `Whole then mapping_args fs loc params args kws else (args, kws) in
   check_positional loc c args;
-  let xs, order = bind_args ~floats:(Stdmods.is_std_module (generic_of c).cmod) ~iters fs loc params args kws in
+  let std = Stdmods.is_std_module (generic_of c).cmod in
+  let held (p : param) = match List.find_opt (fun (q : param) -> q.pname = p.pname) (match find_method c "__init__" with Some m -> m.msig.params | None -> []) with
+    | Some q when std && has_type_var q.pty -> Some false
+    | _ -> None in
+  let xs, order = bind_args ~floats:std ~held ~iters fs loc params args kws in
   let xs = if iters = `Whole then shown_class fs params args0 xs else xs in
   let xs = fill_factories c params xs in
   let site = fresh_site () in

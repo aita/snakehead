@@ -1917,16 +1917,19 @@ let to_c_double (a : A.expr) f =
       List.memq w before || not (w.what = int_as_float_text && List.mem w.wloc places)) !Syntax.Diag.warnings;
   r
 
-let int_as_float (e : expr) =
+let warn_int_as_float ~hint loc =
   if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_now ()) && not (as_typed ()) then begin
     suspect ();
-    error e.loc "an int where only floats were seen: CPython keeps the int"
+    error loc "an int where only floats were seen: CPython keeps the int"
   end;
+  Syntax.Diag.warn Syntax.Diag.Diff loc ~hint "%s" int_as_float_text
+
+let int_as_float (e : expr) =
   let hint = match e.e with
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n
     | _ -> "write float(x) where the int becomes a float" in
-  Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint "%s" int_as_float_text;
+  warn_int_as_float ~hint e.loc;
   mk (ToFloat e) TFloat e.loc
 
 (* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot
