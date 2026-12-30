@@ -509,7 +509,7 @@ std::tuple<list<std::variant<Int, str>>, list<Int>, list<Int>, list<std::pair<st
         }
     }
     list<std::pair<str, Int>> f = comp_2;  SNK_KEEP(f);
-    list<Int> g = list<Int>::with_room(py::room_of(g));  SNK_KEEP(g);
+    list<Int> g;  SNK_KEEP(g);
     for (Int item77_8 : g) {  SNK_KEEP(item77_8); SNK_GC_POLL(77);
         x = py::box(item77_8);  SNK_KEEP(x);
         // L78: g.append(x)
