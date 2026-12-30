@@ -1193,7 +1193,7 @@ struct Opt {
     bool range = false, notes = false, looks = false, kinds = false, items = false, believes = false;
     std::uint64_t needless = 0;
     std::uint32_t unsafe = 0;     // the tests left out though they may fail, by kind (Unit::check_kind): what they cost at most. WRONG code
-    std::uint32_t guards = 0;
+    std::uint32_t guards = 0, held = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;
 std::uint8_t came_nothing = 0xff;   // (where no record is kept)

@@ -106,6 +106,8 @@ stencils. Not built.
 | `tests/vm_jit_test.py`, all off | the one failure that [opt-jit.md](opt-jit.md) 4 has |
 | 33 programs compiled without `SNAKEHEAD_VM_NOTES`, by this compiler and the one before | the same bytes |
 
+After the loop's end was corrected in [opt-jit.md](opt-jit.md) (5, "found by reading"), 183 random programs, half with untrue notes, and the 1,794 of the corpora were run again: no difference.
+
 **The test with untrue notes is a weak one for ranges**: with a VM made to believe them (`,believe`) it noticed 2 programs of 60, as few random loops reach the end of 62 bits just where a note lies.
 
 **Not tested**: AddressSanitizer, the stress collector, threads, damaged files other than their notes.
