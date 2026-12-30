@@ -584,31 +584,31 @@ g 88
 f 78 92 6 twice
 98 16 @twice
 f 99 121 16 text
-g 141
-142 16 @twice
-f 125 146 16 _snk_function_dynamic_enum_flow_Kind_snk_as_text
-153 24 def show(k):
-159 25 return k.text()
-f 154 161 24 show
-164 37 def heard(x):
-170 38 return x.shout("!")
-f 165 174 37 heard
-177 3 import enum
-186 0 
-226 16 @twice
-243 12 class Kind(enum.Enum):
-249 13 A = "a"
-259 14 B = "b"
-272 28 class Loud(enum.Enum):
-279 33 Animal = Loud("Animal", "ant bee")
-319 34 Plant = Loud("Plant", names=["oak"])
-349 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
-382 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
-f 178 403 1 <module>
-407 3 import enum
-g 490
-491 3 import enum
-g 495
-496 3 import enum
-g 530
-531 3 import enum
+g 139
+140 16 @twice
+f 125 144 16 <class>Kind
+151 24 def show(k):
+157 25 return k.text()
+f 152 159 24 show
+162 37 def heard(x):
+168 38 return x.shout("!")
+f 163 172 37 heard
+175 3 import enum
+184 0 
+224 16 @twice
+241 12 class Kind(enum.Enum):
+247 13 A = "a"
+257 14 B = "b"
+270 28 class Loud(enum.Enum):
+277 33 Animal = Loud("Animal", "ant bee")
+317 34 Plant = Loud("Plant", names=["oak"])
+347 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
+380 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
+f 176 401 1 <module>
+405 3 import enum
+g 488
+489 3 import enum
+g 493
+494 3 import enum
+g 528
+529 3 import enum

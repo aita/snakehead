@@ -991,7 +991,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_objects.module_ (Syntax.Function_attrs.module_ ast)) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path ast else ast in
       let ast = if not dynamic then ast
         else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)
@@ -4048,14 +4048,11 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Bare_hints.any_seen := false;
   let p = as_written () in
   if not !Bare_hints.any_seen then p
-  else begin
-    (* (its warnings are printed by now: Syntax.Diag.flush_warnings) *)
-    from_start ();
-    Syntax.Diag.printed_before := true;
-    Fun.protect ~finally:(fun () -> Syntax.Diag.printed_before := false) (fun () ->
+  else
+    Syntax.Diag.already_said (fun () ->
+        from_start ();
         match load_program ~project source with
         | p -> p
         | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
-  end
 
 let load ?project file : module_ = (load_program ?project file).root

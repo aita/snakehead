@@ -798,11 +798,17 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       else match v with
         | Some v ->
           let holds = holds_none v.vty in
+          (* (one that lives elsewhere, stored as an assignment stores it) *)
+          let elsewhere = v.boxed || v.vglobal <> None in
+          let into = if elsewhere then fresh_plain fx "taken" else var_id v in
           let call = C.Call (C.Id (Printf.sprintf "snakehead::take_sent<%b>" holds),
-                             [ C.Id (var_id v); C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
-          if holds then [ C.s (C.ExprS call) ]
-          else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
-          else [ when_ (C.Un ("!", call)) (tb_entry fx s.sloc.line @ exit_stmt fx sx) ]
+                             [ C.Id into; C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
+          let taken =
+            if holds then [ C.s (C.ExprS call) ]
+            else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
+            else [ when_ (C.Un ("!", call)) (tb_entry fx s.sloc.line @ exit_stmt fx sx) ] in
+          if elsewhere then [ C.s (C.Block (C.s (C.Decl (cty v.vty, into, C.Brace [])) :: taken @ [ C.s (store_var v (C.Id into)) ])) ]
+          else taken
         | None -> [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
     comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
@@ -823,7 +829,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         let r = C.Call (C.Arrow (C.Id w, "result"), []) in
         (* a str result is the host's text (std::string_view), copied into a snakehead::str *)
         let r = if v.vty = TStr then C.Call (C.Id "snakehead::str", [ r ]) else r in
-        [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), r))) ]
+        [ C.s (store_var v r) ]
       | None -> [] in
     comment ()
     :: mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id w, cx)));

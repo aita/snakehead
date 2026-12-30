@@ -1435,6 +1435,14 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    method reads it (a field or a method of the same name) would win C++'s lookup. *)
 let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
 
+(* What a suspension gives into the variable [v], wherever it lives: the cell that the function's closures share, the module's
+   namespace, or the generator itself *)
+let store_var (v : var) cv =
+  let own = C.Id (var_id v) in
+  if v.boxed then stores ~refs:(holds_references v.vty) (C.Arrow (own, "value")) (store_into v.vty own cv)
+  else if v.vglobal <> None then stores_global own (store_global_into v cv)
+  else C.ExprS (C.Bin ("=", own, cv))
+
 (* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
    top itself *)
 let assigned_test fx (v : var) =

@@ -1272,6 +1272,7 @@ let decorated_methods (body : A.stmt list) =
             let whose = Printf.sprintf "%s_%s%s_snk_as_%s" file (word c.cname) (if nth = 0 then "" else string_of_int nth) f.fname in
             let plain = plain_method ^ whose and make = "_snk_function_" ^ whose in
             Ctxmgr.name_source plain b.sloc.line f.fname;
+            Ctxmgr.name_source make (st 0 A.Pass).sloc.line (Syntax.Made.of_class ^ Syntax.Nested.own_name c.cname);
             let arg name = { A.name; annotation = None; aloc = l } in
             let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
             let call = e 1 (A.Call (e 1 (A.Attribute (e 1 (A.Name c.cname), plain)), [ e 1 (A.Name "self"); e 2 (A.Starred (e 2 (A.Name "a"))) ],
@@ -1703,6 +1704,26 @@ let computed_handlers (body : A.stmt list) =
       | _ -> Ast_walk.map_blocks (List.map stmt) s in
     List.map stmt body in
   scope ~top:true [] body
+
+(* getattr(x, "__dict__") and getattr(x, "__class__"): the attribute, which the compiler gives; with a value for where there is
+   none, object_dict_or of stdlib/_dyn_vars.py. And x.__class__(...), which no object has as a method: type(x)(...) *)
+let special_getattrs (body : A.stmt list) =
+  let class_called (e : A.expr) = match e.desc with
+    | A.Call (({ desc = A.Attribute (x, "__class__"); _ } as f), args, kws) ->
+      { e with desc = A.Call ({ f with desc = A.Call ({ f with desc = A.Name (Context.Hidden.builtin "type") }, [ x ], []) }, args, kws) }
+    | _ -> e in
+  if List.exists (fun s -> Ast_walk.def_name s = Some "getattr") body || Hashtbl.mem (Ast_walk.assigned_names body) "getattr" then List.map (Ctxmgr.map_stmt class_called) body
+  else begin
+    let used = ref false and dict_or = "_snk_object_dict_or" in
+    let body = List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> class_called (match e.desc with
+        | A.Call ({ desc = A.Name "getattr"; _ }, [ x; { desc = A.Constant (A.Str ("__dict__" | "__class__" as n)); _ } ], []) -> { e with desc = A.Attribute (x, n) }
+        | A.Call ({ desc = A.Name "getattr"; _ }, [ x; { desc = A.Constant (A.Str "__class__"); _ }; { desc = A.Constant _; _ } ], []) -> { e with desc = A.Attribute (x, "__class__") }
+        | A.Call (({ desc = A.Name "getattr"; _ } as f), [ x; { desc = A.Constant (A.Str "__dict__"); _ }; d ], []) ->
+          used := true;
+          { e with desc = A.Call ({ f with desc = A.Name dict_or }, [ x; d ], []) }
+        | _ -> e))) body in
+    if !used then Syntax.Implicit_import.add ~m:"_dyn_vars" ~as_:dict_or "object_dict_or" body else body
+  end
 
 (* except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
    given first and which unbinds e as it ends:
@@ -2460,7 +2481,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args body))))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args (special_getattrs body)))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
