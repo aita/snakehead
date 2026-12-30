@@ -280,7 +280,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
     let body = frame_lambdas ~lib body in
     (* (a decorated function and its wrapper go by their own names: Syntax.Decorate) *)
-    let name = Option.value (Syntax.Ctxmgr.source_name name line) ~default:name in
+    let name = Syntax.Redefined.written_name (Option.value (Syntax.Ctxmgr.source_name name line) ~default:name) in
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); file_name (); C.Line line ])) ] in
@@ -538,7 +538,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      module of stdlib/, whose frames a traceback does not show (4.8) *)
   let gfn = if frameless m f.name then []
     else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
-                        C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
+                        C.Brace [ C.Id (c_string (Syntax.Redefined.written_name (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name)));
                                   file_name (); C.Line f.floc_.line ])) ] in
   (* the regions' members, by region: their bodies are machines too, which need the same
      treatment *)

@@ -1196,7 +1196,7 @@ _dyn_co_inner_gen::_dyn_co_inner_gen(Int n, Int k) : n(n), k(k) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_inner_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_dyn_co_inner_gen", 114);
+    SNK_PART_OF("_dyn_co_inner", 114);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);

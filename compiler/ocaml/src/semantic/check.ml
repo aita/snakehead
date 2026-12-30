@@ -3013,7 +3013,7 @@ and check_attribute fs loc (base : A.expr) attr =
       let x = check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc) in
       (* (a number where the flow of types proves the read one, as an object's attribute: read_by_name) *)
       if x.ty <> TAny || not (mixed_now ()) then x
-      else Option.value (List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ]) ~default:x
+      else Option.value (read_as_number x) ~default:x
     | Some (GEnum en) -> (
       let rec find i = function
         | [] -> (
@@ -8094,6 +8094,7 @@ and type_value fs (e : A.expr) =
       if c.tparams <> [] then error loc "the generic class %s as a type object is not supported yet" n;
       mk (TypeRef (TClass c)) (TType (TClass c)) loc
     | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc
+    | Some (GVar _) when dynamic_now () -> check_expr fs e   (* (a type a variable holds) *)
     | Some _ -> error loc "%s is not a type" n
     | None -> (
       let t = match n with
@@ -9194,11 +9195,11 @@ and read_by_name fs loc (b : expr) attr =
           let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name var) loc) in
               if unbound read.ty then read
-              else match List.find_map (fun target -> read_as_proved ~target read) [ TInt; TFloat ] with Some y -> y | None -> x
+              else match read_as_number read with Some y -> y | None -> x
             end else x in
           (* (a number where the flow of types proves the read one: arithmetic keeps its type) *)
           if x.ty <> TAny then x
-          else match List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ] with Some y -> y | None -> x)
+          else match read_as_number x with Some y -> y | None -> x)
      | _ -> x)
   | Some (t, _) ->
     let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in
@@ -13024,8 +13025,10 @@ and seen_name fs (base : A.expr) attr =
     let c = match base.desc with
       | A.Name n when lookup_local fs n = None -> (match global_of fs n with Some (GClass c) -> Some c | _ -> None)
       | _ -> None in
+    let above = match base.desc with A.Call ({ desc = A.Name "super"; _ }, _, _) -> builtin_name fs "super" | _ -> false in
     let c = match c with
       | Some _ -> c
+      | None when above -> Option.bind fs.self_cls (fun c -> c.base)   (* (no value of its own) *)
       | None -> (match (check_expr_ fs base).ty with TClass c | TOptional (TClass c) -> ensure_fields fs.menv c ~reader:fs; Some c | _ -> None) in
     match c with
     | Some c -> seen_of c attr
@@ -15704,14 +15707,18 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
       let nothing (st : A.stmt) = match st.s with A.Pass -> true | _ -> false in
       let later = match more with
         | [] -> []
-        | _ when List.for_all nothing (build ~set_flag (earlier @ [ c ]) more) -> []   (* case _: pass *)
         | _ ->
-          let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
-          (match exclusion (earlier @ [ c ]) with
-           | Some n -> match_narrowing := (cond, n) :: !match_narrowing
-           | None -> ());
-          flag_read := true;
-          [ a_if cond (build ~set_flag (earlier @ [ c ]) more) [] l ] in
+          (* (made once: made again to be looked at, it would take twice as long with each case) *)
+          let after = build ~set_flag (earlier @ [ c ]) more in
+          if List.for_all nothing after then []   (* case _: pass *)
+          else begin
+            let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
+            (match exclusion (earlier @ [ c ]) with
+             | Some n -> match_narrowing := (cond, n) :: !match_narrowing
+             | None -> ());
+            flag_read := true;
+            [ a_if cond after [] l ]
+          end in
       nest_steps rest success l @ later
   in
   let chain = build [] compiled in
@@ -16008,6 +16015,7 @@ and nested_generator fs loc (f : A.funcdef) =
     let n = if k = 1 then f.fname ^ "_gen" else Printf.sprintf "%s_gen%d" f.fname k in
     if Hashtbl.mem fs.menv.globals n || List.exists (fun (g : func) -> g.name = n) mctx.lifted then fresh_name (k + 1) else n in
   let name = fresh_name 1 in
+  Syntax.Ctxmgr.name_source name loc.line (Option.value (Syntax.Ctxmgr.source_name f.fname loc.line) ~default:f.fname);   (* (what CPython calls it) *)
   let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) inner.captures in
   let lifted = make_func ~body:(share_targets body) ?generator ~fmod:!cur_mod ~name ~fsig:{ fsig with params = cap_params @ params } ~floc:loc
       { f with fname = name } in
@@ -16221,6 +16229,7 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
       A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name n)) loc
     else name n in
   let fname = Printf.sprintf "_genexpr_%d_%d" loc.line loc.col in
+  Syntax.Ctxmgr.name_source fname loc.line "<genexpr>";
   let f = { A.fname;
             fargs = { A.posonlyargs = []; args = arg "_gen_iter" :: List.map param captured; vararg = None; kwonlyargs = [];
                       kw_defaults = []; kwarg = None; defaults = [] };
@@ -18990,6 +18999,31 @@ let () =
           error loc "a %s where a %s is expected: they are held apart, so the value is not passed on as it is: give it that type where it is made (name: %s = ...)"
             (ty_name e.ty) (ty_name target) (ty_name target) in
       match target, e.ty with
+      (* an iterator of dynamic code: a generator that walks it. (CPython takes any value, which a hint that says otherwise
+         would let be walked twice) *)
+      | (TIter TAny | TOptional (TIter TAny)), TAny ->
+        let e_ d = A.mk d l in
+        let call f xs = e_ (A.Call (a_name f l, xs, [])) and str s = e_ (A.Constant (A.Str s)) in
+        Some (bind_first ~always:true fs "settled" l e (fun x ->
+            let x = a_name (match x.e with Local v -> v.vname | _ -> assert false) l in
+            let none = e_ (A.Compare (x, [ A.Is ], [ e_ (A.Constant A.None_) ])) in
+            let other = e_ (A.UnaryOp (A.Not, call "hasattr" [ x; str "__next__" ])) in
+            let optional = target <> TIter TAny in
+            let test = if optional then e_ (A.BoolOp (A.And, [ e_ (A.UnaryOp (A.Not, none)); other ])) else other in
+            let text = e_ (A.BinOp (str ("expected " ^ ty_name target ^ ", got "), A.Add, e_ (A.Attribute (call "type" [ x ], "__name__")))) in
+            let parts = check_stmt fs (a_if test [ { A.s = A.Raise (Some (call "TypeError" [ text ]), None); sloc = l } ] [] l) in
+            let walk = e_ (A.GeneratorExp (v, gen v x)) in
+            let made = match check_expr fs walk with
+              | { e = Comp (made, _); _ } as c -> (
+                match List.rev made with
+                | { s = Assign (_, { e = Call (Builtin { bk = AnyBox; _ }, [ g ], _); _ }); _ } :: before ->
+                  let v = new_var (Hidden.part "settled_walk" l) (TIter TAny) in
+                  { c with e = Comp (List.rev (mk_stmt (Assign (v, expect_ty l ~target:(TIter TAny) g)) l :: before), v); ty = TIter TAny }
+                | _ -> error loc "internal error: a generator expression without its box")
+              | _ -> error loc "internal error: a generator expression without its box" in
+            let made = if optional then mk (IfExp (check_expr fs none, mk None_ target l, expect_ty l ~target made)) target l else made in
+            let v = new_var (Hidden.part "settled_iter" l) target in
+            mk (Comp (parts @ [ mk_stmt (Assign (v, made)) l ], v)) target l))
       | TList t, TList _ -> must_be_fresh (); Some (held (items t))
       | TTupleOf _, TTuple ts when not checked && not (dynamic_now ()) ->
         (* (a local's own items, read where it is) *)

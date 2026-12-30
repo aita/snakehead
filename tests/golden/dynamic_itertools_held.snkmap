@@ -539,8 +539,8 @@ c 40 79 9 gen
 128 18 i += 1
 c 109 134 14 endless
 174 105 for x in (y + 1 for y in h):
-c 168 203 105 _genexpr_105_13_gen
-c 207 238 105 _genexpr_105_13_gen
+c 168 203 105 <genexpr>
+c 207 238 105 <genexpr>
 276 21 def show(name, h, got):
 281 22 print(name, got, next(h, "ENDED"))
 f 277 287 21 show
@@ -553,7 +553,7 @@ f 308 315 49 <lambda>
 317 81 for k, g in itertools.groupby(h, lambda x: x // 2):
 f 318 325 81 <lambda>
 327 105 for x in (y + 1 for y in h):
-f 328 332 105 _genexpr_105_13
+f 328 332 105 <genexpr>
 334 116 functools.reduce(lambda a, b: a // (2 - b), h)
 f 335 342 116 <lambda>
 344 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))

@@ -28,7 +28,11 @@ class Vec:
 def tried(f, a, b):
     try:
         return f(a, b)
-    except (ZeroDivisionError, OverflowError, TypeError) as e:
+    except OverflowError as e:
+        # (of a float's power: the text after the number is the C library's)
+        text = "" if isinstance(e.args[0], int) else ": " + str(e)
+        return type(e).__name__ + text
+    except (ZeroDivisionError, TypeError) as e:
         return type(e).__name__ + ": " + str(e)
 
 

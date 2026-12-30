@@ -8,8 +8,8 @@ file dynamic_hasattr_iterators.impl.cpp dynamic_hasattr_iterators.py
 37 3 yield 1
 c 27 49 2 gen
 89 22 f("genexp", (x for x in [1]))
-c 83 112 22 _genexpr_22_12_gen
-c 116 147 22 _genexpr_22_12_gen
+c 83 112 22 <genexpr>
+c 116 147 22 <genexpr>
 185 6 def f(name, v):
 189 7 r = []
 191 8 for a in ("__iter__", "__next__", "__len__", "__getitem__", "send", "throw", "close", "append", "keys", "no_such", "__class__", "__name__"):
@@ -25,7 +25,7 @@ f 186 229 6 f
 f 232 238 19 <lambda>
 f 241 247 19 <lambda>
 249 22 f("genexp", (x for x in [1]))
-f 250 254 22 _genexpr_22_12
+f 250 254 22 <genexpr>
 257 17 f("gen", gen())
 270 18 f("iter", iter([1]))
 274 19 f("map", map(str, [1]))

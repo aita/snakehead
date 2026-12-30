@@ -2059,6 +2059,8 @@ let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> fal
 (* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
    of its name as the variable of a for or among a tuple's targets. None: another value, or not known *)
 let target_objects : (string -> A.loc -> ((string * string) list * bool) option) ref = ref (fun _ _ -> None)
+(* Whether nothing comes to the expression at a place of a module: the side of `if x.is_point():` for what x never is *)
+let never_comes : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
@@ -2086,6 +2088,11 @@ let read_as_proved ~target (e : expr) =
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
+
+(* The number that a read is proved to be; none where it never runs: any type is proved of that, and it is wanted as one it is not *)
+let read_as_number (e : expr) =
+  if !proved !cur_mod e.loc TInt && !proved !cur_mod e.loc TFloat then None
+  else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e
@@ -2117,6 +2124,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
      | None ->
        suspect ();
        error loc "an Any value where only %s was seen" (ty_name target))
+  (* (an object of another class than the one that the solver found, where it found that nothing comes: read as that one, with the test) *)
+  | (TClass _ | TOptional (TClass _)), _
+    when (match e.ty with TClass _ -> true | _ -> false) && !into_hinted <> Hinted && (mixed_now () || dynamic_now ()) && unboxable e.ty = None
+         && not (assignable ~target e.ty) && !never_comes !cur_mod e.loc -> expect_ty loc ~target (to_any loc e)
   (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
      it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
@@ -2129,6 +2140,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                           List.length tested < List.length ts && tested <> [] && List.for_all dyn_union_member tested) ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
     expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
+  | (TIter TAny | TOptional (TIter TAny)), _ when e.ty = TAny && dynamic_now () && !scope <> None ->
+    (match !settled_items loc target e with Some x -> x | None -> dyn_to loc ~target e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->
@@ -2194,6 +2207,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
   (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
   | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
+  (* ... an iterator of ints or of what else where a hint says one of anything: one that walks it *)
+  | TIter TAny, _ when dynamic_now () && (match e.ty with TIter t | TGen (t, _, _) -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc

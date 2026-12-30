@@ -645,8 +645,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
   with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
-- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
-  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- An attribute of a function of dynamic code (`f.data = None`) that the module's own statements give a function without a decorator is reached by the
+  function's own name in its module: of `g = f`, `g.data` is the `AttributeError` of a function that has none. A nested or a decorated function whose
+  name is given an attribute is one object, which has it by any name. An attribute given to a function through another name alone (`fn.calls = 0` of a
+  parameter) is the value's that was passed: what `fn` is returned as has it, and the function's own name has not.
+- A static or a class method as a value of dynamic code is one of the object or the class it was read from: `P(1).named == P.named` is False,
+  `repr(P(1).named)` names the object, and `Q.each == P.each` of a method that `Q` inherits is False, where CPython's are True and name the class.
+- `Q._asdict`, `Q._replace` and `Q._make` read off a NamedTuple's class that a name holds (`c = Q; c._asdict(c(3))`) are an AttributeError in dynamic
+  code; `Q._make(...)` by the class's own name, and all of them of an object, are not.
+- Storing what is a function's own (`f.__name__`, `f.__qualname__`, `f.__defaults__`), but its `__doc__`, is a TypeError in dynamic code.
+- `f.__doc__` is known of a function whose own name it is read by, and of one that `functools.wraps` gave its names.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,

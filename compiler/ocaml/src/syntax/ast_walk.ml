@@ -1088,7 +1088,7 @@ let rec global_decls (body : A.stmt list) =
 (* A function body's use or assignment of [n] written before its `global n` at [gloc] (not in a
    nested def, class or lambda): CPython's SyntaxError, with its text. A use comes first, as in
    CPython's symtable (`n += 1` is a use). *)
-let global_misuse (body : A.stmt list) n (gloc : A.loc) =
+let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   let before (l : A.loc) = (l.line, l.col) < (gloc.line, gloc.col) in
   let used = ref false and assigned = ref false in
   let rec expr (e : A.expr) =
@@ -1133,8 +1133,8 @@ let global_misuse (body : A.stmt list) n (gloc : A.loc) =
       List.iter expr own;
       List.iter (List.iter stmt) (blocks s) in
   List.iter stmt body;
-  if !used then Some (Printf.sprintf "name '%s' is used prior to global declaration" n)
-  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before global declaration" n)
+  if !used then Some (Printf.sprintf "name '%s' is used prior to %s declaration" n kind)
+  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before %s declaration" n kind)
   else None
 
 (* The names some function of a module (a method, a nested def) declares `global`: the

@@ -148,7 +148,7 @@ struct DictWriter : Object {
     SNK_SMALL Any writerow(Any rowdict);
 
     // L121: def writerows(self, rowdicts):
-    void writerows(Any rowdicts);
+    SNK_SMALL Any writerows(Any rowdicts);
 
     void trace_fields(py::Tracer& t) const;
 };

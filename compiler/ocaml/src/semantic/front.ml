@@ -940,6 +940,7 @@ and load_unit ?(again = false) st (u : unit_) =
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
+        Syntax.Scope_errors.check parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)
@@ -955,6 +956,10 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
+        (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
+        let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
+                     && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+          then Syntax.Redefined.module_ ast else ast in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
         Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
@@ -992,7 +997,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_objects.module_ (Syntax.Function_attrs.module_ ast)) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path ast else ast in
       let ast = if not dynamic then ast
         else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)

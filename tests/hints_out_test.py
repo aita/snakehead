@@ -43,7 +43,6 @@ GAPS = {
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
-    "cases/generator_made_for_loop": "a generator that a function without hints returns is closed later (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
@@ -112,7 +111,7 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
         "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
-        "cases/std_csv_sniffer", "cases/std_itertools",
+        "cases/std_csv_sniffer",
         "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
@@ -122,19 +121,17 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
-        "cases/empty_constructors", "cases/literals", "cases/nested_classes",
+        "cases/literals", "cases/nested_classes",
         "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/module_forms": "collections.abc as an attribute of collections",
-    "cases/slice_annotation": "xs[*k]",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
-    "cases/empty_constructors": "`...` as a value",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
 }
 # (read by CPython when the program runs)

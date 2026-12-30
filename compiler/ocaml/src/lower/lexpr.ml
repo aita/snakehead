@@ -1100,7 +1100,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
-      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
+      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ Syntax.Redefined.written_name m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1434,6 +1434,14 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    always fully qualified (::m::x), in its own module too, since a member of the class whose
    method reads it (a field or a method of the same name) would win C++'s lookup. *)
 let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
+
+(* What a suspension gives into the variable [v], wherever it lives: the cell that the function's closures share, the module's
+   namespace, or the generator itself *)
+let store_var (v : var) cv =
+  let own = C.Id (var_id v) in
+  if v.boxed then stores ~refs:(holds_references v.vty) (C.Arrow (own, "value")) (store_into v.vty own cv)
+  else if v.vglobal <> None then stores_global own (store_global_into v cv)
+  else C.ExprS (C.Bin ("=", own, cv))
 
 (* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
    top itself *)

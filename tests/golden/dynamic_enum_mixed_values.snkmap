@@ -588,51 +588,51 @@ g 227
 f 218 230 17 loud
 236 26 @loud
 f 237 256 26 text
-g 275
-276 26 @loud
-f 260 280 26 _snk_function_dynamic_enum_mixed_values_T_snk_as_text
-287 3 import enum
-301 0 
-362 5 class S(str, Enum):
-367 6 A = auto()
-378 7 B = 1
-389 8 C = "c"
-405 9 class N(int, Enum):
-410 10 A = 7
-421 11 B = auto()
-437 12 C = "3"
-448 13 D = 2.5
-461 14 E = True
-472 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
-497 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
-525 20 K = "k"
-527 26 @loud
-542 21 class T(str, enum.Enum):
-547 22 LOW = K
-563 23 NEG = -3
-575 24 P = f"x{K}"
-590 25 Q = enum.auto() if False else "q"
-606 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
-634 29 class A2(int, enum.Enum):
-664 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-731 31 print([m.value for m in A2], A2.W > A2.Z)
-f 288 747 1 <module>
-751 3 import enum
-g 834
-835 3 import enum
-g 837
-838 3 import enum
-g 877
-878 3 import enum
-g 880
-881 3 import enum
-g 930
-931 3 import enum
-g 933
-934 3 import enum
-g 936
-937 3 import enum
-g 985
-986 3 import enum
-g 988
-989 3 import enum
+g 273
+274 26 @loud
+f 260 278 26 <class>T
+285 3 import enum
+299 0 
+360 5 class S(str, Enum):
+365 6 A = auto()
+376 7 B = 1
+387 8 C = "c"
+403 9 class N(int, Enum):
+408 10 A = 7
+419 11 B = auto()
+435 12 C = "3"
+446 13 D = 2.5
+459 14 E = True
+470 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
+495 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
+523 20 K = "k"
+525 26 @loud
+540 21 class T(str, enum.Enum):
+545 22 LOW = K
+561 23 NEG = -3
+573 24 P = f"x{K}"
+588 25 Q = enum.auto() if False else "q"
+604 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
+632 29 class A2(int, enum.Enum):
+662 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
+729 31 print([m.value for m in A2], A2.W > A2.Z)
+f 286 745 1 <module>
+749 3 import enum
+g 832
+833 3 import enum
+g 835
+836 3 import enum
+g 875
+876 3 import enum
+g 878
+879 3 import enum
+g 928
+929 3 import enum
+g 931
+932 3 import enum
+g 934
+935 3 import enum
+g 983
+984 3 import enum
+g 986
+987 3 import enum

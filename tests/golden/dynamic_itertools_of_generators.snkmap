@@ -680,8 +680,8 @@ c 40 78 8 gen
 127 17 i += 1
 c 108 133 13 endless
 173 104 for x in (y + 1 for y in h):
-c 167 202 104 _genexpr_104_13_gen
-c 206 237 104 _genexpr_104_13_gen
+c 167 202 104 <genexpr>
+c 206 237 104 <genexpr>
 275 20 def show(name, h, got):
 280 21 print(name, got, next(h, "ENDED"))
 f 276 286 20 show
@@ -694,7 +694,7 @@ f 307 314 48 <lambda>
 316 80 for k, g in itertools.groupby(h, lambda x: x // 2):
 f 317 324 80 <lambda>
 326 104 for x in (y + 1 for y in h):
-f 327 331 104 _genexpr_104_13
+f 327 331 104 <genexpr>
 333 115 functools.reduce(lambda a, b: a // (2 - b), h)
 f 334 341 115 <lambda>
 343 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))

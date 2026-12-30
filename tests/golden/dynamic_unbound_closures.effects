@@ -18,8 +18,8 @@ lambda (line 26): may raise NameError, TypeError, AttributeError, ValueError, In
 b (line 34): may raise NameError; noalloc
 a (line 33): may raise NameError; may allocate: line 34 makes a function value, which allocates
 n (line 55): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 runs a dynamic operation, which may do anything
-n (line 65): noraise; noalloc
-n (line 68): noraise; noalloc
+n$2 (line 65): noraise; noalloc
+n$1 (line 68): noraise; noalloc
 a (line 74): may raise NameError; may allocate: line 75 calls a function value, which may do anything
 b (line 77): noraise; noalloc
 show (line 94): may raise NameError; noalloc

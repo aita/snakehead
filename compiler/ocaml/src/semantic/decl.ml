@@ -2829,7 +2829,7 @@ let bind_ctor (cls : cls) npos kws =
     match bind_shape (ctor_params cls) npos kws with
     | Ok ps -> Ok ps
     | Error msg -> Error (match init_source cls with
-        | `None -> cls.cname ^ "() takes no arguments"
+        | `None -> Syntax.Redefined.written_name cls.cname ^ "() takes no arguments"
         | `Own _ | `Gen _ -> ctor_shown cls ^ "()" ^ msg)
 
 (* The types a value of type [t] may be of, a union's members *)

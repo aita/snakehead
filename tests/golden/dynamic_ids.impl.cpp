@@ -30,7 +30,7 @@ _genexpr_17_77_gen::_genexpr_17_77_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L17: for: the body, to its next yield (false when it ends)
 bool _genexpr_17_77_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_17_77_gen", 17);
+    SNK_PART_OF("<genexpr>", 17);
 
     switch (tstate_1) {
     case 0:
@@ -63,7 +63,7 @@ bool _genexpr_17_77_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_17_77_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_17_77_gen", 17);
+    SNK_PART_OF("<genexpr>", 17);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -135,7 +135,7 @@ SNK_SMALL void function() {}
 
 Iterator<Any>* _genexpr_17_77_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_17_77", 17, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 17, Iterator<Any>*);
 
     return py::make<dynamic_ids::_genexpr_17_77_gen>(_gen_iter);
 }

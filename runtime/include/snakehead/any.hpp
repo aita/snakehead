@@ -640,6 +640,9 @@ E* exception_with(const A&... a)
     return e;
 }
 
+// An exception of the built-in class [d], with no args; null: [d] is none
+BaseException* make_built_in_exception(const Descriptor* d);
+
 // sys.exit(status): SystemExit(status), and SystemExit() with no args for None, as CPython's
 // sys.exit makes it (PyErr_SetObject).
 inline SystemExit* system_exit(const Any& status)

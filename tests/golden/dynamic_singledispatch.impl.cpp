@@ -38,7 +38,7 @@ _genexpr_15_50_gen::_genexpr_15_50_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L15: for: the body, to its next yield (false when it ends)
 bool _genexpr_15_50_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_15_50_gen", 15);
+    SNK_PART_OF("<genexpr>", 15);
 
     switch (tstate_1) {
     case 0:
@@ -77,7 +77,7 @@ bool _genexpr_15_50_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_15_50_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_15_50_gen", 15);
+    SNK_PART_OF("<genexpr>", 15);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -173,7 +173,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep)
 
 Iterator<Any>* _genexpr_15_50_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_15_50", 15, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 15, Iterator<Any>*);
 
     return py::make<dynamic_singledispatch::_genexpr_15_50_gen>(_gen_iter);
 }

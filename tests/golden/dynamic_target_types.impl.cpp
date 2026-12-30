@@ -94,7 +94,7 @@ _genexpr_115_13_gen::_genexpr_115_13_gen(Any _gen_iter) : _gen_iter(_gen_iter) {
 // L115: for: the body, to its next yield (false when it ends)
 bool _genexpr_115_13_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_115_13_gen", 115);
+    SNK_PART_OF("<genexpr>", 115);
 
     switch (tstate_1) {
     case 0:
@@ -127,7 +127,7 @@ bool _genexpr_115_13_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_115_13_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_115_13_gen", 115);
+    SNK_PART_OF("<genexpr>", 115);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -589,7 +589,7 @@ void numbers()
 
 Iterator<Any>* _genexpr_115_13_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_115_13", 115, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 115, Iterator<Any>*);
 
     return py::make<dynamic_target_types::_genexpr_115_13_gen>(_gen_iter);
 }

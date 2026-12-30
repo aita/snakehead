@@ -346,7 +346,7 @@ let ldelegate fx sx (s : stmt) (x : expr) (v : var option) ~what =
       [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id sub, "sent"), v))); C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ]
     | _ -> [] in
   let result = match v with
-    | Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Arrow (C.Id sub, "returned")))) ]
+    | Some v -> [ C.s (store_var v (C.Arrow (C.Id sub, "returned"))) ]
     | None -> [] in
   C.s (C.Comment (stmt_comment fx.src s.sloc))
   :: mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id sub, cx))) ])

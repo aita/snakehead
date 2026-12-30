@@ -144,7 +144,7 @@ local_gen::local_gen() {}
 // L60: try (finally): the body, to its next yield (false when it ends)
 bool local_gen::body_1(Int& out)
 {
-    SNK_PART_OF("local_gen", 59);
+    SNK_PART_OF("local", 59);
 
     switch (tstate_1) {
     case 0:
@@ -176,7 +176,7 @@ bool local_gen::body_1(Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool local_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("local_gen", 59);
+    SNK_PART_OF("local", 59);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);

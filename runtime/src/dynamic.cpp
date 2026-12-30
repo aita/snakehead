@@ -2784,9 +2784,18 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
-    if (is_func(v) && !func_obj(v)->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
-        out = func_obj(v)->wrapped;
-        return name == "__wrapped__" || object_getattr(Any(out), name, out);
+    if (is_func(v)) {   // (one that functools.wraps() gave another's names, but for those it is given itself)
+        const FuncObj* const f = func_obj(v);
+        if (!f->attrs.is_none())
+            if (const std::optional<Any> x = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(f->attrs).object())).found(str(name));
+                x && !(name == "__doc__" && !f->wrapped.is_none())) {
+                out = *x;
+                return true;
+            }
+        if (!f->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__" || name == "__doc__")) {
+            out = f->wrapped;
+            return name == "__wrapped__" || object_getattr(Any(out), name, out);
+        }
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
         const std::string_view shown = shown_name(func_obj(v)->info);
@@ -2921,6 +2930,16 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
                     return true;
                 }
         return false;   // (a class of a module that is loaded has another way: Op::SetAttr)
+    }
+    if (is_func(v)) {
+        // (what f.__name__, f.__defaults__ and the like are is the function's own: storing one is refused, not kept beside it)
+        if (name != "__doc__" && name.starts_with("__") && name.ends_with("__"))
+            return type_error("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet"), true;
+        FuncObj* const f = func_obj(v);
+        if (load(f->attrs).is_none())
+            install_extras(f, &f->attrs);
+        dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(f->attrs).object())).set(str(name), x);
+        return true;
     }
     if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr
         && find_member(v, name).table == nullptr) {
@@ -6347,6 +6366,24 @@ constexpr BytesHost bytes_host{
         return number ? eval(Op::Float, "", {a}) : Any();
     }};
 
+// The exception [made], of a class without an __init__ of its own, given its args
+Any exception_of_args(Any made, const Any* args, std::size_t n)
+{
+    if (raised())
+        return Any();
+    tuple_of<Any> given;
+    for (std::size_t i = 0; i < n; i++)
+        given.append(args[i]);
+    BaseException* const e = static_cast<BaseException*>(made.object());
+    if (n >= 2 && n <= 5 && is_instance(e, &OSError::descriptor))
+        os_error_of_args(e, given);
+    else
+        e->args_ = stored(e, static_cast<Object*>(given.object()));
+    if (n == 5 && is_instance(e, &UnicodeError::descriptor))
+        snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(e), given);
+    return made;
+}
+
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     const LargeFrame frame(s.nkw != 0 ? 1 : 0);   // (by keywords through eval(), as well)
@@ -6372,11 +6409,27 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                 return raise_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + type_attr_qualname(f.type_value()).text(); }), Any();
             return m;
         }
+        if (t == nullptr && is_subtype(f.type_value(), &BaseException::descriptor) && s.nkw == 0) {
+            if (f.type_value() == &OSError::descriptor && s.npos >= 2 && s.npos <= 5) {   // (of the class its errno has)
+                tuple_of<Any> given;
+                for (std::size_t i = 0; i < s.npos; i++)
+                    given.append(args[i]);
+                return box(static_cast<const Object*>(os_error_for(given)));
+            }
+            if (BaseException* const e = make_built_in_exception(f.type_value()); e != nullptr)
+                return exception_of_args(box(static_cast<const Object*>(e)), args, s.npos);
+        }
         if (t == nullptr || t->make == nullptr)
             return not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object"), Any();
         const std::string_view shown = t->init_name;
-        if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
-            return type_error(std::string(shown) + "() takes no arguments"), Any();
+        if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__")) {
+            if (!is_subtype(f.type_value(), &BaseException::descriptor))
+                return type_error(std::string(shown) + "() takes no arguments"), Any();
+            if (s.nkw != 0)
+                return type_error(std::string(shown) + "() takes no keyword arguments"), Any();
+            const Unrooted unrooted(held);
+            return exception_of_args(t->make(nullptr), args, s.npos);
+        }
         if (s.nkw == 0 && s.npos == t->ninit && plain_params(t->init_params, t->ninit)) [[likely]] {
             const Unrooted unrooted(held);   // (as call_bound's)
             return t->make(args);
@@ -6672,6 +6725,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return add_note_of(self, args[0]), Any();
     if (is_bound(self) && !name.starts_with("__"))
         return no_method_attribute(name), Any();
+    if (Any f; is_func(self) && object_getattr(self, name, f))
+        return raised() ? Any() : call_spec(f, s, args, held);
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         return not_yet(std::string("a method of a '") + type_name(self) + "'"), Any();
     return attribute_error(self, name), Any();

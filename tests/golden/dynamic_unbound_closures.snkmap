@@ -76,78 +76,80 @@ f 200 245 53 counted
 258 63 def either(i):
 263 64 if i:
 264 65 def n():
-266 68 def n():
-270 70 return n()
-f 259 272 63 either
-274 74 def a():
-279 75 return b()
-f 275 283 74 a
-285 77 def b():
-287 78 return 3
-291 73 def mutual(i):
-297 74 def a():
-299 77 def b():
-303 79 return a()
-f 292 305 73 mutual
-308 82 def loop(xs):
-313 83 for v in xs:
-324 84 t: int = v * 2
-327 85 if t > 4:
-328 86 u: int = t
-334 87 return t, u
-f 309 349 82 loop
-351 94 def show():
-356 95 return t
-f 352 365 94 show
-368 90 def cl(i):
-373 91 if i:
-375 92 t: int = 4
-379 94 def show():
-381 96 return show()
-f 369 383 90 cl
-386 99 def bare(i):
-391 100 t: int
-392 101 if i:
-393 102 t = 5
-397 103 return t
-f 387 405 99 bare
-408 106 def redo(i):
-410 107 t = 3
-411 109 return t
-415 5 n = 7
-430 45 print(f(), nested(), comp(), h())
-440 46 for q in (1, 0):
-445 47 try:
-447 48 print(g(q))
-l 446 450
-452 50 print(type(e).__name__, e)
-l 451 455
-459 112 for a in (0, 5):
-474 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 480
-481 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 489
-490 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 498
-499 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 507
-508 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 516
-517 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 525
-526 113 for fn in (counted, either, mutual, cl, bare, redo):
-534 114 try:
-536 115 print(fn(a))
-l 535 541
-543 117 print(type(e).__name__, e)
-l 542 547
-549 119 print(e, 'raised')
-l 548 551
-562 120 for xs in ([], [1], [3, 4]):
-570 121 try:
-572 122 print(loop(xs))
-l 571 575
-577 124 print(e)
-l 576 579
-f 416 582 1 <module>
-586 5 n = 7
+265 66 return 1
+267 68 def n():
+268 69 return 2
+272 70 return n()
+f 259 274 63 either
+276 74 def a():
+281 75 return b()
+f 277 285 74 a
+287 77 def b():
+289 78 return 3
+293 73 def mutual(i):
+299 74 def a():
+301 77 def b():
+305 79 return a()
+f 294 307 73 mutual
+310 82 def loop(xs):
+315 83 for v in xs:
+326 84 t: int = v * 2
+329 85 if t > 4:
+330 86 u: int = t
+336 87 return t, u
+f 311 351 82 loop
+353 94 def show():
+358 95 return t
+f 354 367 94 show
+370 90 def cl(i):
+375 91 if i:
+377 92 t: int = 4
+381 94 def show():
+383 96 return show()
+f 371 385 90 cl
+388 99 def bare(i):
+393 100 t: int
+394 101 if i:
+395 102 t = 5
+399 103 return t
+f 389 407 99 bare
+410 106 def redo(i):
+412 107 t = 3
+413 109 return t
+417 5 n = 7
+432 45 print(f(), nested(), comp(), h())
+442 46 for q in (1, 0):
+447 47 try:
+449 48 print(g(q))
+l 448 452
+454 50 print(type(e).__name__, e)
+l 453 457
+461 112 for a in (0, 5):
+476 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 482
+483 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 491
+492 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 500
+501 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 509
+510 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 518
+519 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 527
+528 113 for fn in (counted, either, mutual, cl, bare, redo):
+536 114 try:
+538 115 print(fn(a))
+l 537 543
+545 117 print(type(e).__name__, e)
+l 544 549
+551 119 print(e, 'raised')
+l 550 553
+564 120 for xs in ([], [1], [3, 4]):
+572 121 try:
+574 122 print(loop(xs))
+l 573 577
+579 124 print(e)
+l 578 581
+f 418 584 1 <module>
+588 5 n = 7
