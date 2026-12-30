@@ -195,4 +195,7 @@ only when an exception passes.
 **The place of an instruction taken in** can be had to the line only: the function it is of, the line in it and the lines of the calls. When the JIT's record is written out (step P1 of `bytecode-aot.md` 5.1, on
 `claude/05-bytecode-design`), a place there is a line from the function's start, a column and an operation, so the marks need the column and the operation too. Not done.
 
+**When `claude/05-baseline-jit` is merged with this**: there a word follows `LGETV`, `LSETV` and `LAPPENDV` (image version 34). `inline.ml` has its own list of the instructions that a word follows (`one_word`), and the three have to be added to it
+in the same merge, or code behind them is read wrongly.
+
 **Left for later**: methods by a class's table (`CALLV`); the port of the compiler in Python (`compiler/python/vm`), which makes the same images as long as this is off, and has to follow when it is on by default.
