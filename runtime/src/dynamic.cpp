@@ -5691,6 +5691,9 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
     for (std::size_t i = 0; i < n; i++) {
         if (mask[i] == '0')
             items.append(x[i]);
+        else if (x[i].type() == &tuple_type)   // (as it is: nothing changes it)
+            for (const Any& v : static_cast<const ListObject<Any>*>(x[i].object_unchecked())->items)
+                items.append(v);
         else
             for (const Any& v : values_of(x[i], what == "set" ? nullptr : what == "args" ? no_spread_args : no_spread))
                 items.append(v);

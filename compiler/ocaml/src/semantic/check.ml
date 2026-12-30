@@ -8206,7 +8206,7 @@ and call_global fs ?expected loc n args kws =
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
     | None ->
       let call = mk (Call (Func fn, xs, order)) fn.fsig.ret loc in
-      let rec unboxed (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> unboxed y | _ -> x in
+      let rec unboxed (x : expr) = match x.e with Call (Builtin _, [ y ], _) when x.ty = TAny -> unboxed y | _ -> x in
       match (fn.fmod, fn.name, xs) with
       (* copy.copy() of a list, or typed code's of a dict or a set: its own copy() *)
       | "copy", "copy", [ x ] when Stdmods.is_std_module "copy"
