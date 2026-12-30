@@ -1,0 +1,23 @@
+snakehead-sourcemap 1
+file infer_late_targets.cppm infer_late_targets.py
+58 6 class Box:
+file infer_late_targets.impl.cpp infer_late_targets.py
+32 7 def __init__(self):
+34 8 self.w = 1
+38 10 def place(self, x, y):
+44 11 self.x, self.y = x, str(y)
+48 12 self.lo, *self.rest = [1, 2, 3]
+63 13 self.last, self.seen = None, []
+f 39 67 10 place
+70 15 def walk(self, xs):
+74 16 for self.i, name in enumerate(xs):
+81 17 self.last = name
+84 18 self.seen.append(name)
+88 19 return self.i
+f 71 90 15 walk
+93 22 b = Box()
+100 23 b.place(1, 2.5)
+102 24 print(b.x, b.y, b.lo, b.rest, b.last)
+120 25 print(b.walk(["a", "b"]), b.i, b.last, b.seen)
+f 94 130 1 <module>
+134 22 b = Box()

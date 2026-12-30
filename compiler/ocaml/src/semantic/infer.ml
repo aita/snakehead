@@ -1495,7 +1495,7 @@ let annotated_source (r : result) (u : unit_in) =
         (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
         List.iter (fun (l, t) -> insert (target_end l) (": " ^ t)) fm.locals
       | _ -> ()) r.fns;
-  List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
+  List.iter (fun v -> if v.vu.py = u.py && not (Hashtbl.mem Late_attributes.unwritten (u.display, v.vloc)) then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in

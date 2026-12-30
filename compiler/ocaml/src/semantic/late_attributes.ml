@@ -22,20 +22,25 @@ let is_mark (ann : A.expr) = ann.desc = A.Name mark
 (* The record of the type of the attribute [f] of a class (Implicit) *)
 let key ~md cname f = "field@" ^ md ^ "." ^ cname ^ "." ^ f
 
-(* The attributes of self that a method assigns outside its nested functions, each with its statement and the hint it has there;
-   None for the statement of one that has several targets *)
+(* Where an attribute is given a value: a statement that a hint may go on, with the one it has, or a target among several, a loop's
+   or a `with`'s, where Python has no place for one (and mypy needs none) *)
+type site = On of A.stmt * A.expr option | Among of A.loc
+(* The places of the second kind, whose types are not written into the source: by the module's file and place. Lifetime: the process *)
+let unwritten : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
+(* The attributes of self that a method assigns outside its nested functions *)
 let stores (f : A.funcdef) =
   let rec target st (t : A.expr) = match t.desc with
-    | A.Attribute ({ desc = A.Name "self"; _ }, x) -> [ (x, st) ]
+    | A.Attribute ({ desc = A.Name "self"; _ }, x) -> [ (x, Option.value st ~default:(Among t.loc)) ]
     | A.Tuple ts | A.List ts -> List.concat_map (target None) ts
     | A.Starred t -> target None t
     | _ -> [] in
   let rec stmt (s : A.stmt) =
     (match s.s with
-     | A.Assign ([ t ], _) -> target (Some (s, None)) t
+     | A.Assign ([ t ], _) -> target (Some (On (s, None))) t
      | A.Assign (ts, _) -> List.concat_map (target None) ts
-     | A.AnnAssign (t, ann, Some _, _) -> target (Some (s, Some ann)) t
-     | A.AnnAssign (t, _, None, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target None t
+     | A.AnnAssign (t, ann, Some _, _) -> target (Some (On (s, Some ann))) t
+     | A.For (t, _, _, _) -> target None t
      | A.With (items, _) -> List.concat_map (fun (i : A.withitem) -> Option.fold ~none:[] ~some:(target None) i.optional_vars) items
      | A.FunctionDef _ | A.ClassDef _ -> []
      | _ -> [])
@@ -81,13 +86,17 @@ let module_ (m : A.module_) : A.module_ =
       let given = List.concat_map (fun (f : A.funcdef) -> if f.fname = "__init__" then [] else stores f) (methods c) in
       let names = List.fold_left (fun acc (x, _) -> if List.mem x acc || List.mem x taken then acc else acc @ [ x ]) [] given in
       List.filter_map (fun x ->
-          let sites = List.filter_map (fun (y, st) -> if y = x then st else None) given in
-          let hinted = List.find_map (fun (s, ann) -> Option.map (fun a -> (s, a)) ann) sites in
+          let sites = List.filter_map (fun (y, st) -> if y = x then Some st else None) given in
+          let hinted = List.find_map (function On (s, Some a) -> Some (s, a) | _ -> None) sites in
+          let bare = List.find_map (function On (s, None) -> Some s | _ -> None) sites in
           let declare (s : A.stmt) ann = { s with s = A.AnnAssign (A.mk (A.Name x) s.sloc, ann, None, true) } in
-          match hinted, sites with
-          | Some (s, ann), _ -> Some (declare s ann)
-          | None, (s, _) :: _ -> Some (declare s (A.mk (A.Name mark) s.sloc))
-          | None, [] -> None) names
+          match hinted, bare, sites with
+          | Some (s, ann), _, _ -> Some (declare s ann)
+          | None, Some s, _ -> Some (declare s (A.mk (A.Name mark) s.sloc))
+          | None, None, Among l :: _ ->
+            Hashtbl.replace unwritten (!Syntax.Diag.file, l) ();
+            Some (declare { A.s = A.Pass; sloc = l } (A.mk (A.Name mark) l))
+          | None, None, _ -> None) names
     | _ -> [] in
   (* (the assignment whose hint the class's body has now) *)
   let rec without at (s : A.stmt) = match s.s with

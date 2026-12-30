@@ -1,0 +1,5 @@
+Box.__init__: noraise; noalloc
+Box.place: may raise ValueError; may allocate: line 11 allocates a str
+Box.walk: may raise AttributeError; may allocate: line 18 appends to a list, which can allocate
+$init: may raise ValueError, AttributeError; may allocate: line 22 allocates a Box object (its field last is a str | None)
+$start: may raise ValueError, AttributeError; may allocate: line 22 calls $init, which allocates a Box object (its field last is a str | None) (line 22)
