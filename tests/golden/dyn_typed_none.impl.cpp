@@ -5508,8 +5508,7 @@ static const py::dyn::Field snk_dyn_Level_attrs_[] = {
     {"HIGH",
         [](Object* ) -> Any { return py::box(
         static_cast<Level*>(dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Level>(v, false);
-        if (py::raised()) return; dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("HIGH"); }},
 };
 static const py::dyn::Param snk_dyn_Level_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

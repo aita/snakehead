@@ -9635,6 +9635,8 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     method_overload_call fs loc c m (Option.get (method_overloads c m)) pos named (fun xs order ->
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m when dynamic_now () && (Decl.by_name m || List.memq m !Decl.valued) -> method_by_name fs loc (to_any loc b) attr args kws
+  (* (Check.typed_first: it is that call, not the method's own with the type its hint says) *)
+  | Some m when !typed_only && (Decl.by_name m || List.memq m !Decl.valued) -> error loc "which %s an object has is known only when it runs" attr
   (* typed code's call of one: so too, and the result is what the method's says *)
   | Some m when not (dynamic_now ()) && Decl.by_name m ->
     if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
@@ -14647,7 +14649,16 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   match it.e with
   (* (the members of an Enum of dynamic code: objects of the class) *)
   | TypeRef (TClass c as t) when dynamic_now () && Dynamic.is_enum_class c && not (Dynamic.is_value_enum c) ->
-    for_iterate fs iter loop (dyn_to it.loc ~target:(TList t) (dyn "builtin:list" TAny it.loc [ to_any it.loc it ]))
+    (* (each is read as one: a list of Anys says nothing of its items, and a loaded module's image has to prove what they are) *)
+    let l = iter.loc in
+    let xs = dyn_to l ~target:(TList TAny) (dyn "builtin:list" TAny l [ to_any l it ]) in
+    let member = declare_var fs l (Hidden.enum_item l) TAny in
+    Hashtbl.replace fs.local_names member.vname ();
+    let id = fresh_id () in   (* (before the body's: ids go up in the order statements run) *)
+    Hashtbl.replace pctx.stmt_ids id l;
+    loop t (fun var b ->
+        let item = { (mk_stmt (Assign (var, dyn_to l ~target:t (mk (Local member) TAny l))) l) with id } in
+        ForList (member, xs, item :: b))
   | _ ->
   let it = enum_class_value fs (settle (Raises "'NoneType' object is not iterable") it) in
   let it = match it.ty with TSet _ -> as_seq it | _ -> it in

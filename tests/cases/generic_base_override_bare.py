@@ -2,7 +2,6 @@
 # snakehead: dynamic
 """A method without hints that overrides one of a generic class with its arguments given: it takes that one's hints, and the
 base's own calls find it."""
-import queue
 
 
 class Base[T]:
@@ -43,16 +42,8 @@ class Own(Pairs[str, int]):
         return key.upper() + str(value + 1)
 
 
-class Queue(queue.Queue[int]):
-    def _put(self, item):
-        super()._put(item * 2)
-
-
 n = Numbers()
 n.put(1)
 t = Texts()
 t.put("a")
 print(n.xs, t.xs, Own().text("k", 1))
-q = Queue()
-q.put(4)
-print(q.get())

@@ -37,124 +37,124 @@ template <class T> SNK_SMALL void show(T e);
 
 template <> inline void show<UnicodeDecodeError*>(UnicodeDecodeError* e)
 {
-    SNK_DEF("show", 26, void);
+    SNK_DEF("show", 27, void);
     SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4,
             (list<str>) format_exception_only_1);
 
-    // L27: print(str(e), repr(e), f"{e}", [str(e)])
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    // L28: print(str(e), repr(e), f"{e}", [str(e)])
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
-    str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
-            SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
-    // L28: print("".join(traceback.format_exception_only(e)), end="")
+    str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    list<str> snk_u_1 = list<str>{tmp_4};  SNK_DROP(tmp_4);
+    py::print(tmp_1, tmp_2, snk_u, snk_u_1);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(28);
+    // L29: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
-            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(28);
+            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(29);
     py::print_with(" ", "", str("").join(format_exception_only_1));
-            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(28);
+            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(29);
 }
 
 template <> inline void show<UnicodeEncodeError*>(UnicodeEncodeError* e)
 {
-    SNK_DEF("show", 26, void);
+    SNK_DEF("show", 27, void);
     SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4,
             (list<str>) format_exception_only_1);
 
-    // L27: print(str(e), repr(e), f"{e}", [str(e)])
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    // L28: print(str(e), repr(e), f"{e}", [str(e)])
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
-    str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
-            SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
-    // L28: print("".join(traceback.format_exception_only(e)), end="")
+    str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    list<str> snk_u_1 = list<str>{tmp_4};  SNK_DROP(tmp_4);
+    py::print(tmp_1, tmp_2, snk_u, snk_u_1);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(28);
+    // L29: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
-            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(28);
+            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(29);
     py::print_with(" ", "", str("").join(format_exception_only_1));
-            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(28);
+            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(29);
 }
 
 template <> inline void show<py::UnicodeTranslateError*>(py::UnicodeTranslateError* e)
 {
-    SNK_DEF("show", 26, void);
+    SNK_DEF("show", 27, void);
     SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4,
             (list<str>) format_exception_only_1);
 
-    // L27: print(str(e), repr(e), f"{e}", [str(e)])
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    // L28: print(str(e), repr(e), f"{e}", [str(e)])
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
-    str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
-            SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
-    // L28: print("".join(traceback.format_exception_only(e)), end="")
+    str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    list<str> snk_u_1 = list<str>{tmp_4};  SNK_DROP(tmp_4);
+    py::print(tmp_1, tmp_2, snk_u, snk_u_1);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(28);
+    // L29: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
-            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(28);
+            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(29);
     py::print_with(" ", "", str("").join(format_exception_only_1));
-            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(28);
+            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(29);
 }
 
 template <> inline void show<OSError*>(OSError* e)
 {
-    SNK_DEF("show", 26, void);
+    SNK_DEF("show", 27, void);
     SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4,
             (list<str>) format_exception_only_1);
 
-    // L27: print(str(e), repr(e), f"{e}", [str(e)])
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    // L28: print(str(e), repr(e), f"{e}", [str(e)])
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
-    str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
-            SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
-    // L28: print("".join(traceback.format_exception_only(e)), end="")
+    str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    list<str> snk_u_1 = list<str>{tmp_4};  SNK_DROP(tmp_4);
+    py::print(tmp_1, tmp_2, snk_u, snk_u_1);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(28);
+    // L29: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
-            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(28);
+            SNK_KEEP(format_exception_only_1); SNK_DROP(e); SNK_CHECK(29);
     py::print_with(" ", "", str("").join(format_exception_only_1));
-            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(28);
+            SNK_DROP(format_exception_only_1); SNK_CHECK_GC(29);
 }
 
-// L39: lambda:
+// L41: lambda:
 struct lambda_closure_0 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L40: lambda:
+// L42: lambda:
 struct lambda_closure_1 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L41: lambda:
+// L43: lambda:
 struct lambda_closure_2 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L39: lambda:
+// L41: lambda:
 struct lambda_closure_3 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L40: lambda:
+// L42: lambda:
 struct lambda_closure_4 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L41: lambda:
+// L43: lambda:
 struct lambda_closure_5 {
     Any operator()();
 
@@ -176,7 +176,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import traceback for a
+// L4: import sys import traceback for a
 void snk_h_start();
 
 }  // namespace snk::dynamic_unicode_errors

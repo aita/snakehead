@@ -153,6 +153,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
   text there is `[WinError 6] The handle is invalid`.
+- The text of `OSError(2, "text", "a", None, "b")` begins with `[Errno 2]` on Windows too; CPython's begins there with
+  `[WinError None]`.
 - On WebAssembly a file's times have node's precision, a millisecond.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).

@@ -4181,6 +4181,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                 if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
                     if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
                         return snakehead::dyn::over_cached(d, name);
+                    if (const Word* const slot = linker.globals[static_cast<std::size_t>(g)].second; std::ranges::find(linker.members, slot) != linker.members.end())
+                        return snakehead::dyn::over_member(name);
                     *linker.globals[static_cast<std::size_t>(g)].second = x;
                     shade_word(x);
                     return;

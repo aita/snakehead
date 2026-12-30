@@ -276,7 +276,10 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          match (x.annotation, List.nth_opt bps i) with
          | None, Some { annotation = Some a; _ } -> params := (x.aloc, expr_text a) :: !params
          | _ -> ()) ps;
-     (match (f.returns, b.returns) with None, Some r -> ret := Some (expr_text r) | _ -> ())
+     (* (one that gives a value where the base's gives None keeps it: dynamic code's callers take it) *)
+     (match (f.returns, b.returns) with
+      | None, Some r when not (A.is_none_type r && Dynamic.returns_value f.body) -> ret := Some (expr_text r)
+      | _ -> ())
    | _ -> ());
   (* what the written method it overrides does not give (it may be unannotated too, as a chain of
      overrides without hints is): object's *)

@@ -1678,6 +1678,7 @@ struct Named {
     std::vector<std::pair<std::string, Func*>> funcs;
     std::vector<std::pair<std::string, VClass*>> classes;
     std::vector<std::pair<std::string, Word*>> globals;
+    std::vector<const Word*> members;   // those of the globals that are class attributes of a known type, an Enum's members: nothing is stored over one by name
     std::vector<Image*> images;
 } linker;
 
@@ -6694,6 +6695,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             slot->u = 0;
             linker.globals.emplace_back(n, slot);
         }
+        if (n.find("._dyncls_") != std::string::npos && t < im->types.size() && !im->types[t].any_value())
+            linker.members.push_back(slot);
         im->globals.push_back(slot);
         im->global_types.push_back(t);
     }
