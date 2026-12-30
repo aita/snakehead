@@ -754,7 +754,8 @@ let describe_placeholder n =
     let rec whole k = match after '#' k with "elt" | "key" | "value" | "none" | "late" when String.contains k '#' -> whole (before '#' k) | _ -> k in
     let k = whole k in
     let what =
-      if starts "local@" k then after ':' k
+      (* (a class's attribute: Class_consts) *)
+      if starts "local@" k then (let n = after ':' k in Option.value (Hashtbl.find_opt Syntax.Diag.shown_names n) ~default:n)
       else if starts "field@" k then "self." ^ after '.' k
       else "a value" in
     (match kind with

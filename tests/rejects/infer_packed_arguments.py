@@ -6,7 +6,7 @@ def g(n, *xs):
 def main() -> None:
     rest = [2, 3]
     print(g(1, 2))
-    print(g(1, *rest))
+    print(g(*rest))
 
 
 main()
