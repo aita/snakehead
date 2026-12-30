@@ -109,7 +109,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Language features CPython has and Snakehead lacks, by what they stop in CPython's own tests | a list | [docs/design/language-gaps.md](docs/design/language-gaps.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
 | The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | decided in part, not built | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
-| Bytecode that ahead of time can go through too: what it lacks, claims with a check, steps | decided in part, not built | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
+| Bytecode as the way into MIR ahead of time: weighed against the HIR; the JIT's record written out for both | the record decided, the way open | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |

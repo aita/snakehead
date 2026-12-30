@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided in part (section 11: B1 to B4 and B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: a design that was weighed; its author recommends against it for ahead of time (9.1), and the owner's word on that is open** (2026-12-30). Nothing is built. What was decided before: section 11. What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6). And: 「jitのプロファイルをaotでも使えるようにしたい」, what the JIT records is to serve ahead of time as well (5.1).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
@@ -12,18 +12,23 @@ Marks: **measured** (for this page, section 12 says how, or in the page named), 
 
 ## 1. In short
 
+**The result, by the owner's measure** (「設計が上がって大きなメリットがなければhirからmirを変換する」: without a large advantage in the design, the HIR is translated to MIR): **bytecode has no large advantage for ahead of time, so I recommend the way from the HIR** (9.1). It gives no faster code, and takes
+about twice the work or more, since nothing may be lost. This turns round what this page recommended before that requirement and that measure. What stays worth doing by itself is in 9.2: the natives' signatures, and the JIT's record, which both routes read in the HIR.
+
+The rest of the page is the design that was weighed, kept for its measurements, and for the case that images without source are to be compiled some day.
+
 - **Most of it is there.** In code without dynamic operations a walk forward finds the full type of 90% of the registers that are read, from today's image. Nearly all of the rest has four causes, each of them small (section 2).
 - **What costs speed when it is lost is the ranges of ints**: C++ without them takes 1.35 times as long, up to 3.1. But most of them come from the function itself, and `ranges` of `mir-step3.md` finds such ranges on MIR
   again. Escapes were worth 1%.
 - **Nothing may be lost** (the owner's requirement). Section 6 lists all that the route to C++ uses, 34 kinds of facts over the whole program among it, and where each is to be: in the instructions, in the image, in the facts, or found again. A test compares the two routes fact by fact.
 - **What the VM cannot run, bytecode can still say.** All 109 programs that the VM refuses for `threading` compile to bytecode once ten functions of the runtime have a name there (**measured**). So ahead of time gets a *full image*, in the same
   instructions, that the VM need not run (6.1): typed sets, any dict, threads, `ffi`, hosts. Ahead of time does not wait for the VM.
-- **I recommend one rich form from the generator, and a translator in the compiler that makes the VM's image of it** (6.4), in place of two modes. Translating while the VM loads would cost little time, but the VM, its check and boards would have to be rebuilt.
+- **If bytecode is taken: one rich form from the generator, and a translator in the compiler that makes the VM's image of it** (6.4), in place of two modes. Translating while the VM loads would cost little time, but the VM, its check and boards would have to be rebuilt.
 - **Three kinds of information, kept apart by the format**: *meaning* (the VM relies on it, a type check proves it), *claims* (each with a rule that proves it in one pass; ahead of time alone reads them, after the proof) and *hints*
   (they choose a test, never replace one). **What no rule can prove can only be a hint.**
 - **The VM's image need not change.** Claims, finer types and what the VM has no form for are in the full image, which the VM never sees. So the interpreter and the JIT cannot get slower.
 - **What the JIT records while a program runs is written to a file, and both routes ahead of time read it** (the owner's requirement; 5.1): a profile, of hints. It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
-- **Decided: bytecode is the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
+- **Decided at first (B1), and to be decided again by the measure above: bytecode as the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
 
 ## 2. What the image says about types today
 
@@ -314,15 +319,17 @@ For **MIR** two things stay: the counts go along as hints of blocks, and an imag
 - **The build says how much was used**: "412 of 430 functions, 96% of the calls", and warns below half. An old profile is slow in silence otherwise.
 - **A build stays repeatable**: the profile is an input like a source file, its digest is in the build cache's key, and its text is sorted, so that it can be kept beside the source and compared. A build never takes one that it was not given.
 
-**When.** Before the full image and apart from it, since the route to C++ gains at once:
+**When.** Decided by the owner (2026-12-30): 「記録と書き出しは 0.5、C++ は測ってから決める」, P0 and P1 in 0.5, P2 after a measurement. It waits for no full image, and is the same whichever way leads to MIR:
 
 | | step | when | goes on if |
 |---|---|---|---|
 | P0 | **the record in the VM** (jit.md 9.9, step 1), with ints' sizes and "more than four" | 0.5 | the JIT and the interpreter are not slower by section 7's rule, with recording off and on |
 | P1 | **writing it out**, the table of places, the reader that makes the profile | 0.5, after P0 | two runs of a program give the same text but for counts; over the corpora every recorded `pc` has one place, or is named as the compiler's own; the freed code's cells are there |
-| P2 | **the route to C++ reads it**, in the HIR: first the order and choice of classes and the loops' kinds, then versions of functions | 0.5 or 0.6; the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
-| P3 | **the full image has it too** | with step 3 of section 10, no work of its own but the counts | the ledger (6.3) has what the profile gave, by both routes |
+| P2 | **the route to C++ reads it**, in the HIR: first the order and choice of classes and the loops' kinds, then versions of functions | **decided once its gain is measured with P1's records**; the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
+| P3 | **MIR has it too**: from the HIR at once, by the full image if there is one | with ahead of time by MIR, no work of its own but the counts | the ledger (6.3) has what the profile gave, by both routes |
 | P4 | raw records on MIR, for images without source; the JIT starts warm | with step 6; after the optimising JIT | |
+
+**To measure for P2**, before it is built: for the programs without hints of are-we-fast-yet, how many of the `Any` operations that ran, weighted by the counts, met one class or kind, and for how many of these the compiler's own guess was missing or wrong; then two of the programs with their C++ edited by hand.
 
 P0 and P1 are one piece of work with the JIT's plan, and no second one. **Not known: what it gains.** jit.md's step 0 asks the same first. With hints the 12 programs run 3.01 times as fast compiled ([jit.md](jit.md) 9.9), which bounds what better types can do, not what tests reach of it.
 
@@ -496,7 +503,7 @@ The check is not in these times; B has to check the rich form first where it com
 **All three come nearer to the HIR**, which is the price of the requirement. What still tells the rich form from the HIR: a flat flow of control, evaluation order done, natives with names and signatures, and types that a check proves in one pass. That is what MIR's front end and a loader need, and the HIR has none of it. If the
 gate of section 10 fails, B has cost the most, since the VM was rebuilt for it. A and C leave the VM alone.
 
-**I recommend C.**
+**Of these three I recommend C.** Whether any of them is worth it is 9.1's question.
 
 - It has what the redesign is for: one form, one generator without two modes, nothing that can drift apart. And it does not touch the VM, the JIT, boards or a load's time.
 - **It leaves B open.** The VM is to be written in Snakehead in the end (`mir-routes.md`, R2), and the translator is Python then. The same code can be linked into a VM, for loaded modules on a desktop, so that one file is shipped. It is the time to decide on B, with the cost above known.
@@ -505,6 +512,22 @@ gate of section 10 fails, B has cost the most, since the VM was rebuilt for it. 
 - **When A would be right**: if the gate were near and the full image a trial. It has the least to build at first, and is the worst to keep.
 
 With C, "the full image" of this page is the rich form, step 1 of section 10 builds the translator in place of a second mode, and its first condition is the byte for byte test. Nothing of B1 to B4 and B6 changes.
+
+### 6.5 Where calls are taken in
+
+Small functions in the place of their calls (`bytecode-opt.md`, on `claude/05-inline`) wait for this page's outcome. That pass gives the VM 1.11 times the speed without hints and 1.17 with, on 32 programs, in the JIT.
+
+| | where the pass is | what ahead of time sees |
+|---|---|---|
+| **from the HIR** (9.1) | in the VM's generator, on its own code before it is written, as `bytecode-opt.md` proposes for its next step | nothing of it: MIR takes calls in by itself, by its own measure of size; C++ leaves it to clang (`small.ml`) |
+| A | in the VM's mode alone | nothing |
+| B | in the VM, after it has translated; so it costs time at each load | nothing |
+| C | in the translator, last | nothing |
+
+**It never belongs in what ahead of time reads.** A call that is gone can hardly be made again; the limit of 60 instructions is the VM's; and marks for tracebacks and the types of registers would have to be understood by every reader. Doing it once in the HIR for all was looked at too: a traceback's lines and
+the depth of recursion would then be each back end's to repair, where today clang and MIR have them for nothing.
+
+**So it depends on no choice here**: in each case it is a last step on the way to the VM's image. It can be decided for 0.5 as it stands, with one condition from 5.1: an instruction that was taken in keeps the place in the source it came from, for the JIT's record.
 
 ## 7. The interpreter and the JIT do not get slower
 
@@ -556,21 +579,74 @@ The full image has the same version and another form. Each kind of facts has a v
 | **what it holds back** | nothing | each change of the bytecode has one more user; the VM's needs (256 registers, small images) press on ahead of time |
 | **speed in the end** | the best possible | *est.* the same where types and ranges come back; 6.3 has to show it |
 
-**Decided (B1): bytecode as the only way into MIR**, for four reasons. The JIT's front end has to exist, and all that is mended for ahead of time is a gain for it. The ranges, the largest loss, come back mostly by a pass that the JIT wants as well. The interpreter is a reference
-that can be run on each function. And C++ from the HIR stays, so whatever bytecode cannot do has a way.
+### 9.1 Is there a large advantage? No
+
+The owner's measure is whether bytecode, in two forms or redesigned, is much better for ahead of time than translating the HIR to MIR. **What gets better, and by how much:**
+
+| hoped for | by how much | large? |
+|---|---|---|
+| **faster programs** | not at all. The passes on MIR and the back end are the same, and the facts are at best the same. Where a row of 6.2 stays open, slower | **no** |
+| **one front end, not two** | some 4,000 to 6,000 lines not written (*est.*; the VM's generator, which does the same kind of work, has 5,100) | real, but eaten up by the next table |
+| **the checks**: a wrong fact is found | a fault of the compiler's found in the build and not in a program. No such fault is known to have been the reason for anything here, and the HIR's facts have checkers as well: certificates (`tests/certificates.py`), `formal/` | middle |
+| **images without source** compiled ahead of time | the one thing that the HIR's way cannot do. Nobody has asked for it: shipped native modules are not planned ([loading.md](loading.md), 5), and extensions are bytecode for the VM | none today |
+| **the VM as a reference** for the same code | the VM and C++ give the results to compare with in both cases; bytecode allows it function by function | small |
+| **shared with the JIT**: `py`'s operations, passes, back end | shared in both cases, since they meet in `py` (`mir-routes.md`, section 1) | none |
+| **the JIT's record** | read in the HIR in both cases (5.1) | none |
+
+**What it takes** (lines, *est.*, but for what is there; Python, and OCaml where the reference needs it):
+
+| | from the HIR | from bytecode, by C of 6.4 |
+|---|---|---|
+| front end to MIR | 4,000 to 6,000, new | 3,000 to 4,000 (633 are there, for a part of the instructions). The JIT needs perhaps half of it in any case |
+| the generator's changes | 0 | 1,000 to 2,000, in two languages |
+| the translator to the VM's image | 0 | 800 to 1,500, in two languages |
+| the facts written, and their check | 0: they are read from memory | 2,000 to 3,000 (`verify.cpp` has 2,400) |
+| analyses for calls, escapes, ownership, roots, threads | **0**: they are there for the HIR, 12,900 lines with their lowering's part, and ported to Python in large part | 3,000 to 5,000, written again for bytecode |
+| signatures of natives and built-ins | needed | needed |
+| tests | the corpus by three ways | the same, the ledger, images broken on purpose |
+| **together** | **4,000 to 6,000** | **10,000 to 15,500**, of which the JIT needs about 2,000 |
+
+Lines are a poor measure and these are guesses; but each row of the right column is there because of the way through bytecode, and the largest ones because of the requirement that nothing be lost. From the HIR nothing is lost to begin with.
+
+**So: no large advantage, and I recommend the HIR to MIR**, as `mir-routes.md` had it (section 4, step 5).
+
+**Why this page said otherwise.** Its first recommendation took it that little had to be carried, as the ranges come back on MIR, and that what does not may be slower. Then the one front end was worth it. Once nothing may be lost, the saving is spent several times over. The page's own measurements support this: by speed alone half of 6.2
+would not have been needed.
+
+**What would turn it round again**: images without source that have to be compiled, for a store or a console where a plug-in comes as an image; or an optimising JIT that turns out to need the rich form for itself. The first would be a reason for 6.4's C, and steps 0 to 2 of section 10 would be the start.
+
+**What is not known**: the size of a front end from the HIR. A trial on `bench/vm_jit/typed.py`'s seven functions, as `mir-step3.md` did it from bytecode, would show it early, and by the test that joins the ways: the same function by both, the same results.
+
+### 9.2 What stays, whichever way is taken
+
+| | why |
+|---|---|
+| **the table of instructions and natives with types and effects** (4.4; step 0) | the JIT's front end has 4 natives by hand and `verify.cpp` 224 of 585; the HIR's built-ins need the same signatures for MIR |
+| **the JIT's record**: P0, P1, and P2 after its measurement (5.1) | the owner's requirement; the HIR's way makes it simpler |
+| **`self`'s type** in a generated `__init__`; `for` over bytes without a list | the JIT and the VM gain |
+| **the ledger** (6.3) | C++ and MIR from the HIR ask the same analyses, so it is a cheap test that MIR's front end asks for all of them |
+| calls taken in (6.5) | apart from all this |
+
+`FIX` (B5) is as before: for the interpreter and boards alone. The full image, claims, their check, the translator and typed sets *for ahead of time's sake* are not built. Whether the VM gets typed sets for its own speed is a question by itself.
+
+### 9.3 For and against bytecode, as weighed before
+
+**The case for it** (B1 was decided on this): the JIT's front end has to exist, and all that is mended for ahead of time is a gain for it. The ranges, the largest loss, come back mostly by a pass that the JIT wants as well. The interpreter is a reference that can be run on each function. And C++ from the HIR stays.
 
 **What speaks against it, honestly**
 
 1. **If the best code ahead of time is all that counts, the HIR is the better source.** Bytecode is a form made for an interpreter, and ahead of time then undoes a part of it. I would choose the HIR if no JIT on MIR were planned.
 2. **The requirement of section 6 takes away a part of the advantage.** To say all, bytecode becomes nearly as rich as the HIR, the generator gets a second mode, and some 10 analyses are written again for it. From the HIR all of this is there. What is left on bytecode's side is the one front end,
-   the check, and images without source. I still recommend it, with less of a margin than before.
+   the check, and images without source. 9.1 weighs that.
 3. **For code that the VM cannot run the reference is C++**, as it would be from the HIR.
 4. **Claims are easy to add and hard to be rid of.** Each is code in two compilers and a check. By the requirement they go in all the same, so each needs its row, its rule and its test.
 5. **It changes a proposal**: `mir-routes.md` has "the HIR to `py`" as step 5 of section 4. [jit.md](jit.md) 9.4 says "Proofs do not go in" the image; the VM's image keeps to that.
 
-**Not recommended: both ways into MIR**, or the HIR as JSON inside the image (15 times the source's size) for ahead of time to read. The first is the most work, and the second is the HIR's way with a detour.
+**Not recommended in any case**: the HIR as JSON inside the image (15 times the source's size) for ahead of time to read, which is the HIR's way with a detour.
 
 ## 10. Steps, and what each has to show
+
+These are the steps of the way through bytecode. If 9.1 is followed, step 0 is left of them, and P0 to P2 of 5.1.
 
 The profile has steps of its own, P0 to P4 in 5.1, which wait for none of these but P3. Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
 
@@ -595,21 +671,25 @@ The gate says whether to go on, and step 4's condition whether the requirement i
 
 By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「推し通りにして」, as recommended.
 
+The measure of 9.1 came after these answers. If the HIR's way is taken, B1 is replaced and B2 to B4 have no object; B6 is then the VM's own question.
+
 - **B1. One way into MIR: decided**, from bytecode, for the JIT and for ahead of time, with the gate after step 3 (section 10). It takes the place of step 5 of `mir-routes.md`, section 4. C++ from the HIR stays.
 - **B2. Claims for ahead of time alone, each with its check: decided.** When it was asked they stood in the image; where they stand is B7.
 - **B3. Ahead of time checks every image, its own compiler's too: decided.**
 - **B4. No promise for old images: decided.** They are compiled again for each version, as today.
 - **B6. Typed sets and dicts in the VM after the gate: decided.**
 
+**Decided since:** the JIT's record and writing it out in 0.5, C++ after a measurement (5.1).
+
 **Open:**
 
+- **B9. The way to MIR for ahead of time: from the HIR?** By the owner's measure I recommend yes (9.1). B7 and B8 then fall away.
 - **B7. Where the information is.** I recommend: what has to be believed in the **full image**, a file that only ahead of time reads (4.2, 6.1), and the recorded run's **profile** as a second file, of hints (section 5). Before the requirement I had recommended a file of facts beside the VM's image. That
   is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
 - **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
   interpreter's and the boards' gain, and I recommend it only if that is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
-- **B8. Who makes the VM's image?** A: a second mode of the generator; B: the VM, while it loads one rich form; C: a translator in the compiler, from the same rich form. I recommend C (6.4). It is the ground of step 1, so it comes before that.
-- **What is open of the profile** (5.1): the options' names, and whether P2 is 0.5's or 0.6's. That the JIT's record serves ahead of time, C++ included, is the owner's requirement and no question.
-- **B6 stays as decided**: the VM gets typed sets and dicts after the gate. Their names, signatures and types come in step 1, for the full image.
+- **B8. Who makes the VM's image?** A: a second mode of the generator; B: the VM, while it loads one rich form; C: a translator in the compiler, from the same rich form. I recommend C (6.4), if bytecode is taken.
+- **What is open of the profile** (5.1): the options' names. That the JIT's record serves ahead of time, C++ included, is the owner's requirement and no question.
 
 No step is begun.
 
