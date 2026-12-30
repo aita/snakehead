@@ -653,13 +653,13 @@ and note_ordinary loc = let file = !Syntax.Diag.file in if not (List.mem loc (Ha
 
 (* [f ()] by the rules of an ordinary module; None, and nothing is narrowed by it, where that stops *)
 and as_ordinary : 'a. fscope -> (unit -> 'a) -> 'a option = fun fs f ->
-  let narrowed = fs.narrowed and file = !Syntax.Diag.file and captured = captures_kept fs in
+  let narrowed = fs.narrowed and file = !Syntax.Diag.file and captured = captures_kept fs and texts = !Effects.runtime_text in
   typed_only := true;
   match Fun.protect ~finally:(fun () -> typed_only := false) f with
   | x -> Some x
   | exception Syntax.Diag.Error (l, m) ->
     if Dynamic.why_ordinary then prerr_endline (Printf.sprintf "%s:%d:%d: not as an ordinary module has it: %s" file l.line (l.col + 1) m);
-    captured (); fs.narrowed <- narrowed; Syntax.Diag.file := file; Anys.suspect := None; None
+    Effects.runtime_text := texts; captured (); fs.narrowed <- narrowed; Syntax.Diag.file := file; Anys.suspect := None; None
 
 (* An object of a class of dynamic code's own standard modules (its Counter, its deque): what is done with it is found when it runs *)
 and of_dynamic_std (t : ty) =
@@ -1983,6 +1983,7 @@ and boxed_anys (x : expr) =
   match x.ty with
   | (TList _ | TTuple _ | TTupleOf _ | TDict _) as t when dynamic_now () && mentions_any t && dyn_boxable [ x ] -> to_any x.loc x
   | t when dynamic_now () && (shows_any t || may_be_object t) && dyn_boxable [ x ] -> to_any x.loc x
+  | t when !typed_only && may_be_object t -> ignore (known_when_run x.loc "what the text of a union raises"); x
   | _ -> x
 
 (* f"...": its literal parts and replacement fields *)
@@ -6208,6 +6209,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
       let x = as_bound (check_any fs a) in
       (* a list[Any] or a tuple of Anys of dynamic code: printed as an Any *)
       let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny || shows_any x.ty || may_be_object x.ty) && dyn_boxable [ x ] then to_any x.loc x else x in
+      if !typed_only && may_be_object x.ty then ignore (known_when_run x.loc "what the text of a union raises");
       (* an Any of dynamic code: its text made by print, after every argument, as for a value *)
       let x = as_text x in
       if not (dyn_any [ x ]) then (no_any x "printing it"; printable_check a.A.loc x.ty);

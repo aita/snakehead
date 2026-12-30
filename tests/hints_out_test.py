@@ -35,7 +35,6 @@ FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
-    "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
@@ -102,7 +101,7 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/decorators_methods", "cases/decorators_methods_overrides",
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
-        "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
         "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),

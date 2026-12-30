@@ -8,7 +8,8 @@ For each program of tests/cases and tests/infer without the line that compiles, 
 `snakehead hir --dynamic` print the same document, so both back ends are given the same program. The
 others are listed: in CONVERTS an int reaches a float whose type no hint gives, which an ordinary
 module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
-runs (`2 ** k` of an int without a hint, a SystemExit's code), which an ordinary module takes for one.
+runs (`2 ** k` of an int without a hint, a SystemExit's code, a struct format that is no constant, what a function
+whose result is a TypeIs[T] says without being the test itself), which an ordinary module takes for one.
 """
 
 import subprocess
@@ -22,7 +23,8 @@ ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MARKER = "# snakehead: dynamic"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py", "union_equal_nested.py"}
-WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "released_int_slots.py", "sequences.py", "std_sys.py", "system_exit.py"}
+WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "isinstance_members_below.py", "released_int_slots.py", "sequences.py", "std_struct_formats.py", "std_sys.py", "system_exit.py",
+            "type_is.py"}
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:

@@ -181,8 +181,8 @@ class B:
 b = B()
 getattr(b, "do_" + "x")(1)  #! unchecked-any
 === decorator
-def deco(f):  #! untyped && untyped
-    def inner(*a):  #! untyped does not see what calls
+def deco(f):  #! untyped the result of deco is an Any
+    def inner(*a):  #! untyped the result of inner is an Any
         return f(*a)
     return inner
 @deco
@@ -224,7 +224,7 @@ def f(q):  #! untyped nothing
     return r
 print("a")
 === identity
-def deco(f):  #! untyped
+def deco(f):
     return f
 @deco
 def g(n: int) -> int:
