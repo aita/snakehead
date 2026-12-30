@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Measures the standard library: python bench/stdlib/measure.py [names of files, as csv] > table.
 
 Each file runs under CPython 3.14, PyPy and Snakehead (typed, and as dynamic code), two

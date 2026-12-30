@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 from collections import ChainMap, OrderedDict, defaultdict, deque
 from typing import NamedTuple
 

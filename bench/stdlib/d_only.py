@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 """What only dynamic code has: functools.partial, operator's getters, bisect with a key."""
 import bisect

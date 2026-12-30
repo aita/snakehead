@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 from harness import run
 
 WORDS = ["alpha", "beta", "gamma", "delta"] * 25

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Times one operation of a module: nanoseconds per operation, the best of several runs."""
 import time
 from collections.abc import Callable
