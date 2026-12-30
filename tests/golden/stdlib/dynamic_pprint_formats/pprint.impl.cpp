@@ -352,10 +352,10 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
     Any typ = py::dyn::unbound();
     Any p = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, objid,
-                    rep, max_width, typ, p, (Any) tmp_2, (Any) _recursion_1, (Any) tmp_3,
-                    (Int) tmp_4, (Any) tmp_6, (Any) value_1, (Any) tmp_9, (Any) value_2,
-                    (Any) tmp_12, (Any) value_3, (Any) value_4, (Any) tmp_17, (Any) value_5,
-                    (Any) tmp_22);
+                    rep, max_width, typ, p, (Any) tmp_2, (Any) _recursion_1, (Any) value_1,
+                    (Int) tmp_5, (Any) tmp_7, (Any) value_2, (Any) tmp_10, (Any) value_3,
+                    (Any) tmp_13, (Any) value_4, (Any) value_5, (Any) tmp_18, (Any) value_6,
+                    (Any) tmp_23);
     objid = py::dyn::id_of(object);  SNK_KEEP(objid); SNK_CHECK(229);
     // L230: if objid in context:
     //           stream.write(_recursion(object))
@@ -378,9 +378,42 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
         return;
     }
     rep = _repr(object, context, level);  SNK_KEEP(rep); SNK_CHECK(235);
-    // L236: max_width = self._width - indent - allowance
-    Any tmp_3 = py::dyn::sub(this->_width, indent);  SNK_KEEP(tmp_3); SNK_CHECK(236);
-    max_width = py::dyn::sub(tmp_3, allowance);  SNK_KEEP(max_width); SNK_CHECK(236);
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        const Any _width_2 = this->_width;
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(_width_2, indent, left_1, right_1))
+            break;
+        const double real_6 = left_1 - right_1;
+        double real_7 = 0.0;
+        if (!py::dyn::quick_real(allowance, real_7))
+            break;
+        const double real_8 = real_6 - real_7;
+        value_1 = py::box(real_8);
+        quick_1 = true;
+        break;
+    }
+    while (!quick_1) {
+        const Any _width_3 = this->_width;
+        Any sum_1 = {};
+        if (!py::dyn::quick_sub(_width_3, indent, sum_1))
+            break;
+        Any sum_2 = {};
+        if (!py::dyn::quick_sub(sum_1, allowance, sum_2))
+            break;
+        value_1 = sum_2;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1);
+    if (!quick_1) {
+        Any tmp_3 = py::dyn::sub(this->_width, indent);  SNK_CHECK(236);
+        Any tmp_4 = py::dyn::sub(tmp_3, allowance);  SNK_CHECK(236);
+        value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(236);
+    }
+    max_width = value_1;  SNK_KEEP(max_width);
     // L237: if len(rep) > max_width:
     //           typ = type(object)
     //           p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
@@ -391,83 +424,83 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
     //               p(object, stream, indent, allowance, context, level + 1)
     //               del context[objid]
     //               return
-    Int tmp_4 = py::dyn::len(rep);  SNK_KEEP(tmp_4); SNK_CHECK(237);
-    bool tmp_5 = py::dyn::gt(py::box(tmp_4), max_width);  SNK_CHECK(237);
-    if (tmp_5) {
+    Int tmp_5 = py::dyn::len(rep);  SNK_KEEP(tmp_5); SNK_CHECK(237);
+    bool tmp_6 = py::dyn::gt(py::box(tmp_5), max_width);  SNK_CHECK(237);
+    if (tmp_6) {
         typ = py::dyn::type_of(object);  SNK_KEEP(typ); SNK_CHECK(238);
         // L239: p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
         //            self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
         //            self._pprint_set if typ is set or typ is frozenset else None)
-        Any tmp_6 = py::box(&py::dict_type);  SNK_KEEP(tmp_6); SNK_CHECK(239);
-        bool tmp_7 = py::dyn::is_same(typ, tmp_6);  SNK_CHECK(239);
-        Any value_1;  SNK_KEEP(value_1);
-        if (tmp_7) {
-            Any tmp_8 = py::dyn::getattr(site_pprint_dict_1, py::box(this));  SNK_CHECK(239);
-            value_1 = tmp_8;  SNK_KEEP(value_1);
+        Any tmp_7 = py::box(&py::dict_type);  SNK_KEEP(tmp_7); SNK_CHECK(239);
+        bool tmp_8 = py::dyn::is_same(typ, tmp_7);  SNK_CHECK(239);
+        Any value_2;  SNK_KEEP(value_2);
+        if (tmp_8) {
+            Any tmp_9 = py::dyn::getattr(site_pprint_dict_1, py::box(this));  SNK_CHECK(239);
+            value_2 = tmp_9;  SNK_KEEP(value_2);
         } else {
-            Any tmp_9 = py::box(&py::list_type);  SNK_KEEP(tmp_9); SNK_CHECK(239);
-            bool tmp_10 = py::dyn::is_same(typ, tmp_9);  SNK_CHECK(239);
-            Any value_2;  SNK_KEEP(value_2);
-            if (tmp_10) {
-                Any tmp_11 = py::dyn::getattr(site_pprint_list_1, py::box(this));  SNK_CHECK(239);
-                value_2 = tmp_11;  SNK_KEEP(value_2);
+            Any tmp_10 = py::box(&py::list_type);  SNK_KEEP(tmp_10); SNK_CHECK(239);
+            bool tmp_11 = py::dyn::is_same(typ, tmp_10);  SNK_CHECK(239);
+            Any value_3;  SNK_KEEP(value_3);
+            if (tmp_11) {
+                Any tmp_12 = py::dyn::getattr(site_pprint_list_1, py::box(this));  SNK_CHECK(239);
+                value_3 = tmp_12;  SNK_KEEP(value_3);
             } else {
-                Any tmp_12 = py::box(&py::tuple_type);  SNK_KEEP(tmp_12); SNK_CHECK(240);
-                bool tmp_13 = py::dyn::is_same(typ, tmp_12);  SNK_CHECK(240);
-                Any value_3;  SNK_KEEP(value_3);
+                Any tmp_13 = py::box(&py::tuple_type);  SNK_KEEP(tmp_13); SNK_CHECK(240);
+                bool tmp_14 = py::dyn::is_same(typ, tmp_13);  SNK_CHECK(240);
+                Any value_4;  SNK_KEEP(value_4);
                 if (
-                        tmp_13) {
-                    Any tmp_14 = py::dyn::getattr(site_pprint_tuple_1, py::box(this));
+                        tmp_14) {
+                    Any tmp_15 = py::dyn::getattr(site_pprint_tuple_1, py::box(this));
                             SNK_CHECK(240);
-                    value_3 = tmp_14;  SNK_KEEP(value_3);
+                    value_4 = tmp_15;  SNK_KEEP(value_4);
                 } else {
-                    bool tmp_15 = py::dyn::is_same(typ, py::box(&py::StrObject::descriptor));
+                    bool tmp_16 = py::dyn::is_same(typ, py::box(&py::StrObject::descriptor));
                             SNK_CHECK(240);
-                    Any value_4;  SNK_KEEP(value_4);
-                    if (tmp_15) {
-                        Any tmp_16 = py::dyn::getattr(site_pprint_str_1, py::box(this));
+                    Any value_5;  SNK_KEEP(value_5);
+                    if (tmp_16) {
+                        Any tmp_17 = py::dyn::getattr(site_pprint_str_1, py::box(this));
                                 SNK_CHECK(240);
-                        value_4 = tmp_16;  SNK_KEEP(value_4);
+                        value_5 = tmp_17;  SNK_KEEP(value_5);
                     } else {
-                        Any tmp_17 = py::box(&py::set_type);  SNK_KEEP(tmp_17); SNK_CHECK(241);
-                        bool tmp_18 = py::dyn::is_same(typ, tmp_17);  SNK_CHECK(241);
+                        Any tmp_18 = py::box(&py::set_type);  SNK_KEEP(tmp_18); SNK_CHECK(241);
+                        bool tmp_19 = py::dyn::is_same(typ, tmp_18);  SNK_CHECK(241);
                         bool or_1 =
-                                tmp_18;
+                                tmp_19;
                         if (!or_1) {
-                            Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj",
+                            Any tmp_20 = py::dyn::run(py::dyn::Op(49), "typeobj",
                                     {py::box(str("frozenset"))});  SNK_CHECK(241);
-                            bool tmp_20 = py::dyn::is_same(typ, tmp_19);  SNK_CHECK(241);
-                            or_1 = tmp_20;
+                            bool tmp_21 = py::dyn::is_same(typ, tmp_20);  SNK_CHECK(241);
+                            or_1 = tmp_21;
                         }
-                                SNK_DROP(tmp_17);
-                        Any value_5;  SNK_KEEP(value_5);
+                                SNK_DROP(tmp_18);
+                        Any value_6;  SNK_KEEP(value_6);
                         if (or_1) {
-                            Any tmp_21 = py::dyn::getattr(site_pprint_set_1, py::box(this));
+                            Any tmp_22 = py::dyn::getattr(site_pprint_set_1, py::box(this));
                                     SNK_CHECK(241);
-                            value_5 = tmp_21;  SNK_KEEP(value_5);
+                            value_6 = tmp_22;  SNK_KEEP(value_6);
                         } else {
-                            value_5 = Any();  SNK_KEEP(value_5);
+                            value_6 = Any();  SNK_KEEP(value_6);
                         }
-                        value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
+                        value_5 = value_6;  SNK_KEEP(value_5); SNK_DROP(value_6);
                     }
-                    value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                    value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
                 }
-                        SNK_DROP(tmp_12);
-                value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+                        SNK_DROP(tmp_13);
+                value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
             }
-                    SNK_DROP(tmp_9);
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    SNK_DROP(tmp_10);
+            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
         }
-        p = value_1;  SNK_KEEP(p);
+        p = value_2;  SNK_KEEP(p);
         if (!p.is_none()) {
             py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK(243);
             // L244: p(object, stream, indent, allowance, context, level + 1)
-            Any tmp_22 = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(tmp_22); SNK_CHECK(244);
-            py::dyn::call(p, {object, stream, indent, allowance, context, tmp_22});  SNK_CHECK(244);
-            py::dyn::run(py::dyn::Op(46), "", {context, objid});  SNK_DROP(tmp_22); SNK_CHECK(245);
+            Any tmp_23 = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(tmp_23); SNK_CHECK(244);
+            py::dyn::call(p, {object, stream, indent, allowance, context, tmp_23});  SNK_CHECK(244);
+            py::dyn::run(py::dyn::Op(46), "", {context, objid});  SNK_DROP(tmp_23); SNK_CHECK(245);
             return;
         }
-                SNK_DROP(tmp_6, value_1);
+                SNK_DROP(tmp_7, value_2);
     }
     static_cast<void>(py::dyn::is_exactly_plainly<Output_>(stream)
             ? (py::dyn::as_a<Output_>(stream)->write(rep) , Any())
@@ -825,17 +858,55 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
                 j = _dyn_j_315_16;  SNK_KEEP(j);
                 part = _dyn_part_315_16;  SNK_KEEP(part);
                 candidate = py::dyn::add(current, part);  SNK_KEEP(candidate); SNK_CHECK(316);
-                // L317: if j == len(parts) - 1 and i == len(lines) - 1:
-                //           max_width2 -= allowance
-                Int tmp_9 = py::dyn::len(parts);  SNK_KEEP(tmp_9); SNK_CHECK(317);
-                bool tmp_10 = py::dyn::eq(j, py::box(tmp_9 - 1));  SNK_CHECK(317);
-                if (tmp_10) {
-                    Int tmp_11 = py::dyn::len(lines);  SNK_KEEP(tmp_11); SNK_CHECK(317);
-                    bool tmp_12 = py::dyn::eq(i, py::box(tmp_11 - 1));  SNK_CHECK(317);
-                    if (tmp_12) {
-                        max_width2 = py::dyn::isub(max_width2, allowance);
-                                SNK_KEEP(max_width2); SNK_CHECK(318);
+                bool value_1;
+                bool quick_2 = false;
+                while (!quick_2) {
+                    std::int64_t size_1 = 0;
+                    if (!py::dyn::quick_length(parts, size_1))
+                        break;
+                    std::int64_t n_1 = 0;
+                    if (!py::quick_sub(size_1, 1, n_1))
+                        break;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(j, py::box(Int(n_1)), is_1))
+                        break;
+                    if (is_1) {
+                        std::int64_t size_2 = 0;
+                        if (!py::dyn::quick_length(lines, size_2))
+                            break;
+                        std::int64_t n_2 = 0;
+                        if (!py::quick_sub(size_2, 1, n_2))
+                            break;
+                        bool is_2 = false;
+                        if (!py::dyn::quick_eq(i, py::box(Int(n_2)), is_2))
+                            break;
+                        if (is_2) {
+                            value_1 = true;
+                            quick_2 = true;
+                            break;
+                        }
+                        value_1 = false;
+                        quick_2 = true;
+                        break;
                     }
+                    value_1 = false;
+                    quick_2 = true;
+                    break;
+                }
+                if (!quick_2) {
+                    Int tmp_9 = py::dyn::len(parts);  SNK_KEEP(tmp_9); SNK_CHECK(317);
+                    bool tmp_10 = py::dyn::eq(j, py::box(tmp_9 - 1));  SNK_CHECK(317);
+                    bool and_1 = tmp_10;
+                    if (and_1) {
+                        Int tmp_11 = py::dyn::len(lines);  SNK_KEEP(tmp_11); SNK_CHECK(317);
+                        bool tmp_12 = py::dyn::eq(i, py::box(tmp_11 - 1));  SNK_CHECK(317);
+                        and_1 = tmp_12;
+                    }
+                    value_1 = and_1;
+                }
+                if (value_1) {
+                    max_width2 = py::dyn::isub(max_width2, allowance);
+                            SNK_KEEP(max_width2); SNK_CHECK(318);
                 }
                 // L319: if len(repr(candidate)) > max_width2:
                 //           if current:
@@ -1035,7 +1106,8 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
     Any w = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, items, stream, indent, allowance, context, level, write,
                     delimnl, delim, width, max_width, it, next_ent, last, ent, rep, w, (Any) tmp_2,
-                    (Any) snk_u, (Any) tmp_4, (Any) tmp_5, (Any) chained363_8, (Int) tmp_12);
+                    (Any) snk_u, (Any) tmp_4, (Any) value_2, (Any) tmp_5, (Any) chained363_8,
+                    (Int) tmp_13);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(357);
     indent = py::dyn::iadd(indent, this->_indent_per_level);  SNK_KEEP(indent); SNK_CHECK(358);
     // L359: if self._indent_per_level > 1:
@@ -1053,17 +1125,46 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
     Any tmp_4 = py::dyn::mul(py::box(str(" ")), indent);  SNK_KEEP(tmp_4); SNK_CHECK(361);
     delimnl = py::dyn::add(snk_u, tmp_4);  SNK_KEEP(delimnl); SNK_CHECK(361);
     delim = py::box(str(""));  SNK_KEEP(delim);
-    // L363: width = max_width = self._width - indent + 1
-    Any tmp_5 = py::dyn::sub(this->_width, indent);  SNK_KEEP(tmp_5); SNK_CHECK(363);
-    Any chained363_8 = py::dyn::add(tmp_5, py::box(Int(1)));
-            SNK_KEEP(chained363_8); SNK_CHECK(363);
+    Any value_2;  SNK_KEEP(value_2);
+    bool quick_2 = false;
+    while (!quick_2) {
+        const Any _width_2 = this->_width;
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(_width_2, indent, left_1, right_1))
+            break;
+        const double real_5 = left_1 - right_1;
+        const double real_6 = real_5 + static_cast<double>(1);
+        value_2 = py::box(real_6);
+        quick_2 = true;
+        break;
+    }
+    while (!quick_2) {
+        const Any _width_3 = this->_width;
+        Any sum_1 = {};
+        if (!py::dyn::quick_sub(_width_3, indent, sum_1))
+            break;
+        Any sum_2 = {};
+        if (!py::dyn::quick_add(sum_1, py::box(Int(1)), sum_2))
+            break;
+        value_2 = sum_2;
+        quick_2 = true;
+        break;
+    }
+            SNK_KEEP(value_2);
+    if (!quick_2) {
+        Any tmp_5 = py::dyn::sub(this->_width, indent);  SNK_KEEP(tmp_5); SNK_CHECK(363);
+        Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));  SNK_DROP(tmp_5); SNK_CHECK(363);
+        value_2 = tmp_6;  SNK_KEEP(value_2); SNK_CHECK(363);
+    }
+    Any chained363_8 = value_2;  SNK_KEEP(chained363_8);
     width = chained363_8;  SNK_KEEP(width);
     max_width = chained363_8;  SNK_KEEP(max_width);
     it = py::dyn::iterator_of(items);  SNK_KEEP(it); SNK_CHECK(364);
     SNK_TRY {
         // L366: next_ent = next(it)
-        Any tmp_6 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(366);
-        next_ent = tmp_6;  SNK_KEEP(next_ent);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(366);
+        next_ent = tmp_7;  SNK_KEEP(next_ent);
     } SNK_EXCEPT(StopIteration) {
         returning = true;
     } SNK_END_TRY
@@ -1097,22 +1198,22 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
     //                        allowance if last else 1,
     //                        context, level)
     while (true) {
-        bool tmp_7 = py::dyn::truth(last);  SNK_CHECK(370);
-        if (!(!tmp_7))
+        bool tmp_8 = py::dyn::truth(last);  SNK_CHECK(370);
+        if (!(!tmp_8))
             break;
         ent = next_ent;  SNK_KEEP(ent);
         SNK_TRY {
             // L373: next_ent = next(it)
-            Any tmp_8 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(373);
-            next_ent = tmp_8;  SNK_KEEP(next_ent);
+            Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(373);
+            next_ent = tmp_9;  SNK_KEEP(next_ent);
         } SNK_EXCEPT(StopIteration) {
             last = py::box(true);  SNK_KEEP(last);
             // L376: max_width -= allowance
-            Any tmp_9 = py::dyn::isub(max_width, allowance);  SNK_CHECK(376);
-            max_width = tmp_9;  SNK_KEEP(max_width);
+            Any tmp_10 = py::dyn::isub(max_width, allowance);  SNK_CHECK(376);
+            max_width = tmp_10;  SNK_KEEP(max_width);
             // L377: width -= allowance
-            Any tmp_10 = py::dyn::isub(width, allowance);  SNK_CHECK(377);
-            width = tmp_10;  SNK_KEEP(width);
+            Any tmp_11 = py::dyn::isub(width, allowance);  SNK_CHECK(377);
+            width = tmp_11;  SNK_KEEP(width);
         } SNK_END_TRY
         // L378: if self._compact:
         //           rep = self._repr(ent, context, level)
@@ -1127,23 +1228,23 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
         //               delim = ', '
         //               write(rep)
         //               continue
-        bool tmp_11 = py::dyn::truth(this->_compact);  SNK_CHECK(378);
-        if (tmp_11) {
+        bool tmp_12 = py::dyn::truth(this->_compact);  SNK_CHECK(378);
+        if (tmp_12) {
             rep = _repr(ent, context, level);  SNK_KEEP(rep); SNK_CHECK(379);
             // L380: w = len(rep) + 2
-            Int tmp_12 = py::dyn::len(rep);  SNK_KEEP(tmp_12); SNK_CHECK(380);
-            w = py::box(tmp_12 + 2);  SNK_KEEP(w);
+            Int tmp_13 = py::dyn::len(rep);  SNK_KEEP(tmp_13); SNK_CHECK(380);
+            w = py::box(tmp_13 + 2);  SNK_KEEP(w);
             // L381: if width < w:
             //           width = max_width
             //           if delim:
             //               delim = delimnl
-            bool tmp_13 = py::dyn::lt(width, w);  SNK_CHECK(381);
-            if (tmp_13) {
+            bool tmp_14 = py::dyn::lt(width, w);  SNK_CHECK(381);
+            if (tmp_14) {
                 width = max_width;  SNK_KEEP(width);
                 // L383: if delim:
                 //           delim = delimnl
-                bool tmp_14 = py::dyn::truth(delim);  SNK_CHECK(383);
-                if (tmp_14) {
+                bool tmp_15 = py::dyn::truth(delim);  SNK_CHECK(383);
+                if (tmp_15) {
                     delim = delimnl;  SNK_KEEP(delim);
                 }
             }
@@ -1153,8 +1254,8 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
             //           delim = ', '
             //           write(rep)
             //           continue
-            bool tmp_15 = py::dyn::ge(width, w);  SNK_CHECK(385);
-            if (tmp_15) {
+            bool tmp_16 = py::dyn::ge(width, w);  SNK_CHECK(385);
+            if (tmp_16) {
                 width = py::dyn::isub(width, w);  SNK_KEEP(width); SNK_CHECK(386);
                 py::dyn::call(write, {delim});  SNK_CHECK(387);
                 delim = py::box(str(", "));  SNK_KEEP(delim);
@@ -1167,9 +1268,9 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
         // L393: self._format(ent, stream, indent,
         //                    allowance if last else 1,
         //                    context, level)
-        bool tmp_16 = py::dyn::truth(last);  SNK_CHECK(394);
+        bool tmp_17 = py::dyn::truth(last);  SNK_CHECK(394);
         _format(ent, stream, indent,
-                tmp_16 ? allowance : py::box(Int(1)), context, level);  SNK_CHECK(394);
+                tmp_17 ? allowance : py::box(Int(1)), context, level);  SNK_CHECK(394);
     }
 }
 
@@ -1359,7 +1460,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
                     (str) tmp_35, (str) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_40,
                     (Any) _recursion_2, (Any) _dyn_o_490_12, (py::dyn::Loop) loop_2,
                     (std::tuple<Any, Any, Any>) values_6, (str) tmp_45, (str) tmp_46, (str) tmp_47,
-                    (Any) tmp_50, (Any) tmp_52);
+                    (std::tuple<Any, Any, Any>) value_1, (Any) tmp_50, (Any) tmp_52);
     typ = py::dyn::type_of(object);  SNK_KEEP(typ); SNK_CHECK_GC(433);
     // L434: if typ is int:
     //           if self._underscore_numbers:
@@ -1710,17 +1811,33 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     // L501: rep = repr(object)
     str tmp_48 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_DROP(object); SNK_CHECK(501);
     rep = py::box(tmp_48);  SNK_KEEP(rep); SNK_GC();
-    // L502: return rep, (rep != '' and not rep.startswith('<')), False
-    bool tmp_49 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(502);
-    bool and_1 = tmp_49;
-    if (and_1) {
-        Any tmp_50 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
-                SNK_KEEP(tmp_50); SNK_CHECK_GC(502);
-        bool tmp_51 = py::dyn::truth(tmp_50);  SNK_DROP(tmp_50); SNK_CHECK(502);
-        and_1 = !tmp_51;
+    std::tuple<Any, Any, Any> value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_ne(rep, py::box(str("")), is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = std::tuple<Any, Any, Any>{rep, py::box(false), py::box(false)};
+        quick_1 = true;
+        break;
     }
-    Any tmp_52 = py::box(and_1);  SNK_KEEP(tmp_52); SNK_GC();
-    return {rep, tmp_52, py::box(false)};
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        bool tmp_49 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(502);
+        bool and_1 = tmp_49;
+        if (and_1) {
+            Any tmp_50 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
+                    SNK_KEEP(tmp_50); SNK_CHECK_GC(502);
+            bool tmp_51 = py::dyn::truth(tmp_50);  SNK_DROP(tmp_50); SNK_CHECK(502);
+            and_1 = !tmp_51;
+        }
+        Any tmp_52 = py::box(and_1);  SNK_KEEP(tmp_52); SNK_GC();
+        value_1 = std::tuple<Any, Any, Any>{rep, tmp_52, py::box(false)};
+                SNK_KEEP(value_1); SNK_DROP(tmp_52); SNK_GC();
+    }
+    return value_1;
 }
 
 // L66: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
@@ -1930,9 +2047,30 @@ Any _words(Any line)
 // Helper function for comparing 2-tuples
 Any _safe_tuple(Any t)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(t, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(t, at_1);
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(t, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(1, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(t, at_2);
+            return py::box(std::pair<Any, Any>{
+                    py::box(py::quick_made<_safe_key, &_safe_key::obj>(item_1)),
+                    py::box(py::quick_made<_safe_key, &_safe_key::obj>(item_2))});
+        }
+    }
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
-
+            SNK_ROOTS_IN(py::ctx(), t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L143: return _safe_key(t[0]), _safe_key(t[1])
     Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(143);
     Any tmp_2 = py::box(py::init(py::make<_safe_key>(), tmp_1));  SNK_KEEP(tmp_2); SNK_DROP(tmp_1);

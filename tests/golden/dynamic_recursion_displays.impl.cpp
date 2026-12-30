@@ -147,17 +147,17 @@ Any pairs(Int n, Any d)
     SNK_DEF_RECURSIVE("pairs", 33, Any);
 
     // L34: return d if n == 0 else pairs(n - 1, d | {n: n * n})
-    Any value_1;  SNK_ROOTS(n, d, value_1, (Any) tmp_1);
+    Any value_2;  SNK_ROOTS(n, d, value_2, (Any) tmp_1);
     if (n == 0) {
-        value_1 = d;  SNK_KEEP(value_1);
+        value_2 = d;  SNK_KEEP(value_2);
     } else {
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(n * n)});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
         Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
         Any pairs_1 = dynamic_recursion_displays::pairs(n - 1, tmp_2);  SNK_CHECK(34);
-        value_1 = pairs_1;  SNK_KEEP(value_1);
+        value_2 = pairs_1;  SNK_KEEP(value_2);
     }
-    return value_1;
+    return value_2;
 }
 
 // dynamic_recursion_displays.py's top, which the initialisation runs.

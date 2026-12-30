@@ -222,7 +222,7 @@ bytes ZstdFile::_snk_rest()
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_1);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_2);
     c = py::box(py::load(this->_compressor));  SNK_KEEP(c);
     // L119: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
@@ -231,14 +231,14 @@ bytes ZstdFile::_snk_rest()
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(119);
         or_1 = tmp_2;
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_2;  SNK_KEEP(value_2);
     if (or_1) {
-        value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
+        value_2 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_2);
     } else {
         Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        value_2 = tmp_3;  SNK_KEEP(value_2);
     }
-    bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(119);
+    bytes tmp_4 = py::dyn::to_bytes(value_2);  SNK_CHECK(119);
     return tmp_4;
 }
 

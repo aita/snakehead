@@ -34,10 +34,10 @@ SNK_SMALL Any Stack::top()
     // L8: return self[-1]
     SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
             8);
-    Any item_1{};
+    Any item_4{};
     SNK_REQUIRE(py::get_field(this, &::snk::_dyn_bases::ListObject::_snk_l,
-            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").item(-1, item_1), 8);
-    return item_1;
+            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").item(-1, item_4), 8);
+    return item_4;
 }
 
 // L12: def __getitem__(self, i):

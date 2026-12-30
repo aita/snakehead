@@ -199,13 +199,51 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   stmt_lines := (s.sloc.line, s.sloc.end_line);
   cur_line := s.sloc.line;
   let restore () = stmt_lines := fst saved; cur_line := snd saved in
-  match lstmt_ fx sx s with
+  match (match quick_value fx sx s with Some r -> r | None -> lstmt_ fx sx s) with
   | r ->
     restore ();
     (* (a list that typed code holds a copy of is not changed: list.hpp, changing; the methods of a key run
        again at the store of d[k] op= v) *)
     if Semantic.Effects.changed_raises s <> [] || Semantic.Effects.stores_key s then r @ [ check_stmt fx sx ] else r
   | exception ex -> restore (); raise ex
+
+(* The statement whose value has a quick way (Twin.expression): the value first, that way or the general one *)
+and quick_value fx sx (s : stmt) =
+  let with_value = match s.s with
+    | Assign (v, x) when not v.boxed && not (Eager.is_move s) -> Some (x, fun x -> Assign (v, x))
+    | AugLocal (v, op, x) when not v.boxed -> Some (x, fun x -> AugLocal (v, op, x))
+    | SetField (o, c, f, x) when (match o.e with Self | Local _ -> true | _ -> false) -> Some (x, fun x -> SetField (o, c, f, x))
+    | Return (Some x) -> Some (x, fun x -> Return (Some x))
+    | If (c, a, b) -> Some (c, fun c -> If (c, a, b))
+    | _ -> None in
+  let names (x : expr) = match lexpr_k fx sx x with
+    | [], c, k -> Some (c, k = KRaw)
+    | _ -> None
+    | exception Syntax.Diag.Error _ -> None in
+  let outer (x : expr) = match x.e with Local v when v.vglobal = None && not v.boxed -> names x | _ -> None in
+  let quick x ~into ~finished =
+    Twin.expression fx fx.m ~global:(fun x -> Option.map fst (names x)) ~outer ~self:(if Hashtbl.mem fx.shadow "this" then None else fx.self_cls) x ~into ~finished in
+  let begun finished = C.s (C.Decl ("bool", finished, C.Eq (C.Id "false"))) in
+  if not !Twin.expressions || fx.gen <> None || fx.self_via <> None then None
+  else match with_value, s.s with
+  | Some (x, again), _ when x.ty <> TNone && Twin.weight x >= 2 ->
+    let into = fresh fx "value" and finished = fresh fx "quick" in
+    (match quick x ~into:(Some into) ~finished with
+     | None -> None
+     | Some first ->
+       let value = { (Semantic.Context.new_var into x.ty) with cname_ = into } in
+       let pre, c, k = lexpr_k fx sx x in
+       let general = pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id into, (if x.ty = TInt then as_int_k c k else c)))) ] @ (if raises_call x then [ check_stmt fx sx ] else []) in
+       let start = with_src s.id
+           [ C.s (C.Decl (cty x.ty, into, C.NoInit)); begun finished; first; C.s (C.If (C.Un ("!", C.Id finished), general, [])) ] in
+       Some (start @ lstmt_ fx sx { s with s = again { x with e = Local value } }))
+  (* (a call for what it does, where a loop makes it many times) *)
+  | None, ExprStmt ({ e = Call ((Method _ | Builtin { bk = Dyn _; _ }), _, _); _ } as x) when sx.loop <> None && Twin.weight x >= 1 ->
+    let finished = fresh fx "quick" in
+    (match quick x ~into:None ~finished with
+     | None -> None
+     | Some first -> Some (with_src s.id [ begun finished; first; C.s (C.If (C.Un ("!", C.Id finished), lstmt_ fx sx s, [])) ]))
+  | _ -> None
 
 (* The test at the head of a loop's copy for ints within a bound (Opt.Bounds) *)
 and bounds_test (c : expr) =
@@ -1068,14 +1106,23 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   (* the bounds' temporaries, for a raw counter's RangeLoop where it is cut (below) *)
   let bound_names = ref None in
   (* the rounds that are of small ints alone, by a loop of their own before it (Quick) *)
-  let quick_copy from upto =
+  let quick_copy ?machine from upto =
     let header = raw || Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if not (strip && header && step = 1L) then []
     else
       let outer (x : expr) = match lexpr_k fx sx x with [], c, k -> (c, k = KRaw) | _ -> raise Quick.No in
-      Option.value (Quick.copy fx ~outer s v ~from ~upto b) ~default:[] in
+      let ids = List.map (fun (s : stmt) -> s.id) b in
+      let inside (v : var) = match Hashtbl.find_opt fx.place.decisions v.vid with Some (An.Init i) -> List.mem i ids | _ -> false in
+      Option.value (Quick.copy fx ~outer ~inside ?machine s v ~from ~upto b) ~default:[] in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
-    if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
+    if not big_bounds then begin
+      let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
+      match if fx.gen <> None || reversed <> None || ka = KInt || kb = KInt then [] else quick_copy ~machine:true from upto with
+      | [] -> (pre_a, ca, ka, pre_b, cb, kb, false)
+      | code ->
+        (pre_a @ [ C.s (C.Decl ("std::int64_t", from, C.Eq ca)) ] @ pre_b @ [ C.s (C.Decl ("const std::int64_t", upto, C.Eq cb)) ] @ code,
+         C.Id from, KRaw, [], C.Id upto, KRaw, false)
+    end
     else begin
       let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
       bound_names := Some (from, upto);

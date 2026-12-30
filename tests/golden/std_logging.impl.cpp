@@ -75,7 +75,7 @@ void use(Int n, str name)
 }
 
 // L71: def through(one: logging.Logger) -> None:
-SNK_SMALL void through(::snk::logging::Logger* one)
+void through(::snk::logging::Logger* one)
 {
     SNK_DEF("through", 71, void);  SNK_ROOTS(one);
 
@@ -186,7 +186,7 @@ void snk_h_top()
         std_logging::log->error(py::box(str("caught")), tuple_of<Any>(),
                 dict<str, Any>{{"exc_info", py::box(false)}});  SNK_CHECK_GC(65);
     } SNK_END_TRY
-    ::snk::logging::disable(::snk::logging::ERROR_);  SNK_CHECK(66);
+    ::snk::logging::disable(::snk::logging::ERROR_);
     std_logging::log->error(py::box(str("disabled")), tuple_of<Any>(), dict<str, Any>());
             SNK_CHECK_GC(67);
     std_logging::log->critical(py::box(str("still")), tuple_of<Any>(), dict<str, Any>());

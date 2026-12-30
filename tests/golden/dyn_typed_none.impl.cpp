@@ -227,24 +227,43 @@ SNK_SMALL void keep_o(Zoo* z, dict<str, Animal*> d)
 // L89: def take_l(d: list[Animal]) -> str:
 SNK_SMALL str take_l(list<Animal*> d)
 {
-    SNK_DEF_LEAF("take_l", 89, str);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, py::dyn::quick_size(d), at_1))
+            break;
+        Animal* const item_1 = py::dyn::quick_item(d, at_1);
+        const str n_1 = item_1->n;
+        return n_1;
+    }
+    static constexpr py::Function fn_{"take_l", snk_file_, 89};
+    SNK_FRAME(str);
     // L90: return d[0].speak()
-    Animal* item_1 = nullptr;
-    SNK_REQUIRE(d.item(0, item_1), 90);
-    return item_1->speak();
+    Animal* item_2 = nullptr;
+    SNK_REQUIRE(d.item(0, item_2), 90);
+    return item_2->speak();
 }
 
 // L93: def keep_l(z: Zoo, d: list[Animal]) -> str:
 SNK_SMALL str keep_l(Zoo* z, list<Animal*> d)
 {
-    SNK_DEF_LEAF("keep_l", 93, str);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, py::dyn::quick_size(d), at_1))
+            break;
+        Animal* const item_1 = py::dyn::quick_item(d, at_1);
+        const str n_1 = item_1->n;
+        z->l = py::stored<list<Animal*>>(z, d);
+        return n_1;
+    }
+    static constexpr py::Function fn_{"keep_l", snk_file_, 93};
+    SNK_FRAME(str);
     z->l = py::stored<list<Animal*>>(z, d);
     // L95: return z.l[0].speak()
-    Animal* item_1 = nullptr;
-    SNK_REQUIRE(z->l.item(0, item_1), 95);
-    return item_1->speak();
+    Animal* item_2 = nullptr;
+    SNK_REQUIRE(z->l.item(0, item_2), 95);
+    return item_2->speak();
 }
 
 // L98: def put(d, k, v):
@@ -272,8 +291,22 @@ SNK_SMALL Any anys(Any x)
 // L111: def ior(d, x):
 SNK_SMALL void ior(Any d, Any x)
 {
-    SNK_DEF("ior", 111, void);  SNK_ROOTS(d, x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(d, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(x, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"ior", snk_file_, 111};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(d, x);
     d = py::dyn::arith(py::dyn::Op(61), d, x);  SNK_DROP(d, x); SNK_CHECK_GC(112);
 }
 

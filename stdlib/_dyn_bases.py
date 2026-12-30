@@ -105,6 +105,10 @@ class ListObject:
     def _snk_start(self):
         self._snk_l = self._snk_own()
 
+    def _snk_held(self) -> list:
+        """What a loop walks and len() asks, of a class with no __iter__ or __len__ of its own (Known_classes.held)"""
+        return self._snk_l
+
     def __repr__(self):
         return repr(self._snk_l)
 
@@ -207,6 +211,8 @@ class ListObject:
 
         Raises IndexError if list is empty or index is out of range.
         """
+        if isinstance(index, int):
+            return self._snk_l.pop(index)
         items: Any = self._snk_l
         return items.pop(index)
 

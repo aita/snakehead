@@ -110,8 +110,33 @@ SNK_SMALL void Sheets::_read(Any data)
 // L35: def get(self, k):
 SNK_SMALL Any Sheets::get(Any k)
 {
-    SNK_DEF("get", 35, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::field_is_set(this, &Sheets::fields_set_, 3))
+                break;
+            const Any cache_1 = this->cache;
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(k, cache_1, in_1))
+                break;
+            if (!in_1)
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(k, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(cache_1, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(cache_1, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"get", snk_file_, 35};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L36: if k not in self.cache:
     //          self.cache[k] = self.store.parts[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 3, "cache"), 36);

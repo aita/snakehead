@@ -31,8 +31,36 @@ struct BytesObject : Object {
     static const Descriptor descriptor;
     std::size_t size = 0;
     BytesObject() = default;
+#if UINTPTR_MAX > 0xFFFFFFFF
+    // its hash, once something asked for it (0: not known); a literal's object, which is in read-only memory, keeps none
+    static constexpr std::int64_t keeps_none = INT64_MIN;
+    std::int64_t hash_ = 0;
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const
+    {
+        const std::int64_t h = detail::word_ref(const_cast<std::int64_t&>(hash_)).load(std::memory_order_relaxed);
+        return h == keeps_none ? 0 : h;
+    }
+    inline void keep_hash(std::int64_t h)
+    {
+        if (detail::word_ref(hash_).load(std::memory_order_relaxed) == 0)
+            detail::word_ref(hash_).store(h, std::memory_order_relaxed);
+    }
+#else
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const { return hash_ == keeps_none ? 0 : hash_; }
+    inline void keep_hash(std::int64_t h)
+    {
+        if (hash_ == 0)
+            hash_ = h;
+    }
+#endif
     // one in static storage (a literal's, below)
+    inline constexpr BytesObject(const GcType* type, std::size_t n) noexcept : Object(type), size(n), hash_(keeps_none) {}
+#else
+    inline std::int64_t kept_hash() const { return 0; }
+    inline void keep_hash(std::int64_t) {}
     inline constexpr BytesObject(const GcType* type, std::size_t n) noexcept : Object(type), size(n) {}
+#endif
     inline const unsigned char* data() const { return reinterpret_cast<const unsigned char*>(this + 1); }
     inline unsigned char* data() { return reinterpret_cast<unsigned char*>(this + 1); }
 };
@@ -205,6 +233,8 @@ public:
     {
         if (table.size != 256) [[unlikely]]
             return raise_kind(FaultKind::ValueError, "translation table must be 256 characters long"), self();
+        if (deleted.size == 0)
+            return Self::mapped(self().view(), table.view().data());
         return Self::from(detail::bytes_translate(self().view(), table.view().data(), deleted.view()));
     }
     Self delete_bytes(ByteView deleted) const { return Self::from(detail::bytes_translate(self().view(), nullptr, deleted.view())); }
@@ -318,6 +348,8 @@ public:
     explicit bytes(std::string_view raw);   // a copy of these bytes
     inline explicit bytes(ByteView b) : bytes(b.view()) {}
     static inline bytes from(std::string_view raw) { return bytes(raw); }
+    // each byte of raw as the table of 256 has it
+    static bytes mapped(std::string_view raw, const char* table);
 
     // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
     SNAKEHEAD_INLINE static bytes of_count(Int n)
@@ -461,6 +493,7 @@ public:
         o_->items.assign(p, p + raw.size());
     }
     static inline bytearray from(std::string_view raw) { return bytearray(raw); }
+    static inline bytearray mapped(std::string_view raw, const char* table) { return from(detail::bytes_translate(raw, table, {})); }
 
     SNAKEHEAD_INLINE static bytearray of_count(Int n)
     {

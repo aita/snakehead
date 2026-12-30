@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -31,8 +32,17 @@ SNK_SMALL void A::init_(Any x, Any k)
 // L19: def __init__(self, x, y=2):
 SNK_SMALL void C::init_(Any x, Any y)
 {
-    SNK_DEF("__init__", 19, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            this->x = py::stored<Any>(this, x);
+            this->y = py::stored<Any>(this, y);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     A::init_(x, py::box(Int(1)));
     this->y = py::stored<Any>(this, y);
 }

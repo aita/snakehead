@@ -47,8 +47,30 @@ Int K::hash_()
 // L14: def __eq__(self, other):
 bool K::eq_(Any other)
 {
-    SNK_DEF("__eq__", 14, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any ACT_1 = dynamic_set_changed_by_eq::ACT;
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(ACT_1, is_1))
+                break;
+            if (is_1)
+                break;
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            if (!py::dyn::is_exactly<K>(other))
+                break;
+            K* const object_1 = py::dyn::as_a<K>(other);
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(object_1->x, x_2))
+                break;
+            return x_1 == x_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 14};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_3);

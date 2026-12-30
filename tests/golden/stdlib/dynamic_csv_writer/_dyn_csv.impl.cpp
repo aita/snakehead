@@ -16,6 +16,7 @@
 // repository). Changes: the formatting parameters are written out.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -139,8 +140,30 @@ SNK_SMALL Any DictReader::snk_u_ZuZuiter_Zu()
 // L55: def fieldnames(self):
 Any DictReader::fieldnames()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _fieldnames_1 = this->_fieldnames;
+        if (_fieldnames_1.is_none())
+            break;
+        const Any reader_1 = this->reader;
+        const py::Descriptor* type_1 = reader_1.type();
+        if (type_1 == &::snk::csv::Reader::descriptor) {
+            ::snk::csv::Reader* const object_1 = py::dyn::as_a<::snk::csv::Reader>(reader_1);
+            std::int64_t line_num_1 = 0;
+            if (!py::quick_int(object_1->line_num, line_num_1))
+                break;
+            this->line_num = py::stored<Any>(this, py::box(Int(line_num_1)));
+            return _fieldnames_1;
+        }
+        if (type_1 == &DictReader::descriptor) {
+            DictReader* const object_2 = py::dyn::as_a<DictReader>(reader_1);
+            const Any line_num_2 = object_2->line_num;
+            this->line_num = py::stored<Any>(this, line_num_2);
+            return _fieldnames_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_line_num_1{"line_num"};
             SNK_ROOTS_IN(py::ctx(), this);
     if (this->_fieldnames.is_none()) {
@@ -280,18 +303,43 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
     this->restval = py::stored<Any>(this, restval);
     extrasaction = py::dyn::callmethod(site_lower_1, extrasaction, {});
             SNK_KEEP(extrasaction); SNK_CHECK(101);
-    // L102: if extrasaction not in ("raise", "ignore"):
-    //           raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" % extrasaction)
-    bool tmp_2 = py::dyn::ne(extrasaction, py::box(str("raise")));  SNK_CHECK(102);
-    if (tmp_2) {
-        bool tmp_3 = py::dyn::ne(extrasaction, py::box(str("ignore")));  SNK_CHECK(102);
-        if (tmp_3) {
-            // L103: raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" %
-            //         extrasaction)
-            Any tmp_4 = py::dyn::mod(py::box(str("extrasaction (%s) must be 'raise' or 'ignore'")),
-                    extrasaction);  SNK_CHECK(103);
-            SNK_RAISE(py::exception_with<ValueError>(tmp_4), 103);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_ne(extrasaction, py::box(str("raise")), is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_ne(extrasaction, py::box(str("ignore")), is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
+        value_1 = false;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::ne(extrasaction, py::box(str("raise")));  SNK_CHECK(102);
+        bool and_1 = tmp_2;
+        if (and_1) {
+            bool tmp_3 = py::dyn::ne(extrasaction, py::box(str("ignore")));  SNK_CHECK(102);
+            and_1 = tmp_3;
+        }
+        value_1 = and_1;
+    }
+    if (value_1) {
+        // L103: raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" % extrasaction)
+        Any tmp_4 = py::dyn::mod(py::box(str("extrasaction (%s) must be 'raise' or 'ignore'")),
+                extrasaction);  SNK_CHECK(103);
+        SNK_RAISE(py::exception_with<ValueError>(tmp_4), 103);
     }
     this->extrasaction = py::stored<Any>(this, extrasaction);
     // L105: self.writer = writer(f, dialect, delimiter=delimiter, quotechar=quotechar,

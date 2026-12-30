@@ -608,10 +608,10 @@ void iterators()
     list<Int> seen;
     Int x;
             SNK_ROOTS_GROUPS((xs, seen, x, (Iterator<Int>*) generator_1, (Int) i_from_1,
-                    (Int) i_to_1, (Int) i_by_1, (Int) i_from_2, (Int) i_to_2, (Int) i_by_2,
-                    (Int) i_from_3, (Int) i_to_3, (Int) i_by_3, (Int) i_from_4, (Int) i_to_4,
-                    (Int) i_by_4, (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_5,
-                    (Int) i_to_5, (Int) i_by_5, (py::RangeLoop<false>) i_range_2, (Int) i_big_2,
+                    (Int) i_to_1, (Int) i_by_1, (Int) i_from_3, (Int) i_to_3, (Int) i_by_2,
+                    (Int) i_from_5, (Int) i_to_5, (Int) i_by_3, (Int) i_from_7, (Int) i_to_7,
+                    (Int) i_by_4, (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_9,
+                    (Int) i_to_9, (Int) i_by_5, (py::RangeLoop<false>) i_range_2, (Int) i_big_2,
                     (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2, (Int) i_by_1_2,
                     (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_2, (list<str>) comp_3,
                     (str) elt_2, (Iterator<str>*) generator_3, (list<str>) comp_4, (str) c,
@@ -675,11 +675,11 @@ void iterators()
             SNK_GC();
     // L122: for i in reversed(range(2, 11, 3)):
     //           seen.append(i)
-    Int i_from_2 = Int(2);  SNK_KEEP(i_from_2);
-    Int i_to_2 = Int(11);  SNK_KEEP(i_to_2);
+    Int i_from_3 = Int(2);  SNK_KEEP(i_from_3);
+    Int i_to_3 = Int(11);  SNK_KEEP(i_to_3);
     Int i_by_2 = Int(3);  SNK_KEEP(i_by_2);
-    std::uint64_t i_left_2 = py::range_count(i_from_2, i_to_2, i_by_2);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_2).value(); i_left_2 != 0; ) {
+    std::uint64_t i_left_2 = py::range_count(i_from_3, i_to_3, i_by_2);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_2).value(); i_left_2 != 0; ) {
                 SNK_GC_POLL(122);
         std::uint64_t i_block_2 = py::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;
@@ -690,11 +690,11 @@ void iterators()
             SNK_GC();
     // L124: for i in reversed(range(10, 0, -3)):
     //           seen.append(i)
-    Int i_from_3 = Int(10);  SNK_KEEP(i_from_3);
-    Int i_to_3 = Int(0);  SNK_KEEP(i_to_3);
+    Int i_from_5 = Int(10);  SNK_KEEP(i_from_5);
+    Int i_to_5 = Int(0);  SNK_KEEP(i_to_5);
     Int i_by_3 = Int(-3);  SNK_KEEP(i_by_3);
-    std::uint64_t i_left_3 = py::range_count(i_from_3, i_to_3, i_by_3);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_3).value(); i_left_3 != 0; ) {
+    std::uint64_t i_left_3 = py::range_count(i_from_5, i_to_5, i_by_3);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_5, i_to_5, i_by_3).value(); i_left_3 != 0; ) {
                 SNK_GC_POLL(124);
         std::uint64_t i_block_3 = py::range_block_steps(i_left_3);
         i_left_3 -= i_block_3;
@@ -706,13 +706,13 @@ void iterators()
     Int start126_22 = builtins_more::noisy(4);  SNK_CHECK(126);
     // L126: for i in reversed(range(noisy(4), 1)):
     //           print("never", i)
-    Int i_from_4 = start126_22;  SNK_KEEP(i_from_4);
-    Int i_to_4 = Int(1);  SNK_KEEP(i_to_4);
+    Int i_from_7 = start126_22;  SNK_KEEP(i_from_7);
+    Int i_to_7 = Int(1);  SNK_KEEP(i_to_7);
     Int i_by_4 = Int(1);  SNK_KEEP(i_by_4);
-    const bool i_past_1 = py::range_past(i_from_4, i_to_4, i_by_4);  SNK_GC();
+    const bool i_past_1 = py::range_past(i_from_7, i_to_7, i_by_4);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_4, i_to_4, i_by_4), i_from_4 - i_by_4,
+                py::RangeLoop<false>(py::range_last(i_from_7, i_to_7, i_by_4), i_from_7 - i_by_4,
                 -1);  SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
@@ -721,8 +721,8 @@ void iterators()
         }
                 SNK_GC();
     } else {
-        std::uint64_t i_left_4 = py::range_count(i_from_4, i_to_4, i_by_4);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_4).value(); i_left_4 != 0; ) {
+        std::uint64_t i_left_4 = py::range_count(i_from_7, i_to_7, i_by_4);  SNK_GC();
+        for (std::int64_t i = py::range_last(i_from_7, i_to_7, i_by_4).value(); i_left_4 != 0; ) {
                     SNK_GC_POLL(126);
             std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
             i_left_4 -= i_block_4;
@@ -736,13 +736,13 @@ void iterators()
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
     Int noisy_1 = builtins_more::noisy(4);  SNK_CHECK(128);
-    Int i_from_5 = Int(start128_22);  SNK_KEEP(i_from_5);
-    Int i_to_5 = noisy_1;  SNK_KEEP(i_to_5);
+    Int i_from_9 = Int(start128_22);  SNK_KEEP(i_from_9);
+    Int i_to_9 = noisy_1;  SNK_KEEP(i_to_9);
     Int i_by_5 = Int(1);  SNK_KEEP(i_by_5);
-    const bool i_past_2 = py::range_past(i_from_5, i_to_5, i_by_5);  SNK_GC();
+    const bool i_past_2 = py::range_past(i_from_9, i_to_9, i_by_5);  SNK_GC();
     if (i_past_2) {
         py::RangeLoop<false> i_range_2 =
-                py::RangeLoop<false>(py::range_last(i_from_5, i_to_5, i_by_5), i_from_5 - i_by_5,
+                py::RangeLoop<false>(py::range_last(i_from_9, i_to_9, i_by_5), i_from_9 - i_by_5,
                 -1);  SNK_KEEP(i_range_2); SNK_GC();
         Int i_big_2;  SNK_KEEP(i_big_2);
         for (; i_range_2.next(i_big_2); ) {
@@ -751,8 +751,8 @@ void iterators()
         }
                 SNK_GC();
     } else {
-        std::uint64_t i_left_5 = py::range_count(i_from_5, i_to_5, i_by_5);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_5, i_to_5, i_by_5).value(); i_left_5 != 0; ) {
+        std::uint64_t i_left_5 = py::range_count(i_from_9, i_to_9, i_by_5);  SNK_GC();
+        for (std::int64_t i = py::range_last(i_from_9, i_to_9, i_by_5).value(); i_left_5 != 0; ) {
                     SNK_GC_POLL(128);
             std::uint64_t i_block_5 = py::range_block_steps(i_left_5);
             i_left_5 -= i_block_5;

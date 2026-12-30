@@ -108,6 +108,22 @@ inline std::int64_t skip(const Any& t, std::int64_t at, std::int64_t end, const 
     return at;
 }
 
+// The first place in [at, end) that has its bytes at each of `places` places (8 at most): the byte c may be the k-th where bit
+// k of masks[c] (a table of 256 bytes) is set. `end` if there is none. (Shift-and: bit k of `held` says that the k + 1 bytes
+// read last may be the first k + 1.)
+inline std::int64_t find_heads(const Any& t, std::int64_t at, std::int64_t end, const bytes& masks, std::int64_t places)
+{
+    const unsigned char *p = detail::base(t), *m = masks.object()->data();
+    const unsigned whole = 1u << (places - 1);
+    unsigned held = 0;
+    for (; at < end; ++at) {
+        held = (held << 1 | 1u) & m[p[at]];
+        if ((held & whole) != 0)
+            return at - places + 1;
+    }
+    return end;
+}
+
 // The first place of the byte b in [at, end), or `end`; the last in [from, at], or -1 (the byte at
 // `at` is the text's too, or its NUL).
 inline std::int64_t find_byte(const Any& t, std::int64_t at, std::int64_t end, std::int64_t b)
@@ -130,7 +146,9 @@ inline std::int64_t rfind_byte(const Any& t, std::int64_t from, std::int64_t at,
 SNAKEHEAD_INLINE bool has_at(const Any& t, std::int64_t at, std::int64_t end, const bytes& part)
 {
     const BytesObject* o = part.object();
-    return static_cast<std::int64_t>(o->size) <= end - at && std::memcmp(detail::base(t) + at, o->data(), o->size) == 0;
+    const unsigned char *p = detail::base(t) + at, *q = o->data();
+    // (most places differ in the first byte: no call for those)
+    return static_cast<std::int64_t>(o->size) <= end - at && (o->size == 0 || (*p == *q && std::memcmp(p, q, o->size) == 0));
 }
 std::int64_t find_part(const Any& t, std::int64_t at, std::int64_t end, const bytes& part);
 // Whether the n bytes at a and at b are the same
@@ -169,6 +187,20 @@ SNAKEHEAD_INLINE std::int64_t byte_or_none(const str& s, std::int64_t at)
 // where one is free, which grows to as many places as s has bytes)
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names);
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names);   // (the VM's list[str])
+// The place of that str in `shared`, a hash table of a power of 2 places that keeps the first names it is given, whatever
+// document they are of: put there where it has room, or -1 (a long name's too)
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<str>& shared);
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& shared);
+// Whether the bytes of s from `at` on are the name's, and a quote after them
+SNAKEHEAD_INLINE bool json_is_name(const str& s, std::int64_t at, const str& name)
+{
+    const std::string_view t = s.view(), n = name.view();
+    const auto from = static_cast<std::size_t>(at);
+    return !n.empty() && from + n.size() < t.size() && t[from + n.size()] == '"' && t[from] == n[0] && std::memcmp(t.data() + from, n.data(), n.size()) == 0;
+}
+// Room for n entries in a new dict
+template <class D>
+void json_room(const D& d, std::int64_t n) { d.reserve(n); }
 // The first byte of s from `at` on that ends a run of a JSON string's plain characters: a quote, a backslash or, with
 // `controls`, a control character; the size of s where there is none
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls);

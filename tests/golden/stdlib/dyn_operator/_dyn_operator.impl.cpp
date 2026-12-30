@@ -13,6 +13,8 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -42,10 +44,37 @@ SNK_SMALL void itemgetter::init_(Any item, tuple_of<Any> _dyn_items)
 // L302: def __call__(self, obj, /):
 Any itemgetter::snk_u_ZuZucall_Zu(Any obj)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_items_1 = this->_snk_items;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(_snk_items_1, size_1))
+            break;
+        if (size_1 == 1) {
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(_snk_items_1, size_2))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_2, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(_snk_items_1, at_1);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(item_1, n_1))
+                break;
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(obj, size_3))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_3, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(obj, at_2);
+            return item_2;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) i,
-            (py::dyn::Loop) loop_1);
-
+            SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) i,
+                    (py::dyn::Loop) loop_1);
     // L303: if len(self._snk_items) == 1:
     //           return obj[self._snk_items[0]]
     Int tmp_1 = py::dyn::len(this->_snk_items);  SNK_KEEP(tmp_1); SNK_CHECK(303);
@@ -258,8 +287,14 @@ str methodcaller::repr_()
 // Same as a == b.
 SNK_SMALL Any eq(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(a, b, is_1))
+            break;
+        return py::box(is_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L26: return a == b
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(26);
     return py::box(tmp_1);
@@ -280,8 +315,22 @@ SNK_SMALL Any is_(Any a, Any b)
 // Same as a + b.
 SNK_SMALL Any add(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L56: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
     return tmp_1;
@@ -291,8 +340,22 @@ SNK_SMALL Any add(Any a, Any b)
 // Same as a - b.
 SNK_SMALL Any sub(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 - right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_sub(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L61: return a - b
     Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(61);
     return tmp_1;
@@ -302,8 +365,22 @@ SNK_SMALL Any sub(Any a, Any b)
 // Same as a * b.
 SNK_SMALL Any mul(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 * right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L66: return a * b
     Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
     return tmp_1;
@@ -313,8 +390,20 @@ SNK_SMALL Any mul(Any a, Any b)
 // Same as a / b.
 SNK_SMALL Any truediv(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_real(a, real_1))
+            break;
+        double real_2 = 0.0;
+        if (!py::dyn::quick_real(b, real_2))
+            break;
+        if (real_2 == 0.0)
+            break;
+        const double ratio_1 = real_1 / real_2;
+        return py::box(ratio_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L71: return a / b
     Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(71);
     return tmp_1;
@@ -324,8 +413,18 @@ SNK_SMALL Any truediv(Any a, Any b)
 // Same as a | b.
 SNK_SMALL Any or_(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(b, n_2))
+            break;
+        const std::int64_t n_3 = n_1 | n_2;
+        return py::box(Int(n_3));
+    }
     SNK_LIB_FRAME(Any);
-
     // L91: return a | b
     Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(91);
     return tmp_1;
@@ -335,8 +434,18 @@ SNK_SMALL Any or_(Any a, Any b)
 // Same as a ^ b.
 SNK_SMALL Any xor_(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(b, n_2))
+            break;
+        const std::int64_t n_3 = n_1 ^ n_2;
+        return py::box(Int(n_3));
+    }
     SNK_LIB_FRAME(Any);
-
     // L96: return a ^ b
     Any tmp_1 = py::dyn::bit_xor(a, b);  SNK_CHECK(96);
     return tmp_1;
@@ -381,8 +490,15 @@ Any concat(Any a, Any b)
 // Same as -a.
 SNK_SMALL Any neg(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(a, real_1))
+            break;
+        const double real_2 = -real_1;
+        return py::box(real_2);
+    }
     SNK_LIB_FRAME(Any);
-
     // L123: return -a
     Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(123);
     return tmp_1;
@@ -435,8 +551,17 @@ Any index(Any a)
 // Same as not a.
 SNK_SMALL Any not_(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(a, is_1))
+            break;
+        if (is_1) {
+            return py::box(false);
+        }
+        return py::box(true);
+    }
     SNK_LIB_FRAME(Any);
-
     // L162: return not a
     bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(162);
     return py::box(!tmp_1);
@@ -446,8 +571,17 @@ SNK_SMALL Any not_(Any a)
 // Return True if a is true, False otherwise.
 SNK_SMALL Any truth(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(a, is_1))
+            break;
+        if (is_1) {
+            return py::box(true);
+        }
+        return py::box(false);
+    }
     SNK_LIB_FRAME(Any);
-
     // L167: return True if a else False
     bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(167);
     return py::box(tmp_1 ? true : false);
@@ -457,8 +591,22 @@ SNK_SMALL Any truth(Any a)
 // Same as abs(a).
 SNK_SMALL Any abs(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(a, real_1))
+            break;
+        const double real_2 = std::fabs(real_1);
+        return py::box(real_2);
+    }
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        const std::int64_t n_2 = n_1 < 0 ? 0 - n_1 : n_1;
+        return py::box(Int(n_2));
+    }
     SNK_LIB_FRAME(Any);
-
     // L172: return _abs(a)
     Any abs_1 = ::snk::_dyn_builtins::abs_(a);  SNK_CHECK(172);
     return abs_1;
@@ -468,8 +616,14 @@ SNK_SMALL Any abs(Any a)
 // Same as b in a (note reversed operands).
 SNK_SMALL Any contains(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool in_1 = false;
+        if (!py::dyn::quick_contains(b, a, in_1))
+            break;
+        return py::box(in_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L177: return b in a
     bool tmp_1 = py::dyn::is_in(b, a);  SNK_CHECK(177);
     return py::box(tmp_1);
@@ -550,8 +704,21 @@ Any indexOf(Any a, Any b)
 // Same as a[b].
 SNK_SMALL Any getitem(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(b, n_1))
+            break;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(a, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(a, at_1);
+        return item_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L199: return a[b]
     Any tmp_1 = py::dyn::getitem(a, b);  SNK_CHECK(199);
     return tmp_1;
@@ -579,8 +746,22 @@ SNK_SMALL void delitem(Any a, Any b)
 // Same as a += b.
 SNK_SMALL Any iadd(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a);
-
     a = py::dyn::iadd(a, b);  SNK_KEEP(a); SNK_CHECK(214);
     return a;
 }

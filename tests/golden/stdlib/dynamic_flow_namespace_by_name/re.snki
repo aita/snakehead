@@ -70,7 +70,7 @@ class Pattern: heap
   field _templates: dict[AnyStr, _Template[AnyStr]]
   field _nothing: list[i64]
   field _states: list[State]
-  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern, flags, code, groups, names
+  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes pattern, flags, code, groups, names
   def groupindex() -> dict[str, int]: may allocate
   def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise OverflowError, MemoryError; may allocate; escapes pos, endpos
   def _left(st: State) -> None: may allocate; escapes st

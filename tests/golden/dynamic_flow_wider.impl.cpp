@@ -44,8 +44,20 @@ SNK_SMALL void Num::init_(Any n)
 // L15: def __add__(self, o):
 SNK_SMALL Any Num::operator+(Any o)
 {
-    SNK_DEF("__add__", 15, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            if (py::dyn::is_a<Num>(o)) {
+                const Any n_1 = this->n;
+                this->met = py::stored<Any>(this, o);
+                return py::box(py::quick_made<Num, &Num::n, &Num::met>(n_1, Any()));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2);
     if (py::any_is_object<Num>(o)) {
@@ -64,8 +76,17 @@ SNK_SMALL Any Num::operator+(Any o)
 // L21: def __radd__(self, o):
 SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
 {
-    SNK_DEF("__radd__", 21, Num*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any n_1 = this->n;
+            this->met = py::stored<Any>(this, o);
+            return py::quick_made<Num, &Num::n, &Num::met>(n_1, Any());
+        }
+    }
+    static constexpr py::Function fn_{"__radd__", snk_file_, 21};
+    SNK_FRAME(Num*);
+    SNK_ENTER();
     this->met = py::stored<Any>(this, o);
     // L23: return Num(self.n)
     Num* num_1 = py::init(py::make<Num>(), this->n);  SNK_CHECK(23);
@@ -75,8 +96,32 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
 // L25: def __eq__(self, o):
 SNK_SMALL bool Num::eq_(Any o)
 {
-    SNK_DEF("__eq__", 25, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Num>(o)) {
+                const Any n_1 = this->n;
+                if (!py::dyn::is_a<Num>(o))
+                    break;
+                Num* const object_1 = py::dyn::as_a<Num>(o);
+                const Any n_2 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                    break;
+                if (is_1) {
+                    this->met = py::stored<Any>(this, o);
+                    return true;
+                }
+                this->met = py::stored<Any>(this, o);
+                return false;
+            }
+            this->met = py::stored<Any>(this, o);
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 25};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) snk_u);
@@ -112,8 +157,23 @@ SNK_SMALL bool Num::snk_u_ZuZult_Zu(Any o)
 // L44: def __iadd__(self, o):
 SNK_SMALL Any Told::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 44, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(o, py::box(Int(2)), is_1))
+                break;
+            if (is_1) {
+                this->met = py::stored<Any>(this, o);
+                return py::box(1.5);
+            }
+            this->met = py::stored<Any>(this, o);
+            return py::box(this);
+        }
+    }
+    static constexpr py::Function fn_{"__iadd__", snk_file_, 44};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) value_1, (Any) tmp_2);
     // L46: return 1.5 if o == 2 else self
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(46);
@@ -1233,8 +1293,49 @@ void copies()
 // L236: def until(n):
 Any until(Any n)
 {
-    SNK_DEF("until", 236, Any);  SNK_ROOTS(n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool left_1 = false;
+            std::int64_t i_2 = 0;
+            while (true) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t i_3 = i_2;
+                bool left_2 = false;
+                for (std::int64_t i_4 = 0; i_4 < 3; i_4++) {
+                    if (py::quick_poll()) {
+                        left_2 = true;
+                        break;
+                    }
+                    const std::int64_t i_5 = i_4;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(py::box(Int(i_5)), n, is_1)) {
+                        left_2 = true;
+                        break;
+                    }
+                    if (is_1) {
+                        return n;
+                    }
+                    continue;
+                }
+                if (left_2) {
+                    left_1 = true;
+                    break;
+                }
+                break;
+            }
+            if (left_1)
+                break;
+            const std::int64_t i_6 = i_2;
+            return Any();
+        }
+    }
+    static constexpr py::Function fn_{"until", snk_file_, 236};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n);
     while (true) {  SNK_GC_POLL(237);
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
             // L239: if i == n:

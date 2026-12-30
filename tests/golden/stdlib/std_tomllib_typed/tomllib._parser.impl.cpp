@@ -1902,18 +1902,35 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     // L555: hex_str = src[pos : pos + hex_len]
     Any tmp_1 = py::dyn::add(pos, hex_len);  SNK_KEEP(tmp_1); SNK_CHECK(555);
     hex_str = py::dyn::getslice(src, pos, tmp_1, Any());  SNK_KEEP(hex_str); SNK_CHECK(555);
-    // L556: if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-    //           raise TOMLDecodeError("Invalid hex value", src, pos)
-    Int tmp_2 = py::dyn::len(hex_str);  SNK_KEEP(tmp_2); SNK_CHECK(556);
-    bool tmp_3 = py::dyn::ne(py::box(tmp_2), hex_len);  SNK_CHECK(556);
-    bool or_1 = tmp_3;
-    if (!or_1) {
-        Any tmp_4 = py::dyn::callmethod(site_issuperset_1, _parser::HEXDIGIT_CHARS, {hex_str});
-                SNK_CHECK(556);
-        bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(556);
-        or_1 = !tmp_5;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(hex_str, size_1))
+            break;
+        bool is_1 = false;
+        if (!py::dyn::quick_ne(py::box(Int(size_1)), hex_len, is_1))
+            break;
+        if (is_1) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        break;
     }
-    if (or_1) {
+    if (!quick_1) {
+        Int tmp_2 = py::dyn::len(hex_str);  SNK_KEEP(tmp_2); SNK_CHECK(556);
+        bool tmp_3 = py::dyn::ne(py::box(tmp_2), hex_len);  SNK_CHECK(556);
+        bool or_1 = tmp_3;
+        if (!or_1) {
+            Any tmp_4 = py::dyn::callmethod(site_issuperset_1, _parser::HEXDIGIT_CHARS, {hex_str});
+                    SNK_CHECK(556);
+            bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(556);
+            or_1 = !tmp_5;
+        }
+        value_1 = or_1;
+    }
+    if (value_1) {
         // L557: raise TOMLDecodeError("Invalid hex value", src, pos)
         str tmp_6 = py::dyn::to_str(src);  SNK_KEEP(tmp_6); SNK_CHECK(557);
         Int tmp_7 = py::dyn::to_int(pos);  SNK_KEEP(tmp_7); SNK_CHECK(557);
@@ -1981,7 +1998,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     Any end_pos = py::dyn::unbound();
     Any result = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, literal, delim, end_pos, result,
-                    (Any) parse_basic_str_1, (Any) tmp_8, (Any) tmp_10);
+                    (Any) parse_basic_str_1, (Any) tmp_8, (Any) value_1, (Any) tmp_10);
     pos = py::dyn::iadd(pos, py::box(Int(3)));  SNK_KEEP(pos); SNK_CHECK(577);
     // L578: if src.startswith("\n", pos):
     //           pos += 1
@@ -2043,10 +2060,41 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
         return py::box(std::pair<Any, Any>{pos, tmp_8});
     }
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(603);
-    // L604: return pos, result + (delim * 2)
-    Any tmp_9 = py::dyn::mul(delim, py::box(Int(2)));  SNK_CHECK(604);
-    Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(604);
-    return py::box(std::pair<Any, Any>{pos, tmp_10});
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    if (!py::gc::step_wanted()) {
+        while (!quick_1) {
+            double real_5 = 0.0;
+            if (!py::dyn::quick_float(delim, real_5))
+                break;
+            const double real_6 = real_5 * static_cast<double>(2);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(result, real_7))
+                break;
+            const double real_8 = real_7 + real_6;
+            value_1 = py::box(std::pair<Any, Any>{pos, py::box(real_8)});
+            quick_1 = true;
+            break;
+        }
+        while (!quick_1) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(delim, py::box(Int(2)), sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(result, sum_1, sum_2))
+                break;
+            value_1 = py::box(std::pair<Any, Any>{pos, sum_2});
+            quick_1 = true;
+            break;
+        }
+    }
+            SNK_KEEP(value_1);
+    if (!quick_1) {
+        Any tmp_9 = py::dyn::mul(delim, py::box(Int(2)));  SNK_CHECK(604);
+        Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(604);
+        value_1 = py::box(std::pair<Any, Any>{pos, tmp_10});  SNK_KEEP(value_1);
+    }
+    return value_1;
 }
 
 // L607: def parse_basic_str(src, pos, *, multiline):
@@ -2409,8 +2457,47 @@ Any parse_value(Any src, Any pos, Any parse_float)
 // L707: def is_unicode_scalar_value(codepoint):
 Any is_unicode_scalar_value(Any codepoint)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_le(py::box(Int(0)), codepoint, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_le(codepoint, py::box(Int(55295)), is_2))
+                break;
+            if (is_2) {
+                return py::box(true);
+            }
+            bool is_3 = false;
+            if (!py::dyn::quick_le(py::box(Int(57344)), codepoint, is_3))
+                break;
+            if (is_3) {
+                bool is_4 = false;
+                if (!py::dyn::quick_le(codepoint, py::box(Int(1114111)), is_4))
+                    break;
+                if (is_4) {
+                    return py::box(true);
+                }
+                return py::box(false);
+            }
+            return py::box(false);
+        }
+        bool is_5 = false;
+        if (!py::dyn::quick_le(py::box(Int(57344)), codepoint, is_5))
+            break;
+        if (is_5) {
+            bool is_6 = false;
+            if (!py::dyn::quick_le(codepoint, py::box(Int(1114111)), is_6))
+                break;
+            if (is_6) {
+                return py::box(true);
+            }
+            return py::box(false);
+        }
+        return py::box(false);
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), codepoint);
-
     // L708: return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
     bool tmp_1 = py::dyn::le(py::box(Int(0)), codepoint);  SNK_CHECK(708);
     bool and_1 = tmp_1;

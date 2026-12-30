@@ -114,7 +114,7 @@ SNK_SMALL Any store(Any q);
 SNK_SMALL void store_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));
 
 // L65: def change(q):
-Any change(Any q);
+SNK_SMALL Any change(Any q);
 
 // L70: def change_sum(q, a=1, c="x"):
 SNK_SMALL void change_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));

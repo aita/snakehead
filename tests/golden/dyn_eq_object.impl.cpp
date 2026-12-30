@@ -29,8 +29,24 @@ SNK_SMALL void Named::init_(str name)
 // L9: def __eq__(self, other: object) -> bool:
 bool Named::eq_(Any other)
 {
-    SNK_DEF("__eq__", 9, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Named>(other)) {
+                const str name_1 = this->name;
+                if (!py::dyn::is_a<Named>(other))
+                    break;
+                Named* const object_1 = py::dyn::as_a<Named>(other);
+                const str name_2 = object_1->name;
+                const bool is_1 = name_1 == name_2;
+                return is_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 9};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
             SNK_ROOTS(this, other, (str) tmp_1, (Named*) tmp_2, (Int) tmp_4, (Int) tmp_5);
     if (py::any_is_object<Named>(other)) {

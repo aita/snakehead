@@ -110,15 +110,15 @@ void snk_h_top()
             SNK_ROOTS((py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (Any) tmp_1, (Any) snk_u,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (std::pair<Any, Any>) values_1, (Any) tmp_8, (Any) snk_u_2,
-                    (Any) tmp_9, (Any) object15_29, (Any) aug_item15_29, (Any) snk_u_3,
-                    (Any) tmp_10, (Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_4,
-                    (Any) b, (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) tmp_11,
-                    (Any) held17, (Any) b_1, (Any) _snk_factory_T_c_2, (Any) _snk_factory_T_d_2,
-                    (Any) tmp_12, (Any) held17_2, (list<Any>) comp, (Any) t, (Any) tmp_13,
-                    (py::dyn::Loop) loop_1, (Any) held17_3, (Any) snk_u_4, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) held17_4, (Any) make_1, (Any) tmp_18,
-                    (Any) held22, (Any) make_2, (Any) held22_2, (Any) make_3, (Any) held22_3,
-                    (Any) snk_u_5, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (str) tmp_22);
+                    (Any) tmp_9, (Any) object15_29, (Any) snk_u_3, (Any) tmp_10, (Any) held16,
+                    (Any) held16_2, (Any) held16_3, (Any) held16_4, (Any) b,
+                    (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) tmp_11, (Any) held17,
+                    (Any) b_1, (Any) _snk_factory_T_c_2, (Any) _snk_factory_T_d_2, (Any) tmp_12,
+                    (Any) held17_2, (list<Any>) comp, (Any) t, (Any) tmp_13, (py::dyn::Loop) loop_1,
+                    (Any) held17_3, (Any) snk_u_4, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) held17_4, (Any) make_1, (Any) tmp_18, (Any) held22, (Any) make_2,
+                    (Any) held22_2, (Any) make_3, (Any) held22_3, (Any) snk_u_5, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21, (str) tmp_22);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -167,11 +167,8 @@ void snk_h_top()
             ? py::dyn::as_a<T>(dynamic_default_factories::x)->d
             : py::dyn::getattr(site_d_1, dynamic_default_factories::x);
             SNK_KEEP(object15_29); SNK_CHECK(15);
-    Any aug_item15_29 = py::dyn::getitem(object15_29, py::box(str("q")));
-            SNK_KEEP(aug_item15_29); SNK_CHECK_GC(15);
-    aug_item15_29 = py::dyn::iadd(aug_item15_29, py::box(Int(1)));
-            SNK_KEEP(aug_item15_29); SNK_CHECK_GC(15);
-    py::dyn::setitem(object15_29, py::box(str("q")), aug_item15_29);  SNK_CHECK_GC(15);
+    py::dyn::aug_item(py::dyn::Op(50), object15_29, py::box(str("q")), py::box(Int(1)));
+            SNK_CHECK_GC(15);
     Any snk_u_3 = py::box(Int(2));  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_10 = py::dyn::is_a<T>(dynamic_default_factories::x)
             ? py::dyn::as_a<T>(dynamic_default_factories::x)->f

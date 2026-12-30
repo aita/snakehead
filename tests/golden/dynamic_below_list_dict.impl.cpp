@@ -448,7 +448,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 26, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_5);
+    SNK_DEF("<lambda>", 26, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
 
     // L26: (n, n.a, len(n))
     Any tmp_1 = py::box(dynamic_below_list_dict::n);  SNK_KEEP(tmp_1); SNK_CHECK(26);
@@ -456,10 +456,9 @@ Any lambda_closure_6::operator()()
             SNK_GC();
     Any tmp_2 = py::get_field(dynamic_below_list_dict::n, &NoInit::a, &NoInit::fields_set_, 0, "a");
             SNK_KEEP(tmp_2);
-    Any tmp_3 = py::box(dynamic_below_list_dict::n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(26);
-    Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_5});
+    Int tmp_3 = py::len(dynamic_below_list_dict::n->_snk_held());  SNK_CHECK(26);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});
 }
 
 Any lambda_closure_7::operator()()
@@ -1093,16 +1092,15 @@ Any lambda_closure_40::operator()()
 
     // L67: " ".join(L(["a", "b"]))
     list<str> comp;
-    Any elt;  SNK_ROOTS(comp, elt, (L*) l_1, (Any) tmp_1, (py::dyn::Loop) loop_1);
+    Any elt;  SNK_ROOTS(comp, elt, (L*) l_1, (py::dyn::Loop) loop_1);
     L* l_1 = py::init_rooted(py::make<L>(),
             py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));
             SNK_KEEP(l_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(l_1);  SNK_KEEP(tmp_1); SNK_DROP(l_1); SNK_CHECK_GC(67);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(67);
+    py::dyn::Loop loop_1 = py::dyn::loop(py::box(l_1->_snk_held()));
+            SNK_KEEP(loop_1); SNK_DROP(l_1); SNK_CHECK_GC(67);
     while (loop_1.next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(67);
-        str tmp_2 = py::dyn::to_str(elt);  SNK_CHECK(67);
-        comp.append(tmp_2);
+        str tmp_1 = py::dyn::to_str(elt);  SNK_CHECK(67);
+        comp.append(tmp_1);
     }
             SNK_DROP(loop_1, elt); SNK_CHECK_GC(67);
     return py::box(str(" ").join(comp));

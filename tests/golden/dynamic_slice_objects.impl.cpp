@@ -45,8 +45,19 @@ SNK_SMALL void Vec::init_(Any xs)
 // L5: def __len__(self):
 SNK_SMALL Int Vec::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 5, Int);  SNK_ROOTS(this, (Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any xs_1 = this->xs;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(xs_1, size_1))
+                break;
+            return Int(size_1);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 5};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (Int) tmp_1);
     // L5: return len(self.xs)
     Int tmp_1 = py::dyn::len(this->xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     return tmp_1;
@@ -55,8 +66,28 @@ SNK_SMALL Int Vec::snk_u_ZuZulen_Zu()
 // L6: def __getitem__(self, i):
 SNK_SMALL Any Vec::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 6, Any);  SNK_ROOTS(this, i, (Any) tmp_1, (Vec*) vec_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (py::dyn::is_a<::snk::_dyn_slice::slice>(i))
+                break;
+            const Any xs_2 = this->xs;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(i, n_2))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(xs_2, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_2, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(xs_2, at_2);
+            return item_2;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 6};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, i, (Any) tmp_1, (Vec*) vec_1);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L8: return Vec(self.xs[i])
         Any tmp_1 = py::dyn::getitem(this->xs, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -242,8 +273,25 @@ SNK_SMALL Any Echo::snk_u_ZuZugetitem_Zu(Any i)
 // L46: def get(o, i):
 SNK_SMALL Any get(Any o, Any i)
 {
-    SNK_DEF("get", 46, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(i, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(o, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(o, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"get", snk_file_, 46};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L46: return o[i]
 
     Any tmp_1 = py::dyn::getitem(o, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);

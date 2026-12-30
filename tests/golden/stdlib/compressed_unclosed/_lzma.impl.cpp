@@ -744,7 +744,9 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
             ? py::box(py::dyn::as_a<LZMACompressor>(comp)->compress(data))
             : py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
-    Any tmp_2 = py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
+    Any tmp_2 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->flush())
+            : py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(378);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_CHECK(378);
     return tmp_4;

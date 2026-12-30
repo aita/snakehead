@@ -10,6 +10,7 @@
 // their open() as a value
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <type_traits>
 #include <variant>
@@ -135,9 +136,9 @@ void main()
                     ::snk::compression::zstd::ZstdFile*>) open_4, (Any) _dyn_with_mgr_45_17,
                     (Any) _dyn_with_got_45_17, (Any) tmp_18, (Any) tmp_20,
                     (py::shadow::ErasedWide) held_4, (Optional<str>) name,
-                    (::snk::io::BytesIO*) item_1, (::snk::gzip::GzipFile*) gzipfile_1,
+                    (::snk::io::BytesIO*) item_2, (::snk::gzip::GzipFile*) gzipfile_1,
                     (::snk::gzip::GzipFile*) _dyn_as_53_64, (Any) tmp_23,
-                    (::snk::io::BytesIO*) item_2, (bytes) decompress_1);
+                    (::snk::io::BytesIO*) item_3, (bytes) decompress_1);
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
@@ -214,7 +215,33 @@ void main()
         auto&& held = list<str>{"rb", "rt"};  SNK_KEEP(held);
         for (str mode_item_1 : held) {  SNK_KEEP(mode_item_1); SNK_GC();
             mode = mode_item_1;  SNK_KEEP(mode); SNK_POLL(27);
-            files.unchecked(0)->seek(0, 0);  SNK_CHECK(28);
+            bool quick_2 = false;
+            while (!quick_2) {
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(0, py::dyn::quick_size(files), at_1))
+                    break;
+                ::snk::io::BytesIO* const item_1 = py::dyn::quick_item(files, at_1);
+                const bool _closed_1 = item_1->_closed;
+                if (_closed_1) {
+                    break;
+                }
+                if (0 == 0) {
+                    if (0 < 0) {
+                        break;
+                    }
+                    item_1->_pos = py::stored<Int>(item_1, Int(0));
+                    quick_2 = true;
+                    break;
+                }
+                if (0 == 1)
+                    break;
+                if (0 == 2)
+                    break;
+                break;
+            }
+            if (!quick_2) {
+                files.unchecked(0)->seek(0, 0);  SNK_CHECK(28);
+            }
             // L29: print(mode, bz2.open(files[0], mode).read())
             std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_3 =
                     ::snk::bz2::open(
@@ -576,15 +603,15 @@ void main()
 
                 // L53: with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
                 //          f.write(b"z" * 100)
-                ::snk::io::BytesIO* item_1 = nullptr;
-                SNK_REQUIRE(files.item(1, item_1), 53);  SNK_KEEP(item_1);
+                ::snk::io::BytesIO* item_2 = nullptr;
+                SNK_REQUIRE(files.item(1, item_2), 53);  SNK_KEEP(item_2);
                 ::snk::gzip::GzipFile* gzipfile_1 =
                         py::init_rooted(py::make<::snk::gzip::GzipFile>(),
                         std::visit([](const auto& x) {
                          return std::variant<::snk::snakehead_files::PathLike*, str,
                         std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, name),
-                        Optional<str>{py::some, "wb"}, 9, item_1, Optional<double>{py::nothing});
-                        SNK_KEEP(gzipfile_1); SNK_DROP(item_1); SNK_CHECK(53);
+                        Optional<str>{py::some, "wb"}, 9, item_2, Optional<double>{py::nothing});
+                        SNK_KEEP(gzipfile_1); SNK_DROP(item_2); SNK_CHECK(53);
                 SNK_WITH(gzipfile_1, 53, ::snk::gzip::GzipFile* _dyn_as_53_64) {
                             SNK_KEEP(_dyn_as_53_64);
                     f = py::box(_dyn_as_53_64);  SNK_KEEP(f);
@@ -598,9 +625,9 @@ void main()
             }
         }
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-        ::snk::io::BytesIO* item_2 = nullptr;
-        SNK_REQUIRE(files.item(1, item_2), 55);  SNK_KEEP(item_2);
-        bytes getvalue_1 = item_2->getvalue();  SNK_DROP(item_2); SNK_CHECK(55);
+        ::snk::io::BytesIO* item_3 = nullptr;
+        SNK_REQUIRE(files.item(1, item_3), 55);  SNK_KEEP(item_3);
+        bytes getvalue_1 = item_3->getvalue();  SNK_DROP(item_3); SNK_CHECK(55);
         bytes decompress_1 = ::snk::_gzip::decompress(getvalue_1);
                 SNK_KEEP(decompress_1); SNK_CHECK(55);
         py::print(decompress_1 == py::bytes_literal<"z">() * 200);

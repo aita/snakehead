@@ -51,8 +51,18 @@ Any Loud::format(Any object, Any context, Any maxlevels, Any level)
 // L29: def bad(x, c):
 SNK_SMALL Any bad(Any x, Any c)
 {
-    SNK_DEF("bad", 29, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(x, c, in_1))
+                break;
+            return py::box(in_1);
+        }
+    }
+    static constexpr py::Function fn_{"bad", snk_file_, 29};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L30: return x in c
     bool tmp_1 = py::dyn::is_in(x, c);  SNK_CHECK_GC(30);
     return py::box(tmp_1);
@@ -61,8 +71,18 @@ SNK_SMALL Any bad(Any x, Any c)
 // L33: def bad_not(x, c):
 SNK_SMALL Any bad_not(Any x, Any c)
 {
-    SNK_DEF("bad_not", 33, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(x, c, in_1))
+                break;
+            return py::box(!in_1);
+        }
+    }
+    static constexpr py::Function fn_{"bad_not", snk_file_, 33};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L34: return x not in c
     bool tmp_1 = py::dyn::is_not_in(x, c);  SNK_CHECK_GC(34);
     return py::box(tmp_1);

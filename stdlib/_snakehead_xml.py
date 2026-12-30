@@ -174,6 +174,12 @@ class _Source:
         self.entity = entity
 
 
+# (what most elements have; never changed)
+_NO_NAMES: list[str] = []
+_NO_OLD: list[str | None] = []
+_NO_ATTRS: dict[str, Any] = {}
+
+
 class XMLScanner:
     def __init__(self, encoding: str | None) -> None:
         self.kind = NEED_MORE
@@ -181,6 +187,7 @@ class XMLScanner:
         self.text = ""
         self.public: str | None = None
         self.attrs: dict[str, Any] = {}
+        self.lends = False        # attrs of an element without any is one that nobody changes
         self._encoding = encoding
         self._codec = ""          # (once it is known)
         self._codec_error = 0     # what is wrong with the one that the declaration names
@@ -688,6 +695,8 @@ class XMLScanner:
         pos = self._pos + 1
         end = self._name_at(pos, True)
         raw = data[pos:end]
+        if not self._attributes and self._start_plain(data, raw, end):
+            return
         # the attributes: each one's name and where its value is
         names: list[bytes] = []
         places: list[int] = []
@@ -805,6 +814,41 @@ class XMLScanner:
         self.name = name
         self.attrs = attrs
         self.kind = START
+
+    def _start_plain(self, data: bytes, raw: bytes, end: int) -> bool:
+        """A start tag that is not an end tag too, of a name and attributes without a namespace: False, and nothing done, where
+        it is any other, or wrong"""
+        name = self._decoded(raw)
+        if ":" in name or "" in self._bound:
+            return False
+        attrs = _NO_ATTRS
+        size = len(data)
+        while data[end] != 62:
+            if data[end] != 32 or end + 1 >= size or _CLASS[data[end + 1]] == 0:
+                return False
+            at = end + 1
+            end = self._name_at(at, True)
+            if data[end] != 61 or end + 2 >= size:
+                return False
+            quote = data[end + 1]
+            if quote != 34 and quote != 39:
+                return False
+            key = self._decoded(data[at:end])
+            at = end + 2
+            close = self._value_end(at, quote)
+            end = close + 1
+            if end >= size or ":" in key or key.startswith("xmlns") or key in attrs or data.find(b"&", at, close) >= 0:
+                return False
+            if attrs is _NO_ATTRS:
+                attrs = {}
+            attrs[key] = self._value(data, at, close)
+        self._root = True
+        self._pos = end + 1
+        self._open.append(_Element(raw, name, _NO_NAMES, _NO_OLD))
+        self.name = name
+        self.attrs = attrs if self.lends or attrs is not _NO_ATTRS else {}
+        self.kind = START
+        return True
 
     def _bind(self, prefix: str, uri: str, named: bool) -> None:
         if named and not uri:

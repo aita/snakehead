@@ -69,8 +69,8 @@ bool B::loop(Int n)
             Any shorter_value = Any();
             verify(shorter_value);  SNK_CHECK(13);
             Any shorter_value_2 = Any();
-            bool tmp_1 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
-            if (!tmp_1) {
+            bool tmp_7 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
+            if (!tmp_7) {
                 return false;
             }
         }
@@ -85,8 +85,8 @@ bool B::loop(Int n)
                 Any shorter_value = Any();
                 verify(shorter_value);  SNK_CHECK(13);
                 Any shorter_value_2 = Any();
-                bool tmp_2 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
-                if (!tmp_2) {
+                bool tmp_8 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
+                if (!tmp_8) {
                     return false;
                 }
             }

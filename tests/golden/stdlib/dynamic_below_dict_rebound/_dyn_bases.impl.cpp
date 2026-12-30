@@ -14,6 +14,7 @@
 // dict.__new__ makes an empty one.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -253,8 +254,27 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
 // L66: def __ne__(self, other):
 bool DictObject::ne_(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<::snk::_dyn_collections::DictBase>(other)) {
+            if (!py::field_is_set(this, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_1 = this->_snk_d;
+            if (!py::dyn::is_a<::snk::_dyn_collections::DictBase>(other))
+                break;
+            ::snk::_dyn_collections::DictBase* const object_1 =
+                    py::dyn::as_a<::snk::_dyn_collections::DictBase>(other);
+            if (!py::field_is_set(object_1, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_2 = object_1->_snk_d;
+            bool is_1 = false;
+            if (!py::dyn::quick_ne(_snk_d_1, _snk_d_2, is_1))
+                break;
+            return is_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
-
     if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
         // L68: return self._snk_d != other._snk_held()
         SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,

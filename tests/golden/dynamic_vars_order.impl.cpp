@@ -61,8 +61,18 @@ SNK_SMALL void Root::init_()
 // L14: def __init__(self):
 SNK_SMALL void Mid::init_()
 {
-    SNK_DEF("__init__", 14, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            this->mid = py::stored<Any>(this, py::box(Int(1)));
+            this->tag = py::stored<Any>(this, py::box(str("r")));
+            this->z = py::stored<Any>(this, py::box(Int(3)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->mid = py::stored<Any>(this, py::box(Int(1)));
     Root::init_();  SNK_CHECK(16);
     this->z = py::stored<Any>(this, py::box(Int(3)));
@@ -104,8 +114,42 @@ void N::init_(Int k)
 // L40: def __init__(self, k):
 SNK_SMALL void D2::init_(Int k)
 {
-    SNK_DEF("__init__", 40, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            if (k_1 > 1) {
+                this->first = py::stored<Any>(this, py::box(Int(1)));
+                this->z = py::stored<Any>(this, py::box(Int(0)));
+                this->y = py::stored<Any>(this, py::box(Int(1)));
+                this->b = py::stored<Any>(this, py::box(Int(2)));
+                this->a = py::stored<Any>(this, py::box(Int(4)));
+                this->last = py::stored<Any>(this, py::box(Int(2)));
+                return;
+            }
+            if (k_1 != 0) {
+                this->first = py::stored<Any>(this, py::box(Int(1)));
+                this->z = py::stored<Any>(this, py::box(Int(0)));
+                this->y = py::stored<Any>(this, py::box(Int(5)));
+                this->b = py::stored<Any>(this, py::box(Int(3)));
+                this->a = py::stored<Any>(this, py::box(Int(4)));
+                this->last = py::stored<Any>(this, py::box(Int(2)));
+                return;
+            }
+            this->first = py::stored<Any>(this, py::box(Int(1)));
+            this->z = py::stored<Any>(this, py::box(Int(0)));
+            this->y = py::stored<Any>(this, Any());
+            this->b = py::stored<Any>(this, Any());
+            this->a = py::stored<Any>(this, py::box(Int(4)));
+            this->last = py::stored<Any>(this, py::box(Int(2)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->first = py::stored<Any>(this, py::box(Int(1)));
     N::init_(k);  SNK_CHECK(42);
     this->last = py::stored<Any>(this, py::box(Int(2)));

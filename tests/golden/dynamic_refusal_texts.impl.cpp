@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -50,8 +51,18 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 // L15: def isin(x, s):
 SNK_SMALL Any isin(Any x, Any s)
 {
-    SNK_DEF("isin", 15, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(x, s, in_1))
+                break;
+            return py::box(in_1);
+        }
+    }
+    static constexpr py::Function fn_{"isin", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L16: return x in s
     bool tmp_1 = py::dyn::is_in(x, s);  SNK_CHECK_GC(16);
     return py::box(tmp_1);

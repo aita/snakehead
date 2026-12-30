@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_field_of_base_joined;
@@ -30,8 +31,16 @@ SNK_SMALL void State::init_()
 // L9: def is_pending(self):
 SNK_SMALL bool State::is_pending()
 {
-    SNK_DEF_LEAF("is_pending", 9, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any pending_1 = this->pending;
+        bool is_1 = false;
+        if (!py::dyn::quick_bool(pending_1, is_1))
+            break;
+        return is_1;
+    }
+    static constexpr py::Function fn_{"is_pending", snk_file_, 9};
+    SNK_FRAME(bool);
     // L10: return self.pending
     bool tmp_1 = py::unbox_bool(this->pending, "field 'pending' of 'State'");  SNK_CHECK(10);
     return tmp_1;

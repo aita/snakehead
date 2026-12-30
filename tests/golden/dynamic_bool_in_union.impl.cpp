@@ -75,9 +75,9 @@ Int many(list<Any> vs, Int n)
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
             for (Any v : vs) {  SNK_KEEP(v); SNK_GC_POLL(22);
                 // L23: total += after(v)
-                std::variant<Int, str> tmp_1 =
+                std::variant<Int, str> tmp_7 =
                         py::dyn::to_union<std::variant<Int, str>>(v, "int | str");  SNK_CHECK(23);
-                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_1));
+                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_7));
                         SNK_KEEP(total);
             }
         }

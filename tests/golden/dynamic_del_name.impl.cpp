@@ -278,8 +278,8 @@ Any in_a_loop()
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         SNK_TRY {
             // L40: out.append(last)
-            Any tmp_1 = py::dyn::bound(last, "last");  SNK_CHECK(40);
-            py::dyn::callmethod(site_append_1, out_, {tmp_1});  SNK_CHECK(40);
+            Any tmp_4 = py::dyn::bound(last, "last");  SNK_CHECK(40);
+            py::dyn::callmethod(site_append_1, out_, {tmp_4});  SNK_CHECK(40);
         } SNK_EXCEPT(UnboundLocalError) {
             py::dyn::callmethod(site_append_2, out_, {py::box(str("unbound"))});  SNK_CHECK(42);
         } SNK_END_TRY

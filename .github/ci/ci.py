@@ -319,6 +319,7 @@ JOBS = [
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/quick_loops_random_test.py", "--seeds", "0:20"),
+        py("tests/quick_random_test.py", "--seeds", "0:2"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:6", "--stress"),
         py("tests/escape_forms_test.py", "--build"),

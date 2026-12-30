@@ -39,8 +39,33 @@ SNK_SMALL void Vec::init_(Int x)
 // L20: def __add__(self, other):
 SNK_SMALL Vec* Vec::operator+(Any other)
 {
-    SNK_DEF("__add__", 20, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            if (other.is_none()) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(x_1, 0, n_1))
+                    break;
+                return py::quick_made<Vec, &Vec::x>(Int(n_1));
+            }
+            if (!py::dyn::is_exactly<Vec>(other))
+                break;
+            Vec* const object_1 = py::dyn::as_a<Vec>(other);
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(object_1->x, x_2))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_add(x_1, x_2, n_2))
+                break;
+            return py::quick_made<Vec, &Vec::x>(Int(n_2));
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 20};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L21: return Vec(self.x + (0 if other is None else other.x))
@@ -60,16 +85,51 @@ SNK_SMALL Vec* Vec::operator+(Any other)
 // L23: def __radd__(self, other):
 SNK_SMALL Vec* Vec::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_DEF("__radd__", 23, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_add(x_1, 100, n_1))
+                break;
+            return py::quick_made<Vec, &Vec::x>(Int(n_1));
+        }
+    }
+    static constexpr py::Function fn_{"__radd__", snk_file_, 23};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     return py::init(py::make<Vec>(), this->x + 100);
 }
 
 // L26: def __lt__(self, other):
 SNK_SMALL bool Vec::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 26, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (other.is_none()) {
+                return true;
+            }
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            if (!py::dyn::is_exactly<Vec>(other))
+                break;
+            Vec* const object_1 = py::dyn::as_a<Vec>(other);
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(object_1->x, x_2))
+                break;
+            if (x_1 < x_2) {
+                return true;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 26};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L27: return other is None or self.x < other.x
@@ -86,8 +146,30 @@ SNK_SMALL bool Vec::snk_u_ZuZult_Zu(Any other)
 // L29: def __eq__(self, other):
 SNK_SMALL bool Vec::eq_(Any other)
 {
-    SNK_DEF("__eq__", 29, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!other.is_none()) {
+                std::int64_t x_1 = 0;
+                if (!py::quick_int(this->x, x_1))
+                    break;
+                if (!py::dyn::is_exactly<Vec>(other))
+                    break;
+                Vec* const object_1 = py::dyn::as_a<Vec>(other);
+                std::int64_t x_2 = 0;
+                if (!py::quick_int(object_1->x, x_2))
+                    break;
+                if (x_1 == x_2) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 29};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L30: return other is not None and self.x == other.x
@@ -829,14 +911,41 @@ void Box::e44()
     // L202: print(1 < self.n < 100)
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, this->n);
             SNK_KEEP(part_chained_1); SNK_GC();
-    bool tmp_1 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(202);
-    bool and_1 = tmp_1;
-    if (and_1) {
-        bool tmp_2 = py::dyn::lt(part_chained_1, py::box(Int(100)));  SNK_CHECK_GC(202);
-        and_1 = tmp_2;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(py::box(Int(1)), part_chained_1, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(part_chained_1, py::box(Int(100)), is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        value_1 = false;
+        quick_1 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_1) {
+        bool tmp_1 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(202);
+        bool and_1 = tmp_1;
+        if (and_1) {
+            bool tmp_2 = py::dyn::lt(part_chained_1, py::box(Int(100)));  SNK_CHECK_GC(202);
+            and_1 = tmp_2;
+        }
+        value_1 = and_1;
     }
             SNK_DROP(part_chained_1);
-    bool part_chained_1_result = and_1;
+    bool part_chained_1_result = value_1;
     py::print(part_chained_1_result);  SNK_GC();
 }
 

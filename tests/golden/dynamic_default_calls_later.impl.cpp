@@ -8,6 +8,7 @@
 // A function with a default held in a variable, whose body calls one that is defined after it.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -23,8 +24,18 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
 {
-    SNK_DEF("helper", 10, Int);  SNK_ROOTS((Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(s, size_1))
+                break;
+            return Int(size_1);
+        }
+    }
+    static constexpr py::Function fn_{"helper", snk_file_, 10};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
     // L10: return len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     return tmp_1;

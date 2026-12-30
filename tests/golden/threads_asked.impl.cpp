@@ -59,7 +59,7 @@ Int total(list<Int> xs)
     std::int64_t n = py::len(xs).value();
     std::int64_t i;
     const bool xs_own_1 = xs.unshared();
-            SNK_ROOTS(xs, t, (Int) x, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+            SNK_ROOTS(xs, t, (Int) x, (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
@@ -78,15 +78,15 @@ Int total(list<Int> xs)
     // L36: for i in range(len(xs)):
     //          xs[i] = xs[i] + 1
     //          xs[i] += 1
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = xs.size_asked(xs_own_3);  SNK_KEEP(i_to_1);
+    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
+    Int i_to_2 = xs.size_asked(xs_own_3);  SNK_KEEP(i_to_2);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_2, i_to_2, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {

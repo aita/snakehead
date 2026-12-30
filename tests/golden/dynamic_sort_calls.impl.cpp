@@ -107,8 +107,17 @@ bool Version::snk_u_ZuZugt_Zu(Any other)
 // L36: def __lt__(self, other):
 SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 36, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Dev>(other))
+                break;
+            return true;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 36};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L37: return not isinstance(other, Dev) or self.n < other.n
@@ -124,8 +133,17 @@ SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Any other)
 // L39: def __gt__(self, other):
 SNK_SMALL bool Dev::snk_u_ZuZugt_Zu(Any other)
 {
-    SNK_DEF("__gt__", 39, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Dev>(other))
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__gt__", snk_file_, 39};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L40: return isinstance(other, Dev) and self.n > other.n
     bool and_1 = py::any_is_object<Dev>(other);  SNK_GC();
@@ -149,8 +167,29 @@ SNK_SMALL void Job::init_(str name, Optional<Int> pri)
 // L65: def __lt__(self, other):
 bool Job::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 65, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any pri_1 = this->pri;
+            if (pri_1.is_none()) {
+                break;
+            }
+            if (!py::dyn::is_exactly<Job>(other))
+                break;
+            Job* const object_1 = py::dyn::as_a<Job>(other);
+            const Any pri_2 = object_1->pri;
+            if (pri_2.is_none()) {
+                break;
+            }
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(pri_1, pri_2, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 65};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pri_1{"pri"};
     static constinit const py::dyn::Site site_pri_2{"pri"};

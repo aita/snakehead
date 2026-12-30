@@ -53,8 +53,27 @@ bool V::snk_u_ZuZuge_Zu(Any o)
 // L7: def f(n):
 Any f(Any n)
 {
-    SNK_DEF("f", 7, Any);  SNK_ROOTS(n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(5)), n, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_le(n, py::box(Int(7)), is_2))
+                    break;
+                if (is_2) {
+                    return n;
+                }
+                break;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 7};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n);
     // L8: if not 5 <= n <= 7: raise OverflowError("x")
     bool tmp_1 = py::dyn::le(py::box(Int(5)), n);  SNK_CHECK_GC(8);
     bool and_1 = tmp_1;
@@ -71,8 +90,27 @@ Any f(Any n)
 // L10: def h(n):
 SNK_SMALL Any h(Any n)
 {
-    SNK_DEF("h", 10, Any);  SNK_ROOTS(n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(Int(1)), n, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_lt(n, py::box(Int(5)), is_2))
+                    break;
+                if (is_2) {
+                    return py::box(true);
+                }
+                return py::box(false);
+            }
+            return py::box(false);
+        }
+    }
+    static constexpr py::Function fn_{"h", snk_file_, 10};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n);
     // L10: return 1 < n < 5
     bool tmp_1 = py::dyn::lt(py::box(Int(1)), n);  SNK_CHECK_GC(10);
     bool and_1 = tmp_1;
@@ -87,8 +125,27 @@ SNK_SMALL Any h(Any n)
 // L11: def k(a, b, c):
 SNK_SMALL Any k(Any a, Any b, Any c)
 {
-    SNK_DEF("k", 11, Any);  SNK_ROOTS(b, c);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_le(a, b, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_le(b, c, is_2))
+                    break;
+                if (is_2) {
+                    return py::box(true);
+                }
+                return py::box(false);
+            }
+            return py::box(false);
+        }
+    }
+    static constexpr py::Function fn_{"k", snk_file_, 11};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(b, c);
     // L12: r = a <= b <= c
     bool tmp_1 = py::dyn::le(a, b);  SNK_CHECK_GC(12);
     bool and_1 = tmp_1;
@@ -110,14 +167,40 @@ Any w(Any n)
     // L16: while 0 <= i < n: i += 1
     while (true) {  SNK_GC();
         Any part_chained_1 = py::box(i);  SNK_KEEP(part_chained_1);
-        bool tmp_1 = py::dyn::le(py::box(Int(0)), part_chained_1);  SNK_CHECK(16);
-        bool and_1 = tmp_1;
-        if (and_1) {
-            bool tmp_2 = py::dyn::lt(part_chained_1, n);  SNK_CHECK(16);
-            and_1 = tmp_2;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(0)), part_chained_1, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_lt(part_chained_1, n, is_2))
+                    break;
+                if (is_2) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        if (!quick_1) {
+            bool tmp_1 = py::dyn::le(py::box(Int(0)), part_chained_1);  SNK_CHECK(16);
+            bool and_1 = tmp_1;
+            if (and_1) {
+                bool tmp_2 = py::dyn::lt(part_chained_1, n);  SNK_CHECK(16);
+                and_1 = tmp_2;
+            }
+            value_1 = and_1;
         }
                 SNK_DROP(part_chained_1);
-        bool part_chained_1_result = and_1;
+        bool part_chained_1_result = value_1;
         if (!part_chained_1_result)
             break;  SNK_POLL(16);
         i += 1;  SNK_KEEP(i);
@@ -162,32 +245,82 @@ SNK_SMALL Any z(Any x)
 Any y(Any a, Any b)
 {
     SNK_DEF("y", 26, Any);
-    SNK_ROOTS(a, b, (Any) value_1, (list<Any>) comp, (Any) part_chained_1, (Any) tmp_8,
-            (Any) tmp_11);
+    SNK_ROOTS(a, b, (Any) part_chained_0, (Any) value_2, (Any) value_3, (list<Any>) comp,
+            (Any) part_chained_1, (Any) tmp_8, (Any) tmp_11);
 
     // L27: while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
     while (true) {  SNK_GC();
-        Any part_chained_0 = dynamic_chain_raises::z(a);  SNK_CHECK(27);
-        bool tmp_1 = py::dyn::lt(part_chained_0, b);  SNK_CHECK(27);
-        bool and_1 = tmp_1;
-        if (and_1) {
-            Any z_1 = dynamic_chain_raises::z(py::box(Int(10)));  SNK_CHECK(27);
-            bool tmp_2 = py::dyn::le(b, z_1);  SNK_CHECK(27);
-            and_1 = tmp_2;
+        Any part_chained_0 = dynamic_chain_raises::z(a);  SNK_KEEP(part_chained_0); SNK_CHECK(27);
+        bool value_1;
+        bool quick_1 = false;
+        if (py::quick_room(1)) {
+            while (!quick_1) {
+                bool is_1 = false;
+                if (!py::dyn::quick_lt(part_chained_0, b, is_1))
+                    break;
+                if (is_1)
+                    break;
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
         }
-        bool part_chained_0_result = and_1;
+        if (!quick_1) {
+            bool tmp_1 = py::dyn::lt(part_chained_0, b);  SNK_CHECK(27);
+            bool and_1 = tmp_1;
+            if (and_1) {
+                Any z_1 = dynamic_chain_raises::z(py::box(Int(10)));  SNK_CHECK(27);
+                bool tmp_2 = py::dyn::le(b, z_1);  SNK_CHECK(27);
+                and_1 = tmp_2;
+            }
+            value_1 = and_1;
+        }
+                SNK_DROP(part_chained_0);
+        bool part_chained_0_result = value_1;
         if (!part_chained_0_result)
             break;  SNK_POLL(27);
         a = py::dyn::iadd(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(27);
-        bool tmp_3 = py::dyn::lt(b, py::box(Int(9)));  SNK_CHECK(27);
-        Any value_1;  SNK_KEEP(value_1);
-        if (tmp_3) {
-            Any tmp_4 = py::dyn::add(b, py::box(Int(1)));  SNK_CHECK(27);
-            value_1 = tmp_4;  SNK_KEEP(value_1);
-        } else {
-            value_1 = py::box(Int(0));  SNK_KEEP(value_1);
+        Any value_2;  SNK_KEEP(value_2);
+        bool quick_2 = false;
+        while (!quick_2) {
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(b, py::box(Int(9)), is_2))
+                break;
+            if (is_2)
+                break;
+            value_2 = py::box(Int(0));
+            quick_2 = true;
+            break;
         }
-        b = value_1;  SNK_KEEP(b); SNK_DROP(value_1);
+        while (!quick_2) {
+            bool is_4 = false;
+            if (!py::dyn::quick_lt(b, py::box(Int(9)), is_4))
+                break;
+            if (is_4) {
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(b, py::box(Int(1)), sum_1))
+                    break;
+                value_2 = sum_1;
+                quick_2 = true;
+                break;
+            }
+            value_2 = py::box(Int(0));
+            quick_2 = true;
+            break;
+        }
+                SNK_KEEP(value_2);
+        if (!quick_2) {
+            bool tmp_3 = py::dyn::lt(b, py::box(Int(9)));  SNK_CHECK(27);
+            Any value_3;  SNK_KEEP(value_3);
+            if (tmp_3) {
+                Any tmp_4 = py::dyn::add(b, py::box(Int(1)));  SNK_CHECK(27);
+                value_3 = tmp_4;  SNK_KEEP(value_3);
+            } else {
+                value_3 = py::box(Int(0));  SNK_KEEP(value_3);
+            }
+            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+        }
+        b = value_2;  SNK_KEEP(b); SNK_DROP(value_2);
     }
     // L28: return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
     list<Any> comp;  SNK_KEEP(comp);
@@ -195,15 +328,71 @@ Any y(Any a, Any b)
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             Any part_chained_1 = py::box(Int(i));  SNK_KEEP(part_chained_1);
-            bool tmp_5 = py::dyn::lt(a, part_chained_1);  SNK_CHECK(28);
-            bool and_2 = tmp_5;
-            if (and_2) {
-                Any tmp_6 = py::dyn::add(b, py::box(Int(6)));  SNK_CHECK(28);
-                bool tmp_7 = py::dyn::le(part_chained_1, tmp_6);  SNK_CHECK(28);
-                and_2 = tmp_7;
+            bool value_5;
+            bool quick_4 = false;
+            while (!quick_4) {
+                bool is_5 = false;
+                if (!py::dyn::quick_lt(a, part_chained_1, is_5))
+                    break;
+                if (is_5) {
+                    double real_5 = 0.0;
+                    if (!py::dyn::quick_real(b, real_5))
+                        break;
+                    const double real_6 = real_5 + static_cast<double>(6);
+                    if (!py::dyn::quick_sum(real_6))
+                        break;
+                    double real_7 = 0.0;
+                    if (!py::dyn::quick_real(part_chained_1, real_7))
+                        break;
+                    if (real_7 <= real_6) {
+                        value_5 = true;
+                        quick_4 = true;
+                        break;
+                    }
+                    value_5 = false;
+                    quick_4 = true;
+                    break;
+                }
+                value_5 = false;
+                quick_4 = true;
+                break;
+            }
+            while (!quick_4) {
+                bool is_7 = false;
+                if (!py::dyn::quick_lt(a, part_chained_1, is_7))
+                    break;
+                if (is_7) {
+                    Any sum_2 = {};
+                    if (!py::dyn::quick_add(b, py::box(Int(6)), sum_2))
+                        break;
+                    bool is_8 = false;
+                    if (!py::dyn::quick_le(part_chained_1, sum_2, is_8))
+                        break;
+                    if (is_8) {
+                        value_5 = true;
+                        quick_4 = true;
+                        break;
+                    }
+                    value_5 = false;
+                    quick_4 = true;
+                    break;
+                }
+                value_5 = false;
+                quick_4 = true;
+                break;
+            }
+            if (!quick_4) {
+                bool tmp_5 = py::dyn::lt(a, part_chained_1);  SNK_CHECK(28);
+                bool and_2 = tmp_5;
+                if (and_2) {
+                    Any tmp_6 = py::dyn::add(b, py::box(Int(6)));  SNK_CHECK(28);
+                    bool tmp_7 = py::dyn::le(part_chained_1, tmp_6);  SNK_CHECK(28);
+                    and_2 = tmp_7;
+                }
+                value_5 = and_2;
             }
                     SNK_DROP(part_chained_1);
-            bool part_chained_1_result = and_2;
+            bool part_chained_1_result = value_5;
             if (part_chained_1_result) {
                 comp.append(py::box(Int(i)));  SNK_CHECK(28);
             }

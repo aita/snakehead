@@ -411,6 +411,7 @@ struct TreeBuilder : Object {
 struct XMLParser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_own{};
     Any target{};
     Any entity{};
     Any version{};
@@ -430,26 +431,29 @@ struct XMLParser : Object {
     // L1563: def __init__(self, *, target=None, encoding=None):
     void init_(Any target = Any(), Any encoding = Any());
 
-    // L1582: def _setevents(self, events_queue, events_to_report):
+    // L1583: def _setevents(self, events_queue, events_to_report):
     void _setevents(Any events_queue, Any events_to_report);
 
-    // L1590: def _snk_raiseerror(self, value):
+    // L1591: def _snk_raiseerror(self, value):
     void _snk_raiseerror(Any value);
 
-    // L1598: def _snk_run(self):
-    void _snk_run();
+    // L1599: def _snk_build(self):
+    void _snk_build();
 
-    // L1637: def _snk_other(self, kind, scanner):
+    // L1643: def _snk_run(self):
+    Any _snk_run();
+
+    // L1684: def _snk_other(self, kind, scanner):
     void _snk_other(Any kind, Any scanner);
 
-    // L1678: def feed(self, data):
+    // L1725: def feed(self, data):
     // Feed encoded data to parser.
     void feed(Any data);
 
-    // L1691: def close(self):
+    // L1738: def close(self):
     Any close();
 
-    // L1702: def flush(self):
+    // L1749: def flush(self):
     SNK_SMALL void flush();
 
     void trace_fields(py::Tracer& t) const;
@@ -457,19 +461,19 @@ struct XMLParser : Object {
 
 struct C14NWriterTarget;
 
-// L1924: lambda n:
+// L1971: lambda n:
 struct lambda_closure_10 {
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
 
-// L1924: lambda n:
+// L1971: lambda n:
 struct lambda_closure_11 {
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
 
-// L1743: class C14NWriterTarget:
+// L1790: class C14NWriterTarget:
 // Canonicalization writer target for the XMLParser.
 //
 // Serialises parse events to XML C14N 2.0.
@@ -694,7 +698,7 @@ struct XMLPullParser_read_events final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1805: def _iter_namespaces(self, ns_stack, _reversed=reversed):
+// L1852: def _iter_namespaces(self, ns_stack, _reversed=reversed):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -706,7 +710,7 @@ struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     Any ns_stack;
     Any _reversed;
     Any namespaces;
-    Any _dyn_namespaces_1806_8;
+    Any _dyn_namespaces_1853_8;
     Any snk_h_from_it;
     bool tmp_1;
     Any tmp_2;
@@ -722,7 +726,7 @@ struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     C14NWriterTarget_Zuiter_namespaces(C14NWriterTarget* self, Any ns_stack,
             Any _reversed = Any::of_type(&py::dyn::omitted));
 
-    // L1806: for: the body, to its next yield (false when it ends)
+    // L1853: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -948,27 +952,27 @@ SNK_SMALL Any fromstring(Any text, Any parser = Any());
 // L1413: def fromstringlist(sequence, parser=None):
 Any fromstringlist(Any sequence, Any parser = Any());
 
-// L1708: def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
+// L1755: def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
 Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_options);
 
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {
 
-// L1739: def _looks_like_prefix_name(text):
+// L1786: def _looks_like_prefix_name(text):
 SNK_SMALL Any _looks_like_prefix_name(Any text);
 
-// L2004: def _escape_cdata_c14n(text):
+// L2051: def _escape_cdata_c14n(text):
 Any _escape_cdata_c14n(Any text);
 
-// L2023: def _escape_attrib_c14n(text):
+// L2070: def _escape_attrib_c14n(text):
 Any _escape_attrib_c14n(Any text);
 
 }  // namespace snk::xml::etree::ElementTree
 
 export namespace snk::xml::etree::ElementTree {
 
-// L1805: reversed
+// L1852: reversed
 struct lambda_closure_0 {
     Any operator()(Any _value);
 

@@ -42,15 +42,20 @@ class NullHandler(Handler): heap
   def emit(record: Any) -> None: noalloc
 class Logger: heap
   field name: Any
-  field level: Any
+  field _snk_level: Any
+  field _snk_least: int
   field parent: Any
   field propagate: Any
   field handlers: list[Any]
   field disabled: Any
   def __init__(name: str, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes name, level
+  def level() -> Any: noalloc
+  def $set_level(level: Any) -> None: may raise TypeError, AttributeError; noalloc; escapes level
   def setLevel(level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes level
   def getEffectiveLevel() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
-  def isEnabledFor(level: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, level
+  def isEnabledFor(level: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def _snk_debug_on() -> bool: noalloc
+  def _snk_info_on() -> bool: noalloc
   def addHandler(hdlr: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes hdlr
   def removeHandler(hdlr: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes hdlr
   def hasHandlers() -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
@@ -67,7 +72,7 @@ class Logger: heap
   def fatal(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, msg, args, kwargs
   def log(level: int, msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes self, level, msg, args, kwargs
 def getLogger(name: str | None) -> Logger: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes name
-def disable(level: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes level
+def disable(level: int) -> None: noalloc; escapes level
 def basicConfig(kwargs: dict[str, Any]) -> None: may raise KeyError, TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def _ready() -> Any: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate
 def debug(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes msg, args, kwargs
@@ -79,4 +84,4 @@ def exception(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: 
 def critical(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes msg, args, kwargs
 def log(level: int, msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes level, msg, args, kwargs
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface cc709fdee00b1bf933977f76f39bf4c0
+cpp-interface 617aae58d5ceeef8108b996df84573d8

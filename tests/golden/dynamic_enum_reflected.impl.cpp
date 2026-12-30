@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -34,16 +35,30 @@ SNK_SMALL void Own::init_(Any x)
 // L21: def __radd__(self, o):
 SNK_SMALL Own* Own::snk_u_ZuZuradd_Zu(Any o)
 {
-    SNK_DEF("__radd__", 21, Own*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Own, &Own::x>(o);
+        }
+    }
+    static constexpr py::Function fn_{"__radd__", snk_file_, 21};
+    SNK_FRAME(Own*);
+    SNK_ENTER();
     return py::init(py::make<Own>(), o);
 }
 
 // L24: def __rmul__(self, o):
 SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 {
-    SNK_DEF("__rmul__", 24, Own*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Own, &Own::x>(py::box(std::tuple<Any>{o}));
+        }
+    }
+    static constexpr py::Function fn_{"__rmul__", snk_file_, 24};
+    SNK_FRAME(Own*);
+    SNK_ENTER();
     return py::init(py::make<Own>(), py::box(std::tuple<Any>{o}));
 }
 

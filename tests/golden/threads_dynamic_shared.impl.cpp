@@ -316,8 +316,8 @@ void look(Any bad)
                     Any attribute_of_5 = py::dyn::method_held(site_get_1,
                             py::load_global(threads_dynamic_shared::TABLE));
                             SNK_KEEP(attribute_of_5); SNK_CHECK(61);
-                    str value_2 = py::format("s", who, "-1");  SNK_CHECK(61);
-                    Any snk_u_1 = py::box(value_2);  SNK_KEEP(snk_u_1);
+                    str value_3 = py::format("s", who, "-1");  SNK_CHECK(61);
+                    Any snk_u_1 = py::box(value_3);  SNK_KEEP(snk_u_1);
                     Any tmp_9 = py::dyn::box_copy(list<Int>{who, 0});  SNK_CHECK(61);
                     Any attribute_value_5 = py::dyn::call(attribute_of_5, {snk_u_1, tmp_9});
                             SNK_DROP(attribute_of_5, snk_u_1); SNK_CHECK(61);

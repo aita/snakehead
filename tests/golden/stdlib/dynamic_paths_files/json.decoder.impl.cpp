@@ -169,9 +169,8 @@ Any JSONDecoder::decode(str s)
     if (this->_snk_plain) {
         // L365: scanner = Scanner(s, self.strict)
         bool tmp_1 = py::dyn::to_bool(this->strict);  SNK_CHECK(365);
-        ::snk::json::_scan::Scanner* scanner_1 =
-                py::init_rooted(py::make<::snk::json::_scan::Scanner>(), s, tmp_1);  SNK_CHECK(365);
-        scanner = py::box(scanner_1);  SNK_KEEP(scanner);
+        scanner = py::box(py::init_rooted(py::make<::snk::json::_scan::Scanner>(), s, tmp_1));
+                SNK_KEEP(scanner);
         SNK_TRY {
             // L367: return scanner.document()
             Any tmp_2 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(scanner)
@@ -244,21 +243,39 @@ Any JSONDecoder::scan_once(Any s, Any idx)
     static constinit const py::dyn::Site site_stop_1{"stop"};
     Any scanner = py::dyn::unbound();
     Any obj = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, s, idx, scanner, obj, (Int) tmp_4, (str) tmp_6,
-                    (Any) tmp_9, (Any) tmp_10, (str) msg, (str) tmp_11, (Any) tmp_12, (Int) tmp_14,
-                    (Any) tmp_15);
+            SNK_ROOTS_IN(py::ctx(), this, s, idx, scanner, obj, (Any) part_chained_0, (Int) tmp_4,
+                    (str) tmp_6, (Any) tmp_9, (Any) tmp_10, (str) msg, (str) tmp_11, (Any) tmp_12,
+                    (Int) tmp_14, (Any) tmp_15);
     // L377: if not -sys.maxsize - 1 <= idx <= sys.maxsize:
     //           raise OverflowError("Python int too large to convert to C ssize_t")
     Any part_chained_0 = py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
-    bool tmp_1 = py::dyn::le(part_chained_0, idx);  SNK_CHECK(377);
-    bool and_1 = tmp_1;
-    if (and_1) {
-        bool tmp_2 =
-                py::dyn::le(idx, py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
-                SNK_CHECK(377);
-        and_1 = tmp_2;
+            SNK_KEEP(part_chained_0);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_le(part_chained_0, idx, is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    bool part_chained_0_result = and_1;
+    if (!quick_1) {
+        bool tmp_1 = py::dyn::le(part_chained_0, idx);  SNK_CHECK(377);
+        bool and_1 = tmp_1;
+        if (and_1) {
+            bool tmp_2 =
+                    py::dyn::le(idx,
+                    py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_CHECK(377);
+            and_1 = tmp_2;
+        }
+        value_1 = and_1;
+    }
+            SNK_DROP(part_chained_0);
+    bool part_chained_0_result = value_1;
     if (!part_chained_0_result) {
         // L378: raise OverflowError("Python int too large to convert to C ssize_t")
         SNK_RAISE(py::exception_with<OverflowError>(
@@ -287,10 +304,8 @@ Any JSONDecoder::scan_once(Any s, Any idx)
     // L385: scanner = Scanner(s, self.strict)
     str tmp_6 = py::dyn::to_str(s);  SNK_KEEP(tmp_6); SNK_CHECK(385);
     bool tmp_7 = py::dyn::to_bool(this->strict);  SNK_CHECK(385);
-    ::snk::json::_scan::Scanner* scanner_1 =
-            py::init_rooted(py::make<::snk::json::_scan::Scanner>(), tmp_6, tmp_7);
-            SNK_DROP(tmp_6); SNK_CHECK(385);
-    scanner = py::box(scanner_1);  SNK_KEEP(scanner);
+    scanner = py::box(py::init_rooted(py::make<::snk::json::_scan::Scanner>(), tmp_6, tmp_7));
+            SNK_KEEP(scanner); SNK_DROP(tmp_6);
     SNK_TRY {
         // L387: obj = scanner.value_from(idx)
         Any tmp_8 = py::dyn::callmethod(site_value_from_1, scanner, {idx});  SNK_CHECK(387);
@@ -415,26 +430,51 @@ Any py_scanstring(Any s, Any end, Any strict)
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("Python int too large to convert to C ssize_t"))), 80);
     }
-    // L81: if end < 0 or end > len(s):
-    //          raise ValueError("end is out of bounds")
-    bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(81);
-    bool or_1 = tmp_2;
-    if (!or_1) {
-        Int tmp_3 = py::dyn::len(s);  SNK_KEEP(tmp_3); SNK_CHECK(81);
-        bool tmp_4 = py::dyn::gt(end, py::box(tmp_3));  SNK_CHECK(81);
-        or_1 = tmp_4;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(end, py::box(Int(0)), is_1))
+            break;
+        if (is_1) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(s, size_1))
+            break;
+        bool is_2 = false;
+        if (!py::dyn::quick_gt(end, py::box(Int(size_1)), is_2))
+            break;
+        if (is_2) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    if (or_1) {
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(81);
+        bool or_1 = tmp_2;
+        if (!or_1) {
+            Int tmp_3 = py::dyn::len(s);  SNK_KEEP(tmp_3); SNK_CHECK(81);
+            bool tmp_4 = py::dyn::gt(end, py::box(tmp_3));  SNK_CHECK(81);
+            or_1 = tmp_4;
+        }
+        value_1 = or_1;
+    }
+    if (value_1) {
         // L82: raise ValueError("end is out of bounds")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("end is out of bounds"))), 82);
     }
     // L83: scanner = Scanner(s, bool(strict))
     str tmp_5 = py::dyn::to_str(s);  SNK_KEEP(tmp_5); SNK_CHECK(83);
     bool tmp_6 = py::dyn::truth(strict);  SNK_CHECK(83);
-    ::snk::json::_scan::Scanner* scanner_1 =
-            py::init_rooted(py::make<::snk::json::_scan::Scanner>(), tmp_5, tmp_6);
-            SNK_DROP(tmp_5); SNK_CHECK(83);
-    scanner = py::box(scanner_1);  SNK_KEEP(scanner);
+    scanner = py::box(py::init_rooted(py::make<::snk::json::_scan::Scanner>(), tmp_5, tmp_6));
+            SNK_KEEP(scanner); SNK_DROP(tmp_5);
     SNK_TRY {
         // L85: text = scanner.string_from(end)
         Any tmp_7 = py::dyn::callmethod(site_string_from_1, scanner, {end});  SNK_CHECK(85);
@@ -961,7 +1001,7 @@ Any _number(Any s, Any idx)
     Any real = py::dyn::unbound();
     Any at = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), s, idx, size, digits, pos, real, at, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_8, (Any) tmp_13, (Any) tmp_14, (str) tmp_26, (str) tmp_29);
+                    (Any) tmp_8, (Any) tmp_13, (Any) tmp_14);
     // L217: size = len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_CHECK(217);
     size = py::box(tmp_1);  SNK_KEEP(size);
@@ -976,26 +1016,78 @@ Any _number(Any s, Any idx)
     if (tmp_4) {
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(221);
     }
-    // L222: if pos >= size or s[pos] not in digits:
-    //           return None
-    bool tmp_5 = py::dyn::ge(pos, size);  SNK_CHECK(222);
-    bool or_1 = tmp_5;
-    if (!or_1) {
-        Any tmp_6 = py::dyn::getitem(s, pos);  SNK_CHECK(222);
-        bool tmp_7 = py::dyn::is_not_in(tmp_6, digits);  SNK_CHECK(222);
-        or_1 = tmp_7;
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_1 = false;
+        if (!py::dyn::quick_ge(pos, size, is_1))
+            break;
+        if (is_1) {
+            value_2 = true;
+            quick_2 = true;
+            break;
+        }
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(pos, n_1))
+            break;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(s, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(s, at_1);
+        bool in_1 = false;
+        if (!py::dyn::quick_contains(item_1, digits, in_1))
+            break;
+        if (!in_1) {
+            value_2 = true;
+            quick_2 = true;
+            break;
+        }
+        value_2 = false;
+        quick_2 = true;
+        break;
     }
-    if (or_1) {
+    if (!quick_2) {
+        bool tmp_5 = py::dyn::ge(pos, size);  SNK_CHECK(222);
+        bool or_1 = tmp_5;
+        if (!or_1) {
+            Any tmp_6 = py::dyn::getitem(s, pos);  SNK_CHECK(222);
+            bool tmp_7 = py::dyn::is_not_in(tmp_6, digits);  SNK_CHECK(222);
+            or_1 = tmp_7;
+        }
+        value_2 = or_1;
+    }
+    if (value_2) {
         return Any();
     }
-    // L224: if s[pos] == "0":
-    //           pos += 1
-    //       else:
-    //           while pos < size and s[pos] in digits:
-    //               pos += 1
-    Any tmp_8 = py::dyn::getitem(s, pos);  SNK_KEEP(tmp_8); SNK_CHECK(224);
-    bool tmp_9 = py::dyn::eq(tmp_8, py::box(str("0")));  SNK_DROP(tmp_8); SNK_CHECK(224);
-    if (tmp_9) {
+    bool value_3;
+    bool quick_3 = false;
+    while (!quick_3) {
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(pos, n_2))
+            break;
+        std::int64_t size_2 = 0;
+        if (!py::dyn::quick_length(s, size_2))
+            break;
+        std::int64_t at_2 = 0;
+        if (!py::quick_index(n_2, size_2, at_2))
+            break;
+        const Any item_2 = py::dyn::quick_part(s, at_2);
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(item_2, py::box(str("0")), is_2))
+            break;
+        value_3 = is_2;
+        quick_3 = true;
+        break;
+    }
+    if (!quick_3) {
+        Any tmp_8 = py::dyn::getitem(s, pos);  SNK_KEEP(tmp_8); SNK_CHECK(224);
+        bool tmp_9 = py::dyn::eq(tmp_8, py::box(str("0")));  SNK_DROP(tmp_8); SNK_CHECK(224);
+        value_3 = tmp_9;  SNK_CHECK(224);
+    }
+    if (value_3) {
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(225);
     } else {
         // L227: while pos < size and s[pos] in digits:
@@ -1050,62 +1142,116 @@ Any _number(Any s, Any idx)
             }
         }
     }
-    // L235: if pos < size and s[pos] in "eE":
-    //           at = pos + 1
-    //           if at < size and s[at] in "+-":
-    //               at += 1
-    //           if at < size and s[at] in digits:
-    //               real = True
-    //               while at < size and s[at] in digits:
-    //                   at += 1
-    //               pos = at
-    bool tmp_24 = py::dyn::lt(pos, size);  SNK_CHECK(235);
-    if (tmp_24) {
-        Any tmp_25 = py::dyn::getitem(s, pos);  SNK_CHECK(235);
-        str tmp_26 = py::dyn::str_to_find(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(235);
-        if (py::text_has("eE", tmp_26)) {
-            at = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(236);
-            // L237: if at < size and s[at] in "+-":
-            //           at += 1
+    bool value_5;
+    bool quick_5 = false;
+    while (!quick_5) {
+        bool is_3 = false;
+        if (!py::dyn::quick_lt(pos, size, is_3))
+            break;
+        if (is_3)
+            break;
+        value_5 = false;
+        quick_5 = true;
+        break;
+    }
+    if (!quick_5) {
+        bool tmp_24 = py::dyn::lt(pos, size);  SNK_CHECK(235);
+        bool and_3 = tmp_24;
+        if (and_3) {
+            Any tmp_25 = py::dyn::getitem(s, pos);  SNK_CHECK(235);
+            str tmp_26 = py::dyn::str_to_find(tmp_25);  SNK_CHECK(235);
+            and_3 = py::text_has("eE", tmp_26);
+        }
+        value_5 = and_3;
+    }
+    if (value_5) {
+        at = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(236);
+        bool value_6;
+        bool quick_6 = false;
+        while (!quick_6) {
+            bool is_4 = false;
+            if (!py::dyn::quick_lt(at, size, is_4))
+                break;
+            if (is_4)
+                break;
+            value_6 = false;
+            quick_6 = true;
+            break;
+        }
+        if (!quick_6) {
             bool tmp_27 = py::dyn::lt(at, size);  SNK_CHECK(237);
-            if (tmp_27) {
+            bool and_4 = tmp_27;
+            if (and_4) {
                 Any tmp_28 = py::dyn::getitem(s, at);  SNK_CHECK(237);
-                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(237);
-                if (py::text_has("+-", tmp_29)) {
-                    at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(238);
-                }
-                        SNK_DROP(tmp_29);
+                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_CHECK(237);
+                and_4 = py::text_has("+-", tmp_29);
             }
-            // L239: if at < size and s[at] in digits:
-            //           real = True
-            //           while at < size and s[at] in digits:
-            //               at += 1
-            //           pos = at
+            value_6 = and_4;
+        }
+        if (value_6) {
+            at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(238);
+        }
+        bool value_7;
+        bool quick_7 = false;
+        while (!quick_7) {
+            bool is_5 = false;
+            if (!py::dyn::quick_lt(at, size, is_5))
+                break;
+            if (is_5) {
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(at, n_3))
+                    break;
+                std::int64_t size_3 = 0;
+                if (!py::dyn::quick_length(s, size_3))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_3, size_3, at_3))
+                    break;
+                const Any item_3 = py::dyn::quick_part(s, at_3);
+                bool in_2 = false;
+                if (!py::dyn::quick_contains(item_3, digits, in_2))
+                    break;
+                if (in_2) {
+                    value_7 = true;
+                    quick_7 = true;
+                    break;
+                }
+                value_7 = false;
+                quick_7 = true;
+                break;
+            }
+            value_7 = false;
+            quick_7 = true;
+            break;
+        }
+        if (!quick_7) {
             bool tmp_30 = py::dyn::lt(at, size);  SNK_CHECK(239);
-            if (tmp_30) {
+            bool and_5 = tmp_30;
+            if (and_5) {
                 Any tmp_31 = py::dyn::getitem(s, at);  SNK_CHECK(239);
                 bool tmp_32 = py::dyn::is_in(tmp_31, digits);  SNK_CHECK(239);
-                if (tmp_32) {
-                    real = py::box(true);  SNK_KEEP(real);
-                    // L241: while at < size and s[at] in digits:
-                    //           at += 1
-                    while (true) {
-                        bool tmp_33 = py::dyn::lt(at, size);  SNK_CHECK(241);
-                        bool and_3 = tmp_33;
-                        if (and_3) {
-                            Any tmp_34 = py::dyn::getitem(s, at);  SNK_CHECK(241);
-                            bool tmp_35 = py::dyn::is_in(tmp_34, digits);  SNK_CHECK(241);
-                            and_3 = tmp_35;
-                        }
-                        if (!and_3)
-                            break;
-                        at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(242);
-                    }
-                    pos = at;  SNK_KEEP(pos);
-                }
+                and_5 = tmp_32;
             }
+            value_7 = and_5;
         }
-                SNK_DROP(tmp_26);
+        if (value_7) {
+            real = py::box(true);  SNK_KEEP(real);
+            // L241: while at < size and s[at] in digits:
+            //           at += 1
+            while (true) {
+                bool tmp_33 = py::dyn::lt(at, size);  SNK_CHECK(241);
+                bool and_6 = tmp_33;
+                if (and_6) {
+                    Any tmp_34 = py::dyn::getitem(s, at);  SNK_CHECK(241);
+                    bool tmp_35 = py::dyn::is_in(tmp_34, digits);  SNK_CHECK(241);
+                    and_6 = tmp_35;
+                }
+                if (!and_6)
+                    break;
+                at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(242);
+            }
+            pos = at;  SNK_KEEP(pos);
+        }
     }
     return py::box(std::pair<Any, Any>{pos, real});
 }
@@ -1213,69 +1359,108 @@ Any _scan_once(Any decoder, Any string, Any idx)
                         SNK_DROP(tmp_11); SNK_CHECK(259);
                 return JSONArray_1;
             } else {
-                // L260: elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-                //           return None, idx + 4
-                //       elif nextchar == 't' and string[idx:idx + 4] == 'true':
-                //           return True, idx + 4
-                //       elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-                //           return False, idx + 5
-                bool tmp_12 = py::dyn::eq(nextchar, py::box(str("n")));  SNK_CHECK_GC(260);
-                bool and_1 = tmp_12;
-                if (and_1) {
-                    Any tmp_13 = py::dyn::add(idx, py::box(Int(4)));
-                            SNK_KEEP(tmp_13); SNK_CHECK_GC(260);
-                    Any tmp_14 = py::dyn::getslice(string, idx, tmp_13, Any());
-                            SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(260);
-                    bool tmp_15 = py::dyn::eq(tmp_14, py::box(str("null")));
-                            SNK_DROP(tmp_14); SNK_CHECK_GC(260);
-                    and_1 = tmp_15;
+                bool value_3;
+                bool quick_3 = false;
+                while (!quick_3) {
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(nextchar, py::box(str("n")), is_1))
+                        break;
+                    if (is_1)
+                        break;
+                    value_3 = false;
+                    quick_3 = true;
+                    break;
                 }
-                if (and_1) {
+                        SNK_GC();
+                if (!quick_3) {
+                    bool tmp_12 = py::dyn::eq(nextchar, py::box(str("n")));  SNK_CHECK_GC(260);
+                    bool and_1 = tmp_12;
+                    if (and_1) {
+                        Any tmp_13 = py::dyn::add(idx, py::box(Int(4)));
+                                SNK_KEEP(tmp_13); SNK_CHECK_GC(260);
+                        Any tmp_14 = py::dyn::getslice(string, idx, tmp_13, Any());
+                                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(260);
+                        bool tmp_15 = py::dyn::eq(tmp_14, py::box(str("null")));
+                                SNK_DROP(tmp_14); SNK_CHECK_GC(260);
+                        and_1 = tmp_15;
+                    }
+                    value_3 = and_1;
+                }
+                if (value_3) {
                     // L261: return None, idx + 4
                     Any tmp_16 = Any();  SNK_KEEP(tmp_16); SNK_GC();
                     Any tmp_17 = py::dyn::add(idx, py::box(Int(4)));
                             SNK_KEEP(tmp_17); SNK_CHECK_GC(261);
                     return py::box(std::pair<Any, Any>{tmp_16, tmp_17});
                 } else {
-                    // L262: elif nextchar == 't' and string[idx:idx + 4] == 'true':
-                    //           return True, idx + 4
-                    //       elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-                    //           return False, idx + 5
-                    bool tmp_18 = py::dyn::eq(nextchar, py::box(str("t")));  SNK_CHECK_GC(262);
-                    bool and_2 = tmp_18;
-                    if (and_2) {
-                        Any tmp_19 = py::dyn::add(idx, py::box(Int(4)));
-                                SNK_KEEP(tmp_19); SNK_CHECK_GC(262);
-                        Any tmp_20 = py::dyn::getslice(string, idx, tmp_19, Any());
-                                SNK_KEEP(tmp_20); SNK_DROP(tmp_19); SNK_CHECK_GC(262);
-                        bool tmp_21 = py::dyn::eq(tmp_20, py::box(str("true")));
-                                SNK_DROP(tmp_20); SNK_CHECK_GC(262);
-                        and_2 = tmp_21;
+                    bool value_4;
+                    bool quick_4 = false;
+                    while (!quick_4) {
+                        bool is_2 = false;
+                        if (!py::dyn::quick_eq(nextchar, py::box(str("t")), is_2))
+                            break;
+                        if (is_2)
+                            break;
+                        value_4 = false;
+                        quick_4 = true;
+                        break;
                     }
-                    if (and_2) {
+                            SNK_GC();
+                    if (!quick_4) {
+                        bool tmp_18 = py::dyn::eq(nextchar, py::box(str("t")));  SNK_CHECK_GC(262);
+                        bool and_2 = tmp_18;
+                        if (and_2) {
+                            Any tmp_19 = py::dyn::add(idx, py::box(Int(4)));
+                                    SNK_KEEP(tmp_19); SNK_CHECK_GC(262);
+                            Any tmp_20 = py::dyn::getslice(string, idx, tmp_19, Any());
+                                    SNK_KEEP(tmp_20); SNK_DROP(tmp_19); SNK_CHECK_GC(262);
+                            bool tmp_21 = py::dyn::eq(tmp_20, py::box(str("true")));
+                                    SNK_DROP(tmp_20); SNK_CHECK_GC(262);
+                            and_2 = tmp_21;
+                        }
+                        value_4 = and_2;
+                    }
+                    if (value_4) {
                         // L263: return True, idx + 4
                         Any tmp_22 = py::box(true);  SNK_KEEP(tmp_22); SNK_GC();
                         Any tmp_23 = py::dyn::add(idx, py::box(Int(4)));
                                 SNK_KEEP(tmp_23); SNK_CHECK_GC(263);
                         return py::box(std::pair<Any, Any>{tmp_22, tmp_23});
                     } else {
-                        // L264: elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-                        //           return False, idx + 5
-                        bool tmp_24 = py::dyn::eq(nextchar, py::box(str("f")));  SNK_CHECK_GC(264);
-                        if (tmp_24) {
-                            Any tmp_25 = py::dyn::add(idx, py::box(Int(5)));
-                                    SNK_KEEP(tmp_25); SNK_CHECK_GC(264);
-                            Any tmp_26 = py::dyn::getslice(string, idx, tmp_25, Any());
-                                    SNK_KEEP(tmp_26); SNK_DROP(tmp_25); SNK_CHECK_GC(264);
-                            bool tmp_27 = py::dyn::eq(tmp_26, py::box(str("false")));
-                                    SNK_DROP(tmp_26); SNK_CHECK_GC(264);
-                            if (tmp_27) {
-                                // L265: return False, idx + 5
-                                Any tmp_28 = py::box(false);  SNK_KEEP(tmp_28); SNK_GC();
-                                Any tmp_29 = py::dyn::add(idx, py::box(Int(5)));
-                                        SNK_KEEP(tmp_29); SNK_CHECK_GC(265);
-                                return py::box(std::pair<Any, Any>{tmp_28, tmp_29});
+                        bool value_5;
+                        bool quick_5 = false;
+                        while (!quick_5) {
+                            bool is_3 = false;
+                            if (!py::dyn::quick_eq(nextchar, py::box(str("f")), is_3))
+                                break;
+                            if (is_3)
+                                break;
+                            value_5 = false;
+                            quick_5 = true;
+                            break;
+                        }
+                                SNK_GC();
+                        if (!quick_5) {
+                            bool tmp_24 = py::dyn::eq(nextchar, py::box(str("f")));
+                                    SNK_CHECK_GC(264);
+                            bool and_3 = tmp_24;
+                            if (and_3) {
+                                Any tmp_25 = py::dyn::add(idx, py::box(Int(5)));
+                                        SNK_KEEP(tmp_25); SNK_CHECK_GC(264);
+                                Any tmp_26 = py::dyn::getslice(string, idx, tmp_25, Any());
+                                        SNK_KEEP(tmp_26); SNK_DROP(tmp_25); SNK_CHECK_GC(264);
+                                bool tmp_27 = py::dyn::eq(tmp_26, py::box(str("false")));
+                                        SNK_DROP(tmp_26); SNK_CHECK_GC(264);
+                                and_3 = tmp_27;
                             }
+                            value_5 = and_3;
+                        }
+                        if (value_5) {
+                            // L265: return False, idx + 5
+                            Any tmp_28 = py::box(false);  SNK_KEEP(tmp_28); SNK_GC();
+                            Any tmp_29 = py::dyn::add(idx, py::box(Int(5)));
+                                    SNK_KEEP(tmp_29); SNK_CHECK_GC(265);
+                            return py::box(std::pair<Any, Any>{tmp_28, tmp_29});
                         }
                     }
                 }
@@ -1305,49 +1490,68 @@ Any _scan_once(Any decoder, Any string, Any idx)
                 SNK_KEEP(tmp_32); SNK_CHECK(273);
         return py::box(std::pair<Any, Any>{tmp_32, end});
     } else {
-        // L274: elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-        //           return decoder.parse_constant('NaN'), idx + 3
-        //       elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-        //           return decoder.parse_constant('Infinity'), idx + 8
-        //       elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-        //           return decoder.parse_constant('-Infinity'), idx + 9
-        //       else:
-        //           raise StopIteration(idx)
-        bool tmp_33 = py::dyn::eq(nextchar, py::box(str("N")));  SNK_CHECK_GC(274);
-        bool and_3 = tmp_33;
-        if (and_3) {
-            Any tmp_34 = py::dyn::add(idx, py::box(Int(3)));  SNK_KEEP(tmp_34); SNK_CHECK_GC(274);
-            Any tmp_35 = py::dyn::getslice(string, idx, tmp_34, Any());
-                    SNK_KEEP(tmp_35); SNK_DROP(tmp_34); SNK_CHECK_GC(274);
-            bool tmp_36 = py::dyn::eq(tmp_35, py::box(str("NaN")));
-                    SNK_DROP(tmp_35); SNK_CHECK_GC(274);
-            and_3 = tmp_36;
+        bool value_6;
+        bool quick_6 = false;
+        while (!quick_6) {
+            bool is_4 = false;
+            if (!py::dyn::quick_eq(nextchar, py::box(str("N")), is_4))
+                break;
+            if (is_4)
+                break;
+            value_6 = false;
+            quick_6 = true;
+            break;
         }
-        if (and_3) {
+                SNK_GC();
+        if (!quick_6) {
+            bool tmp_33 = py::dyn::eq(nextchar, py::box(str("N")));  SNK_CHECK_GC(274);
+            bool and_4 = tmp_33;
+            if (and_4) {
+                Any tmp_34 = py::dyn::add(idx, py::box(Int(3)));
+                        SNK_KEEP(tmp_34); SNK_CHECK_GC(274);
+                Any tmp_35 = py::dyn::getslice(string, idx, tmp_34, Any());
+                        SNK_KEEP(tmp_35); SNK_DROP(tmp_34); SNK_CHECK_GC(274);
+                bool tmp_36 = py::dyn::eq(tmp_35, py::box(str("NaN")));
+                        SNK_DROP(tmp_35); SNK_CHECK_GC(274);
+                and_4 = tmp_36;
+            }
+            value_6 = and_4;
+        }
+        if (value_6) {
             // L275: return decoder.parse_constant('NaN'), idx + 3
             Any tmp_37 = py::dyn::callmethod(site_parse_constant_1, decoder, {py::box(str("NaN"))});
                     SNK_KEEP(tmp_37); SNK_CHECK_GC(275);
             Any tmp_38 = py::dyn::add(idx, py::box(Int(3)));  SNK_KEEP(tmp_38); SNK_CHECK_GC(275);
             return py::box(std::pair<Any, Any>{tmp_37, tmp_38});
         } else {
-            // L276: elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-            //           return decoder.parse_constant('Infinity'), idx + 8
-            //       elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-            //           return decoder.parse_constant('-Infinity'), idx + 9
-            //       else:
-            //           raise StopIteration(idx)
-            bool tmp_39 = py::dyn::eq(nextchar, py::box(str("I")));  SNK_CHECK_GC(276);
-            bool and_4 = tmp_39;
-            if (and_4) {
-                Any tmp_40 = py::dyn::add(idx, py::box(Int(8)));
-                        SNK_KEEP(tmp_40); SNK_CHECK_GC(276);
-                Any tmp_41 = py::dyn::getslice(string, idx, tmp_40, Any());
-                        SNK_KEEP(tmp_41); SNK_DROP(tmp_40); SNK_CHECK_GC(276);
-                bool tmp_42 = py::dyn::eq(tmp_41, py::box(str("Infinity")));
-                        SNK_DROP(tmp_41); SNK_CHECK_GC(276);
-                and_4 = tmp_42;
+            bool value_8;
+            bool quick_8 = false;
+            while (!quick_8) {
+                bool is_5 = false;
+                if (!py::dyn::quick_eq(nextchar, py::box(str("I")), is_5))
+                    break;
+                if (is_5)
+                    break;
+                value_8 = false;
+                quick_8 = true;
+                break;
             }
-            if (and_4) {
+                    SNK_GC();
+            if (!quick_8) {
+                bool tmp_39 = py::dyn::eq(nextchar, py::box(str("I")));  SNK_CHECK_GC(276);
+                bool and_5 = tmp_39;
+                if (and_5) {
+                    Any tmp_40 = py::dyn::add(idx, py::box(Int(8)));
+                            SNK_KEEP(tmp_40); SNK_CHECK_GC(276);
+                    Any tmp_41 = py::dyn::getslice(string, idx, tmp_40, Any());
+                            SNK_KEEP(tmp_41); SNK_DROP(tmp_40); SNK_CHECK_GC(276);
+                    bool tmp_42 = py::dyn::eq(tmp_41, py::box(str("Infinity")));
+                            SNK_DROP(tmp_41); SNK_CHECK_GC(276);
+                    and_5 = tmp_42;
+                }
+                value_8 = and_5;
+            }
+            if (value_8) {
                 // L277: return decoder.parse_constant('Infinity'), idx + 8
                 Any tmp_43 = py::dyn::callmethod(site_parse_constant_2, decoder,
                         {py::box(str("Infinity"))});  SNK_KEEP(tmp_43); SNK_CHECK_GC(277);
@@ -1355,22 +1559,34 @@ Any _scan_once(Any decoder, Any string, Any idx)
                         SNK_KEEP(tmp_44); SNK_CHECK_GC(277);
                 return py::box(std::pair<Any, Any>{tmp_43, tmp_44});
             } else {
-                // L278: elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-                //           return decoder.parse_constant('-Infinity'), idx + 9
-                //       else:
-                //           raise StopIteration(idx)
-                bool tmp_45 = py::dyn::eq(nextchar, py::box(str("-")));  SNK_CHECK_GC(278);
-                bool and_5 = tmp_45;
-                if (and_5) {
-                    Any tmp_46 = py::dyn::add(idx, py::box(Int(9)));
-                            SNK_KEEP(tmp_46); SNK_CHECK_GC(278);
-                    Any tmp_47 = py::dyn::getslice(string, idx, tmp_46, Any());
-                            SNK_KEEP(tmp_47); SNK_DROP(tmp_46); SNK_CHECK_GC(278);
-                    bool tmp_48 = py::dyn::eq(tmp_47, py::box(str("-Infinity")));
-                            SNK_DROP(tmp_47); SNK_CHECK_GC(278);
-                    and_5 = tmp_48;
+                bool value_10;
+                bool quick_10 = false;
+                while (!quick_10) {
+                    bool is_6 = false;
+                    if (!py::dyn::quick_eq(nextchar, py::box(str("-")), is_6))
+                        break;
+                    if (is_6)
+                        break;
+                    value_10 = false;
+                    quick_10 = true;
+                    break;
                 }
-                if (and_5) {
+                        SNK_GC();
+                if (!quick_10) {
+                    bool tmp_45 = py::dyn::eq(nextchar, py::box(str("-")));  SNK_CHECK_GC(278);
+                    bool and_6 = tmp_45;
+                    if (and_6) {
+                        Any tmp_46 = py::dyn::add(idx, py::box(Int(9)));
+                                SNK_KEEP(tmp_46); SNK_CHECK_GC(278);
+                        Any tmp_47 = py::dyn::getslice(string, idx, tmp_46, Any());
+                                SNK_KEEP(tmp_47); SNK_DROP(tmp_46); SNK_CHECK_GC(278);
+                        bool tmp_48 = py::dyn::eq(tmp_47, py::box(str("-Infinity")));
+                                SNK_DROP(tmp_47); SNK_CHECK_GC(278);
+                        and_6 = tmp_48;
+                    }
+                    value_10 = and_6;
+                }
+                if (value_10) {
                     // L279: return decoder.parse_constant('-Infinity'), idx + 9
                     Any tmp_49 = py::dyn::callmethod(site_parse_constant_3, decoder,
                             {py::box(str("-Infinity"))});  SNK_KEEP(tmp_49); SNK_CHECK_GC(279);
@@ -1394,7 +1610,7 @@ namespace snk::json::decoder {
 // ../../stdlib/json/decoder.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_4);
 
     ::snk::json::_scan::snk_h_init();
     decoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
@@ -1406,9 +1622,8 @@ void snk_h_top()
     decoder::snk_h_set_ZuCONSTANTS = false;
     decoder::WHITESPACE_STR = py::stored_global<Any>(py::dyn::unbound());
     decoder::scanstring = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_4);
-    // L24: NaN = float("nan")
 
+    // L24: NaN = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK(24);
     decoder::NaN = py::stored_global<Any>(py::box(tmp_1));
     // L25: PosInf = float("inf")

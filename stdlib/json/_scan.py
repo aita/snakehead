@@ -44,9 +44,46 @@ def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
 def _at(s: str, at: i64, /) -> i64: ...
 
 
-# part_of(s, a, b), the same str for the same characters: `names` holds them
+# part_of(s, a, b), the same str for the same characters: `names` holds them.
 @cpp("snakehead::re::json_name", raises=False, allocates="allocates a str")
 def _name(s: str, a: i64, b: i64, names: list[str], /) -> str: ...
+
+
+# the place of that str in `shared`, where it is put if there is room, or -1
+@cpp("snakehead::re::json_place", raises=False, allocates="allocates a str")
+def _place(s: str, a: i64, b: i64, shared: list[str], /) -> i64: ...
+
+
+# whether the bytes of s's UTF-8 from `at` on are the name's, and a quote after them
+@cpp("snakehead::re::json_is_name", raises=False, allocates=None)
+def _is_name(s: str, at: i64, name: str, /) -> bool: ...
+
+
+@cpp("snakehead::re::str_size", raises=False, pure=True, allocates=None)
+def _size(s: str, /) -> i64: ...
+
+
+# The first short keys that documents had, each in one place for good, so that one read again is the same str (whose hash is
+# known), and the place of the key that came after it the last time. Other keys are in a scanner's own table (_name).
+_shared: Final[list[str]] = [""] * 4096
+_after: Final[list[i64]] = [i64(0)] * 4096
+
+
+# room for n entries in a new dict
+@cpp("snakehead::re::json_room", raises=False, allocates="allocates a dict's table")
+def _room(d: dict[str, Any], n: i64, /) -> None: ...
+
+
+# how many keys the last object had that began with the key of that place: the room that the next one is made with
+_counts: Final[list[int]] = [0] * 4096
+
+
+def _says(text: str, pos: i64, word: str) -> bool:
+    """Whether the word, of ASCII, is at byte pos."""
+    for i in range(len(word)):
+        if _at(text, pos + i) != _at(word, i64(i)):
+            return False
+    return True
 
 
 class ScanError(Exception):
@@ -72,12 +109,12 @@ def _hex_digit(c: int) -> int:
 class Scanner:
     def __init__(self, text: str, strict: bool) -> None:
         self.text = text
-        self.data = text.encode("utf-8", "surrogatepass")
         self.strict = strict
-        self.ascii = len(self.data) == len(text)
-        self.size = i64(len(self.data))
-        # each key that was read, so that one read again is the same str (_name's table)
-        self.names = [""] * (16 if self.size < 512 else 128)
+        self.size = _size(text)
+        self.ascii = int(self.size) == len(text)
+        # each key that _shared has no place for, so that one read again is the same str (_name's table)
+        self.names: list[str] = []
+        self.found = i64(-1)   # the place in _shared of the key read last, or -1
         # the place after what was scanned last
         self.end = i64(0)
 
@@ -108,7 +145,7 @@ class Scanner:
             return pos
         n = 0
         for i in range(min(pos, size)):
-            if self.data[i] & 0xC0 != 0x80:
+            if _at(self.text, i64(i)) & 0xC0 != 0x80:
                 n += 1
         return n + max(pos - size, 0)
 
@@ -119,7 +156,7 @@ class Scanner:
         n = 0
         size = int(self.size)
         for i in range(size):
-            if self.data[i] & 0xC0 != 0x80:
+            if _at(self.text, i64(i)) & 0xC0 != 0x80:
                 if n == place:
                     return i64(i)
                 n += 1
@@ -152,19 +189,19 @@ class Scanner:
             return self.array(pos + 1)
         if c == 45 or 48 <= c <= 57:
             return self.number(pos, missing)
-        if c == 110 and self.data.startswith(b"null", int(pos)):
+        if c == 110 and _says(self.text, pos, "null"):
             self.end = pos + 4
             return None
-        if c == 116 and self.data.startswith(b"true", int(pos)):
+        if c == 116 and _says(self.text, pos, "true"):
             self.end = pos + 4
             return True
-        if c == 102 and self.data.startswith(b"false", int(pos)):
+        if c == 102 and _says(self.text, pos, "false"):
             self.end = pos + 5
             return False
-        if c == 78 and self.data.startswith(b"NaN", int(pos)):
+        if c == 78 and _says(self.text, pos, "NaN"):
             self.end = pos + 3
             return float("nan")
-        if c == 73 and self.data.startswith(b"Infinity", int(pos)):
+        if c == 73 and _says(self.text, pos, "Infinity"):
             self.end = pos + 8
             return float("inf")
         raise ScanError(missing, pos)
@@ -177,10 +214,23 @@ class Scanner:
 
     def number(self, start: i64, missing: str) -> Any:
         text = self.text
+        # an int of few digits, as most are
+        pos = start + 1 if _at(text, start) == 45 else start
+        c = _at(text, pos)
+        n = i64(0)
+        most = pos + _DIGITS
+        if 48 < c <= 57:
+            while 48 <= c <= 57 and pos < most:
+                n = n * 10 + (c - 48)
+                pos += 1
+                c = _at(text, pos)
+            if c != 46 and c != 101 and c != 69 and not 48 <= c <= 57:
+                self.end = pos
+                return int(-n if _at(text, start) == 45 else n)
         pos = start
         if _at(text, pos) == 45:
             pos += 1
-            if self.data.startswith(b"Infinity", int(pos)):
+            if _says(self.text, pos, "Infinity"):
                 self.end = pos + 8
                 return float("-inf")
         if not 48 <= _at(text, pos) <= 57:
@@ -198,13 +248,6 @@ class Scanner:
                 real = True
                 pos = self.digits(at)
         self.end = pos
-        if not real and pos - start <= _DIGITS:
-            n = i64(0)
-            at = start + 1 if _at(text, start) == 45 else start
-            while at < pos:
-                n = n * 10 + (_at(text, at) - 48)
-                at += 1
-            return int(-n if _at(text, start) == 45 else n)
         digits = self.slice(start, pos)
         if real:
             return float(digits)
@@ -219,18 +262,34 @@ class Scanner:
         return self.escaped(pos, self.plain(pos, pos - 1))
 
     def key(self, pos: i64) -> str:
-        """The key whose first character is at pos, after its quote."""
-        stop = _plain_end(self.text, pos, self.strict)
-        if _at(self.text, stop) == 34:
+        """The key whose first character is at pos, after its quote, and which does not follow the one before as it did."""
+        text = self.text
+        stop = _plain_end(text, pos, self.strict)
+        written = _at(text, stop) == 34   # (as it is, without an escape)
+        if written:
             self.end = stop + 1
-            return _name(self.text, pos, stop, self.names)
-        return self.escaped(pos, self.plain(pos, pos - 1))
+        else:
+            text = self.escaped(pos, self.plain(pos, pos - 1))
+            pos = i64(0)
+            stop = _size(text)
+        # (in _shared are keys alone that every document may have as they are, without an escape)
+        if _plain_end(text, pos, True) == stop:
+            self.found = _place(text, pos, stop, _shared)
+            if self.found >= 0:
+                key = _shared[int(self.found)]
+                # (another thread may have put a key of its own there meanwhile)
+                if _is_name(text, pos, key) if written else key == text:
+                    return key
+        self.found = i64(-1)
+        if not self.names:
+            self.names = [""] * 16
+        return _name(text, pos, stop, self.names)
 
     def plain(self, pos: i64, begin: i64) -> i64:
         """The first quote or backslash from pos on, in the string whose quote is at begin."""
         pos = _plain_end(self.text, pos, self.strict)
         if pos < self.size:
-            if self.data[pos] < 32:
+            if _at(self.text, pos) < 32:
                 raise ScanError("Invalid control character at", pos)
             return pos
         raise ScanError("Unterminated string starting at", begin)
@@ -242,7 +301,7 @@ class Scanner:
         while True:
             if stop > start:
                 chunks.append(self.slice(start, stop))
-            if self.data[stop] == 34:
+            if _at(self.text, stop) == 34:
                 self.end = stop + 1
                 return "".join(chunks)
             chunks.append(self.escape(stop + 1, begin))
@@ -251,10 +310,10 @@ class Scanner:
 
     def escape(self, pos: i64, begin: i64) -> str:
         """What the escape sequence after the backslash before pos is; self.end is after it."""
-        data = self.data
+        text = self.text
         if pos >= self.size:
             raise ScanError("Unterminated string starting at", begin)
-        c = data[pos]
+        c = _at(text, pos)
         self.end = pos + 1
         if c == 110:
             return "\n"
@@ -276,7 +335,7 @@ class Scanner:
             raise ScanError("Invalid \\escape", pos - 1)
         code = self.hex4(pos)
         pos += 5
-        if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos + 1] == 117:
+        if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and _at(text, pos) == 92 and _at(text, pos + 1) == 117:
             low = self.hex4(pos + 1)
             if 0xDC00 <= low <= 0xDFFF:
                 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
@@ -290,7 +349,7 @@ class Scanner:
             raise ScanError("Invalid \\uXXXX escape", pos)
         code = 0
         for i in range(pos + 1, pos + 5):
-            d = _hex_digit(self.data[i])
+            d = _hex_digit(int(_at(self.text, i64(i))))
             if d < 0:
                 raise ScanError("Invalid \\uXXXX escape", pos)
             code = code * 16 + d
@@ -346,9 +405,26 @@ class Scanner:
             return pairs
         if c != 34:
             raise ScanError("Expecting property name enclosed in double quotes", pos)
+        first = i64(-1)   # the place in _shared of the first key, or -1
+        last = i64(-1)    # of the key before
         while True:
-            key = self.key(pos + 1)
-            pos = self.end
+            at = i64(0) if last < 0 else _after[int(last)]
+            key = _shared[int(at)]
+            if last >= 0 and _is_name(text, pos + 1, key):
+                pos += _size(key) + 2
+                last = at
+            else:
+                key = self.key(pos + 1)
+                pos = self.end
+                at = self.found
+                if last >= 0 and at >= 0:
+                    _after[int(last)] = at
+                elif not pairs and at >= 0:
+                    first = at
+                    count = _counts[int(at)]
+                    if count > 5:
+                        _room(pairs, i64(count))
+                last = at
             if _at(text, pos) != 58:
                 pos = self.space(pos)
                 if _at(text, pos) != 58:
@@ -376,6 +452,9 @@ class Scanner:
                 c = _at(text, pos)
             if c == 125:
                 self.end = pos + 1
+                if first >= 0:
+                    count = len(pairs)
+                    _counts[int(first)] = count if count <= 64 else 0   # (a large one's room is not made for a guess)
                 return pairs
             if c != 44:
                 raise ScanError("Expecting ',' delimiter", pos)

@@ -85,8 +85,26 @@ SNK_SMALL Int Buf::at(Any i)
 // L33: def item(self, i):
 SNK_SMALL Any Buf::item(Any i)
 {
-    SNK_DEF("item", 33, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any xs_1 = this->xs;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(i, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(xs_1, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(xs_1, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"item", snk_file_, 33};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L34: return self.xs[i]
     Any tmp_1 = py::dyn::getitem(this->xs, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     return tmp_1;

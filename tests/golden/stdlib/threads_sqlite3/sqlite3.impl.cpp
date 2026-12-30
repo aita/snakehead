@@ -418,7 +418,7 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
 
     Any most = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, what, name, count, func, kind, most, (Int) tmp_1,
-                    (Any) part_chained_1, (str) value_1);
+                    (Any) part_chained_1, (str) value_2);
     _snk_check_thread();  SNK_CHECK(934);
     _snk_check_open();  SNK_CHECK(935);
     if (name.contains(str(std::string_view("\000", 1)))) {
@@ -442,9 +442,9 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
     if (!part_chained_1_result) {
         // L940: raise ProgrammingError(f"'narg' must be between -1 and {most}, not {count}")
         str tmp_4 = py::dyn::as_str(py::dyn::plain_text(most));  SNK_CHECK(940);
-        str value_1 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
-                SNK_KEEP(value_1); SNK_CHECK(940);
-        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_1), 940);
+        str value_2 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
+                SNK_KEEP(value_2); SNK_CHECK(940);
+        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_2), 940);
     }
     py::load(this->_snk_functions).append(func);  SNK_CHECK(941);
     py::store(this, this->_snk_calls,
@@ -963,7 +963,7 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, i, name, (Int) tmp_1, (Int) tmp_3,
                     (py::shadow::ErasedWide) held, (str) _dyn_name_515_12, (str) tmp_9,
-                    (Any) tmp_10, (str) tmp_11, (str) value_1, (str) tmp_14);
+                    (Any) tmp_10, (str) tmp_11, (str) value_2, (str) tmp_14);
     if (py::any_is_int(key)) {
         // L510: if key >= len(self._snk_data) or key < -len(self._snk_data):
         //           raise IndexError("tuple index out of range")
@@ -1023,15 +1023,15 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
         }
         // L519: raise IndexError("No item with that key" if self._snk_names else f"No item with key
         //         {key!r}")
-        str value_1;  SNK_KEEP(value_1);
+        str value_2;  SNK_KEEP(value_2);
         if (py::len(py::load(this->_snk_names)) != 0) {
-            value_1 = "No item with that key";  SNK_KEEP(value_1);
+            value_2 = "No item with that key";  SNK_KEEP(value_2);
         } else {
             str tmp_14 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_14); SNK_CHECK(519);
-            value_1 = py::format("No item with key ", py::repr(tmp_14));
-                    SNK_KEEP(value_1); SNK_DROP(tmp_14);
+            value_2 = py::format("No item with key ", py::repr(tmp_14));
+                    SNK_KEEP(value_2); SNK_DROP(tmp_14);
         }
-        SNK_RAISE(py::exception_with<IndexError>(py::box(value_1)), 519);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(value_2)), 519);
     }
             SNK_DROP(i, key, name);
     // L520: raise IndexError("Index must be int or string")

@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -68,8 +70,18 @@ Any Shape::create(tuple_of<Any> _dyn_sizes, Any scale)
 // L20: def check(size):
 SNK_SMALL Any Shape::check(Any size)
 {
-    SNK_DEF("check", 20, Any);  SNK_ROOTS(size);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(size, py::box(Int(0)), is_1))
+                break;
+            return py::box(is_1);
+        }
+    }
+    static constexpr py::Function fn_{"check", snk_file_, 20};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(size);
     // L21: return size > 0
     bool tmp_1 = py::dyn::gt(size, py::box(Int(0)));  SNK_DROP(size); SNK_CHECK_GC(21);
     return py::box(tmp_1);
@@ -84,16 +96,43 @@ Any Shape::area()
 // L16: def create(cls, *sizes, scale=1):
 Shape* Shape::snk_h_new_0_Shape_1(Any maker_arg0)
 {
-    SNK_LIB_DEF(Shape*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Shape, &Shape::size>(maker_arg0);
+        }
+    }
+    SNK_LIB_FRAME(Shape*);
+    SNK_ENTER();
     return py::init(py::make<Shape>(), maker_arg0);
 }
 
 // L28: def area(self):
 Any Square::area()
 {
-    SNK_DEF("area", 28, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any size_1 = this->size;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(size_1, real_1))
+                break;
+            const double square_1 = py::squared(real_1);
+            if (!py::dyn::quick_finite(square_1))
+                break;
+            return py::box(square_1);
+        }
+        while (true) {
+            const Any size_3 = this->size;
+            Any square_3 = {};
+            if (!py::dyn::quick_square(size_3, square_3))
+                break;
+            return square_3;
+        }
+    }
+    static constexpr py::Function fn_{"area", snk_file_, 28};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L29: return self.size ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->size, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -103,8 +142,14 @@ Any Square::area()
 // L27: class Square(Shape):
 Shape* Square::snk_h_new_0_Shape_1(Any maker_arg0)
 {
-    SNK_LIB_DEF(Shape*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Square, &Square::size>(maker_arg0);
+        }
+    }
+    SNK_LIB_FRAME(Shape*);
+    SNK_ENTER();
     return py::init(py::make<Square>(), maker_arg0);
 }
 
@@ -169,8 +214,14 @@ SNK_SMALL Any Cube::area()
 // L32: class Cube(Square):
 SNK_SMALL Shape* Cube::snk_h_new_0_Shape_1(Any maker_arg0)
 {
-    SNK_LIB_DEF(Shape*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<Cube, &Cube::size>(maker_arg0);
+        }
+    }
+    SNK_LIB_FRAME(Shape*);
+    SNK_ENTER();
     return py::init(py::make<Cube>(), maker_arg0);
 }
 

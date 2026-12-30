@@ -37,8 +37,25 @@ SNK_SMALL Int Tens::snk_u_ZuZulen_Zu()
 // L30: def __getitem__(self, i):
 SNK_SMALL Any Tens::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 30, Any);  SNK_ROOTS(i, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(i, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(10);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(i, py::box(Int(10)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 30};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i, (Any) tmp_1);
     // L31: return i * 10
     Any tmp_1 = py::dyn::mul(i, py::box(Int(10)));  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(31);
     return tmp_1;

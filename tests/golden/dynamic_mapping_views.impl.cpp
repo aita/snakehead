@@ -9,6 +9,7 @@
 //         mapping has.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -30,8 +31,25 @@ constexpr const char* snk_file_ = "dynamic_mapping_views.py";
 // L31: def __missing__(self, key):
 SNK_SMALL Any Sub::snk_u_ZuZumissing_Zu(Any key)
 {
-    SNK_DEF("__missing__", 31, Any);  SNK_ROOTS(key, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(key, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(key, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__missing__", snk_file_, 31};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(key, (Any) tmp_1);
     // L31: return key * 2
     Any tmp_1 = py::dyn::mul(key, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_DROP(key); SNK_CHECK_GC(31);

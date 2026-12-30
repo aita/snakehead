@@ -104,7 +104,7 @@ void Dis_::dis(Int start, Int end)
                     (str) item_7, (Int) skip, (Int) item_9, (Int) lo, (Int) item_10, (Int) hi,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
                     (str) _hex_code_1, (Int) arg, (list<Int>) mapping,
-                    (py::shadow::ErasedWide) held, (Int) word, (Int) j_from_1, (Int) j_to_1,
+                    (py::shadow::ErasedWide) held, (Int) word, (Int) j_from_2, (Int) j_to_2,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (Int) tmp_8, (Int) tmp_9,
                     (Int) item_23, (Int) item_24, (Int) flags, (Int) tmp_11, (str) tmp_12,
                     (Int) item_25, (Int) tmp_13, (Int) item_26, (str) _count_2, (str) value_11,
@@ -237,15 +237,15 @@ void Dis_::dis(Int start, Int end)
                 // L747: for j in range(arg):
                 //           self.more(_hex_code(code[i:i + 8]))
                 //           i += 8
-                Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-                Int j_to_1 = arg;  SNK_KEEP(j_to_1);
+                Int j_from_2 = Int(0);  SNK_KEEP(j_from_2);
+                Int j_to_2 = arg;  SNK_KEEP(j_to_2);
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
-                py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_1, j_to_1);
+                py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+                        SNK_KEEP(j_from_2, j_to_2);
                 if (j_cut_1) {
-                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                             SNK_KEEP(j_range_1);
                     Int j_big_1;  SNK_KEEP(j_big_1);
                     for (; j_range_1.next(j_big_1); ) {

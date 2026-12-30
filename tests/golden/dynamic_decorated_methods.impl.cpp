@@ -114,8 +114,35 @@ void M::init_(Any x, dict<str, Any> _dyn_kw)
 // adds
 Any M::_snk_plain_dynamic_decorated_methods_M_snk_as_go(Any x, Any y)
 {
-    SNK_DEF("go", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x, y, left_1, right_1))
+                break;
+            const double real_6 = left_1 + right_1;
+            const Any x_2 = this->x;
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(x_2, real_7))
+                break;
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x, y, sum_1))
+                break;
+            const Any x_3 = this->x;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, x_3, sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 31};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L33: return x + y + self.x
     Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Any tmp_2 = py::dyn::add(tmp_1, this->x);  SNK_CHECK(33);
@@ -125,8 +152,25 @@ Any M::_snk_plain_dynamic_decorated_methods_M_snk_as_go(Any x, Any y)
 // L37: def twice(self, x):
 Any M::_snk_plain_dynamic_decorated_methods_M_snk_as_twice(Any x)
 {
-    SNK_DEF("twice", 37, Any);  SNK_ROOTS(this, x, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(x, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 37};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, x, (Any) tmp_1);
     // L38: return x * 2
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(38);
     return tmp_1;
@@ -144,8 +188,28 @@ Generator<Any, Any, Any>* M::_snk_plain_dynamic_decorated_methods_M_snk_as_gen(A
 // L46: def __add__(self, o):
 Any M::snk_u_Zusnk_plain_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu(Any o)
 {
-    SNK_DEF("__add__", 46, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, o, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, o, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 46};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L47: return self.x + o
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     return tmp_1;
@@ -627,8 +691,22 @@ Any f(Any o)
 // L83: def swap(s):
 SNK_SMALL Any swap(Any s)
 {
-    SNK_DEF("swap", 83, Any);  SNK_ROOTS(s, (py::shadow::ErasedWide) held);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(s, size_1))
+                break;
+            if (size_1 != 2)
+                break;
+            const Any part_1 = py::dyn::quick_part(s, 0);
+            const Any part_2 = py::dyn::quick_part(s, 1);
+            return py::box(std::pair<Any, Any>{part_2, part_1});
+        }
+    }
+    static constexpr py::Function fn_{"swap", snk_file_, 83};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(s, (py::shadow::ErasedWide) held);
     auto held = py::dyn::as_pair(py::dyn::unpacked(s, 2));  SNK_KEEP(held); SNK_DROP(s); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(84);
     return py::box(std::pair<Any, Any>{y, x});

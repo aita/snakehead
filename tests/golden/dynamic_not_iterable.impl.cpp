@@ -122,12 +122,10 @@ void s2_closure_5::operator()()
 
 void u_closure_6::operator()()
 {
-    SNK_DEF("u", 16, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("u", 16, void);
 
-    auto held =
-            py::dyn::as_pair(py::dyn::unpacked(
-            std::visit([](const auto& v) { return py::box(v); }, x), 2));  SNK_KEEP(held); SNK_GC();
-    auto& [a, b] = held;  SNK_CHECK(17);
+    py::dyn::unpacked(std::visit([](const auto& v) { return py::box(v); }, x), 2);
+            SNK_CHECK_GC(17);
 }
 
 void u2_closure_7::operator()()
