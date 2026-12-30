@@ -306,20 +306,15 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
 // L108: def writeheader(self):
 SNK_SMALL Any DictWriter::writeheader()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
 
-    static constinit const py::dyn::Site site_writerow_1{"writerow"};
-    static constinit const py::dyn::Site site_writerow_2{"writerow"};
-            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
-    // L109: return self.writer.writerow(self.fieldnames)
-    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+    // L109: return self.writerow(dict(zip(self.fieldnames, self.fieldnames)))   # (a class below
+    //         may have its own)
+    Any tmp_1 = py::dyn::zip_of(this->fieldnames, this->fieldnames);
             SNK_KEEP(tmp_1); SNK_CHECK(109);
-    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
-            ? py::dyn::as_a<_writer>(tmp_1)->writerow(this->fieldnames)
-            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
-            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(this->fieldnames)
-            : py::dyn::callmethod(site_writerow_2, tmp_1, {this->fieldnames});  SNK_CHECK(109);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(109);
+    Any writerow_1 = writerow(tmp_2);  SNK_CHECK(109);
+    return writerow_1;
 }
 
 // L111: def _dict_to_list(self, rowdict):
@@ -404,22 +399,29 @@ SNK_SMALL Any DictWriter::writerow(Any rowdict)
 }
 
 // L121: def writerows(self, rowdicts):
-void DictWriter::writerows(Any rowdicts)
+SNK_SMALL Any DictWriter::writerows(Any rowdicts)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(Any);
 
-    Any rowdict = py::dyn::unbound();
-    Any _dyn_rowdict_122_8;
-            SNK_ROOTS_IN(py::ctx(), this, rowdicts, rowdict, _dyn_rowdict_122_8,
-                    (py::dyn::Loop) loop_1);
-    // L122: for rowdict in rowdicts:
-    //           self.writerow(rowdict)
-    py::dyn::Loop loop_1 = py::dyn::loop(rowdicts);  SNK_KEEP(loop_1); SNK_CHECK(122);
-    while (loop_1.next(_dyn_rowdict_122_8)) {  SNK_KEEP(_dyn_rowdict_122_8);
-        rowdict = _dyn_rowdict_122_8;  SNK_KEEP(rowdict);
-        writerow(rowdict);  SNK_CHECK(123);
-    }
-            SNK_KEEP(_dyn_rowdict_122_8); SNK_CHECK(122);
+    static constinit const py::dyn::Site site_writerows_1{"writerows"};
+    static constinit const py::dyn::Site site_dict_to_list_1{"_dict_to_list"};
+    static constinit const py::dyn::Site site_writerows_2{"writerows"};
+            SNK_ROOTS_IN(py::ctx(), this, rowdicts, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    // L122: return self.writer.writerows(map(self._dict_to_list, rowdicts))   # (past a writerow()
+    //         of a class below, as CPython's)
+    Any tmp_1 = py::dyn::method_there(site_writerows_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(122);
+    Any tmp_2 = py::dyn::getattr(site_dict_to_list_1, py::box(this));
+            SNK_KEEP(tmp_2); SNK_CHECK(122);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_2, rowdicts});
+            SNK_KEEP(tmp_3); SNK_CHECK(122);
+    Any tmp_4 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? (py::dyn::as_a<_writer>(tmp_1)->writerows(tmp_3) , Any())
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerows(tmp_3)
+            : py::dyn::callmethod(site_writerows_2, tmp_1, {tmp_3});
+            SNK_KEEP(tmp_3); SNK_CHECK(122);
+    return tmp_4;
 }
 
 // L29: def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None,
@@ -715,7 +717,7 @@ static const py::dyn::Method snk_dyn_DictWriter_methods_[] = {
          return static_cast<DictWriter*>(o)->writerow(a[0]); }},
     {"writerows", snk_dyn_DictWriter_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DictWriter*>(o)->writerows(a[0]); return Any(); }},
+         return static_cast<DictWriter*>(o)->writerows(a[0]); }},
 };
 static const py::dyn::Param snk_dyn_DictWriter_init_[] =
         {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},

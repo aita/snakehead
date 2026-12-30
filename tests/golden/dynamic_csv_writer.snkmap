@@ -3967,43 +3967,42 @@ l 152 152
 296 104 self.extrasaction = extrasaction
 301 105 self.writer = writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
 307 108 def writeheader(self):
-315 109 return self.writer.writerow(self.fieldnames)
-326 111 def _dict_to_list(self, rowdict):
-333 112 if self.extrasaction == "raise":
-344 113 wrong_fields = [repr(x) for x in rowdict if x not in self.fieldnames]
-360 114 if wrong_fields:
-364 115 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong_fields))
-371 116 return [rowdict.get(key, self.restval) for key in self.fieldnames]
-386 118 def writerow(self, rowdict):
-394 119 return self.writer.writerow(self._dict_to_list(rowdict))
-407 121 def writerows(self, rowdicts):
-411 122 for rowdict in rowdicts:
-420 123 self.writerow(rowdict)
-430 29 def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-441 33 return _writer(csv.writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
-448 12 import csv
-g 522
-523 12 import csv
-g 525
-526 12 import csv
-g 528
-529 12 import csv
-g 560
-561 12 import csv
-g 595
-596 12 import csv
-g 598
-599 12 import csv
-g 674
-675 12 import csv
-g 708
-709 12 import csv
-g 711
-712 12 import csv
-g 714
-715 12 import csv
-g 717
-718 12 import csv
+313 109 return self.writerow(dict(zip(self.fieldnames, self.fieldnames)))   # (a class below may have its own)
+321 111 def _dict_to_list(self, rowdict):
+328 112 if self.extrasaction == "raise":
+339 113 wrong_fields = [repr(x) for x in rowdict if x not in self.fieldnames]
+355 114 if wrong_fields:
+359 115 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong_fields))
+366 116 return [rowdict.get(key, self.restval) for key in self.fieldnames]
+381 118 def writerow(self, rowdict):
+389 119 return self.writer.writerow(self._dict_to_list(rowdict))
+402 121 def writerows(self, rowdicts):
+412 122 return self.writer.writerows(map(self._dict_to_list, rowdicts))   # (past a writerow() of a class below, as CPython's)
+432 29 def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+443 33 return _writer(csv.writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
+450 12 import csv
+g 524
+525 12 import csv
+g 527
+528 12 import csv
+g 530
+531 12 import csv
+g 562
+563 12 import csv
+g 597
+598 12 import csv
+g 600
+601 12 import csv
+g 676
+677 12 import csv
+g 710
+711 12 import csv
+g 713
+714 12 import csv
+g 716
+717 12 import csv
+g 719
+720 12 import csv
 file dynamic_csv_writer.cppm dynamic_csv_writer.py
 42 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
 file dynamic_csv_writer.impl.cpp dynamic_csv_writer.py
@@ -4028,7 +4027,7 @@ l 359 377
 379 15 except ValueError as e: print(e)
 l 378 381
 384 16 b = io.StringIO(); w = csv.writer(b, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n"); w.writerows([[1, "a", 2.5, None, True]]); print(repr(b.getvalue()))
-414 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
-436 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
-f 208 454 1 <module>
-458 3 import csv, io
+413 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
+435 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
+f 208 453 1 <module>
+457 3 import csv, io

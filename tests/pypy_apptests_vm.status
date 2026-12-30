@@ -787,7 +787,7 @@ test_err_format differs
 test_getBound rejected
 test_getUnbound rejected
 [objspace/std/test/apptest_iterobject.py]
-test_callable_iter_reentrant_exhaustion rejected
+test_callable_iter_reentrant_exhaustion same
 test_contains rejected
 test_forward_iter_reduce part
 test_iter_fail_noseq same

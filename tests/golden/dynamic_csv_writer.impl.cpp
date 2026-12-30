@@ -275,11 +275,11 @@ void snk_h_top()
     // L9: w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1,
     //         2]); print(repr(b.getvalue()))
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
             py::dyn::hand(
             py::box(
             list<Any>{py::dyn::hand(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), 100),
-            py::box(std::pair<Any, Any>{py::box(str("x")), py::box(str("y z"))})}), 1)) , Any())
+            py::box(std::pair<Any, Any>{py::box(str("x")), py::box(str("y z"))})}), 1))
             : py::dyn::callmethod(site_writerows_1, dynamic_csv_writer::w,
             {
             py::dyn::hand(
@@ -344,8 +344,8 @@ void snk_h_top()
             {py::box(str("a")), py::box(Int(2)), py::box(str("b")), py::box(str("x")),
             py::box(str("c")), py::box(Int(0))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
     Any tmp_10 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(tmp_8)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(tmp_8)->writerows(
-            py::dyn::hand(py::box(list<Any>{tmp_9}), 1)) , Any())
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(tmp_8)->writerows(
+            py::dyn::hand(py::box(list<Any>{tmp_9}), 1))
             : py::dyn::callmethod(site_writerows_3, tmp_8,
             {py::dyn::hand(py::box(list<Any>{tmp_9}), 1)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
     py::dyn::handed_over(tmp_10);  SNK_GC();
@@ -393,13 +393,12 @@ void snk_h_top()
             Optional<bool>{py::nothing});  SNK_KEEP(writer_3); SNK_CHECK_GC(16);
     dynamic_csv_writer::w = py::stored_global<Any>(writer_3);  SNK_CHECK(16);
     Any tmp_13 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
             py::dyn::hand(
             py::box(
             list<Any>{
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5), Any(),
-            py::box(true)})}), 100)) , Any())
-            : py::dyn::callmethod(site_writerows_4, dynamic_csv_writer::w,
+            py::box(true)})}), 100)) : py::dyn::callmethod(site_writerows_4, dynamic_csv_writer::w,
             {
             py::dyn::hand(
             py::box(

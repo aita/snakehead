@@ -1,0 +1,16 @@
+[../../stdlib/traceback.py]
+_type_name: noraise; may allocate: line 67 allocates a str
+_safe_str: noraise; may allocate: line 73 allocates a str
+format_exception_only: may raise ValueError; may allocate: line 228 calls _exception_only, which allocates a list (line 234)
+_exception_only: may raise ValueError; may allocate: line 234 allocates a list
+$init: noraise; noalloc
+[dynamic_unicode_errors.py]
+show: may raise ValueError; may allocate: line 27 allocates a str
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeDecodeError, UnicodeEncodeError; may allocate: line 7 makes an object of what it stores as Any, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeDecodeError, UnicodeEncodeError; may allocate: line 4 calls $init, which makes an object of what it stores as Any, which allocates (line 7)
+lambda (line 39): may raise UnicodeDecodeError; may allocate: line 39 allocates a str
+lambda (line 40): may raise UnicodeEncodeError; may allocate: line 40 allocates a bytes
+lambda (line 41): may raise UnicodeDecodeError; may allocate: line 41 allocates a str
+lambda (line 39): may raise UnicodeDecodeError; may allocate: line 39 allocates a str
+lambda (line 40): may raise UnicodeEncodeError; may allocate: line 40 allocates a bytes
+lambda (line 41): may raise UnicodeDecodeError; may allocate: line 41 allocates a str

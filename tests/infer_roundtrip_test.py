@@ -157,6 +157,14 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_iterator_any.py::total": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::first": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::some": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::Reader.__init__": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::Reader.line": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::back": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::first_or": BY_DESIGN_ANY,
+    "tests/cases/dynamic_iterator_any.py::two": BY_DESIGN_ANY,
     "tests/cases/yield_into_places.py::acc": GENERATOR_KINDS,
     "tests/cases/yield_into_places.py::inner": GENERATOR_KINDS,
     "tests/cases/yield_into_places.py::outer": GENERATOR_KINDS,
