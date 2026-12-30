@@ -3,10 +3,13 @@
    (`x is not None`, isinstance(x, T) of a union), how a narrowed value is read, and what an
    assignment or a block that may assign undoes. *)
 
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
 open Hir
 open Context
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 (* Narrowings of fields (`if self.target is not None`, `isinstance(p.value, int)`,
    `self.cfg.mode == Mode.FAST`) are kept with those of locals, under negative ids: one per base
@@ -367,10 +370,10 @@ let rec is_local fs n =
    module constant's, an Enum member's (Color.RED), a standard module's constant (math.pi). *)
 let rec path_ty fs (e : A.expr) =
   match e.desc with
-  | A.Name "self" -> Option.map (fun c -> TClass c) fs.self_cls
-  | A.Name n when is_local fs n -> Option.map (fun (v : var) -> v.vty) (peek_local fs n)
-  | A.Name n -> (match Hashtbl.find_opt fs.menv.globals n with Some (GConst k) -> Some k.kty | _ -> None)
-  | A.Attribute ({ desc = A.Name n; _ }, _) when not (is_local fs n) -> (
+  | A.Name ("self", _) -> Option.map (fun c -> TClass c) fs.self_cls
+  | A.Name (n, _) when is_local fs n -> Option.map (fun (v : var) -> v.vty) (peek_local fs n)
+  | A.Name (n, _) -> (match Hashtbl.find_opt fs.menv.globals n with Some (GConst k) -> Some k.kty | _ -> None)
+  | A.Attribute ({ desc = A.Name (n, _); _ }, _) when not (is_local fs n) -> (
     match Hashtbl.find_opt fs.menv.globals n with
     | Some (GEnum en) -> Some (TEnum en)
     | Some (GModule (MCffi _)) -> None
@@ -385,7 +388,7 @@ let rec path_ty fs (e : A.expr) =
 (* A call of a builtin (a name neither local nor the module's): print(), len(), str() ... *)
 let builtin_call fs (e : A.expr) =
   match e.desc with
-  | A.Call ({ desc = A.Name n; _ }, _, _) -> not (is_local fs n) && not (Hashtbl.mem fs.menv.globals n)
+  | A.Call ({ desc = A.Name (n, _); _ }, _, _) -> not (is_local fs n) && not (Hashtbl.mem fs.menv.globals n)
                                              && not (n = "cls" && (match fctx.binding with Class _ -> true | _ -> false))
   | _ -> false
 
@@ -414,9 +417,9 @@ let rec plain_value fs (e : A.expr) =
 let ast_runs_code fs (e : A.expr) =
   let plain = plain_value fs in
   match e.desc with
-  | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) when builtin_call fs e -> false   (* (no __instancecheck__: no metaclasses) *)
+  | A.Call ({ desc = A.Name ("isinstance", _); _ }, _, _) when builtin_call fs e -> false   (* (no __instancecheck__: no metaclasses) *)
   | A.Call _ when builtin_call fs e -> not (List.for_all plain (call_args e))
-  | A.Call _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Yield _ | A.YieldFrom _ | A.Await _
+  | A.Call _ | A.Comp _ | A.Yield _ | A.YieldFrom _ | A.Await _
   | A.Lambda _ -> true   (* a lambda's body runs later, when anything may have run *)
   | A.BinOp (a, _, b) -> not (plain a && plain b)
   | A.UnaryOp (_, a) -> not (plain a)
@@ -504,10 +507,10 @@ let walrus_ids (x : expr) =
 (* The type of a name, or of a plain field of one (path_ty, module variables too) *)
 let rec place_ty fs (e : A.expr) =
   match e.desc with
-  | A.Name n when peek_local fs n = None && List.mem_assoc n !loop_vars -> List.assoc_opt n !loop_vars
-  | A.Name n when (not (is_local fs n)) && (match Hashtbl.find_opt fs.menv.globals n with Some (GVar _) -> true | _ -> false) ->
+  | A.Name (n, _) when peek_local fs n = None && List.mem_assoc n !loop_vars -> List.assoc_opt n !loop_vars
+  | A.Name (n, _) when (not (is_local fs n)) && (match Hashtbl.find_opt fs.menv.globals n with Some (GVar _) -> true | _ -> false) ->
     (match Hashtbl.find_opt fs.menv.globals n with Some (GVar v) -> Some v.vty | _ -> None)
-  | A.Attribute (({ desc = A.Name _ | A.Attribute _; _ } as b), f) when (match b.desc with A.Name n -> is_local fs n || path_ty fs b = None | _ -> true) -> (
+  | A.Attribute (({ desc = A.Name _ | A.Attribute _; _ } as b), f) when (match b.desc with A.Name (n, _) -> is_local fs n || path_ty fs b = None | _ -> true) -> (
     match place_ty fs b with
     | Some (TClass c | TOptional (TClass c)) when plain_field c && not (has_class_value c f) -> Option.map (fun (fl : field) -> fl.fty) (find_field c f)
     | _ -> None)
@@ -551,7 +554,7 @@ and basic fs (e : A.expr) =
       | A.FormattedValue (v, _, None) -> some v
       | A.FormattedValue (v, _, Some { desc = A.JoinedStr ys; _ }) -> some v && List.for_all (fun (y : A.expr) -> match y.desc with A.Constant _ -> true | _ -> false) ys
       | _ -> false) xs then Some TStr else None
-  | A.Call ({ desc = A.Name n; _ }, args, []) when builtin_call fs e -> (
+  | A.Call ({ desc = A.Name (n, _); _ }, args, []) when builtin_call fs e -> (
     match n, args with
     | "len", [ x ] -> if held x || basic x = Some TStr then Some TInt else None
     | "str", [ x ] when some x -> Some TStr
@@ -586,12 +589,12 @@ let own_name fs n =
 let rec quiet_stmt fs (s : A.stmt) =
   let body = List.for_all (quiet_stmt fs) in
   match s.s with
-  | A.Assign ([ { desc = A.Name n; _ } ], v) -> own_name fs n && quiet fs v
+  | A.Assign ([ { desc = A.Name (n, _); _ } ], v) -> own_name fs n && quiet fs v
   | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) -> place_ty fs t <> None && quiet fs v
   | A.AugAssign (t, op, v) ->
-    (match t.desc with A.Name n -> own_name fs n | A.Attribute _ -> true | _ -> false)
+    (match t.desc with A.Name (n, _) -> own_name fs n | A.Attribute _ -> true | _ -> false)
     && basic fs { t with desc = A.BinOp (t, op, v) } <> None
-  | A.Expr ({ desc = A.Call ({ desc = A.Name "print"; _ }, args, []); _ } as e) when builtin_call fs e -> List.for_all (fun a -> basic fs a <> None) args
+  | A.Expr ({ desc = A.Call ({ desc = A.Name ("print", _); _ }, args, []); _ } as e) when builtin_call fs e -> List.for_all (fun a -> basic fs a <> None) args
   | A.Expr { desc = A.Constant _; _ } | A.Pass | A.Break | A.Continue | A.Return None -> true
   | A.Return (Some v) -> quiet fs v
   | A.If (c, a, b) -> quiet_test fs c && body a && body b
@@ -602,9 +605,9 @@ let rec quiet_stmt fs (s : A.stmt) =
 and quiet_loop fs (s : A.stmt) =
   match s.s with
   | A.While (c, b, []) -> quiet_test fs c && List.for_all (quiet_stmt fs) b
-  | A.For ({ desc = A.Name n; _ }, it, b, []) ->
+  | A.For ({ desc = A.Name (n, _); _ }, it, b, []) ->
     let elt = match it.desc with
-      | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_call fs it && List.for_all (fun a -> basic fs a = Some TInt) args -> Some TInt
+      | A.Call ({ desc = A.Name ("range", _); _ }, args, []) when builtin_call fs it && List.for_all (fun a -> basic fs a = Some TInt) args -> Some TInt
       | A.Name _ | A.Attribute _ -> (match place_ty fs it with Some (TList t | TTupleOf t) -> Some t | _ -> None)
       | _ -> None in
     (match elt with
@@ -1051,7 +1054,7 @@ let narrowings fs c =
 let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   match List.rev body with
   | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
-  | { A.s = A.Expr { desc = A.Call ({ desc = A.Name "assert_never"; _ }, _, _); _ }; _ } :: _ -> true
+  | { A.s = A.Expr { desc = A.Call ({ desc = A.Name ("assert_never", _); _ }, _, _); _ }; _ } :: _ -> true
   | s :: _ when is_exit s -> true   (* sys.exit() (Check.is_sys_exit) *)
   | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false

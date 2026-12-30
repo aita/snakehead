@@ -335,9 +335,9 @@ type comp_state = {
   cs_hinted : bool;  (** these are a hint's of the source *)
   cs_name : string;
   cs_loc : A.loc;
-  cs_elts : A.expr list;  (** the element; a dict's key and value *)
-  cs_append : A.stmt;
-  cs_done : A.stmt;
+  cs_elts : H1.Tree.expr list;  (** the element; a dict's key and value *)
+  cs_append : H1.Tree.stmt;
+  cs_done : H1.Tree.stmt;
   cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
@@ -367,7 +367,7 @@ type fscope = {
   mutable handler : var option list;  (** enclosing handlers' variables, innermost first *)
   outer : fscope option;  (** a closure's enclosing function *)
   mutable captures : var list;  (** a closure's outer locals it reads *)
-  body_ast : A.stmt list;
+  body_ast : H1.Tree.stmt list;
   param_names : string list;
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
   mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
@@ -449,7 +449,7 @@ let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8
 (* The narrowing of a match statement's subject where no case before has matched (`if not
    matched:`, a test the checker made, found by identity): the members the earlier cases took
    in full are gone, as mypy narrows it. *)
-let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
+let match_narrowing : (H1.Tree.expr * (int * ty) list) list ref = ref []
 
 (* The C functions of the generated modules each module imports (snakehead.ffi): host functions
    of the importing module, by its C++ name, the generated module's and the function's

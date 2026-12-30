@@ -6,6 +6,7 @@
 
 open Hir
 open Context
+module A = H1.Tree
 
 (* A question, and in its type what answers it. *)
 type _ asked =
@@ -25,6 +26,3 @@ let ask (type a) fs (what : a asked) (answer : unit -> a) : a =
   match !listener with
   | None -> answer ()
   | Some l -> l.hear fs what answer
-
-(* TRIAL (docs/design/hir-check.md): who checks a function's body in Check.check_function's place *)
-let function_ : (menv -> func -> stmt list) option ref = ref None

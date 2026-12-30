@@ -7,10 +7,14 @@
    argument: what it raises is told by that prefix (Effects.runtime_raises), and the VM's native is
    arr.NAME (Vmgen). *)
 
-module A = Syntax.Ast
 open Hir
 open Types
 open Builtin_facts
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 let error = Syntax.Diag.error
 
@@ -48,7 +52,7 @@ let typecode (x : expr) =
 type source = Items of expr | Raw of expr | Array of expr | Unknown of expr   (* (dynamic code's: an Any) *)
 
 let source (chk : chk) what elt (a : A.expr) =
-  let x = to_c_double a (fun () -> into_ Hinted (fun () -> as_seq (chk ~expected:(TList elt) a))) in
+  let x = to_c_double (A.to_syntax a) (fun () -> into_ Hinted (fun () -> as_seq (chk ~expected:(TList elt) a))) in
   if not (dynamic_now ()) then no_any x ("passing it to " ^ what);
   match x.ty with
   | TBytes | TByteArray -> Raw x
@@ -86,7 +90,7 @@ let int_arg (chk : chk) what (a : A.expr) =
   no_any x ("passing it to " ^ what);
   expect_ty a.loc ~target:TInt x
 
-let value (chk : chk) elt (a : A.expr) = to_c_double a (fun () -> into_ Hinted (fun () -> expect_ty a.loc ~target:elt (chk ~expected:elt a)))   (* (an array converts, as CPython's) *)
+let value (chk : chk) elt (a : A.expr) = to_c_double (A.to_syntax a) (fun () -> into_ Hinted (fun () -> expect_ty a.loc ~target:elt (chk ~expected:elt a)))   (* (an array converts, as CPython's) *)
 
 (* A method of an array given an Any: the runtime's own, on the array itself *)
 let dynamically loc (b : expr) attr xs = { (dyn ("callmethod:" ^ attr) TAny loc (to_any loc b :: xs)) with loc }
@@ -135,7 +139,7 @@ let attribute loc (b : expr) attr =
 
 (* `x in a` *)
 let contains loc ~negated (b : expr) elt (x : expr) =
-  let x = if equal_ty x.ty elt then x else to_c_double (A.mk (A.Name "") x.loc) (fun () -> expect_ty x.loc ~target:elt x) in
+  let x = if equal_ty x.ty elt then x else to_c_double (S.mk (S.Name "") x.loc) (fun () -> expect_ty x.loc ~target:elt x) in
   let has = call_rt_ (runtime ~allocates:nothing ~escape:in_container (CFunc (prefix ^ "contains"))) TBool loc [ b; x ] [ 1; 0 ] in
   if negated then mk (Not has) TBool loc else has
 

@@ -1,0 +1,59 @@
+@@
+  | A.Comp (`List, [ x ], gs) | A.Comp (`Set, [ x ], gs) | A.Comp (`Gen, [ x ], gs) -> x :: gens gs
+  | A.Comp (`Dict, [ k; v ], gs) -> k :: v :: gens gs
+==
+  | A.Comp (_, xs, gs) -> xs @ gens gs
+@@
+  | A.Comp (`List, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`List, [ x ], gs)) | _ -> e)
+  | A.Comp (`Set, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`Set, [ x ], gs)) | _ -> e)
+  | A.Comp (`Gen, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`Gen, [ x ], gs)) | _ -> e)
+  | A.Comp (`Dict, [ k; v ], gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.Comp (`Dict, [ k; v ], gs)) | _ -> e)
+==
+  | A.Comp (kind, xs, gs) -> let xs, gs = comp xs gs in mk (A.Comp (kind, xs, gs))
+@@
+            | A.AnnAssign ({ desc = A.Name (m, _); _ }, { desc = A.Name ("Final", _); _ }, Some v, _) when m = n -> int_value (depth + 1) v
+==
+            | S.AnnAssign ({ desc = S.Name m; _ }, { desc = S.Name "Final"; _ }, Some v, _) when m = n -> int_value (depth + 1) (Lower.of_syntax v)
+@@
+        List.find_map (fun (s : A.stmt) ->
+            match s.s with
+            | S.Ann
+==
+        List.find_map (fun (s : S.stmt) ->
+            match s.s with
+            | S.Ann
+@@
+    | x -> go x
+    | exception Diag
+==
+    | x -> SW.names_in_expr acc x
+    | exception Diag
+@@
+  | A.Comp (`List, [ x ], cs) | A.Comp (`Set, [ x ], cs) | A.Comp (`Gen, [ x ], cs) -> go x; gens cs
+  | A.Comp (`Dict, [ k; v ], cs) -> go k; go v; gens cs
+==
+  | A.Comp (_, xs, cs) -> List.iter go xs; gens cs
+@@
+  let e = names_in_expr acc and b = List.iter (names_in_stmt acc) in
+==
+  let e = names_in_expr acc and hint = SW.names_in_expr acc and b = List.iter (names_in_stmt acc) in
+@@
+List.iter (fun (x : A.arg) -> Option.iter e x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs);
+==
+List.iter (fun (x : A.arg) -> Option.iter hint x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs);
+@@ 2
+(fun (t : A.type_param) -> Option.iter e t.tbound)
+==
+(fun (t : A.type_param) -> Option.iter hint t.tbound)
+@@
+Option.iter e f.returns;
+==
+Option.iter hint f.returns;
+@@
+| A.AnnAssign (t, a, v, _) -> e t; e a; Option.iter e v
+==
+| A.AnnAssign (t, a, v, _) -> e t; hint a; Option.iter e v
+@@
+List.exists assigns_name (Syntax.Ast_walk.children e)
+==
+List.exists assigns_name (children e)
