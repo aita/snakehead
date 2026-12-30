@@ -198,3 +198,41 @@ def deep(v, n):
 
 
 show(deep, Vec(3, 4), 50)
+
+
+# an argument that is given by its name alone, and one too many or too few
+class Put(object):
+    def __init__(self, x):
+        self.x = x
+
+    def put(self, a, *, b=1):
+        return self.x + a + b
+
+    def get(self, a, b):
+        return self.x + a + b
+
+
+def put_two(o):
+    return o.put(1, 2)
+
+
+def put_one(o):
+    return o.put(1)
+
+
+def get_three(o):
+    return o.get(1, 2)
+
+
+def get_two(o):
+    return o.get(1)
+
+
+def tells(f, o):
+    try:
+        return f(o)
+    except TypeError:
+        return "TypeError"
+
+
+print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
