@@ -188,6 +188,7 @@ only when an exception passes.
 | the corpora, 1,723 programs that compile | 1,243 the same, 477 with nothing taken in, 3 differ from themselves |
 | random programs, half of them functions in one another that raise, with the traceback printed | 500 the same, 200 more on the mini collector |
 | `tests/vm_test.py`, `tests/vm_jit_test.py`, with it on and off | pass |
+| `tests/selfhost_test.py --compiled`: the port's images against the compiler's, on CPython and compiled | 1,893 the same, none differs; 52 not ported before either |
 | `tests/loading_test.py`; a module's image with a mark put in | passes; refused |
 
 - **The corpora found an error that the random programs had not**: an argument `x if c else y`, whose two ways meet right before the call. Such arguments were then added to the random programs: 43 of 100 showed it, and none of 700 once it was mended.
