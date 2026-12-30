@@ -2292,7 +2292,14 @@ SNAKEHEAD_INLINE bool quick_float(const Any& a, double& out)
 }
 SNAKEHEAD_INLINE bool quick_small(const Any& a, std::int64_t& out)
 {
+#if SNAKEHEAD_BIGINT
     return a.type() == &int_type && snakehead::quick_int(a.int_value(), out);
+#else   // (every int is a machine integer)
+    if (a.type() != &int_type) [[unlikely]]
+        return false;
+    out = a.int_value().value();
+    return true;
+#endif
 }
 SNAKEHEAD_INLINE bool quick_bool(const Any& a, bool& out)
 {
