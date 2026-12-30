@@ -468,7 +468,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   run, and the size of the smallest) is of the week's set, which a release has too.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors. The other commands of a job of several machines are dealt to them in
-  turn. A push has more jobs than GitHub runs at once, so those of a few minutes (`SHORT`) are started last.
+  turn. A push has more jobs than GitHub runs at once, so the long ones (`LONG`) are started first, the short (`SHORT`) last.
   `setup-ocaml`, which has hung, is stopped after a time limit and tried once more.
 - **The proofs** (`formal/README.md`): each push runs the checks extracted from them on every test
   program (`formal-corpus`, `formal-hint-free`, which need no Rocq), and each night builds the proofs with Rocq (`proofs`:

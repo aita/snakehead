@@ -422,7 +422,8 @@ def requested() -> str:
     return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
-# a few minutes each: they are started after the others, as a push has more jobs than GitHub runs at once
+# a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
+LONG = ("corpus-clang", "vm-corpus", "build-clang", "formal-corpus", "programs-clang", "front-end")
 SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
 STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
@@ -443,7 +444,7 @@ def matrix() -> int:
 
     # a release: what is after the push set waits for it, and does not run if it fails
     staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
-    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: j.name in SHORT)
+    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: (j.name not in LONG, j.name in SHORT))
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
