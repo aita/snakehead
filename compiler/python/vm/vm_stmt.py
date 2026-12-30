@@ -25,6 +25,7 @@ from hir.hir import (
     Handler,
     If,
     Index,
+    Items,
     Leaf,
     Local,
     Meth,
@@ -484,6 +485,17 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
 
 
 def unpack(g: Gen, code: Code, line: int, vs: list[Var], x: Expr) -> None:
+    match x.e:
+        case Items(xs, False, _) if len(xs) == len(vs):
+            # a, b = b, a + b: the values in registers, and no tuple made
+            base = code.temps(len(xs), line)
+            for i, y in enumerate(xs):
+                into(g, code, y, base + i)
+            for i, v in enumerate(vs):
+                step_var(g, code, line, v, base + i)
+            return
+        case _:
+            pass
     r = expr(g, code, x)
     whole = code.temp(line)
     code.abc(MOV, whole, r, 0)
