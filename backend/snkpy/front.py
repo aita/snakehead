@@ -5,6 +5,11 @@ A register's type is found going forward, from the instruction that writes it, t
 declared variables (mir.md, section 6: T1 to T3). An instruction becomes core MIR, one of the few ops of `ops.py`, or
 a call of the runtime: `snk_...`, declared as it is used. What may raise is followed by a test, and an exception leaves
 the function: it gives, behind its result, whether it raised. What is not known here is refused (`Refused`).
+
+A function has two forms. The **general** one does every operation on whatever it meets. The **guarded** one only
+has the usual case of each: small ints, an index in the list. Where a test fails it leaves: it calls the general form
+*from that instruction on*, `f$12`, with what the registers hold there, and gives what that gives. So
+leaving is a call like any other, and nothing in MIR or its passes knows of guards.
 """
 
 from __future__ import annotations
@@ -89,7 +94,7 @@ NATIVES: dict[str, Native] = {
 
 
 class Front:
-    def __init__(self, image: Image, table: Table, func: Func) -> None:
+    def __init__(self, image: Image, table: Table, func: Func, guarded: bool = False, entry: int = 0) -> None:
         self.image = image
         self.table = table
         self.f = func
@@ -101,7 +106,16 @@ class Front:
         self.starts: list[int] = []
         self.regs: Types = {}
         self.env: dict[int, Operand] = {}
-        self.fn = Function(func.name, [], [], [], "export")
+        self.fn = Function(func.name if entry < 0 or guarded else f"{func.name}${entry}", [], [], [], "export")
+        self.guarded = guarded
+        self.entry = max(entry, 0)
+        self.whole = entry < 0  # entered as it is called; else at a pc, `regs` being what the registers hold there
+        self.live_at: dict[int, list[bool]] = {}  # by instruction
+        self.exits: dict[int, tuple[Types, dict[int, Operand]]] = {}  # by pc: what the registers hold where it is left
+        self.pc = 0
+        self.held: dict[int, Operand] = {}  # what they hold before the instruction at hand
+        self.guards = 0
+        self.forced = -1  # a test: this guard asks `snk_force` whether to fail
         self.into = Block("", [], [])
         self.count = 0
         self.line = 0
@@ -120,7 +134,7 @@ class Front:
             op = self.f.code[pc] & 255
             self.at[pc] = pc + (3 if op == 143 else 2 if op in ONE_MORE else 1)
             pc = self.at[pc]
-        starts: dict[int, bool] = {0: True}
+        starts: dict[int, bool] = {self.entry: True}
         for pc in self.at:
             to = self.jump(pc)
             if to >= 0:
@@ -203,6 +217,7 @@ class Front:
                         now[w] = False
                     for r in self.reads(pc):
                         now[r] = True
+                    self.live_at[pc] = list(now)
                 if now != self.live[s]:
                     self.live[s] = now
                     changed = True
@@ -315,10 +330,8 @@ class Front:
 
     def types(self) -> None:
         """A walk to a fixed point; a block that no walk meets is not translated."""
-        for i in range(len(self.f.params)):
-            self.regs[i] = self.typed(self.f.params[i])
-        self.before[0] = dict(self.regs)
-        todo = [0]
+        self.before[self.entry] = dict(self.regs)
+        todo = [self.entry]
         while todo:
             s = todo.pop()
             self.regs = dict(self.before[s])
@@ -376,6 +389,54 @@ class Front:
         self.into.insts.append(Inst("brif", None, [raised], targets=targets, line=self.line))
         self.start(on, [])
 
+    def guard(self, failed: Operand) -> None:
+        """Goes on only where it did not fail; else the general form does this instruction and the rest."""
+        if self.guards == self.forced:
+            force = self.runtime("snk_force", [], [I8])[0]
+            failed = self.emit("or", I8, [failed, force], [I8])[0]
+        self.guards += 1
+        if self.pc not in self.exits:
+            live = self.live_at[self.pc]
+            regs: Types = {}
+            for r in self.regs:
+                if live[r] and self.regs[r] not in [CLASH, T_NONE]:
+                    regs[r] = self.regs[r]
+            self.exits[self.pc] = (regs, dict(self.held))
+        on = f"kept{self.guards}"
+        targets = [Target(f"exit{self.pc}", []), Target(on, [])]
+        self.into.insts.append(Inst("brif", None, [failed], targets=targets, line=self.line))
+        self.start(on, [])
+
+    def tried(self, name: str, args: list[Operand], t: Type) -> Operand:
+        """An op of ints with one result; the guarded form has only its usual case."""
+        home, _, word = name.rpartition("::")
+        if not self.guarded:
+            return self.op(name, args, [t], [])[0]
+        out, failed = self.op(f"{home}::try_{word}", args, [t, I8], [])
+        self.guard(failed)
+        return out
+
+    def checked(self, name: str, args: list[Operand], t: Type) -> Operand:
+        """One that may raise."""
+        if self.guarded:
+            return self.tried(name, args, t)
+        out, raised = self.op(name, args, [t, I8], [])
+        self.leave_if(raised)
+        return out
+
+    def leave(self) -> None:
+        """The blocks behind the guards."""
+        for pc in self.exits:
+            regs, held = self.exits[pc]
+            args = [held[r] for r in regs]
+            self.start(f"exit{pc}", [])
+            got = [self.fresh(t) for t in self.fn.results]
+            self.into.insts.append(Inst("call", None, args, list(got), callee=f"{self.f.name}${pc}"))
+            back: list[Operand] = []
+            for g in got:
+                back.append(g)
+            self.into.insts.append(Inst("ret", None, back))
+
     def read(self, r: int, want: Type) -> Operand:
         have = self.env.get(r)
         if have is None or r not in self.regs or self.regs[r] == CLASH or type_of(have) != want:
@@ -414,7 +475,7 @@ class Front:
             return self.emit("fcmp", F64, [x, y], [I8], name)[0]
         if name in ["gt", "le"]:
             x, y = y, x
-        c = self.op("py::int::eq" if which < 2 else "py::int::lt", [x, y], [I8], [])[0]
+        c = self.tried("py::int::eq" if which < 2 else "py::int::lt", [x, y], I8)
         if name in ["ne", "le", "ge"]:
             return self.emit("icmp", I8, [c, IntConst(I8, 0)], [I8], "eq")[0]
         return c
@@ -423,9 +484,7 @@ class Front:
         self.into.insts.append(Inst("brif", None, [c], targets=[yes, no], line=self.line))
 
     def item(self, xs: Operand, i: Operand) -> Operand:
-        k, raised = self.op("py::list::index", [xs, i], [I64, I8], [])
-        self.leave_if(raised)
-        return k
+        return self.checked("py::list::index", [xs, i], I64)
 
     def one(self, pc: int) -> None:
         op, a, b, c = self.parts(pc)
@@ -450,19 +509,17 @@ class Front:
             out = IntConst(I8, b)
         elif op in [ADDI, SUBI, MULI, BAND, BOR, BXOR]:
             words = {ADDI: "add", SUBI: "sub", MULI: "mul", BAND: "and", BOR: "or", BXOR: "xor"}
-            out = self.op(f"py::int::{words[op]}", [self.read(b, self.int), self.read(c, self.int)], [self.int], [])[0]
+            out = self.tried(f"py::int::{words[op]}", [self.read(b, self.int), self.read(c, self.int)], self.int)
         elif op in [NEGI, INVI]:  # 0 - x, and -1 - x
-            out = self.op("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, self.int)], [self.int], [])[0]
+            out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, self.int)], self.int)
         elif op == MODI:
-            out, raised = self.op("py::int::mod", [self.read(b, self.int), self.read(c, self.int)], [self.int, I8], [])
-            self.leave_if(raised)
+            out = self.checked("py::int::mod", [self.read(b, self.int), self.read(c, self.int)], self.int)
         elif op in [ADDF, SUBF, MULF]:
             out = self.emit(["fadd", "fsub", "fmul"][op - ADDF], F64, [self.read(b, F64), self.read(c, F64)], [F64])[0]
         elif op == NEGF:
             out = self.emit("fneg", F64, [self.read(b, F64)], [F64])[0]
         elif op == I2F:
-            out, raised = self.op("py::int::to_f64", [self.read(b, self.int)], [F64, I8], [])
-            self.leave_if(raised)
+            out = self.checked("py::int::to_f64", [self.read(b, self.int)], F64)
         elif EQI <= op <= GEI:
             out = self.compared(op - EQI, self.read(b, self.int), self.read(c, self.int), False)
         elif EQF <= op <= GEF:
@@ -480,7 +537,7 @@ class Front:
             test = self.compared(op - (JFEQF if floats else JFEQI), self.read(a, t), self.read(b, t), floats)
             self.branch(test, self.edge(nxt), self.edge(self.jump(pc)))
         elif op in [FORLT, FORGT]:
-            i = self.op("py::int::add", [self.read(a, self.int), self.read(c, self.int)], [self.int], [])[0]
+            i = self.tried("py::int::add", [self.read(a, self.int), self.read(c, self.int)], self.int)
             self.env[a] = i
             test = self.compared(2 if op == FORLT else 4, i, self.read(b, self.int), False)
             self.branch(test, self.edge(self.jump(pc)), self.edge(nxt))
@@ -569,16 +626,27 @@ class Front:
     def translate(self) -> Function:
         if self.f.handlers:
             raise Refused("a function with handlers")
+        if self.whole:
+            for i in range(len(self.f.params)):
+                self.regs[i] = self.typed(self.f.params[i])
+        first = dict(self.regs)
         self.decode()
         self.liveness()
         self.types()
         fn = self.fn
-        fn.params = [Value(f"r{i}", self.mir(self.typed(self.f.params[i]))) for i in range(len(self.f.params))]
         fn.results = self.results(self.f)
         self.start("entry", [])
-        for i in range(len(fn.params)):
-            self.env[i] = fn.params[i]
-        self.into.insts.append(Inst("br", targets=[self.edge(0)]))
+        for r in first:
+            p = Value(f"r{r}", self.mir(first[r]))
+            fn.params.append(p)
+            self.env[r] = p
+        if self.guarded:  # (a loop then asks no more whether its bound is small)
+            self.regs, self.held = first, dict(self.env)
+            for p in fn.params:
+                if p.type == self.int and self.live_at[0][int(p.name[1:])]:
+                    asked: list[Operand] = [p]
+                    self.guard(self.op("py::int::large", asked, [I8], [])[0])
+        self.into.insts.append(Inst("br", targets=[self.edge(self.entry)]))
         for s in self.starts:
             if s not in self.before:
                 continue
@@ -596,10 +664,12 @@ class Front:
                 was = dict(self.regs)
                 self.step(pc)
                 self.regs_after, self.regs = self.regs, was
+                self.pc, self.held = pc, dict(self.env)
                 self.one(pc)
                 self.regs = self.regs_after
             if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in [RET, RET0]:
                 self.into.insts.append(Inst("br", targets=[self.edge(self.at[pcs[-1]])], line=self.line))
+        self.leave()
         self.start("raised", [])
         t = self.typed(self.f.result)
         zeros: list[Operand] = [] if t == T_NONE else [self.zero(self.mir(t))]
@@ -609,8 +679,9 @@ class Front:
         return fn
 
 
-def translate(image: Image, table: Table, names: list[str]) -> Module:
-    """These functions and those they call, as one module."""
+def translate(image: Image, table: Table, names: list[str], guarded: bool = False, forced: tuple[str, int] = ("", -1), alone: bool = False) -> Module:
+    """These functions and those they call, as one module; guarded ones with the general forms they leave to.
+    `alone`: what they call and leave to is only declared."""
     module = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
     todo = list(names)
     declared: dict[str, Function] = {}
@@ -620,14 +691,31 @@ def translate(image: Image, table: Table, names: list[str]) -> Module:
         if name in done:
             continue
         done[name] = True
-        front = Front(image, table, image.functions[name])
-        fn = front.translate()
-        module.functions.append(fn)
-        for d in front.declared:
-            declared[d] = front.declared[d]
-        for b in fn.blocks:
-            for inst in b.insts:
-                if inst.callee in image.functions:
-                    todo.append(inst.callee)
+        front = Front(image, table, image.functions[name], guarded, -1)
+        if forced[0] == name:
+            front.forced = forced[1]
+        fronts = [front]
+        made = [front.translate()]
+        if alone:
+            for b in made[0].blocks:
+                for inst in b.insts:
+                    if inst.op == "call" and not inst.callee.startswith("snk_") and inst.callee != name:
+                        params = [Value(f"p{i}", type_of(inst.args[i])) for i in range(len(inst.args))]
+                        results = [r.type for r in inst.results]
+                        declared[inst.callee] = Function(inst.callee, params, results, [], "import")
+        for pc in front.exits if not alone else {}:
+            rest = Front(image, table, image.functions[name], False, pc)
+            rest.regs = front.exits[pc][0]
+            fronts.append(rest)
+            made.append(rest.translate())
+        for f in fronts:
+            for d in f.declared:
+                declared[d] = f.declared[d]
+        module.functions += made
+        for fn in made:
+            for b in fn.blocks:
+                for inst in b.insts:
+                    if inst.callee in image.functions and not alone:
+                        todo.append(inst.callee)
     module.functions = list(declared.values()) + module.functions
     return module

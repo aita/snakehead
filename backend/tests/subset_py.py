@@ -12,6 +12,7 @@ from snkbe.printer import show_module
 from snkbe.ranges import RANGES
 from snkbe.simplify import SIMPLIFY
 from snkbe.table import core_table
+from snkbe.thread import THREAD
 from snkpy.front import translate
 from snkpy.image import read_image
 from snkpy.ops import extend
@@ -22,9 +23,9 @@ def main() -> None:
     extend(table)
     with open(sys.argv[1], "rb") as f:
         image = read_image(f.read())
-    module = translate(image, table, [sys.argv[2]])
+    module = translate(image, table, [sys.argv[2]], True)
     print(show_module(module, table), end="")
-    run_passes(module, table, [EXPAND, ERASE, SIMPLIFY, RANGES, SIMPLIFY], True)
+    run_passes(module, table, [EXPAND, ERASE, THREAD, SIMPLIFY, RANGES, SIMPLIFY], True)
     print(show_module(module, table), end="")
 
 

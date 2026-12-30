@@ -352,6 +352,23 @@ class Ranges:
         for name, more in self.said(edge[0], edge[1]):
             self.known[i][name] = more
 
+    def no_bits(self, x: Operand, source: int, out: list[tuple[str, Range]]) -> None:
+        """x is 0. If it is `and(v, 7)`, v ends in three zeros; and so both a and b if v is `or(a, b)`."""
+        if not isinstance(x, Value) or x.name not in self.made:
+            return
+        inst = self.made[x.name]
+        mask = inst.args[1] if inst.op == "and" else None
+        k = low_bits(mask.value) if isinstance(mask, IntConst) else 0
+        todo = [inst.args[0]] if k else []
+        while todo:
+            v = todo.pop()
+            if not isinstance(v, Value):
+                continue
+            have = self.fact(v, source)
+            out.append((v.name, Range(have.lo, have.hi, max(have.zeros, k))))
+            if v.name in self.made and self.made[v.name].op == "or":
+                todo += self.made[v.name].args
+
     def said(self, source: int, which: int) -> list[tuple[str, Range]]:
         last = self.fn.blocks[source].insts[-1]
         if last.op != "brif" or last.targets[0].block == last.targets[1].block:
@@ -384,12 +401,19 @@ class Ranges:
                 return []
             pred = pred if holds else NOT[pred]
             out: list[tuple[str, Range]] = []
+            if pred == "eq" and isinstance(y, IntConst) and y.value == 0:
+                self.no_bits(x, source, out)
             for o, p, mine, other in [(x, pred, a[0], a[1]), (y, TURNED[pred], a[1], a[0])]:
                 got = narrow(p, mine, other)
                 if isinstance(o, Value) and got is not None:
                     out.append((o.name, got))
             return out
         return []
+
+
+def low_bits(n: int) -> int:
+    """k, if n is k ones in the low bits; else 0."""
+    return n.bit_length() if n > 0 and n & (n + 1) == 0 else 0
 
 
 def apply(fn: Function, r: Ranges) -> None:

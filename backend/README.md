@@ -17,10 +17,11 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/expand.py` | ops become their bodies, a language's types what they are made of |
 | `snkbe/simplify.py` | constants worked out, what is unused taken out; no back end runs it by itself |
 | `snkbe/ranges.py`, `params.py` | what integers a value can be, and the tests this decides; needless block parameters |
+| `snkbe/thread.py` | a way into a test that is decided there goes straight on |
 | `snkbe/lower.py`, `split.py`, `reducible.py` | the other passes |
 | `snkbe/wasm/` | the WebAssembly writer |
 | `snkbe/cgen.py` | the C writer |
-| `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md)). `snkbe` knows nothing of it |
+| `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md), [guards](../docs/design/mir-step4.md)). `snkbe` knows nothing of it |
 
 The tool (CPython 3.14, from this directory):
 
