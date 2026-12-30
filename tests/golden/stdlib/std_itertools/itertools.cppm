@@ -2513,10 +2513,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_612_9 = list<Int>();
-        for (snk_h_v_ZuZu612_9 = 0; snk_h_v_ZuZu612_9 < n; snk_h_v_ZuZu612_9++) {
-            snk_h_comp_612_9.append(0);
-        }
+        snk_h_comp_612_9 = list<Int>::same(n, 0);
         at = snk_h_comp_612_9;
         snk_h_comp_613_13 = list<T>::with_room(py::room_of(pools));
         snk_h_v_p_613_13_seq_1 = pools;
@@ -3124,10 +3121,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_684_14 = list<Int>();
-        for (snk_h_v_i_684_14 = 0; snk_h_v_i_684_14 < n; snk_h_v_i_684_14++) {
-            snk_h_comp_684_14.append(py::small(snk_h_v_i_684_14));
-        }
+        snk_h_comp_684_14 = py::range_list(0, n, 1);
         indices = snk_h_comp_684_14;
         snk_h_comp_685_13 = list<Int>();
         // L685: [n - i for i in range(r)]
@@ -3377,11 +3371,6 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     Int i;
     Int v;
     std::int64_t j = 0;
-    Int snk_h_v_i_727_14_from_1;
-    Int snk_h_v_i_727_14_to_1;
-    std::int64_t snk_h_v_i_727_14_a_1;
-    std::int64_t snk_h_v_i_727_14_b_1;
-    bool snk_h_v_i_727_14_cut_1;
     list<Int> snk_h_v_i_728_13_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_728_13_it_1;
     T item_1 = snakehead::unset<T>();
@@ -3427,21 +3416,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_727_14 = list<Int>();
-        // L727: [i for i in range(r)]
-        snk_h_v_i_727_14_from_1 = Int(0);
-        snk_h_v_i_727_14_to_1 = r;
-        snk_h_v_i_727_14_a_1 = 0;
-        snk_h_v_i_727_14_b_1 = 0;
-        snk_h_v_i_727_14_cut_1 = false;
-        py::range_bounds(snk_h_v_i_727_14_from_1, snk_h_v_i_727_14_to_1, 1, snk_h_v_i_727_14_a_1,
-                snk_h_v_i_727_14_b_1, nullptr, &snk_h_v_i_727_14_cut_1);
-        for (snk_h_v_i_727_14 = snk_h_v_i_727_14_a_1;
-                snk_h_v_i_727_14 < snk_h_v_i_727_14_b_1 || py::range_cut(snk_h_v_i_727_14_cut_1);
-                snk_h_v_i_727_14++) {
-            snk_h_comp_727_14.append(py::small(snk_h_v_i_727_14));
-        }
-                SNK_LEAVE_PASS();
+        snk_h_comp_727_14 = py::range_list(0, r, 1);
         indices = snk_h_comp_727_14;
         snk_h_comp_728_13 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_728_13_seq_1 = indices;
@@ -3560,11 +3535,6 @@ template <class T> void _combinations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->i);
     py::trace(t, this->v);
     py::trace(t, this->j);
-    py::trace(t, this->snk_h_v_i_727_14_from_1);
-    py::trace(t, this->snk_h_v_i_727_14_to_1);
-    py::trace(t, this->snk_h_v_i_727_14_a_1);
-    py::trace(t, this->snk_h_v_i_727_14_b_1);
-    py::trace(t, this->snk_h_v_i_727_14_cut_1);
     py::trace(t, this->snk_h_v_i_728_13_seq_1);
     py::trace(t, this->snk_h_v_i_728_13_it_1);
     py::trace(t, this->item_1);
@@ -3610,9 +3580,6 @@ struct _combinations_with_replacement final : Generator<tuple_of<T>, py::NoneTyp
     Int i;
     Int v;
     std::int64_t j = 0;
-    Int snk_h_v_ZuZu760_14_from_1;
-    Int snk_h_v_ZuZu760_14_to_1;
-    py::RangeLoop<true> snk_h_v_ZuZu760_14_range_1;
     Int snk_h_v_ZuZu761_13_from_1;
     Int snk_h_v_ZuZu761_13_to_1;
     std::int64_t snk_h_v_ZuZu761_13_a_1;
@@ -3666,14 +3633,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
             state = -1;
             return false;
         }
-        snk_h_comp_760_14 = list<Int>();
-        snk_h_v_ZuZu760_14_from_1 = Int(0);
-        snk_h_v_ZuZu760_14_to_1 = r;
-        snk_h_v_ZuZu760_14_range_1 = py::RangeLoop<true>(snk_h_v_ZuZu760_14_from_1,
-                snk_h_v_ZuZu760_14_to_1, 1);
-        for (; snk_h_v_ZuZu760_14_range_1.next(snk_h_v_ZuZu760_14); ) {
-            snk_h_comp_760_14.append(0);
-        }
+        snk_h_comp_760_14 = list<Int>::same(r, 0);
         indices = snk_h_comp_760_14;
         snk_h_comp_761_13 = list<T>();
         // L761: [pool[0] for _ in range(r)]
@@ -3798,9 +3758,6 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(py::Trac
     py::trace(t, this->i);
     py::trace(t, this->v);
     py::trace(t, this->j);
-    py::trace(t, this->snk_h_v_ZuZu760_14_from_1);
-    py::trace(t, this->snk_h_v_ZuZu760_14_to_1);
-    py::trace(t, this->snk_h_v_ZuZu760_14_range_1);
     py::trace(t, this->snk_h_v_ZuZu761_13_from_1);
     py::trace(t, this->snk_h_v_ZuZu761_13_to_1);
     py::trace(t, this->snk_h_v_ZuZu761_13_a_1);

@@ -252,6 +252,8 @@ let is_dyn_operation f =
 
 (* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
 let filled = "::filled"
+(* list<T>::same(n, x), [x for _ in range(n)]: a loop's work, that no mark says *)
+let same = "::same"
 (* a list with room for the elements it is about to have (list<T>::with_room, to_fill, room_of): one allocation, of no more than there is *)
 let makes_room f = String.ends_with ~suffix:"::with_room" f || String.ends_with ~suffix:"::to_fill" f || String.ends_with ~suffix:"::room_of" f
 

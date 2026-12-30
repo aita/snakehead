@@ -1034,6 +1034,9 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
 
 and lblock fx sx (b : stmt list) = match b with
   | [] -> []
+  | { s = Assign (_, { e = ListLit []; _ }); _ } :: _ when listed_first b <> None ->
+    let made, rest = Option.get (listed_first b) in
+    lblock fx sx made @ lblock fx sx rest
   | ({ s = Assign (v, { e = ListLit []; _ }); _ } as made) :: loop :: _ when walked v loop <> None ->
     let xs = Option.get (walked v loop) in
     let n = v.cname_ in

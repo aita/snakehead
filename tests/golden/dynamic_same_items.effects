@@ -1,0 +1,7 @@
+Node.__init__: noraise; may allocate: line 8 allocates a list
+Node.__repr__: noraise; may allocate: line 6 allocates a str
+typed: noraise; may allocate: line 12 allocates a list
+loose: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 allocates a list
+others: may raise IndexError, TypeError; may allocate: line 20 allocates a list
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls typed, which allocates a list (line 12)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls $init, which calls typed, which allocates a list (line 12)

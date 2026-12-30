@@ -382,25 +382,25 @@ f 268 501 45 put
 f 505 570 77 rebound
 573 85 def by_steps(stop: int) -> list[int]:
 577 86 return [i for i in range(stop - 9, stop, 4)]
-f 574 590 85 by_steps
-593 89 def main() -> None:
-598 90 data = bytes(i * 37 % 256 for i in range(64))
-610 91 print(total(data), total(b""), total(data[:7]))
-617 92 print(past_the_end(data[:6]))
-621 93 for i in [0, 1, 50, 56, 60, 61, 63, 64, 65, -1, -4, -8, -9, -64, -65, 2**62, -(2**62)]:
-646 94 at(data, i)
-649 95 at(b"\xff" * 16, 0)
-650 96 buffer = bytearray(data)
-651 97 add(buffer, 1)
-652 98 add(buffer, 0xFFFFFFFF)
-653 99 print(buffer == data)
-654 100 for i in [0, 3, 8, 30, 40, -15, -40, -41, 2**62]:
-671 101 for v in [0, 1, -1, 32767, 32768, 2**32 - 1, 2**32, 2**63, 2**64 - 1, 2**64]:
-687 102 put(bytearray(b"\xee" * 40), i, v)
-693 103 rebound()
-696 104 print(by_steps(2**62), by_steps(2**63 - 1), by_steps(-(2**63) + 9), by_steps(len(data) - 3))
-f 594 709 89 main
+f 574 579 85 by_steps
+582 89 def main() -> None:
+587 90 data = bytes(i * 37 % 256 for i in range(64))
+599 91 print(total(data), total(b""), total(data[:7]))
+606 92 print(past_the_end(data[:6]))
+610 93 for i in [0, 1, 50, 56, 60, 61, 63, 64, 65, -1, -4, -8, -9, -64, -65, 2**62, -(2**62)]:
+635 94 at(data, i)
+638 95 at(b"\xff" * 16, 0)
+639 96 buffer = bytearray(data)
+640 97 add(buffer, 1)
+641 98 add(buffer, 0xFFFFFFFF)
+642 99 print(buffer == data)
+643 100 for i in [0, 3, 8, 30, 40, -15, -40, -41, 2**62]:
+660 101 for v in [0, 1, -1, 32767, 32768, 2**32 - 1, 2**32, 2**63, 2**64 - 1, 2**64]:
+676 102 put(bytearray(b"\xee" * 40), i, v)
+682 103 rebound()
+685 104 print(by_steps(2**62), by_steps(2**63 - 1), by_steps(-(2**63) + 9), by_steps(len(data) - 3))
+f 583 698 89 main
+701 4 import struct
+707 107 main()
+f 702 708 1 <module>
 712 4 import struct
-718 107 main()
-f 713 719 1 <module>
-723 4 import struct

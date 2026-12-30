@@ -1799,10 +1799,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_612_9 = list<Int>();
-        for (snk_h_v_ZuZu612_9 = 0; snk_h_v_ZuZu612_9 < n; snk_h_v_ZuZu612_9++) {
-            snk_h_comp_612_9.append(0);
-        }
+        snk_h_comp_612_9 = list<Int>::same(n, 0);
         at = snk_h_comp_612_9;
         snk_h_comp_613_13 = list<T>::with_room(py::room_of(pools));
         snk_h_v_p_613_13_seq_1 = pools;
@@ -2412,10 +2409,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_684_14 = list<Int>();
-        for (snk_h_v_i_684_14 = 0; snk_h_v_i_684_14 < n; snk_h_v_i_684_14++) {
-            snk_h_comp_684_14.append(py::small(snk_h_v_i_684_14));
-        }
+        snk_h_comp_684_14 = py::range_list(0, n, 1);
         indices = snk_h_comp_684_14;
         snk_h_comp_685_13 = list<Int>();
         // L685: [n - i for i in range(r)]

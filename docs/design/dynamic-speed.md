@@ -357,10 +357,14 @@ A slot of a set's table is 24 bytes, so that a new set's 8 slots are an object o
 elements that share a hash are small ints or the same str, a search, `<=`, `-` and `&` ask none of the program's code. The
 order of the elements is CPython's.
 
-### `list(range(...))`
+### `list(range(...))`, `[None for _ in range(n)]`
 
 One call, `snakehead::range_list`, or `snakehead::dyn::range_list`, which raises first what CPython raises for more than a list
 can hold. The analyses, and the VM, have it as the loop it is.
+
+So is a constant, `[None for _ in range(n)]`: `list<T>::same(n, x)`, one allocation, in code with type hints and without. It raises nothing, as the loop does.
+are-we-fast-yet's Storage with type hints, which makes its lists so, took 62.0 ms and takes 38.0; PyPy 7.3.23 54.4 (2026-12-30).
+Tests: `tests/cases/dynamic_same_items.py`.
 
 ### A test of the class where the compiler knows the few
 
