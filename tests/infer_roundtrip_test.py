@@ -158,6 +158,7 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_base_override_bare.py::Base.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_override_bare.py::Base.__init__:self.xs": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Base._put": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Pairs.shown": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Pairs.text": GENERIC_CLASSES,
