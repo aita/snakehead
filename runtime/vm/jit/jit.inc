@@ -1357,6 +1357,24 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 #else
 #define SNAKEHEAD_VM_JIT_CELLS 0
 #endif
+// The type of a list of fixed-width items, by the kind that its instruction names; null: a kind that is none of these
+const GcType* narrow_type([[maybe_unused]] std::uint32_t kind)
+{
+#if SNAKEHEAD_VM_NARROW_LISTS
+    switch (kind) {
+    case K_I8: return &ListObject<std::int8_t>::gc_type;
+    case K_U8: return &ListObject<std::uint8_t>::gc_type;
+    case K_I16: return &ListObject<std::int16_t>::gc_type;
+    case K_U16: return &ListObject<std::uint16_t>::gc_type;
+    case K_I32: return &ListObject<std::int32_t>::gc_type;
+    case K_U32: return &ListObject<std::uint32_t>::gc_type;
+    case K_F32: return &ListObject<float>::gc_type;
+    default: break;
+    }
+#endif
+    return nullptr;
+}
+
 // A stencil to copy, with what fills its holes
 struct Piece {
     StencilId id;
@@ -2072,7 +2090,16 @@ void Compiler::instruction(std::uint32_t pc)
     case LAPPEND: kept(emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc), &h_append, ST_KEEPS); break;
     case LAPPENDI: case LAPPENDR: case LAPPENDF: kept(emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc), &h_append, ST_KEEPS); break;
     case LAPPENDB: kept(emit(ST_LAPPENDB_M, pc), &h_append, ST_KEEPS); break;
-    case LAPPENDV: helper(pc, &h_append, 256); break;
+    case LAPPENDV: {
+        static constexpr StencilId s[] = {ST_LAPPEND_8, ST_LAPPEND_8, ST_LAPPEND_16, ST_LAPPEND_16, ST_LAPPEND_32, ST_LAPPEND_32, ST_LAPPEND_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_append, 256);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_append, ST_KEEPS).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        break;
+    }
     case GETFC: case SETFS: {
         const std::uint32_t field = op == GETFC ? c : b;
         Piece& p = kept(emit(op == SETFS ? ST_SETFS : now.in_t(b) ? ST_GETFC_T : ST_GETFC_M, pc), op == GETFC ? &h_getfc : &h_setfs);
@@ -2158,8 +2185,30 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
-    case LGETV: helper(pc, &h_lgetv, a); break;
-    case LSETV: helper(pc, &h_lsetv, 256); break;
+    case LGETV: {
+        static constexpr StencilId s[] = {ST_LGET_I8, ST_LGET_U8, ST_LGET_I16, ST_LGET_U16, ST_LGET_I32, ST_LGET_U32, ST_LGET_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_lgetv, a);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_lgetv, w == K_F32 ? ST_KEEPF : ST_KEEP).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        if (w == K_F32)
+            wrote_f(a);
+        else
+            wrote_t(a);
+        break;
+    }
+    case LSETV: {
+        static constexpr StencilId s[] = {ST_LSET_8, ST_LSET_8, ST_LSET_16, ST_LSET_16, ST_LSET_32, ST_LSET_32, ST_LSET_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_lsetv, 256);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_lsetv, ST_KEEPS).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        break;
+    }
     case DGET: helper(pc, &h_dget, a); break;
     case DSET: helper(pc, &h_dset, 256); break;
     case DIN: helper(pc, &h_din, a); break;

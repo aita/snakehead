@@ -282,7 +282,8 @@ each byte read or written was a call of a native.
 | `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
 | `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
 | `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
-| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `LGETV`, `LSETV`, `LAPPENDV` | a stencil for the kind of list that the instruction names (`LGET_U8` and its like), which asks the object's type too; another kind, an error, a list that grows: a helper |
+| `POWF`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
 | `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
 Not all of it was the JIT's. `set(x for x in xs)` with items of no known type was an error to the checker, which then took every name of
@@ -448,6 +449,20 @@ the cache it is, and 1.00 of the time at the place it had). CPython is 3.14.6 wi
 - **`DYNTO`** of a class, a str, a bool, or one of the first two and None has `UNBOX`'s stencils: 13% of richards's time was `dyn_to`.
 - **A `for` over a generator** resumes and suspends it by two functions that call none and so save no registers.
 - **`CALLN`** calls the native with no helper between; `a, b = b, a + b` makes no tuple (the compiler's; the interpreter gains too).
+
+- **Lists of fixed-width items** (`list[u8]` to `list[f32]`). `LGETV`, `LSETV` and `LAPPENDV` did not say the kind of the list, and each was a call of a helper that looked for it by
+  a row of comparisons. A word after the instruction names it now (image version 34). It is a hint: the stencil compares the object's type, so that a wrong word costs a call of the
+  helper and nothing else. `bench/vm_jit/narrow.py`, the fastest of 15 runs, against the JIT above without it:
+
+| ms | before | now | |
+|---|---|---|---|
+| bytes_blur: three reads and a store of `u8` | 44.4 | 16.0 | 2.8 |
+| total32: reads of `i32` | 17.3 | 5.2 | 3.3 |
+| scaled32: reads of `f32` | 18.2 | 6.4 | 2.9 |
+| appended: appends of `u8` | 15.7 | 5.8 | 2.7 |
+
+  It costs 3 KB of the VM's text, 15 stencils and 4 bytes of an image for each such instruction. The interpreter, which finds the kind from the object as before, takes the same time. Modules that are loaded
+  have none of these instructions: their lists are lists of Anys.
 
 | tried | gain | |
 |---|---|---|

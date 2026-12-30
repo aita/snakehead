@@ -457,7 +457,7 @@ let rec narrow_kind (t : ty) =
 (* the kind a new list of elements of type t is made with (NEWLIST) *)
 let storage_kind t = match narrow_kind t with Some k -> k | None -> list_kind t
 
-(* get, set and append for a list of elements of type t (of a narrow one: found from the list) *)
+(* get, set and append for a list of elements of type t (of a narrow one: its kind is the word that follows, list_abc) *)
 let list_op name t = if narrow_kind t <> None then name ^ "V" else name ^ [| ""; "I"; "F"; "B"; "R" |].(list_kind t)
 let elt_of loc t =
   match base_ty t with
@@ -872,6 +872,11 @@ let reg_check loc r = if r > 255 then unsupported loc "a function that needs mor
    too, as the collector may run where the call returns) *)
 let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
 let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+
+(* a list's get, set or append (list_op), with its registers *)
+let list_abc fc name t a b c =
+  abc fc (list_op name t) a b c;
+  Option.iter (word fc) (narrow_kind t)
 
 (* a jump to patch: its position *)
 let jump fc o a =
@@ -1488,7 +1493,7 @@ and into fc (x : expr) d =
      List.iter (fun (p : expr) ->
          let saved = fc.top in
          let r = expr fc p in
-         abc fc (list_op "LAPPEND" elt) l r 0;
+         list_abc fc "LAPPEND" elt l r 0;
          fc.top <- saved) xs;
      abc fc "MOV" d l 0
    | ListLit xs ->
@@ -1511,11 +1516,11 @@ and into fc (x : expr) d =
      typed fc loc l x.ty;
      List.iter (fun ((p : expr), spread) ->
          let saved = fc.top in
-         if not spread then (let r = expr fc p in abc fc (list_op "LAPPEND" elt) l r 0)
+         if not spread then (let r = expr fc p in list_abc fc "LAPPEND" elt l r 0)
          else (match base_ty p.ty with
              | TTuple ts ->
                let r = expr fc p in
-               List.iteri (fun i _ -> let t = temp loc fc in abc fc "TGET" t r i; abc fc (list_op "LAPPEND" elt) l t 0) ts
+               List.iteri (fun i _ -> let t = temp loc fc in abc fc "TGET" t r i; list_abc fc "LAPPEND" elt l t 0) ts
              | _ ->
                let base = temps loc fc 2 in
                abc fc "MOV" base l 0;
@@ -1988,7 +1993,7 @@ and index fc loc (a : expr) (i : expr) d =
     into fc (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ x; any_box i ]) d
   | _ ->
   match base_ty a.ty with
-  | TList e -> let ra = expr fc a in let ri = expr fc i in abc fc (list_op "LGET" e) d ra ri
+  | TList e -> let ra = expr fc a in let ri = expr fc i in list_abc fc "LGET" e d ra ri
   | TTupleOf _ ->
     let base = temps loc fc 2 in
     into fc a base;
@@ -2720,7 +2725,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | StoreFixed _ -> into fc (arg 0) d
   | Ord -> native_call "ord"
   | Chr -> native_call "chr"
-  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in abc fc (list_op "LAPPEND" (elt_of loc (arg 0).ty)) rl rx 0
+  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in list_abc fc "LAPPEND" (elt_of loc (arg 0).ty) rl rx 0
   | Contains neg -> compare fc loc (if neg then A.NotIn else A.In) (arg 1) (arg 0) d
   | DictLit ->
     let key_kind = match base_ty ty with TDict (k, _) when base_ty k = TStr -> 1 | TDict (k, _) when kind_of k = KI -> 0
@@ -3424,7 +3429,7 @@ and stmt fc (s : stmt) =
      let rc = expr fc c in
      let ri = expr fc i in
      match base_ty c.ty with
-     | TList e -> abc fc (list_op "LSET" e) rc ri rv
+     | TList e -> list_abc fc "LSET" e rc ri rv
      | TDict _ -> abc fc "DSET" rc ri rv
      | t -> unsupported loc "storing into a %s in the VM" (ty_name t))
    | AugIndex (c, i, op, v) ->
@@ -3433,12 +3438,12 @@ and stmt fc (s : stmt) =
      let elt = match base_ty c.ty with TList t -> t | TDict (_, t) -> t | t -> unsupported loc "%s[...] op= in the VM" (ty_name t) in
      key_there fc loc c.ty rc ri;
      let t = temp loc fc in
-     abc fc (match base_ty c.ty with TList e -> list_op "LGET" e | _ -> "DGET") t rc ri;
+     (match base_ty c.ty with TList e -> list_abc fc "LGET" e t rc ri | _ -> abc fc "DGET" t rc ri);
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
      Hashtbl.replace fc.vars tv.vid t;
      let r = temp loc fc in
      aug_value fc loc op { e = Local tv; ty = elt; loc } v t r;
-     abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
+     (match base_ty c.ty with TList e -> list_abc fc "LSET" e rc ri r | _ -> abc fc "DSET" rc ri r)
    | Unpack (vs, { e = TupleLit xs; _ }) when List.length xs = List.length vs ->
      (* a, b = b, a + b: the values in registers, and no tuple made *)
      let base = temps loc fc (List.length xs) in
@@ -3455,7 +3460,7 @@ and stmt fc (s : stmt) =
          let t = temp loc fc in
          (match base_ty e.ty with
           | TTuple _ -> abc fc "TGET" t tmp i
-          | TList el | TTupleOf el -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); abc fc (list_op "LGET" el) t tmp k
+          | TList el | TTupleOf el -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); list_abc fc "LGET" el t tmp k
           | ty -> unsupported loc "unpacking a %s in the VM" (ty_name ty));
          match v.vglobal with
          | None -> abc fc "MOV" (reg_of loc fc v) t 0
@@ -3611,9 +3616,9 @@ and stmt fc (s : stmt) =
       | TDictView _ -> into fc (view_list e) seq
       | ty -> unsupported loc "a for loop over a %s in the VM" (ty_name ty));
      let is_str = base_ty e.ty = TStr in
-     let get = if is_str then "SGET"
-       else if is_adict e.ty then list_op "LGET" (fst (adict_kv e.ty))
-       else match base_ty e.ty with TDict (k, _) -> list_op "LGET" k | _ -> list_op "LGET" (elt_of loc e.ty) in
+     let get d = if is_str then abc fc "SGET" d seq
+       else if is_adict e.ty then list_abc fc "LGET" (fst (adict_kv e.ty)) d seq
+       else list_abc fc "LGET" (match base_ty e.ty with TDict (k, _) -> k | _ -> elt_of loc e.ty) d seq in
      let i = temp loc fc in
      abx fc "LOADI" i 32768;
      let one = temp loc fc in
@@ -3631,8 +3636,8 @@ and stmt fc (s : stmt) =
      abc fc "JFLTI" i n 0;
      word fc 0;
      (match v.vglobal with
-      | None -> abc fc get (reg_of loc fc v) seq i
-      | Some _ -> abc fc get t seq i; abx fc "SETG" t (global_index loc v));
+      | None -> get (reg_of loc fc v) i
+      | Some _ -> get t i; abx fc "SETG" t (global_index loc v));
      loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
      patch fc jf (here fc);
      patch_breaks fc)
@@ -4436,7 +4441,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let j = here fc in
      abc fc "JFLTI" i len 0; word fc 0;
      ends := j :: !ends;
-     abc fc (list_op "LGET" e) x (p 0) i;
+     list_abc fc "LGET" e x (p 0) i;
      abc fc "ADDI" i i one;
      abc fc "YIELD" x 0 0;
      jump_to fc "LOOP" 0 top
@@ -4454,7 +4459,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let j = here fc in
      abc fc "JFLTI" i len 0; word fc 0;
      ends := j :: !ends;
-     abc fc (list_op "LGET" e) x (p 0) i;
+     list_abc fc "LGET" e x (p 0) i;
      abc fc "SUBI" i i one;
      abc fc "YIELD" x 0 0;
      jump_to fc "LOOP" 0 top
@@ -4896,7 +4901,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 33;
+  u16 b 34;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

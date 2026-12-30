@@ -776,6 +776,41 @@ LISTAPPEND(LAPPENDB_M, d[n] = REG(B).i != 0)
 LISTAPPEND_IF(LAPPENDW_M, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = REG(B).i)
 LISTAPPEND_IF(LAPPENDW_T, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = t)
 LISTAPPEND_IF(LAPPENDW_F, ANY_CHANGE, reinterpret_cast<double*>(d)[n] = f)
+// A list of fixed-width items, whose kind the instruction names: the object's type is asked as well. What the stencil does not
+// take (another kind, an index out of range, a list that grows) is the helper's
+#define OTHER_KIND unlikely(reinterpret_cast<u64>(l->type) != H64(J_P))
+#define NARROW_GET(NAME, T, AT, ...) \
+    STENCIL(NAME) \
+    { \
+        const L* const l = static_cast<const L*>(REG(B).p); \
+        i64 at; \
+        if (OTHER_KIND || unlikely(!place(l, REG(C).i, &at))) \
+            SLOW; \
+        const T v = *reinterpret_cast<const T*>(static_cast<const char*>(l->data) + (AT)); \
+        __VA_ARGS__; \
+        NEXT; \
+    }
+#define NARROW_INT t = static_cast<i64>(v) * 2; REG(A).i = t
+NARROW_GET(LGET_I8, signed char, at >> 1, NARROW_INT) NARROW_GET(LGET_U8, unsigned char, at >> 1, NARROW_INT)
+NARROW_GET(LGET_I16, short, at, NARROW_INT) NARROW_GET(LGET_U16, unsigned short, at, NARROW_INT)
+NARROW_GET(LGET_I32, int, at * 2, NARROW_INT) NARROW_GET(LGET_U32, unsigned, at * 2, NARROW_INT)
+NARROW_GET(LGET_F32, float, at * 2, f = static_cast<double>(v); REG(A).f = f)
+#define NARROW_SET(NAME, T, AT, V) \
+    STENCIL(NAME) \
+    { \
+        const L* const l = static_cast<const L*>(REG(A).p); \
+        i64 at; \
+        if (OTHER_KIND || unlikely(!place(l, REG(B).i, &at))) \
+            SLOW; \
+        *reinterpret_cast<T*>(static_cast<char*>(l->data) + (AT)) = static_cast<T>(V); \
+        NEXT; \
+    }
+NARROW_SET(LSET_8, unsigned char, at >> 1, REG(C).i >> 1) NARROW_SET(LSET_16, unsigned short, at, REG(C).i >> 1)
+NARROW_SET(LSET_32, unsigned, at * 2, REG(C).i >> 1) NARROW_SET(LSET_F32, float, at * 2, REG(C).f)
+LISTAPPEND_IF(LAPPEND_8, OTHER_KIND, reinterpret_cast<unsigned char*>(d)[n] = static_cast<unsigned char>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_16, OTHER_KIND, reinterpret_cast<unsigned short*>(d)[n] = static_cast<unsigned short>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_32, OTHER_KIND, reinterpret_cast<unsigned*>(d)[n] = static_cast<unsigned>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_F32, OTHER_KIND, reinterpret_cast<float*>(d)[n] = static_cast<float>(REG(B).f))
 STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
 STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
 
