@@ -55,5 +55,5 @@ class ListObject: heap
   def sort(key: Any, reverse: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes key, reverse
   def reverse() -> None: may raise AttributeError, TypeError; noalloc
   def copy() -> Any: may raise AttributeError; may allocate
-def $init() -> None: may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
 cpp-interface 9d22d9d4d0b9bd308ce323e0205f4464

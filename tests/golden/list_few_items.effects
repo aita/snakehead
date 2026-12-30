@@ -1,0 +1,7 @@
+by_last: noraise; noalloc
+grown: may raise ValueError; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, IndexError; may allocate: line 18 allocates a list
+$init: may raise ValueError, IndexError; may allocate: line 44 calls main, which allocates a list (line 18)
+$start: may raise ValueError, IndexError; may allocate: line 44 calls $init, which calls main, which allocates a list (line 18)
+lambda (line 13): noraise; may allocate: line 13 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 39): noraise; noalloc

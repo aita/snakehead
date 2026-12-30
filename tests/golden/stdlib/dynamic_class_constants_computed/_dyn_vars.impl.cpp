@@ -544,7 +544,9 @@ Any object_dict(Any of)
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::_dyn_collections::snk_h_init();
+    SNK_LIB_FRAME(void);
+
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(7);
 }
 
 // The module's initialisation (../../stdlib/_dyn_vars.py's top): it runs once, at the first import

@@ -660,7 +660,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_init_5{"__init__"};
     static constinit const py::dyn::Site site_init_6{"__init__"};
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_below_list_field::snk_u_Zudyndef_NamedZd_ZuZuinit_ZuZd_items =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_field::r = py::stored_global<Any>(py::dyn::unbound());

@@ -274,7 +274,7 @@ void snk_h_top()
                     (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_12,
                     (Any) held25, (Any) held25_2, (Any) tmp_13, (Any) held26, (Any) held26_2,
                     (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dynamic_program_graph::g = py::stored_global<Any>(py::dyn::unbound());

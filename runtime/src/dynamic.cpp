@@ -1681,10 +1681,18 @@ const Descriptor EnumIter::descriptor = iter_descriptor<EnumIter>("enumerate");
 struct ZipIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Any its;   // a list of iterators
+    Any its;   // a list of iterators; None: of the two sequences `a` and `b`, from their places on to their ends
     bool strict = false;
+    Any a, b;   // (each a list or a tuple; None once one ended)
+    std::int64_t at_a = 0, at_b = 0, end_a = std::numeric_limits<std::int64_t>::max(), end_b = std::numeric_limits<std::int64_t>::max();
     bool next(Any& out) override;
-    void trace_fields(Tracer& t) const { trace(t, its); }
+    bool next_two(Any& out);
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, its);
+        trace(t, a);
+        trace(t, b);
+    }
 };
 const GcType ZipIter::gc_type = heap_type<ZipIter>();
 const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
@@ -3407,6 +3415,11 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
     if (a.type() != &tuple_type || deep == 0)
         return false;
     const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    std::int64_t* const kept = items.spare_word();   // (all that is in it is plain: its hash stays; a hash of 0 is computed again)
+    if (kept != nullptr && *kept != 0) {
+        h = *kept;
+        return true;
+    }
     std::uint64_t acc = snk_hash_tuple_start;
     for (std::size_t i = 0; i < items.size(); i++) {
         std::int64_t lane;
@@ -3415,6 +3428,8 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
         acc = snk_hash_tuple_add(acc, lane);
     }
     h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+    if (kept != nullptr)
+        *kept = h;
     return true;
 }
 bool of_plain_key(const Any& a) { return a.type() == &StrObject::descriptor || a.type() == &BytesObject::descriptor || a.type() == &tuple_type || is_index(a); }
@@ -4313,14 +4328,46 @@ void ends_together(const list<Any>& its, std::size_t ended, const char* name)
     raise_built(FaultKind::ValueError, [&] { return uneven_text(name, other, ended != 0); });
 }
 
+bool ZipIter::next_two(Any& out)
+{
+    const Locked hold(this);
+    const auto read = [](const Any& from, std::int64_t at, std::int64_t end, Any& v) {
+        const auto look = [&] {
+            const std::optional<Any> x = at < end ? list<Any>::of_object(static_cast<ListObject<Any>*>(from.object_unchecked())).at_now(at) : std::nullopt;
+            if (x)
+                v = *x;
+            return x.has_value();
+        };
+        if (look()) [[likely]]
+            return true;
+        if (from.type() == &tuple_type || !is_lent(from.object()))
+            return false;
+        check_kept(from.object());
+        return !raised() && look();
+    };
+    if (a.is_none())
+        return false;
+    Any two[2];
+    if (!read(a, at_a, end_a, two[0]) || !read(b, at_b, end_b, two[1])) {
+        store(a, Any());
+        store(b, Any());
+        return false;
+    }
+    ++at_a;
+    ++at_b;
+    out = tuple_any(list<Any>::of_values(two, 2));
+    return true;
+}
+
 bool ZipIter::next(Any& out)
 {
+    if (its.is_none())
+        return next_two(out);
     const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
     if (l.size().value() == 0)
         return false;
-    list<Any> t;
-    auto& items = static_cast<ListObject<Any>*>(t.object())->items;
-    Any some[4];   // (gathered first: the tuple's block is made once, of its size)
+    list<Any> t = unfilled<list<Any>>();
+    Any some[4];   // (gathered first: the tuple is made once, of its size)
     const auto n = static_cast<std::size_t>(l.size().value());
     std::size_t at = 0;
     for (const Any& i : l) {
@@ -4330,15 +4377,16 @@ bool ZipIter::next(Any& out)
                 ends_together(l, at, "zip");
             return false;
         }
-        if (n <= std::size(some))
+        if (n <= std::size(some)) {
             some[at] = v;
-        else
+        } else {
+            if (at == 0)
+                t = list<Any>();
             t.append(v);
+        }
         at++;
     }
-    if (n <= std::size(some))
-        items.assign(&some[0], &some[0] + n);
-    out = tuple_any(t);
+    out = tuple_any(n <= std::size(some) ? list<Any>::of_values(some, n) : t);
     return true;
 }
 
@@ -9079,6 +9127,8 @@ Loop loop(Any v)
     } else if (is_range(v) && range_len(range_obj(v)) <= INT64_MAX) {
         l.of_ = Loop::Of::range;
         l.size_ = static_cast<std::int64_t>(range_len(range_obj(v)));
+    } else if (is_iter(v)) {
+        l.of_ = Loop::Of::iterator;
     } else {
         v = run(Op::Iter, "", {v});
         if (raised())
@@ -10318,6 +10368,16 @@ void setitem_rest(Any a, Any key, Any v)
         }
         return (void)run(Op::SetItem, "", {a, key, v});
     }
+    // (an object of a class of the program's own, as getitem_other)
+    if (a.kind() == Kind::Class) {
+        if (const Answer* const m = answer_of("__setitem__"_site, a); m->plain && m->nparams == 2 && !m->of_tuple) {
+            Asking asking;
+            const Any given[2] = {key, v};
+            if (said_no(asking, m->call(a.object_unchecked(), given)))
+                (void)no_item_assignment(a);
+            return;
+        }
+    }
     if (is_field_list(a) && is_index(key)) {
         const FieldList* const f = field_list(a);
         const std::int64_t k = key.int_value().value(), n = static_cast<std::int64_t>(f->kind->size(f->of)), i = k < 0 ? k + n : k;
@@ -10504,7 +10564,37 @@ Any zip_of(Any a, Any b)
     if (!plain(a) || !plain(b))
         return run(Op::Builtin, "zip", {a, b});
     ZipIter* const z = make<ZipIter>();
-    z->its = stored_new(z, list_any(list<Any>{seq_iter(a), seq_iter(b)}));
+    z->a = stored_new(z, a);
+    z->b = stored_new(z, b);
+    return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
+}
+Any zip_slices(Any o, Any from, Any to, Any from2, Any to2)
+{
+    const Any x[4] = {o, from, to, Any()}, y[4] = {o, from2, to2, Any()};
+    const bool of_list = o.type() == list_desc();
+    PlainBounds one, two;
+    if (!(of_list || o.type() == &tuple_type) || !one.read(x) || !two.read(y)) {
+        Context& c = ctx();
+        shadow::Roots<Any> roots{c};   // (the first slice, while the second is made: a collection may run there)
+        const shadow::Unlink unlink{c, roots.prev};
+        const Any a = getslice(o, from, to, Any());
+        if (raised())
+            return Any();
+        shadow::root<0>(roots, a);
+        const Any b = getslice(o, from2, to2, Any());
+        return raised() ? Any() : zip_of(a, b);
+    }
+    // (one copy of a list for both parts: the loop may change the list)
+    const list<Any> l = of_list ? list_of(o).slice(nullptr, nullptr, 1) : list_of(o);
+    const std::int64_t n = l.size().value();
+    const SliceRange r = slice_range(one.from, one.to, 1, n), s = slice_range(two.from, two.to, 1, n);
+    ZipIter* const z = make<ZipIter>();
+    z->a = stored_new(z, tuple_any(l));
+    z->b = z->a;
+    z->at_a = r.start;
+    z->end_a = r.start + r.count;
+    z->at_b = s.start;
+    z->end_b = s.start + s.count;
     return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
 }
 // x looked for in c by its table (1: there, 0: not), or -1: by the operation

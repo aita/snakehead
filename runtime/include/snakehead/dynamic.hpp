@@ -625,19 +625,14 @@ template <class... Ts>
 struct Boxed<std::tuple<Ts...>> {
     static Any of(const std::tuple<Ts...>& t)
     {
-        tuple_of<Any> out;
-        std::apply([&](const auto&... xs) { (out.append(boxed(xs)), ...); }, t);
-        return box(out);
+        return std::apply([](const auto&... xs) { return box(tuple_of<Any>{boxed(xs)...}); }, t);
     }
 };
 template <class A, class B>
 struct Boxed<std::pair<A, B>> {
     static Any of(const std::pair<A, B>& p)
     {
-        tuple_of<Any> out;
-        out.append(boxed(p.first));
-        out.append(boxed(p.second));
-        return box(out);
+        return box(tuple_of<Any>{boxed(p.first), boxed(p.second)});
     }
 };
 template <class... Ts>
@@ -2570,6 +2565,8 @@ Any id_of(Any a);
 // (a, b) == c, and zip(a, b)
 bool eq_pair(Any a, Any b, Any c);
 Any zip_of(Any a, Any b);
+// zip(o[from:to], o[from2:to2])
+Any zip_slices(Any o, Any from, Any to, Any from2, Any to2);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);

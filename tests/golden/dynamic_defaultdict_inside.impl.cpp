@@ -49,7 +49,7 @@ void snk_h_top()
                     (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) make_item_1,
                     (py::shadow::ErasedWide) held_2, (Any) args_item_1, (Any) make_1, (Any) args_1,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_12, (str) tmp_13);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(3);
 
     // L5: d = defaultdict()
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =

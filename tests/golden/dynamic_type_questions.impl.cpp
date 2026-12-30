@@ -916,7 +916,7 @@ void snk_h_top()
             (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_Word_members_1, (Word*) word_1,
             (Any) tmp_4);
 
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu =

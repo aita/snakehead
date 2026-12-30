@@ -201,7 +201,7 @@ void snk_h_top()
                     (Any) print_arg1_2, (Q*) q_13, (Any) print_arg2_2, (Q*) q_14,
                     (Any) print_arg3_2, (Q*) q_15, (Q*) self_1, (Any) tmp_8, (Iterator<Any>*) bfs_1,
                     (Any) tmp_9);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_deque_items::d = py::stored_global<Any>(py::dyn::unbound());
     // L4: d = deque(maxlen=3)
     ::snk::_dyn_collections::deque* deque_1 =

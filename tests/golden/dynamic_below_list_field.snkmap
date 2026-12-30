@@ -1,90 +1,92 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-42 16 class DictBase:
+42 18 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 g 35
-41 19 def __init__(self):
-46 20 self._snk_d = {}
-52 22 def _snk_held(self):
-57 23 return self._snk_d
-62 25 def __len__(self):
-67 26 return len(self._snk_d)
-76 28 def __iter__(self):
-81 29 return iter(self._snk_d)
-90 31 def __reversed__(self):
-95 32 return reversed(self._snk_d)
-104 34 def __contains__(self, key):
-109 35 return key in self._snk_d
-118 37 def __getitem__(self, key):
-123 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-146 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-151 41 raise KeyError(key)
-155 43 def __setitem__(self, key, value):
-160 44 self._snk_d[key] = value
-167 46 def __delitem__(self, key):
-172 47 del self._snk_d[key]
-180 49 def __eq__(self, other):
-185 50 if isinstance(other, DictBase):
-187 51 return self._snk_d == other._snk_held()
-197 52 if isinstance(other, dict):
-206 53 return self._snk_d == other
-213 54 return NotImplemented
-218 56 def keys(self):
-224 57 return self._snk_d.keys()
-233 59 def values(self):
-239 60 return self._snk_d.values()
-248 62 def items(self):
-254 63 return self._snk_d.items()
-263 65 def get(self, key, default=None):
-269 66 return self._snk_d.get(key, default)
-278 68 def setdefault(self, key, default=None):
-284 69 return self._snk_d.setdefault(key, default)
-293 71 def pop(self, key, *default):
-305 72 if default:
-308 73 return self._snk_d.pop(key, default[0])
-319 74 return self._snk_d.pop(key)
-327 76 def popitem(self):
-333 77 return self._snk_d.popitem()
-342 79 def clear(self):
-348 80 self._snk_d.clear()
-356 82 def update(self, /, *args, **kwds):
-364 83 self._snk_merge(self._snk_d, "update", args, kwds)
-370 85 def _snk_merge(self, d, what, args, kwds):
-374 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-381 87 if len(args) > 1:
-384 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-394 89 for other in args:
-397 90 _fill(d, other)
-403 91 for key in kwds:
-407 92 d[key] = kwds[key]
-419 95 def _fill(d, other):
-427 97 if isinstance(other, DictBase):
-429 98 d.update(other._snk_held())
-434 100 d.update(other)
+41 21 def __init__(self):
+46 22 self._snk_d = {}
+52 24 def _snk_held(self):
+57 25 return self._snk_d
+62 27 def __len__(self):
+67 28 return len(self._snk_d)
+76 30 def __iter__(self):
+81 31 return iter(self._snk_d)
+90 33 def __reversed__(self):
+95 34 return reversed(self._snk_d)
+104 36 def __contains__(self, key):
+109 37 return key in self._snk_d
+118 39 def __getitem__(self, key):
+123 40 got = self._snk_d.get(key, _absent)
+131 41 return getattr(self, "__missing__")(key) if got is _absent else got
+146 43 def __missing__(self, key) -> object:   # (a subclass may give any value)
+151 44 raise KeyError(key)
+155 46 def __setitem__(self, key, value):
+160 47 self._snk_d[key] = value
+167 49 def __delitem__(self, key):
+172 50 del self._snk_d[key]
+180 52 def __eq__(self, other):
+185 53 if isinstance(other, DictBase):
+187 54 return self._snk_d == other._snk_held()
+197 55 if isinstance(other, dict):
+206 56 return self._snk_d == other
+213 57 return NotImplemented
+218 59 def keys(self):
+224 60 return self._snk_d.keys()
+233 62 def values(self):
+239 63 return self._snk_d.values()
+248 65 def items(self):
+254 66 return self._snk_d.items()
+263 68 def get(self, key, default=None):
+269 69 return self._snk_d.get(key, default)
+278 71 def setdefault(self, key, default=None):
+284 72 return self._snk_d.setdefault(key, default)
+293 74 def pop(self, key, *default):
+305 75 if default:
+308 76 return self._snk_d.pop(key, default[0])
+319 77 return self._snk_d.pop(key)
+327 79 def popitem(self):
+333 80 return self._snk_d.popitem()
+342 82 def clear(self):
+348 83 self._snk_d.clear()
+356 85 def update(self, /, *args, **kwds):
+364 86 self._snk_merge(self._snk_d, "update", args, kwds)
+370 88 def _snk_merge(self, d, what, args, kwds):
+374 89 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+381 90 if len(args) > 1:
+384 91 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+394 92 for other in args:
+397 93 _fill(d, other)
+403 94 for key in kwds:
+407 95 d[key] = kwds[key]
+419 98 def _fill(d, other):
+427 100 if isinstance(other, DictBase):
+429 101 d.update(other._snk_held())
+434 103 d.update(other)
 443 0 
-448 800 def update(self, other=(), /, **kwds):
-454 0 
-g 511
-g 514
-g 517
-g 520
-g 523
-g 526
-g 529
-g 532
-g 535
-g 538
-g 541
-g 544
-g 547
-g 550
-g 553
+452 15 _absent = object()   # what no dict of the program holds
+455 805 def update(self, other=(), /, **kwds):
+461 0 
+g 518
+g 521
+g 524
+g 527
+g 530
+g 533
+g 536
+g 539
+g 542
+g 545
+g 548
+g 551
+g 554
 g 557
-g 561
-g 565
+g 560
+g 564
 g 568
-g 571
-g 576
+g 572
+g 575
+g 578
+g 583
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 40 13 class DictObject(DictBase):
 93 94 class ListObject:
@@ -235,104 +237,104 @@ g 312
 1019 90 items = _items(x)
 1020 91 return x if items is None else items
 1028 10 from _dyn_collections import DictBase
-1031 0 
-1035 81 _EMPTY = ()   # (what list() is given where nothing is)
-1036 95 def __init__(self, iterable=_EMPTY, /):
-1042 10 from _dyn_collections import DictBase
-g 1102
-1103 10 from _dyn_collections import DictBase
-g 1107
-1108 10 from _dyn_collections import DictBase
-g 1110
-1111 10 from _dyn_collections import DictBase
-g 1113
-1114 10 from _dyn_collections import DictBase
-g 1116
-1117 10 from _dyn_collections import DictBase
-g 1119
-1120 10 from _dyn_collections import DictBase
-g 1122
-1123 10 from _dyn_collections import DictBase
-g 1125
-1126 10 from _dyn_collections import DictBase
-g 1130
-1131 10 from _dyn_collections import DictBase
-g 1133
-1134 10 from _dyn_collections import DictBase
-g 1136
-1137 10 from _dyn_collections import DictBase
-g 1139
-1140 10 from _dyn_collections import DictBase
-g 1191
-1192 10 from _dyn_collections import DictBase
-g 1196
-1197 10 from _dyn_collections import DictBase
-g 1199
-1200 10 from _dyn_collections import DictBase
-g 1202
-1203 10 from _dyn_collections import DictBase
-g 1205
-1206 10 from _dyn_collections import DictBase
-g 1208
-1209 10 from _dyn_collections import DictBase
-g 1211
-1212 10 from _dyn_collections import DictBase
-g 1214
-1215 10 from _dyn_collections import DictBase
-g 1217
-1218 10 from _dyn_collections import DictBase
-g 1220
-1221 10 from _dyn_collections import DictBase
-g 1223
-1224 10 from _dyn_collections import DictBase
-g 1226
-1227 10 from _dyn_collections import DictBase
-g 1229
-1230 10 from _dyn_collections import DictBase
-g 1232
-1233 10 from _dyn_collections import DictBase
-g 1235
-1236 10 from _dyn_collections import DictBase
-g 1238
-1239 10 from _dyn_collections import DictBase
-g 1241
-1242 10 from _dyn_collections import DictBase
-g 1244
-1245 10 from _dyn_collections import DictBase
-g 1247
-1248 10 from _dyn_collections import DictBase
-g 1250
-1251 10 from _dyn_collections import DictBase
-g 1253
-1254 10 from _dyn_collections import DictBase
-g 1256
-1257 10 from _dyn_collections import DictBase
-g 1259
-1260 10 from _dyn_collections import DictBase
-g 1262
-1263 10 from _dyn_collections import DictBase
-g 1265
-1266 10 from _dyn_collections import DictBase
-g 1268
-1269 10 from _dyn_collections import DictBase
-g 1271
-1272 10 from _dyn_collections import DictBase
-g 1274
-1275 10 from _dyn_collections import DictBase
-g 1278
-1279 10 from _dyn_collections import DictBase
-g 1281
-1282 10 from _dyn_collections import DictBase
-g 1284
-1285 10 from _dyn_collections import DictBase
-g 1288
-1289 10 from _dyn_collections import DictBase
-g 1291
-1292 10 from _dyn_collections import DictBase
-g 1297
-1298 10 from _dyn_collections import DictBase
-g 1300
-1301 10 from _dyn_collections import DictBase
+1033 0 
+1037 81 _EMPTY = ()   # (what list() is given where nothing is)
+1038 95 def __init__(self, iterable=_EMPTY, /):
+1044 10 from _dyn_collections import DictBase
+g 1104
+1105 10 from _dyn_collections import DictBase
+g 1109
+1110 10 from _dyn_collections import DictBase
+g 1112
+1113 10 from _dyn_collections import DictBase
+g 1115
+1116 10 from _dyn_collections import DictBase
+g 1118
+1119 10 from _dyn_collections import DictBase
+g 1121
+1122 10 from _dyn_collections import DictBase
+g 1124
+1125 10 from _dyn_collections import DictBase
+g 1127
+1128 10 from _dyn_collections import DictBase
+g 1132
+1133 10 from _dyn_collections import DictBase
+g 1135
+1136 10 from _dyn_collections import DictBase
+g 1138
+1139 10 from _dyn_collections import DictBase
+g 1141
+1142 10 from _dyn_collections import DictBase
+g 1193
+1194 10 from _dyn_collections import DictBase
+g 1198
+1199 10 from _dyn_collections import DictBase
+g 1201
+1202 10 from _dyn_collections import DictBase
+g 1204
+1205 10 from _dyn_collections import DictBase
+g 1207
+1208 10 from _dyn_collections import DictBase
+g 1210
+1211 10 from _dyn_collections import DictBase
+g 1213
+1214 10 from _dyn_collections import DictBase
+g 1216
+1217 10 from _dyn_collections import DictBase
+g 1219
+1220 10 from _dyn_collections import DictBase
+g 1222
+1223 10 from _dyn_collections import DictBase
+g 1225
+1226 10 from _dyn_collections import DictBase
+g 1228
+1229 10 from _dyn_collections import DictBase
+g 1231
+1232 10 from _dyn_collections import DictBase
+g 1234
+1235 10 from _dyn_collections import DictBase
+g 1237
+1238 10 from _dyn_collections import DictBase
+g 1240
+1241 10 from _dyn_collections import DictBase
+g 1243
+1244 10 from _dyn_collections import DictBase
+g 1246
+1247 10 from _dyn_collections import DictBase
+g 1249
+1250 10 from _dyn_collections import DictBase
+g 1252
+1253 10 from _dyn_collections import DictBase
+g 1255
+1256 10 from _dyn_collections import DictBase
+g 1258
+1259 10 from _dyn_collections import DictBase
+g 1261
+1262 10 from _dyn_collections import DictBase
+g 1264
+1265 10 from _dyn_collections import DictBase
+g 1267
+1268 10 from _dyn_collections import DictBase
+g 1270
+1271 10 from _dyn_collections import DictBase
+g 1273
+1274 10 from _dyn_collections import DictBase
+g 1276
+1277 10 from _dyn_collections import DictBase
+g 1280
+1281 10 from _dyn_collections import DictBase
+g 1283
+1284 10 from _dyn_collections import DictBase
+g 1286
+1287 10 from _dyn_collections import DictBase
+g 1290
+1291 10 from _dyn_collections import DictBase
+g 1293
+1294 10 from _dyn_collections import DictBase
+g 1299
+1300 10 from _dyn_collections import DictBase
+g 1302
+1303 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):

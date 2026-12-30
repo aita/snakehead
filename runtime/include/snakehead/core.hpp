@@ -588,6 +588,27 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
+namespace detail {
+// make<T>() with `extra` bytes behind it, for what its fields point at (HeapVec::settle_here).
+template <class T>
+T* make_with_room(std::size_t extra)
+{
+    static_assert(!has_init<T>);
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, sizeof(T) + extra);
+#if defined(SNAKEHEAD_GC_STRESS)
+    fill_unset(p, sizeof(T));
+#endif
+    Object* base = typed_cell<T>(p);
+    adopt(heap, p, base);
+    T* o = construct_typed<T>(heap, p);
+#if defined(SNAKEHEAD_GC_STRESS)
+    refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
+#endif
+    return o;
+}
+}  // namespace detail
+
 // The class T itself, as the object its static and class methods run on when they are called on
 // the class (`C.m()`): one for the class, of static storage, that no __init__ ever ran on. They
 // read its type alone (`cls` is its class, a virtual call goes to T's own method), and its
@@ -1731,6 +1752,28 @@ public:
     static constexpr bool hides = false;
 #endif
 
+    // Whether the elements may stand in the owner's own cell, behind it, until they need more room: not where
+    // the collector moves cells, nor where a shared container's capacity is in its block.
+#if defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
+    static constexpr bool in_cell = false;
+#else
+    static constexpr bool in_cell = true;
+#endif
+    // (of an empty one just made: `at` is room for n elements in its owner's cell)
+    void settle_here(T* at, std::size_t n) noexcept
+    {
+        data_ = at;
+        capacity_ = n;
+    }
+    // A word behind the elements that stand in the owner's cell, 0 at first: a tuple's hash (list::with_room)
+    std::int64_t* spare_word() const noexcept
+    {
+        if constexpr (in_cell)
+            return data_ != nullptr && buffer_ == nullptr ? reinterpret_cast<std::int64_t*>(data_ + capacity_) : nullptr;
+        else
+            return nullptr;
+    }
+
     HeapVec() = default;
     HeapVec(const HeapVec&) = delete;
     HeapVec& operator=(const HeapVec&) = delete;
@@ -1945,6 +1988,10 @@ public:
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
     void swap(HeapVec& other) noexcept
     {
+        if constexpr (in_cell) {   // (elements in an owner's cell get a block of their own first)
+            leave_cell();
+            other.leave_cell();
+        }
         if constexpr (hides) {
             T* const data = data_;
             T* const others = other.data_;
@@ -2009,6 +2056,11 @@ public:
     }
 
 private:
+    void leave_cell()
+    {
+        if (data_ != nullptr && buffer_ == nullptr)
+            grow(capacity_);
+    }
     // hides: whether it is a shared container's that has a block
     bool hidden() const { return capacity_ == 0 && data_ != nullptr; }
     std::size_t& block_capacity() const { return *reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(data_) - buffer_header + sizeof(Object)); }

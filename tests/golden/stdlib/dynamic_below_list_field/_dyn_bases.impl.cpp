@@ -1027,7 +1027,9 @@ namespace snk::_dyn_bases {
 // ../../stdlib/_dyn_bases.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::_dyn_collections::snk_h_init();
+    SNK_LIB_FRAME(void);
+
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(10);
     _dyn_bases::EMPTY_ = py::stored_global<Any>(py::dyn::unbound());
     _dyn_bases::snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable =
             py::stored_global<Any>(py::dyn::unbound());

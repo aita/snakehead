@@ -120,7 +120,7 @@ void snk_h_top()
             SNK_ROOTS((Lexer*) lexer_1, (Any) held23, (Any) held23_2, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(5);
     // L22: l = Lexer("ab 12 c")
     Lexer* lexer_1 = py::init_rooted(py::make<Lexer>(), "ab 12 c", Any());
             SNK_KEEP(lexer_1); SNK_CHECK_GC(22);

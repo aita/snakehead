@@ -126,7 +126,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_default_factories::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::y = py::stored_global<Any>(py::dyn::unbound());

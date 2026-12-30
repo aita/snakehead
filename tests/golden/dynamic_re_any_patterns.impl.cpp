@@ -141,7 +141,7 @@ void snk_h_top()
             SNK_KEEP(rx_3); SNK_CHECK(14);
     Any held14_2 = py::dyn::getattr(site_pattern_1, rx_3);  SNK_KEEP(held14_2); SNK_CHECK(14);
     py::print_in_turn(held14, held14_2);  SNK_CHECK_GC(14);
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(15);
     // L17: q = collections.deque([1])
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),

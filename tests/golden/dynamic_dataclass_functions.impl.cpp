@@ -227,7 +227,7 @@ void snk_h_top()
                     (Any) tmp_46, (Any) obj_1, (Any) held40, (Any) held40_2, (Any) y_10,
                     (Any) tmp_47, (Any) obj_2, (Any) asdict_2, (Any) y_11, (Any) tmp_48,
                     (Any) obj_3, (Any) asdict_3));
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::copy::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK(4);

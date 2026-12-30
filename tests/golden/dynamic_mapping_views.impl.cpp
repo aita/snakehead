@@ -335,7 +335,7 @@ void snk_h_top()
                     (Any) held33_2, (Any) tmp_41, (Any) tmp_42, (Any) held33_5, (Any) tmp_43,
                     (str) tmp_44, (str) print_arg0_2, (BaseException*) print_arg1_2,
                     (str) print_text1, (str) tmp_45));
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_mapping_views::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_mapping_views::d = py::stored_global<Any>(py::dyn::unbound());
     // L5: c = ChainMap({'a': 1}, {'b': 2})

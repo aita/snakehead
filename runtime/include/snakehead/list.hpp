@@ -341,7 +341,29 @@ class list {
 
 public:
     list() : o_(make<ListObject<T>>()) {}
-    list(std::initializer_list<T> items) : o_(make<ListObject<T>>()) { o_->items.assign(items.begin(), items.end()); }
+    list(std::initializer_list<T> items) : o_(with_room(items.size())) { o_->items.assign(items.begin(), items.end()); }
+    // n values, copied
+    static list of_values(const T* from, std::size_t n)
+    {
+        list out = of_object(with_room(n));
+        out.o_->items.assign(from, from + n);
+        return out;
+    }
+    // An empty list's object with room for n elements: a few stand in its own cell (HeapVec::in_cell).
+    static ListObject<T>* with_room(std::size_t n)
+    {
+        using Item = typename Slot::type;
+        constexpr std::size_t most = 128;
+        constexpr std::size_t at = (sizeof(ListObject<T>) + alignof(Item) - 1) / alignof(Item) * alignof(Item);
+        if constexpr (HeapItems::in_cell && alignof(Item) <= 8 && sizeof(Item) % 8 == 0) {
+            if (n != 0 && n <= most / sizeof(Item)) {
+                auto* const o = detail::make_with_room<ListObject<T>>(at - sizeof(ListObject<T>) + n * sizeof(Item) + sizeof(std::int64_t));
+                o->items.settle_here(reinterpret_cast<Item*>(reinterpret_cast<char*>(o) + at), n);
+                return o;
+            }
+        }
+        return make<ListObject<T>>();
+    }
 
     // Each operation holds the list's lock while it reads or changes it (Locked, LockedWrite: T7,
     // in a program with threads; nothing otherwise), and raises only after it let go.
@@ -909,9 +931,9 @@ public:
     }
     list slice_stepped(Bound start, Bound stop, Int step) const
     {
-        list out;
         const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
+        list out = of_object(with_room(static_cast<std::size_t>(r.count)));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
         if (r.step == 1) {
             const auto* const from = o_->items.begin() + r.start;

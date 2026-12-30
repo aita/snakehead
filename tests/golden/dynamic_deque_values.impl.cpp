@@ -460,7 +460,7 @@ void snk_h_top()
                     (::snk::_dyn_collections::deque*) deque_8, (Any) tmp_40, (Any) held33_3,
                     (Any) tmp_41, (Any) tmp_42, (Any) held33_4, (Any) tmp_43, (Any) tmp_44,
                     (Any) held33_5, (Any) tmp_45, (Any) tmp_46, (Any) held33_6));
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(3);
     // L4: ds = [deque([1, 2, 3]), None, "a"]
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),

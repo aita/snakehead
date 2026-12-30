@@ -1131,7 +1131,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((K*) k_1, (D*) d_1, (E*) e_1, (E*) e_2, (Any) _getitem_1, (NoInit*) noinit_1,
                     (L*) l_1, (L*) xs_1, (L*) xs_3, (L*) l_2, (Any) tmp_1, (Any) z_2, (Any) tmp_2);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_below_list_dict::z = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_dict::snk_h_set_z = false;
     // L18: k = K([3, 2, 1])

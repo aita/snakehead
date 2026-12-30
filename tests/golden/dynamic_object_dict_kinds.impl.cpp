@@ -94,7 +94,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4, (Any) held14,
                     (Any) held14_2, (A*) a_1, (Any) held23, (B*) b_1, (Any) held23_2, (SL*) sl_1);
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict_kinds::snk_h_set_Zudyncls_AZd_k = false;
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =

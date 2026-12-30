@@ -246,7 +246,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_LATE_10{"LATE"};
     static constinit const py::dyn::Site site_LATE_11{"LATE"};
     static constinit const py::dyn::Site site_LATE_12{"LATE"};
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constants_given::snk_h_set_Zudyncls_VZd_LATE = false;

@@ -50,7 +50,7 @@ Any _count_of(Any item);
 
 export namespace snk::_dyn_collections {
 
-// L16: class DictBase:
+// L18: class DictBase:
 // What a dict subclass has of dict: the methods, on the dict held.
 struct DictBase : Object {
     static const py::GcType gc_type;
@@ -62,73 +62,52 @@ struct DictBase : Object {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    // L19: def __init__(self):
     SNK_SMALL void init_();
 
-    // L22: def _snk_held(self):
     SNK_SMALL Any _snk_held();
 
-    // L25: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L28: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L31: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
 
-    // L34: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key);
 
-    // L37: def __getitem__(self, key):
     virtual Any snk_u_ZuZugetitem_Zu(Any key);
 
-    // L40: def __missing__(self, key) -> object:
     virtual Any snk_u_ZuZumissing_Zu(Any key);
 
-    // L43: def __setitem__(self, key, value):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value);
 
-    // L46: def __delitem__(self, key):
     virtual void snk_u_ZuZudelitem_Zu(Any key);
 
-    // L49: def __eq__(self, other):
     virtual bool eq_(Any other);
 
-    // L56: def keys(self):
     SNK_SMALL Any keys();
 
-    // L59: def values(self):
     SNK_SMALL Any values();
 
-    // L62: def items(self):
     SNK_SMALL Any items();
 
-    // L65: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any());
 
-    // L68: def setdefault(self, key, default=None):
     SNK_SMALL Any setdefault(Any key, Any default_ = Any());
 
-    // L71: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default);
 
-    // L76: def popitem(self):
     SNK_SMALL Any popitem();
 
-    // L79: def clear(self):
     SNK_SMALL void clear();
 
-    // L82: def update(self, /, *args, **kwds):
     SNK_SMALL void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L85: def _snk_merge(self, d, what, args, kwds):
     void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L400: class Counter(DictBase):
+// L404: class Counter(DictBase):
 // Dict subclass for counting hashable items.  Sometimes called a bag
 // or multiset.  Elements are stored as dictionary keys and their counts
 // are stored as dictionary values.
@@ -195,9 +174,10 @@ struct Counter : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any _absent{};
 inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
-// L433: def elements(self):
+// L438: def elements(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Counter_elements final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -210,25 +190,25 @@ struct Counter_elements final : Generator<Any, Any, Any> {
     Any elem;
     Any count;
     Any _;
-    Any snk_h_item435_12;
-    Any _dyn_elem_435_8;
-    Any _dyn_count_435_8;
-    Int snk_u_Zudyn_ZuZu436_12;
+    Any snk_h_item440_12;
+    Any _dyn_elem_440_8;
+    Any _dyn_count_440_8;
+    Int snk_u_Zudyn_ZuZu441_12;
     Any tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
-    Int snk_u_Zudyn_ZuZu436_12_from_1;
+    Int snk_u_Zudyn_ZuZu441_12_from_1;
     Any tmp_3;
     Int tmp_4;
-    Int snk_u_Zudyn_ZuZu436_12_to_1;
-    py::RangeLoop<true> snk_u_Zudyn_ZuZu436_12_range_1;
+    Int snk_u_Zudyn_ZuZu441_12_to_1;
+    py::RangeLoop<true> snk_u_Zudyn_ZuZu441_12_range_1;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
     explicit Counter_elements(Counter* self);
 
-    // L435: for: the body, to its next yield (false when it ends)
+    // L440: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -251,14 +231,14 @@ struct Counter_elements final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_collections {
 
-// L95: def _fill(d, other):
+// L98: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 
-// L103: def _new(cls, *args):
+// L106: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L396: def _count_of(item):
+// L400: def _count_of(item):
 SNK_SMALL Any _count_of(Any item);
 
 }  // namespace snk::_dyn_collections
@@ -268,6 +248,7 @@ export namespace snk::_dyn_collections {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _absent);
     py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
 }
 

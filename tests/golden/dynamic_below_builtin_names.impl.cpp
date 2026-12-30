@@ -859,8 +859,8 @@ void snk_h_top()
                     (Any) d_9, (Any) tmp_75, (str) tmp_76));
     py::stack<U> u_obj;  SNK_KEEP(u_obj);
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(4);
     dynamic_below_builtin_names::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_builtin_names::snk_h_set_a = false;
     dynamic_below_builtin_names::b = py::stored_global<Any>(py::dyn::unbound());

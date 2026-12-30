@@ -404,8 +404,8 @@ void snk_h_top()
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(5);
     dynamic_below_dict_rebound::d = py::stored_global<Any>(py::dyn::unbound());
     // L21: d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]);
     //         print(D({"q": 1}))

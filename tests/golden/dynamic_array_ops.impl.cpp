@@ -1581,7 +1581,7 @@ void snk_h_top()
                     (Any) held276));
     ::snk::copy::snk_h_init();  SNK_GC();
     ::snk::json::snk_h_init();  SNK_CHECK(6);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_array_ops::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_array_ops::snk_h_set_a = false;
 

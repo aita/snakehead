@@ -1,0 +1,45 @@
+snakehead-sourcemap 1
+file list_few_items.cppm list_few_items.py
+31 13 xs.sort(key=lambda v: -v)
+41 39 nested.sort(key=len, reverse=True)
+file list_few_items.impl.cpp list_few_items.py
+27 5 def by_last(x: tuple[int, str]) -> str:
+31 6 return x[1]
+f 28 32 5 by_last
+34 13 xs.sort(key=lambda v: -v)
+40 9 def grown(n: int) -> list[int]:
+44 10 xs = [n, n + 1]
+47 11 for i in range(n):
+60 12 xs.append(i)
+71 13 xs.sort(key=lambda v: -v)
+72 14 return xs[1:4]
+f 41 73 9 grown
+75 39 nested.sort(key=len, reverse=True)
+81 17 def main() -> None:
+85 18 kept: list[list[int]] = []
+90 19 for i in range(300):
+93 20 part = grown(i % 7)
+95 21 part.insert(0, i)
+96 22 if i % 50 == 0:
+97 23 kept.append(part)
+102 24 print(kept)
+103 25 names = [(2, "b"), (1, "c"), (3, "a")]
+105 26 names.sort(key=by_last)
+106 27 first = names[:1]
+107 28 names.clear()
+108 29 names += first
+109 30 names.extend(first)
+110 31 print(names, first, sorted(names, reverse=True))
+111 32 words = ["x", "y"]
+112 33 other = words.copy()
+113 34 words.reverse()
+114 35 words.sort()
+115 36 other[0:1] = ["p", "q", "r"]
+117 37 print(words, other, other[::-1], other[-2:])
+121 38 nested = [[1], [2, 3]]
+122 39 nested.sort(key=len, reverse=True)
+124 40 nested[0].append(4)
+128 41 print(nested, [x for row in nested for x in row])
+f 82 135 17 main
+138 44 main()
+f 139 143 1 <module>

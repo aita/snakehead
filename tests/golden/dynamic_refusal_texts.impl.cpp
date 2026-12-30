@@ -88,7 +88,7 @@ void snk_h_top()
                     (::snk::_dyn_collections::deque*) deque_1, (Any) print_arg1_2,
                     (::snk::_dyn_collections::deque*) print_arg2);
     ::snk::datetime::snk_h_init();  SNK_CHECK_GC(4);
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(5);
 
     // L23: tried(isin, datetime.date(2020, 1, 1), "abc")
     Any tmp_1 =

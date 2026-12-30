@@ -1,150 +1,153 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-43 16 class DictBase:
-131 108 class defaultdict(DictBase):
+43 18 class DictBase:
+110 111 class defaultdict(DictBase):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 g 35
-41 19 def __init__(self):
-46 20 self._snk_d = {}
-52 22 def _snk_held(self):
-57 23 return self._snk_d
-62 25 def __len__(self):
-67 26 return len(self._snk_d)
-76 28 def __iter__(self):
-81 29 return iter(self._snk_d)
-90 31 def __reversed__(self):
-95 32 return reversed(self._snk_d)
-104 34 def __contains__(self, key):
-109 35 return key in self._snk_d
-118 37 def __getitem__(self, key):
-123 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-146 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-151 41 raise KeyError(key)
-155 43 def __setitem__(self, key, value):
-160 44 self._snk_d[key] = value
-167 46 def __delitem__(self, key):
-172 47 del self._snk_d[key]
-180 49 def __eq__(self, other):
-185 50 if isinstance(other, DictBase):
-187 51 return self._snk_d == other._snk_held()
-197 52 if isinstance(other, dict):
-206 53 return self._snk_d == other
-213 54 return NotImplemented
-218 56 def keys(self):
-224 57 return self._snk_d.keys()
-233 59 def values(self):
-239 60 return self._snk_d.values()
-248 62 def items(self):
-254 63 return self._snk_d.items()
-263 65 def get(self, key, default=None):
-269 66 return self._snk_d.get(key, default)
-278 68 def setdefault(self, key, default=None):
-284 69 return self._snk_d.setdefault(key, default)
-293 71 def pop(self, key, *default):
-305 72 if default:
-308 73 return self._snk_d.pop(key, default[0])
-319 74 return self._snk_d.pop(key)
-327 76 def popitem(self):
-333 77 return self._snk_d.popitem()
-342 79 def clear(self):
-348 80 self._snk_d.clear()
-356 82 def update(self, /, *args, **kwds):
-364 83 self._snk_merge(self._snk_d, "update", args, kwds)
-370 85 def _snk_merge(self, d, what, args, kwds):
-374 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-381 87 if len(args) > 1:
-384 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-394 89 for other in args:
-397 90 _fill(d, other)
-403 91 for key in kwds:
-407 92 d[key] = kwds[key]
-414 118 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-421 119 if default_factory is not None and not callable(default_factory):
-429 120 raise TypeError("first argument must be callable or None")
-434 121 self._snk_d = {}
-437 122 self.default_factory = default_factory
-438 123 self._snk_in_repr = False
-439 124 if iterable is not None:
-441 125 _fill(self._snk_d, iterable)
-449 126 for key in kwds:
-453 127 self._snk_d[key] = kwds[key]
-462 129 def __getitem__(self, key):
-467 130 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-490 132 def __missing__(self, key):
-497 133 if self.default_factory is None:
-499 134 raise KeyError(key)
-502 136 return self._snk_d.setdefault(key, self.default_factory())
-515 138 def update(self, other=None, /, **kwds):
-521 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
-528 141 def __repr__(self):
-538 142 if self._snk_in_repr:   # it holds itself
-541 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-546 144 self._snk_in_repr = True
-547 145 try:
-549 146 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+41 21 def __init__(self):
+46 22 self._snk_d = {}
+52 24 def _snk_held(self):
+57 25 return self._snk_d
+62 27 def __len__(self):
+67 28 return len(self._snk_d)
+76 30 def __iter__(self):
+81 31 return iter(self._snk_d)
+90 33 def __reversed__(self):
+95 34 return reversed(self._snk_d)
+104 36 def __contains__(self, key):
+109 37 return key in self._snk_d
+118 39 def __getitem__(self, key):
+123 40 got = self._snk_d.get(key, _absent)
+131 41 return getattr(self, "__missing__")(key) if got is _absent else got
+146 43 def __missing__(self, key) -> object:   # (a subclass may give any value)
+151 44 raise KeyError(key)
+155 46 def __setitem__(self, key, value):
+160 47 self._snk_d[key] = value
+167 49 def __delitem__(self, key):
+172 50 del self._snk_d[key]
+180 52 def __eq__(self, other):
+185 53 if isinstance(other, DictBase):
+187 54 return self._snk_d == other._snk_held()
+197 55 if isinstance(other, dict):
+206 56 return self._snk_d == other
+213 57 return NotImplemented
+218 59 def keys(self):
+224 60 return self._snk_d.keys()
+233 62 def values(self):
+239 63 return self._snk_d.values()
+248 65 def items(self):
+254 66 return self._snk_d.items()
+263 68 def get(self, key, default=None):
+269 69 return self._snk_d.get(key, default)
+278 71 def setdefault(self, key, default=None):
+284 72 return self._snk_d.setdefault(key, default)
+293 74 def pop(self, key, *default):
+305 75 if default:
+308 76 return self._snk_d.pop(key, default[0])
+319 77 return self._snk_d.pop(key)
+327 79 def popitem(self):
+333 80 return self._snk_d.popitem()
+342 82 def clear(self):
+348 83 self._snk_d.clear()
+356 85 def update(self, /, *args, **kwds):
+364 86 self._snk_merge(self._snk_d, "update", args, kwds)
+370 88 def _snk_merge(self, d, what, args, kwds):
+374 89 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+381 90 if len(args) > 1:
+384 91 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+394 92 for other in args:
+397 93 _fill(d, other)
+403 94 for key in kwds:
+407 95 d[key] = kwds[key]
+414 121 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+421 122 if default_factory is not None and not callable(default_factory):
+429 123 raise TypeError("first argument must be callable or None")
+434 124 self._snk_d = {}
+437 125 self.default_factory = default_factory
+438 126 self._snk_in_repr = False
+439 127 if iterable is not None:
+441 128 _fill(self._snk_d, iterable)
+449 129 for key in kwds:
+453 130 self._snk_d[key] = kwds[key]
+462 132 def __getitem__(self, key):
+467 133 got = self._snk_d.get(key, _absent)
+475 134 return getattr(self, "__missing__")(key) if got is _absent else got
+490 136 def __missing__(self, key):
+497 137 if self.default_factory is None:
+499 138 raise KeyError(key)
+502 140 return self._snk_d.setdefault(key, self.default_factory())
+515 142 def update(self, other=None, /, **kwds):
+521 143 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+528 145 def __repr__(self):
+538 146 if self._snk_in_repr:   # it holds itself
+541 147 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+546 148 self._snk_in_repr = True
+547 149 try:
+549 150 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
 l 548 558
-559 148 self._snk_in_repr = False
+559 152 self._snk_in_repr = False
 l 559 560
-561 145 try:
-566 150 def copy(self):
-571 152 return _new(type(self), self.default_factory, self)
-580 154 def __copy__(self):
-585 155 return self.copy()
-590 157 def __or__(self, other):
-595 158 if not isinstance(other, dict):
-607 159 return NotImplemented
-610 160 new = self.copy()
-612 161 _fill(new._snk_d, other)
-614 162 return new
-618 164 def __ror__(self, other):
-625 165 if not isinstance(other, dict):
-637 166 return NotImplemented
-640 167 new = _new(type(self), self.default_factory, other)
-644 168 new._snk_d.update(self._snk_d)
-650 169 return new
-654 171 def __ior__(self, other):
-659 172 _fill(self._snk_d, other)
-664 173 return self
-674 95 def _fill(d, other):
-682 97 if isinstance(other, DictBase):
-684 98 d.update(other._snk_held())
-689 100 d.update(other)
-694 103 def _new(cls, *args):
-701 105 return cls(*args)
+561 149 try:
+566 154 def copy(self):
+571 156 return _new(type(self), self.default_factory, self)
+580 158 def __copy__(self):
+585 159 return self.copy()
+590 161 def __or__(self, other):
+595 162 if not isinstance(other, dict):
+607 163 return NotImplemented
+610 164 new = self.copy()
+612 165 _fill(new._snk_d, other)
+614 166 return new
+618 168 def __ror__(self, other):
+625 169 if not isinstance(other, dict):
+637 170 return NotImplemented
+640 171 new = _new(type(self), self.default_factory, other)
+644 172 new._snk_d.update(self._snk_d)
+650 173 return new
+654 175 def __ior__(self, other):
+659 176 _fill(self._snk_d, other)
+664 177 return self
+674 98 def _fill(d, other):
+682 100 if isinstance(other, DictBase):
+684 101 d.update(other._snk_held())
+689 103 d.update(other)
+694 106 def _new(cls, *args):
+701 108 return cls(*args)
 712 0 
-717 800 def update(self, other=(), /, **kwds):
-723 0 
-g 796
-g 799
-g 802
-g 805
-g 808
-g 811
-g 814
-g 817
-g 820
-g 823
-g 826
-g 829
-g 832
-g 835
-g 838
+721 15 _absent = object()   # what no dict of the program holds
+724 805 def update(self, other=(), /, **kwds):
+730 0 
+g 803
+g 806
+g 809
+g 812
+g 815
+g 818
+g 821
+g 824
+g 827
+g 830
+g 833
+g 836
+g 839
 g 842
-g 846
-g 850
+g 845
+g 849
 g 853
-g 856
-g 861
-g 889
-g 895
-g 898
-g 901
-g 906
-g 909
-g 912
-g 915
-g 918
-g 921
+g 857
+g 860
+g 863
+g 868
+g 896
+g 902
+g 905
+g 908
+g 913
+g 916
+g 919
+g 922
+g 925
+g 928
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 35 13 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
@@ -193,34 +196,34 @@ g 31
 290 71 return NotImplemented
 295 41 def fromkeys(cls, iterable, value=None, /):
 311 10 from _dyn_collections import DictBase
-314 0 
-318 81 _EMPTY = ()   # (what list() is given where nothing is)
-319 95 def __init__(self, iterable=_EMPTY, /):
-325 10 from _dyn_collections import DictBase
-g 370
-371 10 from _dyn_collections import DictBase
-g 375
-376 10 from _dyn_collections import DictBase
-g 378
-379 10 from _dyn_collections import DictBase
-g 381
-382 10 from _dyn_collections import DictBase
-g 384
-385 10 from _dyn_collections import DictBase
-g 387
-388 10 from _dyn_collections import DictBase
-g 390
-391 10 from _dyn_collections import DictBase
-g 393
-394 10 from _dyn_collections import DictBase
-g 398
-399 10 from _dyn_collections import DictBase
-g 401
-402 10 from _dyn_collections import DictBase
-g 404
-405 10 from _dyn_collections import DictBase
-g 407
-408 10 from _dyn_collections import DictBase
+316 0 
+320 81 _EMPTY = ()   # (what list() is given where nothing is)
+321 95 def __init__(self, iterable=_EMPTY, /):
+327 10 from _dyn_collections import DictBase
+g 372
+373 10 from _dyn_collections import DictBase
+g 377
+378 10 from _dyn_collections import DictBase
+g 380
+381 10 from _dyn_collections import DictBase
+g 383
+384 10 from _dyn_collections import DictBase
+g 386
+387 10 from _dyn_collections import DictBase
+g 389
+390 10 from _dyn_collections import DictBase
+g 392
+393 10 from _dyn_collections import DictBase
+g 395
+396 10 from _dyn_collections import DictBase
+g 400
+401 10 from _dyn_collections import DictBase
+g 403
+404 10 from _dyn_collections import DictBase
+g 406
+407 10 from _dyn_collections import DictBase
+g 409
+410 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):

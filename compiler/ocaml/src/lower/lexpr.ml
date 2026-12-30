@@ -342,6 +342,20 @@ let int_value (place : Analysis.placement) (x : expr) (c, k) =
   then (C.Call (C.Id "snakehead::small", [ c ]), KInt)
   else (c, k)
 
+(* zip(xs[:-1], xs[1:]), of one variable and fixed bounds: one operation of the runtime's, which copies xs once *)
+let slices_zipped (e : expr) =
+  let fixed (x : expr) = match x.e with
+    | None_ | Call (Builtin { bk = AnyBox; _ }, [ { e = Int _ | Neg { e = Int _; _ } | None_; _ } ], _) -> true
+    | _ -> false in
+  let absent (x : expr) = match x.e with None_ | Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) -> true | _ -> false in
+  match e.e with
+  | Call (Builtin ({ bk = Dyn "builtin:zip"; _ } as b), [
+      { e = Call (Builtin { bk = Dyn "getslice"; _ }, [ ({ e = Local v; ty = TAny; _ } as o); from; upto; step ], _); _ };
+      { e = Call (Builtin { bk = Dyn "getslice"; _ }, [ { e = Local v2; ty = TAny; _ }; from2; upto2; step2 ], _); _ } ], _)
+    when v == v2 && absent step && absent step2 && List.for_all fixed [ from; upto; from2; upto2 ] ->
+    { e with e = Call (Builtin { b with bk = Dyn "builtin:zip_slices" }, [ o; from; upto; from2; upto2 ], List.init 5 Fun.id) }
+  | _ -> e
+
 let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
@@ -528,6 +542,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
     (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
   | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
+  | "builtin", "zip_slices", _ -> (f "zip_slices" xs, TAny)
   | "builtin", "zip", [ _; _ ] -> (f "zip_of" xs, TAny)
   | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
     (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)
@@ -1420,6 +1435,7 @@ let assigned_test fx (v : var) =
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
+  let e = slices_zipped e in
   let first, last = !stmt_lines in
   let l = e.loc.line in
   (* an operation that fails in this function's own frame, or a call that may raise (the

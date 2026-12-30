@@ -442,7 +442,7 @@ void snk_h_top()
 
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(3);
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_RX = py::stored_global<Any>(py::dyn::unbound());

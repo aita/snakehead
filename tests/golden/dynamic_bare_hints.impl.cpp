@@ -271,7 +271,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_order_1{"order"};
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_order_2{"order"};
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(5);
     dynamic_bare_hints::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_bare_hints::snk_u_Zudyncls_ShapeZd_known = py::stored_global<Any>(py::dyn::unbound());

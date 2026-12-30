@@ -12,6 +12,8 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 
 import sys
 
+_absent = object()   # what no dict of the program holds
+
 
 class DictBase:
     """What a dict subclass has of dict: the methods, on the dict held."""
@@ -35,7 +37,8 @@ class DictBase:
         return key in self._snk_d
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        got = self._snk_d.get(key, _absent)
+        return getattr(self, "__missing__")(key) if got is _absent else got
 
     def __missing__(self, key) -> object:   # (a subclass may give any value)
         raise KeyError(key)
@@ -127,7 +130,8 @@ class defaultdict(DictBase):
             self._snk_d[key] = kwds[key]
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        got = self._snk_d.get(key, _absent)
+        return getattr(self, "__missing__")(key) if got is _absent else got
 
     def __missing__(self, key):
         if self.default_factory is None:
@@ -408,7 +412,8 @@ class Counter(DictBase):
         self.update(iterable, **kwds)
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        got = self._snk_d.get(key, _absent)
+        return getattr(self, "__missing__")(key) if got is _absent else got
 
     def __missing__(self, key) -> object:
         "The count of elements not in the Counter is zero."

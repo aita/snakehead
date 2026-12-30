@@ -94,7 +94,7 @@ void snk_h_top()
     SNK_ROOTS((Below*) below_1, (Any) tmp_1, (Below*) below_2, (Any) tmp_2, (End*) end_1,
             (Any) tmp_3, (End*) end_2, (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) e_item_1);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L27: for e in [Below(1), Below(3), End(0), End(5)]:
     //          print(vars(e))

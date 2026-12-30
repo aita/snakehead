@@ -829,7 +829,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
             SNK_ROOTS((Any) held148, (Any) held148_2, (Any) held148_3, (Any) held148_4,
                     (Any) held148_5);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::copy::snk_h_init();
     dynamic_copy_shapes::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

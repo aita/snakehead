@@ -122,7 +122,7 @@ void snk_h_top()
             (::snk::_dyn_string::Template*) template_4, (Any) held11_2);
 
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK_GC(3);
-    ::snk::_dyn_collections::snk_h_init();
+    ::snk::_dyn_collections::snk_h_init();  SNK_CHECK(3);
     // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
     //         string.Template("$x").substitute({"x": [1]}, y=2))
     ::snk::_dyn_string::Template* template_1 =

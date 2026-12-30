@@ -41,7 +41,7 @@ void _move(Any a, Any b, Any n);
 
 export namespace snk::_dyn_collections {
 
-// L878: class deque:
+// L883: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -134,13 +134,14 @@ struct deque : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any _absent{};
 inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L850: def _deque_items(d, state):
+// L855: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -173,7 +174,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L861: def _deque_items_reversed(d, state):
+// L866: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -206,21 +207,21 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L103: def _new(cls, *args):
+// L106: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L831: def _size(n):
+// L836: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L838: def _place(i):
+// L843: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L845: def _bad_index(i):
+// L850: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L872: def _move(a, b, n):
+// L877: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections
@@ -230,6 +231,7 @@ export namespace snk::_dyn_collections {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _absent);
     py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
 }
 
