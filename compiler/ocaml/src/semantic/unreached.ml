@@ -33,6 +33,8 @@ let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "metho
 let called_by_runtime = [ "keys"; "write"; "flush"; "close"; "read"; "readline"; "readlines"; "fileno"; "send"; "throw"; "run"; "mro" ]
 
 let special n = String.length n > 2 && n.[0] = '_' && n.[String.length n - 1] = '_'
+(* ... and those that a call of the class and `del o.x` run without a name of them in the module (Syntax.New_method, Small_forms) *)
+let unnamed n = special n || n = Syntax.New_method.make || String.starts_with ~prefix:Syntax.Small_forms.deleter_prefix n
 
 let words s =
   let word w = w <> "" && not (w.[0] >= '0' && w.[0] <= '9')
@@ -135,14 +137,14 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
         end) units;
     (* (a special method is its class's: called without its name) *)
     let by = Hashtbl.create 64 in
-    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when special fn.name -> c | _ -> fn.name) fn) !fns;
+    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name) fn) !fns;
     while not (Queue.is_empty todo) do
       let n = Queue.pop todo in
       List.iter (fun fn -> stmts fn.use nothing None fn.body) (Hashtbl.find_all by n)
     done;
     let functions = Hashtbl.create 16 in
     List.iter (fun fn ->
-        if not (Hashtbl.mem live (match fn.cls with Some c when special fn.name -> c | _ -> fn.name)) then Hashtbl.replace functions fn.place ()) !fns;
+        if not (Hashtbl.mem live (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name)) then Hashtbl.replace functions fn.place ()) !fns;
     functions
   with Open -> out
 

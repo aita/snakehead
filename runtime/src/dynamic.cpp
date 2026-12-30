@@ -2971,6 +2971,32 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     return true;
 }
 
+// delattr(v, name): a property's deleter, or an attribute that v holds beside its fields. The compiler gives an attribute
+// that its module deletes no field (Semantic.Dynamic.deleted).
+void delete_attribute(const Any& v, const std::string& name)
+{
+    if (has_table(v)) {
+        if (const ClassMember c = find_member(v, "_snk_del_" + name); c.method != nullptr) {
+            (void)call_bound(v, c.method, nullptr, 0, nullptr, 0);
+            return;
+        }
+        if (Any* const slot = extras_of(v); slot != nullptr && !load(*slot).is_none())
+            if (const auto own = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*slot).object())); own.contains(str(name)))
+                return own.erase(str(name));
+        for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
+                const std::string text = "cannot delete field '" + name + "'";
+                return raise_text<FrozenInstanceError>(text.data(), text.size());
+            }
+        if (find_field(v, name) != nullptr)
+            return refusal("deleting '" + name + "' of a " + quoted(v) + ", which is set in another module or has a hint, is not supported in dynamic code yet");
+        if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
+            return raise_built(FaultKind::AttributeError, [&] { return "property '" + name + "' of " + quoted(v) + " object has no deleter"; });
+    } else if (v.kind() == Kind::Type || v.object() != nullptr)
+        return refusal("deleting an attribute of a " + quoted(v) + " is not supported in dynamic code yet");
+    return raise_built(FaultKind::AttributeError, [&] { return quoted(v) + " object has no attribute '" + name + "'"; });
+}
+
 // Whether a is an object of a class of the program, no NamedTuple, without a __hash__ and an __eq__, written or generated:
 // it hashes by its identity, and is equal to itself alone. (A class's methods stay as they are, so its answers do.)
 inline bool by_identity(const Any& a)
@@ -6404,6 +6430,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         }
         if (t == nullptr || t->make == nullptr)
             return not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object"), Any();
+        if (const Method* const own = find_member(f.type_value(), "_snk_make").method; own != nullptr && t->itself != nullptr)   // (a class with a __new__)
+            return call_bound(t->itself(), own, args, s.npos, s.kw.data(), s.nkw, held);
         const std::string_view shown = t->init_name;
         if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__")) {
             if (!is_subtype(f.type_value(), &BaseException::descriptor))
@@ -7141,6 +7169,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         note_fixed(x[0], str_of(x[1]).view());
         return attribute_store_error(x[0], str_of(x[1]).view()), Any();
     }
+    if (is("delattr")) {
+        if (!only({}) || !arity(2, 2))
+            return Any();
+        if (x[1].kind() != Kind::Str)
+            return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
+        return delete_attribute(x[0], std::string(str_of(x[1]).view())), Any();
+    }
     if (is("callable"))
         return Any::of_bool(callable(x[0]));
     if (is("typename"))   // type(x).__name__
@@ -7614,6 +7649,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return note_copy(x[0].type_value(), x[1].type_value()), Any();
     if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
         return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
+            if (has_builtin_method(type_name(a), name))
+                return 1;
+            if (a.kind() != Kind::Type && !has_table(a) && (name.starts_with("__") || is_func(a) || is_native_bound(a)))
+                return 0;
             const Any with[3] = {a, of_str(str(name)), unbound()};
             Spec get;
             get.name = "getattr";
@@ -7891,6 +7930,40 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     struct Methods {
         std::string_view type, names;   // (each name between spaces)
     };
+    // (the operators and the other names between underscores that a type has beside every object's)
+    static constexpr Methods operators[] = {
+    {"str", " __add__ __contains__ __ge__ __getitem__ __gt__ __iter__ __le__ __len__ __lt__ __mod__ __mul__ "
+        "__rmod__ __rmul__ "},
+    {"list", " __add__ __contains__ __delitem__ __ge__ __getitem__ __gt__ __iadd__ __imul__ __iter__ __le__ __len__ "
+        "__lt__ __mul__ __reversed__ __rmul__ __setitem__ "},
+    {"int", " __abs__ __add__ __and__ __bool__ __ceil__ __divmod__ __float__ __floor__ __floordiv__ __ge__ __gt__ "
+        "__index__ __int__ __invert__ __le__ __lshift__ __lt__ __mod__ __mul__ __neg__ __or__ __pos__ __pow__ "
+        "__radd__ __rand__ __rdivmod__ __rfloordiv__ __rlshift__ __rmod__ __rmul__ __ror__ __round__ __rpow__ "
+        "__rrshift__ __rshift__ __rsub__ __rtruediv__ __rxor__ __sub__ __truediv__ __trunc__ __xor__ "},
+    {"float", " __abs__ __add__ __bool__ __ceil__ __divmod__ __float__ __floor__ __floordiv__ __ge__ __getformat__ "
+        "__gt__ __int__ __le__ __lt__ __mod__ __mul__ __neg__ __pos__ __pow__ __radd__ __rdivmod__ "
+        "__rfloordiv__ __rmod__ __rmul__ __round__ __rpow__ __rsub__ __rtruediv__ __sub__ __truediv__ "
+        "__trunc__ "},
+    {"dict", " __contains__ __delitem__ __ge__ __getitem__ __gt__ __ior__ __iter__ __le__ __len__ __lt__ __or__ "
+        "__reversed__ __ror__ __setitem__ "},
+    {"set", " __and__ __contains__ __ge__ __gt__ __iand__ __ior__ __isub__ __iter__ __ixor__ __le__ __len__ __lt__ "
+        "__or__ __rand__ __ror__ __rsub__ __rxor__ __sub__ __xor__ "},
+    {"frozenset", " __and__ __contains__ __ge__ __gt__ __iter__ __le__ __len__ __lt__ __or__ __rand__ __ror__ __rsub__ "
+        "__rxor__ __sub__ __xor__ "},
+    {"tuple", " __add__ __contains__ __ge__ __getitem__ __gt__ __iter__ __le__ __len__ __lt__ __mul__ __rmul__ "},
+    {"bytes", " __add__ __bytes__ __contains__ __ge__ __getitem__ __gt__ __iter__ __le__ __len__ __lt__ __mod__ "
+        "__mul__ __rmod__ __rmul__ "},
+    {"array", " __add__ __contains__ __delitem__ __ge__ __getitem__ __gt__ __iadd__ __imul__ __iter__ __le__ __len__ "
+        "__lt__ __mul__ __rmul__ __setitem__ "},
+    {"bytearray", " __add__ __contains__ __delitem__ __ge__ __getitem__ __gt__ __iadd__ __imul__ __iter__ __le__ __len__ "
+        "__lt__ __mod__ __mul__ __rmod__ __rmul__ __setitem__ "},
+    {"dict_keys", " __and__ __contains__ __ge__ __gt__ __iter__ __le__ __len__ __lt__ __or__ __rand__ __reversed__ "
+        "__ror__ __rsub__ __rxor__ __sub__ __xor__ "},
+    {"dict_items", " __and__ __contains__ __ge__ __gt__ __iter__ __le__ __len__ __lt__ __or__ __rand__ __reversed__ "
+        "__ror__ __rsub__ __rxor__ __sub__ __xor__ "},
+    {"dict_values", " __ge__ __gt__ __iter__ __le__ __len__ __lt__ __reversed__ "},
+    {"range", " __bool__ __contains__ __ge__ __getitem__ __gt__ __iter__ __le__ __len__ __lt__ __reversed__ "},
+    };
     static constexpr Methods methods[] = {
     {"str", " capitalize casefold center count encode endswith expandtabs find format format_map index "
         "isalnum isalpha isascii isdecimal isdigit isidentifier islower isnumeric isprintable "
@@ -7923,14 +7996,23 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     };
     if (name.empty())
         return false;
+    if (name.starts_with("__") && listed(" __eq__ __ne__ __str__ __repr__ __hash__ "))
+        return true;
+    if (name.starts_with("__"))
+        for (const Methods& m : operators)
+            if (m.type == (type == "bool" ? std::string_view("int") : type) && listed(m.names))
+                return true;
     for (const Methods& m : methods)
         if (type == m.type)
-            return listed(m.names) || listed(" __eq__ __ne__ __str__ __repr__ ")
-                || (type != "int" && type != "bool" && type != "float" && listed(" __len__ __contains__ __iter__ "))
-                || (type != "int" && type != "bool" && type != "float" && type != "set" && type != "frozenset" && name == "__getitem__")
-                || ((type == "list" || type == "dict" || type == "bytearray" || type == "array") && (name == "__setitem__" || name == "__delitem__"));
-    if (type == "dict_keys" || type == "dict_values" || type == "dict_items" || type == "range")
-        return listed(" __len__ __contains__ __iter__ ");
+            return listed(m.names);
+    if (type == "dict_keys" || type == "dict_items")
+        return listed(" isdisjoint mapping ");
+    if (type == "dict_values")
+        return listed(" mapping ");
+    if (type == "range")
+        return listed(" count index start step stop ");
+    if ((type == "function" || type == "method" || type == "builtin_function_or_method") && name == "__call__")
+        return true;
     if (type == "generator" && listed(" close send throw "))
         return true;
     if (type == "generator" || type.ends_with("iterator") || type == "enumerate" || type == "zip" || type == "reversed")
@@ -8426,17 +8508,36 @@ std::vector<std::string> words_of(std::string_view s)
     return out;
 }
 // isinstance(a, the Protocol p), a no object of a class derived from it
+// Whether hash() takes [a]: its own __hash__ if it has one; an object's of a class with an __eq__ alone is None
+bool has_hash(const Any& a, const NotedProtocol* q)
+{
+    const std::string_view own = type_name(a);
+    for (const std::string_view n : {"list", "dict", "set", "bytearray", "dict_keys", "dict_items", "array", "deque", "defaultdict", "Counter", "OrderedDict", "ChainMap"})
+        if (own == n)
+            return false;
+    if (a.object() == nullptr || known(a) || has_builtin_method(own, "__eq__"))
+        return true;
+    const int hash = q->has(a, "__hash__");
+    return hash == 1 || (hash == 0 && !has_method(a, "__eq__"_site));
+}
+
 bool conforms(const Any& a, const NotedProtocol* p)
 {
     if (!p->checkable)
         return type_error("Instance and class checks can only be used with @runtime_checkable protocols"), false;
     for (const Descriptor* b = p->d; b != nullptr; b = b->base)
         if (const NotedProtocol* const q = noted_protocol(b)) {
+            const auto asks = [&](std::string_view name) { return std::find(q->methods.begin(), q->methods.end(), name) != q->methods.end(); };
+            // (one of collections.abc's: a class is asked as an object of type, which can be called and hashed and has nothing else)
+            if (asks("__subclasshook__") && a.kind() == Kind::Type)
+                return q->methods.size() == 2 && (asks("__call__") || asks("__hash__"));
+            if (asks("__hash__") && !has_hash(a, q))
+                return false;
             for (const std::string& name : q->others)
                 if (q->has(a, name) == 0 || raised())
                     return false;
             for (const std::string& name : q->methods)
-                if (q->has(a, name) != 1 || raised())
+                if (name != "__subclasshook__" && name != "__hash__" && !(name == "__reversed__" && asks("__subclasshook__") && has_builtin_method(type_name(a), "index")) && (q->has(a, name) != 1 || raised()))
                     return false;
         }
     return true;
@@ -10960,6 +11061,8 @@ Any facts(const Any& type)
         for (std::uint16_t i = 0; i < t->nmethods; i++)
             if (std::string_view(t->methods[i].name).starts_with("__"))
                 special += std::string(t->methods[i].name) + " ";
+            else if (std::string_view(t->methods[i].name) == "_snk_make")   // (Syntax.New_method)
+                special += "__new__ ";
         for (std::uint16_t i = 0; i < t->nattrs; i++)
             if (std::string_view(t->attrs[i].name) == "__slots__")
                 special += "__slots__ ";

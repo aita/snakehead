@@ -112,7 +112,8 @@ def _reduced(x, how):
             else "__setstate__" if getattr(x, "__setstate__", None) is not None
             else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
             else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
-            else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
+            else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None
+            else "__new__" if getattr(x, "_snk_new", None) is not None else None)   # (which CPython's copy calls: Syntax.New_method)
     if name is not None:
         raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None

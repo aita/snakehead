@@ -167,12 +167,13 @@ let rec pattern f (p : A.pattern) : A.pattern =
 let stored f (t : A.expr) = match t.desc with
   | A.Attribute (c, x) -> List.map (fun k -> { t with desc = A.Attribute (k, x) }) (copies f c)
   | _ -> []
-let hidden_store f (t : A.expr) =
+let hidden_store ?(deleted = false) f (t : A.expr) =
   let rec below (t : A.expr) = match t.desc with
     | A.Tuple xs | A.List xs -> List.iter below xs
     | A.Starred x -> below x
     | A.Attribute (c, x) when copies f c <> [] ->
       let n = Made.written_name (Option.value (W.dotted_name c) ~default:"a class") in
+      if deleted then error t.loc "deleting %s.%s is not supported yet: %s is one of several bases of a class" n x n;
       error t.loc "setting %s.%s so is not supported yet: %s is one of several bases of a class (write %s.%s = ...)" n x n n x
     | _ -> () in
   below t
@@ -199,7 +200,7 @@ and stmt1 f ~inside (s : A.stmt) : A.stmt =
                                        defaults = List.map x a.defaults; kw_defaults = List.map o a.kw_defaults } }
     | A.ClassDef c -> A.ClassDef { c with cbody = b c.cbody }
     | A.Return v -> A.Return (o v)
-    | A.Delete ts -> List.iter (hidden_store f) ts; A.Delete (List.map x ts)
+    | A.Delete ts -> List.iter (hidden_store ~deleted:true f) ts; A.Delete (List.map x ts)
     | A.Assign (ts, v) ->
       List.iter (fun (t : A.expr) -> match t.desc with A.Tuple _ | A.List _ -> hidden_store f t | _ -> ()) ts;
       A.Assign (List.concat_map (fun t -> x t :: stored f t) ts, x v)
@@ -268,6 +269,46 @@ let alone ~there ~has ~used (body : A.stmt list) =
         me := (match f.fargs.posonlyargs @ f.fargs.args with a :: _ when not level -> a.name | _ -> "");
         { s with s = A.FunctionDef { f with body = List.map st f.body } }
       | _ -> s) body
+
+(* A statement of a class's body that does more than give a name its value (Semantic.Before_dynamic) *)
+let runs (s : A.stmt) = match s.s with
+  | A.FunctionDef _ | A.ClassDef _ | A.Import _ | A.ImportFrom _ | A.Pass | A.AnnAssign _ | A.Expr { desc = A.Constant _; _ } | A.Assign ([ { desc = A.Name _; _ } ], _) -> false
+  | _ -> true
+
+(* The names that a statement gives a value or takes away *)
+let assigned (s : A.stmt) =
+  let names = W.assigned_names [ s ] in
+  let rec gone (s : A.stmt) =
+    (match s.s with
+     | A.Delete ts -> List.iter (fun (t : A.expr) -> match t.desc with A.Name n -> Hashtbl.replace names n () | _ -> ()) ts
+     | _ -> ());
+    List.iter (List.iter gone) (W.blocks s) in
+  gone s;
+  names
+
+(* Whether the name [x] has a value after [body], whatever it does *)
+let always x (body : A.stmt list) =
+  let rec target (t : A.expr) = match t.desc with
+    | A.Name n -> n = x
+    | A.Tuple xs | A.List xs -> List.exists target xs
+    | A.Starred t -> target t
+    | _ -> false in
+  let rec after known (s : A.stmt) = match s.s with
+    | A.Assign (ts, _) -> known || List.exists target ts
+    | A.AnnAssign (t, _, Some _, _) -> known || target t
+    | A.Delete ts -> known && not (List.exists target ts)
+    | A.If (_, a, b) -> all known a && all known b
+    | A.With (items, b) -> all (known || List.exists (fun (i : A.withitem) -> Option.fold ~none:false ~some:target i.optional_vars) items) b
+    | A.Try (b, hs, o, fin) ->
+      (* (a handler runs from anywhere in the block) *)
+      let there = all known (b @ o) && List.for_all (fun (h : A.handler) -> h.hname <> Some x && all (known && all known b) h.hbody) hs in
+      all there fin
+    | A.For (t, { desc = A.Call ({ desc = A.Name "range"; _ }, [ { desc = A.Constant (A.Int n); _ } ], []); _ }, b, _) when n <> "0" -> all (known || target t) b
+    | A.For (_, _, b, o) | A.While (_, b, o) -> known && all true b && all true o
+    | A.Match (_, cases) -> known && List.for_all (fun (c : A.match_case) -> all true c.mbody) cases
+    | _ -> known
+  and all known b = List.fold_left after known b in
+  all false body
 
 let enums = [ "Enum"; "IntEnum"; "StrEnum"; "ReprEnum"; "Flag"; "IntFlag" ]
 
@@ -415,15 +456,36 @@ let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
             let below = match rest with (_, x, _) :: _ -> [ base x ] | [] -> List.map base (Option.to_list last) in
             let was = Option.get (find n) in
             Hashtbl.replace insides full own;
-            (* a value made when the class is, a list or a call, is the one that the class has *)
+            (* a value made when the class is, a list or a call, is the one that the class has; so is one that reads a name, which may have
+               another value by now. (A lambda is a method: each class's own.) *)
             let is_held (v : A.expr) x = !by_name || Hashtbl.mem set x || (match v.desc with
-                | A.List _ | A.Dict _ | A.Set _ | A.Call _ | A.ListComp _ | A.DictComp _ | A.SetComp _ | A.Name _ | A.Attribute _ -> true
-                | _ -> false) in
-            let cbody = List.map (fun (t : A.stmt) -> match t.s with
-                | A.Assign ([ { desc = A.Name x; _ } ], v)
-                  when is_held v x && not (List.exists (fun (d : A.expr) -> match d.desc with A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) was.c.cdecorators) ->
-                  { t with s = A.Assign ([ A.mk (A.Name x) v.loc ], { v with desc = A.Attribute ({ v with desc = A.Name n }, x) }) }
-                | _ -> t) was.c.cbody in
+                | A.Lambda _ -> false
+                | _ -> W.exists_expr (fun (e : A.expr) -> match e.desc with
+                    | A.List _ | A.Dict _ | A.Set _ | A.Call _ | A.ListComp _ | A.DictComp _ | A.SetComp _ | A.GeneratorExp _ | A.Name _ | A.Attribute _ -> true
+                    | _ -> false) v) in
+            let is_dataclass = List.exists (fun (d : A.expr) -> match d.desc with A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) was.c.cdecorators in
+            let held (t : A.stmt) (l : A.loc) x = { t with s = A.Assign ([ A.mk (A.Name x) l ], A.mk (A.Attribute (A.mk (A.Name n) l, x)) l) } in
+            (* the statements of the body run once, for the class: a copy has what they gave its names *)
+            let given = Hashtbl.create 4 in
+            let run = List.filter runs was.c.cbody in
+            let sure (t : A.stmt) x =
+              if run <> [] && not (always x was.c.cbody) then
+                error t.sloc "%s, which a statement of the body of %s may leave without a value or takes away, is not supported yet in one of several bases" x (Made.written_name n) in
+            let cbody = List.concat_map (fun (t : A.stmt) ->
+                if runs t then
+                  List.filter_map (fun x ->
+                      if Hashtbl.mem given x then None
+                      else begin
+                        Hashtbl.replace given x ();
+                        sure t x;
+                        Some (held t { t.sloc with end_col = t.sloc.end_col + Hashtbl.length given } x)
+                      end)
+                    (List.sort compare (Hashtbl.fold (fun x () l -> x :: l) (assigned t) []))
+                else match t.s with
+                  | A.Assign ([ { desc = A.Name x; _ } ], v) when not is_dataclass && (run <> [] || is_held v x) ->
+                    if Hashtbl.mem given x then [] else (sure t x; Hashtbl.replace given x (); [ held t v.loc x ])
+                  | _ -> [ t ]) was.c.cbody in
+            let cbody = if cbody = [] then [ { (List.hd was.c.cbody) with s = A.Pass } ] else cbody in
             let cbody = Decorate.copy_body k cbody in
             let place = 101 + (2 * List.length rest) in
             if place + 1 >= A.first_constant_copy then error s.sloc "a class with so many base classes is not supported yet";

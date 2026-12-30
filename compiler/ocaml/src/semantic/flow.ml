@@ -1065,6 +1065,11 @@ and call_value ?at v pos kw ~star =
       | Cls c ->
         let k = cls_of c in
         if k.opaque then (goes ~star (pos @ List.map snd kw); Top)
+        (* (a class with a __new__: what that gives, Syntax.New_method) *)
+        else if static_binding c Syntax.New_method.make <> None then begin
+          made c;
+          joins (List.map (fun m -> call_fn m (one (Cls c) :: pos) kw ~star) (Option.get (static_binding c Syntax.New_method.make)))
+        end
         (* (Loud("Animal", "ant bee") is a class below the Enum, whose members its methods get) *)
         else if k.enum && (star || List.length pos + List.length kw > 1) then (made c; goes ~star (pos @ List.map snd kw); open_cls c; Top)
         else begin

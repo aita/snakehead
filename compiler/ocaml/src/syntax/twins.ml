@@ -35,13 +35,14 @@ let names = [
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
+  ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
-  if m = "_dyn_slice" then "builtins" else   (* (the built-in slice) *)
+  if m = "_dyn_slice" || m = "_dyn_ellipsis" then "builtins" else   (* (the built-in slice and Ellipsis) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
@@ -57,6 +58,13 @@ let rec dotted (e : A.expr) = match e.desc with
 
 (* [twin]: [of_std], and of the program's modules those of which the loader makes another form
    (Semantic.Enum_twins); [absolute]: the module `from ... import` names, a relative one's in full *)
+(* operator.__lt__ is operator.lt: the name between underscores as the plain one *)
+let plain_operator n =
+  let k = String.length n in
+  if k > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n then
+    match String.sub n 2 (k - 4) with "and" | "or" | "not" as x -> x ^ "_" | x -> x
+  else n
+
 let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m else None) (m : A.module_) : A.module_ =
   (* the modules, by what the program's names for them are: `import m [as x]` and `from p import m`, in
      any block; not those the program binds again itself *)
@@ -67,6 +75,8 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
     match s.s with
     | A.ImportFrom (src, aliases, level) when absolute ~level src <> None ->
       let from = Option.get (absolute ~level src) in
+      let aliases = if from <> "operator" then aliases else List.map (fun (a : A.alias) ->
+          let n = plain_operator a.aname in if n = a.aname then a else { a with aname = n; asname = Some (Option.value a.asname ~default:a.aname) }) aliases in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
       if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
@@ -99,6 +109,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
     let read = Hashtbl.create 4 in
     let expr (e : A.expr) = match e.desc with
       | A.Attribute (b, n) -> (
+        let n = if Option.bind (dotted b) (Hashtbl.find_opt bound) = Some "operator" then plain_operator n else n in
         match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
         | Some (to_, ns) when List.mem n ns ->
           Hashtbl.replace read to_ ();

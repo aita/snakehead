@@ -21,16 +21,23 @@ work on both engines: small is within a day, medium some days, large more.
 
 ## Built
 
-For 0.4.0, only what gave another result or was wrongly accepted:
+The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on both engines, with a case in `tests/vm/cases/dynamic_*.py`:
 
 | What | Where |
 |---|---|
-| a class defined again, which was silently one class; a function defined again | `syntax/redefined.ml` |
+| a function or a class defined again, which was silently one class | `syntax/redefined.ml` |
 | code that CPython refuses after parsing (typed code too) | `syntax/scope_errors.ml` |
-| an exception class in a variable, called with arguments, which was a TypeError | the runtimes |
 | a generator expression's name in its repr and in a traceback | `semantic/check.ml` |
+| an exception class in a variable, called with arguments | the runtimes |
+| `collections.abc` in `isinstance()`, as values and as bases; names of `types`; `import types` in a function | `syntax/abcs.ml`, `syntax/twins.ml`, `syntax/module_forms.ml` |
+| `...` as a value, `property()` called, a property's deleter, `__class__`, `__hash__ = None`, a decorator under `@staticmethod`, `for o.x in xs` | `syntax/small_forms.ml` |
+| `__new__` | `syntax/new_method.ml` |
+| `del x` at a module's top, `del o.x`, `delattr()`, statements of a class's body | `semantic/before_dynamic.ml` |
+| variables that nested generators share | `syntax/cells.ml` |
+| docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
+| `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
 
-After 0.4.0: work on the small and medium rows below is on the branch `claude/04-language-compat`, not in 0.4.
+Async generators wait for an event loop, without which a program can drive one only by hand.
 
 ## Accepted, or run, with another result
 

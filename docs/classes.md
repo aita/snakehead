@@ -83,7 +83,8 @@ What follows is the full rules.
   twice (before this check the generated C++ failed to compile). An Enum's methods had the
   check already. A module's function defined twice at its top level is rejected the same way
   (`Decl.module_shape`), where in CPython the later def wins: mypy --strict rejects
-  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1).
+  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1). In dynamic code the later definition wins in both, as
+  in CPython, for classes too (`Syntax.Redefined`, `tests/vm/cases/dynamic_redefined.py`).
 - `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
   that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
   not called), as CPython does. Between classes neither of which derives from the other it is

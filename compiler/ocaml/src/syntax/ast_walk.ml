@@ -144,6 +144,27 @@ let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
   | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = f c.mbody }) cases) }
   | _ -> s
 
+(* [s] with [f] of each whole expression of its own and of its blocks', targets too (not a def's or a class's) *)
+let rec map_own_exprs (f : A.expr -> A.expr) (s : A.stmt) : A.stmt =
+  let b = List.map (map_own_exprs f) and fo = Option.map f in
+  let d = match s.s with
+    | A.Return v -> A.Return (fo v)
+    | A.Delete ts -> A.Delete (List.map f ts)
+    | A.Assign (ts, v) -> A.Assign (List.map f ts, f v)
+    | A.AugAssign (t, o, v) -> A.AugAssign (f t, o, f v)
+    | A.AnnAssign (t, a, v, _) -> (match v with Some v -> A.Assign ([ f t ], f v) | None -> A.AnnAssign (t, a, None, false))
+    | A.For (t, it, x, y) -> A.For (f t, f it, b x, b y)
+    | A.While (c, x, y) -> A.While (f c, b x, b y)
+    | A.If (c, x, y) -> A.If (f c, b x, b y)
+    | A.With (items, x) -> A.With (List.map (fun (i : A.withitem) -> { A.context_expr = f i.context_expr; optional_vars = fo i.optional_vars }) items, b x)
+    | A.Raise (x, y) -> A.Raise (fo x, fo y)
+    | A.Try (x, hs, o, fin) -> A.Try (b x, List.map (fun (h : A.handler) -> { h with htype = fo h.htype; hbody = b h.hbody }) hs, b o, b fin)
+    | A.Assert (x, y) -> A.Assert (f x, fo y)
+    | A.Expr e -> A.Expr (f e)
+    | A.Match (x, cases) -> A.Match (f x, List.map (fun (c : A.match_case) -> { c with guard = fo c.guard; mbody = b c.mbody }) cases)
+    | d -> d in
+  { s with s = d }
+
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
    nested def's or class's, nor annotations or del targets); an assignment's value before its
    targets. *)

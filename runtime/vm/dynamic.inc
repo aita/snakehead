@@ -4142,6 +4142,30 @@ Word dyn_getattr(Word v, std::string_view name)
 
 snakehead::Any shared_any(Word w);
 // (put: of an object being made, as object.__setattr__: a frozen one's too)
+// delattr(v, name): a property's deleter, or an attribute that v holds beside its fields. The compiler gives an attribute
+// that its module deletes no field (Semantic.Dynamic.deleted).
+void delete_attribute(Word v, const std::string& name)
+{
+    if (const VClass* c = script_class(v)) {
+        if (const Func* f = find_method(c, "_snk_del_" + name); f != nullptr) {
+            Word a[1] = {v};
+            (void)call_function(f, a, 1);
+            return;
+        }
+        if (const int a = c->attrs_slot; a >= 0 && fields_of(v.p)[a].p != nullptr)
+            if (const auto own = dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)); own.contains(str(name)))
+                return own.erase(str(name));
+        if (c->frozen)
+            return throw_text<FrozenInstanceError>("cannot delete field '" + name + "'");
+        if (field_of(c, name) >= 0)
+            return throw_refused<TypeError>("deleting '" + name + "' of a '" + short_name(c) + "', which is set in another module or has a hint, is not supported in dynamic code yet");
+        if (is_property(c, name))
+            return throw_text<AttributeError>("property '" + name + "' of '" + short_name(c) + "' object has no deleter");
+    } else if (is_typebox(v) || any_kind(v) == A_OBJ)
+        return throw_refused<TypeError>("deleting an attribute of a '" + std::string(any_type_name(v)) + "' is not supported in dynamic code yet");
+    return throw_text<AttributeError>("'" + std::string(any_type_name(v)) + "' object has no attribute '" + name + "'");
+}
+
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetAttr, name, {v, x}))
@@ -6820,6 +6844,13 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         snakehead::handed_now = 0;
         return wp(nullptr);
     }
+    if (name == "delattr") {
+        if (!only({}) || !arity(2, 2))
+            return Word();
+        if (any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type)
+            return throw_text<TypeError>(std::string("attribute name must be string, not '") + any_tp_name(x[1]) + "'"), Word();
+        return delete_attribute(x[0], std::string(as_str(x[1]).view())), wp(nullptr);
+    }
     if (name == "getattr" || name == "hasattr" || name == "setattr") {
         if (!only({}) || !arity(name == "getattr" ? 2 : name == "hasattr" ? 2 : 3, name == "getattr" ? 3 : name == "hasattr" ? 2 : 3))
             return Word();
@@ -7637,6 +7668,13 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     }
             if (vc == nullptr)
                 return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
+            if (const Func* const own = find_method(vc, "_snk_make"); own != nullptr) {   // (a class with a __new__)
+                Few<Word> all(n);
+                all[0] = wp(new_object(vc));
+                for (std::uint32_t i = 1; i < n; i++)
+                    all[i] = x[i];
+                return dyn_call(own, &all[0], n, 1, kws);
+            }
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
                 shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)
@@ -7742,6 +7780,8 @@ Word pickle_facts(Word type)
         for (const auto& [n, f] : k->methods)
             if (n.starts_with("__"))
                 special += std::string(n) + " ";
+            else if (n == "_snk_make")   // (Syntax.New_method)
+                special += "__new__ ";
     if (class_attr(c, "__slots__") != nullptr)
         special += "__slots__ ";
     for (const auto& [m, kind] : c->members)

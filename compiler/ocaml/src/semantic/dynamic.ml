@@ -1329,8 +1329,11 @@ let binds_name c n = List.mem n (Hashtbl.find_all bound_in c)
 let has_slot c n = Hashtbl.fold (fun d m any -> any || (m = n && (d = c || below c d))) slots false
 (* Whether C's attribute n is one of those: with no class below C, a name its body binds is C's variable *)
 let given_as_it_runs c n = not (has_slot c n) && (not (binds_name c n) || Hashtbl.fold (fun d _ any -> any || below d c) parents false)
+(* ... and the attributes that the statements of a class's body may leave without a value (Before_dynamic): a base may have it *)
+let maybe_unbound : (string, unit) Hashtbl.t = Hashtbl.create 4
 let is_given n =
-  Hashtbl.fold (fun c m any -> any || (m = n && given_as_it_runs c n)) given_below false
+  Hashtbl.mem maybe_unbound n
+  || Hashtbl.fold (fun c m any -> any || (m = n && given_as_it_runs c n)) given_below false
   || Hashtbl.fold (fun c m any -> any || (m = n && not (binds_name c n || has_slot c n))) given_own false
 let given_names c =
   let c = Syntax.Nested.own_name c in
@@ -1410,7 +1413,7 @@ let stars : (string, string) Hashtbl.t = Hashtbl.create 8                    (* 
 let modules : (string * string, string) Hashtbl.t = Hashtbl.create 64        (* import m as k *)
 let some_kind = ref false
 let forget_given () =
-  List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
+  Hashtbl.reset maybe_unbound; List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
   Hashtbl.reset meanings; Hashtbl.reset modules; some_kind := false
 
 let builtin_kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ]
@@ -1864,6 +1867,8 @@ let class_attrs (body : A.stmt list) =
               when String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n && n <> "__doc__" ->
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when Hashtbl.mem Class_consts.stored_hinted (c.cname, n) && c.cdecorators = [] && Syntax.Nested.kind c = None ->
+              Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
         let rest = slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in

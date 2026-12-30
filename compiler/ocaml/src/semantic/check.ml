@@ -5490,7 +5490,7 @@ and builtin_fn fs loc ~typed n args kws =
      the VM's built-in over Anys (its keyword arguments' names after a "/") *)
   let dyn_seq_builtin = match n with
     | "sorted" | "sum" | "min" | "max" | "enumerate" | "zip" | "list" | "tuple" | "any" | "all" | "reversed" | "iter"
-    | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
+    | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "delattr" | "dict"
     | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset" | "bytes" | "bytearray" | "str"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
        those whose values a deep copy copies, a field made another's typed list or that list
@@ -7057,6 +7057,7 @@ and builtin_isinstance fs loc args kws =
   | [ a; { desc = A.Constant (A.Str "<sequence>"); _ } ], [] when dynamic_now () ->   (* (sequence_pattern's: a range, a deque) *)
     dyn "builtin:isinstance_builtin" TBool loc [ as_bound (check_expr fs a); mk (Str "<sequence>") TStr loc ]
   | [ a; t ], [] when dynamic_now () && (match t.desc with
+      | A.Name "cls" when lookup_local fs "cls" = None && global_of fs "cls" = None -> true   (* (a class method's) *)
       | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with
           | Some (GClass c) -> not (Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname))
           | Some (GEnum _ | GTyping _) -> true
@@ -8224,6 +8225,9 @@ and call_global fs ?expected loc n args kws =
         if fn.name = "deepcopy" then deep_fields fs loc (given x);
         (match given x with TAny -> call | t -> for_dynamic (fun () -> dyn_to loc ~target:t call))
       | _ -> memo_call fs loc fn args kws xs order)
+  | Some (GClass c) when find_method c Syntax.New_method.make <> None ->   (* (a class with a __new__) *)
+    let e d = A.mk d loc in
+    check_expr fs (e (A.Call (e (A.Attribute (e (A.Name n), Syntax.New_method.make)), args, kws)))
   | Some (GClass c) when maker c <> None -> overload_call ~name:n fs loc (Option.get (maker c)) args kws
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
@@ -12611,7 +12615,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     ignore (check_expr fs e); []   (* a decorator written into its function: its application, for its types *)
   | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ e; c ], []); _ } when n = Syntax.Decorate.class_name ->
     decorated_class fs loc e c
-  | A.Expr ({ desc = A.Call ({ desc = A.Name "setattr"; _ }, _, _); _ } as e) when builtin_name fs "setattr" && dynamic_now () ->
+  | A.Expr ({ desc = A.Call ({ desc = A.Name ("setattr" | "delattr" as n); _ }, _, _); _ } as e) when builtin_name fs n && dynamic_now () ->
     [ mk_stmt (ExprStmt (check_statement fs e)) loc ]   (* dynamic code: the VM's setattr *)
   | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, args, kws); _ } when builtin_name fs "setattr" -> (
     match (args, kws) with
@@ -12712,6 +12716,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
           (none_place fs loc t no_item_deletion))
       (fun () -> del_slice fs loc v lo hi st)
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
+  | A.Delete [ { desc = A.Attribute (o, n); _ } ] when dynamic_now () ->
+    let e d = A.mk d loc in
+    check_stmt fs { A.s = A.Expr (e (A.Call (e (A.Name (own_builtin fs "delattr")), [ o; e (A.Constant (A.Str n)) ], []))); sloc = loc }
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
     when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_property m | _ -> false) ->
     (match (check_expr_ fs t).e with
@@ -15417,7 +15424,10 @@ and nested_generator fs loc (f : A.funcdef) =
       match owner fs with
       | None -> error loc "%s is a comprehension's variable: a nested generator sharing it is not supported yet" v.vname
       | Some s ->
-        let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
+        (* (less dynamic code's own declaration, which gives no value: Dynamic.local_declaration) *)
+        let given = List.filter (fun (d : A.stmt) -> match d.s with
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some { desc = A.Name u; _ }, _) -> not (n = v.vname && u = Dynamic.unbound_name) | _ -> true) s.body_ast in
+        let n = W.assignments given v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         if n > 1 || v.boxed then
           error loc "%s is assigned again: a nested generator sharing it is not supported yet (copy it into a local first)" v.vname)
     inner.captures;
@@ -15435,6 +15445,8 @@ and nested_generator fs loc (f : A.funcdef) =
              @ List.map (fun p -> mk (Local p.pvar) p.pty loc) params in
   let call = mk (Call (Func lifted, args, List.init (List.length args) Fun.id)) fsig.ret loc in
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
+  (* (given one value, as was seen above: the closure and the generator, whose parameters are the same variables, take it) *)
+  List.iter (fun (v : var) -> v.boxed <- false) inner.captures;
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
 (* `yield from g` of a value of dynamic code, any iterable: a generator of dynamic code runs inside this one, as a typed one

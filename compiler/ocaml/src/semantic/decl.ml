@@ -381,6 +381,10 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       | (x, _) :: _ -> error x.aloc "a class method's first parameter must be cls"
       | [] -> error loc "a class method needs cls") else if is_method then (match positional with
       | ({ name = "self"; _ }, _) :: rest -> rest
+      | (x, _) :: _ when f.fname = "__new__" ->   (* (Syntax.New_method has taken those that it can) *)
+        if dynamic_now () then
+          error x.aloc "__new__ here is not supported yet: only in classes of a module's top without a decorator or an argument of the class statement, whose bases are of the same module"
+        else error x.aloc "__new__ is not supported in typed code"
       | (x, _) :: _ -> error x.aloc "a method's first parameter must be self"
       | [] -> error loc "a method needs self") else positional in
   let ndefaults = List.length a.defaults in
@@ -1221,6 +1225,10 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
+  (* (Syntax.New_method knows the classes of one module) *)
+  if f.fname = "__init__" && Option.bind cls.base (fun b -> find_method b Syntax.New_method.make) <> None then
+    error s.sloc "__init__ of a class below %s, which has a __new__ and is another module's, is not supported yet"
+      (Syntax.Made.written_name (Option.fold ~none:"" ~some:(fun (b : cls) -> b.cname) cls.base));
   (* its parameters are the InitVars, checked once the fields are known (dc_fields_of) *)
   if f.fname = "__post_init__" && msig.ret <> TNone then
     error s.sloc "__post_init__ must be annotated -> None";
@@ -2002,6 +2010,11 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if not cls.dataclass then begin
           (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
              then a read of it is CPython's AttributeError (Unset.late_fields) *)
+          if d <> None && cls.ckind = CKPlain && dynamic_now () && not (Stdmods.in_std_module ()) && not (Hashtbl.mem Class_consts.stored_hinted (cls.cname, f)) then begin
+            let t = match ann_ty menv ann with (TInt | TFloat | TBool | TStr) as t -> Some t | _ -> None | exception Syntax.Diag.Error _ -> None in
+            Hashtbl.replace Class_consts.stored_hinted (cls.cname, f) t;
+            raise Class_consts.Load_again
+          end;
           if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
           let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
           if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;

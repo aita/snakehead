@@ -35,11 +35,16 @@ A pass on the syntax tree (`syntax/several_bases.ml`) makes a chain of classes w
 - **A class attribute** of a copy is always the class's own: a list or a call's value is the same object, and what sets one sets the copies'
   too, the compiler for `B.n = 3` and the runtime for `cls.n`, `k.n` and `setattr`.
 
+- **What the body runs.** The statements of a class's body (a loop, a call) run once, for the class: a copy has what they gave its names. So has it every
+  value that reads a name, is a call or makes a list, a dict or a set.
+- **`__new__`** is taken apart after the chain is made (`syntax/new_method.ml`), so `super().__new__` goes by the order too.
+
 ## What is refused
 
 An error that names the class, never another result:
 
-- an attribute of the copied class set in a tuple or by a loop (`B.n, x = 3, 4`);
+- an attribute of the copied class set in a tuple or by a loop (`B.n, x = 3, 4`), or deleted (`del B.n`);
+- a name that a statement of the copied class's body may leave without a value (`if n: big = True`), or takes away;
 - `isinstance(x, T)` in another module than that of `T = B | int`;
 - a class of another module, or a built-in one, that is not the last of the order: `class T(TestCase, Mixin)`; two exception classes;
 - a base with type arguments beside another; a decorator on a copied class, but for `@dataclass`, `@final` and `@total_ordering`; `__init_subclass__` in one;

@@ -12,7 +12,7 @@ file math.impl.cpp ../../stdlib/math.py
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
 31 61 class Has:
 40 85 class counted:
-104 46 def start(at):
+106 46 def start(at):
 file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
 29 0 
 l 36 44
@@ -74,30 +74,30 @@ f 380 400 78 by_import
 405 88 return counted.data
 413 81 return counted(2.5), hasattr(counted, "data")
 428 0 
-460 12 bench.data = None
-462 13 bench.runs = 0
-465 14 print(bench(3), bench(9))
-472 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-480 26 try:
-481 27 fib(3)
-l 481 482
-484 29 print(e)
-l 483 486
-488 30 fib.cache = {}
-494 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-509 39 try:
-510 40 count()
-l 510 511
-513 42 print(e)
-l 512 515
-517 53 count.of = None
-520 54 print(outer(), count(), count.of, count.n)
-528 62 n = "its own"
-533 65 print(shadowed(Has()), [count() for _ in range(3)])
-551 66 for count.n in (10, 20):
-566 67 print(count())
-571 75 counted.data = 1
-573 86 data = "the class's"
-577 91 print(counted.data, by_import(), by_class(), counted.data)
-f 429 589 1 <module>
-593 0 
+462 12 bench.data = None
+464 13 bench.runs = 0
+467 14 print(bench(3), bench(9))
+474 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+482 26 try:
+483 27 fib(3)
+l 483 484
+486 29 print(e)
+l 485 488
+490 30 fib.cache = {}
+496 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+511 39 try:
+512 40 count()
+l 512 513
+515 42 print(e)
+l 514 517
+519 53 count.of = None
+522 54 print(outer(), count(), count.of, count.n)
+530 62 n = "its own"
+535 65 print(shadowed(Has()), [count() for _ in range(3)])
+553 66 for count.n in (10, 20):
+573 67 print(count())
+578 75 counted.data = 1
+580 86 data = "the class's"
+584 91 print(counted.data, by_import(), by_class(), counted.data)
+f 429 596 1 <module>
+600 0 
