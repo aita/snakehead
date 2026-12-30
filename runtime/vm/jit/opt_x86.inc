@@ -125,7 +125,7 @@ struct X86 {
             it->second = label();
         return it->second;
     }
-    void leave_if(int cc, int state) { jcc(cc, 1, stub_of(state)); }
+    void leave_if(int cc, int state) { if (state >= 0) jcc(cc, 1, stub_of(state)); }
 
     // -- registers --------------------------------------------------------------------------------------
 
@@ -189,7 +189,7 @@ struct X86 {
                 use(i.a, at, me);
                 use(i.b, at, me);
                 use(i.c, at, me);
-                if (Unit::may_leave(i.op))
+                if (Unit::may_leave(i))
                     use_state(i.state, at + 1, me);
             }
             const int end = block_to[k];
@@ -209,7 +209,7 @@ struct X86 {
     }
     static bool nothing(V op)   // (no value of its own: a test, a store, or one that is read as what it tested)
     {
-        return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::cls || op == V::hasbit || op == V::exact || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::stop || op == V::ste || op == V::stf
+        return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::cls || op == V::hasbit || op == V::exact || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::inside || op == V::stop || op == V::ste || op == V::stf
                || op == V::stg || op == V::app;
     }
     void allocate()
@@ -418,17 +418,22 @@ struct X86 {
             return;
         }
         mov(RAX, g(v.a, RAX));
-        test(RAX, RAX);
-        leave_if(S, v.state);
+        if ((v.c_known & 1) == 0) {
+            test(RAX, RAX);
+            leave_if(S, v.state);
+        }
         shift(5, RAX, sh);
         const int slow = label(), end = label();
         if (c > 0 && c < (std::int64_t{1} << 31)) {
             // below 2**31: a multiplication and a shift. M = 2**(31+l) // c + 1 with 2**l >= c is exact there
             const int l = std::bit_width(static_cast<std::uint64_t>(c - 1));
             const std::uint64_t m = (std::uint64_t{1} << (31 + l)) / static_cast<std::uint64_t>(c) + 1;
-            mov(RDX, RAX);
-            shift(5, RDX, 31);
-            jcc(NEq, 1, slow);
+            const bool small = (v.c_known & 2) != 0;
+            if (!small) {
+                mov(RDX, RAX);
+                shift(5, RDX, 31);
+                jcc(NEq, 1, slow);
+            }
             movi(RCX, static_cast<std::int64_t>(m));
             rr(0, true, 0x0faf, RCX, RAX);
             shift(5, RCX, 31 + l);
@@ -438,6 +443,11 @@ struct X86 {
                 alu(SUB, RAX, RCX);
             } else {
                 mov(RAX, RCX);
+            }
+            if (small) {
+                shift(4, RAX, sh);
+                done(id, RAX);
+                return;
             }
             jump(1, end);
             bind(slow);
@@ -518,11 +528,55 @@ struct X86 {
         movi(RCX, static_cast<std::int64_t>(anyw::int_tag));
         alu(OR, d, RCX);
     }
+    // a load or a store of an item at its own width: d the items' place, i the index's word (or k)
+    void narrow(int id, const Val& v, int d, bool known, std::int64_t k, int i)
+    {
+        const int bytes = v.sh <= K_U8 ? 1 : v.sh <= K_U16 ? 2 : 4;
+        const std::int64_t disp = known ? k / 2 * bytes : 0;
+        if (!known && bytes == 1) {
+            mov(RAX, i);
+            shift(5, RAX, 1);
+            i = RAX;
+        }
+        const int scale = bytes == 4 ? 1 : 0;
+        if (v.op == V::lde) {
+            if (v.sh == K_F32) {
+                const int r = dst(id, 0);
+                rr(0, false, 0x0f57, r, r);
+                rm(0xf3, false, 0x0f5a, r, d, disp, i, scale);
+                done(id, r);
+                return;
+            }
+            const int r = dst(id, RAX);
+            switch (v.sh) {
+            case K_I8: rm(0, true, 0x0fbe, r, d, disp, i, scale); break;
+            case K_U8: rm(0, false, 0x0fb6, r, d, disp, i, scale); break;
+            case K_I16: rm(0, true, 0x0fbf, r, d, disp, i, scale); break;
+            case K_U16: rm(0, false, 0x0fb7, r, d, disp, i, scale); break;
+            case K_I32: rm(0, true, 0x63, r, d, disp, i, scale); break;
+            default: rm(0, false, 0x8b, r, d, disp, i, scale); break;
+            }
+            alu(ADD, r, r);
+            done(id, r);
+            return;
+        }
+        if (v.sh == K_F32) {
+            rr(0xf2, false, 0x0f5a, 0, x(v.c, 0));
+            rm(0xf3, false, 0x0f11, 0, d, disp, i, scale);
+            return;
+        }
+        mov(RDX, g(v.c, RDX));
+        shift(7, RDX, 1);
+        if (bytes == 1)
+            rm(0, false, 0x88, RDX, d, disp, i, scale, true);
+        else
+            rm(bytes == 2 ? 0x66 : 0, false, 0x89, RDX, d, disp, i, scale);
+    }
     void value(int id)
     {
         const Val& v = val(id);
         std::int64_t k;
-        if (Unit::may_leave(v.op) && v.op != V::stop)
+        if (Unit::may_leave(v) && v.op != V::stop)
             tick(v.state);
         switch (v.op) {
         case V::phi: case V::ki: case V::fmov: break;
@@ -668,10 +722,12 @@ struct X86 {
         case V::boxg: box_float(RAX, x(v.a, 0), RCX); done(id, RAX); break;
         case V::unbh: {
             const int a = g(v.a, RCX);
-            mov(RAX, a);
-            shift(7, RAX, 48);
-            alu_i(CMP, RAX, -1);
-            leave_if(NEq, v.state);
+            if (!v.sure) {
+                mov(RAX, a);
+                shift(7, RAX, 48);
+                alu_i(CMP, RAX, -1);
+                leave_if(NEq, v.state);
+            }
             const int d = dst(id, RAX);
             mov(d, a);
             shift(4, d, 16);
@@ -681,28 +737,36 @@ struct X86 {
         case V::unbg: {
             movi(RAX, -static_cast<std::int64_t>(anyw::float_offset));
             alu(ADD, RAX, g(v.a, RCX));
-            movi(RCX, static_cast<std::int64_t>(anyw::int_tag - anyw::float_offset));
-            alu(CMP, RAX, RCX);
-            leave_if(AE, v.state);
+            if (!v.sure) {
+                movi(RCX, static_cast<std::int64_t>(anyw::int_tag - anyw::float_offset));
+                alu(CMP, RAX, RCX);
+                leave_if(AE, v.state);
+            }
             const int d = dst(id, 0);
             to_x(d, RAX);
             done(id, d);
             break;
         }
         case V::small: {
+            if (v.sure)
+                break;
             const int a = g(v.a, RAX);
             rr(0, true, 0xf7, 0, a);
-            d32(1);
+            d32(v.imm != 0 ? INT32_MIN + 1 : 1);   // (sign-extended: bit 0 and all from the 31st up)
             leave_if(NEq, v.state);
             break;
         }
         case V::nn: case V::notzero: {
+            if (v.sure)
+                break;
             const int a = g(v.a, RAX);
             test(a, a);
             leave_if(E, v.state);
             break;
         }
         case V::ltype: {
+            if (v.sure)
+                break;
             const int a = g(v.a, RCX);
             mov(RAX, a);
             shift(5, RAX, 48);
@@ -715,6 +779,8 @@ struct X86 {
             break;
         }
         case V::cls: {
+            if (v.sure)
+                break;
             const int a = g(v.a, RCX);
             mov(RAX, a);
             shift(5, RAX, 48);
@@ -727,6 +793,8 @@ struct X86 {
             break;
         }
         case V::exact:
+            if (v.sure)
+                break;
             movi(RAX, std::int64_t{1} << 54);
             alu(ADD, RAX, g(v.a, RCX));
             movi(RCX, std::int64_t{1} << 55);
@@ -745,6 +813,8 @@ struct X86 {
                 alu_i(ADD, d, k);
                 leave_if(S, v.state);
                 done(id, d);
+            } else if (v.sure) {
+                break;
             } else if (imm(v.a, &k)) {
                 alu_i(CMP, g(v.b, RAX), k);
                 leave_if(BE, v.state);
@@ -762,6 +832,28 @@ struct X86 {
             bind(nan);
             break;
         }
+        case V::inside: {   // (by one comparison without sign)
+            const Unit::Span s = u.guards[static_cast<std::size_t>(v.imm)];
+            const int sh = val(v.a).ty == T::H ? 16 : 1;
+            int a = g(v.a, RCX);
+            if (s.lo != 0) {
+                movi(RAX, -(s.lo * (std::int64_t{1} << sh)));
+                alu(ADD, RAX, a);
+                a = RAX;
+            }
+            movi(RDX, static_cast<std::int64_t>(static_cast<std::uint64_t>(s.hi - s.lo) << sh));
+            alu(CMP, a, RDX);
+            leave_if(Ab, v.state);
+            break;
+        }
+        case V::wrap: {
+            const int d = dst(id, RAX);
+            mov(d, g(v.a, d));
+            shift(4, d, 63 - v.sh);
+            shift(v.imm != 0 ? 7 : 5, d, 63 - v.sh);
+            done(id, d);
+            break;
+        }
         case V::ne4: alu_i(CMP, g(v.a, RAX), 4); leave_if(E, v.state); break;
         case V::stop:
             rip(false, 0x83, 7, &snakehead::detail::interrupt_state, 1);
@@ -774,7 +866,9 @@ struct X86 {
             const int d = g(v.a, RCX);
             const bool known = imm(v.b, &k);
             const int i = known ? -1 : g(v.b, RAX);
-            if (v.sh == 2) {
+            if (v.sh >= K_I8) {
+                narrow(id, v, d, known, k, i);
+            } else if (v.sh == 2) {
                 if (!known) {
                     mov(RAX, i);
                     shift(5, RAX, 1);
@@ -798,7 +892,9 @@ struct X86 {
             const bool known = imm(v.b, &k);
             const int i = known ? -1 : g(v.b, RAX);
             std::int64_t y;
-            if (v.sh == 2) {
+            if (v.sh >= K_I8) {
+                narrow(id, v, d, known, k, i);
+            } else if (v.sh == 2) {
                 if (!known) {
                     mov(RAX, i);
                     shift(5, RAX, 1);

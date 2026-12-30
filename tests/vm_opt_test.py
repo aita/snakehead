@@ -13,10 +13,13 @@ import concurrent.futures
 import os
 import random
 import re
+import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import image_listing
 
 ROOT = Path(__file__).resolve().parent.parent
 MODES = [("1", "1"), ("1", "1,fail=2"), ("1", "3,fail=8"), ("5", "20"), ("5", "20,fail=64"), ("1", "2,nohoist"), ("1", "2,norecord"), ("1", "2,nocalls")]
@@ -199,6 +202,8 @@ class Program:
         if k == 9:
             return f"({a} {r.choice(['<<', '>>'])} {r.choice(['1', '3', '20', '(k % 9)'])})"
         if k == 10:
+            if not self.dynamic and r.random() < 0.5:
+                return f"int({r.choice(['us', 'js'])}[{self.index()}])"
             return f"ns[{self.index()}]"
         return f"(-{a})"
 
@@ -218,6 +223,8 @@ class Program:
         if k == 5:
             return f"({a} / {b})"
         if k == 6:
+            if not self.dynamic and r.random() < 0.4:
+                return f"float(ws[{self.index()}])"
             return f"fs[{self.index()}]"
         if k == 7:
             return f"(-{a})" if r.random() < 0.5 else f"abs({a})"
@@ -243,6 +250,9 @@ class Program:
             self.line(depth, f"i{r.randrange(3)} = {self.int_(2)}")
         elif k < 7:
             self.line(depth, f"x{r.randrange(3)} = {self.float_(2)}")
+        elif k == 7 and not self.dynamic and r.random() < 0.6:
+            name, how = r.choice([("us", "u8"), ("js", "i32"), ("ws", "f32")])
+            self.line(depth, f"{name}[{self.index()}] = {how}({self.float_(1) if how == 'f32' else self.int_(1)})")
         elif k == 7:
             self.line(depth, f"ns[{self.index()}] = {self.int_(1)}")
         elif k == 8:
@@ -295,7 +305,7 @@ class Program:
             def e(d: int) -> str:
                 while True:
                     text = self.int_(d) if result == "int" else self.float_(d)
-                    if not re.search(r"\b(ns|fs|bs|o|p)\b", text):
+                    if not re.search(r"\b(ns|fs|bs|us|js|ws|o|p)\b", text):
                         return re.sub(r"\b(i\d|k|x\d)\b", lambda m: r.choice(floats if m.group(0)[0] == "x" else ints), text)
             if r.random() < 0.6:
                 self.line(1 + self.at, f"if {r.choice(ints)} {r.choice(['<', '==', '>='])} {r.choice(['0', '3', '100'])}:")
@@ -345,6 +355,10 @@ class Program:
         self.line(1, "ns = [n * 3 for n in range(12)]")
         self.line(1, "fs = [n * 0.25 for n in range(12)]")
         self.line(1, "bs = [n % 3 == 0 for n in range(7)]")
+        if not self.dynamic:   # (lists of fixed widths)
+            self.line(1, "us: list[u8] = [u8(n * 30) for n in range(12)]")
+            self.line(1, "js: list[i32] = [i32(n * 400000000 - 2000000000) for n in range(11)]")
+            self.line(1, "ws: list[f32] = [f32(n * 0.3) for n in range(12)]")
         if self.calls:
             # (in dynamic code half of them from a dict of all sorts: nobody knows their class)
             held = self.dynamic and self.r.random() < 0.5
@@ -356,6 +370,8 @@ class Program:
         self.loop(2, self.r.choice([0, 1, 1, 2]))
         self.line(1, "except (IndexError, ZeroDivisionError, OverflowError, ValueError, TypeError) as e:")
         self.line(2, "print(type(e).__name__, e)")
+        if not self.dynamic:
+            self.line(1, "print([int(n) for n in us], [int(n) for n in js], [float(n) for n in ws])")
         # (a big int or a nan ends as itself; long ones are cut)
         if self.calls:
             self.line(1, "print(str(o.n)[:60], o.x, str(p.n)[:60], p.x)")
@@ -366,6 +382,8 @@ class Program:
     def text(self) -> str:
         if self.dynamic:
             self.out.append("# snakehead: dynamic")
+        else:
+            self.out.append("from snakehead import f32, i32, u8")
         if self.with_calls:
             self.helpers()
             self.calls = True
@@ -383,14 +401,31 @@ class Program:
         return "\n".join(self.out) + "\n"
 
 
-def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool) -> tuple[str, str]:
+# The image's notes (docs/design/typed-bytecode.md) made untrue: whatever they say, the program must do the same
+def lie(image: Path, r: random.Random) -> None:
+    data = bytearray(image.read_bytes())
+    for f in image_listing.read_image(bytes(data)).funcs:
+        pc = 0
+        while pc < len(f.code):
+            op = image_listing.OPS[f.code[pc] & 0xFF]
+            if op == "NOP" and f.code[pc] >> 16 != 0 and r.random() < 0.8:
+                tag, low, high, kind = r.randint(1, 3), r.choice([0, 0, 1, 9, 48, 63]), r.choice([0, 1, 4, 8, 20, 62, 63]), r.randint(0, 12)
+                reg = f.code[pc] >> 8 & 0xFF if r.random() < 0.6 else r.randrange(min(f.nregs, 256))
+                struct.pack_into("<I", data, f.code_at + 4 * pc, reg << 8 | (tag | (kind << 2 if tag == 2 else low << 2 | high << 8)) << 16)
+            pc += 1 + (2 if op in image_listing.TWO_WORDS else 1 if op in image_listing.ONE_WORD else 0)
+    image.write_bytes(data)
+
+
+def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool, more: str, notes: str) -> tuple[str, str]:
     r = random.Random(seed)
     src = tmp / f"loops_{seed}.py"
     src.write_text(list(EDGES.values())[-1 - seed].strip() + "\n" if seed < 0 else Program(r, seed % 2 == 1, seed % 4 >= 2).text())
     image = src.with_suffix(".shbc")
-    made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True, env=dict(os.environ, SNAKEHEAD_VM_NOTES="1") if notes else None)
     if made.returncode != 0:
         return "refused", made.stderr[-300:]
+    if notes == "lies":
+        lie(image, r)
 
     def run(jit: str, opt: str) -> tuple[int, str]:
         env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_VM_OPT"} | {"SNAKEHEAD_VM_JIT": jit} | ({"SNAKEHEAD_VM_OPT": opt} if opt else {})
@@ -402,7 +437,7 @@ def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool) -> tupl
     want = run("off", "")
     if want[0] == -99:
         return "slow", ""
-    for jit, opt in [("1", ""), *((j, o + ",lose" * lose) for j, o in MODES)]:
+    for jit, opt in [("1", ""), *([("1,kinds", "")] if notes else []), *((j, o + more + ",lose" * lose) for j, o in MODES)]:
         got = run(jit, opt)
         if got != want:
             lines = [(x, y) for x, y in zip(want[1].splitlines(), got[1].splitlines()) if x != y][:1]
@@ -418,13 +453,15 @@ def main() -> int:
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--keep", type=Path)
     ap.add_argument("--lose", action="store_true", help="a test of this test: each exit leaves a register out, so most programs must differ")
+    ap.add_argument("--more", default="", help="added to each mode: ,range,look,items say (docs/design/typed-bytecode.md)")
+    ap.add_argument("--notes", choices=["true", "lies"], default="", help="images with notes of ranges and kinds; lies: with untrue ones")
     a = ap.parse_args()
     count: dict[str, int] = {}
     with tempfile.TemporaryDirectory() as t, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         tmp = a.keep or Path(t)
         tmp.mkdir(parents=True, exist_ok=True)
         seeds = [*range(-len(EDGES), 0), *range(a.first, a.first + a.seeds)]   # (below 0: EDGES)
-        for seed, (what, why) in zip(seeds, pool.map(lambda s: check(s, a.snakehead, a.shvm, tmp, a.lose), seeds)):
+        for seed, (what, why) in zip(seeds, pool.map(lambda s: check(s, a.snakehead, a.shvm, tmp, a.lose, a.more, a.notes), seeds)):
             count[what] = count.get(what, 0) + 1
             if (what == "differs" and not a.lose) or (what == "refused" and (seed < 0 or count[what] == 1)):
                 print(f"seed {seed}: {what}: {why}")

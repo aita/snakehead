@@ -109,6 +109,7 @@ experiment (made to measure, not a part of a release); dropped.
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
 | The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | decided in part, not built | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
 | An optimising tier for hot loops, built to measure what it gives | experiment, off by default | [docs/design/opt-jit.md](docs/design/opt-jit.md) |
+| Item kinds and int ranges noted in the bytecode for the JIT, built to measure what they give | experiment, off by default | [docs/design/typed-bytecode.md](docs/design/typed-bytecode.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |

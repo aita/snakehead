@@ -101,7 +101,19 @@ u64 J_store(W* R, u32 ins);
 #define G_M(w) (w)
 #define G_T(w) (w)
 #define G_K(w) i64{0}
+#if defined(UNSAFE_INTS)   // (what the tests of ints cost at most: a build to measure, whose code is wrong for big ints)
+#define BOTH_SMALL(b, c) true
+#define ADD_OVER(b, c, r) (*(r) = static_cast<i64>(static_cast<u64>(b) + static_cast<u64>(c)), false)
+#define SUB_OVER(b, c, r) (*(r) = static_cast<i64>(static_cast<u64>(b) - static_cast<u64>(c)), false)
+#define MUL_OVER(b, c, r) (*(r) = static_cast<i64>(static_cast<u64>(b) * static_cast<u64>(c)), false)
+#define ANY_BIG(x) false
+#else
 #define BOTH_SMALL(b, c) likely((((b) | (c)) & 1) == 0)
+#define ADD_OVER(b, c, r) __builtin_add_overflow(b, c, r)
+#define SUB_OVER(b, c, r) __builtin_sub_overflow(b, c, r)
+#define MUL_OVER(b, c, r) __builtin_mul_overflow(b, c, r)
+#define ANY_BIG(x) (((x) & 1) != 0)
+#endif
 
 // (through a zeroed register: cvtsi2sd keeps the upper half, a false dependency on what was there)
 AI double to_double(i64 v)
@@ -131,9 +143,9 @@ STENCIL(SETG_T) { *reinterpret_cast<i64*>(H64(J_P)) = t; NEXT; }
 // compiled code)
 #define BINARY(B_, C_, NAME, ...) \
     STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); i64 r; if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) SLOW; __VA_ARGS__; t = r; REG(A).i = r; NEXT; }
-VARIANTS_BC(BINARY, ADDI, if (unlikely(__builtin_add_overflow(b, c, &r))) SLOW)
-VARIANTS_BC(BINARY, SUBI, if (unlikely(__builtin_sub_overflow(b, c, &r))) SLOW)
-VARIANTS_BC(BINARY, MULI, if (unlikely(__builtin_mul_overflow(b >> 1, c, &r))) SLOW)
+VARIANTS_BC(BINARY, ADDI, if (unlikely(ADD_OVER(b, c, &r))) SLOW)
+VARIANTS_BC(BINARY, SUBI, if (unlikely(SUB_OVER(b, c, &r))) SLOW)
+VARIANTS_BC(BINARY, MULI, if (unlikely(MUL_OVER(b >> 1, c, &r))) SLOW)
 VARIANTS_BC(BINARY, BAND, r = b & c)
 VARIANTS_BC(BINARY, BOR, r = b | c)
 VARIANTS_BC(BINARY, BXOR, r = b ^ c)
@@ -157,8 +169,8 @@ VARIANTS_BC(BINARY, MODI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) 
 VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) SLOW; r = static_cast<i64>(q << 1))
 // by a power of two: a mask or a shift, floored as Python's for a negative one too
 #define BY_POWER(B_) \
-    STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
-    STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
+    STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(ANY_BIG(b))) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
+    STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(ANY_BIG(b))) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
 BY_POWER(M) BY_POWER(T)
 VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) SLOW; r = (b >> (c >> 1)) & ~i64{1})
 VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) SLOW; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) SLOW)
@@ -260,7 +272,7 @@ VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCO
     { \
         const i64 a = REG(A).i, b = REG(B).i, c = REG(C).i; \
         i64 r; \
-        if (unlikely(((a | b | c) & 1) != 0 || STOP || __builtin_add_overflow(a, c, &r))) \
+        if (unlikely(ANY_BIG(a | b | c) || STOP || ADD_OVER(a, c, &r))) \
             EXIT; \
         t = r; \
         REG(A).i = r; \
@@ -685,6 +697,17 @@ LISTSET_IF(LSETW_MT, ANY_CHANGE, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + 
 LISTSET_IF(LSETW_MF, ANY_CHANGE, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
 LISTSET_IF(LSETW_TM, ANY_CHANGE, t, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
 LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
+// (a list of a fixed width whose kind a note in the bytecode says: the list's type is asked; docs/design/typed-bytecode.md)
+#define OTHER_KIND unlikely(reinterpret_cast<u64>(l->type) != H64(J_P))
+#define NARROW_GET(NAME, T, SCALE) LISTGET_IF(M, M, NAME, OTHER_KIND, t = static_cast<i64>(*reinterpret_cast<const T*>(d + SCALE)) * 2; REG(A).i = t)
+NARROW_GET(LGETV_I8, signed char, (at >> 1)) NARROW_GET(LGETV_U8, unsigned char, (at >> 1))
+NARROW_GET(LGETV_I16, short, at) NARROW_GET(LGETV_U16, unsigned short, at)
+NARROW_GET(LGETV_I32, int, at * 2) NARROW_GET(LGETV_U32, unsigned, at * 2)
+LISTGET_IF(M, M, LGETV_F32, OTHER_KIND, f = static_cast<double>(*reinterpret_cast<const float*>(d + at * 2)); REG(A).f = f)
+LISTSET_IF(LSETV_8, OTHER_KIND, REG(B).i, *reinterpret_cast<unsigned char*>(d + (at >> 1)) = static_cast<unsigned char>(REG(C).i >> 1))
+LISTSET_IF(LSETV_16, OTHER_KIND, REG(B).i, *reinterpret_cast<unsigned short*>(d + at) = static_cast<unsigned short>(REG(C).i >> 1))
+LISTSET_IF(LSETV_32, OTHER_KIND, REG(B).i, *reinterpret_cast<unsigned*>(d + at * 2) = static_cast<unsigned>(REG(C).i >> 1))
+LISTSET_IF(LSETV_F32, OTHER_KIND, REG(B).i, *reinterpret_cast<float*>(d + at * 2) = static_cast<float>(REG(C).f))
 #define LISTAPPEND(NAME, STORE) LISTAPPEND_IF(NAME, false, STORE)
 #define LISTAPPEND_IF(NAME, REFUSED, STORE) \
     STENCIL(NAME) \

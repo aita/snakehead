@@ -823,6 +823,7 @@ type fc = {
   mutable top : int;
   mutable maxreg : int;
   mutable nparams : int;   (* its parameters and captures, the first registers *)
+  mutable found : Semantic.Ranges.result option;  (* the ranges of its locals, for the notes *)
   mutable rebound : int list;  (* the variables that several of its statements assign (where the image is verified) *)
   mutable fresh : int;  (* a register that holds nothing yet: the next [into] may use it (chain_operand); -1: none *)
   mutable lines : (int * int) list;  (* reversed *)
@@ -838,7 +839,7 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0;
+let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; found = None; rebound = []; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
@@ -872,6 +873,24 @@ let reg_check loc r = if r > 255 then unsupported loc "a function that needs mor
    too, as the collector may run where the call returns) *)
 let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
 let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+
+(* Notes for the VM's optimising tier, an experiment (docs/design/typed-bytecode.md): what is known of a register that no instruction
+   says, in a NOP (runtime/vm/jit/opt_range.inc has the form). The VM believes none of them *)
+let notes = Sys.getenv_opt "SNAKEHEAD_VM_NOTES" <> None
+let note_range (r : Semantic.Ranges.range) =
+  match r with
+  | { lo = Fin lo; hi = Fin hi; _ } when Semantic.Ranges.in_small r && notes ->
+    let module B = Syntax.Bigint in
+    let rec bits n p = if p n then n else bits (n + 1) p in
+    let low = if B.sign lo >= 0 then 0 else 1 + bits 0 (fun n -> B.compare (B.neg (B.pow2 n)) lo <= 0) in
+    let high = bits 0 (fun n -> B.compare hi (B.pow2 n) < 0) in
+    if low > 48 || high > 48 then None else Some ((low lsl 2) lor (high lsl 8))
+  | _ -> None
+let note_local fc (v : var) =
+  Option.bind fc.found (fun found ->
+      match Semantic.Ranges.type_range v.vty with
+      | Some r -> note_range r
+      | None -> Option.bind (Semantic.Ranges.local found v) (fun (i : Semantic.Ranges.info) -> note_range i.range))
 
 (* a jump to patch: its position *)
 let jump fc o a =
@@ -3529,6 +3548,7 @@ and stmt fc (s : stmt) =
      let jf = here fc in
      abc fc (if up then "JFLTI" else "JFGTI") i n 0;
      word fc 0;
+     (match note_local fc v with Some x -> abx fc "NOP" i (x lor 3) | None -> ());
      let top = here fc in
      (match v.vglobal with None -> abc fc "MOV" (reg_of loc fc v) i 0 | Some _ -> abx fc "SETG" i (global_index loc v));
      let lp = { breaks = []; conts = []; finally_depth = List.length fc.finallies } in
@@ -4167,6 +4187,18 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
         abc fc "NEWTUP" r r 1;
         word fc (tuple_type A.no_loc (cell_ty v))
       end) own;
+  let loops = List.exists (fun s -> fold_stmt (fun acc (s : stmt) -> acc || match s.s with While _ | ForRange _ | ForList _ -> true | _ -> false) false s) body in
+  if notes && loops then begin
+    fc.found <- Some (Semantic.Ranges.analyse ~params:pvars body);
+    List.iter (fun (v : var) ->
+        match Hashtbl.find_opt fc.vars v.vid with
+        | Some r when not v.boxed && v.vglobal = None ->
+          (match note_local fc v with Some n -> abx fc "NOP" r (n lor 1) | None -> ());
+          (match base_ty v.vty with
+           | TList e -> (match narrow_kind e with Some k -> abx fc "NOP" r ((k lsl 2) lor 2) | None -> ())
+           | _ -> ())
+        | _ -> ()) (List.rev vars)
+  end;
   stmts fc body;
   abc fc "RET0" 0 0 0;
   (fc, n0 + List.length params)

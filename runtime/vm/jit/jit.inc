@@ -1172,10 +1172,27 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 // -- one function's compile ---------------------------------------------------------------------------
 
 // The optimising tier (opt.inc), an experiment: off unless SNAKEHEAD_VM_OPT is set
+inline const GcType* narrow_type(int kind)
+{
+    switch (kind) {
+    case K_I8: return &ListObject<std::int8_t>::gc_type;
+    case K_U8: return &ListObject<std::uint8_t>::gc_type;
+    case K_I16: return &ListObject<std::int16_t>::gc_type;
+    case K_U16: return &ListObject<std::uint16_t>::gc_type;
+    case K_I32: return &ListObject<std::int32_t>::gc_type;
+    case K_U32: return &ListObject<std::uint32_t>::gc_type;
+    case K_F32: return &ListObject<float>::gc_type;
+    default: return nullptr;   // (none is so)
+    }
+}
 struct Opt {
+    bool noted_kinds = false;     // the baseline too takes the notes of lists' kinds (SNAKEHEAD_VM_JIT=kinds)
     std::uint32_t after = 0;      // the second count's rounds; 0: the tier is off
     std::uint32_t fail = 0;       // a test of the tests: every so many guards (a power of two), one fails on purpose
     bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false, inlines = true;
+    bool range = false, notes = false, looks = false, kinds = false, items = false, believes = false;
+    std::uint64_t needless = 0;
+    std::uint32_t unsafe = 0;     // the tests left out though they may fail, by kind (Unit::check_kind): what they cost at most. WRONG code
     std::uint32_t guards = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;
@@ -1208,6 +1225,16 @@ struct Compiler {
 
     explicit Compiler(const Func* f) : fn(f), im(f->image) {}
 
+    // the kind of the fixed-width list that a note at the function's start says a register holds (docs/design/typed-bytecode.md); -1: none
+    int noted_kind(std::uint32_t r) const
+    {
+        if (!opt.noted_kinds)
+            return -1;
+        for (std::uint32_t pc = 0; pc < fn->ncode && (fn->code[pc] & 0xff) == NOP; pc++)
+            if (const std::uint32_t x = fn->code[pc] >> 16; opA(fn->code[pc]) == r && (x & 3) == 2 && x >> 2 >= K_I8 && x >> 2 <= K_F32)
+                return static_cast<int>(x >> 2);
+        return -1;
+    }
     static std::uint64_t reg(std::uint32_t r) { return r * sizeof(Word); }
     static bool imm32(std::uint64_t w) { const auto i = static_cast<std::int64_t>(w); return i >= INT32_MIN && i <= INT32_MAX; }
     // an int operand's constant word a stencil takes as an immediate (each use sign-extends it or
@@ -1890,8 +1917,29 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
-    case LGETV: helper(pc, &h_lgetv, a); break;
-    case LSETV: helper(pc, &h_lsetv, 256); break;
+    case LGETV: {
+        const int kind = noted_kind(b);
+        static constexpr StencilId t[] = {ST_LGETV_I8_MM, ST_LGETV_U8_MM, ST_LGETV_I16_MM, ST_LGETV_U16_MM, ST_LGETV_I32_MM, ST_LGETV_U32_MM, ST_LGETV_F32_MM};
+        if (kind < 0) {
+            helper(pc, &h_lgetv, a);
+            break;
+        }
+        emit(t[kind - K_I8], pc).v[H_P] = reinterpret_cast<std::uint64_t>(narrow_type(kind));
+        if (kind == K_F32)
+            wrote_f(a);
+        else
+            wrote_t(a);
+        break;
+    }
+    case LSETV: {
+        const int kind = noted_kind(a);
+        static constexpr StencilId t[] = {ST_LSETV_8, ST_LSETV_8, ST_LSETV_16, ST_LSETV_16, ST_LSETV_32, ST_LSETV_32, ST_LSETV_F32};
+        if (kind < 0)
+            helper(pc, &h_lsetv, 256);
+        else
+            emit(t[kind - K_I8], pc).v[H_P] = reinterpret_cast<std::uint64_t>(narrow_type(kind));
+        break;
+    }
     case DGET: helper(pc, &h_dget, a); break;
     case DSET: helper(pc, &h_dset, 256); break;
     case DIN: helper(pc, &h_din, a); break;
@@ -2381,6 +2429,7 @@ void start()
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
     if (!asked)
         opt_options(std::getenv("SNAKEHEAD_VM_OPT"));
+        opt.noted_kinds = v != nullptr && std::strstr(v, "kinds") != nullptr;
     if (v == nullptr || asked)
         return;
     asked = true;
@@ -2392,7 +2441,7 @@ void start()
         cache.stats = true;
         v += v[5] == ',' ? 6 : 5;
     }
-    if (*v != '\0')
+    if (*v != '\0' && *v != 'k')   // (kinds alone: the threshold as it is)
         threshold = static_cast<std::uint32_t>(std::max(1, std::atoi(v)));
 }
 

@@ -27,7 +27,8 @@ enum class V : std::uint8_t {
     fadd, fsub, fmul, fdiv, fneg, fabs, fsqrt,
     i2f, f2i, h2i, i2h, cmpi, cmpf,
     fmov, bitf, fbit, boxh, boxg, boxb,
-    unbh, unbg, small, nn, ltype, cls, hasbit, exact, idx, notzero, fnotzero, ne4, stop,     // tests
+    unbh, unbg, small, nn, ltype, cls, hasbit, exact, idx, notzero, fnotzero, ne4, inside, stop,     // tests
+    wrap,                      // an int cut to `sh` bits, `imm` 1 signed
     size, data, lde, ste, ldf, stf, ldg, stg, ldk, app,
 };
 enum Cond : std::uint8_t { EQ, NE, LT, LE, GT, GE };
@@ -40,9 +41,10 @@ struct Val {
     std::uint8_t sh = 0;       // a shift, a condition, or an element's kind (0: a word, 1: a float, 2: a bool's byte)
     int a = -1, b = -1, c = -1;
     std::int64_t imm = 0;
+    std::uint8_t c_known = 0;  // a % or //: 1 its left side is not negative, 2 and below 2 ** 31
     int state = -1;            // a test's
     int block = -1;
-    bool dead = false;
+    bool sure = false;         // a test that cannot fail: no test is written, and no state is kept
 };
 struct State {
     std::vector<Inlined> frames;   // the outermost first
@@ -69,7 +71,7 @@ struct LoopInfo {
     std::vector<std::uint8_t> writes;   // by memory class
 };
 // what of memory a load reads and a store changes: a list's size and place, its elements by kind, globals, fields by offset
-enum : int { m_head, m_word, m_float, m_bool, m_global, m_field, m_classes = m_field + 260 };
+enum : int { m_head, m_word, m_float, m_bool, m_global, m_field, m_narrow = m_field + 260, m_classes };
 
 enum Need : std::uint8_t { dead, word, as_int, as_float, as_any, mixed };   // how a VM register is read next
 
@@ -253,6 +255,8 @@ struct Unit {
         case NEWLIST: case NEWTUP: case JOIN: window(b, c, word); e.def = static_cast<int>(a); break;
         case LGET: case LGETI: case LGETF: case LGETB: case LGETR: e.use(b, word); e.use(c, as_int); e.def = static_cast<int>(a); break;
         case LSET: case LSETR: e.use(a, word); e.use(b, as_int); e.use(c, word); break;
+        case LGETV: e.use(b, word); e.use(c, as_int); e.def = static_cast<int>(a); break;
+        case LSETV: e.use(a, word); e.use(b, as_int); e.use(c, word); break;
         case LSETI: case LSETB: e.use(a, word); e.use(b, as_int); e.use(c, as_int); break;
         case LSETF: e.use(a, word); e.use(b, as_int); e.use(c, as_float); break;
         case LAPPEND: case LAPPENDR: e.use(a, word); e.use(b, word); break;
@@ -371,11 +375,26 @@ struct Unit {
     static bool is_test(V op) { return (op >= V::unbh && op <= V::stop) || op == V::app; }
     // (they compute, and leave where the result does not fit)
     static bool may_leave(V op) { return (op >= V::add && op <= V::abs) || op == V::f2i || op == V::i2h || op == V::fsqrt || is_test(op); }
+    static bool may_leave(const Val& v) { return !v.sure && may_leave(v.op); }
+    // the kinds of tests, to measure what they cost: 1 an overflow, 2 an int's word that may be a big int's, 4 an Any's type, 8 a list's or an
+    // object's type, 16 an index
+    static std::uint32_t check_kind(const Val& v)
+    {
+        switch (v.op) {
+        case V::add: case V::sub: case V::mul: case V::neg: case V::abs: case V::i2h: return 1;
+        case V::small: return 2;
+        case V::unbh: case V::unbg: return 4;
+        case V::ltype: case V::cls: case V::nn: return 8;
+        case V::idx: return v.a >= 0 ? 16 : 0;
+        default: return 0;
+        }
+    }
+    static int kind_class(int kind) { return kind >= K_I8 ? int{m_narrow} : m_word + kind; }
     static int reads(const Val& v)
     {
         switch (v.op) {
         case V::size: case V::data: return m_head;
-        case V::lde: return m_word + v.sh;
+        case V::lde: return kind_class(v.sh);
         case V::ldg: return m_global;
         case V::ldf: return m_field + static_cast<int>(v.imm / 8);
         default: return -1;
@@ -396,7 +415,8 @@ struct Unit {
                     return k;
         }
         v.block = cur;
-        if (may_leave(v.op) && v.state < 0)
+        v.sure = v.sure || (opt.unsafe & check_kind(v)) != 0;
+        if (may_leave(v) && v.state < 0)
             v.state = state();
         vals.push_back(v);
         const int id = static_cast<int>(vals.size()) - 1;
@@ -479,7 +499,8 @@ struct Unit {
             if (ty == T::A || ty == T::W) {
                 if (constant(v))
                     return (val(v).imm & 1) == 0 ? ki(val(v).imm, T::I) : -1;
-                return un(V::small, T::I, v);
+                // (what comes out of a list or an object is taken to be from 0 to 2 ** 30 - 1 at first: the same one test)
+                return put({.op = V::small, .ty = T::I, .a = v, .imm = opt.items && loop->asked <= 2 && (val(v).op == V::lde || val(v).op == V::ldf || val(v).op == V::ldg) ? 1 : 0});
             }
             if (ty == T::H)
                 return constant(v) ? ki(val(v).imm >> 15, T::I) : un(V::h2i, T::I, v);
@@ -802,7 +823,7 @@ struct Unit {
         const int n = un(V::size, T::I, l), d = un(V::data, T::W, l);
         const int k = bin(V::idx, T::I, i, n);
         put({.op = V::ste, .sh = static_cast<std::uint8_t>(kind), .a = d, .b = k, .c = v});
-        changes(m_word + kind);
+        changes(kind_class(kind));
     }
     void append(int l, int v, int kind)
     {
@@ -1186,7 +1207,34 @@ struct Unit {
         case LAPPENDB: { const int l = list(a); append(l, get(b, T::I), 2); return true; }
         case LLEN: set(a, un(V::size, T::I, list(b))); return true;
         case NOTNONE: case CHECK: un(V::notzero, T::none, get(a, T::W)); return true;
+        case LGETV: {   // (a list of a fixed-width type, or of whatever kind its object says)
+            const int kind = list_kind(b);
+            if (kind < 0)
+                return false;
+            const int l = kept_list(b, kind), i = get(c, T::I);
+            loaded(a, element(l, i, kind, kind == K_F || kind == K_F32 ? T::F : kind == K_I ? T::W : T::I), next);
+            return true;
+        }
+        case LSETV: {
+            const int kind = list_kind(a);
+            if (kind < 0)
+                return false;
+            const int l = kept_list(a, kind), i = get(b, T::I);
+            store_element(l, i, get(c, kind == K_F || kind == K_F32 ? T::F : T::I), kind);
+            return true;
+        }
         case CALLN:
+            if (opt.kinds && im->natives[w] == native_named("fixed.op")) {   // (a value cut to a width)
+                const int how = reg(a + 2);
+                if (how < 0 || !constant(how) || val(how).imm >> 5 != 11)
+                    return false;
+                static constexpr std::uint8_t bits[] = {8, 16, 32, 0, 8, 16, 32, 0};
+                const auto width_ = static_cast<std::uint32_t>(val(how).imm >> 1 & 7);
+                if (bits[width_] == 0)
+                    return false;
+                set(a, put({.op = V::wrap, .ty = T::I, .sh = bits[width_], .a = get(a, T::I), .imm = width_ < 4 ? 1 : 0}));
+                return true;
+            }
             if (!is_sqrt(im, w))
                 return false;
             set(a, un(V::fsqrt, T::F, get(a, T::F)));   // (its test: not negative, no nan)
@@ -1247,6 +1295,36 @@ struct Unit {
         default: return false;
         }
     }
+    // the kind of the fixed-width list in a register: by its note, or of the object that is there now; -1: not known
+    int list_kind(std::uint32_t r)
+    {
+        if (!opt.kinds)
+            return -1;
+        if (const auto n = of_register.find(base + r); opt.notes && n != of_register.end() && n->second.kind != 0)
+            return n->second.kind <= K_F32 ? n->second.kind : -1;
+        const int v = reg(r) == -1 ? -1 : plain(reg(r));
+        if (v >= 0 && val(v).op != V::entry && val(v).op != V::phi)
+            return -1;
+        const auto at_ = v < 0 ? base + r : static_cast<std::uint32_t>(val(v).imm);
+        if (!opt.looks || at_ >= loop->fn->nregs || need_at(loop->pc, at_) != word || (R[at_].u >> 48) != 0 || R[at_].u < 8 || (R[at_].u & 7) != 0)
+            return -1;
+        for (int k = K_I8; k <= K_F32; k++)
+            if (R[at_].p->type == kind_type(k))
+                return k;
+        return -1;
+    }
+    static const GcType* kind_type(int kind)
+    {
+        switch (kind) {
+        case K_I: return &ListObject<Int>::gc_type;
+        case K_F: return &ListObject<double>::gc_type;
+        default: return narrow_type(kind);
+        }
+    }
+    int kept_list(std::uint32_t r, int kind) { return put({.op = V::cls, .ty = T::W, .a = get(r, T::W), .imm = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(kind_type(kind)))}); }
+
+#include "opt_range.inc"
+
     std::vector<Edge> returned;    // the ways out of the function taken in, and what each returns
     std::vector<int> results;
 
@@ -1564,7 +1642,7 @@ struct Unit {
                     const int m = reads(v);
                     if (m >= 0 && info.writes[static_cast<std::size_t>(m)] != 0)
                         can = false;
-                    if (m >= 0 || may_leave(v.op))
+                    if (m >= 0 || may_leave(v))
                         for (const int latch : info.latches)
                             can &= dominates(static_cast<int>(bi), latch);
                     if (!can)
@@ -1608,7 +1686,7 @@ struct Unit {
         for (std::size_t b = 0; b < blocks.size(); b++) {
             const Block& x = blocks[b];
             for (const int v : x.ins)
-                if (root(val(v).op))
+                if (root(val(v).op) && !(val(v).sure && is_test(val(v).op)))
                     mark(v);
             mark(x.ta);
             mark(x.tb);
@@ -1629,7 +1707,7 @@ struct Unit {
             mark(val(v).a);
             mark(val(v).b);
             mark(val(v).c);
-            if (may_leave(val(v).op))
+            if (may_leave(val(v)))
                 mark_state(val(v).state);
             for (const auto& [x, s] : args[static_cast<std::size_t>(v)])
                 mark(x);
@@ -1714,6 +1792,8 @@ struct Unit {
         for (std::uint32_t r = 0; r < nregs; r++)
             if (need(loop->pc, r) == as_int && (R[r].i & 1) != 0)
                 return refuse("a big int");
+        if (opt.notes)
+            read_notes();
         for (int k = 0; k < 20; k++) {
             if (!translate())
                 return false;
@@ -1724,6 +1804,11 @@ struct Unit {
             return refuse("no types found");
         if (opt.hoists)
             hoist();
+        if (opt.range || opt.notes) {   // (after it: what the loop only reads is tested before it, and has a guard there)
+            ranges();
+            if (opt.hoists && needless != 0)
+                hoist();
+        }
         sweep();
         resolve();
         return why.empty();
@@ -1735,7 +1820,7 @@ struct Unit {
     {
         static const char* const ops[] = {"phi", "entry", "ki", "kf", "add", "sub", "mul", "and", "or", "xor", "shl", "shr", "mod", "div", "neg", "abs", "fadd", "fsub", "fmul", "fdiv", "fneg", "fabs",
                                           "fsqrt", "i2f", "f2i", "h2i", "i2h", "cmpi", "cmpf", "fmov", "bitf", "fbit", "boxh", "boxg", "boxb", "unbh", "unbg", "small", "nn", "ltype", "cls", "hasbit", "exact", "idx", "notzero", "fnotzero",
-                                          "ne4", "stop", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app"};
+                                          "ne4", "inside", "stop", "wrap", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app"};
         static const char* const types[] = {"", ":I", ":B", ":H", ":F", ":G", ":A", ":W"};
         const auto name = [&](int v) { return v < 0 ? std::string() : " v" + std::to_string(v); };
         std::string s = "loop at " + std::to_string(loop->pc) + " of " + std::string(fn->name) + (why.empty() ? "" : ", refused: " + why) + "\n";
@@ -1849,6 +1934,7 @@ const void* optimise(Word* R, Frame* fr, OptLoop* loop)
     }
     opt.loops++;
     opt.bytes += loop->size;
+    opt.needless += u.needless;
     for (const void* x : u.assumes)
         assumed.emplace(x, loop);
     loop->fails = 200;
@@ -1860,12 +1946,14 @@ const void* optimise(Word* R, Frame* fr, OptLoop* loop)
 void print_opt_stats()
 {
     snakehead::write_line(snakehead::Stream::err, "opt: " + std::to_string(opt.loops) + " loops compiled, " + std::to_string(opt.refused) + " refused, " + std::to_string(opt.dropped) + " dropped, "
-                          + std::to_string(opt.bytes) + " bytes, " + std::to_string(opt.nanoseconds / 1000) + " us");
+                          + std::to_string(opt.bytes) + " bytes, " + std::to_string(opt.nanoseconds / 1000) + " us, " + std::to_string(opt.needless) + " tests needless");
 }
 
 // SNAKEHEAD_VM_OPT: the rounds of a loop in the baseline's code before it is asked for, twice (1000 say), then any of
 // ,dump ,stats ,fail=N, and to measure what each part gives: ,nohoist ,norecord ,nocalls ,count (the count and the record alone);
-// ,lose leaves a register out of each exit, which the tests must notice
+// ,range: the unit's own ranges; ,notes: the bytecode's notes of ranges and kinds of lists; ,look: a list's kind by the object there (opt_range.inc); ,items: items and
+// fields taken to be small and not negative;
+// ,believe: notes neither proven nor tested, which the tests must notice; ,lose leaves a register out of each exit, which the tests must notice
 void opt_options(const char* v)
 {
     if (v == nullptr)
@@ -1878,6 +1966,14 @@ void opt_options(const char* v)
     opt.inlines = std::strstr(v, "nocalls") == nullptr;
     opt.lose = std::strstr(v, "lose") != nullptr;
     opt.count = std::strstr(v, "count") != nullptr;
+    opt.range = std::strstr(v, "range") != nullptr;
+    opt.notes = std::strstr(v, "notes") != nullptr;
+    opt.looks = std::strstr(v, "look") != nullptr;
+    opt.believes = std::strstr(v, "believe") != nullptr;
+    opt.items = std::strstr(v, "items") != nullptr;
+    opt.kinds = opt.notes || opt.looks;
+    if (const char* f = std::strstr(v, "unsafe="))
+        opt.unsafe = static_cast<std::uint32_t>(std::atoi(f + 7));
     if (const char* f = std::strstr(v, "fail="))
         opt.fail = std::bit_ceil(static_cast<std::uint32_t>(std::max(1, std::atoi(f + 5))));
 }
