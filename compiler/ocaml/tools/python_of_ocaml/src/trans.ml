@@ -15,6 +15,7 @@ let rt_used = ref SS.empty and mods_used : (string, modinfo) Hashtbl.t = Hashtbl
 let rt s = rt_used := SS.add s !rt_used; s
 let std s = std_used := SS.add s !std_used; s
 let rt_defs : (string, unit) Hashtbl.t = Hashtbl.create 200       (* what ocaml_rt.py defines *)
+let rt_generic : (string, unit) Hashtbl.t = Hashtbl.create 200    (* ... with type parameters *)
 
 (* A module's name in Python, unless a value of this module is one: then the import gives it another *)
 let module_aliases : (string, string) Hashtbl.t = Hashtbl.create 8
@@ -25,7 +26,10 @@ let qualify m n = if m.mname = !out_mod.mname then n else (Hashtbl.replace mods_
 (* The classes of polymorphic variants, of all modules together (poly.py): the tag, and whether it holds a value *)
 let poly : (string, bool) Hashtbl.t = Hashtbl.create 32
 let poly_used = ref false
-let poly_class tag holds = Hashtbl.replace poly tag (holds || Option.value (Hashtbl.find_opt poly tag) ~default:false); poly_used := true; "poly." ^ class_name tag
+(* (a tag with a value and the tag alone are two classes: no type has both) *)
+let poly_class tag holds =
+  let c = class_name tag ^ (if holds then "_of" else "") in
+  Hashtbl.replace poly c holds; poly_used := true; "poly." ^ c
 
 (* -- types ----------------------------------------------------------------------------------- *)
 
@@ -451,6 +455,7 @@ let note_start f args = match f.exp_desc with
   | _ when not (std_ident f = Some "Array.make" || match f.exp_desc with Texp_ident (p, _, _) -> List.mem (Path.last p) [ "fold_left"; "fold_right"; "fold"; "fold_left2"; "fold_right2" ] | _ -> false) -> ()
   | _ ->
     let start = match f.exp_desc, args with
+      | _ when std_ident f = Some "Option.fold" -> List.find_opt (fun (l, _) -> l = Asttypes.Labelled "none") args
       | Texp_ident (p, _, _), _ when Path.last p = "fold_left" || Path.last p = "fold_left2" -> List.nth_opt args 1
       | _ -> List.nth_opt (List.rev args) 0 in
     match start with
@@ -612,14 +617,33 @@ let rec hashable visiting t =
           | _ -> false)
        | _ -> false)
 
-(* OCaml's ( == ) of a union's values: Python's `is` is between two objects of one class *)
+(* Whether Snakehead holds a value of the type without an object: a class of such fields alone has no identity there *)
+let rec held_by_value seen t =
+  match fst (head t) with
+  | "int" | "char" | "bool" | "float" | "int64" | "Stdlib.Int64.t" -> true
+  | _ ->
+    match desc t with
+    | T.Tconstr (p, _, _) ->
+      (match type_of_path p with
+       | User (_, _, { kind = Enum _; _ }) -> true
+       | User (m, n, { kind = Record _; decl = { type_kind = T.Type_record (ls, _); type_params = []; _ }; _ }) when not (List.mem (m.mname, n) seen) ->
+         List.for_all (fun (l : T.label_declaration) -> l.ld_mutable = Asttypes.Immutable && within m (fun () -> held_by_value ((m.mname, n) :: seen) l.ld_type)) ls
+       | _ -> false)
+    | _ -> false
+
+(* OCaml's ( == ) of a union's values: Python's `is` is between two objects of one class. A constructor held by value is
+   compared by it: what the compiler asks == of is whether anything changed *)
 let same_object t : string option =
   let text = ty t in
   let parts = match desc t with
     | T.Tconstr (p, args, _) when fst (head t) <> "option" ->
       (match type_of_path p with
-       | User (m, _, ({ kind = Union (_ :: _ :: _ as cs); _ } as i)) -> List.map2 (fun s (_, c) -> (s, c.fields = [])) (split_union (union_text m i cs args)) cs
-       | Other "list" -> [ (rt "Cons", false); (rt "Nil", true) ]
+       | User (m, _, ({ kind = Union (_ :: _ :: _ as cs); _ } as i)) ->
+         let ds = match i.decl.type_kind with T.Type_variant (l, _) -> l | _ -> [] in
+         List.map2 (fun s ((_, c), (d : T.constructor_declaration)) ->
+             (s, if c.fields = [] then "True" else if within m (fun () -> List.for_all (held_by_value []) (tuple_args d.cd_args)) then "a == b" else "a is b"))
+           (split_union (union_text m i cs args)) (List.combine cs ds)
+       | Other "list" -> [ (rt "Cons", "a is b"); (rt "Nil", "True") ]
        | _ -> [])
     | _ -> [] in
   if parts = [] then None
@@ -628,8 +652,8 @@ let same_object t : string option =
         let cls s = match String.index_opt s '[' with Some i -> String.sub s 0 i | None -> s in
         let vars = List.sort_uniq compare (List.filter (fun v -> v <> "object") (List.map ty (tvars t []))) in
         [ B (strf "def %s(a: %s, b: %s) -> bool:" (generic n vars) text text,
-             List.map (fun (s, constant) ->
-                 B (strf "if isinstance(a, %s) and isinstance(b, %s):" (cls s) (cls s), [ L (if constant then "return True" else "return a is b") ])) parts
+             List.map (fun (s, test) ->
+                 B (strf "if isinstance(a, %s) and isinstance(b, %s):" (cls s) (cls s), [ L ("return " ^ test) ])) parts
              @ [ L "return False" ]) ]))
 
 (* the mix function of a type, made once; its name is reserved before its body, for recursive types *)
@@ -662,7 +686,8 @@ and mix_body loc t : block option =
   | _ ->
     match class_of t with
     | Number when fst (head t) = "float" -> atomic (rt "hash_mix_double") "v"
-    | Number | Bool -> atomic (rt "hash_mix_int") "v"
+    | Bool -> atomic (rt "hash_mix_int") "(1 if v else 0)"
+    | Number -> atomic (rt "hash_mix_int") "v"
     | Bytes -> atomic (rt "hash_mix_string") "v"
     | Unknown -> None
     | Pointer ->
@@ -924,7 +949,9 @@ let inlined = [ "List.mem"; "List.memq"; "List.assoc_opt"; "List.assq_opt"; "Lis
 let std_defined n =
   not (List.mem n inlined) &&
   let n = match n with "@" -> "append" | "**" -> "power" | n -> n in
-  Hashtbl.mem rt_defs (String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) n))
+  let py = String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) n) in
+  (* (a generic one says no types as a value: a function with them calls it) *)
+  Hashtbl.mem rt_defs py && not (Hashtbl.mem rt_generic py)
 
 (* an operator, or a function of functions (whose arguments come in another order), as a value *)
 let eta e = match std_ident e with
@@ -1850,6 +1877,8 @@ and stdcall ?result ~params env n f args : block * pe =
      | Bytes -> two (fun a b -> call ~k:Const (rt "compare_bytes") [ a; b ])
      | _ -> let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const c [ a; b ]))
   | ("min" | "max"), _ when first_type () = Number -> two (fun a b -> call ~k:Const n [ a; b ])
+  | ("min" | "max"), _ when first_type () = Bytes || first_type () = Pointer ->
+    let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const (rt (n ^ "_of")) [ a; b; atom c ])
   | "!", [ r ] ->
     (match r.exp_desc with
      | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = RefVar; _ } -> true | _ -> false) -> ([], atom ~k:Read (Option.get (find_var env i)).py)
@@ -2419,7 +2448,7 @@ and pattern env guards (p : pattern) : string =
   match p.pat_desc with
   | Tpat_any -> "_"
   | Tpat_var (id, _, _) -> bind_pattern env id p.pat_type
-  | Tpat_alias (q, id, _, _) -> let s = sub q in let n = bind_pattern ~part:(match q.pat_desc with Tpat_or _ -> s | _ -> "") env id p.pat_type in if s = "_" then n else (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s) ^ " as " ^ n
+  | Tpat_alias (q, id, _, _) -> let s = sub q in let n = bind_pattern ~part:(if s = "_" then "" else s) env id p.pat_type in if s = "_" then n else (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s) ^ " as " ^ n
   | Tpat_constant (Const_float _ as c) ->
     let e = const_expr p.pat_loc c in
     (* a float Python can write as a literal is one; nan and infinity are a test *)

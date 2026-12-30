@@ -1826,6 +1826,14 @@ def any_key(x: Any) -> bytes:
     raise InvalidArgument(b"compare: functional value")
 
 
+def min_of[A](a: A, b: A, cmp: Callable[[A, A], int]) -> A:
+    return a if cmp(a, b) <= 0 else b
+
+
+def max_of[A](a: A, b: A, cmp: Callable[[A, A], int]) -> A:
+    return a if cmp(a, b) >= 0 else b
+
+
 def hash_any(x) -> int:
     return _hash_any(x, 10, set())
 

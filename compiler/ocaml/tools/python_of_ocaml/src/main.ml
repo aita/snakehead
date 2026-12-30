@@ -155,12 +155,9 @@ let rec module_ ?names m : string =
 
 let poly_module () =
   let tags = List.sort compare (Hashtbl.fold (fun t h acc -> (t, h) :: acc) poly []) in
-  "# SPDX-License-Identifier: MIT\n\"\"\"The polymorphic variants of the program: a class for each tag. Written by compiler/ocaml/tools/python_of_ocaml: do not edit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n"
-  ^ String.concat "" (List.map (fun (t, h) ->
-      let c = class_name t in
-      (* a tag that holds a value in one place is a tag with no value in another (`Key, `Key k): both are
-         the one class, and the tag with no value is its one object too *)
-      if h then strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s[T]:\n    a0: T\n\n\n%s_ = %s[object](None)\n" c c c
+  "# SPDX-License-Identifier: MIT\n\"\"\"The polymorphic variants of the program: a class for each tag, and one for a tag with a value (_of). Written by compiler/ocaml/tools/python_of_ocaml: do not edit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n"
+  ^ String.concat "" (List.map (fun (c, h) ->
+      if h then strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s[T]:\n    a0: T\n" c
       else strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s:\n    pass\n\n\n%s_ = %s()\n" c c c) tags)
 
 let write path s =
@@ -188,6 +185,7 @@ let () =
   List.iter (fun l -> if String.starts_with ~prefix:"def " l then
                 let l = String.sub l 4 (String.length l - 4) in
                 let stop = List.fold_left (fun a c -> match String.index_opt l c with Some i -> min a i | None -> a) (String.length l) [ '('; '[' ] in
+                if stop < String.length l && l.[stop] = '[' then Hashtbl.replace rt_generic (String.sub l 0 stop) ();
                 Hashtbl.replace rt_defs (String.sub l 0 stop) ()) (String.split_on_char '\n' src);
   if !mods = [ "all" ] then mods := List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n then l else n :: l) units []);
   (* and what they use, in turn *)
