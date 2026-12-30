@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_unreached_attribute (dynamic_unreached_attribute.py)
+imports os os.path
+class Base: heap
+  classvar times: int = 3
+  def $get0_base() -> str: noalloc
+class Below(Base): heap
+  def make() -> str: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, RecursionError; may allocate
+class User: heap
+  def shown() -> tuple[str, int]: may raise RecursionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError; may allocate
+cpp-interface 8cbb39b4abb955a5369bb5df27601cfb

@@ -21,7 +21,8 @@ let start ~(vars_of : module_ -> var list) (p : program) =
             | Some (kind, [ c; n ]) when kind = Syntax.Made.class_attr -> Hashtbl.replace attrs (m.mod_name, c, n) ()
             | _ -> ()) (vars_of m)) p.modules
 
-(* Where more families of classes than this have the name, the place asks for none *)
+(* Where more families of classes than this have the name, the place asks for none. Of an object whose class is known, only the
+   families that it may be of count, and one more is asked for: another object has not the name at all, or is of a class set aside below *)
 let most = 3
 
 let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> []
@@ -34,12 +35,15 @@ let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.
 let has (c : cls) name =
   (own_field c name <> None || own_method c name <> None || own_attr c name) && not (!Syntax.Own_member.is_ours c.cmod c.cname name)
 
+let any_class (_ : cls) = true
+
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
-let families name =
+let families ~may_be name =
   let all = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c -> Some (m, c) | _ -> None) m.items) !program in
   let first = List.filter (fun (_, c) -> has c name && not (List.exists (fun b -> has b name) (above c))) all in
-  if List.length first > most then None
+  let first = List.filter (fun (_, c) -> may_be c) first in
+  if List.length first > (if may_be == any_class then most else most + 1) then None
   else
     match List.find_opt (fun (m : module_) -> m.mod_name = !here) !program with
     | None -> None
@@ -108,14 +112,14 @@ let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
 
 (* what [does] gives for each family, asked for in turn, those of one class first; [general] for any other value *)
 let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
-  match if asks o then families name else None with
+  (* (of an object whose class is known, those that it may be of) *)
+  let may_be = match of_ with
+    | TClass k | TOptional (TClass k) -> (fun (c : cls) -> k == c || List.memq k (above c) || List.memq c (above k))
+    | _ -> any_class in
+  match if asks o then families ~may_be name else None with
   | None -> general
   | Some cs ->
-    (* (of an object whose class is known, those that it may be of) *)
-    let may_be (c : cls) = match of_ with
-      | TClass k | TOptional (TClass k) -> k == c || List.memq k (above c) || List.memq c (above k)
-      | _ -> true in
-    let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) (List.filter may_be cs) in
+    let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) cs in
     List.fold_right (fun (c : cls) rest -> match does c (as_class ~of_ c o) with
         | None -> rest
         | Some x ->

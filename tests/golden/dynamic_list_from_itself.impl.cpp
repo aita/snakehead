@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_list_from_itself;
@@ -162,28 +163,21 @@ list<Int> ints(Int n)
 }
 
 // L56: def numbers(n):
-Any numbers(Int n)
+list<std::variant<double, Int>> numbers(Int n)
 {
-    SNK_DEF("numbers", 56, Any);
+    SNK_DEF("numbers", 56, list<std::variant<double, Int>>);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_append_5{"append"};
-    Any xs = py::dyn::unbound();
-            SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    list<std::variant<double, Int>> xs;
     // L58: for _ in range(n):
     //          xs.append(xs[-1] * 1.5 if xs else 2)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1); SNK_DROP(n);
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS(xs, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+                    (std::variant<double, Int>) value_1, (std::variant<double, Int>) value_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -191,18 +185,15 @@ Any numbers(Int n)
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(58);
             // L59: xs.append(xs[-1] * 1.5 if xs else 2)
-            Any tmp_1 = py::dyn::method_there(site_append_3, xs);  SNK_KEEP(tmp_1); SNK_CHECK(59);
-            bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(59);
-            Any value_1;  SNK_KEEP(value_1);
-            if (tmp_2) {
-                Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_KEEP(tmp_3); SNK_CHECK(59);
-                Any tmp_4 = py::dyn::mul(tmp_3, py::box(1.5));  SNK_DROP(tmp_3); SNK_CHECK(59);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+            std::variant<double, Int> value_1;  SNK_KEEP(value_1);
+            if (py::len(xs) != 0) {
+                double tmp_1 = py::num::to_float(xs[-1]);  SNK_CHECK(59);
+                value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_1 * 1.5};
+                        SNK_KEEP(value_1);
             } else {
-                value_1 = py::box(Int(2));  SNK_KEEP(value_1);
+                value_1 = std::variant<double, Int>{std::in_place_index<1>, 2};  SNK_KEEP(value_1);
             }
-            py::dyn::callmethod(site_append_4, tmp_1, {value_1});
-                    SNK_DROP(tmp_1, value_1); SNK_CHECK(59);
+            xs.append(value_1);  SNK_DROP(value_1);
         }
                 SNK_GC();
     } else {
@@ -210,50 +201,38 @@ Any numbers(Int n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L59: xs.append(xs[-1] * 1.5 if xs else 2)
-                Any tmp_5 = py::dyn::method_there(site_append_1, xs);
-                        SNK_KEEP(tmp_5); SNK_CHECK(59);
-                bool tmp_6 = py::dyn::truth(xs);  SNK_CHECK(59);
-                Any value_2;  SNK_KEEP(value_2);
-                if (tmp_6) {
-                    Any tmp_7 = py::dyn::getitem(xs, py::box(Int(-1)));
-                            SNK_KEEP(tmp_7); SNK_CHECK(59);
-                    Any tmp_8 = py::dyn::mul(tmp_7, py::box(1.5));  SNK_DROP(tmp_7); SNK_CHECK(59);
-                    value_2 = tmp_8;  SNK_KEEP(value_2);
+                std::variant<double, Int> value_2;  SNK_KEEP(value_2);
+                if (py::len(xs) != 0) {
+                    double tmp_2 = py::num::to_float(xs[-1]);  SNK_CHECK(59);
+                    value_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_2 * 1.5};
+                            SNK_KEEP(value_2);
                 } else {
-                    value_2 = py::box(Int(2));  SNK_KEEP(value_2);
+                    value_2 = std::variant<double, Int>{std::in_place_index<1>, 2};
+                            SNK_KEEP(value_2);
                 }
-                py::dyn::callmethod(site_append_2, tmp_5, {value_2});
-                        SNK_DROP(tmp_5, value_2); SNK_CHECK(59);
+                xs.append(value_2);  SNK_DROP(value_2);
             }
         }
     }
-    py::dyn::callmethod(site_append_5, xs, {py::box(Int(4))});  SNK_CHECK_GC(60);
+    xs.append(std::variant<double, Int>{std::in_place_index<1>, 4});
     return xs;
 }
 
 // L64: def halves(n):
-Any halves(Int n)
+list<std::variant<double, Int>> halves(Int n)
 {
-    SNK_DEF("halves", 64, Any);
+    SNK_DEF("halves", 64, list<std::variant<double, Int>>);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_append_5{"append"};
-    Any xs = py::dyn::unbound();
-            SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    list<std::variant<double, Int>> xs;
     // L66: for _ in range(n):
     //          xs.append(xs[-1] / 2 if xs else 8.0)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1); SNK_DROP(n);
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS(xs, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -261,19 +240,14 @@ Any halves(Int n)
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(66);
             // L67: xs.append(xs[-1] / 2 if xs else 8.0)
-            Any tmp_1 = py::dyn::method_there(site_append_3, xs);  SNK_KEEP(tmp_1); SNK_CHECK(67);
-            bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(67);
-            Any value_1;  SNK_KEEP(value_1);
-            if (tmp_2) {
-                Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_KEEP(tmp_3); SNK_CHECK(67);
-                Any tmp_4 = py::dyn::truediv(tmp_3, py::box(Int(2)));
-                        SNK_DROP(tmp_3); SNK_CHECK(67);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+            double value_1;
+            if (py::len(xs) != 0) {
+                double tmp_1 = py::num::truediv(xs[-1], 2);  SNK_CHECK(67);
+                value_1 = tmp_1;
             } else {
-                value_1 = py::box(8.0);  SNK_KEEP(value_1);
+                value_1 = 8.0;
             }
-            py::dyn::callmethod(site_append_4, tmp_1, {value_1});
-                    SNK_DROP(tmp_1, value_1); SNK_CHECK(67);
+            xs.append(std::variant<double, Int>{std::in_place_index<0>, value_1});
         }
                 SNK_GC();
     } else {
@@ -281,25 +255,18 @@ Any halves(Int n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L67: xs.append(xs[-1] / 2 if xs else 8.0)
-                Any tmp_5 = py::dyn::method_there(site_append_1, xs);
-                        SNK_KEEP(tmp_5); SNK_CHECK(67);
-                bool tmp_6 = py::dyn::truth(xs);  SNK_CHECK(67);
-                Any value_2;  SNK_KEEP(value_2);
-                if (tmp_6) {
-                    Any tmp_7 = py::dyn::getitem(xs, py::box(Int(-1)));
-                            SNK_KEEP(tmp_7); SNK_CHECK(67);
-                    Any tmp_8 = py::dyn::truediv(tmp_7, py::box(Int(2)));
-                            SNK_DROP(tmp_7); SNK_CHECK(67);
-                    value_2 = tmp_8;  SNK_KEEP(value_2);
+                double value_2;
+                if (py::len(xs) != 0) {
+                    double tmp_2 = py::num::truediv(xs[-1], 2);  SNK_CHECK(67);
+                    value_2 = tmp_2;
                 } else {
-                    value_2 = py::box(8.0);  SNK_KEEP(value_2);
+                    value_2 = 8.0;
                 }
-                py::dyn::callmethod(site_append_2, tmp_5, {value_2});
-                        SNK_DROP(tmp_5, value_2); SNK_CHECK(67);
+                xs.append(std::variant<double, Int>{std::in_place_index<0>, value_2});
             }
         }
     }
-    py::dyn::callmethod(site_append_5, xs, {py::box(Int(4))});  SNK_CHECK_GC(68);
+    xs.append(std::variant<double, Int>{std::in_place_index<1>, 4});
     return xs;
 }
 
@@ -557,9 +524,9 @@ void snk_h_top()
     SNK_ROOTS((list<Widget*>) widgets_1, (Widget*) w_item_1, (Int) held105, (list<Int>) held105_2,
             (list<Any>) comp, (Widget*) w_3, (py::shadow::ErasedWide) held, (Widget*) p,
             (Any) held105_3, (list<Node*>) nodes_1, (Node*) x_item_1, (Node*) x_1, (Node*) x_3,
-            (Counter*) counter_1, (list<Int>) held111, (list<Int>) held111_2, (Any) held111_3,
-            (Any) held111_4, (Any) held112, (Any) held112_2, (Any) held112_3,
-            (list<str>) held112_4);
+            (Counter*) counter_1, (list<Int>) snk_u_2, (list<Int>) ints_1,
+            (list<std::variant<double, Int>>) numbers_1, (Any) held112, (Any) held112_2,
+            (Any) held112_3, (list<str>) held112_4);
 
     // L104: for w in widgets(4):
     //           print(w.number, w.before, [p.number for p in w.parts])
@@ -618,12 +585,13 @@ void snk_h_top()
         }
     }
     // L111: print(c.items, ints(4), numbers(3), halves(3))
-    list<Int> held111 = dynamic_list_from_itself::c->items;  SNK_KEEP(held111);
-    list<Int> held111_2 = dynamic_list_from_itself::ints(4);  SNK_KEEP(held111_2); SNK_CHECK(111);
-    Any held111_3 = dynamic_list_from_itself::numbers(3);  SNK_KEEP(held111_3); SNK_CHECK(111);
-    Any held111_4 = dynamic_list_from_itself::halves(3);  SNK_KEEP(held111_4); SNK_CHECK(111);
-    py::print_in_turn(held111, held111_2, held111_3, held111_4);
-            SNK_DROP(held111_2, held111_3, held111_4, held111); SNK_CHECK_GC(111);
+    list<Int> snk_u_2 = dynamic_list_from_itself::c->items;  SNK_KEEP(snk_u_2);
+    list<Int> ints_1 = dynamic_list_from_itself::ints(4);  SNK_KEEP(ints_1); SNK_CHECK(111);
+    list<std::variant<double, Int>> numbers_1 = dynamic_list_from_itself::numbers(3);
+            SNK_KEEP(numbers_1); SNK_CHECK(111);
+    list<std::variant<double, Int>> halves_1 = dynamic_list_from_itself::halves(3);  SNK_CHECK(111);
+    py::print(snk_u_2, ints_1, numbers_1, halves_1);
+            SNK_DROP(ints_1, numbers_1, snk_u_2); SNK_CHECK_GC(111);
     // L112: print(later(3), flags(3), reached(3), texts(3))
     Any held112 = dynamic_list_from_itself::later(3);  SNK_KEEP(held112); SNK_CHECK(112);
     Any held112_2 = dynamic_list_from_itself::flags(3);  SNK_KEEP(held112_2); SNK_CHECK(112);

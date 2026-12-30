@@ -117,7 +117,7 @@ export namespace snk::nan_containers_dynamic {
 void dicts(double n);
 
 // L53: def sets(n):
-void sets(Any n);
+void sets(double n);
 
 // L66: def lists(n):
 void lists(Any n);

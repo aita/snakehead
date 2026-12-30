@@ -410,6 +410,7 @@ PROGRAMS += [
     # a union of another module's classes, printed in both modules
     ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     ("genericoverloads", "tests/modules/genericoverloads/main.py", "tests/modules/genericoverloads/main.py", []),
+    ("default_of_variable", "tests/modules/default_of_variable/default_of_variable.py", "tests/modules/default_of_variable/default_of_variable.py", []),
     ("boundimport", "tests/modules/boundimport/boundimport.py", "tests/modules/boundimport/boundimport.py", []),
     ("unionalias", "tests/modules/unionalias/main.py", "tests/modules/unionalias/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
@@ -866,13 +867,11 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
-        "a change of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type that dynamic code does not make (change it in typed code, or assign a new list)\n"
-        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
         "a list[list[int]] takes no list (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
-        "8\n",
+        "7\n",
         "[3, 2, 1] True 3\n"
         "[3, 2, 1] True 3\n"
         "[5, 2] True 2\n"

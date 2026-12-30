@@ -222,14 +222,39 @@ let class_def (units : unit_in list) (u : unit_in) name : (unit_in * A.classdef)
       | None -> None)
     | None -> Option.map (fun c -> (u, c)) (Hashtbl.find_opt stub_classes name))
 
+(* ... its hints with what the class gives the base's type parameters: class Numbers(Queue[int]) *)
 let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option =
+  let named b = match b.A.desc with
+    | A.Subscript (g, i) -> (g, match i.desc with A.Tuple xs -> xs | _ -> [ i ])
+    | _ -> (b, []) in
   match c.bases with
   | b :: _ -> (
-    match Option.bind (W.dotted_name b) (fun n -> class_def units u n) with
-    | Some (v, bc) -> (
-      match List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when f.fname = name -> Some f | _ -> None) bc.cbody with
-      | Some f -> Some f
-      | None -> base_method units v bc name)
+    let b, args = named b in
+    let found n = match class_def units u n, String.rindex_opt n '.' with
+      | None, Some i ->
+        let md = String.sub n 0 i and x = String.sub n (i + 1) (String.length n - i - 1) in
+        List.find_map (fun (v : unit_in) -> if v.py = md then class_def units v x else None) units
+      | r, _ -> r in
+    match Option.bind (W.dotted_name b) found with
+    | Some (v, bc) ->
+      (* (one with the mark of the program's own names overrides what CPython's class has by the name as written: Decl) *)
+      let plain = Syntax.Own_member.unmarked name in
+      let same n = n = name || (n = plain && not (!Syntax.Own_member.is_ours v.py bc.cname plain)) in
+      let f = match List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when same f.fname -> Some f | _ -> None) bc.cbody with
+        | Some f -> Some f
+        | None -> base_method units v bc name in
+      (match f with
+       | Some f when args <> [] && List.length args = List.length bc.ctype_params ->
+         let given = List.map2 (fun (p : A.type_param) a -> (p.tname, a)) bc.ctype_params args in
+         let hint = Option.map (W.replace_names (fun n _ -> List.assoc_opt n given)) in
+         let arg (x : A.arg) = { x with annotation = hint x.annotation } in
+         let fa = f.fargs in
+         Some { f with returns = hint f.returns;
+                       fargs = { fa with posonlyargs = List.map arg fa.posonlyargs; args = List.map arg fa.args; kwonlyargs = List.map arg fa.kwonlyargs;
+                                         vararg = Option.map arg fa.vararg; kwarg = Option.map arg fa.kwarg } }
+       (* (a generic class's own names say nothing in the class below) *)
+       | Some _ when bc.ctype_params <> [] -> None
+       | f -> f)
     | None -> None)
   | [] -> None
 
@@ -251,7 +276,10 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          match (x.annotation, List.nth_opt bps i) with
          | None, Some { annotation = Some a; _ } -> params := (x.aloc, expr_text a) :: !params
          | _ -> ()) ps;
-     (match (f.returns, b.returns) with None, Some r -> ret := Some (expr_text r) | _ -> ())
+     (* (one that gives a value where the base's gives None keeps it: dynamic code's callers take it) *)
+     (match (f.returns, b.returns) with
+      | None, Some r when not (A.is_none_type r && Dynamic.returns_value f.body) -> ret := Some (expr_text r)
+      | _ -> ())
    | _ -> ());
   (* what the written method it overrides does not give (it may be unannotated too, as a chain of
      overrides without hints is): object's *)
@@ -427,6 +455,14 @@ let apply (r : result) (u : unit_in) : A.module_ =
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                                kwonlyargs = List.map arg a.kwonlyargs } in
+          (* (a default that no call takes: Anys.unused_defaults. Those before it go too, or it stays) *)
+          let unused (x : A.arg) = Hashtbl.mem Anys.unused_defaults (u.cname, x.aloc) && List.mem_assoc x.aloc fm.params && x.annotation = None in
+          let fargs =
+            let ps = a.posonlyargs @ a.args in
+            let skip = List.length ps - List.length a.defaults in
+            let rec left ps ds = match ps, ds with p :: ps, _ :: ds when unused p -> left ps ds | _ -> ds in
+            { fargs with defaults = left (List.filteri (fun i _ -> i >= skip) ps) a.defaults;
+                         kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
@@ -773,7 +809,12 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
     let locals = locals @ List.filter_map (fun (s, t) -> match s with SLocal (l, _) -> Some (l, t) | _ -> None) (List.combine slots texts) in
     { params; ret; locals; tparams; label } in
   let concrete tys = try Some (List.map (hint u) tys) with Unwritable _ -> None in
-  let joined = List.map join_all cols in
+  (* (dynamic code's functions of one shape whose results differ: a Callable that gives an Any) *)
+  let of_any (c : ty list) = match c with
+    | TFunc (ps, _) :: _ when Hashtbl.mem Types.mixed_mods u.cname
+                           && List.for_all (function TFunc (qs, r) -> r <> TNone && List.compare_lengths ps qs = 0 && List.for_all2 equal ps qs | _ -> false) c -> Some (TFunc (ps, TAny))
+    | _ -> None in
+  let joined = List.map (fun c -> match join_all c with None -> of_any c | t -> t) cols in
   let join_form =
     if List.for_all Option.is_some joined then
       match concrete (List.map Option.get joined) with Some texts -> [ write texts [] [] "joined" ] | None -> []
@@ -1310,6 +1351,9 @@ let retry_later (r : result) moved ~file (loc : A.loc) =
 
 (* -- --show-inferred ---------------------------------------------------------------------- *)
 
+(* A line's text with the program's own names *)
+let as_written s = Syntax.Made.written_name (Syntax.Own_member.written s)
+
 let signature_text (ff : fn_fill) (fm : form) =
   let f = ff.fdef in
   let a = Syntax.Exit_args.original f.fargs in
@@ -1326,7 +1370,7 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  as_written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
@@ -1335,8 +1379,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
@@ -1353,7 +1397,7 @@ let annotated_source (r : result) (u : unit_in) =
   Array.iteri (fun i l -> starts.(i + 1) <- starts.(i) + String.length l + 1) lines;
   let off line col = starts.(line - 1) + (col mod Syntax.Ast.copy_columns) in
   let edits = ref [] in
-  let insert at text = edits := (at, text) :: !edits in
+  let insert at text = edits := (at, Syntax.Made.written_name text) :: !edits in
   let n = String.length src in
   let skip_string i =
     let q = src.[i] in

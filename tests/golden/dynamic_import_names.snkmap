@@ -654,49 +654,49 @@ f 331 335 20 show2
 f 339 343 22 _
 350 3 import enum
 357 0 
-381 5 from functools import singledispatch as sd, total_ordering as to
-382 11 n: int = 0
-385 15 print(Out.In(), In(), Out.In(n=3))
-399 16 @sd
-g 405
-406 16 @sd
-412 18 @show.register
-g 422
-423 18 @show.register
-428 20 @ft.singledispatch
-g 434
-435 20 @ft.singledispatch
-441 22 @show2.register
-g 451
-452 22 @show2.register
-457 24 print(show(1), show("a"), show2("a"), show2(1))
-467 30 print(V(1) >= V(1), V(2) > V(1))
-477 31 class S(str, enum.Enum):
-482 32 A = "a"
-493 34 class N(int, enum.Enum):
-504 35 ONE = 1
-515 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 351 535 1 <module>
-539 3 import enum
-g 708
-709 3 import enum
-g 712
-713 3 import enum
-g 715
-716 3 import enum
-g 718
-719 3 import enum
-g 721
-722 3 import enum
-g 724
-725 3 import enum
-g 740
-741 3 import enum
-g 742
-743 3 import enum
-g 745
-746 3 import enum
-g 773
-774 3 import enum
-g 776
-777 3 import enum
+377 5 from functools import singledispatch as sd, total_ordering as to
+378 11 n: int = 0
+381 15 print(Out.In(), In(), Out.In(n=3))
+395 16 @sd
+g 401
+402 16 @sd
+408 18 @show.register
+g 418
+419 18 @show.register
+424 20 @ft.singledispatch
+g 430
+431 20 @ft.singledispatch
+437 22 @show2.register
+g 447
+448 22 @show2.register
+453 24 print(show(1), show("a"), show2("a"), show2(1))
+463 30 print(V(1) >= V(1), V(2) > V(1))
+473 31 class S(str, enum.Enum):
+478 32 A = "a"
+490 34 class N(int, enum.Enum):
+501 35 ONE = 1
+514 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 351 536 1 <module>
+540 3 import enum
+g 709
+710 3 import enum
+g 713
+714 3 import enum
+g 716
+717 3 import enum
+g 719
+720 3 import enum
+g 722
+723 3 import enum
+g 725
+726 3 import enum
+g 741
+742 3 import enum
+g 743
+744 3 import enum
+g 746
+747 3 import enum
+g 774
+775 3 import enum
+g 777
+778 3 import enum

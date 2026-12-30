@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_equal_raises {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_equal_raises
 
@@ -50,13 +50,13 @@ inline std::uint64_t hash_key(E* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
 // L17: def nest(n: int, make):
-Any nest(Int n, fn<Any(Any)> make);
+Any nest(Int n, Any make);
 
 // L24: def tuple_nest(n: int):
 Any tuple_nest(Int n);
 
 // L31: def tried(f):
-Any tried(fn<Any()> f);
+Any tried(Any f);
 
 // L38: def idx(t, e):
 SNK_SMALL Any idx(Any t, Any e);
@@ -138,7 +138,7 @@ struct lambda_closure_8 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L58: lambda:
+// L56: lambda:
 struct lambda_closure_9 {
     E* e;
     Any operator()();
@@ -146,29 +146,45 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: lambda x:
+// L58: lambda:
 struct lambda_closure_10 {
+    E* e;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L58: lambda:
+struct lambda_closure_11 {
+    E* e;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L59: lambda x:
+struct lambda_closure_12 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L59: lambda x:
-struct lambda_closure_11 {
+struct lambda_closure_13 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L59: lambda:
-struct lambda_closure_12 {
+struct lambda_closure_14 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L62: lambda:
-struct lambda_closure_13 {
+struct lambda_closure_15 {
     py::Cell<Any>* deep;
     Any operator()();
 
@@ -176,7 +192,7 @@ struct lambda_closure_13 {
 };
 
 // L62: lambda:
-struct lambda_closure_14 {
+struct lambda_closure_16 {
     py::Cell<Any>* deep;
     Any operator()();
 

@@ -31,7 +31,7 @@ struct Binds : Object {
     Any dyn_attrs_{};
 
     // L10: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Int snk_u_ZuZugetitem_Zu(Any i);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -91,18 +91,18 @@ struct Yields_ZuZugetitem_Zu final : Generator<Any, Any, Any> {
 };
 
 // L35: def tried(f):
-void tried(fn<Any()> f);
+void tried(fn<Int()> f);
 
 // L43: lambda:
 struct lambda_closure_0 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L44: lambda:
 struct lambda_closure_1 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };

@@ -4,16 +4,29 @@
    It means one filled with Anys, as mypy takes it (Types.ann_ty). Where the inference finds the elements' type that
    hint is met too, and the program is faster: so a module taken with inferred types has such hints left out of its
    tree first, where the type found can only be one of that kind or is compared with it (Infer: met). A name whose
-   type is not, or that an error blames, has its hint back in the next load, as an exception's Any is written (Anys). *)
+   type is not, or that an error blames, has its hint back in the next load, as an exception's Any is written (Anys).
+
+   `Any` as a hint is left out too, of a program seen whole that is no ordinary one ([any]): what the names hold is then found as for
+   one without a hint, and where no type is, the hint is back. Not in a module that asks for its hints when it runs.
+   SNAKEHEAD_ANY_HINTS=0 is without this. *)
 open Syntax
 module A = Ast
 
-type kind = List | Dict | Set | Tuple | Frozenset | Deque
+type kind = List | Dict | Set | Tuple | Frozenset | Deque | Anything
 type t = { kind : kind; optional : bool }
 
 let kinds = [ ("list", List); ("dict", Dict); ("set", Set); ("tuple", Tuple); ("frozenset", Frozenset); ("deque", Deque) ]
 
+(* The names of typing's Any in the module being looked at, where such hints are left out *)
+let any_names : string list ref = ref []
+let any_hints = Sys.getenv_opt "SNAKEHEAD_ANY_HINTS" <> Some "0"
+(* Whether they stay as they are written, and whether there were such (Front.load_program: a program is loaded as it is written
+   first, whose errors are the program's, and then without them) *)
+let keep_any = ref false
+let any_seen = ref false
+
 let rec of_hint (e : A.expr) = match e.desc with
+  | A.Name n when List.mem n !any_names -> Some { kind = Anything; optional = true }
   | A.Name n -> Option.map (fun kind -> { kind; optional = false }) (List.assoc_opt n kinds)
   | A.Attribute ({ desc = A.Name "collections"; _ }, "deque") -> Some { kind = Deque; optional = false }
   | A.BinOp (a, A.BitOr, { desc = A.Constant A.None_; _ }) | A.BinOp ({ desc = A.Constant A.None_; _ }, A.BitOr, a)
@@ -21,6 +34,7 @@ let rec of_hint (e : A.expr) = match e.desc with
   | _ -> None
 
 let of_kind kind (t : Hir.ty) = match kind, t with
+  | Anything, _ -> true
   | List, TList _ | Dict, TDict _ | Set, TSet _ | Tuple, (TTuple _ | TTupleOf _) | Frozenset, TFrozenSet _ -> true
   | Deque, TClass c -> c.cname = "deque" || String.starts_with ~prefix:"deque[" c.cname
   | _ -> false
@@ -46,8 +60,31 @@ let named names (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name n | A.Attribute (_, n); _ }, _, _) -> List.mem n names
   | _ -> false
 
+(* Whether a body may reach its end, as far as its last statement tells *)
+let rec falls (body : A.stmt list) =
+  match List.rev body with
+  | [] -> true
+  | (s : A.stmt) :: _ -> (match s.s with
+      | A.Return _ | A.Raise _ -> false
+      | A.If (_, a, b) -> falls a || falls b
+      | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) -> Ast_walk.breaks b
+      | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
+      | _ -> true)
+
 (* (of a module whose names are all Anys, only the class attributes) *)
-let module_ path (m : A.module_) : A.module_ =
+let module_ ?(any = false) path (m : A.module_) : A.module_ =
+  let asks_hints = lazy (
+    let asks (e : A.expr) = match e.desc with
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "__annotations__"; "get_type_hints"; "get_annotations"; "signature"; "__annotate__" ]
+      | _ -> false in
+    let rec block b = List.exists (fun (s : A.stmt) -> List.exists (Ast_walk.exists_expr asks) (Ast_walk.own_exprs s) || List.exists block (Ast_walk.blocks s)) b in
+    block m.body) in
+  any_names := if any && any_hints && not (Lazy.force asks_hints) then
+      List.concat_map (fun (s : A.stmt) -> match s.s with
+          | A.ImportFrom (Some "typing", names, _) -> List.filter_map (fun (a : A.alias) -> if a.aname = "Any" then Some (Option.value a.asname ~default:"Any") else None) names
+          | _ -> []) m.body
+    else [];
+  if !keep_any then (any_seen := !any_seen || !any_names <> []; any_names := []);
   let own = List.filter (fun (n, _) -> n <> "deque" && Implicit_import.binds n m.body) kinds in
   let of_hint (e : A.expr) =
     match of_hint e with
@@ -60,6 +97,7 @@ let module_ path (m : A.module_) : A.module_ =
   (* what is surely of the kind: a display, a call of the class, a parameter with such a hint *)
   let sure params b (v : A.expr) =
     match b.kind, v.desc with
+    | Anything, _ -> true
     | _, A.Constant A.None_ -> b.optional
     | List, (A.List _ | A.ListComp _) | Dict, (A.Dict _ | A.DictComp _) | Set, (A.Set _ | A.SetComp _) | Tuple, A.Tuple _ -> true
     | _, A.Call (f, _, _) -> (match of_hint f with Some f -> f.kind = b.kind | None -> false)
@@ -81,7 +119,8 @@ let module_ path (m : A.module_) : A.module_ =
       let a = f.fargs in
       let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; kwonlyargs = List.map arg a.kwonlyargs } in
       let returns = match Option.bind f.returns of_hint with
-        | Some b when not (f.is_async || Anys.yields f.body) && leaves (Anys.Result (path, Anys.at s.sloc)) b -> None
+        (* (`-> Any` of a def that may end without a value is an error, which stays one) *)
+        | Some b when not (f.is_async || Anys.yields f.body) && not (b.kind = Anything && falls f.body) && leaves (Anys.Result (path, Anys.at s.sloc)) b -> None
         | _ -> f.returns in
       let saved = !global_names in
       global_names := List.map fst (Ast_walk.global_decls f.body) @ Ast_walk.nonlocal_names f.body;

@@ -697,7 +697,7 @@ let rec global_decls (body : A.stmt list) =
 (* A function body's use or assignment of [n] written before its `global n` at [gloc] (not in a
    nested def, class or lambda): CPython's SyntaxError, with its text. A use comes first, as in
    CPython's symtable (`n += 1` is a use). *)
-let global_misuse (body : A.stmt list) n (gloc : A.loc) =
+let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   let before (l : A.loc) = (l.line, l.col) < (gloc.line, gloc.col) in
   let used = ref false and assigned = ref false in
   let rec expr (e : A.expr) =
@@ -742,8 +742,8 @@ let global_misuse (body : A.stmt list) n (gloc : A.loc) =
       List.iter expr own;
       List.iter (List.iter stmt) (blocks s) in
   List.iter stmt body;
-  if !used then Some (Printf.sprintf "name '%s' is used prior to global declaration" n)
-  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before global declaration" n)
+  if !used then Some (Printf.sprintf "name '%s' is used prior to %s declaration" n kind)
+  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before %s declaration" n kind)
   else None
 
 (* The names a nested function's body declares nonlocal (not those of functions inside it). *)
@@ -881,3 +881,36 @@ let rec may_iterate ~builtin (e : A.expr) =
 let choice (s : A.stmt) = match s.s with
   | A.If (_, _, [ loop ]) when A.in_loop_copy s.sloc && not (A.in_loop_copy loop.sloc) -> Some loop
   | _ -> None
+
+let rec map_expr f (e : A.expr) : A.expr =
+  let m = map_expr f in
+  let mo = Option.map m in
+  let gens = List.map (fun (g : A.comprehension) -> { A.target = m g.target; iter = m g.iter; ifs = List.map m g.ifs }) in
+  let desc = match e.desc with
+    | A.BoolOp (o, xs) -> A.BoolOp (o, List.map m xs)
+    | A.NamedExpr (a, b) -> A.NamedExpr (m a, m b)
+    | A.BinOp (a, o, b) -> A.BinOp (m a, o, m b)
+    | A.UnaryOp (o, a) -> A.UnaryOp (o, m a)
+    | A.Lambda (args, b) -> A.Lambda (map_args f args, m b)
+    | A.IfExp (a, b, c) -> A.IfExp (m a, m b, m c)
+    | A.Dict (ks, vs) -> A.Dict (List.map mo ks, List.map m vs)
+    | A.Set xs -> A.Set (List.map m xs)
+    | A.Comp (kind, xs, gs) -> A.Comp (kind, List.map m xs, gens gs)
+    | A.Yield v -> A.Yield (mo v)
+    | A.YieldFrom v -> A.YieldFrom (m v)
+    | A.Await v -> A.Await (m v)
+    | A.Compare (a, os, cs) -> A.Compare (m a, os, List.map m cs)
+    | A.Call (g, args, kws) -> A.Call (m g, List.map m args, List.map (fun (k : A.keyword) -> { k with value = m k.value }) kws)
+    | A.FormattedValue (v, c, s) -> A.FormattedValue (m v, c, mo s)
+    | A.JoinedStr xs -> A.JoinedStr (List.map m xs)
+    | A.Attribute (a, n) -> A.Attribute (m a, n)
+    | A.Subscript (a, b) -> A.Subscript (m a, m b)
+    | A.Starred a -> A.Starred (m a)
+    | A.List xs -> A.List (List.map m xs)
+    | A.Tuple xs -> A.Tuple (List.map m xs)
+    | A.Slice (a, b, c) -> A.Slice (mo a, mo b, mo c)
+    | (A.Constant _ | A.Name _) as d -> d in
+  f { e with desc }
+
+and map_args f (a : A.arguments) =
+  { a with defaults = List.map (map_expr f) a.defaults; kw_defaults = List.map (Option.map (map_expr f)) a.kw_defaults }

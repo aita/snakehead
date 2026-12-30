@@ -316,12 +316,13 @@ void snk_h_init()
     }
 }
 
-// L3: import heapq def attempt(f, *args):
+// L0: """heapq's functions given what is no list: CPython's TypeError, before anything is
+//         changed.""" import heapq def attempt(f, *args):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_heapq_no_list::snk_h_init();  SNK_CHECK(3);
+    dynamic_heapq_no_list::snk_h_init();  SNK_CHECK(0);
 }
 
 }  // namespace snk::dynamic_heapq_no_list

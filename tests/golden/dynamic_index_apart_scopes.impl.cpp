@@ -16,29 +16,37 @@ import snakehead;
 namespace snk::dynamic_index_apart_scopes {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::NameError, py::Object, py::fn, py::str;
+using py::Any, py::Generator, py::Int, py::NameError, py::Object, py::UnboundLocalError, py::fn,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_index_apart_scopes.py";
 
 // L10: def __getitem__(self, i):
-SNK_SMALL Any Binds::snk_u_ZuZugetitem_Zu(Any i)
+Int Binds::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 10, Any);
+    SNK_DEF("__getitem__", 10, Int);
 
-    Any n = py::dyn::unbound();
+    Int n;
+    bool is_set_n = false;
     // L11: if isinstance(i, tuple):
     //          n = len(i)
     //      else:
     //          pass
-    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(i, n, (Int) tmp_2);
+    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(i, n);
     if (tmp_1) {
-        // L12: n = len(i)
-        Int tmp_2 = py::dyn::len(i);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        n = py::box(tmp_2);  SNK_KEEP(n); SNK_GC();
+        n = py::dyn::len(i);  SNK_KEEP(n); SNK_CHECK_GC(12);
+        is_set_n = true;
     }
+            SNK_DROP(i);
     // L15: return n
-    Any tmp_3 = py::dyn::bound(n, "n");  SNK_CHECK(15);
-    return tmp_3;
+    if (!is_set_n) {
+        SNK_RAISE(py::exception_with<UnboundLocalError>(
+                py::box(
+                str("cannot access local variable 'n' where it is not associated with a value"))),
+                15);
+    }
+    Int read15 = n;
+    return read15;
 }
 
 Yields_ZuZugetitem_Zu::Yields_ZuZugetitem_Zu(Yields* self, Any i) : self(self), i(i) {}
@@ -135,36 +143,36 @@ Generator<Any, Any, Any>* Yields::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L35: def tried(f):
-void tried(fn<Any()> f)
+void tried(fn<Int()> f)
 {
-    SNK_DEF("tried", 35, void);  SNK_ROOTS(f, (Any) result_1);
+    SNK_DEF("tried", 35, void);  SNK_ROOTS(f, (Int) result_1);
 
     SNK_TRY {
         // L37: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(37);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(37);
+        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(37);
+        py::print(result_1);  SNK_CHECK_GC(37);
     } SNK_EXCEPT(NameError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 
-Any lambda_closure_0::operator()()
+Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 43, Int);  SNK_ROOTS((Int) _getitem_1);
 
     // L43: binds[1, 2]
-    Any _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(
+    Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
     return _getitem_1;
 }
 
-Any lambda_closure_1::operator()()
+Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 44, Int);  SNK_ROOTS((Int) _getitem_1);
 
     // L44: binds[1]
-    Any _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
+    Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(44);
     return _getitem_1;
 }
@@ -278,7 +286,7 @@ static const py::dyn::Param snk_dyn_Binds_params0_[] = {{"i", 0, false}};
 static const py::dyn::Method snk_dyn_Binds_methods_[] = {
     {"__getitem__", snk_dyn_Binds_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Binds*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+         return py::box(static_cast<Binds*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Binds_{&Binds::descriptor, nullptr, 0,
         snk_dyn_Binds_methods_, 1, nullptr, 0,

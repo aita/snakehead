@@ -39,10 +39,10 @@ struct O : Object {
 inline Any snk_u_Zudyncls_OZd_x{};
 
 // L7: def f(o, name, getattr):
-SNK_SMALL Any f(O* o, str name, fn<Any(Any, Any)> getattr);
+SNK_SMALL Any f(O* o, str name, fn<std::pair<str, Int>(O*, str)> getattr);
 
 // L10: def getattr(o, n):
-struct getattr_closure_1 {
+struct getattr_closure_4 {
     str operator()(O* o, str n);
 
     void trace_fields(py::Tracer&) const;
@@ -61,7 +61,7 @@ Int snk_h_ov200_h(O* o, str name);
 Any snk_h_ov250_h(O* o, str name);
 
 // L15: lambda o, n:
-struct lambda_closure_2 {
+struct lambda_closure_5 {
     Any operator()(Any o, Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -72,7 +72,28 @@ list<Any> k(O* o, str name);
 
 // L8: lambda o, n:
 struct lambda_closure_0 {
-    Any operator()(Any o, Any n);
+    std::pair<str, Int> operator()(O* o, str n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L8: lambda o, n:
+struct lambda_closure_1 {
+    std::pair<str, Int> operator()(O* o, str n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L8: lambda o, n:
+struct lambda_closure_2 {
+    std::pair<str, Int> operator()(O* o, str n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L8: lambda o, n:
+struct lambda_closure_3 {
+    std::pair<str, Int> operator()(O* o, str n);
 
     void trace_fields(py::Tracer&) const;
 };

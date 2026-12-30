@@ -3791,6 +3791,12 @@ let source_params u (fd : Syntax.Ast.funcdef) =
   let ps = fd.fargs.posonlyargs @ fd.fargs.args in
   match u with UInit _ -> (match ps with _ :: r -> r | [] -> []) | UFunc _ | UMeth _ | UVal _ -> ps
 
+(* A union of dynamic code that the flow of types found (`int | float`, two classes that nothing joins): it is a hint given to the
+   compiler's inference, and the verified one, which makes no union of its own but of a class and those below, takes it as given too *)
+let given_union md (t : F.ty) =
+  Hashtbl.mem Semantic.Types.dynamic_mods md
+  && (match[@warning "-4"] t with F.TUnion ts -> List.length (List.filter (fun t -> t <> F.TNone) ts) > 1 | _ -> false)
+
 (* The parameters and return type the source leaves unannotated: holes, as the locals' (a
    method's self never: it is its class) *)
 let sig_holes u (fn : F.func) : bool list * bool =
@@ -3930,6 +3936,8 @@ let inference (p : program) : (unit_ * inferred) list =
       let names = !last_names and written = annotated (unit_ast u) in
       let np = List.length fn.fparams in
       let pholes, rhole = sig_holes u fn in
+      let given = given_union (unit_module u) in
+      let pholes = List.map2 (fun h t -> h && not (given t)) pholes fn.fparams and rhole = rhole && not (given fn.fret) in
       let hole k = match List.assoc_opt (np + k) names with
         (* a module of dynamic code: a name without a hint there is an Any, never inferred *)
         | _ when Hashtbl.mem Semantic.Types.dynamic_mods (unit_module u) -> false
@@ -3964,8 +3972,8 @@ let inference (p : program) : (unit_ * inferred) list =
   let pcl = List.mapi (fun ci ftys ->
       if ci < nh then
         List.mapi (fun fi ((c, f), t) -> match hint_of c f with
-            | Some q -> holes := (ci, fi, q, "self." ^ f.fname) :: !holes; None
-            | None -> Some t) (List.combine (owned (List.nth env.classes ci)) ftys)
+            | Some q when not (given_union c.cmod t) -> holes := (ci, fi, q, "self." ^ f.fname) :: !holes; None
+            | Some _ | None -> Some t) (List.combine (owned (List.nth env.classes ci)) ftys)
       else if ci < nh + nf then List.map Option.some ftys
       else begin
         let v = List.nth !cell_list (ci - nh - nf) in

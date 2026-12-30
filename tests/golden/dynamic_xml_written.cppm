@@ -111,17 +111,17 @@ void snk_h_init();
 //         "text", "encoding": "unicode"}): print(ET.tostring(root, **kw)) print([e.tag if
 //         isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()], ET.tostring(one),
 //         ET.tostring(ET.Element("alone"))) top = ET.Element("d0") deep = top for i in range(1,
-//         100): deep = ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side",
-//         n=str(i)) print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in
-//         ((5, None, {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a",
-//         ["x"], {}), (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer =
-//         ET.Element("outer") outer.append(e) for what in (e, outer): try: print(ET.tostring(what),
-//         end=" ") except Exception as x: print(type(x).__name__, x, end=" ") print() class
-//         Keeping(ET.Element): kept = [] def makeelement(self, tag, attrib):
-//         Keeping.kept.append(attrib) return ET.Element(tag, attrib) parent = Keeping("p") mine =
-//         {"a": "1"} ET.SubElement(parent, "x", mine) ET.SubElement(parent, "y")
-//         ET.SubElement(parent, "z") print([k is mine for k in Keeping.kept], len({id(k) for k in
-//         Keeping.kept}))
+//         40): # (each level is a call: the stack of WebAssembly is small) deep =
+//         ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side", n=str(i))
+//         print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in ((5, None,
+//         {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a", ["x"], {}),
+//         (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer = ET.Element("outer")
+//         outer.append(e) for what in (e, outer): try: print(ET.tostring(what), end=" ") except
+//         Exception as x: print(type(x).__name__, x, end=" ") print() class Keeping(ET.Element):
+//         kept = [] def makeelement(self, tag, attrib): Keeping.kept.append(attrib) return
+//         ET.Element(tag, attrib) parent = Keeping("p") mine = {"a": "1"} ET.SubElement(parent,
+//         "x", mine) ET.SubElement(parent, "y") ET.SubElement(parent, "z") print([k is mine for k
+//         in Keeping.kept], len({id(k) for k in Keeping.kept}))
 void snk_h_start();
 
 }  // namespace snk::dynamic_xml_written

@@ -9,7 +9,10 @@
 //         Anys.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_when_run_mixed;
@@ -21,6 +24,30 @@ namespace snk::dynamic_when_run_mixed {
 namespace py = snakehead;
 using py::Any, py::Int, py::fn, py::list;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_when_run_mixed
 
 export namespace snk::dynamic_when_run_mixed {
@@ -29,10 +56,10 @@ inline list<Any> mix = list<Any>::of_object(nullptr);
 inline Any m{};
 
 // L8: def p(a, b):
-SNK_SMALL Any p(Int a, Int b);
+SNK_SMALL std::variant<double, Int> p(Int a, Int b);
 
 // L12: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e);
+SNK_SMALL std::variant<double, Int> ip(Any x, Int e);
 
 // L17: def code(f):
 Any code(fn<void()> f);

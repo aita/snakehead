@@ -24,11 +24,13 @@ import argparse
 import ast
 import os
 import re
+import signal
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
@@ -67,6 +69,7 @@ def last_line(text: str) -> str:
 CORPUS_KNOWN: set[str] = {
     "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
     "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
+    "dyntyped_refusals",   # a tuple put into a list[tuple[int, int]]: a TypeError that says it is not supported yet (docs/differences.md)
 }
 
 
@@ -121,20 +124,22 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
     env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
     compiled = same = total = 0
     failures = 0
-    for name, py_file, build, args in PROGRAMS:
+
+    def one(program: tuple[str, str, str, list[str]]) -> tuple[int, int, int, list[str]]:
+        """A program's counts (of the run, compiled, the same) and what is to be said of it."""
+        name, py_file, build, args = program
+        said: list[str] = []
         src = ROOT / build
         wanted = needs_python(py_file)
         if names is not None and name not in names:
-            continue
+            return 0, 0, 0, said
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
-            continue
-        total += 1
+            return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
         c = subprocess.run([str(snakehead), "vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
         if c.returncode != 0:
-            continue
-        compiled += 1
+            return 1, 0, 0, said
         # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
         # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
         run_env = {**env, **program_env(build)}
@@ -156,16 +161,26 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         cmd, cwd, _ = python_command(py_file)
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
+        same = 0
         if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
-            same += 1
+            same = 1
             if name in CORPUS_KNOWN:
-                print(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
+                said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
         elif name not in CORPUS_KNOWN:
-            failures += 1
-            print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+            said.append(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
         if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
-            failures += 1
-            print(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
+            said.append(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
+        return 1, 1, same, said
+
+    # (each in processes of its own, and files of its name: as many at once as there are processors)
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        for of_run, of_compiled, of_same, said in pool.map(one, PROGRAMS):
+            total += of_run
+            compiled += of_compiled
+            same += of_same
+            failures += sum(line.startswith("FAIL ") for line in said)
+            for line in said:
+                print(line)
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
@@ -192,6 +207,35 @@ def main(n):
 
 main(COUNT)
 """
+
+
+SLEEPER = """import time
+
+print("ready", flush=True)
+try:
+    time.sleep(20)
+except KeyboardInterrupt:
+    print("woken")
+"""
+
+
+def interrupted_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """Ctrl+C is a KeyboardInterrupt where the program is."""
+    if os.name == "nt":
+        return 0
+    (out / "sleeper.py").write_text(SLEEPER, encoding="utf-8")
+    subprocess.run([str(snakehead), "vm", "sleeper.py"], cwd=out, check=True, capture_output=True, timeout=120)
+    p = subprocess.Popen([str(shvm), str(out / "sleeper.shbc")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    assert p.stdout is not None
+    p.stdout.readline()
+    time.sleep(0.2)
+    p.send_signal(signal.SIGINT)
+    said, err = p.communicate(timeout=60)
+    if (p.returncode, said, err) != (0, "woken\n", ""):
+        print(f"FAIL Ctrl+C during time.sleep(): exit status {p.returncode}, {said!r} {err!r}")
+        return 1
+    print("ok   Ctrl+C during time.sleep()")
+    return 0
 
 
 def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -633,6 +677,8 @@ def main() -> int:
         if not args.device:
             failures += one_program_check(args.snakehead.resolve(), out)
         failures += raising_check(args.snakehead.resolve(), shvm, out)
+        if not args.device:
+            failures += interrupted_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 

@@ -20,6 +20,10 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: none.
+module;
+
+#include "snakehead/check.hpp"
+
 export module operator_;
 
 import snakehead;
@@ -27,5 +31,31 @@ import snakehead;
 namespace snk::operator_ {
 
 namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::operator_
+
+export namespace snk::operator_ {
+
+// L162: def getitem[T](a: list[T], b: int, /) -> T:
+// Same as a[b].
+template <class T> SNK_SMALL T getitem(list<T> a, Int b)
+{
+    SNK_LIB_FRAME(T);
+
+    // L164: return a[b]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(a.item(b, item_1), 164);
+    return item_1;
+}
+
+// L167: def setitem[T](a: list[T], b: int, c: T, /) -> None:
+// Same as a[b] = c.
+template <class T> SNK_SMALL void setitem(list<T> a, Int b, T c)
+{
+    SNK_LIB_FRAME(void);
+
+    SNK_REQUIRE(a.put(b, c), 169);  SNK_CHECK(0);
+}
 
 }  // namespace snk::operator_

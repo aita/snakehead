@@ -20,6 +20,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: none.
+module;
+
+#include <cstdint>
+#include "snakehead/check.hpp"
+
 export module operator_;
 
 import snakehead;
@@ -27,5 +32,161 @@ import snakehead;
 namespace snk::operator_ {
 
 namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
+
+}  // namespace snk::operator_
+
+export namespace snk::operator_ {
+
+// L36: def eq[T: Ordered](a: T, b: T, /) -> bool:
+// Same as a == b.
+template <class T> SNK_SMALL bool eq(T a, T b)
+{
+    return py::py_eq<T>(a, b);
+}
+
+// L56: def add[T: (int, float, str)](a: T, b: T, /) -> T:
+// Same as a + b.
+template <class T> SNK_SMALL T add(T a, T b)
+{
+    SNK_ROOTS_IN(py::ctx(), a, b);
+
+    return a + b;
+}
+
+// L61: def sub[T: (int, float)](a: T, b: T, /) -> T:
+// Same as a - b.
+template <class T> SNK_SMALL T sub(T a, T b)
+{
+    return a - b;
+}
+
+// L66: def mul[T: (int, float)](a: T, b: T, /) -> T:
+// Same as a * b.
+template <class T> SNK_SMALL T mul(T a, T b)
+{
+    return a * b;
+}
+
+// L71: def truediv[T: (int, float)](a: T, b: T, /) -> float:
+// Same as a / b.
+template <class T> SNK_SMALL double truediv(T a, T b)
+{
+    SNK_LIB_FRAME(double);
+
+    // L73: return a / b
+    double param_truediv_1{};
+    SNK_REQUIRE(py::param_truediv(a, b, param_truediv_1), 73);
+    return param_truediv_1;
+}
+
+// L86: def neg[T: (int, float)](a: T, /) -> T:
+// Same as -a.
+template <class T> SNK_SMALL T neg(T a)
+{
+    return -a;
+}
+
+// L96: def or_[T: (bool, int)](a: T, b: T, /) -> T:
+// Same as a | b.
+template <class T> SNK_SMALL T or_(T a, T b)
+{
+    return a | b;
+}
+
+// L101: def xor[T: (bool, int)](a: T, b: T, /) -> T:
+// Same as a ^ b.
+template <class T> SNK_SMALL T xor_(T a, T b)
+{
+    return a ^ b;
+}
+
+// L106: def invert(a: int, /) -> int:
+// Same as ~a.
+SNK_SMALL Int invert(Int a);
+
+// L121: def index(a: int, /) -> int:
+// Same as a.__index__()
+SNK_SMALL Int index(Int a);
+
+template <class T> SNK_SMALL T abs(T a);
+
+template <> inline Int abs<Int>(Int a)
+{
+    return a > 0 ? a : 0 - a;
+}
+
+template <> inline double abs<double>(double a)
+{
+    return a > 0 ? a : 0.0 - a;
+}
+
+// L138: def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+// Same as b in a (note reversed operands).
+template <class T> SNK_SMALL bool contains(list<T> a, T b)
+{
+    return a.contains(b);
+}
+
+// L143: def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+// Return the number of items in a which are, or which equal, b.
+template <class T> Int countOf(list<T> a, T b)
+{
+    std::int64_t n = 0;
+    for (T x : a) {
+        if (py::py_eq<T>(x, b)) {
+            n += 1;
+        }
+    }
+    return py::small(n);
+}
+
+// L152: def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+// Return the first index of b in a.
+template <class T> Int indexOf(list<T> a, T b)
+{
+    SNK_LIB_FRAME(Int);
+
+    std::int64_t i = 0;
+    for (T x : a) {
+        if (py::py_eq<T>(x, b)) {
+            return py::small(i);
+        }
+        i += 1;
+    }
+    // L159: raise ValueError("sequence.index(x): x not in sequence")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("sequence.index(x): x not in sequence"))),
+            159);
+}
+
+// L162: def getitem[T](a: list[T], b: int, /) -> T:
+// Same as a[b].
+template <class T> SNK_SMALL T getitem(list<T> a, Int b)
+{
+    SNK_LIB_FRAME(T);
+
+    // L164: return a[b]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(a.item(b, item_1), 164);
+    return item_1;
+}
+
+// L167: def setitem[T](a: list[T], b: int, c: T, /) -> None:
+// Same as a[b] = c.
+template <class T> SNK_SMALL void setitem(list<T> a, Int b, T c)
+{
+    SNK_LIB_FRAME(void);
+
+    SNK_REQUIRE(a.put(b, c), 169);  SNK_CHECK(0);
+}
+
+// L172: def delitem[T](a: list[T], b: int, /) -> None:
+// Same as del a[b].
+template <class T> SNK_SMALL void delitem(list<T> a, Int b)
+{
+    SNK_LIB_FRAME(void);
+
+    a.erase(b);  SNK_CHECK(174);
+}
 
 }  // namespace snk::operator_

@@ -918,7 +918,7 @@ let rec narrowings_of fs (c : expr) =
     split_in x (Option.get (narrow_key x)) ts ms
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
-  | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
+  | Call (Builtin { bk = AnyIs (TDict _ | TList _); _ }, _, _) when Types.dynamic_now () -> ([], [])
   | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None ->
     let t = match t with TLiteral (t, []) -> t | t -> t in
     ([ (Option.get (narrow_key x), t) ], [])

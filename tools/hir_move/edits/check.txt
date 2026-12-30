@@ -133,10 +133,6 @@ Some c when in_init -> init_shape c body
 ==
 Some c when in_init -> init_shape c (Lower.back_block body)
 @@
-List.exists (List.exists returns) (Syntax.Ast_walk.blocks s)
-==
-List.exists (List.exists returns) (W.blocks s)
-@@
   match W.choice st with
   | Some loop when Typed_loops.is_refused loop ->
 ==

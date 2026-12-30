@@ -529,69 +529,69 @@ file dynamic_mapping_views.impl.cpp dynamic_mapping_views.py
 f 32 39 31 __missing__
 42 30 class Sub(ChainMap):
 54 42 def ordered():
-63 43 od = OrderedDict([("a", 1), ("b", 2)])
-88 44 k, v, i = od.keys(), od.values(), od.items()
-97 45 print(k, v, i, len(k), len(v), 'a' in k, 2 in v, ('a', 1) in i, ('a', 2) in i)
-108 46 od['c'] = 3
-110 47 print(k, list(v), [x for x in i], sorted(i, reverse=True), dict(i), dict(od))
-132 48 print(k & {'a'}, k == {'a','b','c'}, {'a','b','c'} == k, k == {'a':1,'b':2,'c':3}.keys(), {'a':1,'b':2,'c':3}.keys() == k, k - {'a', 'b'}, {'a', 'z'} - k)
-170 49 print(list(reversed(k)), list(reversed(i)), list(reversed(od)), type(k).__name__)
-190 50 for a, b in od.items(): print(a, b)
-201 51 for n, (a, b) in enumerate(od.items()): print(n, a, b)
-221 52 print(max(od.values()), sum(od.values()), list(zip(od.keys(), od.values())), od == {'a':1,'b':2,'c':3})
-239 53 print([*k], {**od}, set(k) == {'a','b','c'}, tuple(v), ",".join(k), list(map(str, v)))
-260 54 a, b, c = od.items(); print(a, b, c)
-270 55 print(k <= {'a','b','c','d'}, k.isdisjoint({'q'}), k == ['a'], v == v, i == i)
-f 55 293 42 ordered
-296 3 import collections
-338 4 from collections import ChainMap, OrderedDict
-339 0 
-342 5 c = ChainMap({'a': 1}, {'b': 2})
-352 6 k = c.keys(); v = c.values(); i = c.items()
-375 7 print(type(k).__name__, k == {'a', 'b'}, k & {'a'}, k | {'z'} == {'a','b','z'}, k - {'a'}, sorted(k), isinstance(k, dict))
-407 8 c['q'] = 1
-410 9 print(len(k), list(v), list(i), ('q', 1) in i, 5 in v, i)
-422 10 print(isinstance(c, dict), type(c).__name__, c == {'a': 1, 'b': 2, 'q': 1}, c != {}, c.copy() is c)
-451 11 print({'z': 1} | c, c | {'z': 1})
-461 12 d = {}
-463 13 d.update(c); print(d)
-468 14 for a, b in c.items(): print(a, b)
-488 15 try: c.popitem(1)
-l 489 491
-492 16 except TypeError as e: print("TypeError")
-l 492 493
-495 17 print(c.fromkeys("ab", 0), ChainMap.fromkeys("xy"))
-500 18 try: print(k[0])
-l 501 505
-507 19 except TypeError as e: print(e)
-l 506 509
-511 20 print({**c})
-515 21 print(c.new_child(z=1), c.parents)
-521 22 print(c.pop('zz', None), c.setdefault('b', 7), c.setdefault('w'), c)
-536 23 c.update(r=3); c.update([(1, 2)]); c.update({3: 4}, s=1); print(c)
-548 24 try: c.popitem(); print(c); c.clear(); c.popitem()
-l 549 571
-573 25 except KeyError as e: print(e)
-l 572 575
-576 26 print(c)
-578 28 ee = ChainMap(defaultdict(int), {'b': 2})
-592 29 print(ee['b'], ee, "zz" in ee)
-601 32 s = Sub({'a': 1}); print(s['q'], s.new_child(), type(s.copy()).__name__, 'q' in s, s.get('q', 0))
-620 33 print(k ^ {'a', 'b', 'zz'} == {'zz'} , sorted({'a', 'k'} - k), {'b'} <= k, k >= {'b'}, k.isdisjoint([1]), k == [1])
-644 34 try: print(c['nope'])
-l 645 649
-651 35 except KeyError as x: print(repr(x))
-l 650 653
-654 36 try: c.pop('nope')
-l 655 657
-659 37 except KeyError as x: print(repr(x), x.__cause__, x.__suppress_context__)
-l 658 666
-667 38 try: del c['nope']
-l 668 670
-672 39 except KeyError as x: print(repr(x))
-l 671 674
-685 58 ordered()
-f 297 686 1 <module>
-690 3 import collections
-g 732
-733 3 import collections
+81 43 od = OrderedDict([("a", 1), ("b", 2)])
+87 44 k, v, i = od.keys(), od.values(), od.items()
+94 45 print(k, v, i, len(k), len(v), 'a' in k, 2 in v, ('a', 1) in i, ('a', 2) in i)
+105 46 od['c'] = 3
+107 47 print(k, list(v), [x for x in i], sorted(i, reverse=True), dict(i), dict(od))
+129 48 print(k & {'a'}, k == {'a','b','c'}, {'a','b','c'} == k, k == {'a':1,'b':2,'c':3}.keys(), {'a':1,'b':2,'c':3}.keys() == k, k - {'a', 'b'}, {'a', 'z'} - k)
+167 49 print(list(reversed(k)), list(reversed(i)), list(reversed(od)), type(k).__name__)
+187 50 for a, b in od.items(): print(a, b)
+198 51 for n, (a, b) in enumerate(od.items()): print(n, a, b)
+218 52 print(max(od.values()), sum(od.values()), list(zip(od.keys(), od.values())), od == {'a':1,'b':2,'c':3})
+236 53 print([*k], {**od}, set(k) == {'a','b','c'}, tuple(v), ",".join(k), list(map(str, v)))
+257 54 a, b, c = od.items(); print(a, b, c)
+267 55 print(k <= {'a','b','c','d'}, k.isdisjoint({'q'}), k == ['a'], v == v, i == i)
+f 55 290 42 ordered
+293 3 import collections
+335 4 from collections import ChainMap, OrderedDict
+336 0 
+339 5 c = ChainMap({'a': 1}, {'b': 2})
+349 6 k = c.keys(); v = c.values(); i = c.items()
+372 7 print(type(k).__name__, k == {'a', 'b'}, k & {'a'}, k | {'z'} == {'a','b','z'}, k - {'a'}, sorted(k), isinstance(k, dict))
+404 8 c['q'] = 1
+407 9 print(len(k), list(v), list(i), ('q', 1) in i, 5 in v, i)
+419 10 print(isinstance(c, dict), type(c).__name__, c == {'a': 1, 'b': 2, 'q': 1}, c != {}, c.copy() is c)
+448 11 print({'z': 1} | c, c | {'z': 1})
+458 12 d = {}
+460 13 d.update(c); print(d)
+465 14 for a, b in c.items(): print(a, b)
+485 15 try: c.popitem(1)
+l 486 488
+489 16 except TypeError as e: print("TypeError")
+l 489 490
+492 17 print(c.fromkeys("ab", 0), ChainMap.fromkeys("xy"))
+497 18 try: print(k[0])
+l 498 502
+504 19 except TypeError as e: print(e)
+l 503 506
+508 20 print({**c})
+512 21 print(c.new_child(z=1), c.parents)
+518 22 print(c.pop('zz', None), c.setdefault('b', 7), c.setdefault('w'), c)
+533 23 c.update(r=3); c.update([(1, 2)]); c.update({3: 4}, s=1); print(c)
+545 24 try: c.popitem(); print(c); c.clear(); c.popitem()
+l 546 568
+570 25 except KeyError as e: print(e)
+l 569 572
+573 26 print(c)
+575 28 ee = ChainMap(defaultdict(int), {'b': 2})
+589 29 print(ee['b'], ee, "zz" in ee)
+598 32 s = Sub({'a': 1}); print(s['q'], s.new_child(), type(s.copy()).__name__, 'q' in s, s.get('q', 0))
+617 33 print(k ^ {'a', 'b', 'zz'} == {'zz'} , sorted({'a', 'k'} - k), {'b'} <= k, k >= {'b'}, k.isdisjoint([1]), k == [1])
+641 34 try: print(c['nope'])
+l 642 646
+648 35 except KeyError as x: print(repr(x))
+l 647 650
+651 36 try: c.pop('nope')
+l 652 654
+656 37 except KeyError as x: print(repr(x), x.__cause__, x.__suppress_context__)
+l 655 663
+664 38 try: del c['nope']
+l 665 667
+669 39 except KeyError as x: print(repr(x))
+l 668 671
+682 58 ordered()
+f 294 683 1 <module>
+687 3 import collections
+g 729
+730 3 import collections

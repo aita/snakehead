@@ -54,17 +54,15 @@ SNK_SMALL V* V::snk_u_ZuZuor_Zu(Int n)
 void main()
 {
     SNK_DEF("main", 3, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) v, (Any) t, (py::set<Int>) s,
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) t, (py::set<Int>) s,
             (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys, (list<py::set<Int>>) q,
             (py::set<Int>) r, (py::set<Int>) old_1, (Holder*) h, (Int) pick_1, (Int) target_1,
-            (py::set<Int>) item_1, (py::set<Int>) old_2, (V*) w, (Int) tmp_2,
-            (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_3);
+            (py::set<Int>) item_1, (py::set<Int>) old_2, (V*) v, (V*) w,
+            (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    static constinit const py::dyn::Site site_x_1{"x"};
     Any d = py::dyn::unbound();  SNK_KEEP(d);
     Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
     Any t = py::dyn::unbound();  SNK_KEEP(t);
     py::set<Int> s = py::set<Int>{1, 2};  SNK_KEEP(s);
     py::set<Int> a = s;  SNK_KEEP(a);
@@ -113,27 +111,24 @@ void main()
     n ^= 1;
     n &= 13;
     py::print(q, n);  SNK_CHECK_GC(35);
-    v = py::box(py::init(py::make<V>(), 1));  SNK_KEEP(v); SNK_GC();
-    V* w = py::dyn::to_object<V>(v, false);  SNK_KEEP(w); SNK_CHECK_GC(37);
-    v = py::dyn::isub(v, py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(38);
-    v = py::dyn::arith(py::dyn::Op(61), v, py::box(Int(7)));  SNK_KEEP(v); SNK_CHECK_GC(39);
-    // L40: print(v.x, w.x)
-    Int tmp_2 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x
-            : py::dyn::attr_as<Int>(site_x_1, v);  SNK_KEEP(tmp_2); SNK_CHECK(40);
-    py::print(tmp_2, w->x);  SNK_CHECK_GC(40);
+    V* v = py::init(py::make<V>(), 1);  SNK_KEEP(v);
+    V* w = v;  SNK_KEEP(w);
+    v = v->snk_u_ZuZuisub_Zu(2);  SNK_KEEP(v);
+    v = v->snk_u_ZuZuor_Zu(7);  SNK_KEEP(v); SNK_CHECK(39);
+    py::print(v->x, w->x);  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any()};
                 SNK_KEEP(held); SNK_GC();
         for (Any bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(41);
             SNK_TRY {
                 // L43: t = {1}
-                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-                        SNK_KEEP(tmp_3); SNK_CHECK(43);
-                t = tmp_3;  SNK_KEEP(t);
+                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+                        SNK_KEEP(tmp_2); SNK_CHECK(43);
+                t = tmp_2;  SNK_KEEP(t);
                 // L44: t |= bad
-                Any tmp_4 = py::dyn::arith(py::dyn::Op(61), t, bad);
-                        SNK_DROP(tmp_3); SNK_CHECK(44);
-                t = tmp_4;  SNK_KEEP(t);
+                Any tmp_3 = py::dyn::arith(py::dyn::Op(61), t, bad);
+                        SNK_DROP(tmp_2); SNK_CHECK(44);
+                t = tmp_3;  SNK_KEEP(t);
                 py::print(t);  SNK_CHECK(45);
             } SNK_EXCEPT(TypeError, e_2) {
                 SNK_TRY {

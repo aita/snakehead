@@ -107,8 +107,14 @@ struct Shown : Object {
     Int x{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L38: def __init__(self, x):
     SNK_SMALL void init_(Int x);
+
+    // L37: class Shown:
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -167,10 +173,10 @@ inline S* s{};
 inline bool snk_h_set_s{};
 
 // L16: def of(o):
-SNK_SMALL Any of(Any o);
+SNK_SMALL std::pair<Int, Int> of(P* o);
 
 // L34: def store(o):
-SNK_SMALL Int store(Any o);
+SNK_SMALL Int store(Set* o);
 
 // L43: lambda self:
 struct lambda_closure_0 {

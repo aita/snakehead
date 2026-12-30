@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_program_template {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_program_template
 
@@ -44,7 +44,7 @@ struct Template : Object {
     Any value(Any e, Any ctx);
 
     // L30: def render(self, ctx, nodes=None):
-    Any render(Any ctx, Any nodes = Any());
+    str render(Any ctx, Any nodes = Any());
 
     void trace_fields(py::Tracer& t) const;
 };

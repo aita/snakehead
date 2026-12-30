@@ -33,13 +33,7 @@ SNK_SMALL Int U::hash_()
 {
     SNK_DEF("__hash__", 8, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L9: return hash((self.a, self.b))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(9);
-    return tmp_2;
+    return py::hash_tuple(std::pair<Int, Int>{this->a, this->b});
 }
 
 // L11: def __eq__(self, o):
@@ -84,16 +78,17 @@ SNK_SMALL Int W::hash_()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((Any) tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2, (py::shadow::ErasedWide) held,
-            (Int) h, (Any) held26, (Any) held26_2);
+    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<W>) w_obj, (Int) _hash_1, (Int) held24, (Any) tmp_1,
+            (Any) held24_2, (py::shadow::ErasedWide) held, (Int) h, (Int) held26, (Any) held26_2);
 
+    py::stack<U> u_obj;  SNK_KEEP(u_obj);
+    py::stack<W> w_obj;  SNK_KEEP(w_obj);
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
+    Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(24);
+    Int held24 = py::hash_result(_hash_1);  SNK_KEEP(held24); SNK_GC();
     Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any held24 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
-            SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any tmp_2 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{tmp_2, py::box(Int(3))})});
+            {py::box(std::pair<Any, Any>{tmp_1, py::box(Int(3))})});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2);  SNK_CHECK_GC(24);
     {
@@ -115,13 +110,12 @@ void main()
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
             // L26: print(hash(W(h)), hash((W(h), 1)))
-            Any held26 = py::dyn::run(py::dyn::Op(49), "hash",
-                    {py::box(py::init(py::make<W>(), h))});  SNK_KEEP(held26); SNK_CHECK(26);
+            Int held26 = py::hash_result(py::init(w_obj.make(), h)->hash_());  SNK_KEEP(held26);
             Any held26_2 = py::dyn::run(py::dyn::Op(49), "hash",
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
                     py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
-            py::print_in_turn(held26, held26_2);  SNK_DROP(held26, held26_2); SNK_CHECK(26);
+            py::print_in_turn(held26, held26_2);  SNK_DROP(held26_2); SNK_CHECK(26);
         }
     }
 }

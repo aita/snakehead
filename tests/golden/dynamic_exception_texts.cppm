@@ -571,15 +571,43 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L38: lambda:
+// L37: lambda:
 struct lambda_closure_2 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L39: lambda:
+// L37: lambda:
 struct lambda_closure_3 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda:
+struct lambda_closure_4 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L39: lambda:
+struct lambda_closure_5 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L39: lambda:
+struct lambda_closure_6 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L39: lambda:
+struct lambda_closure_7 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

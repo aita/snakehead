@@ -79,44 +79,28 @@ struct double_closure_1 {
 // L25: def chain():
 Any chain();
 
-template <class T> SNK_SMALL list<Any> each(list<T> xs, py::fn<Any(Any)> f);
-
-template <> inline list<Any> each<Int>(list<Int> xs, py::fn<Any(Any)> f)
+// L39: def each(xs, f):
+template <class T> list<T> each(list<T> xs, py::fn<T(T)> f)
 {
-    SNK_DEF("each", 39, list<Any>);
+    SNK_DEF("each", 39, list<T>);
 
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        // L42: out.append(f(x))
-        Any result_1 = f(py::box(x));  SNK_CHECK(42);
-        out_.append(result_1);  SNK_CHECK(42);
-    }
-    return out_;
-}
-
-template <> inline list<Any> each<str>(list<str> xs, py::fn<Any(Any)> f)
-{
-    SNK_DEF("each", 39, list<Any>);
-
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (str) x);
-    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        // L42: out.append(f(x))
-        Any result_1 = f(py::box(x));  SNK_CHECK(42);
-        out_.append(result_1);  SNK_CHECK(42);
+    list<T> out_;  SNK_ROOTS(xs, f, out_, (T) x);
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
+        out_.append(f(x));  SNK_CHECK(42);
     }
     return out_;
 }
 
 // L55: lambda x:
 struct lambda_closure_2 {
-    Any operator()(Any x);
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L55: lambda s:
 struct lambda_closure_3 {
-    Any operator()(Any s);
+    str operator()(str s);
 
     void trace_fields(py::Tracer&) const;
 };

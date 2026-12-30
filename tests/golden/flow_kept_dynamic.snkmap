@@ -18,48 +18,40 @@ f 30 43 8 __init__
 64 19 return self.cache[k]
 f 47 69 16 get
 71 23 def key(x):
-78 24 if len(xs) < 6:
-80 25 xs.append(100)
-83 26 return -x
-f 72 85 23 key
-88 22 def grow(xs):
-92 23 def key(x):
-95 28 return key
-g 99
-100 28 return key
-f 89 102 22 grow
-104 32 def key(x):
-106 33 return x
-110 31 def plain(xs):
-114 32 def key(x):
-117 35 return key
-g 121
-122 35 return key
-f 111 124 31 plain
-127 38 def main():
-137 39 t = Sheets({"A": "a", "B": "b"})
-142 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
-151 41 try:
-152 42 Sheets({"A": "a", "B": "b"}, True)
-l 152 154
-156 44 print(e)
-l 155 158
-166 45 for make in [grow, plain]:
-g 172
-173 45 for make in [grow, plain]:
-g 180
-181 45 for make in [grow, plain]:
-186 46 xs = [3, 1, 2]
-188 47 try:
-190 48 xs.sort(key=make(xs))
-194 49 print("sorted", xs)
-l 189 195
-197 51 print(e, xs)
-l 196 199
-f 128 202 38 main
-205 54 main()
-f 206 210 1 <module>
-g 285
-286 54 main()
-g 293
-294 54 main()
+75 24 if len(xs) < 6:
+76 25 xs.append(100)
+79 26 return -x
+f 72 80 23 key
+83 22 def grow(xs):
+87 23 def key(x):
+89 28 return key
+f 84 90 22 grow
+92 32 def key(x):
+94 33 return x
+98 31 def plain(xs):
+102 32 def key(x):
+104 35 return key
+f 99 105 31 plain
+108 38 def main():
+116 39 t = Sheets({"A": "a", "B": "b"})
+119 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
+129 41 try:
+130 42 Sheets({"A": "a", "B": "b"}, True)
+l 130 132
+134 44 print(e)
+l 133 136
+137 45 for make in [grow, plain]:
+141 46 xs = [3, 1, 2]
+142 47 try:
+144 48 xs.sort(key=make(xs))
+146 49 print("sorted", xs)
+l 143 147
+149 51 print(e, xs)
+l 148 151
+f 109 154 38 main
+157 54 main()
+f 158 162 1 <module>
+g 237
+238 54 main()
+g 245
+246 54 main()

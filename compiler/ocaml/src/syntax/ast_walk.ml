@@ -163,6 +163,13 @@ let own_exprs (s : A.stmt) : A.expr list =
     x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
   | _ -> []
 
+(* Whether a body speaks, at any depth, of an attribute [n] *)
+let rec exists_attribute n (body : A.stmt list) =
+  let named (e : A.expr) = match e.desc with A.Attribute (_, x) -> x = n | _ -> false in
+  List.exists (fun (s : A.stmt) ->
+      List.exists (exists_expr named) (own_exprs s) || List.exists (exists_attribute n) (blocks s)
+      || (match s.s with A.FunctionDef f -> exists_attribute n f.body | A.ClassDef c -> exists_attribute n c.cbody | _ -> false)) body
+
 (* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
   own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
@@ -1081,7 +1088,7 @@ let rec global_decls (body : A.stmt list) =
 (* A function body's use or assignment of [n] written before its `global n` at [gloc] (not in a
    nested def, class or lambda): CPython's SyntaxError, with its text. A use comes first, as in
    CPython's symtable (`n += 1` is a use). *)
-let global_misuse (body : A.stmt list) n (gloc : A.loc) =
+let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   let before (l : A.loc) = (l.line, l.col) < (gloc.line, gloc.col) in
   let used = ref false and assigned = ref false in
   let rec expr (e : A.expr) =
@@ -1126,8 +1133,8 @@ let global_misuse (body : A.stmt list) n (gloc : A.loc) =
       List.iter expr own;
       List.iter (List.iter stmt) (blocks s) in
   List.iter stmt body;
-  if !used then Some (Printf.sprintf "name '%s' is used prior to global declaration" n)
-  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before global declaration" n)
+  if !used then Some (Printf.sprintf "name '%s' is used prior to %s declaration" n kind)
+  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before %s declaration" n kind)
   else None
 
 (* The names some function of a module (a method, a nested def) declares `global`: the

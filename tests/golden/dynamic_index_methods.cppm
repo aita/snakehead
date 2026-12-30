@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_methods;
@@ -211,7 +212,7 @@ struct Added : Object {
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
     // L102: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, std::variant<double, Int> v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -274,7 +275,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import operator class Seen:
+// L0: """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes
+//         through an object that has no __iter__, and with anything where the object has gone into
+//         what is not followed.""" import operator class Seen:
 void snk_h_start();
 
 }  // namespace snk::dynamic_index_methods

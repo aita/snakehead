@@ -34,6 +34,18 @@ SNK_SMALL void Node::init_(Any key, Any value)
     this->next = py::stored<Any>(this, Any());
 }
 
+// L7: class Node:
+SNK_SMALL str Node::repr_()
+{
+    SNK_DEF("__repr__", 7, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+
+    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
+            py::type_attr_name(py::type_of(this)), " object at ",
+            py::format_int(py::id_of(this), "#x"), ">");
+}
+
 // L15: def weight(self):
 SNK_SMALL Any Leaf::weight()
 {
@@ -479,10 +491,13 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
     {"__init__", snk_dyn_Node_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Node*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Node*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"key", 0, false}, {"value", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 3,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
+        snk_dyn_Node_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0], a[1])));

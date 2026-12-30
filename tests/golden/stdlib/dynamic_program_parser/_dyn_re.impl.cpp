@@ -304,22 +304,18 @@ Any Match::_snk_one(Any group)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, group, (::snk::re::Match<str>*) self_1, (Any) _group_1,
-            (Any) tmp_1, (std::variant<Int, str>) tmp_2, (Optional<str>) _getitem_1,
+            (std::variant<Int, str>) tmp_1, (Optional<str>) _getitem_1,
             (::snk::re::Match<bytes>*) _snk_of_b_1, (::snk::re::Match<bytes>*) self_2,
-            (Any) _group_2, (Any) tmp_3, (std::variant<Int, str>) tmp_4,
-            (Optional<bytes>) _getitem_2);
+            (Any) _group_2, (std::variant<Int, str>) tmp_2, (Optional<bytes>) _getitem_2);
 
     if (this->_snk_s != none) {
         // L130: return self._snk_s[_group(group)]
         SNK_REQUIRE(py::not_none_ok(this->_snk_s, "field '_snk_s' of 'Match'", "Match"), 130);
         ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
         Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(130);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {_group_1, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK(130);
-        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1,
-                "int | str");  SNK_KEEP(tmp_2); SNK_CHECK(130);
-        Optional<str> _getitem_1 = self_1->snk_u_ZuZugetitem_Zu(tmp_2);
+        std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(_group_1,
+                "int | str");  SNK_KEEP(tmp_1); SNK_CHECK(130);
+        Optional<str> _getitem_1 = self_1->snk_u_ZuZugetitem_Zu(tmp_1);
                 SNK_KEEP(_getitem_1); SNK_CHECK(130);
         return std::visit([](const auto& v) { return py::box(v); }, _getitem_1);
     }
@@ -327,12 +323,9 @@ Any Match::_snk_one(Any group)
     ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(131);
     ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(131);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {_group_2, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_3); SNK_CHECK(131);
-    std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3, "int | str");
-            SNK_KEEP(tmp_4); SNK_CHECK(131);
-    Optional<bytes> _getitem_2 = self_2->snk_u_ZuZugetitem_Zu(tmp_4);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(_group_2, "int | str");
+            SNK_KEEP(tmp_2); SNK_CHECK(131);
+    Optional<bytes> _getitem_2 = self_2->snk_u_ZuZugetitem_Zu(tmp_2);
             SNK_KEEP(_getitem_2); SNK_CHECK(131);
     return std::visit([](const auto& v) { return py::box(v); }, _getitem_2);
 }
@@ -496,30 +489,22 @@ Any Match::start(Any group)
     //         self._snk_of_b().start(_group(group))
     Int value_1;
             SNK_ROOTS_IN(py::ctx(), this, group, value_1, (::snk::re::Match<str>*) self_1,
-                    (Any) _group_1, (::snk::re::Match<bytes>*) _snk_of_b_1,
-                    (::snk::re::Match<bytes>*) self_2, (Any) _group_2);
+                    (::snk::re::Match<bytes>*) self_2);
     if (this->_snk_s != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "start"), 171);
         ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
-        Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(171);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {_group_1, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});  SNK_DROP(_group_1); SNK_CHECK(171);
-        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1,
+        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(171);
+        std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(_group_1,
                 "int | str");  SNK_CHECK(171);
-        Int start_1 = self_1->start(tmp_2);  SNK_DROP(self_1); SNK_CHECK(171);
+        Int start_1 = self_1->start(tmp_1);  SNK_DROP(self_1); SNK_CHECK(171);
         value_1 = start_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(171);
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(171);
         ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-        Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(171);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-                {_group_2, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});
-                SNK_DROP(_group_2, _snk_of_b_1); SNK_CHECK(171);
-        std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3,
+        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(171);
+        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(_group_2,
                 "int | str");  SNK_CHECK(171);
-        Int start_2 = self_2->start(tmp_4);  SNK_DROP(self_2); SNK_CHECK(171);
+        Int start_2 = self_2->start(tmp_2);  SNK_DROP(self_2); SNK_CHECK(171);
         value_1 = start_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(group);
@@ -536,30 +521,22 @@ Any Match::end(Any group)
     //         self._snk_of_b().end(_group(group))
     Int value_1;
             SNK_ROOTS_IN(py::ctx(), this, group, value_1, (::snk::re::Match<str>*) self_1,
-                    (Any) _group_1, (::snk::re::Match<bytes>*) _snk_of_b_1,
-                    (::snk::re::Match<bytes>*) self_2, (Any) _group_2);
+                    (::snk::re::Match<bytes>*) self_2);
     if (this->_snk_s != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "end"), 175);
         ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
-        Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(175);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {_group_1, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});  SNK_DROP(_group_1); SNK_CHECK(175);
-        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1,
+        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(175);
+        std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(_group_1,
                 "int | str");  SNK_CHECK(175);
-        Int end_1 = self_1->end(tmp_2);  SNK_DROP(self_1); SNK_CHECK(175);
+        Int end_1 = self_1->end(tmp_1);  SNK_DROP(self_1); SNK_CHECK(175);
         value_1 = end_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(175);
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(175);
         ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-        Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(175);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-                {_group_2, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});
-                SNK_DROP(_group_2, _snk_of_b_1); SNK_CHECK(175);
-        std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3,
+        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(175);
+        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(_group_2,
                 "int | str");  SNK_CHECK(175);
-        Int end_2 = self_2->end(tmp_4);  SNK_DROP(self_2); SNK_CHECK(175);
+        Int end_2 = self_2->end(tmp_2);  SNK_DROP(self_2); SNK_CHECK(175);
         value_1 = end_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(group);

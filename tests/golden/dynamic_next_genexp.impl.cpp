@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -32,7 +34,7 @@ Any T::first()
     SNK_DEF("first", 6, Any);
 
     // L6: return next(x * 2 for x in self.xs)
-    fn<Iterator<Any>*(Any)> _genexpr_6_32 = _genexpr_6_32_closure_8{};
+    fn<Iterator<Any>*(Any)> _genexpr_6_32 = _genexpr_6_32_closure_7{};
             SNK_ROOTS(this, _genexpr_6_32, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_6_32, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -45,26 +47,26 @@ Any T::first()
 }
 
 // L5: (x for x in self.xs if x == k)
-Iterator<Any>* _genexpr_5_43_closure_6::operator()(Any _gen_iter, Any k)
+Iterator<Any>* _genexpr_5_43_closure_5::operator()(Any _gen_iter, Any k)
 {
-    SNK_DEF("_genexpr_5_43", 5, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 5, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_5_43_gen>(_gen_iter, k);
 }
 
 // L5: (x for x in self.xs if x == k)
-Iterator<Any>* _genexpr_5_43_closure_7::operator()(Any _gen_iter, Any k)
+Iterator<Any>* _genexpr_5_43_closure_6::operator()(Any _gen_iter, Any k)
 {
-    SNK_DEF("_genexpr_5_43", 5, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 5, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_5_43_gen2>(_gen_iter, k);
 }
 
 // L6: (x * 2 for x in self.xs) t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"),
 //         t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1)) try:
-Iterator<Any>* _genexpr_6_32_closure_8::operator()(Any _gen_iter)
+Iterator<Any>* _genexpr_6_32_closure_7::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_6_32", 6, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 6, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_6_32_gen>(_gen_iter);
 }
@@ -78,7 +80,7 @@ _genexpr_8_63_gen::_genexpr_8_63_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L8: for: the body, to its next yield (false when it ends)
 bool _genexpr_8_63_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_8_63_gen", 8);
+    SNK_PART_OF("<genexpr>", 8);
 
     switch (tstate_1) {
     case 0:
@@ -127,7 +129,7 @@ bool _genexpr_8_63_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_8_63_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_8_63_gen", 8);
+    SNK_PART_OF("<genexpr>", 8);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -195,7 +197,7 @@ _genexpr_11_12_gen::_genexpr_11_12_gen(Any _gen_iter, Any x) : _gen_iter(_gen_it
 // L11: for: the body, to its next yield (false when it ends)
 bool _genexpr_11_12_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_11_12_gen", 11);
+    SNK_PART_OF("<genexpr>", 11);
 
     switch (tstate_1) {
     case 0:
@@ -249,7 +251,7 @@ bool _genexpr_11_12_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_11_12_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_11_12_gen", 11);
+    SNK_PART_OF("<genexpr>", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -317,7 +319,7 @@ _genexpr_13_11_gen::_genexpr_13_11_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L13: for: the body, to its next yield (false when it ends)
 bool _genexpr_13_11_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_13_11_gen", 13);
+    SNK_PART_OF("<genexpr>", 13);
 
     switch (tstate_1) {
     case 0:
@@ -367,7 +369,7 @@ bool _genexpr_13_11_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_13_11_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_13_11_gen", 13);
+    SNK_PART_OF("<genexpr>", 13);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -435,7 +437,7 @@ _genexpr_13_62_gen::_genexpr_13_62_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L13: for: the body, to its next yield (false when it ends)
 bool _genexpr_13_62_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_13_62_gen", 13);
+    SNK_PART_OF("<genexpr>", 13);
 
     switch (tstate_1) {
     case 0:
@@ -477,7 +479,7 @@ bool _genexpr_13_62_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_13_62_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_13_62_gen", 13);
+    SNK_PART_OF("<genexpr>", 13);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -540,122 +542,12 @@ void _genexpr_13_62_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_13_114_gen::_genexpr_13_114_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
-
-// L13: for: the body, to its next yield (false when it ends)
-bool _genexpr_13_114_gen::body_1(Any& out)
-{
-    SNK_PART_OF("_genexpr_13_114_gen", 13);
-
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(c)) {
-            if (!SNK_POLLED()) {
-                tstate_1 = 0;
-                return false;
-            }
-            // L13: (c for c in "xyz" if c > "x")
-            tmp_2 = py::dyn::gt(c, py::box(str("x")));
-            if (py::raised()) {
-                py::tb_here(&fn_, 13);
-                tstate_1 = 0;
-                return false;
-            }
-            if (tmp_2) {
-                // L13: (c for c in "xyz" if c > "x")
-                out = c;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (py::raised()) {
-                    py::tb_here(&fn_, 13);
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            py::tb_here(&fn_, 13);
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_13_114_gen::snk_h_step(Any& out)
-{
-    SNK_PART_OF("_genexpr_13_114_gen", 13);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L13: (c for c in "xyz" if c > "x")
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 13);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 13);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_13_114_gen::snk_h_next(Any& out)
-{
-    if (!py::resume()) {
-        if (state != py::running_state)
-            state = -1;
-        return false;
-    }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _genexpr_13_114_gen::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void _genexpr_13_114_gen::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
 _genexpr_5_43_gen::_genexpr_5_43_gen(Any _gen_iter, Any k) : _gen_iter(_gen_iter), k(k) {}
 
 // L5: for: the body, to its next yield (false when it ends)
 bool _genexpr_5_43_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_5_43_gen", 5);
+    SNK_PART_OF("<genexpr>", 5);
 
     switch (tstate_1) {
     case 0:
@@ -697,7 +589,7 @@ bool _genexpr_5_43_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_5_43_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_5_43_gen", 5);
+    SNK_PART_OF("<genexpr>", 5);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -765,7 +657,7 @@ _genexpr_5_43_gen2::_genexpr_5_43_gen2(Any _gen_iter, Any k) : _gen_iter(_gen_it
 // L5: for: the body, to its next yield (false when it ends)
 bool _genexpr_5_43_gen2::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_5_43_gen2", 5);
+    SNK_PART_OF("<genexpr>", 5);
 
     switch (tstate_1) {
     case 0:
@@ -807,7 +699,7 @@ bool _genexpr_5_43_gen2::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_5_43_gen2::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_5_43_gen2", 5);
+    SNK_PART_OF("<genexpr>", 5);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -875,7 +767,7 @@ _genexpr_6_32_gen::_genexpr_6_32_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L6: for: the body, to its next yield (false when it ends)
 bool _genexpr_6_32_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_6_32_gen", 6);
+    SNK_PART_OF("<genexpr>", 6);
 
     switch (tstate_1) {
     case 0:
@@ -914,7 +806,7 @@ bool _genexpr_6_32_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_6_32_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_6_32_gen", 6);
+    SNK_PART_OF("<genexpr>", 6);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -982,7 +874,7 @@ _genexpr_17_9_gen::_genexpr_17_9_gen(Any _gen_iter, Any k) : _gen_iter(_gen_iter
 // L17: for: the body, to its next yield (false when it ends)
 bool _genexpr_17_9_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_17_9_gen", 17);
+    SNK_PART_OF("<genexpr>", 17);
 
     switch (tstate_1) {
     case 0:
@@ -1024,7 +916,7 @@ bool _genexpr_17_9_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_17_9_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_17_9_gen", 17);
+    SNK_PART_OF("<genexpr>", 17);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -1091,22 +983,22 @@ void _genexpr_17_9_gen::snk_h_release()
 
 namespace snk::dynamic_next_genexp {
 
-Iterator<Any>* _genexpr_17_9_closure_5::operator()(Any _gen_iter, Any k)
+Iterator<Any>* _genexpr_17_9_closure_4::operator()(Any _gen_iter, Any k)
 {
-    SNK_DEF("_genexpr_17_9", 17, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 17, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_17_9_gen>(_gen_iter, k);
 }
 
 // L16: def f(xs, k):
-Any f(Any xs, Int k)
+Optional<Int> f(Any xs, Int k)
 {
-    SNK_DEF("f", 16, Any);
+    SNK_DEF("f", 16, Optional<Int>);
 
     // L17: it = (x for x in xs if x > k)
-    fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_5{};
+    fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_4{};
             SNK_ROOTS(xs, k, _genexpr_17_9, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2);
+                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2, (Optional<Int>) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     Iterator<Any>* result_1 = _genexpr_17_9(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(17);
@@ -1116,42 +1008,37 @@ Any f(Any xs, Int k)
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});
             SNK_KEEP(tmp_2); SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, xs);
             SNK_CHECK_GC(18);
-    return tmp_2;
+    Optional<Int> tmp_3 = py::dyn::to_union<Optional<Int>>(tmp_2, "int | None");
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(18);
+    return tmp_3;
 }
 
 Iterator<Any>* _genexpr_8_63_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_8_63", 8, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 8, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_8_63_gen>(_gen_iter);
 }
 
 Iterator<Any>* _genexpr_11_12_closure_1::operator()(Any _gen_iter, Any x)
 {
-    SNK_DEF("_genexpr_11_12", 11, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 11, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_11_12_gen>(_gen_iter, x);
 }
 
 Iterator<Any>* _genexpr_13_11_closure_2::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_13_11", 13, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 13, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_13_11_gen>(_gen_iter);
 }
 
 Iterator<Any>* _genexpr_13_62_closure_3::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_13_62", 13, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 13, Iterator<Any>*);
 
     return py::make<dynamic_next_genexp::_genexpr_13_62_gen>(_gen_iter);
-}
-
-Iterator<Any>* _genexpr_13_114_closure_4::operator()(Any _gen_iter)
-{
-    SNK_DEF("_genexpr_13_114", 13, Iterator<Any>*);
-
-    return py::make<dynamic_next_genexp::_genexpr_13_114_gen>(_gen_iter);
 }
 
 // dynamic_next_genexp.py's top, which the initialisation runs.
@@ -1167,9 +1054,8 @@ void snk_h_top()
             (Any) tmp_7, (Any) tmp_8, (Iterator<Any>*) result_3, (Any) genexpr_13_11, (Any) held13,
             (fn<Iterator<Any>*(Any)>) _genexpr_13_62, (Any) d_2, (Any) tmp_9,
             (Iterator<Any>*) result_4, (Any) genexpr_13_62, (Any) held13_2, (Any) d_3, (Any) tmp_10,
-            (Any) held13_3, (fn<Iterator<Any>*(Any)>) _genexpr_13_114, (Any) tmp_11,
-            (Iterator<Any>*) result_5, (Any) genexpr_13_114, (Any) held13_4, (Any) held19,
-            (Any) held19_2);
+            (Any) held13_3, (list<str>) comp_2, (py::shadow::ErasedWide) held_2, (str) c,
+            (str) held13_4, (Optional<Int>) f_1, (Optional<Int>) f_2);
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -1248,28 +1134,36 @@ void snk_h_top()
     Any d_3 = dynamic_next_genexp::d;  SNK_KEEP(d_3);
     Any tmp_10 = py::dyn::iterator_of(d_3);  SNK_KEEP(tmp_10); SNK_CHECK_GC(13);
     Any held13_3 = py::dyn::run(py::dyn::Op(42), "", {tmp_10});
-            SNK_KEEP(held13_3); SNK_CHECK_GC(13);
-    fn<Iterator<Any>*(Any)> _genexpr_13_114 = _genexpr_13_114_closure_4{};
-            SNK_KEEP(_genexpr_13_114);
-    Any tmp_11 = py::dyn::iterator_of(py::box(str("xyz")));  SNK_KEEP(tmp_11); SNK_CHECK_GC(13);
-    Iterator<Any>* result_5 = _genexpr_13_114(tmp_11);  SNK_KEEP(result_5); SNK_CHECK_GC(13);
-    Any genexpr_13_114 = py::dyn::from_iterator(result_5);  SNK_KEEP(genexpr_13_114); SNK_GC();
-    Any held13_4 = py::dyn::run(py::dyn::Op(42), "", {genexpr_13_114});
-            SNK_KEEP(held13_4);
-            SNK_DROP(_genexpr_13_11, _genexpr_13_114, _genexpr_13_62, _genexpr_8_63, d_1, d_2, d_3);
-            SNK_DROP(genexpr_13_11, genexpr_13_114, genexpr_13_62, genexpr_8_63, result_1);
-            SNK_DROP(result_3, result_4, result_5, comp, held8_2, held8_3, held8_4, held8_5);
-            SNK_DROP(held8, tmp_1, tmp_10, tmp_11, tmp_2, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(13);
+            SNK_KEEP(held13_3);
+            SNK_DROP(_genexpr_13_11, _genexpr_13_62, _genexpr_8_63, d_1, d_2, d_3, genexpr_13_11);
+            SNK_DROP(genexpr_13_62, genexpr_8_63, result_1, result_3, result_4, comp, held8_2);
+            SNK_DROP(held8_3, held8_4, held8_5, held8, tmp_1, tmp_10, tmp_2, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(13);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    {
+        auto&& held_2 = str("xyz").chars();  SNK_KEEP(held_2); SNK_GC();
+        for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(13);
+            if (c > "x") {
+                comp_2.append(c);
+                break;
+            }
+        }
+    }
+    if (!(py::len(comp_2) > 0)) {
+        SNK_RAISE(py::exception_with<StopIteration>(), 13);
+    }
+    str part_next = comp_2.unchecked(0);  SNK_DROP(comp_2);
+    str held13_4 = part_next;  SNK_KEEP(held13_4);
     py::print_in_turn(held13, held13_2, held13_3, held13_4);
             SNK_DROP(held13_4, held13_2, held13, held13_3); SNK_CHECK_GC(13);
     // L19: print(f([1, 2, 3], 1), f([], 1))
-    Any held19 = dynamic_next_genexp::f(
+    Optional<Int> f_1 = dynamic_next_genexp::f(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}), 1);
-            SNK_KEEP(held19); SNK_CHECK_GC(19);
-    Any held19_2 = dynamic_next_genexp::f(py::box(list<Any>()), 1);
-            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
-    py::print_in_turn(held19, held19_2);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);
+            SNK_KEEP(f_1); SNK_CHECK_GC(19);
+    Optional<Int> f_2 = dynamic_next_genexp::f(py::box(list<Any>()), 1);
+            SNK_KEEP(f_2); SNK_CHECK_GC(19);
+    py::print(dynamic_next_genexp::union_text_(f_1), dynamic_next_genexp::union_text_(f_2));
+            SNK_DROP(f_1, f_2); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dynamic_next_genexp.py's top): it runs once, at the first import of
@@ -1302,11 +1196,11 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
+void _genexpr_5_43_closure_5::trace_fields(py::Tracer&) const {}
+
 void _genexpr_5_43_closure_6::trace_fields(py::Tracer&) const {}
 
-void _genexpr_5_43_closure_7::trace_fields(py::Tracer&) const {}
-
-void _genexpr_6_32_closure_8::trace_fields(py::Tracer&) const {}
+void _genexpr_6_32_closure_7::trace_fields(py::Tracer&) const {}
 
 void T::trace_fields(py::Tracer& t) const
 {
@@ -1401,25 +1295,6 @@ const py::Descriptor _genexpr_13_62_gen::descriptor{"_genexpr_13_62_gen", nullpt
         &_genexpr_13_62_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_genexpr_13_62_gen>};
 
-void _genexpr_13_114_gen::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->_gen_iter);
-    py::trace(t, this->c);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-}
-
-const py::GcType _genexpr_13_114_gen::gc_type{sizeof(_genexpr_13_114_gen),
-        &py::trace_object<_genexpr_13_114_gen>, nullptr, true, 0, &_genexpr_13_114_gen::descriptor,
-        nullptr, false, nullptr, &py::keep_suspended<_genexpr_13_114_gen>};
-const py::Descriptor _genexpr_13_114_gen::descriptor{"_genexpr_13_114_gen", nullptr,
-        &_genexpr_13_114_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<_genexpr_13_114_gen>};
-
 void _genexpr_5_43_gen::trace_fields(py::Tracer& t) const
 {
     Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
@@ -1499,7 +1374,7 @@ const py::Descriptor _genexpr_17_9_gen::descriptor{"_genexpr_17_9_gen", nullptr,
         &_genexpr_17_9_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_genexpr_17_9_gen>};
 
-void _genexpr_17_9_closure_5::trace_fields(py::Tracer&) const {}
+void _genexpr_17_9_closure_4::trace_fields(py::Tracer&) const {}
 
 void _genexpr_8_63_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -1508,8 +1383,6 @@ void _genexpr_11_12_closure_1::trace_fields(py::Tracer&) const {}
 void _genexpr_13_11_closure_2::trace_fields(py::Tracer&) const {}
 
 void _genexpr_13_62_closure_3::trace_fields(py::Tracer&) const {}
-
-void _genexpr_13_114_closure_4::trace_fields(py::Tracer&) const {}
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_T_fields_[] = {

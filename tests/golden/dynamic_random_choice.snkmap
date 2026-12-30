@@ -67,6 +67,15 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 303 383 c = None if cum_weights is None else list(cum_weights)
 318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+381 661 def choice[T](seq: list[T]) -> T:
+386 663 return seq[_inst._index_below(len(seq))]
+394 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
+399 673 pool = list(population)
+408 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
+423 677 def choices[T](population: list[T], weights: Iterable[float] | None = None, *,
+429 680 w = None if weights is None else list(weights)
+450 681 c = None if cum_weights is None else list(cum_weights)
+465 682 return [population[j] for j in _inst._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -510,63 +519,67 @@ file random.impl.cpp ../../stdlib/random.py
 1708 628 _inst.seed(a)
 1713 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
 1718 643 return _inst.randrange(start, stop, step)
-1723 57 import math as _math
-1728 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1732 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1736 623 _inst: _Shared = _Shared()
-1743 57 import math as _math
-g 1820
-1821 57 import math as _math
-g 1826
-1827 57 import math as _math
-g 1832
-1833 57 import math as _math
-g 1835
-1836 57 import math as _math
-g 1839
-1840 57 import math as _math
-g 1843
-1844 57 import math as _math
-g 1847
-1848 57 import math as _math
+1723 652 def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+1728 653 return _inst._choice_of_range(start, stop, step)
+1734 656 def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+1741 658 return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights, k=k)
+1747 57 import math as _math
+1752 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1756 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1760 623 _inst: _Shared = _Shared()
+1767 57 import math as _math
+g 1844
+1845 57 import math as _math
+g 1850
+1851 57 import math as _math
 g 1856
 1857 57 import math as _math
-g 1861
-1862 57 import math as _math
-g 1864
-1865 57 import math as _math
-g 1868
-1869 57 import math as _math
-g 1872
-1873 57 import math as _math
+g 1859
+1860 57 import math as _math
+g 1863
+1864 57 import math as _math
+g 1867
+1868 57 import math as _math
+g 1871
+1872 57 import math as _math
 g 1880
 1881 57 import math as _math
 g 1885
 1886 57 import math as _math
-g 1895
-1896 57 import math as _math
-g 1902
-1903 57 import math as _math
+g 1888
+1889 57 import math as _math
+g 1892
+1893 57 import math as _math
+g 1896
+1897 57 import math as _math
+g 1904
+1905 57 import math as _math
 g 1909
 1910 57 import math as _math
-g 1914
-1915 57 import math as _math
 g 1919
 1920 57 import math as _math
-g 1924
-1925 57 import math as _math
-g 1929
-1930 57 import math as _math
-g 1934
-1935 57 import math as _math
+g 1926
+1927 57 import math as _math
+g 1933
+1934 57 import math as _math
 g 1938
 1939 57 import math as _math
 g 1943
 1944 57 import math as _math
-g 1963
-1964 57 import math as _math
-g 1969
-1970 57 import math as _math
+g 1948
+1949 57 import math as _math
+g 1953
+1954 57 import math as _math
+g 1958
+1959 57 import math as _math
+g 1962
+1963 57 import math as _math
+g 1967
+1968 57 import math as _math
+g 1987
+1988 57 import math as _math
+g 1993
+1994 57 import math as _math
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 29 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
@@ -677,7 +690,8 @@ l 105 108
 f 78 109 34 show
 111 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
 f 112 124 42 <lambda>
-127 3 import random
+127 0 
+146 3 import random
 147 0 
 157 14 for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
 176 15 go(xs)
@@ -722,8 +736,6 @@ g 409
 410 53 show(random.sample, xs, 3)
 417 54 print(random.Random(2).sample(range(10**9), 3))
 f 128 428 1 <module>
-432 3 import random
+432 0 
 g 473
-474 3 import random
 g 476
-477 3 import random

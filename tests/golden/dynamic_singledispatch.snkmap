@@ -62,8 +62,8 @@ file dynamic_singledispatch.cppm dynamic_singledispatch.py
 file dynamic_singledispatch.impl.cpp dynamic_singledispatch.py
 27 34 def __init__(self, a): self.a = a
 46 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-c 40 75 15 _genexpr_15_50_gen
-c 79 110 15 _genexpr_15_50_gen
+c 40 75 15 <genexpr>
+c 79 110 15 <genexpr>
 145 5 @singledispatch
 150 8 return f"obj {x}"
 f 146 153 5 show
@@ -74,7 +74,7 @@ f 157 164 9 _
 171 12 def _(x: str, sep=","): return f"str {x!r}"
 f 168 172 11 _
 174 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 175 179 15 _genexpr_15_50
+f 175 179 15 <genexpr>
 182 13 @show.register(list)
 191 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
 f 183 204 13 show_seq

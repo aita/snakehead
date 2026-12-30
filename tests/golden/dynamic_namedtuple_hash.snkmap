@@ -67,27 +67,27 @@ f 161 179 51 refused
 282 67 k = Point(Point(i % 7, "k"), Below(i % 3, None))
 288 68 counts[k] = counts.get(k, 0) + 1
 297 69 print(len(counts), counts[(0, "k"), (0, None)], sum(counts.values()), Point(1, 2) in {(1, 2)}, (1, 2) in {Below(1, 2)})
-f 183 324 59 main
-327 4 import collections
-331 0 
-340 7 Point = collections.namedtuple("Point", ["x", "y"])
-343 8 Nothing = collections.namedtuple("Nothing", [])
-345 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
-350 12 class Typed(typing.NamedTuple):
-355 72 main()
-f 328 356 1 <module>
-360 4 import collections
-g 491
-492 4 import collections
-g 538
-539 4 import collections
-g 582
-583 4 import collections
-g 634
-635 4 import collections
-g 655
-656 4 import collections
-g 659
-660 4 import collections
-g 662
-663 4 import collections
+f 183 323 59 main
+326 4 import collections
+330 0 
+339 7 Point = collections.namedtuple("Point", ["x", "y"])
+342 8 Nothing = collections.namedtuple("Nothing", [])
+344 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
+349 12 class Typed(typing.NamedTuple):
+354 72 main()
+f 327 355 1 <module>
+359 4 import collections
+g 490
+491 4 import collections
+g 537
+538 4 import collections
+g 581
+582 4 import collections
+g 633
+634 4 import collections
+g 654
+655 4 import collections
+g 658
+659 4 import collections
+g 661
+662 4 import collections

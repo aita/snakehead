@@ -57,3 +57,10 @@ Option.iter hint f.returns;
 List.exists assigns_name (Syntax.Ast_walk.children e)
 ==
 List.exists assigns_name (children e)
+@@
+    | A.Comp (`List, [ x ], gs) -> A.Comp (`List, [ m x ], gens gs)
+    | A.Comp (`Set, [ x ], gs) -> A.Comp (`Set, [ m x ], gens gs)
+    | A.Comp (`Dict, [ k; v ], gs) -> A.Comp (`Dict, [ m k; m v ], gens gs)
+    | A.Comp (`Gen, [ x ], gs) -> A.Comp (`Gen, [ m x ], gens gs)
+==
+    | A.Comp (kind, xs, gs) -> A.Comp (kind, List.map m xs, gens gs)

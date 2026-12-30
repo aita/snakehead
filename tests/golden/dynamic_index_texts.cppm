@@ -79,6 +79,9 @@ struct Shown : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L33: def __getitem__(self, i):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
@@ -89,12 +92,12 @@ struct Shown : Object {
 };
 
 inline Any text{};
-inline Any made{};
 inline Key* k{};
 inline Counted* c{};
 inline Named* n{};
 inline Later* late{};
 inline Shown* s{};
+inline Any made{};
 
 // L40: def put(text, o):
 SNK_SMALL Any put(str text, Any o);
@@ -103,12 +106,12 @@ SNK_SMALL Any put(str text, Any o);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, text);
-    py::trace(tracer, made);
     py::trace(tracer, k);
     py::trace(tracer, c);
     py::trace(tracer, n);
     py::trace(tracer, late);
     py::trace(tracer, s);
+    py::trace(tracer, made);
 }
 
 // dynamic_index_texts.py's top, which the initialisation runs.

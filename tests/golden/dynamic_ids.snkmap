@@ -8,11 +8,11 @@ file dynamic_ids.cppm dynamic_ids.py
 43 17 plain.__class__, ValueError("x"), 1 << 200, 2.5, frozenset([1]), (i for i in [])]
 file dynamic_ids.impl.cpp dynamic_ids.py
 38 17 plain.__class__, ValueError("x"), 1 << 200, 2.5, frozenset([1]), (i for i in [])]
-c 32 61 17 _genexpr_17_77_gen
-c 65 96 17 _genexpr_17_77_gen
+c 32 61 17 <genexpr>
+c 65 96 17 <genexpr>
 134 10 def function():
 136 17 plain.__class__, ValueError("x"), 1 << 200, 2.5, frozenset([1]), (i for i in [])]
-f 137 141 17 _genexpr_17_77
+f 137 141 17 <genexpr>
 144 14 def objects():
 148 15 plain = Plain()
 159 16 return [plain, Plain(), [], [], {}, {}, {1}, (1, []), "text of its own" * 2, b"bytes" * 3, bytearray(b"a"), range(3), function, Plain,

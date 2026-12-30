@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_named_only {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_named_only
 
@@ -91,7 +91,7 @@ inline Any snk_u_Zudyncls_ToolZd_shared{};
 inline bool snk_h_set_Zudyncls_ToolZd_shared{};
 inline list<Int> rest = list<Int>::of_object(nullptr);
 inline Tool* t{};
-inline Any table{};
+inline dict<str, fn<Int(Int)>> table = dict<str, fn<Int(Int)>>::of_object(nullptr);
 inline Any h{};
 inline bool snk_h_set_h{};
 
@@ -99,7 +99,7 @@ inline bool snk_h_set_h{};
 SNK_SMALL void unused(Any x);
 
 // L69: def handler(x):
-SNK_SMALL Any handler(Any x);
+SNK_SMALL Int handler(Int x);
 
 // L75: def last(xs):
 SNK_SMALL Int last(list<Int> xs);

@@ -36,6 +36,7 @@ from hir.hir import (
     shown_own,
     stmt_blocks,
 )
+from syntax.made import written_name
 from vm.image import Unsupported
 from vm.vm_class import compile_dc_init, emit_class, ordered_classes
 from vm.vm_code import Code, Frame, Locals, emit_func
@@ -175,7 +176,7 @@ def shown_name(f: Func) -> str:
     if f.traceback_name is not None:
         return f.traceback_name
     # (a built-in as a value, stdlib/_dyn_builtins.py: max, where the module calls it max_)
-    return f.name.removesuffix("_") if f.module == "_dyn_builtins" and len(f.name) > 1 else f.name
+    return f.name.removesuffix("_") if f.module == "_dyn_builtins" and len(f.name) > 1 else written_name(f.name)
 
 
 def compile_func(g: Gen, file: str, f: Func) -> None:
@@ -278,7 +279,7 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
     code = compile_body(g, of.params, of.result, block_yields(of.body), of.body, TClass(owner.index), [], False)
     g.cur_self = None
     shown = shown_own(m.name.removeprefix("$set_")) if m.traceback_name is None else m.traceback_name
-    name = f"{generic_of(m.cls).name}.{shown}"
+    name = f"{written_name(generic_of(m.cls).name)}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
     where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") or is_bridge(m) else file
     emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result), code)

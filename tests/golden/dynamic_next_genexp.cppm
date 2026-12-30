@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -26,7 +28,45 @@ export namespace snk::dynamic_next_genexp {
 
 inline constexpr const char* snk_file_ = "dynamic_next_genexp.py";
 
+}  // namespace snk::dynamic_next_genexp
+
+namespace snk::dynamic_next_genexp {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_next_genexp
+
+export namespace snk::dynamic_next_genexp {
+
 struct T;
+
+// L5: (x for x in self.xs if x == k)
+struct _genexpr_5_43_closure_5 {
+    Iterator<Any>* operator()(Any _gen_iter, Any k);
+    void trace_fields(py::Tracer&) const;
+};
 
 // L5: (x for x in self.xs if x == k)
 struct _genexpr_5_43_closure_6 {
@@ -34,15 +74,9 @@ struct _genexpr_5_43_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L5: (x for x in self.xs if x == k)
-struct _genexpr_5_43_closure_7 {
-    Iterator<Any>* operator()(Any _gen_iter, Any k);
-    void trace_fields(py::Tracer&) const;
-};
-
 // L6: (x * 2 for x in self.xs) t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"),
 //         t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1)) try:
-struct _genexpr_6_32_closure_8 {
+struct _genexpr_6_32_closure_7 {
     Iterator<Any>* operator()(Any _gen_iter);
     void trace_fields(py::Tracer&) const;
 };
@@ -75,7 +109,7 @@ template <> inline Any T::find<str>(str k, Optional<str> d)
     SNK_DEF("find", 5, Any);
 
     // L5: return next((x for x in self.xs if x == k), d)
-    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_6{};
+    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_5{};
             SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_5_43, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
@@ -94,7 +128,7 @@ template <> inline Any T::find<Int>(Int k, Optional<str> d)
     SNK_DEF("find", 5, Any);
 
     // L5: return next((x for x in self.xs if x == k), d)
-    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_7{};
+    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_6{};
             SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_5_43, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
@@ -249,43 +283,6 @@ struct _genexpr_13_62_gen final : Generator<Any, py::NoneType, py::NoneType> {
     BaseException* hexc_1 = nullptr;
 
     explicit _genexpr_13_62_gen(Any _gen_iter);
-
-    // L13: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L13: (c for c in "xyz" if c > "x")
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_13_114_gen final : Generator<Any, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any _gen_iter;
-    Any c;
-    Iterator<Any>* tmp_1 = nullptr;
-    bool tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    explicit _genexpr_13_114_gen(Any _gen_iter);
 
     // L13: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -463,14 +460,14 @@ struct _genexpr_17_9_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_next_genexp {
 
 // L17: (x for x in xs if x > k) return next(it, None) print(f([1, 2, 3], 1), f([], 1))
-struct _genexpr_17_9_closure_5 {
+struct _genexpr_17_9_closure_4 {
     Iterator<Any>* operator()(Any _gen_iter, Any k);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L16: def f(xs, k):
-Any f(Any xs, Int k);
+Optional<Int> f(Any xs, Int k);
 
 // L8: (i for i, x in enumerate(t.xs) if x == 2.5)
 struct _genexpr_8_63_closure_0 {
@@ -495,13 +492,6 @@ struct _genexpr_13_11_closure_2 {
 
 // L13: (k for k in d if k > "z")
 struct _genexpr_13_62_closure_3 {
-    Iterator<Any>* operator()(Any _gen_iter);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L13: (c for c in "xyz" if c > "x")
-struct _genexpr_13_114_closure_4 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

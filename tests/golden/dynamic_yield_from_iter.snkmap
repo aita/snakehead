@@ -1,120 +1,124 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 164 def delegate_(it):
+32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 167 for value in it:
-36 168 given = yield value
-45 169 if given is not None:
-46 170 it.send(given)  # (CPython's AttributeError)
-68 188 given = yield value
-91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 167 for value in it:
-122 171 return None
-126 172 given = None
-127 173 thrown = None
-128 174 while True:
-129 175 try:
-130 176 if thrown is not None:
-131 177 if not hasattr(it, "throw"):
-143 178 raise thrown
-153 179 value = it.throw(thrown)
-160 180 elif given is None:
-161 181 value = next(it)
-169 183 value = it.send(given)
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 181 for value in it:
+122 185 return None
+126 186 given = None
+127 187 thrown = None
+128 188 while True:
+129 189 try:
+130 190 if thrown is not None:
+131 191 if not hasattr(it, "throw"):
+143 192 raise thrown
+153 193 value = it.throw(thrown)
+160 194 elif given is None:
+161 195 value = next(it)
+169 197 value = it.send(given)
 l 130 177
-179 185 return stop.value
+179 199 return stop.value
 l 178 181
-182 175 try:
-186 186 thrown = None
-189 187 try:
-198 190 if hasattr(it, "close"):
-202 191 it.close()
-205 192 raise
-209 187 try:
-213 194 thrown = e
+182 189 try:
+186 200 thrown = None
+189 201 try:
+198 204 if hasattr(it, "close"):
+202 205 it.close()
+205 206 raise
+209 201 try:
+213 208 thrown = e
 file dynamic_yield_from_iter.cppm dynamic_yield_from_iter.py
 33 9 class Tree:
 49 30 class Loud(Tree):
 69 38 def sent(t: Tree) -> Generator[int, int, int]:
-106 43 def always(t: "Tree | None") -> Iterator[int]:
-143 15 def __iter__(self) -> Iterator[int]:
-190 31 def __iter__(self) -> Iterator[int]:
+105 43 def always(t: "Tree | None") -> Iterator[int]:
+141 15 def __iter__(self) -> Iterator[int]:
+188 31 def __iter__(self) -> Iterator[int]:
 file dynamic_yield_from_iter.impl.cpp dynamic_yield_from_iter.py
 39 39 yield from t
-c 33 69 38 sent
-102 40 return 5
-c 73 108 38 sent
-151 44 yield from t
-c 145 180 43 always
-c 184 222 43 always
-265 16 try:
-274 23 print("caught", self.value, e)
-296 24 yield -self.value
-306 16 try:
-c 259 313 15 Tree___iter__
-322 17 if self.left:
-324 18 yield from self.left
-342 19 yield self.value
-351 20 if self.right is not None:
-353 21 yield from self.right
-c 317 373 15 Tree___iter__
-388 16 try:
-396 26 if self.value < 0:
-397 27 print("left", self.value)
-404 16 try:
-c 377 413 15 Tree___iter__
-463 32 print("loud")
-465 33 yield from super().__iter__()
-477 34 if self.value == 9:
-479 35 raise ValueError("nine")
-c 454 487 31 Loud___iter__
-514 10 def __init__(self, left: "Tree | None", value: int, right: "Tree | None") -> None:
-516 11 self.left = left
-517 12 self.value = value
-518 13 self.right = right
-522 15 def __iter__(self) -> Iterator[int]:
-f 523 527 15 __iter__
-530 31 def __iter__(self) -> Iterator[int]:
-f 531 535 31 __iter__
-538 47 def make(lo, hi, cls=Tree):
-549 48 if lo >= hi:
-550 49 return None
-552 50 mid = (lo + hi) // 2
-554 51 return cls(make(lo, mid, cls), mid, make(mid + 1, hi, cls))
-f 539 560 47 make
-563 0 
-582 47 def make(lo, hi, cls=Tree):
-586 54 print(list(make(0, 20)), sum(make(-3, 4)))
-598 55 print(list(make(0, 5, Loud)))
-602 56 try:
-605 57 for x in make(7, 12, Loud):
-612 58 print(x, end=" ")
-l 603 616
-618 60 print(e)
-l 617 620
-622 61 it = iter(make(-4, 5))
-627 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
-641 63 it.close()
-643 64 print(next(it, "ended"))
-648 65 g = sent(make(1, 4))
-655 66 print(next(g), next(g), [x for x in g])
-669 67 try:
-671 68 print(list(always(None)))
-l 676 680
-l 681 682
-l 670 684
-686 70 print(e)
-l 685 688
-690 71 print(list(always(make(3, 5))))
-l 698 702
-l 703 704
-706 72 deep = None
-707 73 for i in range(150):
-713 74 deep = Tree(deep, i, None)
-720 75 print(sum(deep), len(list(deep)))
-f 564 736 1 <module>
-740 0 
-g 881
-g 887
-g 906
+c 33 63 38 sent
+97 40 return 5
+c 67 103 38 sent
+146 44 yield from t
+c 140 169 43 always
+c 173 211 43 always
+254 16 try:
+263 23 print("caught", self.value, e)
+285 24 yield -self.value
+295 16 try:
+c 248 302 15 Tree___iter__
+311 17 if self.left:
+313 18 yield from self.left
+331 19 yield self.value
+340 20 if self.right is not None:
+342 21 yield from self.right
+c 306 362 15 Tree___iter__
+377 16 try:
+385 26 if self.value < 0:
+386 27 print("left", self.value)
+393 16 try:
+c 366 402 15 Tree___iter__
+452 32 print("loud")
+454 33 yield from super().__iter__()
+466 34 if self.value == 9:
+468 35 raise ValueError("nine")
+c 443 476 31 Loud___iter__
+503 10 def __init__(self, left: "Tree | None", value: int, right: "Tree | None") -> None:
+505 11 self.left = left
+506 12 self.value = value
+507 13 self.right = right
+511 15 def __iter__(self) -> Iterator[int]:
+f 512 516 15 __iter__
+519 31 def __iter__(self) -> Iterator[int]:
+f 520 524 31 __iter__
+527 47 def make(lo, hi, cls=Tree):
+538 48 if lo >= hi:
+539 49 return None
+541 50 mid = (lo + hi) // 2
+543 51 return cls(make(lo, mid, cls), mid, make(mid + 1, hi, cls))
+f 528 549 47 make
+552 0 
+573 47 def make(lo, hi, cls=Tree):
+577 54 print(list(make(0, 20)), sum(make(-3, 4)))
+589 55 print(list(make(0, 5, Loud)))
+593 56 try:
+596 57 for x in make(7, 12, Loud):
+603 58 print(x, end=" ")
+l 594 607
+609 60 print(e)
+l 608 611
+613 61 it = iter(make(-4, 5))
+618 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
+632 63 it.close()
+634 64 print(next(it, "ended"))
+639 65 g = sent(make(1, 4))
+646 66 print(next(g), next(g), [x for x in g])
+664 67 try:
+666 68 print(list(always(None)))
+l 671 675
+l 676 677
+l 665 679
+681 70 print(e)
+l 680 683
+685 71 print(list(always(make(3, 5))))
+l 694 698
+l 699 700
+702 72 deep = None
+703 73 for i in range(150):
+709 74 deep = Tree(deep, i, None)
+716 75 print(sum(deep), len(list(deep)))
+l 724 728
+l 729 730
+l 739 743
+l 744 745
+f 553 747 1 <module>
+751 0 
+g 890
+g 896
+g 915

@@ -230,8 +230,16 @@ let print_warning w =
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
 
+(* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
+let said = ref false
+let already_said f =
+  let warnings_before = !warnings in
+  said := true;
+  Fun.protect ~finally:(fun () -> said := false; warnings := warnings_before) f
+
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
 let flush_warnings ?(judged = []) ~default () =
+  if !said then warnings := [] else
   let ws = take_warnings ~judged ~default in
   warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
@@ -251,6 +259,7 @@ let warn_before_error ~default f =
   let saved = !file in
   warnings := [];
   f ();
+  if not !said then
   List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
     (take_warnings ~judged:[] ~default);
   file := saved

@@ -346,9 +346,9 @@ Any Template::value(Any e, Any ctx)
 }
 
 // L30: def render(self, ctx, nodes=None):
-Any Template::render(Any ctx, Any nodes)
+str Template::render(Any ctx, Any nodes)
 {
-    SNK_DEF_RECURSIVE("render", 30, Any);
+    SNK_DEF_RECURSIVE("render", 30, str);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -359,13 +359,14 @@ Any Template::render(Any ctx, Any nodes)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any res = py::dyn::unbound();
-            SNK_ROOTS(this, ctx, nodes, res, (Any) n, (Any) value_1, (py::dyn::Loop) loop_1,
+    Any s = py::dyn::unbound();
+            SNK_ROOTS(this, ctx, nodes, res, s, (Any) n, (Any) value_1, (py::dyn::Loop) loop_1,
                     (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11, (Any) value_2, (str) tmp_12,
                     (Any) tmp_16, (Any) v, (Any) seq, (Any) body, (Int) count37_32,
                     (Any) counted37_32, (Any) value_3, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (Any) tmp_18, (Any) tmp_19, (Any) snk_u,
-                    (Any) tmp_20, (Int) tmp_24, (Any) tmp_25, (Any) c, (Any) a, (Any) b,
-                    (Any) tmp_27, (str) tmp_29);
+                    (Any) tmp_20, (str) render_1, (Int) tmp_24, (Any) tmp_25, (Any) c, (Any) a,
+                    (Any) b, (Any) tmp_27, (str) render_2, (str) tmp_29);
     res = py::box(list<Any>());  SNK_KEEP(res); SNK_GC();
     Any n;  SNK_KEEP(n);
     // L32: for n in self.root if nodes is None else nodes:
@@ -410,7 +411,7 @@ Any Template::render(Any ctx, Any nodes)
             and_1 = tmp_5;
         }
         if (and_1) {
-            Any s = py::dyn::getitem(n, py::box(Int(1)));  SNK_CHECK(34);
+            s = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(s); SNK_CHECK(34);
             py::dyn::callmethod(site_append_1, res, {s});  SNK_CHECK(34);
         } else {
             bool or_2 = py::any_is_list(n);
@@ -494,9 +495,9 @@ Any Template::render(Any ctx, Any nodes)
                         Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict*100",
                                 {tmp_19, v, x, snk_u, tmp_20});
                                 SNK_DROP(snk_u, tmp_19, tmp_20); SNK_CHECK(37);
-                        Any render_1 = render(tmp_21, body);  SNK_CHECK(37);
-                        py::dyn::callmethod(site_append_5, tmp_18, {render_1});
-                                SNK_DROP(tmp_18); SNK_CHECK(37);
+                        str render_1 = render(tmp_21, body);  SNK_KEEP(render_1); SNK_CHECK(37);
+                        py::dyn::callmethod(site_append_5, tmp_18, {py::box(render_1)});
+                                SNK_DROP(render_1, tmp_18); SNK_CHECK(37);
                     }
                             SNK_DROP(body, loop_2, seq, counted37_32, v, value_3); SNK_CHECK(37);
                 } else {
@@ -531,10 +532,10 @@ Any Template::render(Any ctx, Any nodes)
                                         SNK_KEEP(tmp_27); SNK_CHECK(38);
                                 Any value_4 = value(c, ctx);  SNK_DROP(c); SNK_CHECK(38);
                                 bool tmp_28 = py::dyn::truth(value_4);  SNK_CHECK(38);
-                                Any render_2 = render(ctx, tmp_28 ? a : b);
-                                        SNK_DROP(a, b); SNK_CHECK(38);
-                                py::dyn::callmethod(site_append_7, tmp_27, {render_2});
-                                        SNK_DROP(tmp_27); SNK_CHECK(38);
+                                str render_2 = render(ctx, tmp_28 ? a : b);
+                                        SNK_KEEP(render_2); SNK_DROP(a, b); SNK_CHECK(38);
+                                py::dyn::callmethod(site_append_7, tmp_27, {py::box(render_2)});
+                                        SNK_DROP(render_2, tmp_27); SNK_CHECK(38);
                             }
                         }
                     }
@@ -542,11 +543,11 @@ Any Template::render(Any ctx, Any nodes)
             }
         }
     }
-            SNK_DROP(ctx, loop_1, n, nodes, value_1); SNK_CHECK_GC(32);
+            SNK_DROP(ctx, loop_1, n, nodes, s, value_1); SNK_CHECK_GC(32);
     // L39: return "".join(res)
     str tmp_29 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {res}));
             SNK_KEEP(tmp_29); SNK_DROP(res); SNK_CHECK_GC(39);
-    return py::box(tmp_29);
+    return tmp_29;
 }
 
 // dynamic_program_template.py's top, which the initialisation runs.
@@ -554,7 +555,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) compile_1, (Template*) template_1, (Template*) t_1, (Any) snk_u, (Any) snk_u_1,
-            (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_3, (Any) tmp_3, (Any) render_1);
+            (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_3, (Any) tmp_3, (str) render_1);
 
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::json::snk_h_init();  SNK_CHECK(3);
@@ -591,7 +592,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3);
             SNK_DROP(compile_1, snk_u, snk_u_1, snk_u_2, snk_u_3, template_1, tmp_1, tmp_2);
             SNK_CHECK_GC(41);
-    Any render_1 = t_1->render(tmp_3, Any());
+    str render_1 = t_1->render(tmp_3, Any());
             SNK_KEEP(render_1); SNK_DROP(t_1, tmp_3); SNK_CHECK_GC(41);
     py::print(render_1);  SNK_DROP(render_1); SNK_CHECK_GC(41);
 }
@@ -670,7 +671,8 @@ static const py::dyn::Method snk_dyn_Template_methods_[] = {
     {"render", snk_dyn_Template_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Template*>(o)->render(a[0], a1_); }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<Template*>(o)->render(a[0], a1_)); }},
 };
 static const py::dyn::Field snk_dyn_Template_attrs_[] = {
     {"TAG", [](Object* ) -> Any { return dynamic_program_template::snk_u_Zudyncls_TemplateZd_TAG; },

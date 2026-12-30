@@ -22,6 +22,10 @@
 // rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
 // annotations; the first element taken with a helper instead of next() and StopIteration, and the
 // arity counted instead of a `None` sentinel.
+module;
+
+#include "snakehead/check.hpp"
+
 module functools;
 
 import snakehead;

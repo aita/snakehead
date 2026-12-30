@@ -73,10 +73,9 @@ struct snk_u_sent final : Generator<Int, Int, Int> {
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
     Tree* t = nullptr;
-    Any _dyn_from_39_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Int tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
+    Int _dyn_from_39_4;
+    Iterator<Int>* _iter_1 = nullptr;
+    Iterator<Int>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
@@ -110,10 +109,9 @@ struct always final : Generator<Int, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
     Tree* t = nullptr;
-    Any _dyn_from_44_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Int tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
+    Int _dyn_from_44_4;
+    Iterator<Int>* _iter_1 = nullptr;
+    Iterator<Int>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 

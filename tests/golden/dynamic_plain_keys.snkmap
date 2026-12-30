@@ -337,23 +337,23 @@ f 105 113 45 <lambda>
 337 32 print(list(counts.values()), counts[(1, 2)], counts[(5, 5)], counts[b"zz"])
 350 33 print([[1 if a == b else 0 for b in keys] for a in keys][:12])
 370 34 print((1, 2) != (1, 2), (1, 2) != (1, 2.0), (1, (2, b"x")) == (1, (2, b"x")), (1,) == (1, 2), (b"a",) == ("a",), (float("nan"),) == (1,))
-388 35 nan = float("nan")
-391 36 print((nan,) == (nan,), {(nan, 1): 5}[(nan, 1)])
-404 37 for bad in ((1, [2]), ([],), ({}, 1), bytearray(b"a")):
-415 38 try:
-417 39 d[bad]
-l 416 419
-421 41 print(e)
-l 420 423
-426 42 del d[(1, 2)], d[b"ab"]
-433 43 print((1.0, 2) in d, b"ab" in d, len(d), d.pop((b"1", 2)), {(1, b"a")} & {(1, b"a"), (2, b"a")})
-450 44 words = [bytes([i % 7, i % 5]) for i in range(100)]
-460 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
-g 481
-482 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
-f 117 495 1 <module>
-499 0 
-g 566
-g 595
-g 598
-g 601
+387 35 nan = float("nan")
+390 36 print((nan,) == (nan,), {(nan, 1): 5}[(nan, 1)])
+403 37 for bad in ((1, [2]), ([],), ({}, 1), bytearray(b"a")):
+414 38 try:
+416 39 d[bad]
+l 415 418
+420 41 print(e)
+l 419 422
+425 42 del d[(1, 2)], d[b"ab"]
+432 43 print((1.0, 2) in d, b"ab" in d, len(d), d.pop((b"1", 2)), {(1, b"a")} & {(1, b"a"), (2, b"a")})
+449 44 words = [bytes([i % 7, i % 5]) for i in range(100)]
+459 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+g 480
+481 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+f 117 494 1 <module>
+498 0 
+g 565
+g 594
+g 597
+g 600

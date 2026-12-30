@@ -1100,7 +1100,7 @@ let callbacks ~cname (body : S.stmt list) : S.stmt list =
           | S.Constant (S.Int _), Cdef.Scalar (_, _, (Cdef.KInt | Cdef.KFloat)) | S.Constant (S.Float _), Cdef.Scalar (_, _, Cdef.KFloat) -> ()
           | S.Constant (S.Bool _), Cdef.Scalar (_, _, Cdef.KBool) when e' == e -> ()
           | _ -> bad ()));
-      if f.is_async || f.type_params <> [] || Syntax.Ast_walk.contains_yield f.body then
+      if f.is_async || f.type_params <> [] || SW.contains_yield f.body then
         error s.sloc "%s: C calls a plain function (not async, generic or a generator)" what;
       let a = f.fargs in
       if a.kwonlyargs <> [] || a.vararg <> None || a.kwarg <> None || a.defaults <> [] then

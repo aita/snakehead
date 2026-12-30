@@ -175,7 +175,7 @@ Lengthy* Lengthy::reset()
 
     static constinit const py::dyn::Site site_show_1{"show"};  SNK_ROOTS(this, (Any) tmp_1);
     // L83: self.show = lambda: "shown"
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"Lengthy.reset.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -296,7 +296,7 @@ void K2::init_()
     SNK_DEF("__init__", 143, void);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L143: self.take = lambda: "k2"
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"K2.__init__.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -313,7 +313,7 @@ SNK_SMALL void Field::init_(Any f)
 }
 
 // L83: lambda:
-Any lambda_closure_8::operator()()
+Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 83, Any);
 
@@ -321,14 +321,14 @@ Any lambda_closure_8::operator()()
 }
 
 // L143: lambda:
-Any lambda_closure_7::operator()()
+Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 143, Any);
 
     return py::box(str("k2"));
 }
 
-Any lambda_closure_6::operator()()
+Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 16, Any);
 
@@ -342,7 +342,7 @@ void patch(Task* t, Int v)
 
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(t, v, (Any) tmp_1);
     // L16: t.total = lambda: v
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_6{v}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_13{v}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"patch.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -396,26 +396,75 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
+    SNK_DEF("<lambda>", 67, Any);
+
+    return py::box(Int(5));
+}
+
+Any lambda_closure_3::operator()()
+{
     SNK_DEF("<lambda>", 107, Any);
 
     return py::box(Int(11));
 }
 
-Any lambda_closure_3::operator()()
+Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 108, Any);
 
     return py::box(Int(12));
 }
 
-Any lambda_closure_4::operator()()
+Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 145, Any);
 
     return py::box(str("field"));
 }
 
-Any lambda_closure_5::operator()()
+Any lambda_closure_6::operator()()
+{
+    SNK_DEF("<lambda>", 145, Any);
+
+    return py::box(str("field"));
+}
+
+Any lambda_closure_7::operator()()
+{
+    SNK_DEF("<lambda>", 145, Any);
+
+    return py::box(str("field"));
+}
+
+Any lambda_closure_8::operator()()
+{
+    SNK_DEF("<lambda>", 155, Any);
+
+    return py::box(str("held"));
+}
+
+Any lambda_closure_9::operator()()
+{
+    SNK_DEF("<lambda>", 155, Any);
+
+    return py::box(str("held"));
+}
+
+Any lambda_closure_10::operator()()
+{
+    SNK_DEF("<lambda>", 155, Any);
+
+    return py::box(str("held"));
+}
+
+Any lambda_closure_11::operator()()
+{
+    SNK_DEF("<lambda>", 155, Any);
+
+    return py::box(str("held"));
+}
+
+Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 155, Any);
 
@@ -562,7 +611,9 @@ void snk_h_top()
                     }
                             SNK_DROP(tcall_type);
 
-                    Any tmp_4 = py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
+                    Any tmp_4 = py::dyn::is_a_plainly<Chosen>(py::box(tcall_value))
+                            ? static_cast<Chosen*>(tcall_value)->go()
+                            : py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
                             SNK_DROP(tcall_value); SNK_CHECK(48);
                     comp.append(tmp_4);  SNK_CHECK(48);
                 }
@@ -582,7 +633,7 @@ void snk_h_top()
     py::print_in_turn(held48, held48_2);  SNK_CHECK_GC(48);
 
     // L67: print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -642,21 +693,23 @@ void snk_h_top()
 
     dynamic_replaced_methods::k = py::stored_global<Kinds*>(py::make<Kinds>());
     // L107: k.plain = lambda: 11
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(107);
     py::dyn::setattr(site_plain_1, py::box(dynamic_replaced_methods::k), tmp_8);  SNK_CHECK_GC(107);
     // L108: k.named = lambda: 12
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_9); SNK_CHECK_GC(108);
     py::dyn::setattr(site_named_1, py::box(dynamic_replaced_methods::k), tmp_9);  SNK_CHECK_GC(108);
     // L109: print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-    Any held109 = py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
+    Any held109 = py::dyn::is_exactly_plainly<Kinds>(py::box(dynamic_replaced_methods::k))
+            ? static_cast<Kinds*>(dynamic_replaced_methods::k)->go()
+            : py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
             SNK_KEEP(held109); SNK_CHECK_GC(109);
     Any held109_2 = py::dyn::callmethod(site_go_3, py::box(py::make<Kinds>()), {});
             SNK_KEEP(held109_2); SNK_CHECK_GC(109);
@@ -668,7 +721,9 @@ void snk_h_top()
     dynamic_replaced_methods::put(dynamic_replaced_methods::p, str("tot") + str("als"), 2);
             SNK_CHECK_GC(125);
     // L126: print(p.go(), p.totals)
-    Any held126 = py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
+    Any held126 = py::dyn::is_exactly_plainly<Kept>(py::box(dynamic_replaced_methods::p))
+            ? static_cast<Kept*>(dynamic_replaced_methods::p)->go()
+            : py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
             SNK_KEEP(held126); SNK_CHECK_GC(126);
     Any held126_2 = py::dyn::getattr(site_totals_1, py::box(dynamic_replaced_methods::p));
             SNK_KEEP(held126_2); SNK_CHECK_GC(126);
@@ -686,7 +741,7 @@ void snk_h_top()
     Any held145 = dynamic_replaced_methods::go(py::make<A>());  SNK_KEEP(held145); SNK_CHECK(145);
     Any held145_2 = dynamic_replaced_methods::go(py::make<B>());
             SNK_KEEP(held145_2); SNK_CHECK(145);
-    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -698,14 +753,15 @@ void snk_h_top()
     Any held146 = py::dyn::callmethod(site_go_5, py::box(py::make<Base>()), {});
             SNK_KEEP(held146); SNK_CHECK_GC(146);
     K2* k2_1 = py::init_rooted(py::make<K2>());  SNK_KEEP(k2_1); SNK_CHECK_GC(146);
-    Any held146_2 = py::dyn::callmethod(site_go_6, py::box(k2_1), {});
+    Any held146_2 = py::dyn::is_a_plainly<Base>(py::box(k2_1)) ? static_cast<Base*>(k2_1)->go()
+            : py::dyn::callmethod(site_go_6, py::box(k2_1), {});
             SNK_KEEP(held146_2); SNK_CHECK_GC(146);
     Any held146_3 = py::dyn::callmethod(site_go_7, py::box(py::make<K3>()), {});
             SNK_KEEP(held146_3); SNK_CHECK_GC(146);
     py::print_in_turn(held146, held146_2, held146_3);  SNK_CHECK_GC(146);
 
     // L155: print(go(Field(lambda: "held")))
-    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -793,7 +849,7 @@ void Sized::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Sized, "Sized", "__main__");
 
-void lambda_closure_8::trace_fields(py::Tracer&) const {}
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
 void Lengthy::trace_fields(py::Tracer& t) const
 {
@@ -865,7 +921,7 @@ void Base::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void lambda_closure_7::trace_fields(py::Tracer&) const {}
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
 
 void K2::trace_fields(py::Tracer& t) const
 {
@@ -903,7 +959,7 @@ const py::Descriptor Field::descriptor{"Field", &A::descriptor, &Field::gc_type,
         py::type_id("__main__", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Field>, 1, py::ancestors<A>};
 
-void lambda_closure_6::trace_fields(py::Tracer& t) const
+void lambda_closure_13::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
 }
@@ -919,6 +975,20 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_12::trace_fields(py::Tracer&) const {}
 
 // the names of class Task for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Task_fields_[] = {

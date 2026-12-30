@@ -81,13 +81,14 @@ def direct(s: str) -> str:
 
 
 # What asks a function's record, which holds the syntax tree, for its body: the callee takes H1 but for these
-NOT_H1 = re.compile(r"(?:Dynamic\.assigned_fields ~surely:true|Stdmods\.\w+|init_shape c|Syntax\.Ast_walk\.\w+) $")
+NOT_H1 = re.compile(r"(?:Dynamic\.assigned_fields ~surely:true|Stdmods\.\w+|init_shape c) $")
 
 
 def bodies(s: str) -> str:
     """A body in a function's record, in H1; the questions that have a twin there."""
+    s = re.sub(r"\bSyntax\.Ast_walk\.(%s)\b" % "|".join(SYNTAX["walk"]), r"W.\1", s)
     s = re.sub(r"\b(\w+)\.(mast|fast)\.body\b", lambda m: m.group(0) if NOT_H1.search(s[max(0, m.start() - 60):m.start()]) else f"(body_of {m.group(1)}.{m.group(2)})", s)
-    return re.sub(r"\b(?:%s)\b" % "|".join(rf"{Path(f).stem.capitalize()}\.{n}" for f, n in TWINS), lambda m: "W." + m.group(0).split(".")[1], s)
+    return re.sub(r"\b(?:Syntax\.)?(?:%s)\b" % "|".join(rf"{Path(f).stem.capitalize()}\.{n}" for f, n in TWINS), lambda m: "W." + m.group(0).split(".")[-1], s)
 
 
 def functions(s: str) -> dict[str, tuple[int, int]]:
@@ -108,7 +109,7 @@ def on_syntax(s: str, names: list[str]) -> str:
         if n not in at:
             raise SystemExit(f"move.py: no function {n}")
     for p, e in sorted((at[n] for n in names), reverse=True):
-        s = s[:p] + re.sub(r"\bW\.(?=[a-z])", "SW.", re.sub(r"\bA\.(?=\w)", "S.", s[p:e])) + s[e:]
+        s = s[:p] + re.sub(r"\b(?:W|Syntax\.Ast_walk)\.(?=[a-z])", "SW.", re.sub(r"\bA\.(?=\w)", "S.", s[p:e])) + s[e:]
     return s
 
 
@@ -137,7 +138,7 @@ def edited(name: str, s: str) -> str:
 SYNTAX: dict[str, list[str]] = {name: (HERE / "edits" / f"{name}.syntax").read_text().split() if (HERE / "edits" / f"{name}.syntax").exists() else []
                                 for name in ("check", "narrow", "cdata_check", "walk")}
 # ... and the walks of other files that go with H1's walk
-TWINS = [("semantic/dunders.ml", n) for n in ("is_path", "assigns_name", "is_constant", "may_iterate")] + [("semantic/typed_loops.ml", "choice")]
+TWINS = [("semantic/dunders.ml", n) for n in ("is_path", "assigns_name", "is_constant", "may_iterate")] + [("semantic/typed_loops.ml", "choice"), ("syntax/ctxmgr.ml", "map_expr"), ("syntax/ctxmgr.ml", "map_args")]
 MOVED = ("check", "narrow", "array_check", "bytes_check", "cdata_check", "context", "crossing")
 
 

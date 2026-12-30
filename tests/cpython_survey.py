@@ -21,6 +21,10 @@ CPython 3.14 runs the same program: a method whose program does not pass there (
 a file, a CPython module the rewriting leaves out) is not counted against Snakehead. The rest run on
 the register VM and, built, on the C++ path; stdout and the exit status must be CPython's.
 
+The examples of the files' doctests are programs too: `test_extcall.doctest.N` is the examples between
+two pieces of text, with the earlier ones that bind the names it uses. The code CPython's tests expect
+a SyntaxError of (`test_syntax.invalid.N`) is a program that Snakehead has to reject.
+
 The checker stops at its first error, which would hide what the rest of a method does: the tool
 notes the reason, drops the statement the error is in and goes on, at most MAX_DROPS times
 (likewise a statement that raises when it runs). So a method is one of
@@ -43,6 +47,7 @@ import argparse
 import ast
 import collections
 import copy
+import doctest
 import hashlib
 import importlib
 import json
@@ -74,6 +79,15 @@ MODULES = [
     "test_string_literals", "test_decorators", "test_dictcomps", "test_setcomps",
     "test_named_expressions", "test_patma", "test_opcodes", "test_string/test_string",
     "test_textwrap", "test_statistics",
+    # the rest of the language's own tests
+    "test_syntax", "test_descr", "test_super", "test_unpack", "test_unpack_ex", "test_extcall",
+    "test_funcattrs", "test_metaclass", "test_subclassinit", "test_type_params", "test_type_aliases",
+    "test_type_annotations", "test_coroutines", "test_asyncgen", "test_yield_from", "test_generator_stop",
+    "test_except_star", "test_exception_group", "test_exception_hierarchy", "test_exception_variations",
+    "test_baseexception", "test_global", "test_genexps", "test_listcomps", "test_unary", "test_typechecks",
+    "test_abc", "test_dynamic", "test_dynamicclassattribute", "test_genericclass", "test_genericalias",
+    "test_int_literal", "test_tstring", "test_pep646_syntax", "test_builtin", "test_types", "test_call",
+    "test_descrtut", "test_print", "test_eof", "test_numeric_tower", "test_abstract_numbers",
 ]
 MAX_DROPS = 25
 
@@ -446,10 +460,13 @@ class Unit:
         self.id = f"{module}.{cls}.{method}"
         self.module = module
         self.excluded = ""
+        self.invalid = ""  # (a source text that is no Python)
         self.body: list[ast.stmt] = []
 
     def text(self, dynamic: bool, body: list[ast.stmt] | None = None) -> str:
         head = "# snakehead: dynamic\n" if dynamic else ""
+        if self.invalid:
+            return head + self.invalid.rstrip("\n") + "\n"
         m = ast.Module(self.body if body is None else body, [])
         return head + ast.unparse(ast.fix_missing_locations(m)) + "\n"
 
@@ -599,6 +616,125 @@ def make_unit(mod: Module, cls: ast.ClassDef, order: list[tuple[Module, ast.Clas
     return u
 
 
+# ---------------------------------------------------------------- doctests, and code that is no Python
+
+# (test.support's: a dict's repr in the order of its keys)
+SORTDICT = "def sortdict(d):\n    return '{' + ', '.join(['%r: %r' % p for p in sorted(d.items())]) + '}'\n"
+
+
+def compiles(text: str) -> bool:
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            compile(text, "<survey>", "exec", dont_inherit=True)
+        except (SyntaxError, ValueError):
+            return False
+    return True
+
+
+def example(source: str, want_raises: bool, line: int) -> list[ast.stmt]:
+    """A doctest's example as statements: the value of an expression is printed, an exception
+    expected is printed by its class and text."""
+    body: list[ast.stmt] = ast.parse(source).body
+    if len(body) == 1 and isinstance(body[0], ast.Expr):
+        e = body[0].value
+        if isinstance(e, ast.Call) and ast.unparse(e.func) == "print":
+            body = [ast.Expr(e)]
+        else:
+            body = stmts(f"_v = __e\nif _v is not None:\n    print('VALUE', {line}, repr(_v))", e=e)
+    if want_raises:
+        body = stmts(f"try:\n    __body\nexcept Exception as _e:\n    print('RAISED', {line}, type(_e).__name__, str(_e))",
+                     body=body)
+    return body
+
+
+def doctest_units(mod: Module) -> tuple[list[Unit], list[str]]:
+    """A unit for each run of examples between two pieces of text, and the examples no Python takes."""
+    out: list[Unit] = []
+    invalid: list[str] = []
+    texts = [n.value for n in ast.walk(mod.tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and ">>>" in n.value]
+    for text in texts:
+        try:
+            parts = doctest.DocTestParser().parse(text)
+        except ValueError:
+            continue
+        runs: list[list[doctest.Example]] = [[]]
+        for p in parts:
+            if isinstance(p, doctest.Example):
+                if p.source == "from test import support\n":
+                    p.source = SORTDICT
+                p.source = p.source.replace("support.sortdict", "sortdict")
+                runs[-1].append(p)
+            elif p.strip():
+                runs.append([])
+        before: list[tuple[set[str], list[ast.stmt]]] = []  # (the names an example binds)
+        for r in runs:
+            main: list[ast.stmt] = []
+            for x in r:
+                if not compiles(x.source):
+                    invalid.append(x.source)
+                    continue
+                body = example(x.source, x.exc_msg is not None, x.lineno)
+                before.append((set(all_names(body)) | {t.value.id for n in body for t in ast.walk(n) if isinstance(t, ast.Attribute)
+                                                       and isinstance(t.ctx, ast.Store) and isinstance(t.value, ast.Name)}, body))
+                main += body
+            if not main:
+                continue
+            need = free_names(main)  # type: ignore[arg-type]
+            pre: list[ast.stmt] = []
+            for names, body in reversed(before[:len(before) - sum(compiles(x.source) for x in r)]):
+                if names & (need - {"_v", "_e"}):
+                    need |= free_names(body)  # type: ignore[arg-type]
+                    pre[:0] = body
+            u = Unit(mod.name, "doctest", str(len(out) + 1))
+            u.body = [*clone(pre), *clone(main), *ast.parse("print('done')").body]
+            out.append(u)
+    return out, invalid
+
+
+def invalid_code(mod: Module) -> list[str]:
+    """The constant source texts a method of the file expects a SyntaxError of."""
+    out: list[str] = []
+    for fn in ast.walk(mod.tree):
+        if not isinstance(fn, ast.FunctionDef) or not fn.name.startswith("test"):
+            continue
+        bound: dict[str, str] = {}
+
+        def text_of(e: ast.expr) -> str | None:
+            if isinstance(e, ast.Name):
+                return bound.get(e.id)
+            if isinstance(e, ast.Call) and ast.unparse(e.func) in ("dedent", "textwrap.dedent") and e.args:
+                t = text_of(e.args[0])
+                import textwrap
+                return None if t is None else textwrap.dedent(t)
+            return e.value if isinstance(e, ast.Constant) and isinstance(e.value, str) else None
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name):
+                t = text_of(n.value)
+                if t is not None:
+                    bound[n.targets[0].id] = t
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Call):
+                for a in n.args[:3]:
+                    t = text_of(a)
+                    if t is not None and ast.unparse(n.func).split(".")[-1] in (
+                            "_check_error", "check_syntax_error", "exec", "eval", "compile", "assertRaises", "assertRaisesSyntaxError",
+                            "assertRaisesRegex", "check", "checkraises", "assertAllRaise") and not compiles(t):
+                        out.append(t)
+    return out
+
+
+def text_units(mod: Module) -> list[Unit]:
+    out, bad = doctest_units(mod)
+    bad += invalid_code(mod)
+    for i, t in enumerate(dict.fromkeys(bad), 1):
+        u = Unit(mod.name, "invalid", str(i))
+        u.invalid = t
+        out.append(u)
+    return out
+
+
 def units(only: list[str]) -> list[Unit]:
     with ThreadPoolExecutor(8) as ex:
         list(ex.map(fetch, SUPPORT + MODULES))
@@ -608,6 +744,7 @@ def units(only: list[str]) -> list[Unit]:
     out = []
     for n in MODULES:
         mod = MODS[fetch(n).stem]
+        out += [u for u in text_units(mod) if not only or any(u.id == o or u.id.startswith(o + ".") for o in only)]
         for cls in mod.classes.values():
             order, is_test = mro(mod, cls)
             if not is_test:
@@ -810,13 +947,21 @@ def all_names(body: list[ast.stmt]) -> collections.Counter[str]:
 def left(body: list[ast.stmt]) -> int:
     """The statements that check something."""
     t = ast.unparse(ast.Module(body, []))
-    return len(re.findall(r"print\('(CHECK|TEXT)", t))
+    return len(re.findall(r"print\('(CHECK|TEXT|RAISED|VALUE)", t))
 
 
 def survey(u: Unit, engines: list[Engine], cpython: Engine, worker: Path) -> dict[str, object]:
     out: dict[str, object] = {"id": u.id, "module": u.module}
     if u.excluded:
         return {**out, "status": "excluded", "why": u.excluded}
+    if u.invalid:
+        for e in engines:
+            r = e.run(u.text(True), worker)
+            ok = r[0] == "compile"
+            out[e.name] = {"status": "same" if ok else "differs", "mode": "dynamic", "typed": "", "kept": 1,
+                           "reasons": [] if ok else [{"kind": "result", "line": 0, "why": "accepted: CPython raises SyntaxError",
+                                                      "src": u.invalid[:200]}]}
+        return out
     whole = u.text(False)
     py = cpython.run(whole, worker)
     if py[0] != 0 or "CHECK" in py[1]:

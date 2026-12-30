@@ -1,92 +1,92 @@
 snakehead-sourcemap 1
 file dynamic_repr_holds_itself.cppm dynamic_repr_holds_itself.py
-29 6 class InList:
-49 15 class InDict:
-68 23 class InSet:
-88 32 class Nested:
-107 40 class InTuple:
+30 6 class InList:
+50 15 class InDict:
+69 23 class InSet:
+93 32 class Nested:
+112 40 class InTuple:
 file dynamic_repr_holds_itself.impl.cpp dynamic_repr_holds_itself.py
-g 27
-33 7 def __init__(self, n):
-37 8 self.n = n
-38 9 self.items = []
-f 34 39 7 __init__
-42 11 def __repr__(self):
-48 12 return f"L{self.n}({self.items!r})"
-f 43 54 11 __repr__
-g 57
-63 16 def __init__(self):
-67 17 self.by_name = {}
-f 64 68 16 __init__
-71 19 def __repr__(self):
-77 20 return "D(" + repr(self.by_name) + ")"
-f 72 79 19 __repr__
-g 82
-88 24 def __init__(self):
-93 25 self.all = set()
-96 26 self.kept = frozenset()
-f 89 99 24 __init__
-102 28 def __repr__(self):
-108 29 return "S(%r, %r)" % (self.all, self.kept)
-f 103 111 28 __repr__
-g 114
-120 33 def __init__(self):
-124 34 self.rows = [[]]
-f 121 126 33 __init__
-129 36 def __repr__(self):
-135 37 return f"N({self.rows})"
-f 130 137 36 __repr__
-g 140
-146 41 def __init__(self):
-150 42 self.args = ()
-f 147 151 41 __init__
-154 44 def __repr__(self):
-160 45 return f"T({self.args})"
-f 155 163 44 __repr__
-166 48 def main():
-189 49 a, b = InList(1), InList(2)
-201 50 a.items.append(a)
-205 51 a.items.append(b)
-209 52 b.items.append(a)
-213 53 print(a, a.items)
-217 54 print(b)
-219 55 print([a.items, a.items], InList(3))
-227 56 d = InDict()
-228 57 d.by_name["self"] = d
-230 58 d.by_name["other"] = InDict()
-233 59 print(d, d.by_name)
-235 60 s = InSet()
-236 61 s.all.add(s)
-238 62 print(s, s.all)
-241 63 s.kept = frozenset([s])
-246 64 print(s.kept)
-247 65 n = Nested()
-249 66 n.rows[0].append(n)
-255 67 n.rows.append(n.rows[0])
-260 68 print(n, n.rows)
-262 69 t = InTuple()
-264 70 t.args = (t, InTuple())
-270 71 print(t, t.args)
-f 167 272 48 main
-275 74 main()
-f 276 280 1 <module>
-g 360
-361 74 main()
-g 364
-365 74 main()
-g 389
-390 74 main()
-g 392
-393 74 main()
-g 409
-410 74 main()
-g 412
-413 74 main()
+g 28
+34 7 def __init__(self, n):
+38 8 self.n = n
+39 9 self.items = []
+f 35 40 7 __init__
+43 11 def __repr__(self):
+49 12 return f"L{self.n}({self.items!r})"
+f 44 52 11 __repr__
+g 55
+61 16 def __init__(self):
+65 17 self.by_name = {}
+f 62 66 16 __init__
+69 19 def __repr__(self):
+75 20 return "D(" + repr(self.by_name) + ")"
+f 70 77 19 __repr__
+g 80
+86 24 def __init__(self):
+91 25 self.all = set()
+94 26 self.kept = frozenset()
+f 87 97 24 __init__
+100 28 def __repr__(self):
+106 29 return "S(%r, %r)" % (self.all, self.kept)
+f 101 109 28 __repr__
+g 112
+118 33 def __init__(self):
+122 34 self.rows = [[]]
+f 119 124 33 __init__
+127 36 def __repr__(self):
+133 37 return f"N({self.rows})"
+f 128 135 36 __repr__
+g 138
+144 41 def __init__(self):
+148 42 self.args = ()
+f 145 149 41 __init__
+152 44 def __repr__(self):
+158 45 return f"T({self.args})"
+f 153 161 44 __repr__
+164 48 def main():
+178 49 a, b = InList(1), InList(2)
+184 50 a.items.append(a)
+185 51 a.items.append(b)
+186 52 b.items.append(a)
+188 53 print(a, a.items)
+191 54 print(b)
+194 55 print([a.items, a.items], InList(3))
+201 56 d = InDict()
+202 57 d.by_name["self"] = d
+204 58 d.by_name["other"] = InDict()
+207 59 print(d, d.by_name)
+209 60 s = InSet()
+210 61 s.all.add(s)
+212 62 print(s, s.all)
+215 63 s.kept = frozenset([s])
+220 64 print(s.kept)
+221 65 n = Nested()
+223 66 n.rows[0].append(n)
+229 67 n.rows.append(n.rows[0])
+234 68 print(n, n.rows)
+236 69 t = InTuple()
+238 70 t.args = (t, InTuple())
+244 71 print(t, t.args)
+f 165 246 48 main
+249 74 main()
+f 250 254 1 <module>
+g 341
+342 74 main()
+g 345
+346 74 main()
+g 370
+371 74 main()
+g 373
+374 74 main()
+g 390
+391 74 main()
+g 393
+394 74 main()
+g 421
+422 74 main()
+g 424
+425 74 main()
 g 440
 441 74 main()
 g 443
 444 74 main()
-g 459
-460 74 main()
-g 462
-463 74 main()

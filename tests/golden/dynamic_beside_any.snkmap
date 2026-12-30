@@ -1,0 +1,1467 @@
+snakehead-sourcemap 1
+file heapq.cppm ../../stdlib/heapq.py
+55 32 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+59 34 heap.append(item)
+61 35 _siftdown(heap, 0, len(heap) - 1)
+67 38 def heappop[T: Ordered](heap: list[T], /) -> T:
+73 40 if len(heap) == 0:
+77 41 raise IndexError("index out of range")  # CPython's _heapq message
+79 42 lastelt = heap.pop()
+80 43 if heap:
+81 44 returnitem = heap[0]
+82 45 heap[0] = lastelt
+83 46 _siftup(heap, 0)
+84 47 return returnitem
+86 48 return lastelt
+91 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+96 86 n = len(heap)
+100 87 for i in reversed(range(n // 2)):
+106 88 _siftup(heap, i)
+115 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+120 290 newitem = heap[pos]
+123 291 while pos > startpos:
+124 292 parentpos = (pos - 1) >> 1
+126 293 parent = heap[parentpos]
+129 294 if newitem < parent:
+130 295 heap[pos] = parent
+131 296 pos = parentpos
+132 297 continue
+134 298 break
+136 299 heap[pos] = newitem
+140 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+145 303 endpos = len(heap)
+147 304 startpos = pos
+149 305 newitem = heap[pos]
+152 306 childpos = 2 * pos + 1
+153 307 while childpos < endpos:
+154 308 rightpos = childpos + 1
+157 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+163 310 childpos = rightpos
+167 311 heap[pos] = heap[childpos]
+170 312 pos = childpos
+171 313 childpos = 2 * pos + 1
+173 314 heap[pos] = newitem
+174 315 _siftdown(heap, startpos, pos)
+182 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+186 397 heap.append(item)
+188 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+193 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+199 402 if len(heap) == 0:
+203 403 raise IndexError("index out of range")  # CPython's _heapq message
+205 404 lastelt = heap.pop()
+206 405 if heap:
+207 406 returnitem = heap[0]
+208 407 heap[0] = lastelt
+209 408 _siftup_objects(heap, 0, less)
+210 409 return returnitem
+212 410 return lastelt
+216 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+221 434 n = len(heap)
+225 435 for i in reversed(range(n // 2)):
+231 436 _siftup_objects(heap, i, less)
+237 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+242 444 size = len(heap)
+245 445 if pos >= size:
+247 446 raise IndexError("index out of range")
+249 447 while pos > startpos:
+250 448 parentpos = (pos - 1) >> 1
+252 449 before = less(heap[pos], heap[parentpos])
+258 450 if len(heap) != size:
+261 451 raise RuntimeError("list changed size during iteration")
+264 452 if not before:
+265 453 break
+267 454 parent = heap[parentpos]
+268 455 heap[parentpos] = heap[pos]
+269 456 heap[pos] = parent
+270 457 pos = parentpos
+275 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+280 461 endpos = len(heap)
+282 462 startpos = pos
+285 463 if pos >= endpos:
+287 464 raise IndexError("index out of range")
+289 465 while pos < endpos >> 1:
+290 466 childpos = 2 * pos + 1
+291 467 if childpos + 1 < endpos:
+294 468 if not less(heap[childpos], heap[childpos + 1]):
+299 469 childpos += 1
+303 470 if len(heap) != endpos:
+306 471 raise RuntimeError("list changed size during iteration")
+311 472 child = heap[childpos]
+314 473 heap[childpos] = heap[pos]
+315 474 heap[pos] = child
+316 475 pos = childpos
+318 476 _siftdown_objects(heap, startpos, pos, less)
+file heapq.impl.cpp ../../stdlib/heapq.py
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+51 54 def sqrt(x: float, /) -> float:
+64 66 def exp(x: float, /) -> float:
+80 87 def _log(x: float, /) -> float: ...
+92 90 def _ln(x: int | float) -> float:
+96 93 if isinstance(x, int):
+98 94 return _log_int(x, 0)
+102 95 return _log(x)
+107 99 def _log2(x: float, /) -> float: ...
+117 103 def _log10(x: float, /) -> float: ...
+128 106 def _log_by(x: float, which: int) -> float:
+133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+154 111 def _log_int(x: int, which: int) -> float:
+158 114 if x <= 0:
+160 115 raise ValueError("expected a positive input")
+162 116 e = _bit_length(x)
+163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+165 118 return _log_by(float(x), which)
+170 119 m = x >> (e - 64)
+171 120 if m << (e - 64) != x:
+172 121 m |= 1   # (what is cut off, for the rounding of float(m))
+175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+201 144 if base is None:
+203 145 return _ln(x)
+207 146 return _ln(x) / _ln(base)
+216 153 def log2(x: int | float, /) -> float:
+220 155 if isinstance(x, int):
+222 156 return _log_int(x, 1)
+226 157 return _log2(x)
+232 190 def sin(x: float, /) -> float:
+245 196 def cos(x: float, /) -> float:
+260 217 def acos(x: float, /) -> float:
+276 371 def lgamma(x: float, /) -> float:
+292 380 def _floor(x: float, /) -> int: ...
+302 384 def _ceil(x: float, /) -> int: ...
+319 399 def floor(x: int | float, /) -> int:
+323 404 if isinstance(x, int):
+324 405 return x
+327 406 return _floor(x)
+335 413 def ceil(x: int | float, /) -> int:
+339 418 if isinstance(x, int):
+340 419 return x
+343 420 return _ceil(x)
+349 438 def fabs(x: float, /) -> float:
+356 564 def isfinite(x: float, /) -> bool:
+367 726 def _bit_length(n: int) -> int:
+369 728 return n.bit_length()
+377 46 inf: Final = float("inf")
+385 47 nan: Final = float("nan")
+391 46 inf: Final = float("inf")
+file random.cppm ../../stdlib/random.py
+87 103 class Random:
+184 607 class _Shared(Random):
+213 363 def choice[T](self, seq: list[T]) -> T:
+218 365 return seq[self._index_below(len(seq))]
+227 367 def shuffle[T](self, x: list[T]) -> None:
+235 369 for i in range(len(x) - 1, 0, -1):
+238 371 j = self._randbelow(i + 1)
+240 372 x[i], x[j] = x[j], x[i]
+253 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+258 376 pool = list(population)
+268 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
+284 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+290 382 w = None if weights is None else list(weights)
+310 383 c = None if cum_weights is None else list(cum_weights)
+325 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+384 661 def choice[T](seq: list[T]) -> T:
+389 663 return seq[_inst._index_below(len(seq))]
+file random.impl.cpp ../../stdlib/random.py
+82 610 def _start(self, x: int | None) -> None:
+85 613 def seed(self, a: int | None = None) -> None:
+89 614 _seed(_entropy() if a is None else a)
+90 615 self.gauss_next = None
+94 617 def _next(self) -> u32:
+96 618 return u32(_word())
+100 620 def random(self) -> float:
+102 621 return random()
+110 106 def __init__(self, x: int | None = None) -> None:
+114 107 self._state: list[u32] = []
+115 108 self._index = 625
+116 109 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
+117 110 self._start(x)
+121 112 def _start(self, x: int | None) -> None:
+125 113 self.seed(x)
+130 115 def seed(self, a: int | None = None) -> None:
+134 117 n = _entropy() if a is None else abs(a)
+135 118 key: list[u32] = []
+136 119 while True:
+137 120 key.append(u32(n))
+138 121 n >>= 32
+139 122 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
+140 123 break
+143 124 self._init_by_array(key)
+144 125 self.gauss_next = None
+148 127 def _init_by_array(self, key: list[u32]) -> None:
+152 128 mt = [u32(19650218)]
+155 129 for i in range(1, 624):
+157 130 prev = mt[i - 1]
+158 131 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
+164 132 i = 1
+165 133 j = 0
+177 134 for k in range(max(624, len(key))):
+187 135 prev = mt[i - 1]
+189 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+198 137 i += 1
+199 138 j += 1
+200 139 if i >= 624:
+201 140 mt[0] = mt[623]
+202 141 i = 1
+204 142 if j >= len(key):
+205 143 j = 0
+210 135 prev = mt[i - 1]
+212 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+221 137 i += 1
+222 138 j += 1
+223 139 if i >= 624:
+224 140 mt[0] = mt[623]
+225 141 i = 1
+227 142 if j >= len(key):
+228 143 j = 0
+232 144 for k in range(623):
+233 145 prev = mt[i - 1]
+235 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+244 147 i += 1
+245 148 if i >= 624:
+246 149 mt[0] = mt[623]
+247 150 i = 1
+250 151 mt[0] = u32(0x80000000)
+251 152 self._state = mt
+252 153 self._index = 624
+256 155 def _next(self) -> u32:
+260 156 mt = self._state
+261 157 i = self._index  # (read once: another thread may draw from the same generator)
+263 158 if i >= 624:
+264 159 for k in range(624):
+266 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+275 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+284 162 i = 0
+287 163 y = mt[i]
+290 164 self._index = i + 1
+291 165 y ^= y >> 11
+292 166 y ^= (y << 7) & u32(0x9D2C5680)
+295 167 y ^= (y << 15) & u32(0xEFC60000)
+298 168 y ^= y >> 18
+299 169 return y
+304 171 def random(self) -> float:
+309 173 a = float(self._next() >> 5)
+314 174 b = float(self._next() >> 6)
+318 175 return (a * 67108864.0 + b) * _RECIP_BPF
+323 177 def getrandbits(self, k: int) -> int:
+327 180 if k > _INT_BITS and _FIXED:
+329 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+333 182 if k < 0:
+335 183 raise ValueError("Cannot convert negative int")
+337 184 if k == 0:
+338 185 return 0
+340 186 if k <= 32:
+342 187 return int(self._next() >> (32 - k))
+346 188 if not _FIXED:
+348 189 return int.from_bytes(self._bytes_of_bits(k), "little")
+352 190 result = 0
+353 191 shift = 0
+354 192 while k > 0:
+355 193 r = self._next()
+356 194 if k < 32:
+357 195 r >>= 32 - k
+359 196 result |= int(r) << shift
+362 197 shift += 32
+363 198 k -= 32
+365 199 return result
+370 201 def randbytes(self, n: int) -> bytes:
+374 203 if n < 0:
+376 204 raise ValueError("negative argument not allowed")
+379 205 if _FIXED:
+381 206 return self._bytes_of_bits(n * 8)
+385 207 return self.getrandbits(n * 8).to_bytes(n, "little")
+392 209 def _bytes_of_bits(self, k: int) -> bytes:
+398 211 out = bytearray((k + 7) // 8)
+400 212 at = 0
+401 213 while k > 0:
+402 214 r = self._next()
+403 215 if k < 32:
+404 216 r >>= 32 - k
+406 217 for i in range(at, min(at + 4, len(out))):
+413 218 out[i] = int(r & 255)
+417 219 r >>= 8
+420 220 at += 4
+421 221 k -= 32
+424 222 return bytes(out)
+430 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
+434 227 k = 0
+435 228 n = last + 1
+438 229 if n == 0:
+439 230 k = 65
+441 231 while n != 0:
+442 232 n >>= 1
+443 233 k += 1
+445 234 while True:
+446 235 r = u64(0)
+447 236 fits = True
+456 237 for i in range(0, k, 32):
+469 238 w = u64(self._next())
+471 239 if k - i < 32:
+472 240 w >>= 32 - (k - i)
+475 241 if i < 64:
+476 242 r |= w << i
+478 243 elif w != 0:
+479 244 fits = False
+485 238 w = u64(self._next())
+487 239 if k - i < 32:
+488 240 w >>= 32 - (k - i)
+490 241 if i < 64:
+491 242 r |= w << i
+492 243 elif w != 0:
+493 244 fits = False
+497 245 if fits and r <= last:
+498 246 return int(i64(u64(start) + r * step))
+510 248 def _randbelow(self, n: int) -> int:
+514 250 k = n.bit_length()
+515 251 r = self.getrandbits(k)  # 0 <= r < 2**k
+516 252 while r >= n:
+517 253 r = self.getrandbits(k)
+519 254 return r
+524 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+530 260 if stop is None:
+531 261 if step != 1:
+533 262 raise TypeError("Missing a non-None stop argument")
+536 263 if start > 0:
+538 264 return self._randbelow(start)
+542 265 raise ValueError("empty range for randrange()")
+544 266 width = stop - start
+545 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+548 269 if step > 0 and stop > start:
+551 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+565 271 if step < 0 and stop < start:
+568 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+584 273 if step == 1:
+585 274 if width > 0:
+587 275 return start + self._randbelow(width)
+591 276 raise ValueError(f"empty range in randrange({start}, {stop})")
+597 277 if step > 0:
+598 278 n = (width + step - 1) // step
+599 279 elif step < 0:
+600 280 n = (width + step + 1) // step
+603 282 raise ValueError("zero step for randrange()")
+605 283 if n <= 0:
+607 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+614 285 return start + step * self._randbelow(n)
+620 287 def randint(self, a: int, b: int) -> int:
+624 289 if b < a:
+626 290 raise ValueError(f"empty range in randint({a}, {b})")
+630 291 n = b - a + 1
+631 292 if n <= 0:  # (past an int of a fixed size)
+633 293 return self._step_below(a, u64(b) - u64(a), u64(1))
+642 294 return a + self._randbelow(n)
+647 298 def _index_below(self, n: int) -> int:
+651 299 if not n:
+653 300 raise IndexError("Cannot choose from an empty sequence")
+657 301 return self._randbelow(n)
+662 303 def _sample_indices(self, n: int, k: int) -> list[int]:
+670 304 if not 0 <= k <= n:
+672 305 raise ValueError("Sample larger than population or is negative")
+675 306 result: list[int] = []
+676 307 setsize = 21  # size of a small set minus size of an empty list
+677 308 if k > 5:
+679 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+690 310 if n <= setsize:
+692 311 pool = list(range(n))
+698 312 for i in range(k):
+710 313 j = self._randbelow(n - i)
+713 314 result.append(pool[j])
+716 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+720 313 j = self._randbelow(n - i)
+722 314 result.append(pool[j])
+725 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+729 317 selected: set[int] = set()
+736 318 for i in range(k):
+748 319 j = self._randbelow(n)
+749 320 while j in selected:
+750 321 j = self._randbelow(n)
+752 322 selected.add(j)
+753 323 result.append(j)
+757 319 j = self._randbelow(n)
+758 320 while j in selected:
+759 321 j = self._randbelow(n)
+761 322 selected.add(j)
+762 323 result.append(j)
+766 324 return result
+771 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+782 328 if cum_weights is None:
+783 329 if weights is None:
+785 330 fn = float(n)
+788 331 return [_math.floor(self.random() * fn) for i in range(k)]
+822 332 cum: list[float] = []
+823 333 total = 0.0
+824 334 for w in weights:
+827 335 total += w
+828 336 cum.append(total)
+831 337 elif weights is not None:
+833 338 raise TypeError("Cannot specify both weights and cumulative weights")
+836 340 cum = cum_weights
+839 341 if len(cum) != n:
+841 342 raise ValueError("The number of weights does not match the population")
+845 343 total = cum[-1] + 0.0
+848 344 if total <= 0.0:
+850 345 raise ValueError("Total of weights must be greater than zero")
+853 346 if not _math.isfinite(total):
+855 347 raise ValueError("Total of weights must be finite")
+858 348 hi = n - 1
+859 349 out: list[int] = []
+871 350 for i in range(k):
+884 351 x = self.random() * total
+886 352 lo = 0
+887 353 top = hi
+888 354 while lo < top:
+889 355 mid = (lo + top) // 2
+890 356 if x < cum[mid]:
+891 357 top = mid
+893 359 lo = mid + 1
+896 360 out.append(lo)
+901 351 x = self.random() * total
+903 352 lo = 0
+904 353 top = hi
+905 354 while lo < top:
+906 355 mid = (lo + top) // 2
+907 356 if x < cum[mid]:
+908 357 top = mid
+910 359 lo = mid + 1
+913 360 out.append(lo)
+916 361 return out
+920 363 def choice[T](self, seq: list[T]) -> T:
+935 367 def shuffle[T](self, x: list[T]) -> None:
+943 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+973 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+1025 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+1030 388 return start + step * self._index_below(_range_length(start, stop, step))
+1038 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+1044 392 w = None if weights is None else list(weights)
+1064 393 c = None if cum_weights is None else list(cum_weights)
+1079 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+1091 398 def uniform(self, a: float, b: float) -> float:
+1096 400 return a + (b - a) * self.random()
+1103 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1107 404 u = self.random()
+1109 405 if mode is None:
+1110 406 c = 0.5
+1111 407 elif high == low:
+1112 408 return low
+1115 410 c = (mode - low) / (high - low)
+1119 411 if u > c:
+1120 412 u = 1.0 - u
+1121 413 c = 1.0 - c
+1123 414 low, high = high, low
+1128 415 return low + (high - low) * _math.sqrt(u * c)
+1134 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1139 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1145 420 while True:
+1146 421 u1 = self.random()
+1148 422 u2 = 1.0 - self.random()
+1151 423 z = magic * (u1 - 0.5) / u2
+1154 424 zz = z * z / 4.0
+1157 425 if zz <= -_math.log(u2):
+1160 426 break
+1163 427 return mu + z * sigma
+1168 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1172 431 held = self.gauss_next
+1173 432 self.gauss_next = None
+1174 433 if held is not None:
+1176 434 return mu + narrow(float, held) * sigma
+1180 435 x2pi = self.random() * (2.0 * _math.pi)
+1183 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1189 437 self.gauss_next = _math.sin(x2pi) * g2rad
+1192 438 return mu + _math.cos(x2pi) * g2rad * sigma
+1198 440 def lognormvariate(self, mu: float, sigma: float) -> float:
+1203 442 return _math.exp(self.normalvariate(mu, sigma))
+1210 444 def expovariate(self, lambd: float = 1.0) -> float:
+1215 446 return -_math.log(1.0 - self.random()) / lambd
+1226 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1230 450 twopi = 2.0 * _math.pi
+1231 451 if kappa <= 1e-6:
+1233 452 return twopi * self.random()
+1237 453 s = 0.5 / kappa
+1241 454 r = s + _math.sqrt(1.0 + s * s)
+1244 455 while True:
+1245 456 u1 = self.random()
+1246 457 z = _math.cos(_math.pi * u1)
+1248 458 d = z / (r + z)
+1251 459 u2 = self.random()
+1254 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1260 461 break
+1264 462 q = 1.0 / r
+1268 463 f = (q + z) / (1.0 + q * z)
+1271 464 u3 = self.random()
+1273 465 if u3 > 0.5:
+1275 466 theta = (mu + _math.acos(f)) % twopi
+1281 468 theta = (mu - _math.acos(f)) % twopi
+1286 469 return theta
+1291 471 def gammavariate(self, alpha: float, beta: float) -> float:
+1295 473 if alpha <= 0.0 or beta <= 0.0:
+1297 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1302 475 if alpha > 1.0:
+1303 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1305 477 bbb = alpha - _math.log(4.0)
+1308 478 ccc = alpha + ainv
+1309 479 while True:
+1310 480 u1 = self.random()
+1311 481 if not 1e-7 < u1 < 0.9999999:
+1312 482 continue
+1315 483 u2 = 1.0 - self.random()
+1318 484 v = _math.log(u1 / (1.0 - u1)) / ainv
+1328 485 x = alpha * _math.exp(v)
+1330 486 z = u1 * u1 * u2
+1331 487 r = bbb + ccc * v - x
+1334 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1346 489 return x * beta
+1349 490 elif alpha == 1.0:
+1351 491 return -_math.log(1.0 - self.random()) * beta
+1357 493 while True:
+1358 494 u = self.random()
+1359 495 b = (_math.e + alpha) / _math.e
+1360 496 p = b * u
+1361 497 if p <= 1.0:
+1363 498 x = p ** (1.0 / alpha)
+1370 500 x = -_math.log((b - p) / alpha)
+1378 501 u1 = self.random()
+1379 502 if p > 1.0:
+1382 503 if u1 <= x ** (alpha - 1.0):
+1385 504 break
+1390 505 elif u1 <= _math.exp(-x):
+1392 506 break
+1396 507 return x * beta
+1403 509 def betavariate(self, alpha: float, beta: float) -> float:
+1407 511 y = self.gammavariate(alpha, 1.0)
+1408 512 if y:
+1410 513 return y / (y + self.gammavariate(beta, 1.0))
+1415 514 return 0.0
+1420 516 def paretovariate(self, alpha: float) -> float:
+1425 518 u = 1.0 - self.random()
+1428 519 return float(u ** (-1.0 / alpha))
+1437 521 def weibullvariate(self, alpha: float, beta: float) -> float:
+1442 523 u = 1.0 - self.random()
+1445 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1459 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1464 535 if n < 0:
+1466 536 raise ValueError("n must be non-negative")
+1468 537 if p <= 0.0 or p >= 1.0:
+1469 538 if p == 0.0:
+1470 539 return 0
+1472 540 if p == 1.0:
+1473 541 return n
+1476 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1480 545 if n == 1:
+1482 546 return 1 if self.random() < p else 0
+1486 549 if p > 0.5:
+1488 550 return n - self.binomialvariate(n, 1.0 - p)
+1510 552 if n * p < 10.0:
+1513 554 x = 0
+1514 555 y = 0
+1515 556 c = _math.log2(1.0 - p)
+1517 557 if not c:
+1518 558 return x
+1520 559 while True:
+1521 560 u = self.random()
+1522 561 if u == 0.0:
+1523 562 continue  # Reject case where random() returned 0.0
+1526 563 y += _math.floor(_math.log2(u) / c) + 1
+1533 564 if y > n:
+1534 565 return x
+1536 566 x += 1
+1540 569 setup_complete = False
+1542 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1545 571 b = 1.15 + 2.53 * spq
+1546 572 a = -0.0873 + 0.0248 * b + 0.01 * p
+1548 573 c = n * p + 0.5
+1552 574 vr = 0.92 - 4.2 / b
+1555 575 alpha = 0.0
+1556 576 lpq = 0.0
+1557 577 m = 0
+1558 578 h = 0.0
+1560 580 while True:
+1562 581 u = self.random()
+1563 582 u -= 0.5
+1564 583 us = 0.5 - _math.fabs(u)
+1566 584 k = _math.floor((2.0 * a / us + b) * u + c)
+1571 585 if k < 0 or k > n:
+1572 586 continue
+1574 587 v = self.random()
+1576 591 if us >= 0.07 and v <= vr:
+1577 592 return k
+1580 594 if not setup_complete:
+1582 595 alpha = (2.83 + 5.1 / b) * spq
+1586 596 lpq = _math.log(p / (1.0 - p))
+1592 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1597 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1604 599 setup_complete = True  # Only needs to be done once
+1608 602 v *= alpha / (a / (us * us) + b)
+1616 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1628 604 return k
+1640 77 def _seed(n: int, /) -> None: ...
+1651 81 def random() -> float:
+1661 87 def _word() -> int: ...
+1668 91 def _entropy() -> int:
+1674 96 def _range_length(start: int, stop: int, step: int) -> int:
+1678 97 if step == 0:
+1680 98 raise ValueError("range() arg 3 must not be zero")
+1685 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1697 100 return n if n > 0 else 0
+1706 626 def seed(a: int | None = None) -> None:
+1708 628 _inst.seed(a)
+1713 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
+1718 643 return _inst.randrange(start, stop, step)
+1723 652 def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+1728 653 return _inst._choice_of_range(start, stop, step)
+1733 57 import math as _math
+1738 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1742 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1746 623 _inst: _Shared = _Shared()
+1753 57 import math as _math
+g 1830
+1831 57 import math as _math
+g 1836
+1837 57 import math as _math
+g 1842
+1843 57 import math as _math
+g 1845
+1846 57 import math as _math
+g 1849
+1850 57 import math as _math
+g 1853
+1854 57 import math as _math
+g 1857
+1858 57 import math as _math
+g 1866
+1867 57 import math as _math
+g 1871
+1872 57 import math as _math
+g 1874
+1875 57 import math as _math
+g 1878
+1879 57 import math as _math
+g 1882
+1883 57 import math as _math
+g 1890
+1891 57 import math as _math
+g 1895
+1896 57 import math as _math
+g 1905
+1906 57 import math as _math
+g 1912
+1913 57 import math as _math
+g 1919
+1920 57 import math as _math
+g 1924
+1925 57 import math as _math
+g 1929
+1930 57 import math as _math
+g 1934
+1935 57 import math as _math
+g 1939
+1940 57 import math as _math
+g 1944
+1945 57 import math as _math
+g 1948
+1949 57 import math as _math
+g 1953
+1954 57 import math as _math
+g 1973
+1974 57 import math as _math
+g 1979
+1980 57 import math as _math
+file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
+file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
+34 12 def _no_list(what, x):
+40 13 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
+59 16 def heappush(heap, item, /):
+65 18 if not isinstance(heap, list):
+67 19 raise _no_list("heappush() argument 1", heap)
+74 20 heap.append(item)
+76 21 _siftdown(heap, 0, len(heap)-1)
+83 24 def heappop(heap, /):
+88 25 """Pop the smallest item off the heap, maintaining the heap invariant."""
+91 26 if not isinstance(heap, list):
+93 27 raise _no_list("heappop() argument", heap)
+102 28 if not heap:
+105 29 raise IndexError("index out of range")
+107 30 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+113 31 if heap:
+115 32 returnitem = heap[0]
+116 33 heap[0] = lastelt
+117 34 _siftup(heap, 0)
+118 35 return returnitem
+120 36 return lastelt
+124 72 def heapify(x, /):
+128 73 """Transform list into a heap, in-place, in O(len(x)) time."""
+132 74 if not isinstance(x, list):
+134 75 raise _no_list("heapify() argument", x)
+142 76 n = len(x)
+144 82 for i in range(n // 2 - 1, -1, -1):
+159 83 _siftup(x, i)
+169 90 def _siftdown(heap, startpos, pos):
+173 91 size = len(heap)
+183 92 if pos >= size:
+186 93 raise IndexError("index out of range")
+197 94 while pos > startpos:
+202 95 parentpos = (pos - 1) >> 1
+206 96 before = heap[pos] < heap[parentpos]
+212 97 if len(heap) != size:
+216 98 raise RuntimeError("list changed size during iteration")
+221 99 if not before:
+223 100 break
+226 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+232 102 pos = parentpos
+237 105 def _siftup(heap, pos):
+241 106 endpos = len(heap)
+251 107 startpos = pos
+254 108 if pos >= endpos:
+257 109 raise IndexError("index out of range")
+259 110 while pos < endpos >> 1:
+274 112 childpos = 2 * pos + 1
+275 113 if childpos + 1 < endpos:
+278 114 if not heap[childpos] < heap[childpos + 1]:
+284 115 childpos += 1
+288 116 if len(heap) != endpos:
+291 117 raise RuntimeError("list changed size during iteration")
+296 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+303 119 pos = childpos
+305 110 while pos < endpos >> 1:
+326 112 childpos = 2 * pos + 1
+334 113 if childpos + 1 < endpos:
+339 114 if not heap[childpos] < heap[childpos + 1]:
+344 115 childpos += 1
+349 116 if len(heap) != endpos:
+353 117 raise RuntimeError("list changed size during iteration")
+358 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+364 119 pos = childpos
+368 120 _siftdown(heap, startpos, pos)
+376 0 
+383 331 _done = object()
+389 0 
+file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
+file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
+file _dyn_random.cppm ../../stdlib/_dyn_random.py
+file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
+35 16 def choice(seq):
+39 17 """Choose a random element from a non-empty sequence."""
+41 18 n = len(seq)
+45 19 if not n:
+48 20 raise IndexError("Cannot choose from an empty sequence")
+52 21 return seq[random.randrange(n)]
+60 11 import math
+65 12 import random
+70 11 import math
+file _enum.cppm ../../stdlib/_enum.py
+39 12 class Enum:
+79 83 class IntEnum(Enum):
+261 265 class StrEnum(Enum):
+file _enum.impl.cpp ../../stdlib/_enum.py
+g 31
+37 87 def __str__(self):
+43 88 return str(self._value_)
+52 90 def __format__(self, spec):
+58 91 return format(self._value_, spec)
+68 93 def __int__(self):
+73 94 return self._value_
+81 96 def __index__(self):
+86 97 return self._value_
+94 99 def __float__(self):
+99 100 return float(self._value_)
+107 102 def __bool__(self):
+112 103 return self._value_ != 0
+120 105 def __hash__(self):
+126 106 return hash(self._value_)
+136 108 def __neg__(self):
+141 109 return -self._value_
+149 111 def __pos__(self):
+154 112 return self._value_
+159 114 def __invert__(self):
+164 115 return ~self._value_
+173 117 def __abs__(self):
+178 118 return abs(self._value_)
+187 120 def __trunc__(self):
+192 121 return self._value_
+197 123 def __floor__(self):
+202 124 return self._value_
+207 126 def __ceil__(self):
+212 127 return self._value_
+217 129 def __round__(self, ndigits=None):
+222 130 return round(self._value_, ndigits)
+231 132 def __eq__(self, other):
+237 133 return self._value_ == plain(other)
+246 135 def __ne__(self, other):
+251 136 return self._value_ != plain(other)
+260 138 def __lt__(self, other):
+266 139 return self._value_ < plain(other) if number(other) else NotImplemented
+283 141 def __le__(self, other):
+288 142 return self._value_ <= plain(other) if number(other) else NotImplemented
+305 144 def __gt__(self, other):
+310 145 return self._value_ > plain(other) if number(other) else NotImplemented
+327 147 def __ge__(self, other):
+332 148 return self._value_ >= plain(other) if number(other) else NotImplemented
+349 150 def __add__(self, other):
+355 151 return self._value_ + plain(other) if number(other) else NotImplemented
+371 153 def __radd__(self, other):
+376 154 return other + self._value_ if number(other) else NotImplemented
+391 156 def __sub__(self, other):
+397 157 return self._value_ - plain(other) if number(other) else NotImplemented
+413 159 def __rsub__(self, other):
+418 160 return other - self._value_ if number(other) else NotImplemented
+433 162 def __mul__(self, other):
+440 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+456 164 return NotImplemented
+460 165 return self._value_ * plain(other)
+469 167 def __rmul__(self, other):
+474 168 return other * self._value_
+483 170 def __truediv__(self, other):
+489 171 return self._value_ / plain(other) if number(other) else NotImplemented
+505 173 def __rtruediv__(self, other):
+510 174 return other / self._value_ if number(other) else NotImplemented
+525 176 def __floordiv__(self, other):
+530 177 return self._value_ // plain(other) if number(other) else NotImplemented
+546 179 def __rfloordiv__(self, other):
+551 180 return other // self._value_ if number(other) else NotImplemented
+566 182 def __mod__(self, other):
+571 183 return self._value_ % plain(other) if number(other) else NotImplemented
+587 185 def __rmod__(self, other):
+592 186 return other % self._value_ if number(other) else NotImplemented
+607 188 def __pow__(self, other):
+612 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+628 191 def __rpow__(self, other):
+633 192 return other**self._value_ if number(other) else NotImplemented
+648 194 def __lshift__(self, other):
+653 195 return self._value_ << plain(other) if number(other) else NotImplemented
+669 197 def __rlshift__(self, other):
+674 198 return other << self._value_ if number(other) else NotImplemented
+689 200 def __rshift__(self, other):
+694 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+710 203 def __rrshift__(self, other):
+715 204 return other >> self._value_ if number(other) else NotImplemented
+730 206 def __and__(self, other):
+735 207 return self._value_ & plain(other) if number(other) else NotImplemented
+751 209 def __rand__(self, other):
+756 210 return other & self._value_ if number(other) else NotImplemented
+771 212 def __or__(self, other):
+776 213 return self._value_ | plain(other) if number(other) else NotImplemented
+792 215 def __ror__(self, other):
+797 216 return other | self._value_ if number(other) else NotImplemented
+812 218 def __xor__(self, other):
+817 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+833 221 def __rxor__(self, other):
+838 222 return other ^ self._value_ if number(other) else NotImplemented
+853 224 def __divmod__(self, other):
+858 225 return divmod(self._value_, plain(other))
+867 227 def __rdivmod__(self, other):
+872 228 return divmod(other, self._value_)
+881 231 def real(self):
+886 232 return self._value_
+891 235 def imag(self):
+893 236 return 0
+897 239 def numerator(self):
+902 240 return self._value_
+907 243 def denominator(self):
+909 244 return 1
+913 246 def conjugate(self):
+919 247 return self._value_.conjugate()
+928 249 def is_integer(self):
+934 250 return self._value_.is_integer()
+943 252 def as_integer_ratio(self):
+949 253 return self._value_.as_integer_ratio()
+958 255 def bit_length(self):
+964 256 return self._value_.bit_length()
+973 258 def bit_count(self):
+979 259 return self._value_.bit_count()
+988 261 def to_bytes(self, *args, **kwds):
+1000 262 return self._value_.to_bytes(*args, **kwds)
+1011 269 def _auto_(members, name, start):
+1017 271 return name.lower()
+1022 273 def __str__(self):
+1027 274 return self._value_
+1035 276 def __format__(self, spec):
+1041 277 return format(self._value_, spec)
+1051 279 def __hash__(self):
+1057 280 return hash(self._value_)
+1067 282 def __len__(self):
+1072 283 return len(self._value_)
+1080 285 def __iter__(self):
+1085 286 return iter(self._value_)
+1093 288 def __contains__(self, part):
+1098 289 return plain(part) in self._value_
+1106 291 def __getitem__(self, key):
+1111 292 return self._value_[key]
+1120 294 def __eq__(self, other):
+1126 295 return self._value_ == plain(other)
+1135 297 def __ne__(self, other):
+1140 298 return self._value_ != plain(other)
+1149 300 def __lt__(self, other):
+1155 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1172 303 def __le__(self, other):
+1179 304 return (
+1181 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1193 304 return (
+1197 308 def __gt__(self, other):
+1202 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1219 311 def __ge__(self, other):
+1226 312 return (
+1228 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+1240 312 return (
+1244 316 def __add__(self, other):
+1252 317 if own(other) and hasattr(other, "__radd__"):
+1260 318 return NotImplemented
+1267 319 return self._value_ + plain(other)
+1276 321 def __radd__(self, other):
+1281 322 return other + self._value_ if isinstance(other, str) else NotImplemented
+1296 324 def __mul__(self, n):
+1303 325 if own(n) and hasattr(n, "__rmul__"):
+1311 326 return NotImplemented
+1318 327 return self._value_ * n
+1325 329 def __rmul__(self, n):
+1330 330 return n * self._value_
+1339 332 def __mod__(self, args):
+1344 333 return self._value_ % args
+1352 335 def capitalize(self, *args, **kwds):
+1364 336 return self._value_.capitalize(*args, **kwds)
+1375 338 def casefold(self, *args, **kwds):
+1387 339 return self._value_.casefold(*args, **kwds)
+1397 341 def center(self, *args, **kwds):
+1409 342 return self._value_.center(*args, **kwds)
+1419 344 def count(self, *args, **kwds):
+1431 345 return self._value_.count(*args, **kwds)
+1441 347 def encode(self, *args, **kwds):
+1453 348 return self._value_.encode(*args, **kwds)
+1463 350 def endswith(self, *args, **kwds):
+1475 351 return self._value_.endswith(*args, **kwds)
+1485 353 def expandtabs(self, *args, **kwds):
+1497 354 return self._value_.expandtabs(*args, **kwds)
+1508 356 def find(self, *args, **kwds):
+1520 357 return self._value_.find(*args, **kwds)
+1530 359 def format(self, *args, **kwds):
+1542 360 return self._value_.format(*args, **kwds)
+1552 362 def format_map(self, *args, **kwds):
+1564 363 return self._value_.format_map(*args, **kwds)
+1575 365 def index(self, *args, **kwds):
+1587 366 return self._value_.index(*args, **kwds)
+1597 368 def isalnum(self, *args, **kwds):
+1609 369 return self._value_.isalnum(*args, **kwds)
+1619 371 def isalpha(self, *args, **kwds):
+1631 372 return self._value_.isalpha(*args, **kwds)
+1641 374 def isascii(self, *args, **kwds):
+1653 375 return self._value_.isascii(*args, **kwds)
+1663 377 def isdecimal(self, *args, **kwds):
+1675 378 return self._value_.isdecimal(*args, **kwds)
+1685 380 def isdigit(self, *args, **kwds):
+1697 381 return self._value_.isdigit(*args, **kwds)
+1707 383 def isidentifier(self, *args, **kwds):
+1719 384 return self._value_.isidentifier(*args, **kwds)
+1730 386 def islower(self, *args, **kwds):
+1742 387 return self._value_.islower(*args, **kwds)
+1752 389 def isnumeric(self, *args, **kwds):
+1764 390 return self._value_.isnumeric(*args, **kwds)
+1774 392 def isprintable(self, *args, **kwds):
+1786 393 return self._value_.isprintable(*args, **kwds)
+1797 395 def isspace(self, *args, **kwds):
+1809 396 return self._value_.isspace(*args, **kwds)
+1819 398 def istitle(self, *args, **kwds):
+1831 399 return self._value_.istitle(*args, **kwds)
+1841 401 def isupper(self, *args, **kwds):
+1853 402 return self._value_.isupper(*args, **kwds)
+1863 404 def join(self, *args, **kwds):
+1875 405 return self._value_.join(*args, **kwds)
+1885 407 def ljust(self, *args, **kwds):
+1897 408 return self._value_.ljust(*args, **kwds)
+1907 410 def lower(self, *args, **kwds):
+1919 411 return self._value_.lower(*args, **kwds)
+1929 413 def lstrip(self, *args, **kwds):
+1941 414 return self._value_.lstrip(*args, **kwds)
+1951 416 def partition(self, *args, **kwds):
+1963 417 return self._value_.partition(*args, **kwds)
+1973 419 def removeprefix(self, *args, **kwds):
+1985 420 return self._value_.removeprefix(*args, **kwds)
+1996 422 def removesuffix(self, *args, **kwds):
+2008 423 return self._value_.removesuffix(*args, **kwds)
+2019 425 def replace(self, *args, **kwds):
+2031 426 return self._value_.replace(*args, **kwds)
+2041 428 def rfind(self, *args, **kwds):
+2053 429 return self._value_.rfind(*args, **kwds)
+2063 431 def rindex(self, *args, **kwds):
+2075 432 return self._value_.rindex(*args, **kwds)
+2085 434 def rjust(self, *args, **kwds):
+2097 435 return self._value_.rjust(*args, **kwds)
+2107 437 def rpartition(self, *args, **kwds):
+2119 438 return self._value_.rpartition(*args, **kwds)
+2130 440 def rsplit(self, *args, **kwds):
+2142 441 return self._value_.rsplit(*args, **kwds)
+2152 443 def rstrip(self, *args, **kwds):
+2164 444 return self._value_.rstrip(*args, **kwds)
+2174 446 def split(self, *args, **kwds):
+2186 447 return self._value_.split(*args, **kwds)
+2196 449 def splitlines(self, *args, **kwds):
+2208 450 return self._value_.splitlines(*args, **kwds)
+2219 452 def startswith(self, *args, **kwds):
+2231 453 return self._value_.startswith(*args, **kwds)
+2242 455 def strip(self, *args, **kwds):
+2254 456 return self._value_.strip(*args, **kwds)
+2264 458 def swapcase(self, *args, **kwds):
+2276 459 return self._value_.swapcase(*args, **kwds)
+2286 461 def title(self, *args, **kwds):
+2298 462 return self._value_.title(*args, **kwds)
+2308 464 def translate(self, *args, **kwds):
+2320 465 return self._value_.translate(*args, **kwds)
+2330 467 def upper(self, *args, **kwds):
+2342 468 return self._value_.upper(*args, **kwds)
+2352 470 def zfill(self, *args, **kwds):
+2364 471 return self._value_.zfill(*args, **kwds)
+2374 13 def __init__(self, member_name_, member_value_):
+2383 14 if type(self) in (Enum, IntEnum, StrEnum):
+2391 15 raise TypeError(
+2397 18 self._name_ = member_name_
+2399 19 self._value_ = member_value_
+2401 20 self._sort_order_ = 0
+2406 23 def name(self) -> str:
+2411 24 return self._name_
+2419 27 def value(self):
+2424 28 return self._value_
+2429 30 def __repr__(self):
+2435 31 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
+2449 33 def __str__(self):
+2455 34 return f"{type(self).__name__}.{self._name_}"
+2464 36 def __hash__(self):
+2470 37 return hash(self._name_)
+2479 39 def __copy__(self):
+2484 40 return self
+2489 42 def __deepcopy__(self, memo):
+2494 43 return self
+2499 46 def _add_(members, member):
+2510 47 """A new member: the earlier one of its value, where it only gives that another name."""
+2521 48 for m in members.values():
+2528 49 if m._value_ == member._value_:
+2533 50 members[member._name_] = m
+2535 51 return m
+2540 53 m._sort_order_ + 1
+2543 52 member._sort_order_ = (
+2544 53 m._sort_order_ + 1
+2548 55 members[member._name_] = member
+2550 56 return member
+2554 59 def _auto_(members, name, start):
+2563 60 """auto(): one more than the largest value so far, `start` for the first."""
+2568 61 values = []
+2574 62 for m in members.values():
+2580 63 if not isinstance(m._value_, (int, float)):
+2585 64 raise TypeError("unable to sort non-numeric values")
+2589 65 values.append(m._value_)
+2595 66 return max(values) + 1 if values else start
+2610 69 def own(x):
+2616 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+2665 74 def plain(v):
+2671 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+2682 79 def number(v) -> bool:
+2684 80 return isinstance(v, (int, float))
+g 2750
+2751 80 return isinstance(v, (int, float))
+g 2753
+2754 80 return isinstance(v, (int, float))
+g 2756
+2757 80 return isinstance(v, (int, float))
+g 2759
+2760 80 return isinstance(v, (int, float))
+g 2762
+2763 80 return isinstance(v, (int, float))
+g 2765
+2766 80 return isinstance(v, (int, float))
+g 2768
+2769 80 return isinstance(v, (int, float))
+g 2771
+2772 80 return isinstance(v, (int, float))
+g 2829
+2830 80 return isinstance(v, (int, float))
+g 2832
+2833 80 return isinstance(v, (int, float))
+g 2836
+2837 80 return isinstance(v, (int, float))
+g 2839
+2840 80 return isinstance(v, (int, float))
+g 2842
+2843 80 return isinstance(v, (int, float))
+g 2845
+2846 80 return isinstance(v, (int, float))
+g 2848
+2849 80 return isinstance(v, (int, float))
+g 2851
+2852 80 return isinstance(v, (int, float))
+g 2854
+2855 80 return isinstance(v, (int, float))
+g 2857
+2858 80 return isinstance(v, (int, float))
+g 2860
+2861 80 return isinstance(v, (int, float))
+g 2863
+2864 80 return isinstance(v, (int, float))
+g 2866
+2867 80 return isinstance(v, (int, float))
+g 2869
+2870 80 return isinstance(v, (int, float))
+g 2872
+2873 80 return isinstance(v, (int, float))
+g 2877
+2878 80 return isinstance(v, (int, float))
+g 2880
+2881 80 return isinstance(v, (int, float))
+g 2883
+2884 80 return isinstance(v, (int, float))
+g 2886
+2887 80 return isinstance(v, (int, float))
+g 2889
+2890 80 return isinstance(v, (int, float))
+g 2892
+2893 80 return isinstance(v, (int, float))
+g 2895
+2896 80 return isinstance(v, (int, float))
+g 2898
+2899 80 return isinstance(v, (int, float))
+g 2901
+2902 80 return isinstance(v, (int, float))
+g 2904
+2905 80 return isinstance(v, (int, float))
+g 2907
+2908 80 return isinstance(v, (int, float))
+g 2910
+2911 80 return isinstance(v, (int, float))
+g 2913
+2914 80 return isinstance(v, (int, float))
+g 2916
+2917 80 return isinstance(v, (int, float))
+g 2919
+2920 80 return isinstance(v, (int, float))
+g 2922
+2923 80 return isinstance(v, (int, float))
+g 2925
+2926 80 return isinstance(v, (int, float))
+g 2928
+2929 80 return isinstance(v, (int, float))
+g 2931
+2932 80 return isinstance(v, (int, float))
+g 2934
+2935 80 return isinstance(v, (int, float))
+g 2937
+2938 80 return isinstance(v, (int, float))
+g 2940
+2941 80 return isinstance(v, (int, float))
+g 2943
+2944 80 return isinstance(v, (int, float))
+g 2946
+2947 80 return isinstance(v, (int, float))
+g 2949
+2950 80 return isinstance(v, (int, float))
+g 2952
+2953 80 return isinstance(v, (int, float))
+g 2955
+2956 80 return isinstance(v, (int, float))
+g 2958
+2959 80 return isinstance(v, (int, float))
+g 2961
+2962 80 return isinstance(v, (int, float))
+g 2964
+2965 80 return isinstance(v, (int, float))
+g 2967
+2968 80 return isinstance(v, (int, float))
+g 2970
+2971 80 return isinstance(v, (int, float))
+g 2973
+2974 80 return isinstance(v, (int, float))
+g 2976
+2977 80 return isinstance(v, (int, float))
+g 2979
+2980 80 return isinstance(v, (int, float))
+g 2982
+2983 80 return isinstance(v, (int, float))
+g 2985
+2986 80 return isinstance(v, (int, float))
+g 2988
+2989 80 return isinstance(v, (int, float))
+g 3122
+3123 80 return isinstance(v, (int, float))
+g 3125
+3126 80 return isinstance(v, (int, float))
+g 3128
+3129 80 return isinstance(v, (int, float))
+g 3132
+3133 80 return isinstance(v, (int, float))
+g 3135
+3136 80 return isinstance(v, (int, float))
+g 3138
+3139 80 return isinstance(v, (int, float))
+g 3141
+3142 80 return isinstance(v, (int, float))
+g 3144
+3145 80 return isinstance(v, (int, float))
+g 3147
+3148 80 return isinstance(v, (int, float))
+g 3150
+3151 80 return isinstance(v, (int, float))
+g 3153
+3154 80 return isinstance(v, (int, float))
+g 3156
+3157 80 return isinstance(v, (int, float))
+g 3159
+3160 80 return isinstance(v, (int, float))
+g 3162
+3163 80 return isinstance(v, (int, float))
+g 3165
+3166 80 return isinstance(v, (int, float))
+g 3168
+3169 80 return isinstance(v, (int, float))
+g 3171
+3172 80 return isinstance(v, (int, float))
+g 3174
+3175 80 return isinstance(v, (int, float))
+g 3177
+3178 80 return isinstance(v, (int, float))
+g 3180
+3181 80 return isinstance(v, (int, float))
+g 3184
+3185 80 return isinstance(v, (int, float))
+g 3188
+3189 80 return isinstance(v, (int, float))
+g 3192
+3193 80 return isinstance(v, (int, float))
+g 3196
+3197 80 return isinstance(v, (int, float))
+g 3200
+3201 80 return isinstance(v, (int, float))
+g 3204
+3205 80 return isinstance(v, (int, float))
+g 3208
+3209 80 return isinstance(v, (int, float))
+g 3212
+3213 80 return isinstance(v, (int, float))
+g 3216
+3217 80 return isinstance(v, (int, float))
+g 3220
+3221 80 return isinstance(v, (int, float))
+g 3224
+3225 80 return isinstance(v, (int, float))
+g 3228
+3229 80 return isinstance(v, (int, float))
+g 3232
+3233 80 return isinstance(v, (int, float))
+g 3236
+3237 80 return isinstance(v, (int, float))
+g 3240
+3241 80 return isinstance(v, (int, float))
+g 3244
+3245 80 return isinstance(v, (int, float))
+g 3248
+3249 80 return isinstance(v, (int, float))
+g 3252
+3253 80 return isinstance(v, (int, float))
+g 3256
+3257 80 return isinstance(v, (int, float))
+g 3260
+3261 80 return isinstance(v, (int, float))
+g 3264
+3265 80 return isinstance(v, (int, float))
+g 3268
+3269 80 return isinstance(v, (int, float))
+g 3272
+3273 80 return isinstance(v, (int, float))
+g 3276
+3277 80 return isinstance(v, (int, float))
+g 3280
+3281 80 return isinstance(v, (int, float))
+g 3284
+3285 80 return isinstance(v, (int, float))
+g 3288
+3289 80 return isinstance(v, (int, float))
+g 3292
+3293 80 return isinstance(v, (int, float))
+g 3296
+3297 80 return isinstance(v, (int, float))
+g 3300
+3301 80 return isinstance(v, (int, float))
+g 3304
+3305 80 return isinstance(v, (int, float))
+g 3308
+3309 80 return isinstance(v, (int, float))
+g 3312
+3313 80 return isinstance(v, (int, float))
+g 3316
+3317 80 return isinstance(v, (int, float))
+g 3320
+3321 80 return isinstance(v, (int, float))
+g 3324
+3325 80 return isinstance(v, (int, float))
+g 3328
+3329 80 return isinstance(v, (int, float))
+g 3332
+3333 80 return isinstance(v, (int, float))
+g 3336
+3337 80 return isinstance(v, (int, float))
+g 3340
+3341 80 return isinstance(v, (int, float))
+g 3344
+3345 80 return isinstance(v, (int, float))
+g 3348
+3349 80 return isinstance(v, (int, float))
+g 3352
+3353 80 return isinstance(v, (int, float))
+g 3356
+3357 80 return isinstance(v, (int, float))
+g 3360
+3361 80 return isinstance(v, (int, float))
+file dynamic_beside_any.cppm dynamic_beside_any.py
+61 17 class Colour(Enum):
+72 25 class Mixed(Enum):
+80 30 class Pair(Enum):
+94 47 class Job:
+113 58 class Maybe:
+129 82 class Countdown:
+143 110 class Base:
+157 115 class NoHash(Base):
+186 86 def __iter__(self):
+221 75 heapq.heapify(jobs)
+230 76 heapq.heappush(jobs, Job(0))
+239 77 first = heapq.heappop(jobs)
+246 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+273 103 add = lambda n: n + 1
+280 106 f = lambda: sum(v for e in [a, b] for v in e)
+289 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+302 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+file dynamic_beside_any.impl.cpp dynamic_beside_any.py
+38 21 def twice(self):
+43 22 return self.value * 2
+f 39 46 21 twice
+49 33 def __init__(self, x, y):
+54 34 self.x = x
+55 35 self.y = y
+f 50 56 33 __init__
+59 48 def __init__(self, n):
+61 49 self.n = n
+65 51 def __eq__(self, o):
+72 52 return self.n == o.n
+f 66 78 51 __eq__
+81 54 def __lt__(self, o):
+88 55 return self.n < o.n
+f 82 94 54 __lt__
+97 59 def __init__(self, n):
+99 60 self.n = n
+103 62 def __lt__(self, o):
+110 63 return NotImplemented if o is None else self.n < o.n
+f 104 125 62 __lt__
+128 111 def __hash__(self):
+130 112 return 1
+134 116 def __eq__(self, o):
+136 117 return True
+152 87 i = self.n
+153 88 while i > 0:
+155 89 yield i
+159 90 i -= 1
+c 143 164 86 Countdown___iter__
+191 83 def __init__(self, n):
+193 84 self.n = n
+197 86 def __iter__(self):
+f 198 202 86 __iter__
+205 10 def noise():
+209 11 q = 1
+211 12 print(q)
+212 13 q = "a"
+213 14 return q
+f 206 214 10 noise
+217 38 def colours():
+224 39 total = 0
+234 40 for c in Colour:
+240 41 total += c.value
+245 42 c = Colour["BLUE"]
+250 43 print(total, c, c.name, c.value + 1, c.twice(), Colour(1) is Colour.RED, {Colour.RED: 5}[Colour.RED])
+276 44 print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
+f 218 303 38 colours
+306 66 def less(a, b):
+312 67 try:
+314 68 return a < b
+l 313 317
+320 70 return str(e)
+l 318 323
+324 67 try:
+f 307 327 66 less
+329 75 heapq.heapify(jobs)
+f 330 337 75 <lambda>
+339 76 heapq.heappush(jobs, Job(0))
+f 340 347 76 <lambda>
+349 77 first = heapq.heappop(jobs)
+f 350 357 77 <lambda>
+359 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+f 360 367 78 <lambda>
+f 370 377 78 <lambda>
+f 380 387 78 <lambda>
+390 73 def ordered():
+394 74 jobs = [Job(3), Job(1), Job(2)]
+399 75 heapq.heapify(jobs)
+401 76 heapq.heappush(jobs, Job(0))
+404 77 first = heapq.heappop(jobs)
+407 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+426 79 print(less(Maybe(1), Maybe(2)), less(Maybe(1), None))
+f 391 431 73 ordered
+434 93 def apply(g, x):
+438 94 return g(x)
+f 435 439 93 apply
+441 103 add = lambda n: n + 1
+446 106 f = lambda: sum(v for e in [a, b] for v in e)
+f 447 461 106 <lambda>
+463 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+469 97 def loops(a, b):
+473 98 total = 0
+474 99 for i, (x, y) in enumerate(zip(a, b)):
+494 100 total += i * x * y
+497 101 for x in Countdown(4):
+501 102 total += x
+504 103 add = lambda n: n + 1
+505 104 a[1:2] = [7, 8]
+507 105 v = 10
+508 106 f = lambda: sum(v for e in [a, b] for v in e)
+510 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+f 470 516 97 loops
+519 120 def hashes():
+523 121 for h in [Base(), NoHash()]:
+526 122 try:
+528 123 print(hash(h))
+l 527 530
+532 125 print(e)
+l 531 534
+f 520 537 120 hashes
+539 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+f 540 546 130 <lambda>
+550 128 def given(xs):
+558 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+g 564
+565 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+567 131 kept[0].append(9)
+569 132 print(kept[0], kept[2](5))
+573 133 d = {(1, 2): [(3, "x")]}
+577 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
+f 551 583 128 given
+586 0 
+600 5 import heapq
+601 6 import random
+602 0 
+620 17 class Colour(Enum):
+626 18 RED = 1
+638 19 BLUE = 2
+653 25 class Mixed(Enum):
+659 26 ONE = 1
+671 27 TWO = "two"
+689 30 class Pair(Enum):
+694 31 A = (1, 2)
+711 137 random.seed(1)
+712 138 colours()
+713 139 ordered()
+715 140 print(loops([1, 2, 3], [4, 5, 6]))
+718 141 hashes()
+719 142 given([3, 1, 2])
+722 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
+f 587 736 1 <module>
+740 0 
+g 886
+g 957
+g 994
+g 998
+g 1001
+g 1023
+g 1027
+g 1048
+g 1052
+g 1068
+g 1082

@@ -1441,30 +1441,32 @@ l 719 729
 945 149 if not isinstance(option, str):
 946 150 return None
 953 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-962 152 self.item_separator, self.key_separator).encode(o)
-963 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-966 152 self.item_separator, self.key_separator).encode(o)
-967 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-971 154 def encode(self, o: Any) -> str:
-976 155 """Return a JSON string representation of a Python data structure.
-978 162 text = self._snk_plain(o)
-979 163 if text is None:
-981 164 text = ''.join(self._snk_chunks(o, True))
-988 165 return text
-993 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-999 181 def _snk_chunks(self, o, whole):
-1005 182 writer = _Writer(self, whole)
-1011 183 writer.value(o, 0)
-1018 184 return writer.out
-1031 187 def _size(x):
-1040 189 if isinstance(x, dict):
-1049 190 return dict.__len__(x)
-1054 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1071 19 from json._encode import PlainEncoder, float_text
-1074 0 
-1080 19 from json._encode import PlainEncoder, float_text
-g 1192
-1193 19 from json._encode import PlainEncoder, float_text
+959 152 self.item_separator, self.key_separator).encode(o)
+960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+963 152 self.item_separator, self.key_separator).encode(o)
+964 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+968 154 def encode(self, o: Any) -> str:
+973 155 """Return a JSON string representation of a Python data structure.
+975 162 text = self._snk_plain(o)
+976 163 if text is None:
+978 164 text = ''.join(self._snk_chunks(o, True))
+985 165 return text
+990 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+996 181 def _snk_chunks(self, o, whole):
+1002 182 writer = _Writer(self, whole)
+1008 183 writer.value(o, 0)
+1015 184 return writer.out
+1028 187 def _size(x):
+1037 189 if isinstance(x, dict):
+1046 190 return dict.__len__(x)
+1051 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1068 19 from json._encode import PlainEncoder, float_text
+1071 0 
+1077 19 from json._encode import PlainEncoder, float_text
+g 1189
+1190 19 from json._encode import PlainEncoder, float_text
+g 1205
+1206 19 from json._encode import PlainEncoder, float_text
 g 1208
 1209 19 from json._encode import PlainEncoder, float_text
 g 1211
@@ -1473,10 +1475,10 @@ g 1214
 1215 19 from json._encode import PlainEncoder, float_text
 g 1217
 1218 19 from json._encode import PlainEncoder, float_text
-g 1220
-1221 19 from json._encode import PlainEncoder, float_text
-g 1225
-1226 19 from json._encode import PlainEncoder, float_text
+g 1222
+1223 19 from json._encode import PlainEncoder, float_text
+g 1272
+1273 19 from json._encode import PlainEncoder, float_text
 g 1275
 1276 19 from json._encode import PlainEncoder, float_text
 g 1278
@@ -1491,8 +1493,6 @@ g 1290
 1291 19 from json._encode import PlainEncoder, float_text
 g 1293
 1294 19 from json._encode import PlainEncoder, float_text
-g 1296
-1297 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1578,69 +1578,69 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 277 62 return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
 298 63 if isinstance(obj, list):
 299 64 return [_asdict_inner(v, dict_factory) for v in obj]
-314 65 if isinstance(obj, tuple):
-317 66 return tuple([_asdict_inner(v, dict_factory) for v in obj])
-342 67 if isinstance(obj, dict):
-355 68 if hasattr(obj, "default_factory"):
-360 69 result = type(obj)(obj.default_factory)
-367 70 for k, v in obj.items():
-375 71 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
-383 72 return result
-388 73 if type(obj) is dict:
-394 74 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
-415 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
-437 77 return copy.deepcopy(obj)
-454 80 def asdict(obj, *, dict_factory=dict):
-467 89 if _names(obj) is None:
-470 90 raise TypeError("asdict() should be called on dataclass instances")
-475 91 return _asdict_inner(obj, dict_factory)
-484 94 def _astuple_inner(obj, tuple_factory):
-492 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-530 96 return obj
-532 97 names = _names(obj)
-533 98 if names is not None:
-536 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
-553 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-560 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-581 102 if isinstance(obj, list):
-582 103 return [_astuple_inner(v, tuple_factory) for v in obj]
-597 104 if isinstance(obj, tuple):
-600 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-625 106 if isinstance(obj, dict):
-638 107 if hasattr(obj, "default_factory"):
-643 108 result = type(obj)(obj.default_factory)
-650 109 for k, v in obj.items():
-658 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-666 111 return result
-671 112 if type(obj) is dict:
-677 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-698 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
-720 116 return copy.deepcopy(obj)
-736 119 def astuple(obj, *, tuple_factory=tuple):
-749 127 if _names(obj) is None:
-752 128 raise TypeError("astuple() should be called on dataclass instances")
-757 129 return _astuple_inner(obj, tuple_factory)
-762 132 def replace(obj, /, **changes):
-778 133 """Return a new object replacing specified fields with new values.
-781 137 if _names(obj) is None:
-784 138 raise TypeError("replace() should be called on dataclass instances")
-798 139 for f in fields(obj):
-809 140 if not f.init:
-817 142 if f.name in changes:
-824 143 raise TypeError(f"field {f.name} is declared with "
-834 146 continue
-838 147 if f.name not in changes:
-843 148 changes[f.name] = getattr(obj, f.name)
-855 149 return type(obj)(**changes)
-864 12 import copy
-869 0 
-875 80 def asdict(obj, *, dict_factory=dict):
-880 119 def astuple(obj, *, tuple_factory=tuple):
-887 12 import copy
-g 938
-939 12 import copy
-g 941
-942 12 import copy
+315 65 if isinstance(obj, tuple):
+318 66 return tuple([_asdict_inner(v, dict_factory) for v in obj])
+343 67 if isinstance(obj, dict):
+356 68 if hasattr(obj, "default_factory"):
+361 69 result = type(obj)(obj.default_factory)
+368 70 for k, v in obj.items():
+376 71 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
+384 72 return result
+389 73 if type(obj) is dict:
+395 74 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
+416 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
+438 77 return copy.deepcopy(obj)
+455 80 def asdict(obj, *, dict_factory=dict):
+468 89 if _names(obj) is None:
+471 90 raise TypeError("asdict() should be called on dataclass instances")
+476 91 return _asdict_inner(obj, dict_factory)
+485 94 def _astuple_inner(obj, tuple_factory):
+493 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+531 96 return obj
+533 97 names = _names(obj)
+534 98 if names is not None:
+537 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
+554 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+561 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
+582 102 if isinstance(obj, list):
+583 103 return [_astuple_inner(v, tuple_factory) for v in obj]
+599 104 if isinstance(obj, tuple):
+602 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
+627 106 if isinstance(obj, dict):
+640 107 if hasattr(obj, "default_factory"):
+645 108 result = type(obj)(obj.default_factory)
+652 109 for k, v in obj.items():
+660 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
+668 111 return result
+673 112 if type(obj) is dict:
+679 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+700 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
+722 116 return copy.deepcopy(obj)
+738 119 def astuple(obj, *, tuple_factory=tuple):
+751 127 if _names(obj) is None:
+754 128 raise TypeError("astuple() should be called on dataclass instances")
+759 129 return _astuple_inner(obj, tuple_factory)
+764 132 def replace(obj, /, **changes):
+780 133 """Return a new object replacing specified fields with new values.
+783 137 if _names(obj) is None:
+786 138 raise TypeError("replace() should be called on dataclass instances")
+800 139 for f in fields(obj):
+811 140 if not f.init:
+819 142 if f.name in changes:
+826 143 raise TypeError(f"field {f.name} is declared with "
+836 146 continue
+840 147 if f.name not in changes:
+845 148 changes[f.name] = getattr(obj, f.name)
+857 149 return type(obj)(**changes)
+866 12 import copy
+871 0 
+877 80 def asdict(obj, *, dict_factory=dict):
+882 119 def astuple(obj, *, tuple_factory=tuple):
+889 12 import copy
+g 940
+941 12 import copy
+g 943
+944 12 import copy
 file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 31 6 class A:
 47 11 class B:

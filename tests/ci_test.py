@@ -72,6 +72,18 @@ def sets(tmp: Path) -> None:
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
 
 
+def dealt(tmp: Path) -> None:
+    """The machines of a job run each command between them, and each unsharded one once."""
+    sys.path.insert(0, str(CI))
+    import ci
+
+    for job in ci.JOBS:
+        parts = [ci.of_machine(job.commands, ci.shard.Shard(k, job.machines)) for k in range(1, job.machines + 1)]
+        for c in job.commands:
+            expect(sum(c in p for p in parts) == (job.machines if c.sharded or c.turn else 1), f"{job.name}: the machines that run {c}")
+        expect(all(parts), f"{job.name}: each machine has a command")
+
+
 def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dict[str, str]:
     """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts is kept."""
     bin_dir = tmp / "bin"
@@ -313,7 +325,7 @@ def wrongly_carried(tmp: Path) -> None:
 
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        for part in (sets, tag, night, reports, samples, keys, carried, wrongly_carried):
+        for part in (sets, dealt, tag, night, reports, samples, keys, carried, wrongly_carried):
             here = Path(tmp, part.__name__)
             here.mkdir()
             part(here)

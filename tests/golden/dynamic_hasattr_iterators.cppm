@@ -92,8 +92,22 @@ export namespace snk::dynamic_hasattr_iterators {
 // L6: def f(name, v):
 void f(str name, Any v);
 
+// L19: str
+struct lambda_closure_0 {
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L19: str
+struct lambda_closure_1 {
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L22: (x for x in [1])
-struct _genexpr_22_12_closure_0 {
+struct _genexpr_22_12_closure_2 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

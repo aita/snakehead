@@ -1456,39 +1456,39 @@ g 3368
 g 3372
 3373 80 return isinstance(v, (int, float))
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 164 def delegate_(it):
+32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 167 for value in it:
-36 168 given = yield value
-45 169 if given is not None:
-46 170 it.send(given)  # (CPython's AttributeError)
-68 188 given = yield value
-91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 167 for value in it:
-122 171 return None
-126 172 given = None
-127 173 thrown = None
-128 174 while True:
-129 175 try:
-130 176 if thrown is not None:
-131 177 if not hasattr(it, "throw"):
-143 178 raise thrown
-153 179 value = it.throw(thrown)
-160 180 elif given is None:
-161 181 value = next(it)
-169 183 value = it.send(given)
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 181 for value in it:
+122 185 return None
+126 186 given = None
+127 187 thrown = None
+128 188 while True:
+129 189 try:
+130 190 if thrown is not None:
+131 191 if not hasattr(it, "throw"):
+143 192 raise thrown
+153 193 value = it.throw(thrown)
+160 194 elif given is None:
+161 195 value = next(it)
+169 197 value = it.send(given)
 l 130 177
-179 185 return stop.value
+179 199 return stop.value
 l 178 181
-182 175 try:
-186 186 thrown = None
-189 187 try:
-198 190 if hasattr(it, "close"):
-202 191 it.close()
-205 192 raise
-209 187 try:
-213 194 thrown = e
+182 189 try:
+186 200 thrown = None
+189 201 try:
+198 204 if hasattr(it, "close"):
+202 205 it.close()
+205 206 raise
+209 201 try:
+213 208 thrown = e
 file dynamic_type_questions.cppm dynamic_type_questions.py
 32 8 class Plain:
 41 12 Two = collections.namedtuple("Two", ["a", "b"])
@@ -1498,7 +1498,7 @@ file dynamic_type_questions.cppm dynamic_type_questions.py
 87 27 class Word(enum.StrEnum):
 95 31 Point = collections.namedtuple("Point", "x y")
 128 34 def values():
-213 60 g = (i for i in range(3))
+215 60 g = (i for i in range(3))
 file dynamic_type_questions.impl.cpp dynamic_type_questions.py
 40 12 Two = collections.namedtuple("Two", ["a", "b"])
 f 41 56 12 _make
@@ -1508,65 +1508,65 @@ f 81 96 31 _make
 f 100 110 31 __repr__
 127 35 yield from [None, True, 0, 1 << 80, 1.5, "s", b"b", bytearray(b"c"), (), (1, 2), [], [1], {}, {"k": 1}, {1: 2}]
 204 36 yield from [set(), {1}, frozenset([1]), range(3), Plain(), Pair(1, 2), Below(3, 4), Point(5, 6), Colour.RED, Word.YES]
-291 37 yield from [collections.OrderedDict(), collections.defaultdict(int), collections.Counter("aab"), collections.deque([1])]
-386 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-g 407
-408 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-c 116 467 34 values
-507 60 g = (i for i in range(3))
-c 501 530 60 _genexpr_60_8_gen
-c 534 565 60 _genexpr_60_8_gen
-603 41 def asked(x):
-607 42 answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x, set), isinstance(x, frozenset)]
-635 43 answers += [isinstance(x, range), isinstance(x, bytes), isinstance(x, bytearray), isinstance(x, type), isinstance(x, object)]
-657 44 answers += [isinstance(x, int), isinstance(x, str), isinstance(x, float), isinstance(x, bool)]
-662 45 return "".join("01"[a] for a in answers)
-l 665 684
-l 685 691
-f 604 695 41 asked
-698 48 def exactly(x):
-703 49 t = type(x)
-716 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-748 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-749 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-750 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-751 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-788 52 ("NoneType", type(None))] if t is k]
-789 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-790 52 ("NoneType", type(None))] if t is k]
-791 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-797 53 return t.__name__, found
-f 699 799 48 exactly
-801 60 g = (i for i in range(3))
-f 802 806 60 _genexpr_60_8
-809 56 def main():
-815 57 for x in values():
-832 58 name, found = exactly(x)
-838 59 print(asked(x), name, found)
-l 829 842
-l 843 844
-846 60 g = (i for i in range(3))
-854 61 print(isinstance(g, tuple), type(g).__name__, next(g))
-860 62 kinds = {int: "int", str: "str", tuple: "tuple"}
-874 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-891 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
-f 810 909 56 main
-912 4 import collections
-920 0 
-936 12 Two = collections.namedtuple("Two", ["a", "b"])
-942 23 class Colour(enum.IntEnum):
-948 24 RED = 1
-961 27 class Word(enum.StrEnum):
-970 28 YES = "yes"
-982 31 Point = collections.namedtuple("Point", "x y")
-986 67 main()
-f 913 987 1 <module>
-991 4 import collections
-g 1199
-1200 4 import collections
-g 1202
-1203 4 import collections
-g 1296
-1297 4 import collections
-g 1299
-1300 4 import collections
+302 37 yield from [collections.OrderedDict(), collections.defaultdict(int), collections.Counter("aab"), collections.deque([1])]
+397 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
+g 418
+419 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
+c 116 478 34 values
+518 60 g = (i for i in range(3))
+c 512 541 60 <genexpr>
+c 545 576 60 <genexpr>
+614 41 def asked(x):
+618 42 answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x, set), isinstance(x, frozenset)]
+646 43 answers += [isinstance(x, range), isinstance(x, bytes), isinstance(x, bytearray), isinstance(x, type), isinstance(x, object)]
+668 44 answers += [isinstance(x, int), isinstance(x, str), isinstance(x, float), isinstance(x, bool)]
+673 45 return "".join("01"[a] for a in answers)
+l 676 695
+l 696 702
+f 615 706 41 asked
+709 48 def exactly(x):
+714 49 t = type(x)
+727 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+759 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+760 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+761 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+762 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+799 52 ("NoneType", type(None))] if t is k]
+800 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+801 52 ("NoneType", type(None))] if t is k]
+802 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+808 53 return t.__name__, found
+f 710 810 48 exactly
+812 60 g = (i for i in range(3))
+f 813 817 60 <genexpr>
+820 56 def main():
+826 57 for x in values():
+843 58 name, found = exactly(x)
+849 59 print(asked(x), name, found)
+l 840 853
+l 854 855
+857 60 g = (i for i in range(3))
+865 61 print(isinstance(g, tuple), type(g).__name__, next(g))
+871 62 kinds = {int: "int", str: "str", tuple: "tuple"}
+885 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
+902 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
+f 821 920 56 main
+923 4 import collections
+931 0 
+942 12 Two = collections.namedtuple("Two", ["a", "b"])
+948 23 class Colour(enum.IntEnum):
+954 24 RED = 1
+968 27 class Word(enum.StrEnum):
+977 28 YES = "yes"
+990 31 Point = collections.namedtuple("Point", "x y")
+994 67 main()
+f 924 995 1 <module>
+999 4 import collections
+g 1209
+1210 4 import collections
+g 1212
+1213 4 import collections
+g 1306
+1307 4 import collections
+g 1309
+1310 4 import collections

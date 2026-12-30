@@ -27,12 +27,7 @@ SNK_SMALL Int Bad::hash_()
 {
     SNK_DEF("__hash__", 23, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L24: return hash("bad")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("bad"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(24);
-    return tmp_2;
+    return py::hash_str("bad");
 }
 
 // L26: def __eq__(self, other):
@@ -194,8 +189,8 @@ void objects()
     SNK_DEF("objects", 53, void);
     SNK_ROOTS((Any) d, (Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
             (Any) tmp_3, (Int) held58, (Any) held58_2, (Any) held58_3, (Any) held58_4, (Any) tmp_4,
-            (Any) held58_5, (Any) tmp_5, (Any) held58_6, (Any) held58_7, (Int) held62,
-            (Any) held62_2, (Any) held62_3, (Any) held62_4, (Any) held62_5, (Any) snk_u_3,
+            (Any) held58_5, (Any) tmp_5, (Any) held58_6, (Int) held58_7, (Int) held62,
+            (Any) held62_2, (Any) held62_3, (Any) held62_4, (Int) held62_5, (Any) snk_u_3,
             (Any) tmp_6, (Any) held64, (Any) held64_2, (Any) held64_3, (Int) print_arg2);
 
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -227,9 +222,10 @@ void objects()
     Any tmp_5 = py::box(py::init(py::make<Key>(), py::box(str("own"))));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(58);
     Any held58_6 = py::dyn::getitem(d, tmp_5);  SNK_KEEP(held58_6); SNK_DROP(tmp_5); SNK_CHECK(58);
-    Any held58_7 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;  SNK_KEEP(held58_7);
+    Int held58_7 = py::unbox_int(dyn_dict_items::snk_u_Zudyncls_KeyZd_calls, nullptr);
+            SNK_KEEP(held58_7); SNK_CHECK_GC(58);
     py::print_in_turn(held58, held58_2, held58_3, held58_4, held58_5, held58_6, held58_7);
-            SNK_DROP(held58_2, held58_3, held58_4, held58_5, held58_6, held58_7); SNK_CHECK_GC(58);
+            SNK_DROP(held58_2, held58_3, held58_4, held58_5, held58_6); SNK_CHECK_GC(58);
     py::dyn::setitem(d, py::box(str("own")), py::box(Int(31)));  SNK_CHECK_GC(59);
     py::dyn::setitem(d, Any(), py::box(str("none")));  SNK_CHECK_GC(60);
     py::dyn::setitem(d, py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}),
@@ -241,9 +237,10 @@ void objects()
     Any held62_4 = py::dyn::getitem(d,
             py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}));
             SNK_KEEP(held62_4); SNK_CHECK_GC(62);
-    Any held62_5 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;  SNK_KEEP(held62_5);
+    Int held62_5 = py::unbox_int(dyn_dict_items::snk_u_Zudyncls_KeyZd_calls, nullptr);
+            SNK_KEEP(held62_5); SNK_CHECK_GC(62);
     py::print_in_turn(held62, held62_2, held62_3, held62_4, held62_5);
-            SNK_DROP(held62_2, held62_3, held62_4, held62_5); SNK_CHECK_GC(62);
+            SNK_DROP(held62_2, held62_3, held62_4); SNK_CHECK_GC(62);
     // L63: d[Bad()] = 0
     Any snk_u_3 = py::box(Int(0));  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_6 = py::box(py::make<Bad>());  SNK_KEEP(tmp_6); SNK_CHECK_GC(63);

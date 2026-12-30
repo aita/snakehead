@@ -31,16 +31,16 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # more at the end.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (4, 68, 0),
-    "tests/cases/dynamic_paths_files.py": (19, 1145, 235000),
-    "tests/cases/dynamic_csv_writer.py": (8, 276, 35005),
-    "tests/cases/dynamic_program_parser.py": (5, 1033, 81017),
-    "tests/cases/dynamic_re_lexer.py": (10, 495, 92604),
-    "tests/cases/dynamic_sort_calls.py": (10, 4078, 10325),
-    "tests/cases/dynamic_list_of_tuples.py": (35, 3654, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (15, 2200, 0),
-    "tests/vm/cases/dynamic_cycles.py": (11, 1730, 0),
-    "tests/vm/cases/dynamic_library.py": (15, 5057, 6470),
-    "compiler/python/print_checker_parts.py": (1, 10914, 2824),
+    "tests/cases/dynamic_paths_files.py": (19, 1258, 223099),
+    "tests/cases/dynamic_csv_writer.py": (10, 379, 42362),
+    "tests/cases/dynamic_program_parser.py": (5, 521, 38689),
+    "tests/cases/dynamic_re_lexer.py": (9, 415, 78048),
+    "tests/cases/dynamic_sort_calls.py": (9, 2965, 14491),
+    "tests/cases/dynamic_list_of_tuples.py": (35, 3950, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (17, 2217, 0),
+    "tests/vm/cases/dynamic_cycles.py": (12, 1755, 0),
+    "tests/vm/cases/dynamic_library.py": (18, 8680, 7860),
+    "compiler/python/print_checker_parts.py": (1, 10974, 2906),
 }
 
 GROWN = '''

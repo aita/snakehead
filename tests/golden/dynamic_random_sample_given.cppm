@@ -51,6 +51,20 @@ void f(str name, Any xs);
 // L30: def g():
 void g();
 
+// L26: str
+struct lambda_closure_0 {
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: str
+struct lambda_closure_1 {
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // dynamic_random_sample_given.py's top, which the initialisation runs.
 void snk_h_top();
 
@@ -58,7 +72,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: import random def gen():
+// L0: import random def gen():
 void snk_h_start();
 
 }  // namespace snk::dynamic_random_sample_given

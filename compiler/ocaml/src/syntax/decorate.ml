@@ -547,7 +547,7 @@ let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(f
   let wd = { w.wrapper with body = copy_body !copies w.wrapper.body } in
   let base (e : A.expr) =
     match e.desc with
-    | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str shown) }
+    | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str (Made.written_name shown)) }
     | A.Name n when n = w.fparam -> { e with desc = A.Name target }
     | A.Name n when List.mem_assoc n consts -> { e with desc = A.Name (List.assoc n consts) }
     | _ -> e in
@@ -775,7 +775,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           | A.Name n, Some r when Some n = result -> { r with loc = e.loc }
           | _ -> e in
         let value (e : A.expr) = match e.desc with
-          | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str shown) }
+          | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str (Made.written_name shown)) }
           | A.Name n when n = w.fparam -> { e with desc = A.Name target }
           | A.Name n when List.mem_assoc n vars -> { e with desc = A.Name (List.assoc n vars) }
           | A.Name n when List.mem_assoc n consts -> { e with desc = A.Name (List.assoc n consts) }
@@ -832,7 +832,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         error first.loc "a ParamSpec decorator %s is not supported yet (docs/design/decorators.md)" why
       end;
       let impl = fresh f.fname in
-      Ctxmgr.name_source impl at.line f.fname;
+      Ctxmgr.name_source impl at.line (Made.written_name f.fname);
       let def = { A.s = A.FunctionDef { f with fname = impl; decorators = kept }; sloc = at } in
       let name n (l : A.loc) = A.mk (A.Name n) l in
       let set n v (l : A.loc) = { A.s = A.Assign ([ name n l ], v); sloc = l } in
@@ -916,7 +916,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       else
       let own k = fresh (Printf.sprintf "%s_%d_%s_%s" (Filename.remove_extension (Filename.basename !Diag.file)) (String.length cname) cname k) in
       let impl = own f.fname in
-      Ctxmgr.name_source impl at.line f.fname;
+      Ctxmgr.name_source impl at.line (Made.written_name f.fname);
       let body = if bodyless then [ { A.s = A.Pass; sloc = at } ] else f.body in
       let def = { A.s = A.FunctionDef { f with fname = impl; decorators = below; body }; sloc = at } in
       let n = List.length user_ds in
@@ -1017,7 +1017,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
             | None ->
            if W.binding_sites m.body f.fname > 1 then error d.loc "%s is cached and defined more than once: not supported" f.fname;
            let impl = fresh f.fname in
-           Ctxmgr.name_source impl at.line f.fname;
+           Ctxmgr.name_source impl at.line (Made.written_name f.fname);
            cached := true;
            Memo.expand kind f ~def:{ A.s = A.FunctionDef { f with fname = impl; decorators = [] }; sloc = at } ~impl
              ~cacheinfo:(Lazy.force cacheinfo) d.loc)

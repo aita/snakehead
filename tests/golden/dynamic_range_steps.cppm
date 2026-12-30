@@ -11,6 +11,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_range_steps;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_range_steps {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_range_steps
 
@@ -105,7 +106,7 @@ struct say_closure_0 {
 list<Int> order(list<Int> log);
 
 // L78: def anything(a, b, step):
-Any anything(Any a, Any b, Any step);
+Any anything(Any a, Optional<Int> b, Any step);
 
 // L90: def main():
 void main();

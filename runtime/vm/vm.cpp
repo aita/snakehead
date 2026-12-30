@@ -1678,6 +1678,7 @@ struct Named {
     std::vector<std::pair<std::string, Func*>> funcs;
     std::vector<std::pair<std::string, VClass*>> classes;
     std::vector<std::pair<std::string, Word*>> globals;
+    std::vector<const Word*> members;   // those of the globals that are class attributes of a known type, an Enum's members: nothing is stored over one by name
     std::vector<Image*> images;
 } linker;
 
@@ -3392,10 +3393,7 @@ constexpr NativeEntry native_table[] = {
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
     {"hash_result", NV(x) *r = wI(snakehead::hash_result(iv(a[0]))); NE},   // a __hash__'s -1 is -2, as CPython's
-    {"len_result", NV(x)   // a __len__'s: not below 0
-        if (iv(a[0]) < Int(0))
-            return raise_text<ValueError>("__len__() should return >= 0");
-        *r = a[0]; NE},
+    {"len_result", NV(x) *r = wI(snakehead::len_result(iv(a[0]))); NE},   // a __len__'s: not below 0, nor past 64 bits
     {"decline", NV(x) *r = wi(snakehead::decline() ? 1 : 0); NE},   // `return NotImplemented` of a __eq__
     {"put_aside", NV(x) *r = wi(snakehead::put_aside() ? 1 : 0); NE},
     {"put_back", NV(x) *r = wi(snakehead::put_back(a[0].i != 0) ? 1 : 0); NE},
@@ -5810,6 +5808,7 @@ struct FnObj : Object {
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
+    Object* attrs = nullptr;   // the attributes it is given, a dict[str, Any], or null
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -5821,6 +5820,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         o->fn = o->fn->again;
     t.edge(o->self_);
     t.edge(o->wraps);
+    t.edge(o->attrs);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -5866,6 +5866,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->ncap = ncap;
     o->loose = false;
     o->wraps = nullptr;
+    o->attrs = nullptr;
     return o;
 }
 
@@ -6691,6 +6692,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             slot->u = 0;
             linker.globals.emplace_back(n, slot);
         }
+        if (n.find("._dyncls_") != std::string::npos && t < im->types.size() && !im->types[t].any_value())
+            linker.members.push_back(slot);
         im->globals.push_back(slot);
         im->global_types.push_back(t);
     }

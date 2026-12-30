@@ -20,6 +20,10 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: none.
+module;
+
+#include "snakehead/check.hpp"
+
 export module operator_;
 
 import snakehead;
@@ -27,5 +31,16 @@ import snakehead;
 namespace snk::operator_ {
 
 namespace py = snakehead;
+
+}  // namespace snk::operator_
+
+export namespace snk::operator_ {
+
+// L66: def mul[T: (int, float)](a: T, b: T, /) -> T:
+// Same as a * b.
+template <class T> SNK_SMALL T mul(T a, T b)
+{
+    return a * b;
+}
 
 }  // namespace snk::operator_

@@ -34,7 +34,7 @@ _genexpr_9_69_gen::_genexpr_9_69_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L9: for: the body, to its next yield (false when it ends)
 bool _genexpr_9_69_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_9_69_gen", 9);
+    SNK_PART_OF("<genexpr>", 9);
 
     switch (tstate_1) {
     case 0:
@@ -73,7 +73,7 @@ bool _genexpr_9_69_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_9_69_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_9_69_gen", 9);
+    SNK_PART_OF("<genexpr>", 9);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -154,20 +154,24 @@ SNK_SMALL void row(Any x)
 }
 
 // L12: def rd(t):
-Any rd(str t)
+Any rd(Any t)
 {
     SNK_DEF("rd", 12, Any);
 
+    static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
     // L12: return [dict(r) for r in csv.DictReader(io.StringIO(t))],
     //         list(csv.reader(t.splitlines()))
     list<Any> comp;
     Any r;
-            SNK_ROOTS(t, comp, r, (::snk::io::StringIO*) stringio_1, (Any) f,
+            SNK_ROOTS(t, comp, r, (Optional<str>) tmp_1, (::snk::io::StringIO*) stringio_1, (Any) f,
                     (::snk::_dyn_csv::DictReader*) dictreader_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_2, (::snk::csv::Reader*) reader_1, (Any) tmp_3);
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<str>) tmp_6,
+                    (::snk::csv::Reader*) reader_1, (Any) tmp_7);
+    Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(t, "str | None");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     ::snk::io::StringIO* stringio_1 =
-            py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, t},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(12);
+            py::init_rooted(py::make<::snk::io::StringIO>(), tmp_1, Optional<str>{py::some, "\n"});
+            SNK_KEEP(stringio_1); SNK_CHECK_GC(12);
     Any f = py::box(stringio_1);  SNK_KEEP(f); SNK_GC();
     ::snk::_dyn_csv::DictReader* dictreader_1 =
             py::init_rooted(py::make<::snk::_dyn_csv::DictReader>(), f, Any(), Any(), Any(),
@@ -179,26 +183,30 @@ Any rd(str t)
     py::dyn::Loop loop_1 = py::dyn::loop(py::box(dictreader_1));
             SNK_KEEP(loop_1); SNK_CHECK_GC(12);
     while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(12);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {r});  SNK_CHECK(12);
-        comp.append(tmp_1);  SNK_CHECK(12);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {r});  SNK_CHECK(12);
+        comp.append(tmp_2);  SNK_CHECK(12);
     }
             SNK_KEEP(r); SNK_CHECK_GC(12);
-    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
-    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(t.splitlines()),
+    Any tmp_3 = py::box(comp);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::callmethod(site_splitlines_1, t, {});  SNK_KEEP(tmp_4); SNK_CHECK(12);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
+    list<str> tmp_6 = py::dyn::to_list_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
+    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_6),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
             SNK_KEEP(reader_1); SNK_CHECK_GC(12);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
-            SNK_KEEP(tmp_3); SNK_DROP(dictreader_1, f, loop_1, reader_1, comp, r, stringio_1, t);
-            SNK_CHECK_GC(12);
-    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
+            SNK_KEEP(tmp_7);
+            SNK_DROP(dictreader_1, f, loop_1, reader_1, comp, r, stringio_1, tmp_1);
+            SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(12);
+    return py::box(std::pair<Any, Any>{tmp_3, tmp_7});
 }
 
 Iterator<Any>* _genexpr_9_69_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_9_69", 9, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 9, Iterator<Any>*);
 
     return py::make<dynamic_csv_writer::_genexpr_9_69_gen>(_gen_iter);
 }
@@ -275,11 +283,11 @@ void snk_h_top()
     // L9: w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1,
     //         2]); print(repr(b.getvalue()))
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
             py::dyn::hand(
             py::box(
             list<Any>{py::dyn::hand(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), 100),
-            py::box(std::pair<Any, Any>{py::box(str("x")), py::box(str("y z"))})}), 1)) , Any())
+            py::box(std::pair<Any, Any>{py::box(str("x")), py::box(str("y z"))})}), 1))
             : py::dyn::callmethod(site_writerows_1, dynamic_csv_writer::w,
             {
             py::dyn::hand(
@@ -344,16 +352,18 @@ void snk_h_top()
             {py::box(str("a")), py::box(Int(2)), py::box(str("b")), py::box(str("x")),
             py::box(str("c")), py::box(Int(0))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
     Any tmp_10 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(tmp_8)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(tmp_8)->writerows(
-            py::dyn::hand(py::box(list<Any>{tmp_9}), 1)) , Any())
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(tmp_8)->writerows(
+            py::dyn::hand(py::box(list<Any>{tmp_9}), 1))
             : py::dyn::callmethod(site_writerows_3, tmp_8,
             {py::dyn::hand(py::box(list<Any>{tmp_9}), 1)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
     py::dyn::handed_over(tmp_10);  SNK_GC();
     str getvalue_3 = dynamic_csv_writer::b->getvalue();  SNK_KEEP(getvalue_3); SNK_CHECK(11);
     py::print(py::repr(getvalue_3));  SNK_CHECK_GC(11);
     // L13: print(rd("a,b\n1,2\n"), rd("x\n"))
-    Any held13 = dynamic_csv_writer::rd("a,b\n1,2\n");  SNK_KEEP(held13); SNK_CHECK(13);
-    Any held13_2 = dynamic_csv_writer::rd("x\n");  SNK_KEEP(held13_2); SNK_CHECK(13);
+    Any held13 = dynamic_csv_writer::rd(py::box(str("a,b\n1,2\n")));
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
+    Any held13_2 = dynamic_csv_writer::rd(py::box(str("x\n")));
+            SNK_KEEP(held13_2); SNK_CHECK_GC(13);
     py::print_in_turn(held13, held13_2);  SNK_CHECK_GC(13);
     SNK_TRY {
         // L14: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
@@ -393,13 +403,12 @@ void snk_h_top()
             Optional<bool>{py::nothing});  SNK_KEEP(writer_3); SNK_CHECK_GC(16);
     dynamic_csv_writer::w = py::stored_global<Any>(writer_3);  SNK_CHECK(16);
     Any tmp_13 = py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)
-            ? (py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
+            ? py::dyn::as_a<::snk::_dyn_csv::DictWriter>(dynamic_csv_writer::w)->writerows(
             py::dyn::hand(
             py::box(
             list<Any>{
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5), Any(),
-            py::box(true)})}), 100)) , Any())
-            : py::dyn::callmethod(site_writerows_4, dynamic_csv_writer::w,
+            py::box(true)})}), 100)) : py::dyn::callmethod(site_writerows_4, dynamic_csv_writer::w,
             {
             py::dyn::hand(
             py::box(

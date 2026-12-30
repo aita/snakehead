@@ -8,6 +8,8 @@
 //         the program runs.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,6 +22,30 @@ namespace snk::dynamic_array {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_array
 
@@ -37,7 +63,7 @@ struct Shape : Object {
     SNK_SMALL void init_(Any sides);
 
     // L15: def grow(self, more):
-    SNK_SMALL Any grow(Any more);
+    std::variant<double, Int> grow(Any more);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,10 +77,12 @@ struct Grid : Object {
     Any dyn_attrs_{};
 
     // L37: def __init__(self, w, h, data=None):
-    SNK_SMALL void init_(Int w, Int h, Optional<list<Any>> data = Optional<list<Any>>{py::nothing});
+    SNK_SMALL void init_(Int w, Int h,
+            Optional<list<std::variant<double, Int>>> data =
+            Optional<list<std::variant<double, Int>>>{py::nothing});
 
     // L43: def fill(self, data):
-    void fill(list<Any> data);
+    void fill(list<std::variant<double, Int>> data);
 
     // L47: def copy_from(self, other):
     void copy_from(Grid* other);

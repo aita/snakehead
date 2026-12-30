@@ -199,7 +199,7 @@ _genexpr_33_57_gen::_genexpr_33_57_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L33: for: the body, to its next yield (false when it ends)
 bool _genexpr_33_57_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_33_57_gen", 33);
+    SNK_PART_OF("<genexpr>", 33);
 
     switch (tstate_1) {
     case 0:
@@ -238,7 +238,7 @@ bool _genexpr_33_57_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_33_57_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_33_57_gen", 33);
+    SNK_PART_OF("<genexpr>", 33);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -306,7 +306,7 @@ _genexpr_36_8_gen::_genexpr_36_8_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L36: for: the body, to its next yield (false when it ends)
 bool _genexpr_36_8_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_36_8_gen", 36);
+    SNK_PART_OF("<genexpr>", 36);
 
     switch (tstate_1) {
     case 0:
@@ -339,7 +339,7 @@ bool _genexpr_36_8_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_36_8_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_36_8_gen", 36);
+    SNK_PART_OF("<genexpr>", 36);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -444,14 +444,14 @@ Any tried(Any f, tuple_of<Any> _dyn_args)
 
 Iterator<Any>* _genexpr_33_57_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_33_57", 33, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 33, Iterator<Any>*);
 
     return py::make<dynamic_below_list_field::_genexpr_33_57_gen>(_gen_iter);
 }
 
 Iterator<Any>* _genexpr_36_8_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_36_8", 36, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 36, Iterator<Any>*);
 
     return py::make<dynamic_below_list_field::_genexpr_36_8_gen>(_gen_iter);
 }
@@ -556,14 +556,18 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) pop_1);
+    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) tmp_1);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     // L48: Row().pop()
     Row* row_1 = py::init_rooted(row_obj.make(), py::dyn::omitted_value());
-            SNK_KEEP(row_1); SNK_CHECK_GC(48);
-    Any pop_1 = row_1->pop(py::box(Int(-1)));  SNK_KEEP(pop_1); SNK_DROP(row_1); SNK_CHECK_GC(48);
-    return pop_1;
+            SNK_KEEP(row_1); SNK_CHECK(48);
+    SNK_REQUIRE(py::field_set_ok(row_1, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
+            48);  SNK_GC();
+    Any tmp_1 = py::get_field(row_1, &::snk::_dyn_bases::ListObject::_snk_l,
+            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").pop();
+            SNK_KEEP(tmp_1); SNK_DROP(row_1); SNK_CHECK_GC(48);
+    return tmp_1;
 }
 
 Any lambda_closure_11::operator()(Any x)

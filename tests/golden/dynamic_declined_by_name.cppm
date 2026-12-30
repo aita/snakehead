@@ -43,7 +43,7 @@ struct A : Object {
     SNK_SMALL Int operator/(Any o);
 
     // L19: def __add__(self, o) -> bool:
-    bool operator+(Int o);
+    SNK_SMALL bool operator+(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ struct M : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L64: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(M* o);
 
     // L67: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);
@@ -105,26 +105,22 @@ template <class U> SNK_SMALL Int div(A* a, U b);
 
 template <> inline Int div<Int>(A* a, Int b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(a, b, (Int) _truediv_1);
 
     // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Any tmp_2 = py::dyn::truediv(tmp_1, py::box(b));
-            SNK_KEEP(tmp_2); SNK_DROP(b, tmp_1); SNK_CHECK_GC(36);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
-    return tmp_3;
+    Int _truediv_1 = a->operator/(py::box(b));
+            SNK_KEEP(_truediv_1); SNK_DROP(a, b); SNK_CHECK_GC(36);
+    return _truediv_1;
 }
 
 template <> inline Int div<A*>(A* a, A* b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_4);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(a, (Any) tmp_1);
 
     // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(36);
-    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(36);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    return tmp_4;
+    Any tmp_1 = py::box(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Int _truediv_1 = a->operator/(tmp_1);  SNK_CHECK(36);
+    return _truediv_1;
 }
 
 // L39: def add(a, b):

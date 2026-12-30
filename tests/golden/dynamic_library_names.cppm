@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_library_names {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::list;
 
 }  // namespace snk::dynamic_library_names
 
@@ -27,11 +27,11 @@ export namespace snk::dynamic_library_names {
 inline Any root{};
 
 // L14: def first(n):
-SNK_SMALL Any first(Int n);
+list<Int> first(Int n);
 
 // L19: lambda a, b:
 struct lambda_closure_0 {
-    Any operator()(Any a, Any b);
+    Int operator()(Int a, Int b);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -49,7 +49,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import functools import itertools import math islice = itertools.islice icount =
+// L0: """A library function under another name, given by an assignment at the module's top."""
+//         import functools import itertools import math islice = itertools.islice icount =
 //         itertools.count joined = itertools.chain fold = functools.reduce root = math.sqrt def
 //         first(n):
 void snk_h_start();

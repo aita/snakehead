@@ -1836,7 +1836,10 @@ struct Verifier {
         settle_types();
         for (Global& g : globals) {
             g.type = type_at(g.type);
-            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any)   // (not mod.$set__dyncls_C$_x, whether it is set)
+            // (not mod.$set__dyncls_C$_x, whether it is set. What reads one by its name takes it as an Any, which an object of a
+            // class of the image's own is as it stands: an Enum's member. Nothing is stored over one so, linker.members)
+            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any
+                && !(of(g.type).tag == T_CLASS && classes[of(g.type).a].desc == nullptr && !classes[of(g.type).a].tuple))
                 refuse("the class attribute " + std::string(g.name) + " is no Any");
         }
         settle_functions();

@@ -327,13 +327,13 @@ Any busy(Any x)
     SNK_DEF("busy", 82, Any);
 
     // L84: kept.append([str(x) * 3 for _ in range(50)])
-    list<str> comp;  SNK_ROOTS(x, comp, (str) tmp_1, (Any) tmp_2, (str) tmp_4);
+    list<Any> comp;  SNK_ROOTS(x, comp, (str) tmp_1, (str) value_1, (Any) tmp_2, (str) tmp_4);
     for (std::int64_t ZuZu84_16 = 0; ZuZu84_16 < 50; ZuZu84_16++) {  SNK_GC();
         str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(84);
-        str value_1 = tmp_1 * 3;  SNK_DROP(tmp_1); SNK_CHECK(84);
-        comp.append(value_1);
+        str value_1 = tmp_1 * 3;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK(84);
+        comp.append(py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(84);
     }
-    std_sqlite3_functions::kept.append(comp);  SNK_DROP(comp);
+    std_sqlite3_functions::kept.append(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(84);
     // L85: if x % 5 == 0:
     //          gc.collect()
     Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
@@ -904,7 +904,7 @@ void snk_h_top()
             str("insert into t values (?)"), py::box(comp)))
             : py::dyn::callmethod(site_executemany_3, tmp_27,
             {py::box(str("insert into t values (?)")), py::box(comp)}));  SNK_CHECK_GC(78);
-    std_sqlite3_functions::kept = py::stored_global<list<list<str>>>(list<list<str>>());  SNK_GC();
+    std_sqlite3_functions::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
 
     // L90: con.create_function("busy", 1, busy)
     Any tmp_28 =

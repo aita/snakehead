@@ -98,6 +98,7 @@ module Hidden = struct
      once and in Python's order before the setter is called *)
   let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
   let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let enum_item (loc : A.loc) = h (Printf.sprintf "member%d_%d" loc.line loc.col)   (* ... and an Enum's member, an Any still *)
   let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
@@ -548,6 +549,12 @@ let rec lookup_local fs name =
           if v.vglobal = None && not (List.memq v fs.captures) then fs.captures <- fs.captures @ [ v ];
           Some v
         | None -> None)))
+
+(* What the closures around a scope have captured now, to be so again: a look at a name that is no read of it *)
+let captures_kept fs =
+  let rec around s = (s, s.captures) :: (match s.outer with Some o -> around o | None -> []) in
+  let was = around fs in
+  fun () -> List.iter (fun (s, c) -> s.captures <- c) was
 
 (* Whether a name that has no variable yet is this function's own, or that of a function around it (which assigns it below the
    closure that reads it), and so not the module's of that name. The module's top is no such function. *)

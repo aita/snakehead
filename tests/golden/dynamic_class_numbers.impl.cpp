@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_class_numbers;
@@ -22,6 +23,8 @@ namespace snk::dynamic_class_numbers {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_class_numbers.py";
 
 // L31: def all(self):
 Any Numbers::all()
@@ -62,6 +65,28 @@ Any Numbers::all()
             tmp_18, dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged});
 }
 
+// L35: def used(self, k):
+std::tuple<double, double, Int, Int, Int, double> Numbers::used(std::variant<double, Int> k)
+{
+    SNK_DEF("used", 35, std::tuple<double, double, Int, Int, Int, double>);
+    SNK_ROOTS(k, (Int) tmp_3, (Int) tmp_4);
+
+    // L36: if k < 0:
+    //          k += self.top
+    bool tmp_1 = py::num::lt(k, 0);  SNK_CHECK_GC(36);
+    if (tmp_1) {
+        k = py::num::add(k, 2147483647);  SNK_KEEP(k); SNK_CHECK(37);
+    }
+    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
+    //         self.whole
+    double tmp_2 = py::num::to_float(k);  SNK_DROP(k); SNK_CHECK(38);
+    Int tmp_3 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    Int tmp_4 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
+    return {tmp_2 * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_3 % 7, tmp_4 - 1, 3.0};
+}
+
 // L52: def read(self):
 std::tuple<Int, Int, Int, double> Made::read()
 {
@@ -100,7 +125,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_8,
             (Any) tmp_10, (Any) tmp_11, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1,
-            (str) tmp_12, (Any) tmp_13, (Any) tmp_14, (std::tuple<Int, Int, Int, double>) read_1);
+            (str) tmp_12, (std::tuple<double, double, Int, Int, Int, double>) used_1,
+            (std::tuple<double, double, Int, Int, Int, double>) used_2, (Any) tmp_13, (Any) tmp_14,
+            (std::tuple<Int, Int, Int, double>) read_1);
 
     py::stack<Made> made_obj;  SNK_KEEP(made_obj);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits =
@@ -253,12 +280,15 @@ void snk_h_top()
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(42);
     // L43: print(n.used(-5), n.used(5), n.used(0.25))
     std::tuple<double, double, Int, Int, Int, double> used_1 =
-            dynamic_class_numbers::n->used<Int>(-5);  SNK_CHECK(43);
+            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<1>, -5});
+            SNK_KEEP(used_1); SNK_CHECK(43);
     std::tuple<double, double, Int, Int, Int, double> used_2 =
-            dynamic_class_numbers::n->used<Int>(5);  SNK_CHECK(43);
+            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<1>, 5});
+            SNK_KEEP(used_2); SNK_CHECK(43);
     std::tuple<double, double, Int, Int, Int, double> used_3 =
-            dynamic_class_numbers::n->used<double>(0.25);  SNK_CHECK(43);
-    py::print(used_1, used_2, used_3);  SNK_CHECK_GC(43);
+            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<0>, 0.25});
+            SNK_CHECK(43);
+    py::print(used_1, used_2, used_3);  SNK_DROP(used_1, used_2); SNK_CHECK_GC(43);
     dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count2 =
@@ -342,10 +372,15 @@ void Stored::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Stored, "Stored", "__main__");
 // the names of class Numbers for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Numbers_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Numbers_methods_[] = {
     {"all", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Numbers*>(o)->all(); }},
+    {"used", snk_dyn_Numbers_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        if (py::raised()) return Any(); return py::box(static_cast<Numbers*>(o)->used(a0_)); }},
 };
 static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
     {"bits", [](Object* ) -> Any { return dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits; },
@@ -445,7 +480,7 @@ static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged},
 };
 static const py::dyn::ClassTable snk_dyn_Numbers_{&Numbers::descriptor, nullptr, 0,
-        snk_dyn_Numbers_methods_, 1, snk_dyn_Numbers_attrs_, 23,
+        snk_dyn_Numbers_methods_, 2, snk_dyn_Numbers_attrs_, 23,
         [](Object* o) -> Any* { return &static_cast<Numbers*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Numbers>())); }, "Numbers", 0, nullptr,

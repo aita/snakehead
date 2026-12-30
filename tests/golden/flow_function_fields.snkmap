@@ -4,19 +4,13 @@ file flow_function_fields.cppm flow_function_fields.py
 45 12 class Task:
 66 26 def add(record, step):
 73 30 def double(record, step):
-84 39 def each(xs, f):
-88 40 out = []
-89 41 for x in xs:
-91 42 out.append(f(x))
-94 43 return out
-f 85 95 39 each
-97 39 def each(xs, f):
-101 40 out = []
-102 41 for x in xs:
-104 42 out.append(f(x))
-107 43 return out
-f 98 108 39 each
-111 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+83 39 def each(xs, f):
+87 40 out = []
+88 41 for x in xs:
+89 42 out.append(f(x))
+91 43 return out
+f 84 92 39 each
+95 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
 27 8 def __init__(self):
 29 9 self.count = 0
@@ -49,26 +43,24 @@ g 129
 134 36 return t
 f 102 135 25 chain
 137 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 138 144 55 <lambda>
-f 147 153 55 <lambda>
-156 46 def main():
-166 47 t = chain()
-171 48 total = 0
-172 49 while t is not None:
-173 50 for i in range(3):
-175 51 total += t.run(i + 1)
-183 52 print(t.record.count, t.fn_of() is t.fn)
-194 53 t = t.link
-200 54 print(total)
-202 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 157 211 46 main
-214 58 main()
-f 215 219 1 <module>
-g 280
-281 58 main()
-g 306
-307 58 main()
-g 311
-312 58 main()
-g 315
-316 58 main()
+148 46 def main():
+158 47 t = chain()
+162 48 total = 0
+163 49 while t is not None:
+164 50 for i in range(3):
+166 51 total += t.run(i + 1)
+174 52 print(t.record.count, t.fn_of() is t.fn)
+185 53 t = t.link
+191 54 print(total)
+193 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 149 200 46 main
+203 58 main()
+f 204 208 1 <module>
+g 269
+270 58 main()
+g 295
+296 58 main()
+g 300
+301 58 main()
+g 304
+305 58 main()
