@@ -310,6 +310,11 @@ jobs:
               break
             fi
           done
+          # (what the sanitizers and `snakehead build --pgo` link, a package of its own)
+          if ! ls "$("$bin/clang++" -print-resource-dir)"/lib/linux/libclang_rt.profile-*.a > /dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libclang-rt-18-dev
+          fi
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/clang++" --version
           g++ --version

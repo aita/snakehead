@@ -110,8 +110,9 @@ def pgo(snakehead: Path) -> int:
             r = subprocess.run([str(snakehead), "build", "--pgo", str(src), "--no-debug", "-o", f"{tmp}/build", "--", *args],
                                capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if "--pgo needs" in r.stderr:
-                print("skip --pgo: " + r.stderr.strip())
-                return 0
+                on_ci = sys.platform == "linux" and "GITHUB_ACTIONS" in os.environ   # (ci.yml installs it)
+                print(("FAIL" if on_ci else "skip") + " --pgo: " + r.stderr.strip())
+                return int(on_ci)
             exe = r.stdout.strip()
             good = r.returncode == code and f"args {args}" in r.stderr
             if code == 0:
