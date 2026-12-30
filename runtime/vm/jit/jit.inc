@@ -990,7 +990,7 @@ std::uint64_t h_holds(Word* R, std::uint32_t ins)
 // iterator; a suspended or a new generator whose function has compiled code; and one that ended, which a
 // loop asks again or lets go of. All the rest (one that runs already, is closed or thrown into) is the
 // interpreter's.
-std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
+[[gnu::noinline]] std::uint64_t h_resume_any(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
 {
     Object* o = R[opB(ins)].p;
     auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
@@ -1051,9 +1051,40 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
     frames[nframes++] = Frame{f, f->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g, on};
     return reinterpret_cast<std::uint64_t>(cache.base + e.at);
 }
+// ... and of these what nearly all are, a for loop of typed code over a suspended generator that handles no exception:
+// a function that calls none, so that it saves no registers
+std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
+{
+    Object* const o = R[opB(ins)].p;
+    auto* const g = static_cast<GenObj*>(o);
+    if ((ip[1] & 0x1ff) != M_FOR || o->type == &dyniter_class.gctype || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    const Func* const f = g->fn;
+    if (f->countdown != 1 || f->jit == nullptr || nframes >= frame_limit) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    const FnCode::Entry e = f->jit->entries[g->pc];
+    Frame* const fr = &frames[nframes - 1];
+    Word* const base = R + fr->fn->nregs;
+    const std::uint32_t n = g->nregs;
+    Word* const end = base + n;
+    if (e.at == 0 || (e.t & e.f) >= 0 || end > regs + SNAKEHEAD_VM_REGISTERS) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    copy_words(base, g->regs(), n);
+    if (g->send_reg != 0xffff)
+        base[g->send_reg] = R[opC(ins)];
+    g->resumed_none = true;
+    if (end > regs_used)
+        regs_used = end;
+    g->state = G_RUNNING;
+    g->caller_exc = ctx().handling;
+    fr->ip = ip + 2;
+    nframes++;
+    fr[1] = Frame{f, f->code + g->pc, base, static_cast<std::uint16_t>(opA(ins)), M_FOR, g, on};
+    return reinterpret_cast<std::uint64_t>(cache.base + e.at);
+}
 std::uint64_t left = 0;   // (h_suspend's)
 // SUSPEND's: YIELD, GEN and a generator's end in a loop as the interpreter's, back to compiled code
-std::uint64_t h_suspend(Word* R, Frame* fr)
+[[gnu::noinline]] std::uint64_t h_suspend_any(Word* R, Frame* fr)
 {
     const ResumeMode mode = fr->mode;
     if (fr->jret == nullptr || (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND))
@@ -1104,6 +1135,27 @@ std::uint64_t h_suspend(Word* R, Frame* fr)
     r[0] = v;
     if (mode == M_FOR || mode == M_FORANY)
         r[1] = wi(0);
+    return reinterpret_cast<std::uint64_t>(fr->jret);
+}
+// ... a YIELD in such a loop, as above
+std::uint64_t h_suspend(Word* R, Frame* fr)
+{
+    const std::uint32_t ins = *fr->ip;
+    GenObj* const g = fr->gen;
+    if ((ins & 0xff) != YIELD || fr->mode != M_FOR || fr->jret == nullptr || g == nullptr) [[unlikely]]
+        return h_suspend_any(R, fr);
+    const Word v = R[opA(ins)];
+    copy_words(g->regs(), R, g->nregs);
+    g->pc = static_cast<std::uint32_t>(fr->ip + 1 - fr->fn->code);
+    g->state = G_SUSPENDED;
+    g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
+    if (g->caller_exc != ctx().handling || g->caller_exc != vm_handling) [[unlikely]]
+        set_handling(g->caller_exc);
+    g->caller_exc = nullptr;
+    nframes--;
+    Word* const r = fr[-1].base + fr->ret;
+    r[0] = v;
+    r[1] = wi(0);
     return reinterpret_cast<std::uint64_t>(fr->jret);
 }
 std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
