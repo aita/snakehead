@@ -7,20 +7,20 @@ file dynamic_exception_args.impl.cpp dynamic_exception_args.py
 41 9 return 1
 f 29 42 6 f
 45 12 def total(n):
-49 13 t = 0
-52 14 for i in range(n):
-63 15 t += i
-74 16 return t
-f 46 75 12 total
-78 19 for v in (0, 1, "s"):
-101 20 try:
-103 21 print(f(v), total(3))
-l 102 109
-111 23 print(e.args, e.args[1], len(e.args))
-122 24 a = e.args
-126 25 print(a, repr(e), [x for x in e.args])
-140 26 x, y = e.args
-149 27 print(x, y)
-l 110 152
-f 79 155 1 <module>
-159 19 for v in (0, 1, "s"):
+79 13 t = 0
+82 14 for i in range(n):
+93 15 t += i
+104 16 return t
+f 46 105 12 total
+108 19 for v in (0, 1, "s"):
+131 20 try:
+133 21 print(f(v), total(3))
+l 132 139
+141 23 print(e.args, e.args[1], len(e.args))
+152 24 a = e.args
+156 25 print(a, repr(e), [x for x in e.args])
+170 26 x, y = e.args
+179 27 print(x, y)
+l 140 182
+f 109 185 1 <module>
+189 19 for v in (0, 1, "s"):

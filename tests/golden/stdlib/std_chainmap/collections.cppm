@@ -330,7 +330,7 @@ template <class K, class V> str ChainMap<K, V>::str_()
 // If no mappings are provided, a single empty dictionary is used.
 template <class K, class V> void ChainMap<K, V>::init_(tuple_of<dict<K, V>> maps)
 {
-    list<dict<K, V>> comp;
+    list<dict<K, V>> comp = list<dict<K, V>>::with_room(py::room_of(maps));
     for (dict<K, V> m : maps) {
         comp.append(m);
     }

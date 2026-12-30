@@ -131,7 +131,7 @@ void Connection::init_(str database, double timeout, Optional<str> isolation_lev
     py::store(this, this->_snk_thread, py::stored<Int>(this, py::sqlite3::this_thread()));
     py::store(this, this->_snk_cache, py::stored<dict<str, Any>>(this, dict<str, Any>()));
     py::store(this, this->_snk_cache_size, py::stored<Int>(this, cached_statements));
-    py::store(this, this->_snk_functions, py::stored<list<Any>>(this, list<Any>()));
+    py::store(this, this->_snk_functions, py::stored<list<Any>>(this, list<Any>::to_fill()));
     py::store(this, this->_snk_aggregates, py::stored<dict<Int, Any>>(this, dict<Int, Any>()));
     py::store(this, this->_snk_calls,
             py::stored<fn<void(Int, Int, Int)>>(this, sqlite3::_no_calls));
@@ -418,7 +418,7 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
 
     Any most = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, what, name, count, func, kind, most, (Int) tmp_1,
-                    (Any) part_chained_1, (str) value_1);
+                    (Any) part_chained_1, (str) value_2);
     _snk_check_thread();  SNK_CHECK(934);
     _snk_check_open();  SNK_CHECK(935);
     if (name.contains(str(std::string_view("\000", 1)))) {
@@ -442,9 +442,9 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
     if (!part_chained_1_result) {
         // L940: raise ProgrammingError(f"'narg' must be between -1 and {most}, not {count}")
         str tmp_4 = py::dyn::as_str(py::dyn::plain_text(most));  SNK_CHECK(940);
-        str value_1 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
-                SNK_KEEP(value_1); SNK_CHECK(940);
-        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_1), 940);
+        str value_2 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
+                SNK_KEEP(value_2); SNK_CHECK(940);
+        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_2), 940);
     }
     py::load(this->_snk_functions).append(func);  SNK_CHECK(941);
     py::store(this, this->_snk_calls,
@@ -963,7 +963,7 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, i, name, (Int) tmp_1, (Int) tmp_3,
                     (py::shadow::ErasedWide) held, (str) _dyn_name_515_12, (str) tmp_9,
-                    (Any) tmp_10, (str) tmp_11, (str) value_1, (str) tmp_14);
+                    (Any) tmp_10, (str) tmp_11, (str) value_2, (str) tmp_14);
     if (py::any_is_int(key)) {
         // L510: if key >= len(self._snk_data) or key < -len(self._snk_data):
         //           raise IndexError("tuple index out of range")
@@ -1023,15 +1023,15 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
         }
         // L519: raise IndexError("No item with that key" if self._snk_names else f"No item with key
         //         {key!r}")
-        str value_1;  SNK_KEEP(value_1);
+        str value_2;  SNK_KEEP(value_2);
         if (py::len(py::load(this->_snk_names)) != 0) {
-            value_1 = "No item with that key";  SNK_KEEP(value_1);
+            value_2 = "No item with that key";  SNK_KEEP(value_2);
         } else {
             str tmp_14 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_14); SNK_CHECK(519);
-            value_1 = py::format("No item with key ", py::repr(tmp_14));
-                    SNK_KEEP(value_1); SNK_DROP(tmp_14);
+            value_2 = py::format("No item with key ", py::repr(tmp_14));
+                    SNK_KEEP(value_2); SNK_DROP(tmp_14);
         }
-        SNK_RAISE(py::exception_with<IndexError>(py::box(value_1)), 519);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(value_2)), 519);
     }
             SNK_DROP(i, key, name);
     // L520: raise IndexError("Index must be int or string")
@@ -1618,7 +1618,7 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
                     // L666: self.description = tuple([(_column_name(statement.handle, i), None,
                     //         None, None, None, None, None)
                     //                                 for i in range(columns)])
-                    list<Any> comp;  SNK_KEEP(comp);
+                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
                     Any tmp_27 = py::box(py::dyn::index_value(columns));
                             SNK_KEEP(tmp_27); SNK_CHECK(667);
@@ -1937,7 +1937,7 @@ list<Any> Cursor::fetchmany(Optional<Int> size)
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("Python int too large for C uint32_t"))), 756);
     }
-    list<Any> rows;  SNK_KEEP(rows);
+    list<Any> rows = list<Any>::to_fill();  SNK_KEEP(rows);
     // L758: while left > 0:
     //           row: tuple[Any, ...] | None = self._snk_raw()
     //           if row is None:
@@ -1966,7 +1966,8 @@ list<Any> Cursor::fetchall()
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> rows;  SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
+    list<Any> rows = list<Any>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
     while (true) {
         Optional<tuple_of<Any>> row = _snk_raw();  SNK_KEEP(row); SNK_CHECK(770);
         if (row == none) {
@@ -2574,7 +2575,7 @@ void snk_h_top()
     py::store_global(sqlite3::sqlite_version, py::stored_global<str>(py::sqlite3::version()));
     // L347: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     const bool comp_own_1 = comp.unshared();
     list<str> tmp_1 = py::load_global(sqlite3::sqlite_version).split(".");
             SNK_KEEP(tmp_1); SNK_CHECK(347);

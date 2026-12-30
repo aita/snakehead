@@ -135,7 +135,7 @@ template <Sized2_protocol Sized2_extra> str units(list<Sized2*> xs, Sized2_extra
         x->unit = py::stored<str>(&x->unit, x->unit + "s");
     }
     // L38: return " ".join([x.unit for x in xs] + [extra.unit])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Sized2* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(38);
         comp.append(x_2->unit);
     }

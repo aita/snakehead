@@ -2,77 +2,77 @@ snakehead-sourcemap 1
 file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
 30 8 class coroutine:
 file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
-26 9 def __init__(self, gen, name):
-28 10 self._snk_gen = gen
-29 11 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
-30 12 self.__name__ = name
-31 13 self.__qualname__ = name
-35 15 def __repr__(self):
-41 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
-50 18 def __await__(self):
-52 19 return self
-56 21 def __iter__(self):
-61 22 raise TypeError("'coroutine' object is not iterable")
-66 24 def _snk_go(self):
-72 25 if self._snk_state == 2:
-75 26 raise RuntimeError("cannot reuse already awaited coroutine")
-81 28 def send(self, value):
-88 29 self._snk_go()
-91 30 if self._snk_state == 0 and value is not None:
-94 31 raise TypeError("can't send non-None value to a just-started coroutine")
-97 32 self._snk_state = 1
-98 33 try:
-100 34 return self._snk_gen.send(value)
-l 99 106
-108 36 self._snk_state = 2
-110 37 raise
-l 107 111
-112 33 try:
-118 39 def throw(self, value):
-125 40 self._snk_go()
-126 41 self._snk_state = 1
-127 42 try:
-129 43 return self._snk_gen.throw(value)
-l 128 135
-137 45 self._snk_state = 2
-139 46 raise
-l 136 140
-141 42 try:
-147 48 def close(self):
-152 49 self._snk_state = 2
-153 50 self._snk_gen.close()
-159 53 def awaited(x):
-167 54 """What `await x` goes over: a generator."""
-178 55 if type(x) is coroutine:
-185 56 if x._snk_state != 0:
-191 57 if x._snk_state == 2:
-196 58 raise RuntimeError("cannot reuse already awaited coroutine")
-200 59 raise RuntimeError("coroutine is being awaited already")
-203 60 x._snk_state = 2   # (from here on the one that awaits it has it)
-208 61 return x._snk_gen
-212 62 how = getattr(x, "__await__", None)
-214 63 if how is None:
-216 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
-221 65 it = how()
-224 66 if not hasattr(it, "__next__"):
-229 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-235 68 return it
-g 270
-271 68 return it
-g 273
-274 68 return it
-g 276
-277 68 return it
-g 279
-280 68 return it
-g 282
-283 68 return it
-g 285
-286 68 return it
-g 288
-289 68 return it
-g 291
-292 68 return it
+27 9 def __init__(self, gen, name):
+29 10 self._snk_gen = gen
+30 11 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
+31 12 self.__name__ = name
+32 13 self.__qualname__ = name
+36 15 def __repr__(self):
+42 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
+51 18 def __await__(self):
+53 19 return self
+57 21 def __iter__(self):
+62 22 raise TypeError("'coroutine' object is not iterable")
+67 24 def _snk_go(self):
+83 25 if self._snk_state == 2:
+86 26 raise RuntimeError("cannot reuse already awaited coroutine")
+92 28 def send(self, value):
+99 29 self._snk_go()
+102 30 if self._snk_state == 0 and value is not None:
+105 31 raise TypeError("can't send non-None value to a just-started coroutine")
+108 32 self._snk_state = 1
+109 33 try:
+111 34 return self._snk_gen.send(value)
+l 110 117
+119 36 self._snk_state = 2
+121 37 raise
+l 118 122
+123 33 try:
+129 39 def throw(self, value):
+136 40 self._snk_go()
+137 41 self._snk_state = 1
+138 42 try:
+140 43 return self._snk_gen.throw(value)
+l 139 146
+148 45 self._snk_state = 2
+150 46 raise
+l 147 151
+152 42 try:
+158 48 def close(self):
+163 49 self._snk_state = 2
+164 50 self._snk_gen.close()
+170 53 def awaited(x):
+178 54 """What `await x` goes over: a generator."""
+189 55 if type(x) is coroutine:
+196 56 if x._snk_state != 0:
+202 57 if x._snk_state == 2:
+207 58 raise RuntimeError("cannot reuse already awaited coroutine")
+211 59 raise RuntimeError("coroutine is being awaited already")
+214 60 x._snk_state = 2   # (from here on the one that awaits it has it)
+219 61 return x._snk_gen
+223 62 how = getattr(x, "__await__", None)
+225 63 if how is None:
+227 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
+232 65 it = how()
+235 66 if not hasattr(it, "__next__"):
+240 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+246 68 return it
+g 281
+282 68 return it
+g 284
+285 68 return it
+g 287
+288 68 return it
+g 290
+291 68 return it
+g 293
+294 68 return it
+g 296
+297 68 return it
+g 299
+300 68 return it
+g 302
+303 68 return it
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

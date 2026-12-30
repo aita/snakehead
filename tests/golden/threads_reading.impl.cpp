@@ -219,7 +219,7 @@ void main()
         // L66: print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i +
         //         10].decode() for i in range(0, len(data), 10)))
         Int snk_u = py::len(pieces);  SNK_KEEP(snk_u);
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(pieces));  SNK_KEEP(comp_2);
         const bool pieces_own_1 = pieces.unshared();
         const bool comp_own_1 = comp_2.unshared();
         for (bytes b : pieces.each_asked(pieces_own_1)) {  SNK_KEEP(b); SNK_GC_POLL(66);

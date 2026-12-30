@@ -43,26 +43,26 @@ f 227 231 41 s2
 239 46 a.extend(v)
 f 235 240 45 s3
 243 49 def s4(a, v):
-247 50 a += v
-f 244 248 49 s4
-251 0 
-267 53 for f in (s1, s2, s3, s4):
-g 273
-274 53 for f in (s1, s2, s3, s4):
-g 281
-282 53 for f in (s1, s2, s3, s4):
-g 289
-290 53 for f in (s1, s2, s3, s4):
-g 297
-298 53 for f in (s1, s2, s3, s4):
-314 54 for v in (g, Bad, Bad2):
-g 323
-324 54 for v in (g, Bad, Bad2):
-336 55 tries(f, [1, 2, 3, 4], v())
-f 252 345 1 <module>
-349 0 
-g 412
-g 427
-g 430
-g 433
-g 436
+269 50 a += v
+f 244 270 49 s4
+273 0 
+289 53 for f in (s1, s2, s3, s4):
+g 295
+296 53 for f in (s1, s2, s3, s4):
+g 303
+304 53 for f in (s1, s2, s3, s4):
+g 311
+312 53 for f in (s1, s2, s3, s4):
+g 319
+320 53 for f in (s1, s2, s3, s4):
+336 54 for v in (g, Bad, Bad2):
+g 345
+346 54 for v in (g, Bad, Bad2):
+358 55 tries(f, [1, 2, 3, 4], v())
+f 274 367 1 <module>
+371 0 
+g 434
+g 449
+g 452
+g 455
+g 458

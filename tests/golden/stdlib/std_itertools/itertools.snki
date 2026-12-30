@@ -79,4 +79,4 @@ def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; m
 def _GroupByKey_groups[T, K](self: _GroupByKey[T, K]) -> Iterator[tuple[K, Iterator[T]]]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes self
 def _GroupByKey_grouper[T, K](self: _GroupByKey[T, K], id: int) -> Iterator[T]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
-cpp-interface a64e7aadce64a6a8bc2a07465338c74f
+cpp-interface 6e13ce0cddcffd40d3702b22fbbc71fa

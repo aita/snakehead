@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_total_ordering;
@@ -32,8 +33,26 @@ SNK_SMALL void V::init_(tuple_of<Any> _dyn_p)
 // L8: def __eq__(self, o):
 SNK_SMALL bool V::eq_(Any o)
 {
-    SNK_DEF("__eq__", 8, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<V>(o)) {
+                const Any p_1 = this->p;
+                if (!py::dyn::is_a<V>(o))
+                    break;
+                V* const object_1 = py::dyn::as_a<V>(o);
+                const Any p_2 = object_1->p;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(p_1, p_2, is_1))
+                    break;
+                return is_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 8};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L8: return self.p == o.p if isinstance(o, V) else NotImplemented
     bool value_1;  SNK_ROOTS(this, o, (Any) snk_u, (V*) tmp_1);
@@ -55,8 +74,26 @@ SNK_SMALL bool V::eq_(Any o)
 // L9: def __lt__(self, o):
 SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 9, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<V>(o)) {
+                const Any p_1 = this->p;
+                if (!py::dyn::is_a<V>(o))
+                    break;
+                V* const object_1 = py::dyn::as_a<V>(o);
+                const Any p_2 = object_1->p;
+                bool is_1 = false;
+                if (!py::dyn::quick_lt(p_1, p_2, is_1))
+                    break;
+                return is_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 9};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L9: return self.p < o.p if isinstance(o, V) else NotImplemented
     bool value_1;  SNK_ROOTS(this, o, (Any) snk_u, (V*) tmp_1);
@@ -217,8 +254,24 @@ SNK_SMALL void W::init_(Int n)
 // L16: def __eq__(self, o):
 SNK_SMALL bool W::eq_(Any o)
 {
-    SNK_DEF("__eq__", 16, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            if (!py::dyn::is_exactly<W>(o))
+                break;
+            W* const object_1 = py::dyn::as_a<W>(o);
+            std::int64_t n_2 = 0;
+            if (!py::quick_int(object_1->n, n_2))
+                break;
+            return n_1 == n_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 16};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L16: return self.n == o.n

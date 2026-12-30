@@ -34,7 +34,7 @@ str floats(list<double> xs)
     SNK_DEF("floats", 12, str);
 
     // L13: return " ".join(repr(x) for x in xs)
-    list<str> comp;  SNK_ROOTS(xs, comp);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp);
     for (double x : xs) {  SNK_GC_POLL(13);
         comp.append(py::to_str(x));
     }

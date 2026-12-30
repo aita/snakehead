@@ -117,13 +117,13 @@ f 850 861 14 total
 894 61 print(x)
 897 60 for x in outer():
 899 62 print(list(Node(1, [Node(2, []), Node(3, [Node(4, [])])])))
-909 63 print(list(words("abc")))
-919 64 print(list(walk(((None, 1, None), 2, None))))
-930 94 print(list(Tree(2, Tree(1), Tree(3)).walk()))
-946 95 print(list(down(3)), list(digits(1203)))
-f 865 963 1 <module>
-967 0 
-g 1145
-g 1149
-g 1178
-g 1186
+910 63 print(list(words("abc")))
+920 64 print(list(walk(((None, 1, None), 2, None))))
+931 94 print(list(Tree(2, Tree(1), Tree(3)).walk()))
+947 95 print(list(down(3)), list(digits(1203)))
+f 865 964 1 <module>
+968 0 
+g 1146
+g 1150
+g 1179
+g 1187

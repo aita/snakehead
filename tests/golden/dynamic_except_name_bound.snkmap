@@ -2105,49 +2105,49 @@ l 342 345
 356 22 print(e)
 360 23 try:
 362 24 {}["k"]
-l 361 365
-366 26 print(repr(e), e.args)
-l 369 376
-l 377 379
-l 366 380
-381 27 e = [3]
-385 28 print(e)
-389 38 print(g(1))
-392 53 print(broken())
-394 68 outer()
-395 89 two()
-397 92 try:
-399 93 x = 1 / 0
-l 398 403
-404 95 msg = err
-412 96 err = "again"
-l 408 415
-416 95 msg = err
-l 416 418
-l 404 419
-421 97 print(repr(msg))
-426 98 try:
-428 99 err
-l 427 431
-433 101 print(z)
-l 432 435
-436 102 for i in range(3):
-444 103 try:
-447 104 if i == 1:
-451 105 raise KeyError(i)
-455 106 val = i
-l 445 458
-459 108 print("k", val)
-466 109 if i > 5: break
-l 462 472
-473 108 print("k", val)
-l 473 475
-l 459 478
-479 103 try:
-481 110 try:
-483 111 print("val", val)
-l 482 487
-489 113 print(z)
-l 488 491
-f 308 493 1 <module>
-497 3 def f(xs):
+l 361 364
+365 26 print(repr(e), e.args)
+l 368 375
+l 376 378
+l 365 379
+380 27 e = [3]
+384 28 print(e)
+388 38 print(g(1))
+391 53 print(broken())
+393 68 outer()
+394 89 two()
+396 92 try:
+398 93 x = 1 / 0
+l 397 402
+403 95 msg = err
+411 96 err = "again"
+l 407 414
+415 95 msg = err
+l 415 417
+l 403 418
+420 97 print(repr(msg))
+425 98 try:
+427 99 err
+l 426 430
+432 101 print(z)
+l 431 434
+435 102 for i in range(3):
+443 103 try:
+446 104 if i == 1:
+450 105 raise KeyError(i)
+454 106 val = i
+l 444 457
+458 108 print("k", val)
+465 109 if i > 5: break
+l 461 471
+472 108 print("k", val)
+l 472 474
+l 458 477
+478 103 try:
+480 110 try:
+482 111 print("val", val)
+l 481 486
+488 113 print(z)
+l 487 490
+f 308 492 1 <module>
+496 3 def f(xs):

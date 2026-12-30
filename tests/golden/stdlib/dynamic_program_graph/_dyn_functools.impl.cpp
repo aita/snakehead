@@ -129,7 +129,7 @@ str partial::repr_()
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
     // L153: args.extend([repr(x) for x in self.args])
     Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(153);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(153);
     while (loop_1.next(x)) {  SNK_KEEP(x);
@@ -142,7 +142,7 @@ str partial::repr_()
     py::dyn::handed_over(tmp_4);
     // L154: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
     Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(154);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any item154_38;  SNK_KEEP(item154_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->keywords, {});
             SNK_KEEP(tmp_6); SNK_CHECK(154);

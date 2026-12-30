@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <string_view>
 #include <tuple>
@@ -30,7 +31,7 @@ void Rows::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 11, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L12: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -80,16 +81,62 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
     // L15: if isinstance(at, tuple):
     //          return self.data[at[1]][at[0]]
     bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(15);
-            SNK_ROOTS(this, at, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
+            SNK_ROOTS(this, at, (Any) value_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_6);
     if (tmp_1) {
-        // L16: return self.data[at[1]][at[0]]
-        Any snk_u = this->data;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
-                SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(16);
-        Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-        Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(16);
-        return tmp_5;
+        Any value_1;  SNK_KEEP(value_1);
+        bool quick_1 = false;
+        while (!quick_1) {
+            const Any data_1 = this->data;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(at, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(at, at_1);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(item_1, n_1))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(data_1, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(data_1, at_2);
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(at, size_3))
+                break;
+            std::int64_t at_3 = 0;
+            if (!py::quick_index(0, size_3, at_3))
+                break;
+            const Any item_3 = py::dyn::quick_part(at, at_3);
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(item_3, n_2))
+                break;
+            std::int64_t size_4 = 0;
+            if (!py::dyn::quick_length(item_2, size_4))
+                break;
+            std::int64_t at_4 = 0;
+            if (!py::quick_index(n_2, size_4, at_4))
+                break;
+            const Any item_4 = py::dyn::quick_part(item_2, at_4);
+            value_1 = item_4;
+            quick_1 = true;
+            break;
+        }
+                SNK_KEEP(value_1); SNK_GC();
+        if (!quick_1) {
+            Any snk_u = this->data;  SNK_KEEP(snk_u);
+            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+            Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
+                    SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(16);
+            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+            Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(16);
+            value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(16);
+        }
+        return value_1;
     }
     // L17: return self.data[at]
     Any tmp_6 = py::dyn::getitem(this->data, at);  SNK_KEEP(tmp_6); SNK_DROP(at); SNK_CHECK_GC(17);
@@ -208,8 +255,25 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 // L68: def item(a, k):
 SNK_SMALL Any item(Any a, Any k)
 {
-    SNK_DEF("item", 68, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(k, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(a, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(a, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"item", snk_file_, 68};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L69: return a[k]
     Any tmp_1 = py::dyn::getitem(a, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     return tmp_1;
@@ -239,8 +303,19 @@ SNK_SMALL Any is_tuple(Any x)
 // L113: def absolute(x):
 SNK_SMALL Any absolute(Any x)
 {
-    SNK_DEF("absolute", 113, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(x, real_1))
+                break;
+            const double real_2 = std::fabs(real_1);
+            return py::box(real_2);
+        }
+    }
+    static constexpr py::Function fn_{"absolute", snk_file_, 113};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L114: return abs(x)
     Any tmp_1 = py::dyn::absolute(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
     return tmp_1;

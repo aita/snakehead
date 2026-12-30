@@ -2,7 +2,10 @@
 (* A field counted by a constant and tested by the next statement (`b.life -= 1`, then `if b.life <= 0 or
    ...`), made one operation (snakehead::shadow::update_test): as two, the test asks again whether the
    value is a small int. After the shadow stack's pass, whose safe point for a big result between the
-   two goes into the operation. The update stays a statement of its own, at its line. *)
+   two goes into the operation. The update stays a statement of its own, at its line.
+
+   And the same value unpacked again and again into names that nothing reads (Opt.Simplify): one test that it is a tuple or a
+   list of so many items, which stands for all of them; any other value goes the way they are written. *)
 module C = Cppgen.Cpp
 
 let cmp = function
@@ -52,6 +55,14 @@ let statements (body : C.stmt list) : C.stmt list =
         (match join x p op by poll live tl with
          | Some (made, rest) -> made @ go rest
          | None -> x :: go rest)
+      | ({ C.st = C.ExprS (C.Call (C.Id "snakehead::dyn::unpacked", [ (C.Id _ as v); n ]) as call); _ } as x) :: rest ->
+        let rec run many = function
+          | ({ C.st = C.ExprS c; _ } as y) :: tl when c = call -> let taken, _, rest = run many tl in (y :: taken, true, rest)
+          | ({ C.st = C.Test (C.TCheck _) | C.Comment _; _ } as y) :: tl -> let taken, more, rest = run many tl in (y :: taken, more, rest)
+          | rest -> ([], many, rest) in
+        let taken, more, left = run false rest in
+        if more then { x with C.st = C.If (C.Un ("!", C.Call (C.Id "snakehead::dyn::unpacks", [ v; n ])), x :: taken, []) } :: go left
+        else x :: go rest
       | x :: rest -> let x = inside x in x :: go rest
       | [] -> []
     and inside (x : C.stmt) =

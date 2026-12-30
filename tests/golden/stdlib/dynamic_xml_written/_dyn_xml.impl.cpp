@@ -16,6 +16,7 @@
 // this repository). Changes: a class with __next__ in place of a generator.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_xml;
@@ -30,9 +31,7 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::StopIt
 // L17: def __init__(self):
 SNK_SMALL void Events::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    this->items = py::stored<Any>(this, py::box(list<Any>()));
+    this->items = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->at = py::stored<Any>(this, py::box(Int(0)));
 }
 
@@ -52,8 +51,19 @@ SNK_SMALL void Events::append(Any event)
 // L24: def more(self):
 SNK_SMALL Any Events::more()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any at_1 = this->at;
+        const Any items_1 = this->items;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(items_1, size_1))
+            break;
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(at_1, py::box(Int(size_1)), is_1))
+            break;
+        return py::box(is_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L25: return self.at < len(self.items)
     Any snk_u = this->at;  SNK_ROOTS_IN(py::ctx(), this, snk_u);
     Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(25);
@@ -198,7 +208,20 @@ Any IterParseIterator::snk_u_ZuZunext_Zu()
         //          self._snk_done()
         bool tmp_8 = py::dyn::truth(this->_snk_ended);  SNK_CHECK(67);
         if (tmp_8) {
-            _snk_done();  SNK_CHECK(68);
+            bool quick_3 = false;
+            while (!quick_3) {
+                const Any _snk_close_source_10 = this->_snk_close_source;
+                bool is_10 = false;
+                if (!py::dyn::quick_truth(_snk_close_source_10, is_10))
+                    break;
+                if (is_10)
+                    break;
+                quick_3 = true;
+                break;
+            }
+            if (!quick_3) {
+                _snk_done();  SNK_CHECK(68);
+            }
         }
     }
     event = py::dyn::is_exactly_plainly<Events>(queue) ? py::dyn::as_a<Events>(queue)->popleft()
@@ -215,14 +238,25 @@ Any IterParseIterator::snk_u_ZuZunext_Zu()
 // L75: def _snk_done(self):
 SNK_SMALL void IterParseIterator::_snk_done()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_close_source_1 = this->_snk_close_source;
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(_snk_close_source_1, is_1))
+            break;
+        if (is_1)
+            break;
+        return;
+    }
     SNK_LIB_FRAME(void);
-
     static constinit const py::dyn::Site site_close_1{"close"};  SNK_ROOTS_IN(py::ctx(), this);
     // L76: if self._snk_close_source:
     //          self._snk_source.close()
     bool tmp_1 = py::dyn::truth(this->_snk_close_source);  SNK_CHECK(76);
     if (tmp_1) {
-        py::dyn::callmethod(site_close_1, this->_snk_source, {});  SNK_CHECK(77);
+        static_cast<void>(py::dyn::is_exactly_plainly<IterParseIterator>(this->_snk_source)
+                ? (py::dyn::as_a<IterParseIterator>(this->_snk_source)->close() , Any())
+                : py::dyn::callmethod(site_close_1, this->_snk_source, {}));  SNK_CHECK(77);
     }
 }
 

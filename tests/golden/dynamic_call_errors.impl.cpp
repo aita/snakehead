@@ -199,8 +199,7 @@ void main()
                     //              print(args, kw, "ok")
                     //          except TypeError as e:
                     //              print(args, kw, e)
-                    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                            SNK_KEEP(tmp_12); SNK_CHECK(48);
+                    Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(48);
                     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
                             {py::box(str("zz")), py::box(Int(1))});
                             SNK_KEEP(tmp_13); SNK_CHECK(48);

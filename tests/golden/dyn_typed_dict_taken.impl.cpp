@@ -386,7 +386,7 @@ void main()
             py::box(str("b")), py::box(Int(2))});  SNK_KEEP(e); SNK_CHECK_GC(101);
     same = e;  SNK_KEEP(same);
     Any keys = py::dyn::callmethod(site_keys_1, e, {});  SNK_KEEP(keys); SNK_CHECK(103);
-    py::dyn::run(py::dyn::Op(46), "", {e, py::box(str("x"))});  SNK_CHECK_GC(104);
+    py::dyn::delitem(e, py::box(str("x")));  SNK_CHECK_GC(104);
     Any steps = py::dyn::iterator_of(e);  SNK_KEEP(steps); SNK_CHECK_GC(105);
     Any first = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_KEEP(first); SNK_CHECK_GC(106);
     // L107: fill(e, 2)

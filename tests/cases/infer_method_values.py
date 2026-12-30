@@ -135,3 +135,16 @@ e.on("a", one)
 e.on("a", lambda v: print("lambda", v))
 e.emit("a", 1)
 e.emit("b", 2)
+
+
+def once(f=None):
+    if f is None:
+        return 0
+    return f(1)
+
+
+def inc(x):
+    return x + 1
+
+
+print(once(), once(inc))

@@ -10,6 +10,7 @@
 // compared with values of every kind.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -49,8 +50,18 @@ SNK_SMALL str Two::repr_()
 // L45: def __eq__(self, other):
 SNK_SMALL bool Odd::eq_(Any other)
 {
-    SNK_DEF("__eq__", 45, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(other, py::box(Int(2)), is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 45};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(other);
     // L46: return other == 2
     bool tmp_1 = py::dyn::eq(other, py::box(Int(2)));  SNK_DROP(other); SNK_CHECK_GC(46);
@@ -164,7 +175,7 @@ void snk_h_top()
     Any held17_2 = dynamic_zip_pairs::pairs(py::box(str("ab")),
             py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(held17_2); SNK_CHECK_GC(17);
 
-    Any held17_3 = dynamic_zip_pairs::pairs(py::box(list<Any>()),
+    Any held17_3 = dynamic_zip_pairs::pairs(py::box(list<Any>::to_fill()),
             py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(held17_3); SNK_CHECK_GC(17);
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});

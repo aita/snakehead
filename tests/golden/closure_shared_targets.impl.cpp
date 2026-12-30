@@ -90,7 +90,7 @@ list<fn<str()>> loop_over_list(list<str> words)
     SNK_DEF("loop_over_list", 15, list<fn<str()>>);
 
     py::Cell<str>* w = py::make<py::Cell<str>>();
-    list<fn<str()>> out_;
+    list<fn<str()>> out_ = list<fn<str()>>::with_room(py::room_of(words));
     for (str w_value : words) {  SNK_GC_WITH(words, w, out_, w_value); SNK_POLL(17);
         w->value = py::stored<str>(w, w_value);
         out_.append(lambda_closure_1{w});  SNK_CHECK(18);

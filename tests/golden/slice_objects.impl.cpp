@@ -399,7 +399,7 @@ void every()
                         std::get<1>(part_slice_bounds_2), std::get<2>(part_slice_bounds_2));
                         SNK_KEEP(part_sliced_result_2);
                         SNK_DROP(part_slice_bounds_2, part_sliced_2); SNK_CHECK(61);
-                list<str> comp_2;  SNK_KEEP(comp_2);
+                list<str> comp_2 = list<str>::with_room(py::room_of(got));  SNK_KEEP(comp_2);
                 for (Int x : got) {  SNK_KEEP(x); SNK_GC_POLL(61);
                     str tmp_1 = py::to_str(x);  SNK_CHECK(61);
                     comp_2.append(tmp_1);

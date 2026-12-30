@@ -442,14 +442,14 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 158 368 del heads[best]
 161 370 heads[best] = (value if key is None else key(value), order, value, it)
 200 334 def _entry_less(a, b, reverse):
-207 336 if a[0] < b[0]:
-212 337 return not reverse
-217 338 if b[0] < a[0]:
-221 339 return reverse
-225 340 return a[1] < b[1]
-236 0 
-243 331 _done = object()
-249 0 
+273 336 if a[0] < b[0]:
+278 337 return not reverse
+283 338 if b[0] < a[0]:
+287 339 return reverse
+291 340 return a[1] < b[1]
+302 0 
+309 331 _done = object()
+315 0 
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 42 29 class chain:
 64 101 class _Groups:
@@ -578,8 +578,8 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
+31 54 def add(a, b, /):
+50 56 return a + b
 file dynamic_itertools_held.cppm dynamic_itertools_held.py
 29 9 def gen(n=6):
 60 14 def endless():

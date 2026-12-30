@@ -31,47 +31,47 @@ f 212 230 49 same
 237 50 return (a, b) == c, (a, b) != c, c == (a, b)
 f 233 243 49 same
 file dynamic_zip_pairs.impl.cpp dynamic_zip_pairs.py
-36 41 Two = namedtuple("Two", "x y")
-f 37 47 41 __repr__
-50 45 def __eq__(self, other):
-56 46 return other == 2
-f 51 58 45 __eq__
-74 9 yield 1
-84 10 raise ValueError("ended")
-c 64 91 8 raising
-118 13 def pairs(a, b):
-123 14 return list(zip(a, b))
-f 119 127 13 pairs
-130 0 
-159 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
-193 18 it = iter([1, 2, 3])
-196 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
-219 20 for a, b in ((5, [1]), ([1], None)):
-234 21 try:
-236 22 print(pairs(a, b))
-l 235 240
-242 24 print(e)
-l 241 244
-247 25 try:
-249 26 print(pairs([1, 2], raising()))
-l 248 254
-256 28 print(e)
-l 255 258
-259 29 try:
-261 30 print(list(zip([1, 2], [3], strict=True)))
-l 260 268
-270 32 print(e)
-l 269 272
-276 33 xs = [1, 2, 3]
-283 34 for a, b in zip(xs, xs):
-298 35 if len(xs) < 6:
-301 36 xs.append(a * 10)
-308 37 print(a, b, end=" ")
-313 38 print()
-315 41 Two = namedtuple("Two", "x y")
-322 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
-345 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-f 131 360 1 <module>
-364 0 
-g 429
-g 454
+37 41 Two = namedtuple("Two", "x y")
+f 38 48 41 __repr__
+51 45 def __eq__(self, other):
+67 46 return other == 2
+f 52 69 45 __eq__
+85 9 yield 1
+95 10 raise ValueError("ended")
+c 75 102 8 raising
+129 13 def pairs(a, b):
+134 14 return list(zip(a, b))
+f 130 138 13 pairs
+141 0 
+170 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
+204 18 it = iter([1, 2, 3])
+207 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
+230 20 for a, b in ((5, [1]), ([1], None)):
+245 21 try:
+247 22 print(pairs(a, b))
+l 246 251
+253 24 print(e)
+l 252 255
+258 25 try:
+260 26 print(pairs([1, 2], raising()))
+l 259 265
+267 28 print(e)
+l 266 269
+270 29 try:
+272 30 print(list(zip([1, 2], [3], strict=True)))
+l 271 279
+281 32 print(e)
+l 280 283
+287 33 xs = [1, 2, 3]
+294 34 for a, b in zip(xs, xs):
+309 35 if len(xs) < 6:
+312 36 xs.append(a * 10)
+319 37 print(a, b, end=" ")
+324 38 print()
+326 41 Two = namedtuple("Two", "x y")
+333 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
+356 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
+f 142 371 1 <module>
+375 0 
+g 440
+g 465

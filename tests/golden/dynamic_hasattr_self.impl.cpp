@@ -9,6 +9,7 @@
 //         it.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -102,8 +103,21 @@ SNK_SMALL void Answers::init_(bool go)
 // L39: def __getattr__(self, name):
 Int Answers::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 39, Int);  SNK_ROOTS(name);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("value")), is_1))
+                break;
+            if (is_1) {
+                return Int(7);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__getattr__", snk_file_, 39};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(name);
     // L40: if name == "value":
     //          return 7
     bool tmp_1 = py::dyn::eq(name, py::box(str("value")));  SNK_CHECK_GC(40);

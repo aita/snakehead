@@ -752,7 +752,7 @@ template <class AnyStr> tuple_of<Optional<AnyStr>> Match<AnyStr>::_several(
 {
     SNK_LIB_FRAME(tuple_of<Optional<AnyStr>>);
 
-    list<Optional<AnyStr>> out_;
+    list<Optional<AnyStr>> out_ = list<Optional<AnyStr>>::with_room(py::room_of(groups));
             SNK_ROOTS_IN(py::ctx(), this, groups, out_, (std::variant<Int, str>) group);
     for (std::variant<Int, str> group : groups) {  SNK_KEEP(group);
         // L285: out.append(self.group(group))
@@ -1521,7 +1521,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
             this->_names);  SNK_KEEP(held);
     auto& [literals, groups] = held;  SNK_CHECK(566);
     // L567: t = _Template([_encoded(repl, x) for x in literals], groups)
-    list<AnyStr> comp;  SNK_KEEP(comp);
+    list<AnyStr> comp = list<AnyStr>::with_room(py::room_of(literals));  SNK_KEEP(comp);
     for (str x : literals) {  SNK_KEEP(x);
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(567);
         comp.append(_encoded_1);  SNK_CHECK(567);

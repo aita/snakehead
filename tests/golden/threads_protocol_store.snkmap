@@ -108,21 +108,21 @@ f 46 55 20 __init__
 f 59 74 30 rename
 77 36 def work(turn: int) -> None:
 82 37 named: list[Named] = [*bags, *ropes]
-102 38 rename(named, turn)
-f 78 103 36 work
-106 41 def main() -> None:
-113 42 for turn in range(3):
-117 43 t = Thread(target=work, args=(turn,))
-122 44 t.start()
-123 45 t.join()
-124 46 gc.collect()
-125 47 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
-140 48 print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
-f 107 160 41 main
-163 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
-169 26 bags = [Bag(i) for i in range(5)]
-184 27 ropes = [Rope(i) for i in range(5)]
-f 164 194 1 <module>
-198 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
-214 41 def main() -> None:
-219 52 main()
+104 38 rename(named, turn)
+f 78 105 36 work
+108 41 def main() -> None:
+115 42 for turn in range(3):
+119 43 t = Thread(target=work, args=(turn,))
+124 44 t.start()
+125 45 t.join()
+126 46 gc.collect()
+127 47 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
+142 48 print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
+f 109 164 41 main
+167 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
+173 26 bags = [Bag(i) for i in range(5)]
+188 27 ropes = [Rope(i) for i in range(5)]
+f 168 198 1 <module>
+202 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
+218 41 def main() -> None:
+223 52 main()

@@ -255,6 +255,27 @@ let listed_range (b : stmt list) (into : var) : stmt list option =
      | _ -> None)
   | _ -> None
 
+(* The list that a loop walks, each round of which appends to [into]: a comprehension's with no condition, or one written so. [into], which is
+   [] before it, gets as many, and has their room from the start. (Only a hint: where the loop gives another number, the list is longer
+   or shorter than that.) *)
+let walked (into : var) (loop : stmt) : expr option =
+  let plain (x : expr) = match x.e with
+    | Local v -> not v.boxed && not v.vmaybe && v.vforward = None
+    | Field ({ e = Self | Local { boxed = false; vmaybe = false; vforward = None; vglobal = None; _ }; ty = TClass c; _ }, _, _) -> not c.value
+    | _ -> false in
+  let given (s : stmt) = match s.s with ExprStmt { e = Call (Builtin { bk = Append; _ }, { e = Local c; _ } :: _, _); _ } -> c == into | _ -> false in
+  let leaves = ref false in
+  let of_loop (xs : expr) body =
+    List.iter (iter_stmt (fun (s : stmt) -> match s.s with Break | Continue | Return _ | Raise _ | Yield _ -> leaves := true | _ -> ())) body;
+    if List.exists given body && not !leaves && plain xs && not (Semantic.Effects.has_checked_read xs) then Some xs else None in
+  if into.boxed then None
+  else match loop.s with
+    | ForList (_, xs, body) -> (match xs.ty with TList _ -> of_loop xs body | _ -> None)
+    | ForIter (_, xs, body) ->
+      let xs = match xs.e with Call (Builtin { bk = AnyBox | Dyn "iter"; _ }, [ a ], _) -> a | _ -> xs in
+      (match xs.ty with TAny | TList _ -> of_loop xs body | _ -> None)
+    | _ -> None
+
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
 (* ... of a field read: a std::int64_t where every value stored in it is proven to be a small int (Semantic.Field_ranges) *)
@@ -502,6 +523,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   let op, rest = match String.index_opt spec ':' with
     | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
     | None -> (spec, "") in
+  let held name = match typed with Some (t, x) :: _ -> Known_classes.held t name x | _ -> None in
   let number () = match List.assoc_opt op Semantic.Dynamic.ops with
     | Some id -> C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id)
     | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" line op) in
@@ -517,6 +539,9 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
+  | ("len" | "truth"), _, [ _ ] when held (if op = "len" then "__len__" else "__bool__") <> None && (op = "len" || held "__len__" <> None) ->
+    let n = C.Call (C.Id "snakehead::len", [ Option.get (held "__len__") ]) in
+    if op = "len" then (n, TInt) else (C.Bin ("!=", n, C.Id "0"), TBool)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)
   | "neg", _, _ -> (f "neg" xs, TAny)
@@ -525,6 +550,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "delitem", _, [ _; _ ] -> (f "delitem" xs, TNone)
   | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)
   | "setslice", _, [ _; _; _; _; _ ] -> (f "setslice" xs, TNone)
   | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read ~of_ o rest c, t)
@@ -534,6 +560,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   (* (the set of a comprehension, which nothing but its loop has yet) *)
   | "callmethod", "add", [ C.Id s; x ] when String.starts_with ~prefix:made_here s -> (f "include" [ C.Id s; x ], TNone)
   | "builtin", "set", [] -> (f "empty_set" [], TAny)
+  | "callmethod", _, o :: args when String.ends_with ~suffix:"*" rest && not (String.contains rest '/') ->
+    (match site (String.sub rest 0 (String.length rest - 1)) with
+     | Some s -> (f "callmethod_spread" [ C.Id s; o; C.Braced (None, args) ], TAny)
+     | None -> failwith (Printf.sprintf "line %d: a call with values spread in a constant expression" line))
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
@@ -560,7 +590,13 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
     (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
   | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
+  | "builtin", n, [ o; k; v ] when String.starts_with ~prefix:"aug_item+" n ->
+    let op = String.sub n 9 (String.length n - 9) in
+    let general = f "aug_item" [ C.Id (Printf.sprintf "snakehead::dyn::Op(%s)" op); o; k; v ] in
+    ((if List.assoc "iadd" Semantic.Dynamic.ops = int_of_string op then Known_classes.bump o k v general else general), TNone)
   | "builtin", "zip", [ _; _ ] -> (f "zip_of" xs, TAny)
+  | "builtin", "dict_of", [] -> (f "empty_dict" [], TAny)
+  | "builtin", "loop_pairs", [ _; _; _; _; _; _ ] -> (f "loop_pairs" xs, TAny)
   | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
     (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
@@ -1130,6 +1166,7 @@ let box_value (x : expr) ((c : C.expr), k) =
    lowered, before they are), and the temporaries that hold the code point of one (tested_read) *)
 let compared_codes : unit An.Phys.t = An.Phys.create 16
 let code_temps : (string, unit) Hashtbl.t = Hashtbl.create 16
+let is_to_union = function ToUnion _ -> true | _ -> false
 let only_compared (x : expr) (with_ : expr) =
   match (x.e, with_.e) with
   | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
@@ -1459,6 +1496,9 @@ let assigned_test fx (v : var) =
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
+(* [] of dynamic values, which is appended to soon: list<T>::to_fill *)
+let to_fill (e : expr) = e.e = ListLit [] && e.ty = TList TAny
+
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let e = Option.value (number_operation e) ~default:e in
   let first, last = !stmt_lines in
@@ -2045,6 +2085,12 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       | _ -> internal "line %d: %s on a u64 (the checker gives an int comparison only)" e.loc.line (cmp_text op) in
     (pre, C.Call (C.Id ("snakehead::" ^ f), [ ca; cb ]), KNone)
   | Compare (op, a, b) ->
+    (* a str beside a union that may hold one (x == "n" of a str | None): compared as it is, no union is made of it *)
+    let a, b = match (op, a.e, b.e) with
+      | (Syntax.Ast.Eq | NotEq), ToUnion (_, ({ ty = TStr; _ } as x)), ToUnion (_, ({ ty = TStr; _ } as y)) -> (x, y)
+      | (Eq | NotEq), ToUnion (_, ({ ty = TStr; _ } as x)), e when open_optional a.ty = None && not (is_to_union e) -> (x, b)
+      | (Eq | NotEq), e, ToUnion (_, ({ ty = TStr; _ } as y)) when open_optional b.ty = None && not (is_to_union e) -> (a, y)
+      | _ -> (a, b) in
     if op = Syntax.Ast.Eq || op = NotEq then (only_compared a b; only_compared b a);
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
@@ -2211,7 +2257,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | ListLit _ when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
-    (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
+    (pre, (if cs = [] then (if to_fill e then C.Call (C.Id (cty e.ty ^ "::to_fill"), []) else C.Call (C.Id (cty e.ty), []))
+           else C.Braced (Some (cty e.ty), cs)), KNone)
   | TupleLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, C.Braced (Some (cty e.ty), cs), KNone)
@@ -2672,6 +2719,14 @@ and attribute_read (t : ty) args = match args with
     Some (inner, o, order, String.sub spec 8 (String.length spec - 8))
   | _ -> None
 
+(* A call by position whose last argument alone is spread, looked up by its name: "callmethod:name*" of the object and its arguments *)
+and spread_call spec args =
+  let name = if String.starts_with ~prefix:"callmethod:" spec && String.ends_with ~suffix:"/*" spec then String.sub spec 0 (String.length spec - 2) else "" in
+  match args with
+  | [ o; { e = Call (Builtin { bk = Dyn list; _ }, (_ :: _ as xs), _); _ }; { e = Call (Builtin { bk = Dyn "builtin:kwargs*"; _ }, [], _); _ } ]
+    when name <> "" && list = "builtin:list*" ^ String.make (List.length xs - 1) '0' ^ "1" -> Some (name ^ "*", o :: xs)
+  | _ -> None
+
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   only_looked_for callee args;
   match callee with
@@ -2696,6 +2751,15 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
   | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order
+  (* o.name(a, *xs): the values that are spread are given from where they are *)
+  | Builtin { bk = Dyn spec; _ } when spread_call spec args <> None ->
+    let spec, args = Option.get (spread_call spec args) in
+    (match (Semantic.Builtin_facts.call (Dyn spec) TAny e.loc args).e with
+     | Call (callee, args, order) -> lcall_k fx sx ~top { e with e = Call (callee, args, order) } callee args order
+     | _ -> internal "line %d: a call with values spread" e.loc.line)
+  (* the length of an object below list, or its truth: of the list it holds *)
+  | Builtin { bk = Dyn ("len" | "truth"); _ } when (match args with [ x ] -> boxed_here x && Known_classes.held (unboxed x).ty "__len__" (C.Id "") <> None | _ -> false) ->
+    lcall_k fx sx ~top e callee [ unboxed (List.hd args) ] order
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
@@ -2878,7 +2942,7 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
   | Call ((Ctor (c, _) as ctor), args, order) when c.value ->
     let pre, ce = lcall fx sx ~top:true x ctor args order in
     (match ce with C.Braced (_, xs) when decl -> (pre, C.Brace xs) | C.Braced (_, xs) -> (pre, C.Eq (C.Braced (None, xs))) | _ -> (pre, C.Eq ce))
-  | ListLit [] when decl -> ([], C.NoInit)
+  | ListLit [] when decl && not (to_fill x) -> ([], C.NoInit)
   | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) when decl -> ([], C.NoInit)
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in

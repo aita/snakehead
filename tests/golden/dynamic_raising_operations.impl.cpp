@@ -182,8 +182,21 @@ void t(Any name, Any g, tuple_of<Any> _dyn_a)
 // L23: def a1(x):
 Any a1(Any x)
 {
-    SNK_DEF("a1", 23, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return py::box(Int(1));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"a1", snk_file_, 23};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L24: if x: return 1
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(24);
     if (tmp_1) {
@@ -196,8 +209,21 @@ Any a1(Any x)
 // L26: def a2(x):
 Any a2(Any x)
 {
-    SNK_DEF("a2", 26, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return py::box(Int(1));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"a2", snk_file_, 26};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L27: if not x: raise KeyError("wrong")
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(27);
     if (!tmp_1) {
@@ -237,8 +263,21 @@ Any a4(Any x, Any y)
 // L31: def a5(x):
 SNK_SMALL Any a5(Any x)
 {
-    SNK_DEF("a5", 31, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return py::box(Int(1));
+            }
+            return py::box(Int(2));
+        }
+    }
+    static constexpr py::Function fn_{"a5", snk_file_, 31};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L31: return 1 if x else 2
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(31);
     return py::box(tmp_1 ? Int(1) : Int(2));
@@ -247,8 +286,32 @@ SNK_SMALL Any a5(Any x)
 // L32: def a6(x):
 Any a6(Any x)
 {
-    SNK_DEF("a6", 32, Any);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1)) {
+                break;
+            }
+            bool left_1 = false;
+            while (true) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                if (is_1) {
+                    return py::box(Int(3));
+                }
+                break;
+            }
+            if (left_1)
+                break;
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"a6", snk_file_, 32};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L33: while x: return 3
     while (true) {  SNK_GC();
         bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(33);
@@ -264,8 +327,21 @@ Any a6(Any x)
 // L35: def a7(x):
 SNK_SMALL void a7(Any x)
 {
-    SNK_DEF("a7", 35, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"a7", snk_file_, 35};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L36: assert x, "wrong"
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(36);
     if (!tmp_1) {
@@ -278,7 +354,8 @@ Any a8(Any x)
 {
     SNK_DEF("a8", 37, Any);
 
-    list<Any> comp;  SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(37);
@@ -296,8 +373,18 @@ Any a8(Any x)
 // L38: def a9(x):
 SNK_SMALL Any a9(Any x)
 {
-    SNK_DEF("a9", 38, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            return py::box(is_1);
+        }
+    }
+    static constexpr py::Function fn_{"a9", snk_file_, 38};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L38: return bool(x)
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(38);
     return py::box(tmp_1);
@@ -306,8 +393,21 @@ SNK_SMALL Any a9(Any x)
 // L39: def b1(x):
 void b1(Any x)
 {
-    SNK_DEF("b1", 39, void);  SNK_ROOTS((Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(x, size_1))
+                break;
+            if (size_1 == 0) {
+                break;
+            }
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"b1", snk_file_, 39};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
     // L40: if len(x) == 0: raise KeyError("wrong")
     Int tmp_1 = py::dyn::len(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     if (tmp_1 == 0) {
@@ -604,8 +704,24 @@ void d2(Any x, Any y)
 // L70: def d3(x):
 SNK_SMALL Any d3(Any x)
 {
-    SNK_DEF("d3", 70, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return py::box(false);
+            }
+            if (0 != 0) {
+                return py::box(false);
+            }
+            return py::box(true);
+        }
+    }
+    static constexpr py::Function fn_{"d3", snk_file_, 70};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L70: return not (x or 0)
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(70);
     return py::box(!(tmp_1 || 0 != 0));

@@ -64,7 +64,7 @@ inline bool snk_h_set_named{};
 void use(Int n, str name);
 
 // L71: def through(one: logging.Logger) -> None:
-SNK_SMALL void through(::snk::logging::Logger* one);
+void through(::snk::logging::Logger* one);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

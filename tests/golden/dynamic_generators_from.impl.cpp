@@ -899,10 +899,11 @@ void snk_h_top()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::box(py::init(py::make<Node>(), 1,
-            py::box(list<Any>{py::box(py::init(py::make<Node>(), 2, py::box(list<Any>()))),
+            py::box(list<Any>{py::box(py::init(py::make<Node>(), 2, py::box(list<Any>::to_fill()))),
             py::box(py::init(py::make<Node>(), 3,
             py::box(
-            list<Any>{py::box(py::init(py::make<Node>(), 4, py::box(list<Any>())))})))})))});
+            list<Any>{
+            py::box(py::init(py::make<Node>(), 4, py::box(list<Any>::to_fill())))})))})))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     py::print(tmp_1);  SNK_CHECK_GC(62);
     // L63: print(list(words("abc")))

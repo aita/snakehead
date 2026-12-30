@@ -11,6 +11,14 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 """
 
 import sys
+from typing import Any
+
+from snakehead.pragma import cpp
+
+
+# d[key] += n, 0 where d has no key
+@cpp("snakehead::dyn::bump", allocates="allocates")
+def _bump(d: Any, key: Any, n: Any, /) -> None: ...
 
 
 class DictBase:
@@ -409,6 +417,10 @@ class Counter(DictBase):
 
     def __getitem__(self, key):
         return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+
+    # self[key] += n, which the compiler calls for it (lower/known_classes.ml, bump)
+    def _snk_bump(self, key, n) -> None:
+        _bump(self._snk_d, key, n)
 
     def __missing__(self, key) -> object:
         "The count of elements not in the Counter is zero."

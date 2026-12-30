@@ -376,7 +376,7 @@ void buttons()
             py::host_none<controls::Button*>());  SNK_KEEP(longest_1); SNK_CHECK_GC(79);
     py::print(value_1, longest_1 == none);  SNK_CHECK_GC(79);
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::with_room(py::room_of(names));  SNK_KEEP(comp_3);
     for (str k : names) {  SNK_KEEP(k); SNK_GC_POLL(80);
         controls::Button* button_15 = py::host_call_allocating(
                 [](const auto& o, auto... a) { return o->button(a...); }, controls,

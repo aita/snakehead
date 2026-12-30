@@ -926,7 +926,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
                 SNK_LEAVE_PASS();
         indices = snk_h_comp_679_14;
         // L680: yield _as_tuple(*[pool[i] for i in indices])
-        snk_h_comp_680_21 = list<T>();
+        snk_h_comp_680_21 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_680_21_seq_1 = indices;
         snk_h_v_i_680_21_it_1 = snk_h_v_i_680_21_seq_1.begin();
         while (snk_h_v_i_680_21_it_1 != snk_h_v_i_680_21_seq_1.end()) {
@@ -990,7 +990,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             }
                     SNK_LEAVE_PASS();
             // L692: yield _as_tuple(*[pool[i] for i in indices])
-            snk_h_comp_692_25 = list<T>();
+            snk_h_comp_692_25 = list<T>::with_room(py::room_of(indices));
             snk_h_v_i_692_25_seq_1 = indices;
             snk_h_v_i_692_25_it_1 = snk_h_v_i_692_25_seq_1.begin();
             while (snk_h_v_i_692_25_it_1 != snk_h_v_i_692_25_seq_1.end()) {
@@ -1167,7 +1167,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
         }
         indices = snk_h_comp_709_14;
         // L710: yield _as_tuple(*[pool[i] for i in indices])
-        snk_h_comp_710_21 = list<T>();
+        snk_h_comp_710_21 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_710_21_seq_1 = indices;
         snk_h_v_i_710_21_it_1 = snk_h_v_i_710_21_seq_1.begin();
         while (snk_h_v_i_710_21_it_1 != snk_h_v_i_710_21_seq_1.end()) {
@@ -1225,7 +1225,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
             }
                     SNK_LEAVE_PASS();
             // L722: yield _as_tuple(*[pool[i] for i in indices])
-            snk_h_comp_722_25 = list<T>();
+            snk_h_comp_722_25 = list<T>::with_room(py::room_of(indices));
             snk_h_v_i_722_25_seq_1 = indices;
             snk_h_v_i_722_25_it_1 = snk_h_v_i_722_25_seq_1.begin();
             while (snk_h_v_i_722_25_it_1 != snk_h_v_i_722_25_seq_1.end()) {

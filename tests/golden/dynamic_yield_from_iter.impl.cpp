@@ -650,7 +650,7 @@ void snk_h_top()
             SNK_DROP(make_1, make_2, make_3, make_5, make_6, held54_2, held54, held62_2);
             SNK_DROP(held62_3, held62_4, held62_5, held62, tmp_1, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6); SNK_CHECK_GC(66);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_yield_from_iter::g);
             SNK_KEEP(loop_2); SNK_CHECK_GC(66);

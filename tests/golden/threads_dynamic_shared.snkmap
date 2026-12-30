@@ -160,23 +160,23 @@ f 191 292 50 look
 335 78 out.append(n > 0 or n == 0)
 f 296 337 72 step
 340 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
-360 0 
-365 11 SEEN = set()
+359 0 
+364 11 SEEN = set()
 367 12 OBJ = Thing()
 369 13 TABLE = {}
 372 14 KEYED = {}
-378 68 NUMBERS = iter([str(i) for i in range(4000)])
-389 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
-402 81 one_thread()
-403 82 bad = []
-406 83 out = []
-410 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
-425 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
-449 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
-471 87 for t in ts:
-479 88 t.start()
-484 89 for t in ts:
-493 90 t.join()
-500 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
-f 341 513 1 <module>
-517 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+376 68 NUMBERS = iter([str(i) for i in range(4000)])
+387 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
+400 81 one_thread()
+401 82 bad = []
+404 83 out = []
+408 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
+423 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
+447 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
+469 87 for t in ts:
+477 88 t.start()
+482 89 for t in ts:
+491 90 t.join()
+498 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
+f 341 511 1 <module>
+515 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,

@@ -1,89 +1,89 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-46 16 class DictBase:
+46 24 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-36 19 def __init__(self):
-41 20 self._snk_d = {}
-46 22 def _snk_held(self):
-48 23 return self._snk_d
-52 25 def __len__(self):
-57 26 return len(self._snk_d)
-62 28 def __iter__(self):
-67 29 return iter(self._snk_d)
-72 31 def __reversed__(self):
-77 32 return reversed(self._snk_d)
-82 34 def __contains__(self, key):
-87 35 return key in self._snk_d
-92 37 def __getitem__(self, key):
-97 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-113 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-118 41 raise KeyError(key)
-122 43 def __setitem__(self, key, value):
-126 44 self._snk_d[key] = value
-130 46 def __delitem__(self, key):
-134 47 del self._snk_d[key]
-138 49 def __eq__(self, other):
-143 50 if isinstance(other, DictBase):
-145 51 return self._snk_d == other._snk_held()
-154 52 if isinstance(other, dict):
-163 53 return self._snk_d == other
-167 54 return NotImplemented
-172 56 def keys(self):
-178 57 return self._snk_d.keys()
-185 59 def values(self):
-191 60 return self._snk_d.values()
-198 62 def items(self):
-204 63 return self._snk_d.items()
-211 65 def get(self, key, default=None):
-218 66 return self._snk_d.get(key, default)
-226 68 def setdefault(self, key, default=None):
-233 69 return self._snk_d.setdefault(key, default)
-241 71 def pop(self, key, *default):
-253 72 if default:
-256 73 return self._snk_d.pop(key, default[0])
-265 74 return self._snk_d.pop(key)
-270 76 def popitem(self):
-276 77 return self._snk_d.popitem()
-283 79 def clear(self):
-288 80 self._snk_d.clear()
-294 82 def update(self, /, *args, **kwds):
-301 83 self._snk_merge(self._snk_d, "update", args, kwds)
-305 85 def _snk_merge(self, d, what, args, kwds):
-309 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-316 87 if len(args) > 1:
-319 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-329 89 for other in args:
-332 90 _fill(d, other)
-338 91 for key in kwds:
-342 92 d[key] = kwds[key]
-354 95 def _fill(d, other):
-362 97 if isinstance(other, DictBase):
-364 98 d.update(other._snk_held())
-370 100 d.update(other)
-379 0 
-384 800 def update(self, other=(), /, **kwds):
-390 0 
-g 445
-g 448
-g 451
-g 454
-g 457
-g 460
-g 463
-g 466
-g 469
-g 472
-g 475
-g 478
-g 481
-g 484
-g 487
-g 492
+36 27 def __init__(self):
+41 28 self._snk_d = {}
+46 30 def _snk_held(self):
+48 31 return self._snk_d
+52 33 def __len__(self):
+64 34 return len(self._snk_d)
+69 36 def __iter__(self):
+74 37 return iter(self._snk_d)
+79 39 def __reversed__(self):
+84 40 return reversed(self._snk_d)
+89 42 def __contains__(self, key):
+101 43 return key in self._snk_d
+106 45 def __getitem__(self, key):
+131 46 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+147 48 def __missing__(self, key) -> object:   # (a subclass may give any value)
+152 49 raise KeyError(key)
+156 51 def __setitem__(self, key, value):
+160 52 self._snk_d[key] = value
+164 54 def __delitem__(self, key):
+168 55 del self._snk_d[key]
+172 57 def __eq__(self, other):
+177 58 if isinstance(other, DictBase):
+179 59 return self._snk_d == other._snk_held()
+188 60 if isinstance(other, dict):
+197 61 return self._snk_d == other
+201 62 return NotImplemented
+206 64 def keys(self):
+212 65 return self._snk_d.keys()
+219 67 def values(self):
+225 68 return self._snk_d.values()
+232 70 def items(self):
+238 71 return self._snk_d.items()
+245 73 def get(self, key, default=None):
+252 74 return self._snk_d.get(key, default)
+260 76 def setdefault(self, key, default=None):
+267 77 return self._snk_d.setdefault(key, default)
+275 79 def pop(self, key, *default):
+287 80 if default:
+290 81 return self._snk_d.pop(key, default[0])
+299 82 return self._snk_d.pop(key)
+304 84 def popitem(self):
+310 85 return self._snk_d.popitem()
+317 87 def clear(self):
+322 88 self._snk_d.clear()
+328 90 def update(self, /, *args, **kwds):
+335 91 self._snk_merge(self._snk_d, "update", args, kwds)
+339 93 def _snk_merge(self, d, what, args, kwds):
+343 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+350 95 if len(args) > 1:
+353 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+363 97 for other in args:
+366 98 _fill(d, other)
+372 99 for key in kwds:
+376 100 d[key] = kwds[key]
+388 103 def _fill(d, other):
+396 105 if isinstance(other, DictBase):
+398 106 d.update(other._snk_held())
+404 108 d.update(other)
+413 0 
+418 812 def update(self, other=(), /, **kwds):
+424 0 
+g 479
+g 482
+g 485
+g 488
+g 491
+g 494
 g 497
-g 501
-g 504
-g 507
+g 500
+g 503
+g 506
+g 509
 g 512
+g 515
+g 518
+g 521
+g 526
+g 531
+g 535
+g 538
+g 541
+g 546
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 10 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -161,73 +161,73 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 440 107 del self[key]
 446 109 def update(self, /, *args, **kwds):
 455 110 d = {}
-459 111 self._snk_merge(d, "update", args, kwds)
-463 112 for key in d:
-467 113 self[key] = d[key]
-474 116 def attributes_to_sort(of):
-479 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-482 118 d = _vars_in_any_order(of)
-485 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-500 122 def object_dict(of):
-506 123 if isinstance(of, type):
-511 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-514 125 _vars_in_any_order(of)   # (or its TypeError)
-518 126 if hasattr(type(of), "__slots__"):
-525 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-534 128 return ObjectDict(of)
-542 131 def object_dict_or(of, default, /):
-547 133 return object_dict(of) if hasattr(of, "__dict__") else default
-561 7 from _dyn_collections import DictBase
-g 624
-625 7 from _dyn_collections import DictBase
-g 627
-628 7 from _dyn_collections import DictBase
-g 630
-631 7 from _dyn_collections import DictBase
-g 633
-634 7 from _dyn_collections import DictBase
-g 636
-637 7 from _dyn_collections import DictBase
-g 639
-640 7 from _dyn_collections import DictBase
-g 642
-643 7 from _dyn_collections import DictBase
-g 645
-646 7 from _dyn_collections import DictBase
-g 648
-649 7 from _dyn_collections import DictBase
-g 651
-652 7 from _dyn_collections import DictBase
-g 654
-655 7 from _dyn_collections import DictBase
-g 657
-658 7 from _dyn_collections import DictBase
-g 661
-662 7 from _dyn_collections import DictBase
-g 664
-665 7 from _dyn_collections import DictBase
-g 667
-668 7 from _dyn_collections import DictBase
-g 670
-671 7 from _dyn_collections import DictBase
-g 673
-674 7 from _dyn_collections import DictBase
-g 676
-677 7 from _dyn_collections import DictBase
-g 679
-680 7 from _dyn_collections import DictBase
-g 682
-683 7 from _dyn_collections import DictBase
-g 685
-686 7 from _dyn_collections import DictBase
-g 690
-691 7 from _dyn_collections import DictBase
-g 694
-695 7 from _dyn_collections import DictBase
-g 697
-698 7 from _dyn_collections import DictBase
-g 700
-701 7 from _dyn_collections import DictBase
+458 111 self._snk_merge(d, "update", args, kwds)
+462 112 for key in d:
+466 113 self[key] = d[key]
+473 116 def attributes_to_sort(of):
+478 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+481 118 d = _vars_in_any_order(of)
+484 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+499 122 def object_dict(of):
+505 123 if isinstance(of, type):
+510 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+513 125 _vars_in_any_order(of)   # (or its TypeError)
+517 126 if hasattr(type(of), "__slots__"):
+524 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+533 128 return ObjectDict(of)
+541 131 def object_dict_or(of, default, /):
+546 133 return object_dict(of) if hasattr(of, "__dict__") else default
+560 7 from _dyn_collections import DictBase
+g 623
+624 7 from _dyn_collections import DictBase
+g 626
+627 7 from _dyn_collections import DictBase
+g 629
+630 7 from _dyn_collections import DictBase
+g 632
+633 7 from _dyn_collections import DictBase
+g 635
+636 7 from _dyn_collections import DictBase
+g 638
+639 7 from _dyn_collections import DictBase
+g 641
+642 7 from _dyn_collections import DictBase
+g 644
+645 7 from _dyn_collections import DictBase
+g 647
+648 7 from _dyn_collections import DictBase
+g 650
+651 7 from _dyn_collections import DictBase
+g 653
+654 7 from _dyn_collections import DictBase
+g 656
+657 7 from _dyn_collections import DictBase
+g 660
+661 7 from _dyn_collections import DictBase
+g 663
+664 7 from _dyn_collections import DictBase
+g 666
+667 7 from _dyn_collections import DictBase
+g 669
+670 7 from _dyn_collections import DictBase
+g 672
+673 7 from _dyn_collections import DictBase
+g 675
+676 7 from _dyn_collections import DictBase
+g 678
+679 7 from _dyn_collections import DictBase
+g 681
+682 7 from _dyn_collections import DictBase
+g 684
+685 7 from _dyn_collections import DictBase
+g 689
+690 7 from _dyn_collections import DictBase
+g 693
+694 7 from _dyn_collections import DictBase
+g 696
+697 7 from _dyn_collections import DictBase
+g 699
+700 7 from _dyn_collections import DictBase
 file dynamic_getattr_special.cppm dynamic_getattr_special.py
 33 6 class V:
 62 11 class Slots:
@@ -243,26 +243,26 @@ file dynamic_getattr_special.impl.cpp dynamic_getattr_special.py
 50 34 return self.__class__(self.x + by, y=self.y)
 f 43 65 33 moved
 68 15 def got(o):
-77 16 return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o, "__dict__", {})
-f 69 86 15 got
-89 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-110 0 
-113 12 __slots__ = ("a",)
-116 19 for v in [V(3), 3, "a", None, [1], Slots()]:
-131 20 print(got(v))
-135 21 v = V(4)
-139 22 print(getattr(v, "__class__") is V, getattr(v, "__class__")(5).n, getattr(v, "__dict__"))
-149 23 getattr(v, "__dict__")["m"] = 1
-154 24 getattr(v, "__dict__", None)["n"] = 7
-159 25 print(v.n, getattr(v, "m", None), sorted(getattr(v, "__dict__", None).items()))
-174 41 for p in (Point(1, 2), Named(3)):
-185 42 q = p.moved(1)
-190 43 print(type(q).__name__, q.x, q.y, p.__class__(9).x, p.__class__.__name__)
-f 90 222 1 <module>
-226 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 311
-312 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 354
-355 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 358
-359 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+76 16 return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o, "__dict__", {})
+f 69 84 15 got
+87 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+108 0 
+111 12 __slots__ = ("a",)
+114 19 for v in [V(3), 3, "a", None, [1], Slots()]:
+129 20 print(got(v))
+133 21 v = V(4)
+137 22 print(getattr(v, "__class__") is V, getattr(v, "__class__")(5).n, getattr(v, "__dict__"))
+147 23 getattr(v, "__dict__")["m"] = 1
+152 24 getattr(v, "__dict__", None)["n"] = 7
+157 25 print(v.n, getattr(v, "m", None), sorted(getattr(v, "__dict__", None).items()))
+172 41 for p in (Point(1, 2), Named(3)):
+183 42 q = p.moved(1)
+188 43 print(type(q).__name__, q.x, q.y, p.__class__(9).x, p.__class__.__name__)
+f 88 220 1 <module>
+224 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 309
+310 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 352
+353 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 356
+357 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""

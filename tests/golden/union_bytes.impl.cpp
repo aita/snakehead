@@ -145,7 +145,7 @@ void snk_h_top()
             Optional<bytes>{py::nothing}, Optional<bytes>{py::some, py::bytes_literal<"">()}});
             SNK_GC();
     // L39: print(xs, [repr(x) if x is not None else "-" for x in xs])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(union_bytes::xs));  SNK_KEEP(comp);
     {
         auto&& held = union_bytes::xs;  SNK_KEEP(held);
         for (Optional<bytes> x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(39);

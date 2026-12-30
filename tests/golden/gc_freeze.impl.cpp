@@ -398,7 +398,7 @@ void main()
     nodes.erase_slice(5, nullptr);  SNK_CHECK_GC(105);
     gc_freeze::churn();  SNK_CHECK(106);
     // L107: print([k.name for k in nodes], names(nodes[0]), line[0].name)
-    list<str> comp_7;  SNK_KEEP(comp_7);
+    list<str> comp_7 = list<str>::with_room(py::room_of(nodes));  SNK_KEEP(comp_7);
     for (Node* k_8 : nodes) {  SNK_KEEP(k_8); SNK_GC_POLL(107);
         comp_7.append(k_8->name);
     }

@@ -143,7 +143,7 @@ list<str> names(list<std::variant<Int, str>> xs)
     SNK_DEF("names", 60, list<str>);
 
     list<str> comp;
-    for (std::variant<Int, str> x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(61);
+    for (std::variant<Int, str> x : xs) {  SNK_POLL(61);
         // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
         std::variant<Int, str> part_typed = x;
         str part_type_name;
@@ -152,7 +152,7 @@ list<str> names(list<std::variant<Int, str>> xs)
         } else {
             part_type_name = "str";
         }
-        if (part_type_name != "str" || x == std::variant<Int, str>{std::in_place_index<1>, "b"}) {
+        if (part_type_name != "str" || x == "b") {  SNK_GC_WITH(xs, comp, x);
             // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
             std::variant<Int, str> part_typed_2 = x;
             str part_type_name_2;

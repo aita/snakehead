@@ -235,7 +235,7 @@ void main()
             len_of_comp += 1;
         }
     }
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(47);
         comp.append(x_2 * 2);
     }
@@ -275,7 +275,7 @@ void main()
     }
     py::print(sum_of_comp, max_of_comp, min_of_comp);  SNK_CHECK_GC(48);
     // L49: print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(49);
         comp_2.append(py::small(static_cast<std::int64_t>(x_6.low_bits() & 3ULL)));
     }
@@ -379,13 +379,13 @@ void main()
     }
     py::print(comp_12);  SNK_GC();
     // L55: print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
-    list<str> comp_13;  SNK_KEEP(comp_13);
+    list<str> comp_13 = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp_13);
     for (Int x_15 : xs) {  SNK_KEEP(x_15); SNK_GC_POLL(55);
         str tmp_1 = py::to_str(x_15);  SNK_CHECK(55);
         comp_13.append(tmp_1);
     }
     str snk_u = str("-").join(comp_13);  SNK_KEEP(snk_u); SNK_DROP(comp_13); SNK_GC();
-    list<Int> comp_14;  SNK_KEEP(comp_14);
+    list<Int> comp_14 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_14);
     for (Int x_16 : xs) {  SNK_KEEP(x_16); SNK_GC_POLL(55);
         comp_14.append(x_16 + 1);
     }
@@ -434,13 +434,13 @@ void main()
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
     list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
     if (n > 2) {
-        list<Int> comp_18;  SNK_KEEP(comp_18);
+        list<Int> comp_18 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_18);
         for (Int x_18 : xs) {  SNK_KEEP(x_18); SNK_GC_POLL(62);
             comp_18.append(x_18);
         }
         value_1 = comp_18;  SNK_KEEP(value_1); SNK_DROP(comp_18);
     } else {
-        list<Int> comp_19;  SNK_KEEP(comp_19);
+        list<Int> comp_19 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_19);
         for (Int x_19 : xs) {  SNK_KEEP(x_19); SNK_GC_POLL(62);
             Int noisy_4 = comprehensions::noisy(x_19);  SNK_CHECK(62);
             comp_19.append(noisy_4);
@@ -548,7 +548,7 @@ void main()
     list<Int> big_1 = b->big();  SNK_KEEP(big_1); SNK_CHECK(82);
     Int count_1 = b->count(2);  SNK_KEEP(count_1); SNK_DROP(b); SNK_CHECK(82);
     list<Int> comp_26;  SNK_KEEP(comp_26);
-    list<P*> comp_27;  SNK_KEEP(comp_27);
+    list<P*> comp_27 = list<P*>::with_room(py::room_of(ws));  SNK_KEEP(comp_27);
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);
         comp_27.append(py::init_rooted(py::make<P>(), x_25));
     }

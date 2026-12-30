@@ -46,7 +46,8 @@ void snk_h_top()
     //         math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
     Any held5 = dynamic_math_prod::p(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}));
             SNK_KEEP(held5); SNK_CHECK_GC(5);
-    Any held5_2 = dynamic_math_prod::p(py::box(list<Any>()));  SNK_KEEP(held5_2); SNK_CHECK_GC(5);
+    Any held5_2 = dynamic_math_prod::p(py::box(list<Any>::to_fill()));
+            SNK_KEEP(held5_2); SNK_CHECK_GC(5);
     Any held5_3 = dynamic_math_prod::p(py::box(list<Any>{py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(held5_3); SNK_CHECK_GC(5);
     Int held5_4 = ::snk::math::prod<Int>(py::iter_list(list<Int>{1, 2, 3}), 1);

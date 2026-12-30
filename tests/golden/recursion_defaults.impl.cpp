@@ -9,6 +9,7 @@
 //         tuple that grows.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -92,7 +93,8 @@ Any through(Int x, Any acc)
 Any grown(Any xs, Any acc)
 {
     SNK_DEF_RECURSIVE("grown", 11, Any);
-    SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    SNK_ROOTS(xs, acc, (Any) value_1, (Any) value_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+            (Any) tmp_6);
 
     // L11: ()
 
@@ -100,21 +102,36 @@ Any grown(Any xs, Any acc)
     if (tmp_1) {
         acc = recursion_defaults::snk_u_Zudyndef_grownZd_acc;  SNK_KEEP(acc);
     }
-    // L12: return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-    bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
     Any value_1;  SNK_KEEP(value_1);
-    if (!tmp_2) {
-        value_1 = acc;  SNK_KEEP(value_1);
-    } else {
-        Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-        Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
-        Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(12);
-        Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
-        value_1 = grown_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(xs, is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = acc;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
+        Any value_2;  SNK_KEEP(value_2);
+        if (!tmp_2) {
+            value_2 = acc;  SNK_KEEP(value_2);
+        } else {
+            Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+            Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
+                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+            Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
+                    SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(12);
+            Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
+            value_2 = grown_1;  SNK_KEEP(value_2);
+        }
+        value_1 = value_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }

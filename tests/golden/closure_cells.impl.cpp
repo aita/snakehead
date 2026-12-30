@@ -255,7 +255,7 @@ list<str> greet_all(list<str> names)
     SNK_DEF("greet_all", 66, list<str>);
 
     fn<str(str, str, Int)> greet = greet_closure_6{};
-    list<str> out_;
+    list<str> out_ = list<str>::with_room(py::room_of(names));
             SNK_ROOTS(names, greet, out_, (str) n, (str) result_2, (str) result_3, (str) result_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(70);
         // L71: out.append(greet(n))

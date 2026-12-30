@@ -251,7 +251,7 @@ void change(Any l, std::variant<double, Int> n)
     py::print(l);  SNK_CHECK_GC(36);
     py::dyn::run(py::dyn::Op(47), "", {l, py::box(Int(1)), py::box(Int(2)), Any()});
             SNK_CHECK_GC(37);
-    py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(-1))});  SNK_CHECK_GC(38);
+    py::dyn::delitem(l, py::box(Int(-1)));  SNK_CHECK_GC(38);
     py::print(l);  SNK_CHECK_GC(39);
     py::dyn::callmethod(site_insert_1, l,
             {py::box(Int(-100)), std::visit([](const auto& v) { return py::box(v); }, n)});

@@ -4,58 +4,58 @@ file dynamic_methods_give_family.cppm dynamic_methods_give_family.py
 44 14 class Text(Value):
 56 20 class Record(Value):
 file dynamic_methods_give_family.impl.cpp dynamic_methods_give_family.py
-24 15 def __init__(self, text):
-28 16 super().__init__()
-29 17 self.text = text
-f 25 30 15 __init__
-33 21 def __init__(self, items):
-37 22 super().__init__()
-38 23 self.items = items
-f 34 39 21 __init__
-42 25 def as_object(self):
-44 26 return self
-48 28 def other(self):
-53 29 return Record({"other": self})
-f 49 57 28 other
-60 31 def names(self):
-65 32 return sorted(self.items)
-f 61 68 31 names
-71 4 def __init__(self):
-75 5 self.up = None
-f 72 76 4 __init__
-79 7 def as_object(self):
-84 8 raise ValueError("no object")
-f 80 85 7 as_object
-88 10 def other(self):
-93 11 return Record({})
-f 89 96 10 other
-99 35 def show(kept, k):
-107 36 o = kept.get(k)
-108 37 try:
-110 38 print(o.as_object().names())
-l 109 117
-118 40 print("ValueError", e)
-l 118 119
-121 41 print(o.other().names())
-f 100 128 35 show
-131 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-151 45 for k in ("t", "r"):
-157 46 show(found, k)
-f 132 162 1 <module>
-166 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 231
-232 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 234
-235 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 237
-238 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+25 15 def __init__(self, text):
+38 16 super().__init__()
+39 17 self.text = text
+f 26 40 15 __init__
+43 21 def __init__(self, items):
+56 22 super().__init__()
+57 23 self.items = items
+f 44 58 21 __init__
+61 25 def as_object(self):
+63 26 return self
+67 28 def other(self):
+72 29 return Record({"other": self})
+f 68 76 28 other
+79 31 def names(self):
+84 32 return sorted(self.items)
+f 80 87 31 names
+90 4 def __init__(self):
+94 5 self.up = None
+f 91 95 4 __init__
+98 7 def as_object(self):
+103 8 raise ValueError("no object")
+f 99 104 7 as_object
+107 10 def other(self):
+112 11 return Record({})
+f 108 115 10 other
+118 35 def show(kept, k):
+126 36 o = kept.get(k)
+127 37 try:
+129 38 print(o.as_object().names())
+l 128 136
+137 40 print("ValueError", e)
+l 137 138
+140 41 print(o.other().names())
+f 119 147 35 show
+150 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+170 45 for k in ("t", "r"):
+176 46 show(found, k)
+f 151 181 1 <module>
+185 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 250
+251 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 253
+254 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 g 256
 257 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 g 275
 276 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 278
-279 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 281
-282 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 284
-285 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 294
+295 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 297
+298 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 300
+301 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 303
+304 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}

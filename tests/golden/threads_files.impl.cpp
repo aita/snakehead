@@ -448,7 +448,7 @@ void main()
         o->join(Optional<double>{py::nothing});  SNK_CHECK(100);
     }
     // L101: print([o.total for o in own], sorted(os.listdir(ROOT)))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(own));  SNK_KEEP(comp_5);
     const bool own_own_1 = own.unshared();
     const bool comp_own_1_3 = comp_5.unshared();
     for (Own* o_2 : own.each_asked(own_own_1)) {  SNK_KEEP(o_2); SNK_GC_POLL(101);

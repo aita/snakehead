@@ -1,0 +1,57 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[dynamic_quick_functions.py]
+Vec.__init__: noraise; noalloc
+Vec.dot: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 runs a dynamic operation, which may do anything
+Vec.scale: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
+Vec.length: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 calls Vec.dot, which runs a dynamic operation, which may do anything (line 14)
+Vec.unit: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 calls Vec.length, which calls Vec.dot, which runs a dynamic operation, which may do anything (line 14)
+Vec.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
+Vec.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
+Vec.move: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
+Vec.kind: noraise; noalloc
+Vec.told: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 39 runs a dynamic operation, which may do anything
+Loud.kind: noraise; noalloc
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
+fails_late: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 runs a dynamic operation, which may do anything
+Shape.__init__: noraise; noalloc
+Disc.hit: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 runs a dynamic operation, which may do anything
+Box.hit: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 108 runs a dynamic operation, which may do anything
+Odd.hit: noraise; noalloc
+first: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 122 runs a dynamic operation, which may do anything
+any_hit: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 132 runs a dynamic operation, which may do anything
+counted: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 152 runs a dynamic operation, which may do anything
+Edge.__init__: noraise; noalloc
+Edge.out: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 173 runs a dynamic operation, which may do anything
+Edge.into: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 178 runs a dynamic operation, which may do anything
+Edge.carry: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 183 calls Edge.out, which runs a dynamic operation, which may do anything (line 173)
+deep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 195 runs a dynamic operation, which may do anything
+Put.__init__: noraise; noalloc
+Put.put: noraise; may allocate: line 209 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Put.get: noraise; may allocate: line 212 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+put_two: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 216 runs a dynamic operation, which may do anything
+put_one: noraise; may allocate: line 220 calls Put.put, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 209)
+get_three: noraise; may allocate: line 224 calls Put.get, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 212)
+get_two: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 228 runs a dynamic operation, which may do anything
+tells: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 233 runs a dynamic operation, which may do anything
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 makes an object of what it stores as Any, which allocates
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which makes an object of what it stores as Any, which allocates (line 60)
+lambda (line 67): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 allocates a Vec object (it escapes: passed to Vec.__add__, which keeps it at line 67)
+lambda (line 67): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 allocates a Vec object (it escapes: passed to Vec.__add__, which keeps it at line 67)
+lambda (line 67): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 allocates a Vec object (it escapes: passed to Vec.__add__, which keeps it at line 67)
+lambda (line 68): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 68 allocates a Vec object (it escapes: compared by an __eq__ or __ne__ that keeps it at line 68)
+lambda (line 78): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 78): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 78): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 82): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 82): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 82): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 87): noraise; noalloc
+lambda (line 90): noraise; noalloc
+lambda (line 190): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 190): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 190): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 191): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 191): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+lambda (line 191): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc

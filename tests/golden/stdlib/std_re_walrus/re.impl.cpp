@@ -180,7 +180,7 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<str>) _findall_texts_1,
                     (str) text, (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
     if (this->groups <= 1) {
@@ -210,7 +210,7 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<bytes>) _findall_texts_1,
                     (bytes) text, (list<tuple_of<bytes>>) _findall_groups_1,
                     (tuple_of<bytes>) groups);

@@ -136,14 +136,14 @@ void main()
         }
     }
     // L68: print(total, [p.n for p in KEPT], [p.n for p in nodes])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(value_operator_keeps::KEPT));  SNK_KEEP(comp);
     {
         auto&& held = value_operator_keeps::KEPT;  SNK_KEEP(held);
         for (Node* p : held) {  SNK_KEEP(p); SNK_GC_POLL(68);
             comp.append(p->n);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp_2);
     for (Node* p_2 : nodes) {  SNK_KEEP(p_2); SNK_GC_POLL(68);
         comp_2.append(p_2->n);
     }

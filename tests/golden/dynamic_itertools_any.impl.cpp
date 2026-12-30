@@ -320,7 +320,7 @@ void snk_h_top()
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(8);
     Any held8_5 = py::dyn::box_copy(comp_4);  SNK_KEEP(held8_5); SNK_CHECK_GC(8);
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     list<Iterator<Any>*> tee_1 = ::snk::itertools::tee<Any>(
             py::make<dynamic_itertools_any::f>(
             py::box(list<Any>{py::box(Int(1)), py::box(str("z"))})), 2);

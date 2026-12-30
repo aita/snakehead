@@ -128,7 +128,7 @@ void g()
     } SNK_END_GUARD  SNK_DROP(up); SNK_PASS();
     SNK_TRY {
         // L42: print([e for _ in range(2)])
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t ZuZu42_14 = 0; ZuZu42_14 < 2; ZuZu42_14++) {  SNK_GC();
             Any tmp_1 = py::dyn::bound(e->value, "e");  SNK_CHECK(42);
             comp.append(tmp_1);  SNK_CHECK(42);

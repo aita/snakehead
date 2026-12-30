@@ -175,7 +175,7 @@ void snk_h_top()
             py::box(&Goes::descriptor), py::box(&Both::descriptor)});  SNK_GC();
     // L80: values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop,
     //         Nominal)] + [NominalX(1), 5, "x", None, [1]]
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(&Empty::descriptor), py::box(&WithX::descriptor),
                 py::box(&ClassX::descriptor), py::box(&PropX::descriptor),
@@ -200,7 +200,7 @@ void snk_h_top()
             // L82: print(p.__name__, [isinstance(v, p) for v in values])
             Any p_1 = dynamic_protocol_values::p;  SNK_KEEP(p_1);
             Any held82 = py::dyn::getattr(site_name_1, p_1);  SNK_KEEP(held82); SNK_CHECK(82);
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             list<Any> values_1 = dynamic_protocol_values::values;  SNK_KEEP(values_1);
             for (Any v : values_1) {  SNK_KEEP(v); SNK_GC_POLL(82);
                 Any p_2 = dynamic_protocol_values::p;  SNK_KEEP(p_2);
@@ -229,7 +229,7 @@ void snk_h_top()
     }
     py::print(comp_3.count(true));  SNK_CHECK_GC(83);
     // L84: print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     {
         auto&& held_4 = list<Any>{py::box(&Nominal::descriptor), py::box(&NominalX::descriptor),
                 py::box(&Goes::descriptor)};  SNK_KEEP(held_4); SNK_GC();

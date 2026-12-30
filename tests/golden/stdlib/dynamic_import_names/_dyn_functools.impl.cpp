@@ -41,7 +41,7 @@ SNK_SMALL void singledispatch::init_(Any func)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     this->snk_u_ZuZuwrapped_Zu = py::stored<Any>(this, func);
-            SNK_ROOTS_IN(py::ctx(), this, func, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), this, func, (Any) tmp_1, (Any) tmp_2);
     // L164: self.__name__ = func.__name__
     Any tmp_1 = py::dyn::is_exactly<singledispatch>(func)
             ? py::dyn::as_a<singledispatch>(func)->snk_u_ZuZuname_Zu
@@ -50,11 +50,10 @@ SNK_SMALL void singledispatch::init_(Any func)
     // L165: self.registry = {object: func}
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
             SNK_KEEP(tmp_2); SNK_CHECK(165);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_2, func});
-            SNK_KEEP(tmp_3); SNK_CHECK(165);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_2, func});  SNK_CHECK(165);
     this->registry = py::stored<Any>(this, tmp_3);
     // L166: self._snk_found = {}
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(166);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(166);
     this->_snk_found = py::stored<Any>(this, tmp_4);
 }
 

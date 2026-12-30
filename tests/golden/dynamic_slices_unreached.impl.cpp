@@ -26,9 +26,9 @@ constexpr const char* snk_file_ = "dynamic_slices_unreached.py";
 // L6: def __init__(self, items=None):
 SNK_SMALL void H::init_(Any items)
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->h = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->h = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L9: def __setitem__(self, name, val):
@@ -45,7 +45,7 @@ void H::clear(Any name)
 {
     SNK_DEF("clear", 11, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any kv;  SNK_ROOTS(this, name, comp, kv, (py::dyn::Loop) loop_1);
     // L12: [kv for kv in self.h if kv != name]
     py::dyn::Loop loop_1 = py::dyn::loop(this->h);  SNK_KEEP(loop_1); SNK_CHECK_GC(12);

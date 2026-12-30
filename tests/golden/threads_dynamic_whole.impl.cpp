@@ -159,11 +159,11 @@ Any lambda_closure_0::operator()(Any d)
 
 Any lambda_closure_1::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 54, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 54, Any);
 
     // L54: d | {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-    Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_CHECK(54);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(54);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
     return tmp_2;
 }
 
@@ -214,7 +214,7 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
         //          torn.append(sizes)
         bool comp = false;
         const bool sizes_own_1 = sizes.unshared();
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::with_room(py::room_of(sizes));  SNK_KEEP(comp_2);
         const bool comp_own_1 = comp_2.unshared();
         for (Int n : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(n); SNK_GC_POLL(52);
             comp_2.append(py::small(static_cast<std::int64_t>(n.low_bits() & 63ULL)),
@@ -343,7 +343,7 @@ void whole()
 // threads_dynamic_whole.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();  SNK_GC();
     py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(py::dyn::unbound()));
@@ -351,9 +351,8 @@ void snk_h_top()
     py::store_global(threads_dynamic_whole::ONES, py::stored_global<list<Int>>(list<Int>()));
             SNK_GC();
     // L33: TABLE = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(33);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(33);
+    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));  SNK_CHECK(33);
 
     threads_dynamic_whole::main();  SNK_CHECK(69);
     threads_dynamic_whole::whole();  SNK_CHECK(70);

@@ -389,11 +389,11 @@ void held()
     a = py::init(py::make<Node>(), 3, py::init(py::make<Node>(), 4, nullptr));  SNK_KEEP(a);
     list<Node*> nodes{held_read112_13, a, a};  SNK_KEEP(nodes);
     // L113: print([n.v for n in nodes], [n.next is None for n in nodes])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp);
     for (Node* n : nodes) {  SNK_KEEP(n); SNK_GC_POLL(113);
         comp.append(n->v);
     }
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(nodes));  SNK_KEEP(comp_2);
     for (Node* n_2 : nodes) {  SNK_KEEP(n_2); SNK_GC_POLL(113);
         comp_2.append(n_2->next == none);
     }
@@ -407,7 +407,7 @@ void held()
     list<Node*> ys = held_read115_9 + xs + xs;
             SNK_KEEP(ys); SNK_DROP(held_read115_9, xs); SNK_GC();
     // L116: print([n.v for n in ys])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(ys));  SNK_KEEP(comp_3);
     for (Node* n_3 : ys) {  SNK_KEEP(n_3); SNK_GC_POLL(116);
         comp_3.append(n_3->v);
     }

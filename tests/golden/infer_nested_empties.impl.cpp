@@ -187,7 +187,7 @@ list<list<Int>> rows(Int n)
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_ROOTS(m, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) j_from_1, (Int) j_to_1, (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
+                    (Int) j_from_2, (Int) j_to_2, (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -197,15 +197,15 @@ list<list<Int>> rows(Int n)
             m.append(list<Int>());
             // L61: for j in range(i):
             //          m[i].append(j)
-            Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-            Int j_to_1 = i_big_1;  SNK_KEEP(j_to_1);
+            Int j_from_2 = Int(0);  SNK_KEEP(j_from_2);
+            Int j_to_2 = i_big_1;  SNK_KEEP(j_to_2);
             std::int64_t j_a_1 = 0;
             std::int64_t j_b_1 = 0;
             bool j_cut_1 = false;
-            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                    SNK_KEEP(j_from_1, j_to_1);
+            py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+                    SNK_KEEP(j_from_2, j_to_2);
             {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                         SNK_KEEP(j_range_1);
                 Int j_big_1;  SNK_KEEP(j_big_1);
                 for (; j_range_1.next(j_big_1); ) {

@@ -257,7 +257,7 @@ void comp_variable()
 
     std::int64_t j_32_8 = 7;
     list<Int> xs{1, 2, 3};
-    list<Int> comp;  SNK_ROOTS(xs, comp, (Int) j);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) j);
     for (Int j : xs) {  SNK_KEEP(j); SNK_GC_POLL(32);
         comp.append(j * py::small(j_32_8));
     }
@@ -493,7 +493,7 @@ void new_spellings()
     auto& [snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
             snk_u_ZuZusnk_v_x_120_8] = held;
     list<Int> xs{1, 2, 3};
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<Int>) xs, (list<Int>) comp, (Int) x);
             SNK_KEEP(held, xs, comp);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(120);

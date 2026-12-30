@@ -97,7 +97,8 @@ void snk_h_top()
             list<fn<bool()>>{callable_module_function::yes, callable_module_function::no});
     callable_module_function::fs.append(callable_module_function::yes);
     // L49: print([f() for f in fs])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(callable_module_function::fs));
+            SNK_KEEP(comp);
     {
         auto&& held = callable_module_function::fs;  SNK_KEEP(held);
         for (fn<bool()> f : held) {  SNK_KEEP(f); SNK_GC_POLL(49);

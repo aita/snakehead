@@ -131,8 +131,30 @@ Int f(Int x)
 // L11: def keep(x):
 SNK_SMALL bool keep(Int x)
 {
-    SNK_DEF("keep", 11, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(x, x_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mod(x_1, 3, n_1))
+                break;
+            if (n_1 == 0) {
+                break;
+            }
+            if (x_1 == 8) {
+                break;
+            }
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(x_1, 10, n_2))
+                break;
+            return n_2 != 10;
+        }
+    }
+    static constexpr py::Function fn_{"keep", snk_file_, 11};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L12: return f(x) != 10
     Int f_1 = dynamic_map_function_stops::f(x);  SNK_CHECK(12);
     return f_1 != 10;
@@ -146,12 +168,12 @@ void drain(Iterator<Int>* it)
     for (std::int64_t _ = 0; _ < 16; _++) {  SNK_GC();
         SNK_TRY {
             // L26: print(next(it), end=" ")
-            Int tmp_1 = py::next_or_stop(it);  SNK_CHECK(26);
-            py::print_with(" ", " ", tmp_1);  SNK_CHECK(26);
+            Int tmp_7 = py::next_or_stop(it);  SNK_CHECK(26);
+            py::print_with(" ", " ", tmp_7);  SNK_CHECK(26);
         } SNK_EXCEPT(StopIteration, e) {
             // L28: print(repr(e), end=" ")
-            str tmp_2 = py::exception_repr(e);  SNK_CHECK(28);
-            py::print_with(" ", " ", tmp_2);  SNK_CHECK(28);
+            str tmp_8 = py::exception_repr(e);  SNK_CHECK(28);
+            py::print_with(" ", " ", tmp_8);  SNK_CHECK(28);
         } SNK_END_TRY
     }
             SNK_DROP(it);

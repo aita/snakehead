@@ -42,7 +42,7 @@ Any Box::step(Any k)
     py::store(this, this->v, py::stored<Any>(this, k));
             SNK_ROOTS(this, k, (Any) tmp_1, (Any) value_1, (list<Any>) tmp_4, (Any) part_index,
                     (Int) value_2, (Any) tmp_6, (Int) part_index_result, (list<Any>) tmp_8,
-                    (Any) tmp_9, (Any) part_index_2, (Int) value_3, (Any) tmp_11);
+                    (Any) tmp_9, (Any) part_index_2, (Int) value_4, (Any) tmp_11);
     // L16: self.items[k % 4] = k if k % 2 else float(k)
     Any tmp_1 = py::dyn::mod(k, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(16);
@@ -73,18 +73,18 @@ Any Box::step(Any k)
     Any tmp_9 = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(17);
     Any part_index_2 = py::dyn::mod(tmp_9, py::box(Int(4)));
             SNK_KEEP(part_index_2); SNK_CHECK_GC(17);
-    Int value_3;  SNK_KEEP(value_3);
+    Int value_4;  SNK_KEEP(value_4);
     if (py::any_is_int(part_index_2)) {
         Int tmp_10 = py::dyn::to_int(part_index_2);  SNK_CHECK(17);
-        value_3 = tmp_10;  SNK_KEEP(value_3);
+        value_4 = tmp_10;  SNK_KEEP(value_4);
     } else {
         Any tmp_11 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_index_2, py::box(str("list"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
         Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(17);
-        value_3 = tmp_12;  SNK_KEEP(value_3);
+        value_4 = tmp_12;  SNK_KEEP(value_4);
     }
             SNK_DROP(k, part_index, part_index_2, tmp_1, tmp_4, tmp_9, value_1); SNK_GC();
-    Int part_index_result_2 = value_3;
+    Int part_index_result_2 = value_4;
     Any item_1{};
     SNK_REQUIRE(tmp_8.item(part_index_result_2, item_1), 17);
     return item_1;

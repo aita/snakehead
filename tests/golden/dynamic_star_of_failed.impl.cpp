@@ -29,7 +29,7 @@ list<Any> parts(str s)
     SNK_DEF("parts", 6, list<Any>);
 
     Any rest = py::dyn::unbound();
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     std::variant<Int, str> n = std::variant<Int, str>{std::in_place_index<0>, 1};
     n = std::variant<Int, str>{std::in_place_index<1>, "|"};
             SNK_ROOTS(s, rest, out_, n, (list<str>) tmp_1, (py::shadow::ErasedWide) held,

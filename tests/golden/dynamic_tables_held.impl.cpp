@@ -62,7 +62,7 @@ void snk_h_top()
                     (Any) item37_4, (Any) tmp_39, (py::dyn::Loop) loop_1, (Any) k_1, (Any) v_1,
                     (Any) held38, (Any) item_2, (list<Int>) snk_u, (Any) tmp_42, (Int) tmp_44),
                     ((Any) tmp_45, (Any) held45, (Any) item_3, (Any) held45_2, (Any) item_4,
-                    (Any) snk_u_1, (Any) tmp_47, (Any) object48_0, (Any) aug_item48_0, (Any) tmp_48,
+                    (Any) snk_u_1, (Any) tmp_47, (Any) object48_0, (Any) tmp_48,
                     (dict<Int, Int>) item_5, (Any) tmp_49, (Any) item_6, (Any) held51, (Any) tmp_51,
                     (Any) held51_2, (Any) held51_3, (Any) held51_4, (py::dyn::Loop) loop_2,
                     (Any) pair_1, (Any) tmp_53, (dict<str, Int>) held56, (Any) held56_2));
@@ -244,8 +244,7 @@ void snk_h_top()
         py::print_in_turn(k_1, held38);  SNK_DROP(k_1, held38); SNK_CHECK(38);
     }
             SNK_KEEP(item37_4); SNK_CHECK_GC(37);
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_tables_held::d, py::box(str("b"))});
-            SNK_CHECK_GC(39);
+    py::dyn::delitem(dynamic_tables_held::d, py::box(str("b")));  SNK_CHECK_GC(39);
     // L40: print(index, "b" in d)
     bool tmp_40 = py::dyn::is_in(py::box(str("b")), dynamic_tables_held::d);  SNK_CHECK_GC(40);
     py::print(dynamic_tables_held::index, tmp_40);  SNK_CHECK_GC(40);
@@ -283,11 +282,8 @@ void snk_h_top()
     py::dyn::setitem(tmp_47, py::box(Int(5)), snk_u_1);  SNK_CHECK_GC(47);
     Any object48_0 = py::dyn::getitem(dynamic_tables_held::n, py::box(str("k")));
             SNK_KEEP(object48_0); SNK_CHECK_GC(48);
-    Any aug_item48_0 = py::dyn::getitem(object48_0, py::box(Int(1)));
-            SNK_KEEP(aug_item48_0); SNK_CHECK_GC(48);
-    aug_item48_0 = py::dyn::iadd(aug_item48_0, py::box(Int(1)));
-            SNK_KEEP(aug_item48_0); SNK_CHECK_GC(48);
-    py::dyn::setitem(object48_0, py::box(Int(1)), aug_item48_0);  SNK_CHECK_GC(48);
+    py::dyn::aug_item(py::dyn::Op(50), object48_0, py::box(Int(1)), py::box(Int(1)));
+            SNK_CHECK_GC(48);
     // L49: print(nested, n["m"] is nested["m"], n)
     Any tmp_48 = py::dyn::getitem(dynamic_tables_held::n, py::box(str("m")));
             SNK_KEEP(tmp_48); SNK_CHECK_GC(49);
@@ -309,14 +305,14 @@ void snk_h_top()
     Any held51_3 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_tables_held::t});
             SNK_KEEP(held51_3);
             SNK_DROP(item_1, item_2, item_3, item_4, item_5, item_6, loads_1, loop_1);
-            SNK_DROP(aug_item48_0, held24_2, held24_3, held24, held24_4, held25_2, held25);
-            SNK_DROP(held34_4, held34_5, held34, held36_2, held36_3, held36, held45_2, held45);
-            SNK_DROP(item37_4, object48_0, snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_36, tmp_37);
-            SNK_DROP(tmp_38, tmp_39, tmp_4, tmp_42, tmp_45, tmp_47, tmp_48, tmp_49);
-            SNK_DROP(tmp_5, tmp_51, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(51);
+            SNK_DROP(held24_2, held24_3, held24, held24_4, held25_2, held25, held34_4, held34_5);
+            SNK_DROP(held34, held36_2, held36_3, held36, held45_2, held45, item37_4, object48_0);
+            SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
+            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_36, tmp_37, tmp_38, tmp_39);
+            SNK_DROP(tmp_4, tmp_42, tmp_45, tmp_47, tmp_48, tmp_49, tmp_5, tmp_51);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(51);
     Any held51_4 = dynamic_tables_held::t;  SNK_KEEP(held51_4);
     py::print_in_turn(held51, held51_2, held51_3, held51_4);
             SNK_DROP(held51_2, held51_3, held51_4, held51); SNK_CHECK_GC(51);

@@ -4,29 +4,29 @@ file dynamic_top_lambdas.cppm dynamic_top_lambdas.py
 41 12 class D:
 62 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
 file dynamic_top_lambdas.impl.cpp dynamic_top_lambdas.py
-24 8 def go(self, n: Any) -> Any:
-26 9 return ("C", n)
-30 13 def ho(self, n):
-32 14 return call(self, n)
-36 16 def last(self, n):
-38 17 return ("D", n)
-42 20 def call(o, n):
-44 21 return o.last(n + 1)
-47 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-f 48 54 24 <lambda>
-f 57 63 24 <lambda>
-f 66 72 24 <lambda>
-f 75 81 24 <lambda>
-g 95
-96 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 100
-101 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-111 25 print(t())
-f 85 116 1 <module>
-120 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 174
-175 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 189
-190 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 193
-194 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+25 8 def go(self, n: Any) -> Any:
+27 9 return ("C", n)
+31 13 def ho(self, n):
+43 14 return call(self, n)
+47 16 def last(self, n):
+49 17 return ("D", n)
+53 20 def call(o, n):
+65 21 return o.last(n + 1)
+68 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+f 69 75 24 <lambda>
+f 78 84 24 <lambda>
+f 87 93 24 <lambda>
+f 96 102 24 <lambda>
+g 116
+117 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 121
+122 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+132 25 print(t())
+f 106 137 1 <module>
+141 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 195
+196 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 210
+211 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 214
+215 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:

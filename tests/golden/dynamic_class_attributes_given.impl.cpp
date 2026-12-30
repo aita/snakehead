@@ -118,7 +118,8 @@ const py::Descriptor* Model_4::build()
 
     static constinit const py::dyn::Site site_fields_1{"fields"};
     static constinit const py::dyn::Site site_make_1{"make"};
-    list<Any> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (str) k, (Any) tmp_3);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (str) k, (Any) tmp_3);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(52);
@@ -219,7 +220,8 @@ list<Any> each(list<const py::Descriptor*> cs)
     SNK_DEF("each", 44, list<Any>);
 
     static constinit const py::dyn::Site site_total_1{"total"};
-    list<Any> comp;  SNK_ROOTS(cs, comp, (const py::Descriptor*) c);
+    list<Any> comp = list<Any>::with_room(py::room_of(cs));
+            SNK_ROOTS(cs, comp, (const py::Descriptor*) c);
     for (const py::Descriptor* c : cs) {  SNK_KEEP(c); SNK_GC_POLL(44);
         // L44: [c.total for c in cs]
         Any tmp_1 = py::dyn::getattr(site_total_1, py::box(c));  SNK_CHECK(44);
@@ -392,7 +394,7 @@ void snk_h_top()
             SNK_KEEP(held27_3); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3);  SNK_CHECK_GC(27);
     // L31: items = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(31);
     dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items = py::stored_global<Any>(tmp_1);
             SNK_CHECK(31);
     dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_total =

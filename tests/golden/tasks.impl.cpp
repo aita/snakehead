@@ -176,7 +176,7 @@ bool load_all::snk_h_step(py::Awaitable*& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        out_ = list<str>();  SNK_GC();
+        out_ = list<str>::with_room(py::room_of(names));
         n_seq_1 = names;
         n_it_1 = n_seq_1.begin();  SNK_GC();
         while (n_it_1 != n_seq_1.end()) {  SNK_GC();

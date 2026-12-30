@@ -1717,24 +1717,69 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     return snakehead::part_of(s, t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
 }
 
+// The place a name begins to be looked for at: of every byte of it, and quick (a table here has a limit to the looks)
+static std::uint64_t name_hash(std::string_view text)
+{
+    constexpr std::uint64_t k = 0x9E3779B97F4A7C15;
+    std::uint64_t h = text.size() * k;
+    const auto take = [&](std::uint64_t w) { h = (h ^ w) * k, h ^= h >> 29; };
+    std::size_t i = 0;
+    for (; i + 8 <= text.size(); i += 8) {
+        std::uint64_t w;
+        std::memcpy(&w, text.data() + i, 8);
+        take(w);
+    }
+    std::uint64_t w = 0;
+    for (; i < text.size(); i++)
+        w = w << 8 | static_cast<unsigned char>(text[i]);
+    take(w);
+    return h >> 16;
+}
+
 // (of the VM's list[str] too, whose items are the objects)
+template <class T>
+str held_name(const list<T>& names, std::int64_t i)
+{
+    if constexpr (std::is_same_v<T, str>)
+        return names[Int(i)];
+    else
+        return str::of_object(static_cast<StrObject*>(names[Int(i)]));
+}
+template <class T>
+T name_item(const str& x)
+{
+    if constexpr (std::is_same_v<T, str>)
+        return x;
+    else
+        return x.object();
+}
+template <class T>
+std::int64_t place_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& shared)
+{
+    const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
+    if (text.empty() || text.size() > 64)
+        return -1;
+    const auto start = static_cast<std::int64_t>(name_hash(text));
+    const std::int64_t n = shared.size().value();
+    for (std::int64_t k = 0; k < 8; k++) {
+        const std::int64_t at = (start + k) & (n - 1);
+        const str before = held_name(shared, at);
+        if (before.view() == text)
+            return at;
+        if (before.view().empty()) {
+            shared.set(Int(at), name_item<T>(snakehead::part_of(s, text)));
+            return at;
+        }
+    }
+    return -1;
+}
+
 template <class T>
 str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, std::int64_t largest)
 {
-    const auto held = [&](std::int64_t i) {
-        if constexpr (std::is_same_v<T, str>)
-            return names[Int(i)];
-        else
-            return str::of_object(static_cast<StrObject*>(names[Int(i)]));
-    };
-    const auto item = [](const str& x) -> T {
-        if constexpr (std::is_same_v<T, str>)
-            return x;
-        else
-            return x.object();
-    };
+    const auto held = [&](std::int64_t i) { return held_name(names, i); };
     const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
-    const auto start = static_cast<std::int64_t>(snk_hash_key_bytes(text.data(), text.size()) >> 8);
+    const auto start = static_cast<std::int64_t>(name_hash(text));
     for (;;) {
         // (as large as it may be, the table is looked through further, and a name that finds no place there is not kept: names
         // chosen to have one place each cost no more than so many looks)
@@ -1746,7 +1791,7 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, 
                 return before;
             if (before.view().empty()) {
                 const str made = text.size() == s.view().size() ? s : snakehead::part_of(s, text);   // (a name put at its place again: itself)
-                names.set(Int(at), item(made));
+                names.set(Int(at), name_item<T>(made));
                 return made;
             }
         }
@@ -1756,10 +1801,10 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, 
         std::vector<str> all;
         for (std::int64_t k = 0; k < n; k++) {
             all.push_back(held(k));
-            names.set(Int(k), item(str("")));
+            names.set(Int(k), name_item<T>(str("")));
         }
         for (std::int64_t k = 0; k < n; k++)
-            names.append(item(str("")));
+            names.append(name_item<T>(str("")));
         for (const str& name : all)
             if (!name.view().empty())
                 (void)name_in(name, 0, static_cast<std::int64_t>(name.view().size()), names, largest);
@@ -1767,6 +1812,9 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, 
 }
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
+
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<str>& shared) { return place_in(s, a, b, shared); }
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& shared) { return place_in(s, a, b, shared); }
 
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
 {

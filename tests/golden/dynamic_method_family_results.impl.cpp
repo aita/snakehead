@@ -10,6 +10,7 @@
 // None. The result is a union of them, on a class of abc's too.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -60,8 +61,24 @@ SNK_SMALL std::variant<double, Int> Square::area()
 // L24: def scale(self, k):
 SNK_SMALL Any Square::scale(Int k)
 {
-    SNK_DEF("scale", 24, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t s_1 = 0;
+            if (!py::quick_int(this->s, s_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(s_1, k_1, n_1))
+                break;
+            return py::box(py::quick_made<Square, &Square::s>(Int(n_1)));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 24};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     return py::box(py::init(py::make<Square>(), this->s * k));
 }
 
@@ -85,8 +102,24 @@ SNK_SMALL std::variant<double, Int> Circle::area()
 // L35: def scale(self, k):
 SNK_SMALL Any Circle::scale(Int k)
 {
-    SNK_DEF("scale", 35, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t r_1 = 0;
+            if (!py::quick_int(this->r, r_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(r_1, k_1, n_1))
+                break;
+            return py::box(py::quick_made<Circle, &Circle::r>(Int(n_1)));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 35};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     return py::box(py::init(py::make<Circle>(), this->r * k));
 }
 
@@ -165,7 +198,7 @@ void snk_h_top()
             SNK_KEEP(total_1); SNK_CHECK(46);
     py::print(dynamic_method_family_results::union_text_(total_1));  SNK_CHECK_GC(46);
     // L47: print([s.scale(2).area() for s in [Square(2), Circle(1)]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Shape*>{py::init(py::make<Square>(), 2),
                 py::init(py::make<Circle>(), 1)};  SNK_KEEP(held);
@@ -198,7 +231,8 @@ void snk_h_top()
             py::stored_global<list<Node*>>(
             list<Node*>{py::make<Node>(), py::make<Text>(), py::make<Other>()});
     // L76: print([n.value() for n in nodes], Text().put(1), Other().put("q"), Node().put(2.5))
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::with_room(py::room_of(dynamic_method_family_results::nodes));
+            SNK_KEEP(comp_2);
     {
         auto&& held_2 = dynamic_method_family_results::nodes;  SNK_KEEP(held_2);
         for (Node* n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(76);

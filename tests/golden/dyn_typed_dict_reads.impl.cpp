@@ -143,7 +143,7 @@ Any loop(Any d)
 {
     SNK_DEF("loop", 53, Any);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     Any k;  SNK_ROOTS(out_, k, (py::dyn::Loop) loop_1);
     // L55: for k in d:
     //          out.append(k)
@@ -359,7 +359,7 @@ void main()
     Any tmp_7 = py::dyn::boxed(shop->lists);  SNK_KEEP(tmp_7); SNK_CHECK_GC(128);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(str("b")), py::box(list<Any>())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(128);
+            py::box(str("b")), py::box(list<Any>::to_fill())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(128);
     dyn_typed_dict_reads::both("lists", tmp_7, tmp_8, dyn_typed_dict_reads::DICT);  SNK_CHECK(128);
     // L129: both("places", shop.places, {(0, 1): "p", (1, 0): "q"}, DICT)
     Any tmp_9 = py::dyn::boxed(shop->places);  SNK_KEEP(tmp_9); SNK_CHECK_GC(129);
@@ -375,7 +375,7 @@ void main()
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("b")), py::box(Int(1))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(130);
     Any snk_u_1 = py::box(str("c"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(130);
+    Any tmp_13 = py::dyn::empty_dict();  SNK_KEEP(tmp_13); SNK_CHECK(130);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, tmp_12, snk_u_1, tmp_13});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(130);
     dyn_typed_dict_reads::both("nested", tmp_11, tmp_14, dyn_typed_dict_reads::DICT);
@@ -396,7 +396,7 @@ void main()
             SNK_CHECK(132);
     // L133: both("empty", shop.empty, {}, DICT)
     Any tmp_19 = py::dyn::boxed(shop->empty);  SNK_KEEP(tmp_19); SNK_CHECK_GC(133);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_20); SNK_CHECK_GC(133);
+    Any tmp_20 = py::dyn::empty_dict();  SNK_KEEP(tmp_20); SNK_CHECK(133);
     dyn_typed_dict_reads::both("empty", tmp_19, tmp_20, dyn_typed_dict_reads::DICT);
             SNK_CHECK(133);
     auto held = std::pair<dict<str, Int>, set<Int>>{shop->words, shop->nums};  SNK_KEEP(held);
@@ -637,7 +637,7 @@ Any lambda_closure_14::operator()(Any d)
     SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(d);
 
     // L100: [] in d
-    bool tmp_1 = py::dyn::is_in(py::box(list<Any>()), d);  SNK_DROP(d); SNK_CHECK_GC(100);
+    bool tmp_1 = py::dyn::is_in(py::box(list<Any>::to_fill()), d);  SNK_DROP(d); SNK_CHECK_GC(100);
     return py::box(tmp_1);
 }
 
@@ -684,7 +684,7 @@ Any lambda_closure_19::operator()(Any d)
     SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d, (Any) tmp_1);
 
     // L101: d[[]]
-    Any tmp_1 = py::dyn::getitem(d, py::box(list<Any>()));
+    Any tmp_1 = py::dyn::getitem(d, py::box(list<Any>::to_fill()));
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(101);
     return tmp_1;
 }
@@ -1227,11 +1227,11 @@ Any lambda_closure_62::operator()(Any d)
 
 Any lambda_closure_63::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 113, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 113, Any);
 
     // L113: d != {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(113);
-    bool tmp_2 = py::dyn::ne(d, tmp_1);  SNK_DROP(d, tmp_1); SNK_CHECK(113);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(113);
+    bool tmp_2 = py::dyn::ne(d, tmp_1);  SNK_CHECK_GC(113);
     return py::box(tmp_2);
 }
 
@@ -1240,7 +1240,7 @@ Any lambda_closure_64::operator()(Any d)
     SNK_DEF("<lambda>", 113, Any);  SNK_ROOTS(d);
 
     // L113: d == []
-    bool tmp_1 = py::dyn::eq(d, py::box(list<Any>()));  SNK_DROP(d); SNK_CHECK_GC(113);
+    bool tmp_1 = py::dyn::eq(d, py::box(list<Any>::to_fill()));  SNK_DROP(d); SNK_CHECK_GC(113);
     return py::box(tmp_1);
 }
 

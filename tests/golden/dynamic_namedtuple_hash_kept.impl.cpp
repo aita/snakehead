@@ -114,8 +114,19 @@ SNK_SMALL void Key::init_(Any n)
 // L33: def __hash__(self):
 SNK_SMALL Int Key::hash_()
 {
-    SNK_DEF("__hash__", 33, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(n_1, n_2))
+                break;
+            return Int(n_2);
+        }
+    }
+    static constexpr py::Function fn_{"__hash__", snk_file_, 33};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L34: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(34);
     return tmp_1;
@@ -124,8 +135,42 @@ SNK_SMALL Int Key::hash_()
 // L36: def __eq__(self, other):
 SNK_SMALL bool Key::eq_(Any other)
 {
-    SNK_DEF("__eq__", 36, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Key>(other)) {
+                const Any n_1 = this->n;
+                const py::Descriptor* type_1 = other.type();
+                if (type_1 == &Counted::descriptor) {
+                    Counted* const object_1 = py::dyn::as_a<Counted>(other);
+                    const Any n_2 = object_1->n;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                        break;
+                    if (is_1) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &Key::descriptor) {
+                    Key* const object_2 = py::dyn::as_a<Key>(other);
+                    const Any n_3 = object_2->n;
+                    bool is_2 = false;
+                    if (!py::dyn::quick_eq(n_1, n_3, is_2))
+                        break;
+                    if (is_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                break;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 36};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L37: return isinstance(other, Key) and self.n == other.n
@@ -144,8 +189,27 @@ SNK_SMALL bool Key::eq_(Any other)
 // L39: def __deepcopy__(self, memo):
 SNK_SMALL Key* Key::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
-    SNK_DEF("__deepcopy__", 39, Key*);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any n_2 = this->n;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(n_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            return py::quick_made<Key, &Key::n>(py::box(real_4));
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n_3, py::box(Int(1)), sum_1))
+                break;
+            return py::quick_made<Key, &Key::n>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__deepcopy__", snk_file_, 39};
+    SNK_FRAME(Key*);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L40: return Key(self.n + 1)
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     return py::init(py::make<Key>(), tmp_1);
@@ -176,8 +240,33 @@ Int Counted::hash_()
 // L25: def __eq__(self, other):
 bool Counted::eq_(Any other)
 {
-    SNK_DEF("__eq__", 25, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            const py::Descriptor* type_1 = other.type();
+            if (type_1 == &Counted::descriptor) {
+                Counted* const object_1 = py::dyn::as_a<Counted>(other);
+                const Any n_2 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                    break;
+                return is_1;
+            }
+            if (type_1 == &Key::descriptor) {
+                Key* const object_2 = py::dyn::as_a<Key>(other);
+                const Any n_3 = object_2->n;
+                bool is_2 = false;
+                if (!py::dyn::quick_eq(n_1, n_3, is_2))
+                    break;
+                return is_2;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 25};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L26: return self.n == other.n
@@ -193,8 +282,23 @@ bool Counted::eq_(Any other)
 // L46: def __hash__(self):
 Int Late::hash_()
 {
-    SNK_DEF("__hash__", 46, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any _dyncls_Late_ready_1 =
+                    dynamic_namedtuple_hash_kept::snk_u_Zudyncls_LateZd_ready;
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(_dyncls_Late_ready_1, is_1))
+                break;
+            if (is_1) {
+                return Int(5);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__hash__", snk_file_, 46};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L47: if not Late.ready:
     //          raise ValueError("not yet")
@@ -387,7 +491,7 @@ void main()
             SNK_KEEP(tmp_50); SNK_CHECK_GC(74);
     Any held74_3 = py::dyn::getitem(tmp_50, py::box(zero));  SNK_KEEP(held74_3); SNK_CHECK_GC(74);
     py::print_in_turn(held74, held74_2, held74_3);  SNK_CHECK_GC(74);
-    seen = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(seen); SNK_CHECK_GC(75);
+    seen = py::dyn::empty_dict();  SNK_KEEP(seen); SNK_CHECK(75);
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(76);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -406,7 +510,7 @@ void main()
     }
     // L79: print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
     Int held79 = py::dyn::len(seen);  SNK_KEEP(held79); SNK_CHECK(79);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item79_51;  SNK_KEEP(item79_51);
     Any tmp_53 = py::dyn::callmethod(site_items_1, seen, {});  SNK_KEEP(tmp_53); SNK_CHECK(79);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);

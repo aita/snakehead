@@ -136,7 +136,7 @@ void main()
     tasks += comp + list<Task*>{task_1, task_2};
             SNK_KEEP(tasks); SNK_DROP(comp, task_1, task_2); SNK_GC();
     // L37: print([result(t) for t in tasks])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(tasks));  SNK_KEEP(comp_2);
     for (Task* t : tasks) {  SNK_KEEP(t); SNK_GC_POLL(37);
         str result_2 = function_values_in_comprehension::result(t);  SNK_CHECK(37);
         comp_2.append(result_2);

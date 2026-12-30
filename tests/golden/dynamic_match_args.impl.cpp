@@ -705,7 +705,7 @@ Any ev(Any n, Any env)
                                                     SNK_KEEP(part_before_1); SNK_CHECK_GC(34);
                                             Any part_before_2 = dynamic_match_args::ev(a, env);
                                                     SNK_KEEP(part_before_2); SNK_CHECK(34);
-                                            list<Any> comp;  SNK_KEEP(comp);
+                                            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                                             bool part_running = false;
                                             SNK_TRY {
                                                 Any r;  SNK_KEEP(r);
@@ -1011,7 +1011,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("op")), py::box(str("args"))}));  SNK_GC();
     // L28: {}
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(28);
     dynamic_match_args::snk_u_Zudyndef_evZd_env = py::stored_global<Any>(tmp_11);  SNK_CHECK(28);
     // L40: print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x",
     //         "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))

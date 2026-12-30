@@ -1395,7 +1395,7 @@ bool _genexpr_69_8_gen::body_1(Any& out)
             //      [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
             //      for k in [1, 2]
             //      )
-            snk_h_comp_70_8 = list<Any>();
+            snk_h_comp_70_8 = list<Any>::to_fill();
             snk_h_v_x_70_8_from_1 = Int(0);
             tmp_3 = py::box(py::dyn::index_value(k));
             if (py::raised()) {
@@ -1555,7 +1555,7 @@ bool _genexpr_73_8_gen::body_1(Any& out)
                 return false;
             }
             // L73: (sum(x * n for x in range(k)) for k in [3, 4])
-            snk_h_comp_73_12 = list<Any>();
+            snk_h_comp_73_12 = list<Any>::to_fill();
             snk_h_part_running_73_12 = false;
             SNK_TRY {
                 Int x_from_1 = Int(0);
@@ -1836,7 +1836,7 @@ bool _genexpr_81_8_gen::body_1(Any& out)
                 return false;
             }
             // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-            snk_h_comp_81_14 = list<Any>();
+            snk_h_comp_81_14 = list<Any>::to_fill();
             SNK_TRY {
                 list<Int> x_seq_1 = list<Int>{1, 2};
                 py::iterator_of<list<Int>> x_it_1 = x_seq_1.begin();
@@ -3279,7 +3279,7 @@ void loop()
 
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
-    list<Any> gs;
+    list<Any> gs = list<Any>::to_fill();
             SNK_ROOTS(i, k, gs, (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_54_18,
                     (list<Any>) comp, (Any) g);
     for (std::int64_t i_value = 0; i_value < 3; ) {  SNK_GC_POLL(52);
@@ -3301,7 +3301,7 @@ void loop()
         }
     }
     // L55: print([list(g) for g in gs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(gs));  SNK_KEEP(comp);
     for (Any g : gs) {  SNK_KEEP(g); SNK_GC_POLL(55);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g});  SNK_CHECK(55);
         comp.append(tmp_4);  SNK_CHECK(55);
@@ -3671,7 +3671,7 @@ void used_at_once()
     }
     py::print(comp, comp_3);  SNK_DROP(comp, comp_3); SNK_CHECK_GC(100);
     // L104: print([y for i in range(2) for y in (x + i for x in [1, 2])])
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(104);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 2, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();

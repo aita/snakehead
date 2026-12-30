@@ -389,7 +389,7 @@ void lists()
     // L183: print(d.pop("a").x, [w.x for w in ws], big.x, len(t), first.x, len(rest), a.x, b.x)
     P tmp_1 = d.pop("a");  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(183);
     Int snk_u = tmp_1.x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(ws));  SNK_KEEP(comp_2);
     for (const P& w : ws) {  SNK_KEEP(w); SNK_GC_POLL(183);
         comp_2.append(w.x);
     }
@@ -527,7 +527,7 @@ void order()
     SNK_REQUIRE(xs.item(0, item_5), 235);
     list<Pt> both{tmp_1, pt_1, item_5, c->p};  SNK_KEEP(both); SNK_DROP(tmp_1);
     // L236: print([p.n for p in both])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(both));  SNK_KEEP(comp);
     for (const Pt& p_4 : both) {  SNK_KEEP(p_4); SNK_GC_POLL(236);
         comp.append(p_4.n);
     }

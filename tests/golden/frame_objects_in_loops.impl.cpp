@@ -596,12 +596,12 @@ list<Int> f6(Int k)
         }
     }
     // L120: return [f() for f in fs] + [f() for f in fs]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp);
     for (fn<Int()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(120);
         Int result_1 = f();  SNK_CHECK(120);
         comp.append(result_1);
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp_2);
     for (fn<Int()> f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(120);
         Int result_2 = f_2();  SNK_CHECK(120);
         comp_2.append(result_2);

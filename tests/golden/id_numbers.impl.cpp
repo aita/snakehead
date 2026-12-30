@@ -49,7 +49,7 @@ void main()
         }
     }
     Node* local = py::init(node_obj.make(), -1);  SNK_KEEP(local); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
         comp.append(py::id_of(x));
     }

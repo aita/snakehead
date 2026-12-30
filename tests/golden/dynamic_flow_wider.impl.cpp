@@ -44,8 +44,20 @@ SNK_SMALL void Num::init_(Any n)
 // L15: def __add__(self, o):
 SNK_SMALL Any Num::operator+(Any o)
 {
-    SNK_DEF("__add__", 15, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            if (py::dyn::is_a<Num>(o)) {
+                const Any n_1 = this->n;
+                py::quick_store<Any>(this, this->met, o);
+                return py::box(py::quick_made<Num, &Num::n, &Num::met>(n_1, Any()));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2);
     if (py::any_is_object<Num>(o)) {
@@ -64,8 +76,17 @@ SNK_SMALL Any Num::operator+(Any o)
 // L21: def __radd__(self, o):
 SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
 {
-    SNK_DEF("__radd__", 21, Num*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any n_1 = this->n;
+            py::quick_store<Any>(this, this->met, o);
+            return py::quick_made<Num, &Num::n, &Num::met>(n_1, Any());
+        }
+    }
+    static constexpr py::Function fn_{"__radd__", snk_file_, 21};
+    SNK_FRAME(Num*);
+    SNK_ENTER();
     this->met = py::stored<Any>(this, o);
     // L23: return Num(self.n)
     Num* num_1 = py::init(py::make<Num>(), this->n);  SNK_CHECK(23);
@@ -75,8 +96,32 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
 // L25: def __eq__(self, o):
 SNK_SMALL bool Num::eq_(Any o)
 {
-    SNK_DEF("__eq__", 25, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Num>(o)) {
+                const Any n_1 = this->n;
+                if (!py::dyn::is_a<Num>(o))
+                    break;
+                Num* const object_1 = py::dyn::as_a<Num>(o);
+                const Any n_2 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                    break;
+                if (is_1) {
+                    py::quick_store<Any>(this, this->met, o);
+                    return true;
+                }
+                py::quick_store<Any>(this, this->met, o);
+                return false;
+            }
+            py::quick_store<Any>(this, this->met, o);
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 25};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) snk_u);
@@ -112,8 +157,23 @@ SNK_SMALL bool Num::snk_u_ZuZult_Zu(Any o)
 // L44: def __iadd__(self, o):
 SNK_SMALL Any Told::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 44, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(o, py::box(Int(2)), is_1))
+                break;
+            if (is_1) {
+                py::quick_store<Any>(this, this->met, o);
+                return py::box(1.5);
+            }
+            py::quick_store<Any>(this, this->met, o);
+            return py::box(this);
+        }
+    }
+    static constexpr py::Function fn_{"__iadd__", snk_file_, 44};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) value_1, (Any) tmp_2);
     // L46: return 1.5 if o == 2 else self
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(46);
@@ -696,7 +756,7 @@ void show(tuple_of<Any> xs)
     SNK_DEF("show", 49, void);
 
     // L50: print(" ".join([type(x).__name__ for x in xs]))
-    list<str> comp;  SNK_ROOTS(xs, comp, (Any) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(50);
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));  SNK_CHECK(50);
         comp.append(tmp_1);
@@ -856,7 +916,7 @@ void operators()
     dynamic_flow_wider::show(tuple_of<Any>{tmp_15, tmp_16});
             SNK_DROP(tmp_15, tmp_16); SNK_CHECK(66);
     // L67: print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Num* num_5 = py::init(py::make<Num>(), py::box(Int(3)));  SNK_KEEP(num_5); SNK_CHECK_GC(67);
     Num* num_6 = py::init(py::make<Num>(), py::box(Int(1)));  SNK_KEEP(num_6); SNK_CHECK_GC(67);
     Num* num_7 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_7); SNK_CHECK_GC(67);
@@ -994,7 +1054,8 @@ void generators()
     Any tmp_8 = py::dyn::iterator_of(py::box(py::init(py::make<Turns>())));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(143);
     Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {tmp_8});  SNK_KEEP(tmp_9); SNK_CHECK_GC(143);
-    Any tmp_10 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_10); SNK_CHECK_GC(143);
+    Any tmp_10 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(143);
     Any tmp_11 = py::dyn::run(py::dyn::Op(42), "", {tmp_10, Any()});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(143);
     dynamic_flow_wider::show(tuple_of<Any>{tmp_7, tmp_9, tmp_11});  SNK_CHECK(143);
@@ -1067,7 +1128,7 @@ void generators()
     Bag* unpacked152_4 = py::init(py::make<Bag>(),
             py::box(list<Any>{py::box(1.5), py::box(Int(2)), py::box(str("three"))}));
             SNK_KEEP(unpacked152_4); SNK_GC();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any elt_3;  SNK_KEEP(elt_3);
     // L152: Bag([1.5, 2, "three"])
     py::dyn::Loop loop_6 = py::dyn::loop(py::box(unpacked152_4));

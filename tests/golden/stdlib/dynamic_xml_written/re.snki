@@ -53,7 +53,7 @@ class Pattern: heap
   field _templates: dict[AnyStr, _Template[AnyStr]]
   field _nothing: list[i64]
   field _states: list[State]
-  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern, flags, code, groups, names
+  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes pattern, flags, code, groups, names
   def groupindex() -> dict[str, int]: may allocate
   def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise OverflowError, MemoryError; may allocate; escapes pos, endpos
   def _left(st: State) -> None: may allocate; escapes st
@@ -91,4 +91,4 @@ def _compile[AnyStr](pattern: AnyStr, flags: int) -> Pattern[AnyStr]: may raise 
 def _make[AnyStr](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, text, flags
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 0fa5afd653dd6195675436f92fd1926d
+cpp-interface 82447895e956cdf81482802919cb75b8

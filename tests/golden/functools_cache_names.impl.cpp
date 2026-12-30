@@ -229,7 +229,7 @@ Int local()
     SNK_DEF("local", 25, Int);
 
     list<Int> lru_cache{1, 2, 3};
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(lru_cache));
     for (Int cache : lru_cache) {  SNK_GC_WITH(lru_cache, comp, cache); SNK_POLL(27);
         comp.append(cache);
     }

@@ -97,8 +97,8 @@ list<std::variant<double, Int, str>> mix()
             std::variant<double, Int, str>{std::in_place_index<0>, 2.5}};
     xs.append(std::variant<double, Int, str>{std::in_place_index<2>, "z"});
             SNK_ROOTS(xs, (std::variant<double, Int, str>) x, (Any) held50, (Any) d, (Any) item52_8,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) aug_item54_4,
-                    (Any) tmp_2, (Any) held55, (Any) tmp_3, (Any) held55_2);
+                    (Any) tmp_1, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_2,
+                    (Any) held55, (Any) tmp_3, (Any) held55_2);
     for (std::variant<double, Int, str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(49);
         // L50: print(x, x * 2)
         Any held50 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, x),
@@ -112,19 +112,16 @@ list<std::variant<double, Int, str>> mix()
     Any item52_8;  SNK_KEEP(item52_8);
     // L52: for k, v in d.items():
     //          print(k, v)
-    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(52);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK(52);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
     while (loop_1.next(item52_8)) {  SNK_KEEP(item52_8); SNK_GC_POLL(52);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item52_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(52);
         py::print(k, v);  SNK_CHECK(53);
     }
-            SNK_DROP(loop_1, item52_8); SNK_CHECK_GC(52);
-    Any aug_item54_4 = py::dyn::getitem(d, py::box(str("a")));
-            SNK_KEEP(aug_item54_4); SNK_CHECK_GC(54);
-    aug_item54_4 = py::dyn::iadd(aug_item54_4, py::box(Int(1)));
-            SNK_KEEP(aug_item54_4); SNK_CHECK_GC(54);
-    py::dyn::setitem(d, py::box(str("a")), aug_item54_4);  SNK_DROP(aug_item54_4); SNK_CHECK_GC(54);
+            SNK_KEEP(item52_8); SNK_CHECK_GC(52);
+    py::dyn::aug_item(py::dyn::Op(50), d, py::box(str("a")), py::box(Int(1)));
+            SNK_DROP(loop_1, item52_8, tmp_1); SNK_CHECK_GC(54);
     // L55: print(d["a"] + 1, d["b"].upper(), d)
     Any tmp_2 = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
     Any held55 = py::dyn::add(tmp_2, py::box(Int(1)));
@@ -174,8 +171,7 @@ void poly(std::variant<Int, str> x)
     bool tmp_6 = py::dyn::truth(std::visit([](const auto& v) { return py::box(v); }, x));
             SNK_CHECK_GC(70);
     py::print(dynamic_few_types::union_text_(x), tmp_1, tmp_2, value_1,
-            x == std::variant<Int, str>{std::in_place_index<0>, 1},
-            x == std::variant<Int, str>{std::in_place_index<1>, "a"},
+            x == std::variant<Int, str>{std::in_place_index<0>, 1}, x == "a",
             x != std::variant<Int, str>{std::in_place_index<0>, 2}, tmp_5, tmp_6);
             SNK_CHECK_GC(70);
     // L71: print(x + x, x * 2)

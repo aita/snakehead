@@ -8,6 +8,7 @@
 // == and != of a class and an object ask the object, on either side.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -58,8 +59,21 @@ SNK_SMALL bool N2::eq_(Any o)
 // L18: def f(a, b):
 SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b)
 {
-    SNK_DEF("f", 18, std::tuple<bool, bool, bool, bool>);  SNK_ROOTS(a, b);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(b, a, is_2))
+                break;
+            return std::tuple<bool, bool, bool, bool>{is_1, !is_1, is_2, !is_2};
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 18};
+    SNK_FRAME(std::tuple<bool, bool, bool, bool>);
+    SNK_ENTER();  SNK_ROOTS(a, b);
     // L19: return a == b, a != b, b == a, b != a
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(19);
     bool tmp_2 = py::dyn::ne(a, b);  SNK_CHECK(19);
@@ -71,8 +85,21 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b)
 // L43: def g(a, b):
 SNK_SMALL std::pair<bool, bool> g(Any a, Any b)
 {
-    SNK_DEF("g", 43, std::pair<bool, bool>);  SNK_ROOTS(a, b);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(b, a, is_2))
+                break;
+            return std::pair<bool, bool>{!is_1, !is_2};
+        }
+    }
+    static constexpr py::Function fn_{"g", snk_file_, 43};
+    SNK_FRAME(std::pair<bool, bool>);
+    SNK_ENTER();  SNK_ROOTS(a, b);
     // L44: return a != b, b != a
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(44);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(44);
@@ -82,8 +109,21 @@ SNK_SMALL std::pair<bool, bool> g(Any a, Any b)
 // L62: def h(a, b):
 SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b)
 {
-    SNK_DEF("h", 62, std::tuple<bool, bool, bool, bool>);  SNK_ROOTS(a, b);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(b, a, is_2))
+                break;
+            return std::tuple<bool, bool, bool, bool>{!is_1, !is_2, is_1, is_2};
+        }
+    }
+    static constexpr py::Function fn_{"h", snk_file_, 62};
+    SNK_FRAME(std::tuple<bool, bool, bool, bool>);
+    SNK_ENTER();  SNK_ROOTS(a, b);
     // L63: return a != b, b != a, a == b, b == a
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(63);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(63);

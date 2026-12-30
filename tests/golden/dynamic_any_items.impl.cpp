@@ -29,9 +29,9 @@ constexpr const char* snk_file_ = "dynamic_any_items.py";
 // L8: def __init__(self) -> None:
 SNK_SMALL void Bag::init_()
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);
 
-    this->items = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->items = py::stored<list<Any>>(this, list<Any>::to_fill());  SNK_ROOTS(this);
     this->named = py::stored<dict<str, Any>>(this, dict<str, Any>());  SNK_GC();
 }
 
@@ -91,12 +91,12 @@ SNK_SMALL Int mixed(list<Any> xs)
 // L30: def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
 SNK_SMALL list<Any> maybe(Optional<list<Any>> xs)
 {
-    SNK_DEF("maybe", 30, list<Any>);  SNK_ROOTS(xs);
+    SNK_DEF("maybe", 30, list<Any>);
 
     if (xs == none) {
-        xs = Optional<list<Any>>{py::some, list<Any>()};  SNK_KEEP(xs); SNK_GC();
+        xs = Optional<list<Any>>{py::some, list<Any>::to_fill()};
     }
-    (*xs).append(py::box(1.5));  SNK_CHECK_GC(33);
+    (*xs).append(py::box(1.5));  SNK_CHECK(33); SNK_GC_WITH(xs);
     return *xs;
 }
 
@@ -173,7 +173,7 @@ void snk_h_top()
             Optional<list<Any>>{py::some, list<Any>{py::box(0.5)}});
             SNK_KEEP(maybe_2); SNK_CHECK_GC(59);
     Any held59_2 = py::box(maybe_2);  SNK_KEEP(held59_2); SNK_GC();
-    Int held59_3 = dynamic_any_items::never(list<Any>());  SNK_KEEP(held59_3); SNK_GC();
+    Int held59_3 = dynamic_any_items::never(list<Any>::to_fill());  SNK_KEEP(held59_3);
     py::print_in_turn(held59, held59_2, held59_3);  SNK_CHECK_GC(59);
     // L60: e: dict[Any, Any] = {1: "x", "k": 2}
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",

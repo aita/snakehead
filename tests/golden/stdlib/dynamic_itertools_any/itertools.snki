@@ -39,4 +39,4 @@ def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> It
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError, TypeError; may allocate; escapes pool, r
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes self
-cpp-interface a02fa1b374e4b246d53cf930860ef65c
+cpp-interface ba0ac89a49dc2cb3dbe1c867b12ef4a9

@@ -1,1036 +1,162 @@
 snakehead-sourcemap 1
-file math.cppm ../../stdlib/math.py
-file math.impl.cpp ../../stdlib/math.py
-52 54 def sqrt(x: float, /) -> float:
-65 66 def exp(x: float, /) -> float:
-81 87 def _log(x: float, /) -> float: ...
-93 90 def _ln(x: int | float) -> float:
-97 93 if isinstance(x, int):
-99 94 return _log_int(x, 0)
-103 95 return _log(x)
-108 99 def _log2(x: float, /) -> float: ...
-118 103 def _log10(x: float, /) -> float: ...
-129 106 def _log_by(x: float, which: int) -> float:
-134 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-155 111 def _log_int(x: int, which: int) -> float:
-159 114 if x <= 0:
-161 115 raise ValueError("expected a positive input")
-163 116 e = _bit_length(x)
-164 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-166 118 return _log_by(float(x), which)
-171 119 m = x >> (e - 64)
-172 120 if m << (e - 64) != x:
-173 121 m |= 1   # (what is cut off, for the rounding of float(m))
-176 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-198 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-202 144 if base is None:
-204 145 return _ln(x)
-208 146 return _ln(x) / _ln(base)
-217 153 def log2(x: int | float, /) -> float:
-221 155 if isinstance(x, int):
-223 156 return _log_int(x, 1)
-227 157 return _log2(x)
-233 190 def sin(x: float, /) -> float:
-246 196 def cos(x: float, /) -> float:
-261 217 def acos(x: float, /) -> float:
-277 371 def lgamma(x: float, /) -> float:
-293 380 def _floor(x: float, /) -> int: ...
-303 384 def _ceil(x: float, /) -> int: ...
-320 399 def floor(x: int | float, /) -> int:
-324 404 if isinstance(x, int):
-325 405 return x
-328 406 return _floor(x)
-336 413 def ceil(x: int | float, /) -> int:
-340 418 if isinstance(x, int):
-341 419 return x
-344 420 return _ceil(x)
-350 438 def fabs(x: float, /) -> float:
-359 483 def ldexp(x: float, i: int, /) -> float:
-378 492 def _frexp_mantissa(x: float, /) -> float: ...
-384 496 def _frexp_exponent(x: float, /) -> int: ...
-398 499 def frexp(x: float, /) -> tuple[float, int]:
-400 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-405 564 def isfinite(x: float, /) -> bool:
-415 698 def _gcd2(a: int, b: int, /) -> int: ...
-426 701 def gcd(*integers: int) -> int:
-428 704 g = 0
-429 705 for a in integers:
-430 706 g = _gcd2(g, a)
-432 707 return g
-441 726 def _bit_length(n: int) -> int:
-443 728 return n.bit_length()
-452 731 def isqrt(n: int, /) -> int:
-458 733 if n < 0:
-460 734 raise ValueError("isqrt() argument must be nonnegative")
-463 735 if n == 0:
-464 736 return 0
-466 737 c = (_bit_length(n) - 1) // 2
-467 738 a = 1
-468 739 d = 0
-474 740 for s in reversed(range(_bit_length(c))):
-484 741 prev = d
-486 742 d = c >> s
-488 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-502 741 prev = d
-504 742 d = c >> s
-506 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-518 745 return a - 1 if a > n // a else a
-524 46 inf: Final = float("inf")
-532 47 nan: Final = float("nan")
-538 46 inf: Final = float("inf")
-file random.cppm ../../stdlib/random.py
-87 103 class Random:
-184 607 class _Shared(Random):
-213 363 def choice[T](self, seq: list[T]) -> T:
-218 365 return seq[self._index_below(len(seq))]
-226 367 def shuffle[T](self, x: list[T]) -> None:
-230 369 for i in range(len(x) - 1, 0, -1):
-231 371 j = self._randbelow(i + 1)
-233 372 x[i], x[j] = x[j], x[i]
-246 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-251 376 pool = list(population)
-261 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
-276 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-282 382 w = None if weights is None else list(weights)
-303 383 c = None if cum_weights is None else list(cum_weights)
-318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-file random.impl.cpp ../../stdlib/random.py
-82 610 def _start(self, x: int | None) -> None:
-85 613 def seed(self, a: int | None = None) -> None:
-89 614 _seed(_entropy() if a is None else a)
-90 615 self.gauss_next = None
-94 617 def _next(self) -> u32:
-96 618 return u32(_word())
-100 620 def random(self) -> float:
-102 621 return random()
-110 106 def __init__(self, x: int | None = None) -> None:
-114 107 self._state: list[u32] = []
-115 108 self._index = 625
-116 109 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
-117 110 self._start(x)
-121 112 def _start(self, x: int | None) -> None:
-125 113 self.seed(x)
-130 115 def seed(self, a: int | None = None) -> None:
-134 117 n = _entropy() if a is None else abs(a)
-135 118 key: list[u32] = []
-136 119 while True:
-137 120 key.append(u32(n))
-138 121 n >>= 32
-139 122 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
-140 123 break
-143 124 self._init_by_array(key)
-144 125 self.gauss_next = None
-148 127 def _init_by_array(self, key: list[u32]) -> None:
-152 128 mt = [u32(19650218)]
-155 129 for i in range(1, 624):
-157 130 prev = mt[i - 1]
-158 131 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
-164 132 i = 1
-165 133 j = 0
-177 134 for k in range(max(624, len(key))):
-187 135 prev = mt[i - 1]
-189 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-198 137 i += 1
-199 138 j += 1
-200 139 if i >= 624:
-201 140 mt[0] = mt[623]
-202 141 i = 1
-204 142 if j >= len(key):
-205 143 j = 0
-210 135 prev = mt[i - 1]
-212 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-221 137 i += 1
-222 138 j += 1
-223 139 if i >= 624:
-224 140 mt[0] = mt[623]
-225 141 i = 1
-227 142 if j >= len(key):
-228 143 j = 0
-232 144 for k in range(623):
-233 145 prev = mt[i - 1]
-235 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-244 147 i += 1
-245 148 if i >= 624:
-246 149 mt[0] = mt[623]
-247 150 i = 1
-250 151 mt[0] = u32(0x80000000)
-251 152 self._state = mt
-252 153 self._index = 624
-256 155 def _next(self) -> u32:
-260 156 mt = self._state
-261 157 i = self._index  # (read once: another thread may draw from the same generator)
-263 158 if i >= 624:
-264 159 for k in range(624):
-266 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-275 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-284 162 i = 0
-287 163 y = mt[i]
-290 164 self._index = i + 1
-291 165 y ^= y >> 11
-292 166 y ^= (y << 7) & u32(0x9D2C5680)
-295 167 y ^= (y << 15) & u32(0xEFC60000)
-298 168 y ^= y >> 18
-299 169 return y
-304 171 def random(self) -> float:
-309 173 a = float(self._next() >> 5)
-314 174 b = float(self._next() >> 6)
-318 175 return (a * 67108864.0 + b) * _RECIP_BPF
-323 177 def getrandbits(self, k: int) -> int:
-327 180 if k > _INT_BITS and _FIXED:
-329 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-333 182 if k < 0:
-335 183 raise ValueError("Cannot convert negative int")
-337 184 if k == 0:
-338 185 return 0
-340 186 if k <= 32:
-342 187 return int(self._next() >> (32 - k))
-346 188 if not _FIXED:
-348 189 return int.from_bytes(self._bytes_of_bits(k), "little")
-352 190 result = 0
-353 191 shift = 0
-354 192 while k > 0:
-355 193 r = self._next()
-356 194 if k < 32:
-357 195 r >>= 32 - k
-359 196 result |= int(r) << shift
-362 197 shift += 32
-363 198 k -= 32
-365 199 return result
-370 201 def randbytes(self, n: int) -> bytes:
-374 203 if n < 0:
-376 204 raise ValueError("negative argument not allowed")
-379 205 if _FIXED:
-381 206 return self._bytes_of_bits(n * 8)
-385 207 return self.getrandbits(n * 8).to_bytes(n, "little")
-392 209 def _bytes_of_bits(self, k: int) -> bytes:
-398 211 out = bytearray((k + 7) // 8)
-400 212 at = 0
-401 213 while k > 0:
-402 214 r = self._next()
-403 215 if k < 32:
-404 216 r >>= 32 - k
-406 217 for i in range(at, min(at + 4, len(out))):
-413 218 out[i] = int(r & 255)
-417 219 r >>= 8
-420 220 at += 4
-421 221 k -= 32
-424 222 return bytes(out)
-430 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
-434 227 k = 0
-435 228 n = last + 1
-438 229 if n == 0:
-439 230 k = 65
-441 231 while n != 0:
-442 232 n >>= 1
-443 233 k += 1
-445 234 while True:
-446 235 r = u64(0)
-447 236 fits = True
-456 237 for i in range(0, k, 32):
-469 238 w = u64(self._next())
-471 239 if k - i < 32:
-472 240 w >>= 32 - (k - i)
-475 241 if i < 64:
-476 242 r |= w << i
-478 243 elif w != 0:
-479 244 fits = False
-485 238 w = u64(self._next())
-487 239 if k - i < 32:
-488 240 w >>= 32 - (k - i)
-490 241 if i < 64:
-491 242 r |= w << i
-492 243 elif w != 0:
-493 244 fits = False
-497 245 if fits and r <= last:
-498 246 return int(i64(u64(start) + r * step))
-510 248 def _randbelow(self, n: int) -> int:
-514 250 k = n.bit_length()
-515 251 r = self.getrandbits(k)  # 0 <= r < 2**k
-516 252 while r >= n:
-517 253 r = self.getrandbits(k)
-519 254 return r
-524 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-530 260 if stop is None:
-531 261 if step != 1:
-533 262 raise TypeError("Missing a non-None stop argument")
-536 263 if start > 0:
-538 264 return self._randbelow(start)
-542 265 raise ValueError("empty range for randrange()")
-544 266 width = stop - start
-545 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-548 269 if step > 0 and stop > start:
-551 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-565 271 if step < 0 and stop < start:
-568 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-584 273 if step == 1:
-585 274 if width > 0:
-587 275 return start + self._randbelow(width)
-591 276 raise ValueError(f"empty range in randrange({start}, {stop})")
-597 277 if step > 0:
-598 278 n = (width + step - 1) // step
-599 279 elif step < 0:
-600 280 n = (width + step + 1) // step
-603 282 raise ValueError("zero step for randrange()")
-605 283 if n <= 0:
-607 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-614 285 return start + step * self._randbelow(n)
-620 287 def randint(self, a: int, b: int) -> int:
-624 289 if b < a:
-626 290 raise ValueError(f"empty range in randint({a}, {b})")
-630 291 n = b - a + 1
-631 292 if n <= 0:  # (past an int of a fixed size)
-633 293 return self._step_below(a, u64(b) - u64(a), u64(1))
-642 294 return a + self._randbelow(n)
-647 298 def _index_below(self, n: int) -> int:
-651 299 if not n:
-653 300 raise IndexError("Cannot choose from an empty sequence")
-657 301 return self._randbelow(n)
-662 303 def _sample_indices(self, n: int, k: int) -> list[int]:
-670 304 if not 0 <= k <= n:
-672 305 raise ValueError("Sample larger than population or is negative")
-675 306 result: list[int] = []
-676 307 setsize = 21  # size of a small set minus size of an empty list
-677 308 if k > 5:
-679 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-690 310 if n <= setsize:
-692 311 pool = list(range(n))
-698 312 for i in range(k):
-710 313 j = self._randbelow(n - i)
-713 314 result.append(pool[j])
-716 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-720 313 j = self._randbelow(n - i)
-722 314 result.append(pool[j])
-725 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-729 317 selected: set[int] = set()
-736 318 for i in range(k):
-748 319 j = self._randbelow(n)
-749 320 while j in selected:
-750 321 j = self._randbelow(n)
-752 322 selected.add(j)
-753 323 result.append(j)
-757 319 j = self._randbelow(n)
-758 320 while j in selected:
-759 321 j = self._randbelow(n)
-761 322 selected.add(j)
-762 323 result.append(j)
-766 324 return result
-771 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-782 328 if cum_weights is None:
-783 329 if weights is None:
-785 330 fn = float(n)
-788 331 return [_math.floor(self.random() * fn) for i in range(k)]
-822 332 cum: list[float] = []
-823 333 total = 0.0
-824 334 for w in weights:
-827 335 total += w
-828 336 cum.append(total)
-831 337 elif weights is not None:
-833 338 raise TypeError("Cannot specify both weights and cumulative weights")
-836 340 cum = cum_weights
-839 341 if len(cum) != n:
-841 342 raise ValueError("The number of weights does not match the population")
-845 343 total = cum[-1] + 0.0
-848 344 if total <= 0.0:
-850 345 raise ValueError("Total of weights must be greater than zero")
-853 346 if not _math.isfinite(total):
-855 347 raise ValueError("Total of weights must be finite")
-858 348 hi = n - 1
-859 349 out: list[int] = []
-871 350 for i in range(k):
-884 351 x = self.random() * total
-886 352 lo = 0
-887 353 top = hi
-888 354 while lo < top:
-889 355 mid = (lo + top) // 2
-890 356 if x < cum[mid]:
-891 357 top = mid
-893 359 lo = mid + 1
-896 360 out.append(lo)
-901 351 x = self.random() * total
-903 352 lo = 0
-904 353 top = hi
-905 354 while lo < top:
-906 355 mid = (lo + top) // 2
-907 356 if x < cum[mid]:
-908 357 top = mid
-910 359 lo = mid + 1
-913 360 out.append(lo)
-916 361 return out
-920 363 def choice[T](self, seq: list[T]) -> T:
-935 367 def shuffle[T](self, x: list[T]) -> None:
-943 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-973 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-1025 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
-1030 388 return start + step * self._index_below(_range_length(start, stop, step))
-1038 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-1044 392 w = None if weights is None else list(weights)
-1064 393 c = None if cum_weights is None else list(cum_weights)
-1079 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-1091 398 def uniform(self, a: float, b: float) -> float:
-1096 400 return a + (b - a) * self.random()
-1103 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1107 404 u = self.random()
-1109 405 if mode is None:
-1110 406 c = 0.5
-1111 407 elif high == low:
-1112 408 return low
-1115 410 c = (mode - low) / (high - low)
-1119 411 if u > c:
-1120 412 u = 1.0 - u
-1121 413 c = 1.0 - c
-1123 414 low, high = high, low
-1128 415 return low + (high - low) * _math.sqrt(u * c)
-1134 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1139 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1145 420 while True:
-1146 421 u1 = self.random()
-1148 422 u2 = 1.0 - self.random()
-1151 423 z = magic * (u1 - 0.5) / u2
-1154 424 zz = z * z / 4.0
-1157 425 if zz <= -_math.log(u2):
-1160 426 break
-1163 427 return mu + z * sigma
-1168 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1172 431 held = self.gauss_next
-1173 432 self.gauss_next = None
-1174 433 if held is not None:
-1176 434 return mu + narrow(float, held) * sigma
-1180 435 x2pi = self.random() * (2.0 * _math.pi)
-1183 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1189 437 self.gauss_next = _math.sin(x2pi) * g2rad
-1192 438 return mu + _math.cos(x2pi) * g2rad * sigma
-1198 440 def lognormvariate(self, mu: float, sigma: float) -> float:
-1203 442 return _math.exp(self.normalvariate(mu, sigma))
-1210 444 def expovariate(self, lambd: float = 1.0) -> float:
-1215 446 return -_math.log(1.0 - self.random()) / lambd
-1226 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1230 450 twopi = 2.0 * _math.pi
-1231 451 if kappa <= 1e-6:
-1233 452 return twopi * self.random()
-1237 453 s = 0.5 / kappa
-1241 454 r = s + _math.sqrt(1.0 + s * s)
-1244 455 while True:
-1245 456 u1 = self.random()
-1246 457 z = _math.cos(_math.pi * u1)
-1248 458 d = z / (r + z)
-1251 459 u2 = self.random()
-1254 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1260 461 break
-1264 462 q = 1.0 / r
-1268 463 f = (q + z) / (1.0 + q * z)
-1271 464 u3 = self.random()
-1273 465 if u3 > 0.5:
-1275 466 theta = (mu + _math.acos(f)) % twopi
-1281 468 theta = (mu - _math.acos(f)) % twopi
-1286 469 return theta
-1291 471 def gammavariate(self, alpha: float, beta: float) -> float:
-1295 473 if alpha <= 0.0 or beta <= 0.0:
-1297 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1302 475 if alpha > 1.0:
-1303 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1305 477 bbb = alpha - _math.log(4.0)
-1308 478 ccc = alpha + ainv
-1309 479 while True:
-1310 480 u1 = self.random()
-1311 481 if not 1e-7 < u1 < 0.9999999:
-1312 482 continue
-1315 483 u2 = 1.0 - self.random()
-1318 484 v = _math.log(u1 / (1.0 - u1)) / ainv
-1328 485 x = alpha * _math.exp(v)
-1330 486 z = u1 * u1 * u2
-1331 487 r = bbb + ccc * v - x
-1334 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1346 489 return x * beta
-1349 490 elif alpha == 1.0:
-1351 491 return -_math.log(1.0 - self.random()) * beta
-1357 493 while True:
-1358 494 u = self.random()
-1359 495 b = (_math.e + alpha) / _math.e
-1360 496 p = b * u
-1361 497 if p <= 1.0:
-1363 498 x = p ** (1.0 / alpha)
-1370 500 x = -_math.log((b - p) / alpha)
-1378 501 u1 = self.random()
-1379 502 if p > 1.0:
-1382 503 if u1 <= x ** (alpha - 1.0):
-1385 504 break
-1390 505 elif u1 <= _math.exp(-x):
-1392 506 break
-1396 507 return x * beta
-1403 509 def betavariate(self, alpha: float, beta: float) -> float:
-1407 511 y = self.gammavariate(alpha, 1.0)
-1408 512 if y:
-1410 513 return y / (y + self.gammavariate(beta, 1.0))
-1415 514 return 0.0
-1420 516 def paretovariate(self, alpha: float) -> float:
-1425 518 u = 1.0 - self.random()
-1428 519 return float(u ** (-1.0 / alpha))
-1437 521 def weibullvariate(self, alpha: float, beta: float) -> float:
-1442 523 u = 1.0 - self.random()
-1445 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1459 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1464 535 if n < 0:
-1466 536 raise ValueError("n must be non-negative")
-1468 537 if p <= 0.0 or p >= 1.0:
-1469 538 if p == 0.0:
-1470 539 return 0
-1472 540 if p == 1.0:
-1473 541 return n
-1476 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1480 545 if n == 1:
-1482 546 return 1 if self.random() < p else 0
-1486 549 if p > 0.5:
-1488 550 return n - self.binomialvariate(n, 1.0 - p)
-1510 552 if n * p < 10.0:
-1513 554 x = 0
-1514 555 y = 0
-1515 556 c = _math.log2(1.0 - p)
-1517 557 if not c:
-1518 558 return x
-1520 559 while True:
-1521 560 u = self.random()
-1522 561 if u == 0.0:
-1523 562 continue  # Reject case where random() returned 0.0
-1526 563 y += _math.floor(_math.log2(u) / c) + 1
-1533 564 if y > n:
-1534 565 return x
-1536 566 x += 1
-1540 569 setup_complete = False
-1542 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1545 571 b = 1.15 + 2.53 * spq
-1546 572 a = -0.0873 + 0.0248 * b + 0.01 * p
-1548 573 c = n * p + 0.5
-1552 574 vr = 0.92 - 4.2 / b
-1555 575 alpha = 0.0
-1556 576 lpq = 0.0
-1557 577 m = 0
-1558 578 h = 0.0
-1560 580 while True:
-1562 581 u = self.random()
-1563 582 u -= 0.5
-1564 583 us = 0.5 - _math.fabs(u)
-1566 584 k = _math.floor((2.0 * a / us + b) * u + c)
-1571 585 if k < 0 or k > n:
-1572 586 continue
-1574 587 v = self.random()
-1576 591 if us >= 0.07 and v <= vr:
-1577 592 return k
-1580 594 if not setup_complete:
-1582 595 alpha = (2.83 + 5.1 / b) * spq
-1586 596 lpq = _math.log(p / (1.0 - p))
-1592 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1597 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1604 599 setup_complete = True  # Only needs to be done once
-1608 602 v *= alpha / (a / (us * us) + b)
-1616 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1628 604 return k
-1640 77 def _seed(n: int, /) -> None: ...
-1651 81 def random() -> float:
-1661 87 def _word() -> int: ...
-1668 91 def _entropy() -> int:
-1674 96 def _range_length(start: int, stop: int, step: int) -> int:
-1678 97 if step == 0:
-1680 98 raise ValueError("range() arg 3 must not be zero")
-1685 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1697 100 return n if n > 0 else 0
-1705 57 import math as _math
-1710 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1714 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1718 623 _inst: _Shared = _Shared()
-1725 57 import math as _math
-g 1802
-1803 57 import math as _math
-g 1808
-1809 57 import math as _math
-g 1814
-1815 57 import math as _math
-g 1817
-1818 57 import math as _math
-g 1821
-1822 57 import math as _math
-g 1825
-1826 57 import math as _math
-g 1829
-1830 57 import math as _math
-g 1838
-1839 57 import math as _math
-g 1843
-1844 57 import math as _math
-g 1846
-1847 57 import math as _math
-g 1850
-1851 57 import math as _math
-g 1854
-1855 57 import math as _math
-g 1862
-1863 57 import math as _math
-g 1867
-1868 57 import math as _math
-g 1877
-1878 57 import math as _math
-g 1884
-1885 57 import math as _math
-g 1891
-1892 57 import math as _math
-g 1896
-1897 57 import math as _math
-g 1901
-1902 57 import math as _math
-g 1906
-1907 57 import math as _math
-g 1911
-1912 57 import math as _math
-g 1916
-1917 57 import math as _math
-g 1920
-1921 57 import math as _math
-g 1925
-1926 57 import math as _math
-g 1945
-1946 57 import math as _math
-g 1951
-1952 57 import math as _math
-file statistics.cppm ../../stdlib/statistics.py
-49 31 class StatisticsError(ValueError):
-63 202 class _Sum:
-file statistics.impl.cpp ../../stdlib/statistics.py
-45 206 def __init__(self) -> None:
-47 207 self.total = 0
-48 208 self.exponent = 0
-49 209 self.special = 0.0
-50 210 self.nonfinite = False
-54 212 def add(self, x: float) -> None:
-58 213 if not math.isfinite(x):
-59 214 self.special += x
-60 215 self.nonfinite = True
-61 216 return
-63 217 mantissa, exponent = math.frexp(x)
-65 218 self.add_scaled(int(math.ldexp(mantissa, 53)), exponent - 53)
-71 220 def add_product(self, x: float, y: float) -> None:
-75 221 if not math.isfinite(x) or not math.isfinite(y):
-76 222 self.special += x * y
-77 223 self.nonfinite = True
-78 224 return
-80 225 a, i = math.frexp(x)
-81 226 b, j = math.frexp(y)
-83 227 self.add_scaled(int(math.ldexp(a, 53)) * int(math.ldexp(b, 53)), i + j - 106)
-91 229 def add_scaled(self, value: int, exponent: int) -> None:
-93 230 if not value:
-94 231 return
-96 232 if not self.total:
-97 233 self.total = value
-98 234 self.exponent = exponent
-99 235 elif exponent >= self.exponent:
-100 236 self.total += value << (exponent - self.exponent)
-102 238 self.total = (self.total << (self.exponent - exponent)) + value
-104 239 self.exponent = exponent
-110 241 def over(self, count: int) -> float:
-114 243 if self.nonfinite:
-116 244 return self.special / count
-124 245 return _ratio(self.total, self.exponent, count)
-134 248 def _ratio(numerator: int, exponent: int, denominator: int) -> float:
-138 250 if exponent >= 0:
-140 251 return (numerator << exponent) / denominator
-145 252 return numerator / (denominator << -exponent)
-163 263 def mean(data: Iterable[float]) -> float:
-170 273 total = _Sum()
-171 274 n = 0
-176 275 for x in data:
-178 276 total.add(x)
-179 277 n += 1
-182 278 if n < 1:
-184 279 raise StatisticsError("mean requires at least one data point")
-188 280 return total.over(n)
-205 283 def median(data: Iterable[float]) -> float:
-210 297 values = sorted(data)
-220 298 n = len(values)
-221 299 if n == 0:
-223 300 raise StatisticsError("no median for empty data")
-226 301 if n % 2 == 1:
-227 302 return values[n // 2]
-229 303 i = n // 2
-230 304 return (values[i - 1] + values[i]) / 2
-242 394 def _squares(data: Iterable[float], center: float | None) -> tuple[int, int, int, float, int]:
-252 398 squares = _Sum()
-253 399 n = 0
-255 400 if center is not None:
-260 401 for x in data:
-262 402 d = x - center
-263 403 squares.add(d * d)
-264 404 n += 1
-267 405 if squares.nonfinite:
-268 406 return 0, 0, 0, squares.special, n
-270 407 return squares.total, squares.exponent, 1, 0.0, n
-272 408 total = _Sum()
-277 409 for x in data:
-279 410 total.add(x)
-280 411 squares.add_product(x, x)
-281 412 n += 1
-283 409 for x in data:
-284 413 if total.nonfinite:
-285 414 return 0, 0, 0, total.special, n
-287 415 if not n:
-288 416 return 0, 0, 1, 0.0, 0
-290 418 a, i = n * squares.total, squares.exponent
-292 419 b, j = total.total * total.total, 2 * total.exponent
-295 420 exponent = min(i, j)
-296 421 return (a << (i - exponent)) - (b << (j - exponent)), exponent, n, 0.0, n
-309 458 def stdev(data: Iterable[float], xbar: float | None = None) -> float:
-313 464 numerator, exponent, denominator, _, n = _squares(data, xbar)
-315 465 if n < 2:
-317 466 raise StatisticsError("stdev requires at least two data points")
-320 467 if not denominator:
-322 468 raise ValueError("inf or nan encountered in data")
-327 469 return _sqrt_of_ratio(numerator, exponent, denominator * (n - 1))
-339 486 def _sqrt_of_ratio(numerator: int, exponent: int, m: int) -> float:
-343 489 n = numerator
-344 490 if exponent >= 0:
-345 491 n <<= exponent
-347 493 m <<= -exponent
-349 495 q = (n.bit_length() - m.bit_length() - 109) // 2
-352 496 if q >= 0:
-354 497 return float(_isqrt_rto(n, m << 2 * q) << q)
-360 498 return _isqrt_rto(n << -2 * q, m) / (1 << -q)
-368 501 def _isqrt_rto(n: int, m: int) -> int:
-373 503 a = math.isqrt(n // m)
-376 504 return a | 1 if a * a * m != n else a
-384 19 import math
-389 20 import random
-392 684 _SQRT2 = math.sqrt(2.0)
-398 19 import math
-g 466
-467 19 import math
-g 469
-470 19 import math
-g 473
-474 19 import math
-g 478
-479 19 import math
-g 483
-484 19 import math
-file _dyn_statistics.cppm ../../stdlib/_dyn_statistics.py
-file _dyn_statistics.impl.cpp ../../stdlib/_dyn_statistics.py
-38 16 def _exact_ratio(x):
-45 17 try:
-47 18 return x.as_integer_ratio()
-l 46 50
-l 51 52
-54 23 return (x, None)
-l 53 56
-57 17 try:
-60 24 raise TypeError(f"can't convert type '{type(x).__name__}' to numerator/denominator")
-68 27 def _named(T, name):
-75 29 return not issubclass(T, (int, float)) and T.__name__ == name
-95 32 def _coerce(T, S):
-105 34 if T is S:
-107 35 return T
-111 36 if S is int or S is bool:
-118 37 return T
-122 38 if T is int:
-124 39 return S
-128 40 if issubclass(S, T):
-131 41 return S
-135 42 if issubclass(T, S):
-138 43 return T
-142 44 if issubclass(T, int):
-147 45 return S
-151 46 if issubclass(S, int):
-156 47 return T
-160 48 if _named(T, "Fraction") and issubclass(S, float):
-169 49 return S
-174 50 if issubclass(T, float) and _named(S, "Fraction"):
-182 51 return T
-186 52 raise TypeError(f"don't know how to coerce {T.__name__} and {S.__name__}")
-197 55 def _partials(data):
-204 56 """The type of the data, the sums of the numerators and of their squares by denominator, and the count"""
-218 57 count = 0
-219 58 types = []
-220 59 last = None
-221 60 zero = None
-222 61 sums = {}
-223 62 squares = {}
-237 63 for x in data:
-240 64 T = type(x)
-247 65 if T is not last:
-249 66 last = T
-254 67 if T not in types:
-256 68 types.append(T)
-259 69 if _named(T, "Fraction"):
-262 70 zero = x - x
-267 71 n, d = _exact_ratio(x)
-273 72 count += 1
-275 73 sums[d] = sums.get(d, 0) + n
-279 74 squares[d] = squares.get(d, 0) + n * n
-286 75 T = int
-291 76 for S in types:
-294 77 T = _coerce(T, S)
-298 79 return zero if _named(T, "Fraction") else T, sums, squares, count
-304 82 def _total(partials, power):
-308 83 """The sum of n / d**power, in lowest terms"""
-316 84 n = 0
-317 85 d = 1
-325 86 for k in partials:
-328 87 q = k ** power
-330 88 n, d = n * q + partials[k] * d, d * q
-339 89 g = math.gcd(n, d)
-342 90 n //= g
-343 91 d //= g
-347 92 return n, d
-351 95 def _sum(data):
-355 96 """The type, the exact sum (a numerator and a denominator, or a NAN or INF and None) and the count of the data"""
-364 97 T, sums, _, count = _partials(data)
-376 98 if None in sums:
-379 99 return T, sums[None], None, count
-383 100 n, d = _total(sums, 1)
-389 101 return T, n, d, count
-393 104 def _ss(data, c):
-397 105 """The sum of the squares of the data's differences from c, or from their mean"""
-409 106 if c is not None:
-411 107 return _sum([(x - c) * (x - c) for x in data])
-425 108 T, sums, squares, count = _partials(data)
-437 109 if not count:
-439 110 return T, 0, 1, 0
-444 111 if None in sums:
-447 112 return T, sums[None], None, count
-451 113 n, d = _total(sums, 1)
-458 114 nn, dd = _total(squares, 2)
-465 116 return T, count * nn * d * d - n * n * dd, count * dd * d * d, count
-478 119 def _convert(n, d, T):
-482 120 """n / d as a T"""
-488 121 if not isinstance(T, type):
-493 122 return n if d is None else (T + n) / d
-503 123 if d is None:
-505 124 return n if type(n) is T else T(n)
-518 125 if d < 0:
-521 126 n, d = -n, -d
-528 127 g = math.gcd(n, d)
-531 128 n //= g
-532 129 d //= g
-535 130 if _named(T, "Decimal"):
-540 131 return T(n) / T(d)
-549 132 if issubclass(T, int):
-556 133 if d == 1:
-559 134 return n if T is int else T(n)
-570 135 return n / d
-574 136 return n / d if T is float else T(n / d)
-592 139 def mean(data):
-596 140 """Return the sample arithmetic mean of data.
-603 149 T, n, d, count = _sum(data)
-614 150 if count < 1:
-617 151 raise statistics.StatisticsError("mean requires at least one data point")
-621 152 if d is None:
-623 153 return _convert(n / count, None, T)
-629 154 return _convert(n, d * count, T)
-635 212 def median(data):
-639 213 """Return the median (middle value) of numeric data.
-642 226 data = sorted(data)
-644 227 n = len(data)
-648 228 if n == 0:
-651 229 raise statistics.StatisticsError("no median for empty data")
-656 230 if n % 2 == 1:
-660 231 return data[n // 2]
-664 232 i = n // 2
-666 233 return (data[i - 1] + data[i]) / 2
-675 406 def stdev(data, xbar=None):
-679 407 """Return the square root of the sample variance.
-686 412 T, n, d, count = _ss(data, xbar)
-698 413 if count < 2:
-701 414 raise statistics.StatisticsError("stdev requires at least two data points")
-706 415 return _sqrt(n, d, count - 1, T)
-716 430 def _sqrt(n, d, count, T):
-722 431 """The square root of n / d / count, correctly rounded"""
-727 432 if d is None:
-729 433 raise ValueError("inf or nan encountered in data")
-732 434 m = d * count
-734 435 g = math.gcd(n, m)
-737 436 n //= g
-738 437 m //= g
-741 438 if isinstance(T, type) and _named(T, "Decimal"):
-749 439 return _decimal_sqrt_of_frac(n, m, T)
-756 441 q = (n.bit_length() - m.bit_length() - 109) // 2
-764 442 if q >= 0:
-767 443 return float(_integer_sqrt_of_frac_rto(n, m << 2 * q) << q)
-776 444 return _integer_sqrt_of_frac_rto(n << -2 * q, m) / (1 << -q)
-788 447 def _integer_sqrt_of_frac_rto(n, m):
-792 448 """Square root of n/m, rounded to the nearest integer using round-to-odd."""
-794 450 a = math.isqrt(n // m)
-799 451 return a | (a * a * m != n)
-807 454 def _decimal_sqrt_of_frac(n, m, Decimal):
-817 455 """Square root of n/m as a Decimal, correctly rounded."""
-837 459 if n <= 0:
-841 460 if not n:
-844 461 return Decimal("0.0")
-848 462 n, m = -n, -m
-855 463 root = (Decimal(n) / Decimal(m)).sqrt()
-860 464 nr, dr = root.as_integer_ratio()
-866 465 plus = root.next_plus()
-868 466 np, dp = plus.as_integer_ratio()
-876 468 if 4 * n * (dr * dp) ** 2 > m * (dr * np + dp * nr) ** 2:
-889 469 return plus
-891 470 minus = root.next_minus()
-893 471 nm, dm = minus.as_integer_ratio()
-901 473 if 4 * n * (dr * dm) ** 2 < m * (dr * nm + dm * nr) ** 2:
-918 474 return minus
-920 475 return root
-928 12 import math
-933 13 import statistics
-938 12 import math
 file dynamic_infer_late_sets.cppm dynamic_infer_late_sets.py
-61 64 return sorted(xs, key=self.score), max(xs, key=self.score)
-75 56 class KeysA:
-94 99 class LateA:
-110 136 class PowerA:
-137 19 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-157 33 return max(c, key=lambda k: c[k])
-168 37 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-187 41 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-205 45 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-223 49 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-242 75 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-271 151 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
-290 68 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+61 62 return sorted(xs, key=self.score), max(xs, key=self.score)
+75 54 class KeysA:
+94 93 class LateA:
+110 130 class PowerA:
+137 17 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+157 31 return max(c, key=lambda k: c[k])
+168 35 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+187 39 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+205 43 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+223 47 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+242 73 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+268 145 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
+287 66 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
 file dynamic_infer_late_sets.impl.cpp dynamic_infer_late_sets.py
-38 57 def __init__(self, w):
-40 58 self.w = w
-44 60 def score(self, x):
-46 61 return x * self.w
-50 63 def best(self, xs):
-56 64 return sorted(xs, key=self.score), max(xs, key=self.score)
-f 51 61 63 best
-64 100 def __init__(self):
-66 101 self.s = None
-70 103 def put(self, x):
-74 104 if self.s is None:
-75 105 self.s = set()
-79 106 self.s.add(x)
-82 107 return len(self.s)
-f 71 84 103 put
-87 137 def __init__(self):
-89 138 self.n = 0
-94 140 def up(self, k):
-99 141 self.n += 2 ** k
-106 142 return self.n
-f 95 107 140 up
-110 64 return sorted(xs, key=self.score), max(xs, key=self.score)
-f 111 115 64 <lambda>
-f 119 123 64 <lambda>
-126 10 def text_f(s):
-131 11 return s.translate({ord("a"): None, 98: None})
-f 127 136 10 text_f
-139 14 def text_k(w):
-143 15 return "".join(sorted(w))
-f 140 144 14 text_k
-146 19 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-f 147 151 19 <lambda>
-f 154 158 19 <lambda>
-161 18 def text_g(w):
-169 19 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-f 162 179 18 text_g
-182 22 def text_h(ws):
-186 23 s = set(ws)
-187 24 return sorted(s, reverse=True), sorted(s, reverse=False), sorted(s)
-f 183 188 22 text_h
-190 33 return max(c, key=lambda k: c[k])
-f 191 198 33 <lambda>
-201 32 def keys_f(c):
-206 33 return max(c, key=lambda k: c[k])
-f 202 211 32 keys_f
-213 37 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-f 214 221 37 <lambda>
-f 224 231 37 <lambda>
-234 36 def keys_g(c):
-240 37 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-f 235 249 36 keys_g
-251 41 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-f 252 259 41 <lambda>
-f 262 266 41 <lambda>
-269 40 def keys_h(c):
-277 41 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-f 270 288 40 keys_h
-290 45 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-f 291 297 45 <lambda>
-f 300 304 45 <lambda>
-307 44 def keys_i(s):
-314 45 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-f 308 326 44 keys_i
-328 49 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-f 329 336 49 <lambda>
-f 339 346 49 <lambda>
-349 48 def keys_j(c):
-357 49 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-f 350 367 48 keys_j
-369 75 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-f 370 377 75 <lambda>
-380 71 def keys_m(ws):
-384 72 freq = {}
-385 73 for w in ws:
-386 74 freq[w] = freq.get(w, 0) + 1
-390 75 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-f 381 395 71 keys_m
-398 81 def late_f(xs):
-403 82 return statistics.mean(xs)
-f 399 405 81 late_f
-408 85 def late_g(seen=None):
-412 86 if seen is None:
-413 87 seen = set()
-415 88 seen.add("a")
-416 89 return len(seen)
-f 409 417 85 late_g
-420 92 def late_d(cache=None):
-424 93 if cache is None:
-425 94 cache = dict()
-427 95 cache["k"] = 1
-429 96 return cache["k"]
-f 421 432 92 late_d
-435 110 def late_h():
-439 111 out = None
-440 112 for i in range(3):
-441 113 if out is None:
-442 114 out = set()
-444 115 out.add(i)
-446 116 return out
-f 436 447 110 late_h
-450 123 def power_f(n):
-454 124 t = 0
-457 125 t += 2 ** n
-462 126 return t
-f 451 463 123 power_f
-466 129 def power_g(ds):
-470 130 t = 0
-471 131 for i, d in enumerate(ds):
-479 132 t += d * 2 ** i
-486 133 return t
-f 467 487 129 power_g
-489 151 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
-f 490 498 151 <lambda>
-f 501 509 151 <lambda>
-512 150 def by_get(d):
-518 151 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
-f 513 527 150 by_get
-529 68 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
-f 530 534 68 <lambda>
-537 0 
-549 6 import statistics
-552 27 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-557 28 print(text_g("bAc"))
-561 29 print(text_h(["bb", "a"]))
-565 52 keys_d = {"a": 2, "b": 5}
-568 53 print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
-582 67 keys_a = KeysA(-1)
-584 68 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
-592 78 print(keys_m("a b b c c c".split()))
-596 119 late_a = LateA()
-599 120 print(late_f([1.0, 2.0]), stdev([1.0, 2.0, 4.0]), statistics.median([3.5, 1.0]), late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
-616 145 print(power_f(3), power_f(-1), power_g([1, 0, 1]))
-626 146 power_a = PowerA()
-628 147 print(power_a.up(3), power_a.up(0))
-636 154 print(by_get(keys_d))
-f 538 639 1 <module>
-643 0 
-g 779
-g 783
-g 787
-g 813
-g 816
-g 837
-g 840
+36 55 def __init__(self, w):
+38 56 self.w = w
+42 58 def score(self, x):
+44 59 return x * self.w
+48 61 def best(self, xs):
+54 62 return sorted(xs, key=self.score), max(xs, key=self.score)
+f 49 59 61 best
+62 94 def __init__(self):
+64 95 self.s = None
+68 97 def put(self, x):
+72 98 if self.s is None:
+73 99 self.s = set()
+77 100 self.s.add(x)
+80 101 return len(self.s)
+f 69 82 97 put
+85 131 def __init__(self):
+87 132 self.n = 0
+92 134 def up(self, k):
+97 135 self.n += 2 ** k
+104 136 return self.n
+f 93 105 134 up
+108 62 return sorted(xs, key=self.score), max(xs, key=self.score)
+f 109 113 62 <lambda>
+f 117 121 62 <lambda>
+124 8 def text_f(s):
+129 9 return s.translate({ord("a"): None, 98: None})
+f 125 134 8 text_f
+137 12 def text_k(w):
+141 13 return "".join(sorted(w))
+f 138 142 12 text_k
+144 17 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+f 145 149 17 <lambda>
+f 152 156 17 <lambda>
+159 16 def text_g(w):
+167 17 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+f 160 177 16 text_g
+180 20 def text_h(ws):
+184 21 s = set(ws)
+185 22 return sorted(s, reverse=True), sorted(s, reverse=False), sorted(s)
+f 181 186 20 text_h
+188 31 return max(c, key=lambda k: c[k])
+f 189 196 31 <lambda>
+199 30 def keys_f(c):
+204 31 return max(c, key=lambda k: c[k])
+f 200 209 30 keys_f
+211 35 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+f 212 219 35 <lambda>
+f 222 229 35 <lambda>
+232 34 def keys_g(c):
+238 35 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+f 233 247 34 keys_g
+249 39 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+f 250 257 39 <lambda>
+f 260 264 39 <lambda>
+267 38 def keys_h(c):
+275 39 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+f 268 286 38 keys_h
+288 43 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+f 289 295 43 <lambda>
+f 298 302 43 <lambda>
+305 42 def keys_i(s):
+312 43 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+f 306 324 42 keys_i
+326 47 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+f 327 334 47 <lambda>
+f 337 344 47 <lambda>
+347 46 def keys_j(c):
+355 47 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+f 348 365 46 keys_j
+367 73 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+f 368 375 73 <lambda>
+378 69 def keys_m(ws):
+382 70 freq = {}
+383 71 for w in ws:
+384 72 freq[w] = freq.get(w, 0) + 1
+388 73 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+f 379 393 69 keys_m
+396 79 def late_g(seen=None):
+400 80 if seen is None:
+401 81 seen = set()
+403 82 seen.add("a")
+404 83 return len(seen)
+f 397 405 79 late_g
+408 86 def late_d(cache=None):
+412 87 if cache is None:
+413 88 cache = dict()
+415 89 cache["k"] = 1
+417 90 return cache["k"]
+f 409 420 86 late_d
+423 104 def late_h():
+427 105 out = None
+428 106 for i in range(3):
+429 107 if out is None:
+430 108 out = set()
+432 109 out.add(i)
+434 110 return out
+f 424 435 104 late_h
+438 117 def power_f(n):
+442 118 t = 0
+445 119 t += 2 ** n
+450 120 return t
+f 439 451 117 power_f
+454 123 def power_g(ds):
+458 124 t = 0
+459 125 for i, d in enumerate(ds):
+467 126 t += d * 2 ** i
+474 127 return t
+f 455 475 123 power_g
+477 145 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
+f 478 486 145 <lambda>
+f 489 497 145 <lambda>
+500 144 def by_get(d):
+506 145 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
+f 501 515 144 by_get
+517 66 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+f 518 522 66 <lambda>
+525 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+543 26 print(text_g("bAc"))
+547 27 print(text_h(["bb", "a"]))
+551 50 keys_d = {"a": 2, "b": 5}
+554 51 print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
+568 65 keys_a = KeysA(-1)
+570 66 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+578 76 print(keys_m("a b b c c c".split()))
+582 113 late_a = LateA()
+584 114 print(late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
+596 139 print(power_f(3), power_f(-1), power_g([1, 0, 1]))
+606 140 power_a = PowerA()
+608 141 print(power_a.up(3), power_a.up(0))
+616 148 print(by_get(keys_d))
+f 526 619 1 <module>
+623 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 757
+758 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 761
+762 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 765
+766 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 791
+792 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 794
+795 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 815
+816 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 818
+819 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))

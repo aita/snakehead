@@ -147,12 +147,12 @@ void main()
             py::init(py::make<Box<str>>(), "s"), py::init(py::make<Num<Int>>(), 1),
             py::init(py::make<Num<double>>(), 2.5), py::make<Other>()};  SNK_KEEP(things);
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(things));  SNK_KEEP(comp);
     for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
         str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
         comp.append(kind_1);
     }
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(things));  SNK_KEEP(comp_2);
     for (A* a_2 : things) {  SNK_KEEP(a_2); SNK_GC_POLL(95);
         comp_2.append(py::is_of_generic(a_2, py::type_id("__main__", "Num")));
     }

@@ -24,6 +24,8 @@ let start ~(vars_of : module_ -> var list) (p : program) =
 (* Where more families of classes than this have the name, the place asks for none. Of an object whose class is known, only the
    families that it may be of count, and one more is asked for: another object has not the name at all, or is of a class set aside below *)
 let most = 3
+(* ... whose methods of the name are called: a class's few kinds each have their own *)
+let most_called = 6
 
 let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> []
 let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subclasses
@@ -39,7 +41,7 @@ let any_class (_ : cls) = true
 
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
-let families ~may_be name =
+let families ?(most = most) ?(may_be = any_class) name =
   let all = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c -> Some (m, c) | _ -> None) m.items) !program in
   let first = List.filter (fun (_, c) -> has c name && not (List.exists (fun b -> has b name) (above c))) all in
   let first = List.filter (fun (_, c) -> may_be c) first in
@@ -111,12 +113,12 @@ let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
   | _ -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::as_a<%s>" (cls_cpp c)), [ o ])
 
 (* what [does] gives for each family, asked for in turn, those of one class first; [general] for any other value *)
-let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
+let choose ?most ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
   (* (of an object whose class is known, those that it may be of) *)
   let may_be = match of_ with
     | TClass k | TOptional (TClass k) -> (fun (c : cls) -> k == c || List.memq k (above c) || List.memq c (above k))
     | _ -> any_class in
-  match if asks o then families ~may_be name else None with
+  match if asks o then families ?most ~may_be name else None with
   | None -> general
   | Some cs ->
     let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) cs in
@@ -126,11 +128,48 @@ let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.e
           let test = (if c.subclasses = [] then "is_exactly" else "is_a") ^ (if plainly then "_plainly" else "") in
           C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" test (cls_cpp c)), [ o ]), x, rest)) (alone @ more) general
 
+(* The method of no arguments that a method asks first of all, where it does nothing more if the answer is no:
+   `if self.on(): ...`, its whole body *)
+let asks_first (c : cls) (me : meth) =
+  let rec asked (x : expr) = match x.e with
+    | Truth y -> asked y
+    | Call (Method m, [ { e = Self; _ } ], _) when m.mcls == c && m.msig.params = [] && m.msig.ret = TBool && not m.mvirtual && m.mhost = None && m.mmono = [] -> Some m
+    | _ -> None in
+  match me.mbody with
+  | [ { s = If (x, _, ([] | [ { s = Pass; _ } ])); _ } ] when me.msig.ret = TNone -> asked x
+  | _ -> None
+
+(* Whether so many arguments by position are bound without an error: the parameters after `self`, *args among them *)
+let binds_plainly (me : meth) n =
+  let open_ = List.exists (fun (p : param) -> p.pkind = VarArgs) me.msig.params in
+  let own = List.filter (fun (p : param) -> p.pkind = Positional || p.pkind = PosOnly) me.msig.params in
+  let needed = List.length (List.filter (fun (p : param) -> p.pdefault = None) own) in
+  n >= needed && (open_ || n <= List.length own)
+  && List.for_all (fun (p : param) -> p.pty = TAny || p.pkind = VarArgs || p.pkind = KwArgs) me.msig.params
+
+(* o.name(args) of a method that asks first: nothing where the answer is no (an error in the answer is pending then) *)
+let skipped ~of_ (o : C.expr) name n (general : C.expr) =
+  let quiet (c : cls) = match own_method c name with
+    | Some me when me.mhost = None && me.mmono = [] && me.mast.decorators = [] && own_field c name = None && not (own_attr c name) && binds_plainly me n ->
+      asks_first c me
+    | _ -> None in
+  match if asks o then families name else None with
+  | None -> general
+  | Some cs ->
+    List.fold_left (fun rest (c : cls) -> match quiet c with
+        | None -> rest
+        | Some m ->
+          let test = C.Bin ("&&", C.Call (C.Id (Printf.sprintf "snakehead::dyn::is_exactly_plainly<%s>" (cls_cpp c)), [ o ]),
+                            C.Un ("!", C.Call (C.Arrow (as_class ~of_ c o, Semantic.Names.cpp m.mname), []))) in
+          C.Cond (test, C.Id "snakehead::Any()", rest)) general cs
+
 (* o.name(args): [general] is the call by name *)
 let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
   let typed = List.map snd args in
   if String.starts_with ~prefix:"__" name then general
-  else choose ~of_ ~plainly:true o name general (fun c self ->
+  else
+    let general = skipped ~of_ o name (List.length args) general in
+    choose ~most:most_called ~of_ ~plainly:true o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
@@ -180,3 +219,27 @@ let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general
       | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
       | Some f, Some (t, x) when not frozen && not (Semantic.Field_ranges.is_machine c f) && goes ~target:f.fty t -> set f x
       | _ -> None)
+
+(* o[k] += v, of a class of the library that has a method for it: _snk_bump (Counter) *)
+let bump (o : C.expr) (k : C.expr) (v : C.expr) (general : C.expr) =
+  match List.find_opt (fun (m : module_) -> m.mod_name = !here) !program with
+  | Some mine when asks o ->
+    List.fold_left (fun rest (m : module_) ->
+        if not (List.mem m.mod_name mine.imports) then rest
+        else List.fold_left (fun rest item -> match item with
+            | IClass c when own_method c "_snk_bump" <> None && not (own_attr c "__getitem__" || own_attr c "__setitem__") ->
+              C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::is_exactly_plainly<%s>" (cls_cpp c)), [ o ]),
+                      C.Call (C.Arrow (as_class ~of_:TAny c o, Semantic.Names.cpp "_snk_bump"), [ k; v ]), rest)
+            | _ -> rest) rest m.items) general !program
+  | _ -> general
+
+(* Of an object below list (stdlib/_dyn_bases.py), where no class it may be of has the special method [name] of its own: the list it
+   holds, which that method asks *)
+let held (t : ty) name (x : C.expr) =
+  match t with
+  | TClass c when Hashtbl.length Semantic.Types.dynamic_mods > 0 && not (Syntax.Threads.atomic_fields ()) ->
+    let is_base (b : cls) = b.cmod = "_dyn_bases" && b.cname = "ListObject" in
+    let own (d : cls) = is_base d || not (has d name) in
+    if List.exists is_base (c :: above c) && List.for_all own ((c :: above c) @ below c) then Some (C.Call (C.Arrow (x, Semantic.Names.cpp "_snk_held"), []))
+    else None
+  | _ -> None

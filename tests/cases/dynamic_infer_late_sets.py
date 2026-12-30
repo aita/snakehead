@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 """Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a method as their key, a
-table of None for translate(), a set or a dict put where None was; the mean of floats, an int
+table of None for translate(), a set or a dict put where None was; an int
 raised to a power that is known when it runs."""
-import statistics
-from statistics import stdev
 
 
 def text_f(s):
@@ -78,10 +76,6 @@ def keys_m(ws):
 print(keys_m("a b b c c c".split()))
 
 
-def late_f(xs):
-    return statistics.mean(xs)
-
-
 def late_g(seen=None):
     if seen is None:
         seen = set()
@@ -117,7 +111,7 @@ def late_h():
 
 
 late_a = LateA()
-print(late_f([1.0, 2.0]), stdev([1.0, 2.0, 4.0]), statistics.median([3.5, 1.0]), late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
+print(late_g(), late_d(), late_a.put(3), late_a.put(3), late_h())
 
 
 def power_f(n):

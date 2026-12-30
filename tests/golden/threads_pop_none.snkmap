@@ -277,20 +277,20 @@ f 37 59 16 take
 80 38 start = Event()
 82 39 outs: list[list[int]] = [[] for _ in range(4)]
 88 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
-100 41 for t in ts:
-102 42 t.start()
-104 43 start.set()
-105 44 for t in ts:
-107 45 t.join()
-117 47 sum([out[0] for out in outs]),
-125 48 sum([out[1] for out in outs]),
-134 46 print(
-f 63 137 34 main
-140 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-146 11 NUMBERS: dict[int, int] = {}
-148 12 NODES: dict[str, Node] = {}
-150 13 MORE: dict[str, Node | None] = {"none": None}
-f 141 152 1 <module>
-156 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-172 34 def main() -> None:
-177 56 main()
+101 41 for t in ts:
+103 42 t.start()
+105 43 start.set()
+106 44 for t in ts:
+108 45 t.join()
+118 47 sum([out[0] for out in outs]),
+126 48 sum([out[1] for out in outs]),
+135 46 print(
+f 63 138 34 main
+141 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+147 11 NUMBERS: dict[int, int] = {}
+149 12 NODES: dict[str, Node] = {}
+151 13 MORE: dict[str, Node | None] = {"none": None}
+f 142 153 1 <module>
+157 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+173 34 def main() -> None:
+178 56 main()

@@ -158,58 +158,173 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
-        bool tmp_20 = py::dyn::eq(name, py::box(str("__annotate__")));  SNK_CHECK_GC(22);
-        bool or_1 = tmp_20;
-        if (!or_1) {
-            bool tmp_21 = py::dyn::eq(name, py::box(str("__annotations__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_21;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__annotate__")), is_1))
+                break;
+            if (is_1) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__annotations__")), is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__builtins__")), is_3))
+                break;
+            if (is_3) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_4 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__cached__")), is_4))
+                break;
+            if (is_4) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_5 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__conditional_annotations__")), is_5))
+                break;
+            if (is_5) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_6 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__doc__")), is_6))
+                break;
+            if (is_6) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_7 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__file__")), is_7))
+                break;
+            if (is_7) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_8 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__loader__")), is_8))
+                break;
+            if (is_8) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_9 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__name__")), is_9))
+                break;
+            if (is_9) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_10 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__package__")), is_10))
+                break;
+            if (is_10) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_11 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("__spec__")), is_11))
+                break;
+            if (is_11) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_12 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("name")), is_12))
+                break;
+            if (is_12) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_13 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("sys")), is_13))
+                break;
+            if (is_13) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
-        if (!or_1) {
-            bool tmp_22 = py::dyn::eq(name, py::box(str("__builtins__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_22;
+                SNK_GC();
+        if (!quick_1) {
+            bool tmp_20 = py::dyn::eq(name, py::box(str("__annotate__")));  SNK_CHECK_GC(22);
+            bool or_1 = tmp_20;
+            if (!or_1) {
+                bool tmp_21 = py::dyn::eq(name, py::box(str("__annotations__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_21;
+            }
+            if (!or_1) {
+                bool tmp_22 = py::dyn::eq(name, py::box(str("__builtins__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_22;
+            }
+            if (!or_1) {
+                bool tmp_23 = py::dyn::eq(name, py::box(str("__cached__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_23;
+            }
+            if (!or_1) {
+                bool tmp_24 = py::dyn::eq(name, py::box(str("__conditional_annotations__")));
+                        SNK_CHECK_GC(22);
+                or_1 = tmp_24;
+            }
+            if (!or_1) {
+                bool tmp_25 = py::dyn::eq(name, py::box(str("__doc__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_25;
+            }
+            if (!or_1) {
+                bool tmp_26 = py::dyn::eq(name, py::box(str("__file__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_26;
+            }
+            if (!or_1) {
+                bool tmp_27 = py::dyn::eq(name, py::box(str("__loader__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_27;
+            }
+            if (!or_1) {
+                bool tmp_28 = py::dyn::eq(name, py::box(str("__name__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_28;
+            }
+            if (!or_1) {
+                bool tmp_29 = py::dyn::eq(name, py::box(str("__package__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_29;
+            }
+            if (!or_1) {
+                bool tmp_30 = py::dyn::eq(name, py::box(str("__spec__")));  SNK_CHECK_GC(22);
+                or_1 = tmp_30;
+            }
+            if (!or_1) {
+                bool tmp_31 = py::dyn::eq(name, py::box(str("name")));  SNK_CHECK_GC(22);
+                or_1 = tmp_31;
+            }
+            if (!or_1) {
+                bool tmp_32 = py::dyn::eq(name, py::box(str("sys")));  SNK_CHECK_GC(22);
+                or_1 = tmp_32;
+            }
+            value_1 = or_1;
         }
-        if (!or_1) {
-            bool tmp_23 = py::dyn::eq(name, py::box(str("__cached__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_23;
-        }
-        if (!or_1) {
-            bool tmp_24 = py::dyn::eq(name, py::box(str("__conditional_annotations__")));
-                    SNK_CHECK_GC(22);
-            or_1 = tmp_24;
-        }
-        if (!or_1) {
-            bool tmp_25 = py::dyn::eq(name, py::box(str("__doc__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_25;
-        }
-        if (!or_1) {
-            bool tmp_26 = py::dyn::eq(name, py::box(str("__file__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_26;
-        }
-        if (!or_1) {
-            bool tmp_27 = py::dyn::eq(name, py::box(str("__loader__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_27;
-        }
-        if (!or_1) {
-            bool tmp_28 = py::dyn::eq(name, py::box(str("__name__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_28;
-        }
-        if (!or_1) {
-            bool tmp_29 = py::dyn::eq(name, py::box(str("__package__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_29;
-        }
-        if (!or_1) {
-            bool tmp_30 = py::dyn::eq(name, py::box(str("__spec__")));  SNK_CHECK_GC(22);
-            or_1 = tmp_30;
-        }
-        if (!or_1) {
-            bool tmp_31 = py::dyn::eq(name, py::box(str("name")));  SNK_CHECK_GC(22);
-            or_1 = tmp_31;
-        }
-        if (!or_1) {
-            bool tmp_32 = py::dyn::eq(name, py::box(str("sys")));  SNK_CHECK_GC(22);
-            or_1 = tmp_32;
-        }
-        if (or_1) {
+        if (value_1) {
             Any tmp_33 = py::dyn::add(py::box(str("globals()['")), name);
                     SNK_KEEP(tmp_33); SNK_CHECK_GC(22);
             Any tmp_34 = py::dyn::add(tmp_33, py::box(str("'] is not supported by Snakehead yet")));
@@ -236,8 +351,25 @@ namespace snk::dynamic_globals_read {
 // L11: def double(x):
 SNK_SMALL Any double_(Any x)
 {
-    SNK_DEF("double", 11, Any);  SNK_ROOTS(x, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(x, real_3))
+                break;
+            const double real_4 = static_cast<double>(2) * real_3;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(py::box(Int(2)), x, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"double", snk_file_, 11};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x, (Any) tmp_1);
     // L12: return 2 * x
     Any tmp_1 = py::dyn::mul(py::box(Int(2)), x);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(12);
     return tmp_1;
@@ -256,7 +388,7 @@ Any run(Any cases)
     Any count = py::dyn::unbound();
             SNK_ROOTS(cases, out_, case_, obj, count, (Any) _dyn_case_21_4, (py::dyn::Loop) loop_1,
                     (Any) _dyn_global_1, (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_case_21_4;  SNK_KEEP(_dyn_case_21_4);
     // L21: for case in cases:
     //          obj, count = globals()[case]
@@ -324,14 +456,14 @@ void snk_h_top()
     dynamic_globals_read::snk_h_set_later = false;
     dynamic_globals_read::name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::snk_h_set_name = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held34, (Any) tmp_3, (Any) held34_2,
-                    (Any) ask_1, (Any) held35, (Any) ask_2, (Any) held35_2, (Any) held35_3,
-                    (Any) held35_4, (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
+
+    // L6: EMPTY = ({}, 20)
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(6);
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) held34, (Any) tmp_3, (Any) held34_2, (Any) ask_1,
+                    (Any) held35, (Any) ask_2, (Any) held35_2, (Any) held35_3, (Any) held35_4,
+                    (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_name_38_0_item_1, (Any) name_1,
                     (Any) _dyn_global_1, (Any) name_2, (Any) ask_3);
-    // L6: EMPTY = ({}, 20)
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     dynamic_globals_read::EMPTY = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{tmp_1, py::box(Int(20))}));  SNK_GC();
     // L7: SMALL = ({"a": 1}, 10)

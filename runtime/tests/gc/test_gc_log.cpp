@@ -72,7 +72,7 @@ const Type Node::info{sizeof(Node), &trace_node, &count_finalized, false, 1};
 struct Big : Object {
     static const Type info;
     std::uint64_t magic = MAGIC;
-    unsigned char bytes[2000] = {};
+    unsigned char bytes[2600] = {};
 };
 
 const Type Big::info{sizeof(Big), nullptr, &count_finalized, false, 2};

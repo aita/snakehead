@@ -49,7 +49,7 @@ void show(Any it)
     Any x = py::dyn::unbound();
             SNK_ROOTS(it, out_, x, (Any) _dyn_x_17_8, (py::dyn::Loop) loop_1, (Any) tmp_1,
                     (str) tmp_2);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         Any _dyn_x_17_8;  SNK_KEEP(_dyn_x_17_8);
         // L17: for x in it:
@@ -160,7 +160,7 @@ void main()
     dyn_typed_dict_steps::show(tmp_9);  SNK_CHECK(46);
     it = py::dyn::iterator_of(d);  SNK_KEEP(it); SNK_CHECK_GC(47);
     py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK_GC(48);
-    py::dyn::run(py::dyn::Op(46), "", {d, py::box(Int(1))});  SNK_CHECK_GC(49);
+    py::dyn::delitem(d, py::box(Int(1)));  SNK_CHECK_GC(49);
     py::dyn::setitem(d, py::box(Int(5)), py::box(Int(6)));  SNK_CHECK_GC(50);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(51);
     it = py::dyn::iterator_of(d);  SNK_KEEP(it); SNK_CHECK_GC(52);

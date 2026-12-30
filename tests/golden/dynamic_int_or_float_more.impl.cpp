@@ -137,18 +137,18 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
     if (x == none) {
         return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
     }
-            SNK_ROOTS(x, (std::variant<double, Int, std::monostate>) value_1);
+            SNK_ROOTS(x, (std::variant<double, Int, std::monostate>) value_2);
     // L25: return x / 2 if x > 1 else x
     bool tmp_1 = py::num::gt(x, 1);  SNK_CHECK_GC(25);
-    std::variant<double, Int, std::monostate> value_1;  SNK_KEEP(value_1);
+    std::variant<double, Int, std::monostate> value_2;  SNK_KEEP(value_2);
     if (tmp_1) {
         double tmp_2 = py::num::truediv(x, 2);  SNK_CHECK(25);
-        value_1 = std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_2};
-                SNK_KEEP(value_1);
+        value_2 = std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_2};
+                SNK_KEEP(value_2);
     } else {
-        value_1 = x;  SNK_KEEP(value_1);
+        value_2 = x;  SNK_KEEP(value_2);
     }
-    return value_1;
+    return value_2;
 }
 
 // L28: def first_over(xs, least):
@@ -351,7 +351,7 @@ void main()
             SNK_KEEP(held85_3); SNK_CHECK_GC(85);
     py::print_in_turn(held85, held85_2, held85_3);  SNK_CHECK_GC(85);
     // L86: print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto held = list<Any>{Any(), py::box(Int(1)), py::box(Int(3)), py::box(0.5), py::box(2.5),
                 py::box(
@@ -477,9 +477,9 @@ void main()
             {"b", std::variant<double, Int>{std::in_place_index<0>, 1.5}}};  SNK_KEEP(d);
     // L98: print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1,
     //         2.0] == [1.0, 2])
-    double value_1{};
-    SNK_REQUIRE(py::to_float(std::get<0>(t), value_1), 98);  SNK_GC();
-    double held98 = value_1 + std::get<1>(t);  SNK_GC();
+    double value_4{};
+    SNK_REQUIRE(py::to_float(std::get<0>(t), value_4), 98);  SNK_GC();
+    double held98 = value_4 + std::get<1>(t);  SNK_GC();
     std::variant<double, Int> item_1{};
     SNK_REQUIRE(d.item("a", item_1), 98);  SNK_KEEP(item_1);
     std::variant<double, Int> item_2{};

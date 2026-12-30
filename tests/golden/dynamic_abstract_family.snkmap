@@ -11,82 +11,82 @@ file dynamic_abstract_family.cppm dynamic_abstract_family.py
 91 49 class Dot(Circle):
 102 54 class Other:
 file dynamic_abstract_family.impl.cpp dynamic_abstract_family.py
-31 10 def __init__(self, name):
-33 11 self.name = name
-37 14 def area(self):
-f 38 44 14 area
-47 18 def describe(self, prefix):
-49 19 return prefix + self.name
-53 21 def twice(self):
-58 22 return self.area() * 2
-f 54 60 21 twice
-63 26 def __init__(self, side):
-67 27 Shape.__init__(self, "square")
-68 28 self.side = side
-f 64 69 26 __init__
-72 30 def area(self):
-74 31 return self.side * self.side
-78 33 def describe(self, prefix):
-83 34 return super().describe(prefix) + " of " + str(self.side)
-f 79 86 33 describe
-89 38 def __init__(self, r):
-93 39 Shape.__init__(self, "circle")
-94 40 self.r = r
-f 90 95 38 __init__
-98 42 def area(self):
-100 43 return 3 * self.r * self.r
-104 45 def describe(self, prefix):
-106 46 return prefix + "round"
-110 50 def __init__(self):
-114 51 Circle.__init__(self, 0)
-f 111 115 50 __init__
-118 55 def area(self):
-120 56 return -1
-124 58 def describe(self, prefix):
-126 59 return prefix + "other"
-130 62 def total(items):
-135 63 n = 0
-140 64 for it in items:
-144 65 n += it.area()
-152 66 return n
-f 131 154 62 total
-157 69 def names(items):
-161 70 return [it.describe("a ") for it in items]
-f 158 182 69 names
-185 73 def main():
-191 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
-210 75 print(total(items), names(items))
-216 76 print([s.twice() for s in items[:4]])
-241 77 mixed = [Square(1), 5]
-245 78 try:
-247 79 print(total(mixed))
-l 246 251
-252 81 print("AttributeError:", e)
-l 252 253
-f 186 254 73 main
-257 9 class Shape(ABC):
-268 84 main()
-f 258 269 1 <module>
-273 9 class Shape(ABC):
-g 360
-361 9 class Shape(ABC):
-g 366
-367 9 class Shape(ABC):
-g 388
-389 9 class Shape(ABC):
-g 392
-393 9 class Shape(ABC):
-g 395
-396 9 class Shape(ABC):
-g 417
-418 9 class Shape(ABC):
-g 421
-422 9 class Shape(ABC):
-g 424
-425 9 class Shape(ABC):
-g 439
-440 9 class Shape(ABC):
-g 452
-453 9 class Shape(ABC):
-g 455
-456 9 class Shape(ABC):
+32 10 def __init__(self, name):
+34 11 self.name = name
+38 14 def area(self):
+f 39 45 14 area
+48 18 def describe(self, prefix):
+50 19 return prefix + self.name
+54 21 def twice(self):
+112 22 return self.area() * 2
+f 55 114 21 twice
+117 26 def __init__(self, side):
+133 27 Shape.__init__(self, "square")
+134 28 self.side = side
+f 118 135 26 __init__
+138 30 def area(self):
+140 31 return self.side * self.side
+144 33 def describe(self, prefix):
+149 34 return super().describe(prefix) + " of " + str(self.side)
+f 145 152 33 describe
+155 38 def __init__(self, r):
+171 39 Shape.__init__(self, "circle")
+172 40 self.r = r
+f 156 173 38 __init__
+176 42 def area(self):
+178 43 return 3 * self.r * self.r
+182 45 def describe(self, prefix):
+184 46 return prefix + "round"
+188 50 def __init__(self):
+201 51 Circle.__init__(self, 0)
+f 189 202 50 __init__
+205 55 def area(self):
+207 56 return -1
+211 58 def describe(self, prefix):
+213 59 return prefix + "other"
+217 62 def total(items):
+222 63 n = 0
+227 64 for it in items:
+231 65 n += it.area()
+239 66 return n
+f 218 241 62 total
+244 69 def names(items):
+248 70 return [it.describe("a ") for it in items]
+f 245 269 69 names
+272 73 def main():
+278 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
+297 75 print(total(items), names(items))
+303 76 print([s.twice() for s in items[:4]])
+328 77 mixed = [Square(1), 5]
+332 78 try:
+334 79 print(total(mixed))
+l 333 338
+339 81 print("AttributeError:", e)
+l 339 340
+f 273 341 73 main
+344 9 class Shape(ABC):
+355 84 main()
+f 345 356 1 <module>
+360 9 class Shape(ABC):
+g 447
+448 9 class Shape(ABC):
+g 453
+454 9 class Shape(ABC):
+g 475
+476 9 class Shape(ABC):
+g 479
+480 9 class Shape(ABC):
+g 482
+483 9 class Shape(ABC):
+g 504
+505 9 class Shape(ABC):
+g 508
+509 9 class Shape(ABC):
+g 511
+512 9 class Shape(ABC):
+g 526
+527 9 class Shape(ABC):
+g 539
+540 9 class Shape(ABC):
+g 542
+543 9 class Shape(ABC):

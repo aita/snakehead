@@ -812,9 +812,8 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         auto&& held_2 = field.chars();  SNK_KEEP(held_2);
                         for (str c_item_4 : held_2) {  SNK_KEEP(c_item_4);
                             c = c_item_4;  SNK_KEEP(c);
-                            if (c == delimiter || Optional<str>{py::some, c} == escape ||
-                                    Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
-                                    terminator.contains(c)) {
+                            if (c == delimiter || c == escape || c == quote || c == "\n" ||
+                                    c == "\r" || terminator.contains(c)) {
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
                                 //           want_escape = True
@@ -842,7 +841,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                 if (attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (Optional<str>{py::some, c} == quote) {
+                                    if (c == quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
@@ -862,7 +861,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (Optional<str>{py::some, c} == escape) {
+                                    } else if (c == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {
@@ -1035,9 +1034,8 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         auto&& held_4 = field.chars();  SNK_KEEP(held_4);
                         for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2);
                             c = c_item_2;  SNK_KEEP(c);
-                            if (c == delimiter || Optional<str>{py::some, c} == escape ||
-                                    Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
-                                    terminator.contains(c)) {
+                            if (c == delimiter || c == escape || c == quote || c == "\n" ||
+                                    c == "\r" || terminator.contains(c)) {
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
                                 //           want_escape = True
@@ -1065,7 +1063,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                 if (attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (Optional<str>{py::some, c} == quote) {
+                                    if (c == quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
@@ -1085,7 +1083,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (Optional<str>{py::some, c} == escape) {
+                                    } else if (c == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {

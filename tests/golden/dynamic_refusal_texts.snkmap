@@ -1654,800 +1654,682 @@ g 5841
 g 5846
 5847 33 import math as _math
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-49 16 class DictBase:
-131 176 class _View:
-159 200 class _SetView(_View):
-216 251 class odict_keys(_SetView):
-233 264 class odict_items(odict_keys):
-241 268 class odict_values(_View):
-259 279 class OrderedDict(DictBase):
-319 642 class KeysView(_SetView):
-330 647 class ItemsView(_SetView):
-342 660 class ValuesView(_View):
-360 672 class ChainMap:
-433 878 class deque:
-535 632 def _items_of(mapping):
-573 637 def _values_of(mapping):
-611 850 def _deque_items(d, state):
-644 861 def _deque_items_reversed(d, state):
+49 24 class DictBase:
+131 184 class _View:
+159 208 class _SetView(_View):
+216 259 class odict_keys(_SetView):
+233 272 class odict_items(odict_keys):
+241 276 class odict_values(_View):
+259 287 class OrderedDict(DictBase):
+319 654 class KeysView(_SetView):
+330 659 class ItemsView(_SetView):
+342 672 class ValuesView(_View):
+360 684 class ChainMap:
+433 890 class deque:
+535 644 def _items_of(mapping):
+573 649 def _values_of(mapping):
+611 862 def _deque_items(d, state):
+644 873 def _deque_items_reversed(d, state):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-38 19 def __init__(self):
-43 20 self._snk_d = {}
-48 22 def _snk_held(self):
-50 23 return self._snk_d
-54 25 def __len__(self):
-59 26 return len(self._snk_d)
-64 28 def __iter__(self):
-69 29 return iter(self._snk_d)
-74 31 def __reversed__(self):
-79 32 return reversed(self._snk_d)
-84 34 def __contains__(self, key):
-89 35 return key in self._snk_d
-94 37 def __getitem__(self, key):
-99 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-115 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-120 41 raise KeyError(key)
-124 43 def __setitem__(self, key, value):
-128 44 self._snk_d[key] = value
-132 46 def __delitem__(self, key):
-136 47 del self._snk_d[key]
-140 49 def __eq__(self, other):
-145 50 if isinstance(other, DictBase):
-147 51 return self._snk_d == other._snk_held()
-155 52 if isinstance(other, dict):
-164 53 return self._snk_d == other
-168 54 return NotImplemented
-173 56 def keys(self):
-179 57 return self._snk_d.keys()
-188 59 def values(self):
-194 60 return self._snk_d.values()
-203 62 def items(self):
-209 63 return self._snk_d.items()
-218 65 def get(self, key, default=None):
-225 66 return self._snk_d.get(key, default)
-235 68 def setdefault(self, key, default=None):
-242 69 return self._snk_d.setdefault(key, default)
-252 71 def pop(self, key, *default):
-264 72 if default:
-267 73 return self._snk_d.pop(key, default[0])
-276 74 return self._snk_d.pop(key)
-281 76 def popitem(self):
-287 77 return self._snk_d.popitem()
-294 79 def clear(self):
-299 80 self._snk_d.clear()
-309 82 def update(self, /, *args, **kwds):
-316 83 self._snk_merge(self._snk_d, "update", args, kwds)
-320 85 def _snk_merge(self, d, what, args, kwds):
-324 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-331 87 if len(args) > 1:
-334 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-344 89 for other in args:
-347 90 _fill(d, other)
-353 91 for key in kwds:
-357 92 d[key] = kwds[key]
-368 179 def __init__(self, mapping):
-370 180 self._snk_mapping = mapping
-374 182 def __len__(self):
-379 183 return len(self._snk_mapping)
-384 185 def __repr__(self):
-390 186 return f"{type(self).__name__}({self._snk_mapping!r})"
-397 188 def __contains__(self, item) -> bool:
-402 189 raise NotImplementedError
-406 191 def __iter__(self):
-411 192 return iter(self._snk_mapping)
-416 203 def __le__(self, other):
-422 204 return set(self) <= set(other) if _is_set(other) else NotImplemented
-440 206 def __lt__(self, other):
-447 207 return set(self) < set(other) if _is_set(other) else NotImplemented
-465 209 def __ge__(self, other):
-471 210 return set(self) >= set(other) if _is_set(other) else NotImplemented
-489 212 def __gt__(self, other):
-495 213 return set(self) > set(other) if _is_set(other) else NotImplemented
-513 215 def __eq__(self, other):
-520 216 return set(self) == set(other) if _is_set(other) else NotImplemented
-540 218 def __and__(self, other):
-546 219 return {x for x in other if x in self}
-560 221 def __rand__(self, other):
-566 222 return {x for x in other if x in self}
-580 224 def __or__(self, other):
-587 225 return {x for xs in (self, other) for x in xs}
-604 227 def __ror__(self, other):
-611 228 return {x for xs in (self, other) for x in xs}
-628 230 def __sub__(self, other):
-633 231 theirs = set(other)
-639 232 return {x for x in self if x not in theirs}
-654 234 def __rsub__(self, other):
-660 235 return {x for x in other if x not in self}
-674 237 def __xor__(self, other):
-680 238 return (self - other) | (set(other) - self)
-691 240 def __rxor__(self, other):
-697 241 return (self - other) | (set(other) - self)
-708 243 def isdisjoint(self, other):
-712 244 "Return True if two sets have a null intersection."
-717 245 for x in other:
-722 246 if x in self:
-724 247 return False
-728 248 return True
-736 254 def __contains__(self, item) -> bool:
-741 255 return item in self._snk_mapping
-746 257 def __reversed__(self):
-751 258 return reversed(self._snk_mapping)
-756 260 def __repr__(self):
-762 261 return f"{type(self).__name__}({list(self._snk_mapping)!r})"
-770 269 def __contains__(self, item) -> bool:
-775 270 return item in self._snk_mapping
-780 272 def __reversed__(self):
-785 273 return reversed(self._snk_mapping)
-790 275 def __repr__(self):
-796 276 return f"odict_values({list(self._snk_mapping)!r})"
-g 803
-809 282 def __init__(self, other=None, /, **kwds):
-817 283 self._snk_d = {}
-819 284 self._snk_in_repr = False
-821 285 self.update(other, **kwds)
-828 287 def update(self, other=None, /, **kwds):
-837 288 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
-839 289 if type(self) is OrderedDict:
-840 290 if other is not None:
-841 291 _fill(self._snk_d, other)
-846 292 for key in kwds:
-850 293 self._snk_d[key] = kwds[key]
-854 294 return
-862 295 if isinstance(other, dict):
-874 296 for key in other:
-878 297 self[key] = other[key]
-882 298 elif other is not None:
-886 299 for key, value in other:
-892 300 self[key] = value
-900 301 for key in kwds:
-904 302 self[key] = kwds[key]
-911 304 def keys(self):
-918 305 return odict_keys(self._snk_d.keys())
-928 307 def values(self):
-935 308 return odict_values(self._snk_d.values())
-945 310 def items(self):
-952 311 return odict_items(self._snk_d.items())
-962 313 def __repr__(self):
-971 314 if self._snk_in_repr:   # it holds itself
-973 315 return "..."
-975 316 self._snk_in_repr = True
-976 317 try:
-979 318 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
-l 977 990
-991 320 self._snk_in_repr = False
-l 991 992
-993 317 try:
-997 322 def __eq__(self, other):
-1004 323 if isinstance(other, OrderedDict):
-1007 324 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
-1026 325 if isinstance(other, DictBase):
-1028 326 return self._snk_d == other._snk_held()
-1036 327 if isinstance(other, dict):
-1045 328 return self._snk_d == other
-1049 329 return NotImplemented
-1054 331 def popitem(self, last=True):
-1060 332 """Remove and return a (key, value) pair from the dictionary.
-1064 336 if not self._snk_d:
-1067 337 raise KeyError("dictionary is empty")
-1071 338 if last:
-1074 339 return self._snk_d.popitem()
-1080 340 key = next(iter(self._snk_d))
-1084 341 return (key, self._snk_d.pop(key))
-1093 343 def setdefault(self, key, default=None):
-1099 348 if key in self._snk_d:
-1102 349 return self[key]
-1105 350 self[key] = default
-1106 351 return default
-1110 353 def move_to_end(self, key, last=True):
-1118 354 """Move an existing element to the end (or beginning if last is false).
-1121 358 value = self._snk_d.pop(key)
-1129 359 if last:
-1131 360 self._snk_d[key] = value
-1134 362 rest = list(self._snk_d.items())
-1141 363 self._snk_d.clear()
-1149 364 self._snk_d[key] = value
-1150 365 self._snk_d.update(rest)
-1155 367 def copy(self):
-1160 368 """od.copy() -> a shallow copy of od"""
-1161 369 new = _new(type(self))
-1163 370 new.update(self)
-1164 371 return new
-1168 373 def __copy__(self):
-1173 374 return self.copy()
-1178 376 def __or__(self, other):
-1183 377 if not isinstance(other, dict):
-1195 378 return NotImplemented
-1198 379 new = self.copy()
-1199 380 new.update(other)
-1200 381 return new
-1204 383 def __ror__(self, other):
-1210 384 if not isinstance(other, dict):
-1222 385 return NotImplemented
-1225 386 new = _new(type(self))
-1227 387 new.update(other)
-1228 388 new.update(self)
-1229 389 return new
-1233 391 def __ior__(self, other):
-1237 392 self.update(other)
-1239 393 return self
-1244 643 def __contains__(self, key):
-1249 644 return key in self._snk_mapping
-g 1254
-1271 633 for key in mapping:
-1273 634 yield (key, mapping[key])
-1306 633 for key in mapping:
-1354 638 for key in mapping:
-1356 639 yield mapping[key]
-1389 638 for key in mapping:
-1440 851 i = 0
-1442 852 while True:
-1445 853 if d._snk_state != state:
-1450 854 raise RuntimeError("deque mutated during iteration")
-1457 855 if i >= len(d):
-1461 856 return
-1466 857 yield d[i]
-1473 858 i += 1
-1510 862 i = len(d)
-1514 863 while True:
-1517 864 if d._snk_state != state:
-1522 865 raise RuntimeError("deque mutated during iteration")
-1529 866 if i == 0:
-1532 867 return
-1537 868 i -= 1
-1540 869 yield d[i]
-1575 648 def __contains__(self, item):
-1581 649 key, value = item
-1589 650 try:
-1591 651 v = self._snk_mapping[key]
-l 1590 1593
-1594 653 return False
-l 1594 1596
-1597 650 try:
-1600 654 return v is value or v == value
-1610 656 def __iter__(self):
-1614 657 return _items_of(self._snk_mapping)
-1618 661 def __contains__(self, value):
-1622 662 for key in self._snk_mapping:
-1633 663 v = self._snk_mapping[key]
-1636 664 if v is value or v == value:
-1643 665 return True
-1647 666 return False
-1651 668 def __iter__(self):
-1655 669 return _values_of(self._snk_mapping)
-1659 681 def __init__(self, *maps):
-1666 682 self.maps = list(maps) or [{}]
-1676 684 def __getitem__(self, key):
-1682 685 for mapping in self.maps:
-1694 686 try:
-1696 687 return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
-l 1695 1699
-l 1700 1701
-1702 686 try:
-1707 690 return getattr(self, "__missing__")(key)
-1715 692 def __missing__(self, key) -> object:   # (a subclass may give any value)
-1720 693 raise KeyError(key)
-1724 695 def get(self, key, default=None):
-1729 696 return self[key] if key in self else default
-1741 698 def _snk_merged(self):
-1745 699 d = {}
-1755 700 for mapping in reversed(self.maps):
-1762 701 for key in mapping:
-1765 702 d[key] = None
-1770 703 return d
-1774 705 def __len__(self):
-1779 706 return len(self._snk_merged())
-1785 708 def __iter__(self):
-1790 709 return iter(self._snk_merged())
-1796 711 def __contains__(self, key):
-1800 712 for mapping in self.maps:
-1811 713 if key in mapping:
-1813 714 return True
-1817 715 return False
-1821 717 def __bool__(self):
-1826 718 return any([len(m) > 0 for m in self.maps])
-1840 720 def keys(self):
-1845 721 return KeysView(self)
-1851 723 def values(self):
-1856 724 return ValuesView(self)
-1861 726 def items(self):
-1866 727 return ItemsView(self)
-1873 729 def __repr__(self):
-1881 730 return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
-1895 732 def __eq__(self, other):
-1902 733 if isinstance(other, ChainMap):
-1904 734 return dict(self.items()) == dict(other.items())
-1918 735 if isinstance(other, dict):
-1927 736 return dict(self.items()) == other
-1934 737 return NotImplemented
-1940 739 def new_child(self, m=None, **kwargs):
-1949 743 if m is None:
-1950 744 m = kwargs
-1954 745 elif kwargs:
-1956 746 m.update(kwargs)
-1960 747 return type(self)(m, *self.maps)
-1970 750 def fromkeys(cls, iterable, value=None, /):
-1977 752 return cls(dict.fromkeys(iterable, value))
-1987 754 def copy(self):
-1995 756 return type(self)(self.maps[0].copy(), *self.maps[1:])
-2012 758 def __copy__(self):
-2017 759 return self.copy()
-2023 762 def parents(self):
-2029 764 return type(self)(*self.maps[1:])
-2039 766 def __setitem__(self, key, value):
-2044 767 self.maps[0][key] = value
-2049 769 def __delitem__(self, key):
-2055 770 if key not in self.maps[0]:
-2059 771 raise KeyError(f"Key not found in the first mapping: {key!r}")
-2064 772 del self.maps[0][key]
-2070 774 def popitem(self):
-2077 776 try:
-2079 777 return self.maps[0].popitem()
-l 2078 2085
-2088 779 raise KeyError("No keys found in the first mapping.")
-l 2086 2090
-2091 776 try:
-2097 781 def pop(self, key, *args):
-2108 783 try:
-2110 784 return self.maps[0].pop(key, *args)
-l 2109 2119
-2122 786 raise KeyError(f"Key not found in the first mapping: {key!r}")
-l 2120 2125
-2126 783 try:
-2133 788 def clear(self):
-2140 790 self.maps[0].clear()
-2152 792 def setdefault(self, key, default=None):
-2158 794 try:
-2160 795 return self[key]
-l 2159 2163
-2165 797 self[key] = default
-l 2164 2166
-2167 794 try:
-2169 798 return default
-2173 800 def update(self, other=(), /, **kwds):
-2185 801 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-2189 800 def update(self, other=(), /, **kwds):
-2199 802 if hasattr(other, "keys"):
-2206 803 for key in other.keys():
-2214 804 self[key] = other[key]
-2222 806 for key, value in other:
-2228 807 self[key] = value
-2236 808 for key, value in kwds.items():
-2245 809 self[key] = value
-2251 811 def __ior__(self, other):
-2258 812 self.maps[0].update(other)
-2261 813 return self
-2266 815 def __or__(self, other):
-2272 816 if not isinstance(other, (dict, ChainMap)):
-2284 817 return NotImplemented
-2287 818 m = self.copy()
-2289 819 m.maps[0].update(other)
-2293 820 return m
-2297 822 def __ror__(self, other):
-2302 823 if not isinstance(other, (dict, ChainMap)):
-2318 824 return NotImplemented
-2321 825 m = dict(other)
-2325 826 for child in reversed(self.maps):
-2330 827 m.update(child)
-2335 828 return type(self)(m)
-2353 750 def fromkeys(cls, iterable, value=None, /):
-2366 887 def __init__(self, iterable=None, maxlen=None):
-2370 888 if maxlen is not None:
-2371 889 if not isinstance(maxlen, int):
-2373 890 raise TypeError("an integer is required")
-2377 891 if _size(maxlen) < 0:
-2381 892 raise ValueError("maxlen must be non-negative")
-2385 893 self._snk_left = []
-2386 894 self._snk_right = []
-2388 895 self._snk_limit: int = -1 if maxlen is None else maxlen
-2391 896 self._snk_state: int = 0
-2392 897 self._snk_in_repr = False
-2393 898 if iterable is not None:
-2394 899 self.extend(iterable)
-2400 902 def maxlen(self):
-2402 904 return None if self._snk_limit < 0 else self._snk_limit
-2406 906 def _snk_fill_left(self):
-2412 907 """Move the first half of _right (one item at least) to _left, which is empty."""
-2419 908 n = (len(self._snk_right) + 1) // 2
-2421 909 for i in range(n - 1, -1, -1):
-2435 910 self._snk_left.append(self._snk_right[i])
-2444 911 del self._snk_right[:n]
-2448 913 def _snk_fill_right(self):
-2454 914 """Move the last half of _left (one item at least) to _right, which is empty."""
-2461 915 n = (len(self._snk_left) + 1) // 2
-2463 916 for i in range(n - 1, -1, -1):
-2477 917 self._snk_right.append(self._snk_left[i])
-2486 918 del self._snk_left[:n]
-2491 920 def append(self, x, /):
-2497 922 self._snk_right.append(x)
-2501 923 self._snk_state += 1
-2504 924 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-2508 925 self.popleft()
-2515 927 def appendleft(self, x, /):
-2521 929 self._snk_left.append(x)
-2525 930 self._snk_state += 1
-2528 931 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-2532 932 self.pop()
-2539 934 def pop(self):
-2548 936 if not self._snk_right:
-2552 937 if not self._snk_left:
-2555 938 raise IndexError("pop from an empty deque")
-2557 939 self._snk_fill_right()
-2559 940 self._snk_state += 1
-2561 941 return self._snk_right.pop()
-2569 943 def popleft(self):
-2578 945 if not self._snk_left:
-2582 946 if not self._snk_right:
-2585 947 raise IndexError("pop from an empty deque")
-2587 948 self._snk_fill_left()
-2589 949 self._snk_state += 1
-2591 950 return self._snk_left.pop()
-2598 952 def extend(self, iterable, /):
-2602 953 """Extend the right side of the deque with elements from the iterable."""
-2608 954 for x in self._snk_items() if iterable is self else iterable:
-2621 955 self.append(x)
-2627 957 def extendleft(self, iterable, /):
-2631 958 """Extend the left side of the deque with elements from the iterable."""
-2637 959 for x in self._snk_items() if iterable is self else iterable:
-2650 960 self.appendleft(x)
-2656 962 def _snk_items(self):
-2662 963 items = self._snk_left[::-1]
-2666 964 items.extend(self._snk_right)
-2670 965 return items
-2674 967 def __len__(self):
-2679 968 return len(self._snk_left) + len(self._snk_right)
-2685 970 def __iter__(self):
-2690 971 return _deque_items(self, self._snk_state)
-2697 973 def __reversed__(self):
-2702 975 return _deque_items_reversed(self, self._snk_state)
-2708 977 def __getitem__(self, i, /):
-2712 978 n = len(self._snk_left)
-2718 979 i = _place(i)
-2721 980 if i < 0:
-2724 981 i += n + len(self._snk_right)
-2730 982 if i < 0 or i >= n + len(self._snk_right):
-2740 983 raise _bad_index(i)
-2748 984 if i < n:
-2751 985 return self._snk_left[n - 1 - i]
-2758 986 return self._snk_right[i - n]
-2765 988 def __setitem__(self, i, x, /):
-2769 989 n = len(self._snk_left)
-2775 990 i = _place(i)
-2778 991 if i < 0:
-2781 992 i += n + len(self._snk_right)
-2787 993 if i < 0 or i >= n + len(self._snk_right):
-2797 994 raise _bad_index(i)
-2807 995 if i < n:
-2810 996 self._snk_left[n - 1 - i] = x
-2816 998 self._snk_right[i - n] = x
-2823 1000 def __delitem__(self, i, /):
-2827 1001 n = len(self._snk_left)
-2834 1002 i = _place(i)
-2837 1003 if i < 0:
-2840 1004 i += n + len(self._snk_right)
-2846 1005 if i < 0 or i >= n + len(self._snk_right):
-2856 1006 raise _bad_index(i)
-2867 1007 if i < n:
-2870 1008 del self._snk_left[n - 1 - i]
-2876 1010 del self._snk_right[i - n]
-2880 1011 self._snk_state += 1
-2884 1013 def __contains__(self, x, /):
-2888 1014 state = self._snk_state
-2903 1015 for i in range(len(self)):
-2922 1016 item = (self[i],)
-2925 1017 found = x in item
-2929 1018 if self._snk_state != state:
-2932 1019 raise RuntimeError("deque mutated during iteration")
-2937 1020 if found:
-2939 1021 return True
-2945 1015 for i in range(len(self)):
-2947 1016 item = (self[i],)
-2950 1017 found = x in item
-2954 1018 if self._snk_state != state:
-2957 1019 raise RuntimeError("deque mutated during iteration")
-2962 1020 if found:
-2964 1021 return True
-2968 1022 return False
-2972 1024 def __repr__(self):
-2982 1025 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
-2984 1026 return "[...]"
-2986 1027 self._snk_in_repr = True
-2987 1028 try:
-2988 1029 if self._snk_limit < 0:
-2990 1030 return f"{type(self).__name__}({self._snk_items()!r})"
-2999 1031 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
-l 2988 3006
-3007 1033 self._snk_in_repr = False
-l 3007 3008
-3009 1028 try:
-3014 1035 def clear(self):
-3023 1037 if len(self) == 0:
-3026 1038 return
-3028 1039 self._snk_left.clear()
-3035 1040 self._snk_right.clear()
-3042 1041 self._snk_state += 1
-3047 1043 def copy(self):
-3052 1045 return _new(type(self), self._snk_items(), self.maxlen)
-3061 1047 def __copy__(self):
-3066 1049 return self.copy()
-3072 1051 def reverse(self):
-3074 1053 self._snk_left, self._snk_right = self._snk_right, self._snk_left
-3080 1055 def rotate(self, n=1, /):
-3084 1056 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
-3090 1057 size = len(self)
-3093 1058 _size(n)
-3096 1059 if size <= 1:
-3098 1060 return
-3100 1061 n %= size
-3102 1062 right = n <= size // 2
-3107 1063 if not right:
-3109 1064 n = size - n
-3124 1065 while n > 0:   # as many items at a time as one end's list has
-3138 1066 if right:
-3142 1067 if not self._snk_right:
-3144 1068 self._snk_fill_right()
-3147 1069 k = min(n, len(self._snk_right))
-3149 1070 _move(self._snk_right, self._snk_left, k)
-3153 1072 if not self._snk_left:
-3155 1073 self._snk_fill_left()
-3158 1074 k = min(n, len(self._snk_left))
-3160 1075 _move(self._snk_left, self._snk_right, k)
-3162 1076 n -= k
-3164 1077 self._snk_state += 1
-3168 1079 def insert(self, i, x, /):
-3176 1080 """Insert value before index."""
-3180 1081 _size(i)
-3182 1082 n = len(self._snk_left)
-3185 1083 size = n + len(self._snk_right)
-3189 1084 if size == self._snk_limit:
-3192 1085 raise IndexError("deque already at its maximum size")
-3199 1086 if i < 0:
-3202 1087 i = max(i + size, 0)
-3208 1088 elif i > size:
-3210 1089 i = size
-3217 1090 if i <= n:
-3220 1091 self._snk_left.insert(n - i, x)
-3229 1093 self._snk_right.insert(i - n, x)
-3237 1094 self._snk_state += 1
-3241 1096 def count(self, x, /):
-3245 1097 """Return number of occurrences of value."""
-3252 1098 state = self._snk_state
-3253 1099 n = 0
-3260 1100 for i in range(len(self)):
-3279 1101 item = (self[i],)
-3283 1102 if x in item:
-3285 1103 n += 1
-3289 1104 if self._snk_state != state:
-3292 1105 raise RuntimeError("deque mutated during iteration")
-3299 1100 for i in range(len(self)):
-3301 1101 item = (self[i],)
-3305 1102 if x in item:
-3307 1103 n += 1
-3311 1104 if self._snk_state != state:
-3314 1105 raise RuntimeError("deque mutated during iteration")
-3319 1106 return n
-3323 1108 def index(self, x, start=0, stop=None, /):
-3327 1109 """Return first index of value.
-3339 1113 size = len(self)
-3344 1114 if start < 0:
-3347 1115 start = max(start + size, 0)
-3351 1116 end = size if stop is None else stop
-3354 1117 if end < 0:
-3356 1118 end += size
-3358 1119 state = self._snk_state
-3359 1120 for i in range(start, min(end, size)):
-3376 1121 item = (self[i],)
-3379 1122 found = x in item
-3383 1123 if self._snk_state != state:
-3386 1124 raise RuntimeError("deque mutated during iteration")
-3391 1125 if found:
-3393 1126 return i
-3398 1127 raise ValueError("deque.index(x): x not in deque")
-3402 1129 def remove(self, value, /):
-3406 1130 """Remove first occurrence of value."""
-3414 1131 state = self._snk_state
-3423 1132 for i in range(len(self)):
-3442 1133 item = (self[i],)
-3445 1134 found = value in item
-3449 1135 if self._snk_state != state:
-3452 1136 raise IndexError("deque mutated during iteration")
-3458 1137 if found:
-3460 1138 del self[i]
-3461 1139 return
-3467 1132 for i in range(len(self)):
-3469 1133 item = (self[i],)
-3472 1134 found = value in item
-3476 1135 if self._snk_state != state:
-3479 1136 raise IndexError("deque mutated during iteration")
-3485 1137 if found:
-3487 1138 del self[i]
-3488 1139 return
-3493 1140 raise ValueError("deque.remove(x): x not in deque")
-3498 1142 def __iadd__(self, value, /):
-3502 1143 self.extend(value)
-3504 1144 return self
-3509 1146 def __add__(self, value, /):
-3515 1147 if not isinstance(value, deque):
-3522 1148 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
-3528 1149 d = self.copy()
-3532 1150 for x in value._snk_items():
-3537 1151 d.append(x)
-3542 1152 return d
-3546 1154 def __mul__(self, value, /):
-3551 1155 d = self.copy()
-3553 1156 d *= value
-3554 1157 return d
-3558 1159 def __rmul__(self, value, /):
-3563 1160 return self * value
-3569 1162 def __imul__(self, value, /):
-3573 1163 if value <= 0:
-3586 1164 self.clear()
-3588 1165 return self
-3591 1166 items = self._snk_items()
-3595 1167 for _ in range(value - 1):
-3620 1168 for x in items:
-3623 1169 self.append(x)
-3630 1170 return self
-3635 1172 def __eq__(self, other):
-3641 1173 if not isinstance(other, deque):
-3643 1174 return NotImplemented
-3648 1175 return self._snk_items() == other._snk_items()
-3657 1177 def __lt__(self, other):
-3664 1178 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
-3680 1180 def __le__(self, other):
-3686 1181 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
-3702 1183 def __gt__(self, other):
-3708 1184 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
-3724 1186 def __ge__(self, other):
-3730 1187 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
-3751 95 def _fill(d, other):
-3759 97 if isinstance(other, DictBase):
-3761 98 d.update(other._snk_held())
-3766 100 d.update(other)
-3771 103 def _new(cls, *args):
-3778 105 return cls(*args)
-3785 195 def _is_set(x):
-3789 196 name = type(x).__name__
-3796 197 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-3826 831 def _size(n):
-3832 833 if not -sys.maxsize - 1 <= n <= sys.maxsize:
-3843 834 raise OverflowError("Python int too large to convert to C ssize_t")
-3846 835 return n
-3851 838 def _place(i):
-3855 840 if not isinstance(i, int):
-3857 841 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
-3862 842 return i
-3866 845 def _bad_index(i):
-3870 846 fits = -sys.maxsize - 1 <= i <= sys.maxsize
-3885 847 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
-3892 872 def _move(a, b, n):
-3902 873 """Pop n items of a, one after another, onto b."""
-3905 874 for _ in range(n):
-3931 875 b.append(a.pop())
-3942 874 for _ in range(n):
-3944 875 b.append(a.pop())
-3960 0 
-3965 800 def update(self, other=(), /, **kwds):
-3971 0 
-g 4242
-g 4245
-g 4248
-g 4251
-g 4254
-g 4257
-g 4260
-g 4263
-g 4266
-g 4269
-g 4272
-g 4275
-g 4278
-g 4281
-g 4284
-g 4288
-g 4293
-g 4297
-g 4300
-g 4303
-g 4308
-g 4327
-g 4330
-g 4333
-g 4336
-g 4339
-g 4368
-g 4371
-g 4374
-g 4377
-g 4380
-g 4383
-g 4386
-g 4389
-g 4392
-g 4395
-g 4398
-g 4401
-g 4404
-g 4407
-g 4421
-g 4424
-g 4427
-g 4449
-g 4452
-g 4455
-g 4486
-g 4491
-g 4496
-g 4499
-g 4502
-g 4505
-g 4508
-g 4511
-g 4515
-g 4520
-g 4525
-g 4528
-g 4531
-g 4534
-g 4537
-g 4556
-g 4570
-g 4573
-g 4587
-g 4590
-g 4627
-g 4631
-g 4634
-g 4637
-g 4641
-g 4644
-g 4647
-g 4650
-g 4653
-g 4656
-g 4659
-g 4662
-g 4665
-g 4668
-g 4671
-g 4676
-g 4681
-g 4684
-g 4687
-g 4690
-g 4693
-g 4696
-g 4700
-g 4703
-g 4707
-g 4713
-g 4716
-g 4719
-g 4779
-g 4784
-g 4787
-g 4790
-g 4793
-g 4796
-g 4799
-g 4802
-g 4805
-g 4808
-g 4811
-g 4814
-g 4817
-g 4820
-g 4823
-g 4826
-g 4829
-g 4832
-g 4835
-g 4838
-g 4841
-g 4844
-g 4847
-g 4851
-g 4854
-g 4857
+38 27 def __init__(self):
+43 28 self._snk_d = {}
+48 30 def _snk_held(self):
+50 31 return self._snk_d
+54 33 def __len__(self):
+66 34 return len(self._snk_d)
+71 36 def __iter__(self):
+76 37 return iter(self._snk_d)
+81 39 def __reversed__(self):
+86 40 return reversed(self._snk_d)
+91 42 def __contains__(self, key):
+103 43 return key in self._snk_d
+108 45 def __getitem__(self, key):
+133 46 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+149 48 def __missing__(self, key) -> object:   # (a subclass may give any value)
+154 49 raise KeyError(key)
+158 51 def __setitem__(self, key, value):
+162 52 self._snk_d[key] = value
+166 54 def __delitem__(self, key):
+170 55 del self._snk_d[key]
+174 57 def __eq__(self, other):
+193 58 if isinstance(other, DictBase):
+195 59 return self._snk_d == other._snk_held()
+203 60 if isinstance(other, dict):
+212 61 return self._snk_d == other
+216 62 return NotImplemented
+221 64 def keys(self):
+227 65 return self._snk_d.keys()
+236 67 def values(self):
+242 68 return self._snk_d.values()
+251 70 def items(self):
+257 71 return self._snk_d.items()
+266 73 def get(self, key, default=None):
+273 74 return self._snk_d.get(key, default)
+283 76 def setdefault(self, key, default=None):
+435 77 return self._snk_d.setdefault(key, default)
+445 79 def pop(self, key, *default):
+457 80 if default:
+460 81 return self._snk_d.pop(key, default[0])
+469 82 return self._snk_d.pop(key)
+474 84 def popitem(self):
+480 85 return self._snk_d.popitem()
+487 87 def clear(self):
+492 88 self._snk_d.clear()
+502 90 def update(self, /, *args, **kwds):
+509 91 self._snk_merge(self._snk_d, "update", args, kwds)
+513 93 def _snk_merge(self, d, what, args, kwds):
+517 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+524 95 if len(args) > 1:
+527 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+537 97 for other in args:
+540 98 _fill(d, other)
+546 99 for key in kwds:
+550 100 d[key] = kwds[key]
+561 187 def __init__(self, mapping):
+563 188 self._snk_mapping = mapping
+567 190 def __len__(self):
+579 191 return len(self._snk_mapping)
+584 193 def __repr__(self):
+590 194 return f"{type(self).__name__}({self._snk_mapping!r})"
+597 196 def __contains__(self, item) -> bool:
+602 197 raise NotImplementedError
+606 199 def __iter__(self):
+611 200 return iter(self._snk_mapping)
+616 211 def __le__(self, other):
+622 212 return set(self) <= set(other) if _is_set(other) else NotImplemented
+640 214 def __lt__(self, other):
+647 215 return set(self) < set(other) if _is_set(other) else NotImplemented
+665 217 def __ge__(self, other):
+671 218 return set(self) >= set(other) if _is_set(other) else NotImplemented
+689 220 def __gt__(self, other):
+695 221 return set(self) > set(other) if _is_set(other) else NotImplemented
+713 223 def __eq__(self, other):
+720 224 return set(self) == set(other) if _is_set(other) else NotImplemented
+740 226 def __and__(self, other):
+746 227 return {x for x in other if x in self}
+760 229 def __rand__(self, other):
+766 230 return {x for x in other if x in self}
+780 232 def __or__(self, other):
+787 233 return {x for xs in (self, other) for x in xs}
+804 235 def __ror__(self, other):
+811 236 return {x for xs in (self, other) for x in xs}
+828 238 def __sub__(self, other):
+833 239 theirs = set(other)
+839 240 return {x for x in self if x not in theirs}
+854 242 def __rsub__(self, other):
+860 243 return {x for x in other if x not in self}
+874 245 def __xor__(self, other):
+880 246 return (self - other) | (set(other) - self)
+891 248 def __rxor__(self, other):
+897 249 return (self - other) | (set(other) - self)
+908 251 def isdisjoint(self, other):
+912 252 "Return True if two sets have a null intersection."
+917 253 for x in other:
+922 254 if x in self:
+924 255 return False
+928 256 return True
+936 262 def __contains__(self, item) -> bool:
+948 263 return item in self._snk_mapping
+953 265 def __reversed__(self):
+958 266 return reversed(self._snk_mapping)
+963 268 def __repr__(self):
+969 269 return f"{type(self).__name__}({list(self._snk_mapping)!r})"
+977 277 def __contains__(self, item) -> bool:
+989 278 return item in self._snk_mapping
+994 280 def __reversed__(self):
+999 281 return reversed(self._snk_mapping)
+1004 283 def __repr__(self):
+1010 284 return f"odict_values({list(self._snk_mapping)!r})"
+g 1017
+1023 290 def __init__(self, other=None, /, **kwds):
+1031 291 self._snk_d = {}
+1033 292 self._snk_in_repr = False
+1035 293 self.update(other, **kwds)
+1042 295 def update(self, other=None, /, **kwds):
+1051 296 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
+1053 297 if type(self) is OrderedDict:
+1054 298 if other is not None:
+1055 299 _fill(self._snk_d, other)
+1060 300 for key in kwds:
+1064 301 self._snk_d[key] = kwds[key]
+1068 302 return
+1076 303 if isinstance(other, dict):
+1088 304 for key in other:
+1092 305 self[key] = other[key]
+1096 306 elif other is not None:
+1100 307 for key, value in other:
+1106 308 self[key] = value
+1114 309 for key in kwds:
+1118 310 self[key] = kwds[key]
+1125 312 def keys(self):
+1132 313 return odict_keys(self._snk_d.keys())
+1142 315 def values(self):
+1149 316 return odict_values(self._snk_d.values())
+1159 318 def items(self):
+1166 319 return odict_items(self._snk_d.items())
+1176 321 def __repr__(self):
+1195 322 if self._snk_in_repr:   # it holds itself
+1197 323 return "..."
+1199 324 self._snk_in_repr = True
+1200 325 try:
+1203 326 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
+l 1201 1214
+1215 328 self._snk_in_repr = False
+l 1215 1216
+1217 325 try:
+1221 330 def __eq__(self, other):
+1255 331 if isinstance(other, OrderedDict):
+1258 332 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
+1277 333 if isinstance(other, DictBase):
+1279 334 return self._snk_d == other._snk_held()
+1287 335 if isinstance(other, dict):
+1296 336 return self._snk_d == other
+1300 337 return NotImplemented
+1305 339 def popitem(self, last=True):
+1311 340 """Remove and return a (key, value) pair from the dictionary.
+1315 344 if not self._snk_d:
+1318 345 raise KeyError("dictionary is empty")
+1322 346 if last:
+1325 347 return self._snk_d.popitem()
+1331 348 key = next(iter(self._snk_d))
+1335 349 return (key, self._snk_d.pop(key))
+1344 351 def setdefault(self, key, default=None):
+1376 356 if key in self._snk_d:
+1379 357 return self[key]
+1382 358 self[key] = default
+1383 359 return default
+1387 361 def move_to_end(self, key, last=True):
+1395 362 """Move an existing element to the end (or beginning if last is false).
+1398 366 value = self._snk_d.pop(key)
+1406 367 if last:
+1408 368 self._snk_d[key] = value
+1411 370 rest = list(self._snk_d.items())
+1418 371 self._snk_d.clear()
+1426 372 self._snk_d[key] = value
+1427 373 self._snk_d.update(rest)
+1432 375 def copy(self):
+1437 376 """od.copy() -> a shallow copy of od"""
+1438 377 new = _new(type(self))
+1440 378 new.update(self)
+1441 379 return new
+1445 381 def __copy__(self):
+1450 382 return self.copy()
+1455 384 def __or__(self, other):
+1460 385 if not isinstance(other, dict):
+1472 386 return NotImplemented
+1475 387 new = self.copy()
+1476 388 new.update(other)
+1477 389 return new
+1481 391 def __ror__(self, other):
+1487 392 if not isinstance(other, dict):
+1499 393 return NotImplemented
+1502 394 new = _new(type(self))
+1504 395 new.update(other)
+1505 396 new.update(self)
+1506 397 return new
+1510 399 def __ior__(self, other):
+1514 400 self.update(other)
+1516 401 return self
+1521 655 def __contains__(self, key):
+1533 656 return key in self._snk_mapping
+g 1538
+1555 645 for key in mapping:
+1557 646 yield (key, mapping[key])
+1590 645 for key in mapping:
+1638 650 for key in mapping:
+1640 651 yield mapping[key]
+1673 650 for key in mapping:
+1724 863 i = 0
+1726 864 while True:
+1729 865 if d._snk_state != state:
+1734 866 raise RuntimeError("deque mutated during iteration")
+1741 867 if i >= len(d):
+1745 868 return
+1750 869 yield d[i]
+1757 870 i += 1
+1794 874 i = len(d)
+1798 875 while True:
+1801 876 if d._snk_state != state:
+1806 877 raise RuntimeError("deque mutated during iteration")
+1813 878 if i == 0:
+1816 879 return
+1821 880 i -= 1
+1824 881 yield d[i]
+1859 660 def __contains__(self, item):
+1865 661 key, value = item
+1873 662 try:
+1875 663 v = self._snk_mapping[key]
+l 1874 1877
+1878 665 return False
+l 1878 1880
+1881 662 try:
+1884 666 return v is value or v == value
+1894 668 def __iter__(self):
+1898 669 return _items_of(self._snk_mapping)
+1902 673 def __contains__(self, value):
+1906 674 for key in self._snk_mapping:
+1917 675 v = self._snk_mapping[key]
+1920 676 if v is value or v == value:
+1927 677 return True
+1931 678 return False
+1935 680 def __iter__(self):
+1939 681 return _values_of(self._snk_mapping)
+1943 693 def __init__(self, *maps):
+1950 694 self.maps = list(maps) or [{}]
+1961 696 def __getitem__(self, key):
+1967 697 for mapping in self.maps:
+1979 698 try:
+1981 699 return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
+l 1980 1984
+l 1985 1986
+1987 698 try:
+1992 702 return getattr(self, "__missing__")(key)
+2000 704 def __missing__(self, key) -> object:   # (a subclass may give any value)
+2005 705 raise KeyError(key)
+2009 707 def get(self, key, default=None):
+2014 708 return self[key] if key in self else default
+2026 710 def _snk_merged(self):
+2030 711 d = {}
+2040 712 for mapping in reversed(self.maps):
+2047 713 for key in mapping:
+2050 714 d[key] = None
+2055 715 return d
+2059 717 def __len__(self):
+2064 718 return len(self._snk_merged())
+2070 720 def __iter__(self):
+2075 721 return iter(self._snk_merged())
+2081 723 def __contains__(self, key):
+2085 724 for mapping in self.maps:
+2096 725 if key in mapping:
+2098 726 return True
+2102 727 return False
+2106 729 def __bool__(self):
+2111 730 return any([len(m) > 0 for m in self.maps])
+2125 732 def keys(self):
+2135 733 return KeysView(self)
+2141 735 def values(self):
+2151 736 return ValuesView(self)
+2156 738 def items(self):
+2161 739 return ItemsView(self)
+2168 741 def __repr__(self):
+2176 742 return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
+2190 744 def __eq__(self, other):
+2197 745 if isinstance(other, ChainMap):
+2199 746 return dict(self.items()) == dict(other.items())
+2213 747 if isinstance(other, dict):
+2222 748 return dict(self.items()) == other
+2229 749 return NotImplemented
+2235 751 def new_child(self, m=None, **kwargs):
+2244 755 if m is None:
+2245 756 m = kwargs
+2249 757 elif kwargs:
+2251 758 m.update(kwargs)
+2255 759 return type(self)(m, *self.maps)
+2265 762 def fromkeys(cls, iterable, value=None, /):
+2272 764 return cls(dict.fromkeys(iterable, value))
+2282 766 def copy(self):
+2290 768 return type(self)(self.maps[0].copy(), *self.maps[1:])
+2307 770 def __copy__(self):
+2312 771 return self.copy()
+2318 774 def parents(self):
+2324 776 return type(self)(*self.maps[1:])
+2334 778 def __setitem__(self, key, value):
+2339 779 self.maps[0][key] = value
+2344 781 def __delitem__(self, key):
+2350 782 if key not in self.maps[0]:
+2354 783 raise KeyError(f"Key not found in the first mapping: {key!r}")
+2359 784 del self.maps[0][key]
+2365 786 def popitem(self):
+2372 788 try:
+2374 789 return self.maps[0].popitem()
+l 2373 2380
+2383 791 raise KeyError("No keys found in the first mapping.")
+l 2381 2385
+2386 788 try:
+2392 793 def pop(self, key, *args):
+2402 795 try:
+2404 796 return self.maps[0].pop(key, *args)
+l 2403 2409
+2412 798 raise KeyError(f"Key not found in the first mapping: {key!r}")
+l 2410 2415
+2416 795 try:
+2423 800 def clear(self):
+2430 802 self.maps[0].clear()
+2442 804 def setdefault(self, key, default=None):
+2448 806 try:
+2450 807 return self[key]
+l 2449 2453
+2455 809 self[key] = default
+l 2454 2456
+2457 806 try:
+2459 810 return default
+2463 812 def update(self, other=(), /, **kwds):
+2475 813 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+2479 812 def update(self, other=(), /, **kwds):
+2489 814 if hasattr(other, "keys"):
+2496 815 for key in other.keys():
+2504 816 self[key] = other[key]
+2512 818 for key, value in other:
+2518 819 self[key] = value
+2526 820 for key, value in kwds.items():
+2535 821 self[key] = value
+2541 823 def __ior__(self, other):
+2548 824 self.maps[0].update(other)
+2551 825 return self
+2556 827 def __or__(self, other):
+2562 828 if not isinstance(other, (dict, ChainMap)):
+2574 829 return NotImplemented
+2577 830 m = self.copy()
+2579 831 m.maps[0].update(other)
+2583 832 return m
+2587 834 def __ror__(self, other):
+2592 835 if not isinstance(other, (dict, ChainMap)):
+2608 836 return NotImplemented
+2611 837 m = dict(other)
+2615 838 for child in reversed(self.maps):
+2620 839 m.update(child)
+2625 840 return type(self)(m)
+2643 762 def fromkeys(cls, iterable, value=None, /):
+2656 899 def __init__(self, iterable=None, maxlen=None):
+2660 900 if maxlen is not None:
+2661 901 if not isinstance(maxlen, int):
+2663 902 raise TypeError("an integer is required")
+2667 903 if _size(maxlen) < 0:
+2671 904 raise ValueError("maxlen must be non-negative")
+2675 905 self._snk_left = []
+2676 906 self._snk_right = []
+2678 907 self._snk_limit: int = -1 if maxlen is None else maxlen
+2681 908 self._snk_state: int = 0
+2682 909 self._snk_in_repr = False
+2683 910 if iterable is not None:
+2684 911 self.extend(iterable)
+2690 914 def maxlen(self):
+2692 916 return None if self._snk_limit < 0 else self._snk_limit
+2696 918 def _snk_fill_left(self):
+2702 919 """Move the first half of _right (one item at least) to _left, which is empty."""
+2709 920 n = (len(self._snk_right) + 1) // 2
+2711 921 for i in range(n - 1, -1, -1):
+2725 922 self._snk_left.append(self._snk_right[i])
+2734 923 del self._snk_right[:n]
+2738 925 def _snk_fill_right(self):
+2744 926 """Move the last half of _left (one item at least) to _right, which is empty."""
+2751 927 n = (len(self._snk_left) + 1) // 2
+2753 928 for i in range(n - 1, -1, -1):
+2767 929 self._snk_right.append(self._snk_left[i])
+2776 930 del self._snk_left[:n]
+2781 932 def append(self, x, /):
+2787 934 self._snk_right.append(x)
+2791 935 self._snk_state += 1
+2794 936 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+2798 937 self.popleft()
+2805 939 def appendleft(self, x, /):
+2811 941 self._snk_left.append(x)
+2815 942 self._snk_state += 1
+2818 943 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+2822 944 self.pop()
+2829 946 def pop(self):
+2838 948 if not self._snk_right:
+2842 949 if not self._snk_left:
+2845 950 raise IndexError("pop from an empty deque")
+2847 951 self._snk_fill_right()
+2849 952 self._snk_state += 1
+2851 953 return self._snk_right.pop()
+2859 955 def popleft(self):
+2868 957 if not self._snk_left:
+2872 958 if not self._snk_right:
+2875 959 raise IndexError("pop from an empty deque")
+2877 960 self._snk_fill_left()
+2879 961 self._snk_state += 1
+2881 962 return self._snk_left.pop()
+2888 964 def extend(self, iterable, /):
+2892 965 """Extend the right side of the deque with elements from the iterable."""
+2898 966 for x in self._snk_items() if iterable is self else iterable:
+2911 967 self.append(x)
+2917 969 def extendleft(self, iterable, /):
+2921 970 """Extend the left side of the deque with elements from the iterable."""
+2927 971 for x in self._snk_items() if iterable is self else iterable:
+2940 972 self.appendleft(x)
+2946 974 def _snk_items(self):
+2952 975 items = self._snk_left[::-1]
+2956 976 items.extend(self._snk_right)
+2960 977 return items
+2964 979 def __len__(self):
+2983 980 return len(self._snk_left) + len(self._snk_right)
+2989 982 def __iter__(self):
+2994 983 return _deque_items(self, self._snk_state)
+3001 985 def __reversed__(self):
+3006 987 return _deque_items_reversed(self, self._snk_state)
+3012 989 def __getitem__(self, i, /):
+3016 990 n = len(self._snk_left)
+3022 991 i = _place(i)
+3025 992 if i < 0:
+3028 993 i += n + len(self._snk_right)
+3032 994 if i < 0 or i >= n + len(self._snk_right):
+3109 995 raise _bad_index(i)
+3117 996 if i < n:
+3119 997 return self._snk_left[n - 1 - i]
+3153 998 return self._snk_right[i - n]
+3185 1000 def __setitem__(self, i, x, /):
+3189 1001 n = len(self._snk_left)
+3195 1002 i = _place(i)
+3198 1003 if i < 0:
+3201 1004 i += n + len(self._snk_right)
+3205 1005 if i < 0 or i >= n + len(self._snk_right):
+3282 1006 raise _bad_index(i)
+3293 1007 if i < n:
+3296 1008 self._snk_left[n - 1 - i] = x
+3302 1010 self._snk_right[i - n] = x
+3309 1012 def __delitem__(self, i, /):
+3313 1013 n = len(self._snk_left)
+3319 1014 i = _place(i)
+3322 1015 if i < 0:
+3325 1016 i += n + len(self._snk_right)
+3329 1017 if i < 0 or i >= n + len(self._snk_right):
+3406 1018 raise _bad_index(i)
+3417 1019 if i < n:
+3420 1020 del self._snk_left[n - 1 - i]
+3426 1022 del self._snk_right[i - n]
+3430 1023 self._snk_state += 1
+3434 1025 def __contains__(self, x, /):
+3438 1026 state = self._snk_state
+3453 1027 for i in range(len(self)):
+3472 1028 item = (self[i],)
+3475 1029 found = x in item
+3479 1030 if self._snk_state != state:
+3482 1031 raise RuntimeError("deque mutated during iteration")
+3487 1032 if found:
+3489 1033 return True
+3495 1027 for i in range(len(self)):
+3497 1028 item = (self[i],)
+3500 1029 found = x in item
+3504 1030 if self._snk_state != state:
+3507 1031 raise RuntimeError("deque mutated during iteration")
+3512 1032 if found:
+3514 1033 return True
+3518 1034 return False
+3522 1036 def __repr__(self):
+3542 1037 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
+3544 1038 return "[...]"
+3546 1039 self._snk_in_repr = True
+3547 1040 try:
+3548 1041 if self._snk_limit < 0:
+3550 1042 return f"{type(self).__name__}({self._snk_items()!r})"
+3559 1043 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
+l 3548 3566
+3567 1045 self._snk_in_repr = False
+l 3567 3568
+3569 1040 try:
+3574 1047 def clear(self):
+3583 1049 if len(self) == 0:
+3586 1050 return
+3588 1051 self._snk_left.clear()
+3595 1052 self._snk_right.clear()
+3602 1053 self._snk_state += 1
+3607 1055 def copy(self):
+3612 1057 return _new(type(self), self._snk_items(), self.maxlen)
+3621 1059 def __copy__(self):
+3626 1061 return self.copy()
+3632 1063 def reverse(self):
+3634 1065 self._snk_left, self._snk_right = self._snk_right, self._snk_left
+3640 1067 def rotate(self, n=1, /):
+3644 1068 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
+3650 1069 size = len(self)
+3653 1070 _size(n)
+3656 1071 if size <= 1:
+3658 1072 return
+3660 1073 n %= size
+3661 1074 right = n <= size // 2
+3686 1075 if not right:
+3688 1076 n = size - n
+3703 1077 while n > 0:   # as many items at a time as one end's list has
+3717 1078 if right:
+3721 1079 if not self._snk_right:
+3723 1080 self._snk_fill_right()
+3726 1081 k = min(n, len(self._snk_right))
+3728 1082 _move(self._snk_right, self._snk_left, k)
+3732 1084 if not self._snk_left:
+3734 1085 self._snk_fill_left()
+3737 1086 k = min(n, len(self._snk_left))
+3739 1087 _move(self._snk_left, self._snk_right, k)
+3741 1088 n -= k
+3743 1089 self._snk_state += 1
+3747 1091 def insert(self, i, x, /):
+3755 1092 """Insert value before index."""
+3759 1093 _size(i)
+3761 1094 n = len(self._snk_left)
+3764 1095 size = n + len(self._snk_right)
+3768 1096 if size == self._snk_limit:
+3771 1097 raise IndexError("deque already at its maximum size")
+3778 1098 if i < 0:
+3781 1099 i = max(i + size, 0)
+3787 1100 elif i > size:
+3789 1101 i = size
+3796 1102 if i <= n:
+3799 1103 self._snk_left.insert(n - i, x)
+3808 1105 self._snk_right.insert(i - n, x)
+3816 1106 self._snk_state += 1
+3820 1108 def count(self, x, /):
+3824 1109 """Return number of occurrences of value."""
+3831 1110 state = self._snk_state
+3832 1111 n = 0
+3839 1112 for i in range(len(self)):
+3858 1113 item = (self[i],)
+3862 1114 if x in item:
+3864 1115 n += 1
+3868 1116 if self._snk_state != state:
+3871 1117 raise RuntimeError("deque mutated during iteration")
+3878 1112 for i in range(len(self)):
+3880 1113 item = (self[i],)
+3884 1114 if x in item:
+3886 1115 n += 1
+3890 1116 if self._snk_state != state:
+3893 1117 raise RuntimeError("deque mutated during iteration")
+3898 1118 return n
+3902 1120 def index(self, x, start=0, stop=None, /):
+3906 1121 """Return first index of value.
+3918 1125 size = len(self)
+3923 1126 if start < 0:
+3926 1127 start = max(start + size, 0)
+3930 1128 end = size if stop is None else stop
+3933 1129 if end < 0:
+3935 1130 end += size
+3937 1131 state = self._snk_state
+3938 1132 for i in range(start, min(end, size)):
+3955 1133 item = (self[i],)
+3958 1134 found = x in item
+3962 1135 if self._snk_state != state:
+3965 1136 raise RuntimeError("deque mutated during iteration")
+3970 1137 if found:
+3972 1138 return i
+3977 1139 raise ValueError("deque.index(x): x not in deque")
+3981 1141 def remove(self, value, /):
+3985 1142 """Remove first occurrence of value."""
+3993 1143 state = self._snk_state
+4002 1144 for i in range(len(self)):
+4021 1145 item = (self[i],)
+4024 1146 found = value in item
+4028 1147 if self._snk_state != state:
+4031 1148 raise IndexError("deque mutated during iteration")
+4037 1149 if found:
+4039 1150 del self[i]
+4040 1151 return
+4046 1144 for i in range(len(self)):
+4048 1145 item = (self[i],)
+4051 1146 found = value in item
+4055 1147 if self._snk_state != state:
+4058 1148 raise IndexError("deque mutated during iteration")
+4064 1149 if found:
+4066 1150 del self[i]
+4067 1151 return
+4072 1152 raise ValueError("deque.remove(x): x not in deque")
+4077 1154 def __iadd__(self, value, /):
+4081 1155 self.extend(value)
+4083 1156 return self
+4088 1158 def __add__(self, value, /):
+4094 1159 if not isinstance(value, deque):
+4101 1160 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
+4107 1161 d = self.copy()
+4111 1162 for x in value._snk_items():
+4116 1163 d.append(x)
+4121 1164 return d
+4125 1166 def __mul__(self, value, /):
+4130 1167 d = self.copy()
+4132 1168 d *= value
+4133 1169 return d
+4137 1171 def __rmul__(self, value, /):
+4142 1172 return self * value
+4148 1174 def __imul__(self, value, /):
+4152 1175 if value <= 0:
+4165 1176 self.clear()
+4167 1177 return self
+4170 1178 items = self._snk_items()
+4174 1179 for _ in range(value - 1):
+4199 1180 for x in items:
+4202 1181 self.append(x)
+4209 1182 return self
+4214 1184 def __eq__(self, other):
+4220 1185 if not isinstance(other, deque):
+4222 1186 return NotImplemented
+4227 1187 return self._snk_items() == other._snk_items()
+4236 1189 def __lt__(self, other):
+4243 1190 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
+4259 1192 def __le__(self, other):
+4265 1193 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
+4281 1195 def __gt__(self, other):
+4287 1196 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
+4303 1198 def __ge__(self, other):
+4309 1199 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
+4330 103 def _fill(d, other):
+4338 105 if isinstance(other, DictBase):
+4340 106 d.update(other._snk_held())
+4345 108 d.update(other)
+4350 111 def _new(cls, *args):
+4357 113 return cls(*args)
+4364 203 def _is_set(x):
+4368 204 name = type(x).__name__
+4375 205 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+4405 843 def _size(n):
+4411 845 if not -sys.maxsize - 1 <= n <= sys.maxsize:
+4440 846 raise OverflowError("Python int too large to convert to C ssize_t")
+4443 847 return n
+4448 850 def _place(i):
+4452 852 if not isinstance(i, int):
+4454 853 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
+4459 854 return i
+4463 857 def _bad_index(i):
+4467 858 fits = -sys.maxsize - 1 <= i <= sys.maxsize
+4499 859 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
+4506 884 def _move(a, b, n):
+4516 885 """Pop n items of a, one after another, onto b."""
+4519 886 for _ in range(n):
+4545 887 b.append(a.pop())
+4556 886 for _ in range(n):
+4558 887 b.append(a.pop())
+4574 0 
+4579 812 def update(self, other=(), /, **kwds):
+4585 0 
+g 4856
+g 4859
 g 4862
 g 4865
 g 4868
@@ -2459,53 +2341,171 @@ g 4883
 g 4886
 g 4889
 g 4892
+g 4895
+g 4898
+g 4902
+g 4907
+g 4911
+g 4914
+g 4917
+g 4922
+g 4941
+g 4944
+g 4947
+g 4950
+g 4953
+g 4982
+g 4985
+g 4988
+g 4991
+g 4994
+g 4997
+g 5000
+g 5003
+g 5006
+g 5009
+g 5012
+g 5015
+g 5018
+g 5021
+g 5035
+g 5038
+g 5041
+g 5063
+g 5066
+g 5069
+g 5100
+g 5105
+g 5110
+g 5113
+g 5116
+g 5119
+g 5122
+g 5125
+g 5129
+g 5134
+g 5139
+g 5142
+g 5145
+g 5148
+g 5151
+g 5170
+g 5184
+g 5187
+g 5201
+g 5204
+g 5241
+g 5245
+g 5248
+g 5251
+g 5255
+g 5258
+g 5261
+g 5264
+g 5267
+g 5270
+g 5273
+g 5276
+g 5279
+g 5282
+g 5285
+g 5290
+g 5295
+g 5298
+g 5301
+g 5304
+g 5307
+g 5310
+g 5314
+g 5317
+g 5321
+g 5327
+g 5330
+g 5333
+g 5393
+g 5398
+g 5401
+g 5404
+g 5407
+g 5410
+g 5413
+g 5416
+g 5419
+g 5422
+g 5425
+g 5428
+g 5431
+g 5434
+g 5437
+g 5440
+g 5443
+g 5446
+g 5449
+g 5452
+g 5455
+g 5458
+g 5461
+g 5465
+g 5468
+g 5471
+g 5476
+g 5479
+g 5482
+g 5485
+g 5488
+g 5491
+g 5494
+g 5497
+g 5500
+g 5503
+g 5506
 file dynamic_refusal_texts.cppm dynamic_refusal_texts.py
 file dynamic_refusal_texts.impl.cpp dynamic_refusal_texts.py
-27 8 def tried(f, *a):
-33 9 try:
-35 10 print(f(*a))
-l 34 42
-44 12 print(type(e).__name__, e)
-l 43 47
-f 28 48 8 tried
-51 15 def isin(x, s):
-56 16 return x in s
-f 52 58 15 isin
-61 19 def dele(o, k):
-65 20 del o[k]
-f 62 66 19 dele
-69 4 import datetime
-91 5 from collections import ChainMap, OrderedDict, deque
-94 23 tried(isin, datetime.date(2020, 1, 1), "abc")
-g 100
-101 23 tried(isin, datetime.date(2020, 1, 1), "abc")
-109 24 tried(isin, 1, "abc")
-g 115
-116 24 tried(isin, 1, "abc")
-120 25 tried(isin, "b", "abc")
+28 8 def tried(f, *a):
+34 9 try:
+36 10 print(f(*a))
+l 35 43
+45 12 print(type(e).__name__, e)
+l 44 48
+f 29 49 8 tried
+52 15 def isin(x, s):
+67 16 return x in s
+f 53 69 15 isin
+72 19 def dele(o, k):
+76 20 del o[k]
+f 73 77 19 dele
+80 4 import datetime
+102 5 from collections import ChainMap, OrderedDict, deque
+105 23 tried(isin, datetime.date(2020, 1, 1), "abc")
+g 111
+112 23 tried(isin, datetime.date(2020, 1, 1), "abc")
+120 24 tried(isin, 1, "abc")
 g 126
-127 25 tried(isin, "b", "abc")
-131 26 tried(isin, 1, b"abc")
+127 24 tried(isin, 1, "abc")
+131 25 tried(isin, "b", "abc")
 g 137
-138 26 tried(isin, 1, b"abc")
-142 27 tried(dele, datetime.date(2020, 1, 1), 1)
+138 25 tried(isin, "b", "abc")
+142 26 tried(isin, 1, b"abc")
 g 148
-149 27 tried(dele, datetime.date(2020, 1, 1), 1)
-156 28 tried(dele, (1, 2), 0)
-g 162
-163 28 tried(dele, (1, 2), 0)
-168 29 tried(dele, "ab", "x")
-g 174
-175 29 tried(dele, "ab", "x")
-179 30 c = ChainMap({}, {"a": 1})
-188 31 tried(c.pop, "a")
-192 32 tried(c.pop, "a", 5)
-197 33 c["k"] = c.maps[1]
-201 34 tried(c.popitem)
-205 35 o = OrderedDict(a=1)
-212 36 o["o"] = o
-217 37 print(o, list(o.keys()))
-229 38 q = deque([1.0, "a"])
-236 39 print(1.0 in q, q.count("a"), q)
-f 70 243 1 <module>
-247 4 import datetime
+149 26 tried(isin, 1, b"abc")
+153 27 tried(dele, datetime.date(2020, 1, 1), 1)
+g 159
+160 27 tried(dele, datetime.date(2020, 1, 1), 1)
+167 28 tried(dele, (1, 2), 0)
+g 173
+174 28 tried(dele, (1, 2), 0)
+179 29 tried(dele, "ab", "x")
+g 185
+186 29 tried(dele, "ab", "x")
+190 30 c = ChainMap({}, {"a": 1})
+199 31 tried(c.pop, "a")
+203 32 tried(c.pop, "a", 5)
+208 33 c["k"] = c.maps[1]
+212 34 tried(c.popitem)
+216 35 o = OrderedDict(a=1)
+223 36 o["o"] = o
+228 37 print(o, list(o.keys()))
+240 38 q = deque([1.0, "a"])
+247 39 print(1.0 in q, q.count("a"), q)
+f 81 254 1 <module>
+258 4 import datetime

@@ -16362,7 +16362,7 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       | _ -> (g, None) in
     (* an object whose __iter__() gives an iterator of these values: that iterator, and no Any around each value *)
     let iterated = match fs.gen_elt with
-      | Some t when dynamic_now () && target = None && t <> TAny && (match fs.ret with TGen (_, s, _) -> s = TNone | _ -> true) -> (
+      | Some t when dynamic_now () && target = None && (match fs.ret with TGen (_, s, _) -> s = TNone | _ -> true) -> (
         match check_expr fs g with
         | { ty = TClass c; _ } as b when Dunders.find b.ty "__iter__" <> None ->
           let it = dunder_iter fs g.loc b c in

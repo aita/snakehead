@@ -171,7 +171,7 @@ list<Any> apply_all(list<Any> fs, Any v)
 {
     SNK_DEF("apply_all", 35, list<Any>);
 
-    list<Any> out_;  SNK_ROOTS(fs, v, out_, (Any) f);
+    list<Any> out_ = list<Any>::with_room(py::room_of(fs));  SNK_ROOTS(fs, v, out_, (Any) f);
     for (Any f : fs) {  SNK_KEEP(f); SNK_GC_POLL(37);
         // L38: out.append(f(v))
         Any tmp_1 = py::dyn::call(f, {v});  SNK_CHECK(38);

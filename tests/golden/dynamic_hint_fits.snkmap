@@ -7,66 +7,66 @@ file dynamic_hint_fits.cppm dynamic_hint_fits.py
 74 76 class Text(S):
 82 80 class Own(S):
 file dynamic_hint_fits.impl.cpp dynamic_hint_fits.py
-24 13 def __init__(self, x: int) -> None:
-26 14 self.x = x
-30 16 def add(self, n: int) -> int:
-32 17 self.x = self.x + n
-33 18 return self.x
-37 67 def send(self, n: int) -> int:
-39 68 return n
-43 72 def __init__(self, send):
-45 73 self.send = send
-49 81 def send(self, n):
-54 82 return n * 2
-f 50 56 81 send
-59 25 def f(n: int) -> int:
-61 26 return n + 1
-65 29 def of(p: P | None) -> int:
-67 30 return 0 if p is None else p.x
-71 33 def size(xs: list[int]) -> int:
-73 34 return len(xs)
-77 85 def twice(w):
-82 86 return w * 2
-f 78 84 85 twice
-87 89 def go(o, w):
-93 90 return o.send(w)
-f 88 96 89 go
-99 0 
-112 38 v = "a"
-114 39 v = 1
-120 40 print(f(v))
-121 41 for w in [1, "b", None, 2]:
-129 42 if isinstance(w, int):
-132 43 print(f(w))
-140 46 s = "a"
-141 47 if isinstance(s, int):
-143 48 print(f(s))
-149 51 a: Any = 3
-150 52 print(f(a))
-152 55 p = Near(5)
-153 56 print(of(p), of(None))
-155 57 p.x = v
-158 58 print(p.add(v), p.x)
-161 59 for o in [P(1), Near(2)]:
-168 60 print(o.add(3))
-174 62 print(size([]), size([1, 2]))
-177 77 send = str
-182 93 late = S()
-184 94 late.send = twice
-g 190
-191 94 late.send = twice
-194 95 named = S()
-196 96 setattr(named, "send", twice)
-g 204
-205 96 setattr(named, "send", twice)
-208 97 word = "a"
-211 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-g 221
-222 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-f 100 234 1 <module>
-238 0 
-g 335
-g 339
-g 365
-g 382
-g 409
+25 13 def __init__(self, x: int) -> None:
+27 14 self.x = x
+31 16 def add(self, n: int) -> int:
+33 17 self.x = self.x + n
+34 18 return self.x
+38 67 def send(self, n: int) -> int:
+40 68 return n
+44 72 def __init__(self, send):
+46 73 self.send = send
+50 81 def send(self, n):
+72 82 return n * 2
+f 51 74 81 send
+77 25 def f(n: int) -> int:
+79 26 return n + 1
+83 29 def of(p: P | None) -> int:
+85 30 return 0 if p is None else p.x
+89 33 def size(xs: list[int]) -> int:
+91 34 return len(xs)
+95 85 def twice(w):
+100 86 return w * 2
+f 96 102 85 twice
+105 89 def go(o, w):
+111 90 return o.send(w)
+f 106 114 89 go
+117 0 
+130 38 v = "a"
+132 39 v = 1
+138 40 print(f(v))
+139 41 for w in [1, "b", None, 2]:
+147 42 if isinstance(w, int):
+150 43 print(f(w))
+158 46 s = "a"
+159 47 if isinstance(s, int):
+161 48 print(f(s))
+167 51 a: Any = 3
+168 52 print(f(a))
+170 55 p = Near(5)
+171 56 print(of(p), of(None))
+173 57 p.x = v
+176 58 print(p.add(v), p.x)
+179 59 for o in [P(1), Near(2)]:
+186 60 print(o.add(3))
+192 62 print(size([]), size([1, 2]))
+195 77 send = str
+200 93 late = S()
+202 94 late.send = twice
+g 208
+209 94 late.send = twice
+212 95 named = S()
+214 96 setattr(named, "send", twice)
+g 222
+223 96 setattr(named, "send", twice)
+226 97 word = "a"
+229 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+g 239
+240 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+f 118 252 1 <module>
+256 0 
+g 353
+g 357
+g 383
+g 400
+g 427

@@ -157,7 +157,7 @@ void main()
             SNK_ROOTS(names, i, (py::shadow::ErasedWide) held, (str) s,
                     (py::RangeLoop<true>) i_range_1, (Int) tmp_1, (Int) j_from_1, (Int) j_to_1,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (str) value_2, (str) one_1,
-                    (Int) tmp_2, (str) value_3, (list<str>) comp, (Int) k_from_1, (Int) k_to_1,
+                    (Int) tmp_2, (str) value_3, (list<str>) comp, (Int) k_from_2, (Int) k_to_2,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) tmp_3, (str) value_5,
                     (str) one_4, (str) value_6, (list<str>) pieces_1,
                     (py::RangeLoop<true>) i_range_2, (Int) tmp_6);
@@ -200,16 +200,16 @@ void main()
                         str value_3 = py::format(tmp_2, " ", one_2, " ", i);
                                 SNK_KEEP(value_3); SNK_CHECK(29);
                         list<str> comp;  SNK_KEEP(comp);
-                        Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                        Int k_to_1 = j_big_1;  SNK_KEEP(k_to_1);
+                        Int k_from_2 = Int(0);  SNK_KEEP(k_from_2);
+                        Int k_to_2 = j_big_1;  SNK_KEEP(k_to_2);
                         std::int64_t k_a_1 = 0;
                         std::int64_t k_b_1 = 0;
                         bool k_cut_1 = false;
-                        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                                SNK_KEEP(k_from_1, k_to_1);
+                        py::range_bounds(k_from_2, k_to_2, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                                SNK_KEEP(k_from_2, k_to_2);
                         {
                             py::RangeLoop<true> k_range_1 =
-                                    py::RangeLoop<true>(k_from_1, k_to_1, 1);  SNK_KEEP(k_range_1);
+                                    py::RangeLoop<true>(k_from_2, k_to_2, 1);  SNK_KEEP(k_range_1);
                             Int k_big_1;  SNK_KEEP(k_big_1);
                             for (; k_range_1.next(k_big_1); ) {
                                         SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);

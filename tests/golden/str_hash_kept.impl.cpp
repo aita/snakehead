@@ -103,7 +103,7 @@ void main()
     static constinit const py::dyn::Site site_get_1{"get"};
     Any d = py::dyn::unbound();
     str s = "alphabet";
-            SNK_ROOTS(d, s, (Int) first, (Int) snk_u, (Int) snk_u_1, (str) item_1, (str) grown_1,
+            SNK_ROOTS(d, s, (Int) first, (Int) snk_u, (Int) snk_u_1, (str) item_1,
                     (py::shadow::ErasedWide) held, (str) t, (Int) h,
                     (py::shadow::ErasedWide) held_2, (str) counted39_16,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_2,
@@ -120,9 +120,9 @@ void main()
     str item_1{};
     SNK_REQUIRE(s.item(-1, item_1), 32);  SNK_KEEP(item_1);
     py::print(snk_u, snk_u_1, item_1, py::len(""), py::hash_str("") == py::hash_str(s.slice(0, 0)));
-            SNK_CHECK_GC(32);
+            SNK_DROP(item_1, s); SNK_CHECK_GC(32);
     // L33: print(grown(10))
-    str grown_1 = str_hash_kept::grown(10);  SNK_KEEP(grown_1); SNK_CHECK(33);
+    str grown_1 = str_hash_kept::grown(10);  SNK_CHECK(33);
     py::print(grown_1);  SNK_CHECK_GC(33);
     {
         auto&& held = list<str>{"", "a", "\177", "", "é", "naïve", "日本語", str("x") * 200,
@@ -135,8 +135,7 @@ void main()
                     t.slice(py::len(t).value() - 1, py::len(t)) : true);
         }
     }
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(d); SNK_DROP(grown_1, item_1, s); SNK_CHECK_GC(38);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(38);
     std::int64_t count39_16 = 0;
     {
         auto&& held_2 = str("one two three two one naïve naïve").split();

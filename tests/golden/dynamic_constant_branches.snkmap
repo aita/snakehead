@@ -172,54 +172,54 @@ f 180 189 33 bad
 208 39 return struct.calcsize("<" + fmt)
 f 193 212 37 size
 215 41 def pick(o, name):
-221 42 if name is None: return o
-226 43 if name.startswith("_"): return "private"
-233 44 return getattr(o, name)
-f 216 236 41 pick
-239 41 def pick(o, name):
-244 42 if name is None: return o
-248 43 if name.startswith("_"): return "private"
-253 44 return getattr(o, name)
-f 240 256 41 pick
-259 41 def pick(o, name):
-264 42 if name is None: return o
-268 43 if name.startswith("_"): return "private"
-273 44 return getattr(o, name)
-f 260 276 41 pick
-279 49 def conv(v, how):
-284 50 if how == "int": return int(v)
-290 51 if how: return how(v)
-295 52 return v
-f 280 296 49 conv
-299 53 def rd(d, f, how=None):
-307 54 a, = struct.unpack(f, d)
-322 55 return conv(a, how)
-f 300 324 53 rd
-327 53 def rd(d, f, how=None):
-332 54 a, = struct.unpack(f, d)
-339 55 return conv(a, how)
-f 328 342 53 rd
-344 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-f 345 353 9 <lambda>
-356 0 
-370 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-g 377
-378 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-382 13 print(text("a"))
-386 18 print(text2("a"))
-390 22 print(items("a"))
-394 26 print(order("<h"))
-397 27 import struct
-399 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
-404 35 try: bad(b"\1", "<q")
-l 405 407
-409 36 except struct.error as e: print(e)
-l 408 411
-413 40 print(size("<hh"), size("q"), read(b"\1", "b"))
-418 46 x = 1
-421 47 _y = 2
-425 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
-432 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
-f 357 445 1 <module>
-449 0 
-g 500
+234 42 if name is None: return o
+239 43 if name.startswith("_"): return "private"
+246 44 return getattr(o, name)
+f 216 249 41 pick
+252 41 def pick(o, name):
+257 42 if name is None: return o
+261 43 if name.startswith("_"): return "private"
+266 44 return getattr(o, name)
+f 253 269 41 pick
+272 41 def pick(o, name):
+277 42 if name is None: return o
+281 43 if name.startswith("_"): return "private"
+286 44 return getattr(o, name)
+f 273 289 41 pick
+292 49 def conv(v, how):
+314 50 if how == "int": return int(v)
+320 51 if how: return how(v)
+325 52 return v
+f 293 326 49 conv
+329 53 def rd(d, f, how=None):
+337 54 a, = struct.unpack(f, d)
+352 55 return conv(a, how)
+f 330 354 53 rd
+357 53 def rd(d, f, how=None):
+362 54 a, = struct.unpack(f, d)
+369 55 return conv(a, how)
+f 358 372 53 rd
+374 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+f 375 383 9 <lambda>
+386 0 
+400 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+g 407
+408 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+412 13 print(text("a"))
+416 18 print(text2("a"))
+420 22 print(items("a"))
+424 26 print(order("<h"))
+427 27 import struct
+429 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
+434 35 try: bad(b"\1", "<q")
+l 435 437
+439 36 except struct.error as e: print(e)
+l 438 441
+443 40 print(size("<hh"), size("q"), read(b"\1", "b"))
+448 46 x = 1
+451 47 _y = 2
+455 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
+462 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
+f 387 475 1 <module>
+479 0 
+g 530

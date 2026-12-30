@@ -145,7 +145,7 @@ Any lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 16, Any);
 
     // L16: [(len(a), b, c) for a, b, c in os.walk(p)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, list<str>, list<str>> item16_42 =
             py::unset<std::tuple<str, list<str>, list<str>>>();
             SNK_ROOTS(comp, item16_42, (Any) tmp_1, (str) tmp_2, (::snk::os::walk*) walk_1,
@@ -226,7 +226,7 @@ Any lambda_closure_9::operator()()
 
     static constinit const py::dyn::Site site_name_1{"name"};
     // L18: sorted(e.name for e in os.scandir(p))
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;
             SNK_ROOTS(comp, (Any) e, (Any) tmp_1, (Optional<str>) tmp_2,
                     (::snk::os::ScandirIterator*) scandir_1, (py::dyn::Loop) loop_1, (Any) tmp_4);
@@ -440,7 +440,7 @@ Any g(Any p)
                     (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
                     (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
                     (Any) tmp_39);
-    out_->value = py::stored<Any>(out_, py::box(list<Any>()));  SNK_GC();
+    out_->value = py::stored<Any>(out_, py::box(list<Any>::to_fill()));  SNK_GC();
     fn<void(Any, Any)> t = t_closure_0{out_};  SNK_KEEP(t);
     // L11: t("mk", lambda: os.makedirs(p))
     Any tmp_1 = py::box(str("mk"));  SNK_KEEP(tmp_1); SNK_GC();

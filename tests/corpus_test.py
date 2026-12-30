@@ -269,6 +269,7 @@ PROGRAMS += [
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
     ("dynamic_statistics_ints", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", []),
+    ("dynamic_statistics_floats", "tests/modules/dynamic_statistics_floats/dynamic_statistics_floats.py", "tests/modules/dynamic_statistics_floats/dynamic_statistics_floats.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
     ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),

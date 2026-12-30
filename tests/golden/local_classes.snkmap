@@ -17,28 +17,28 @@ file local_classes.impl.cpp local_classes.py
 f 50 55 27 __repr__
 58 22 def sizes(self, names: list[str]) -> list[str]:
 62 30 books: list[Book] = [Book(n) for n in names]
-76 31 return [repr(b) for b in books] + [type(books[0]).__name__]
-f 59 84 22 sizes
-87 36 @cache
-92 38 print("of", x)
-93 39 return x * x
-f 89 94 36 of
-97 36 @cache
-f 98 106 36 of
-109 7 def total(xs: list[int]) -> int:
-119 15 out: Sum = Sum()
-121 16 for x in xs:
-122 17 out = out.add(Sum(x))
-124 18 return out.n
-f 110 125 7 total
-128 36 @cache
-186 34 def squares(n: int) -> int:
-190 41 s = Square()
-193 42 return s.of(n) + s.of(n)
-f 187 199 34 squares
-202 1 """Classes defined in the functions of typed code."""
-208 36 @cache
-215 45 print(total([1, 2, 3]), squares(3))
-219 46 print(Shelf().sizes(["a", "bc"]))
-f 203 222 1 <module>
-226 1 """Classes defined in the functions of typed code."""
+77 31 return [repr(b) for b in books] + [type(books[0]).__name__]
+f 59 85 22 sizes
+88 36 @cache
+93 38 print("of", x)
+94 39 return x * x
+f 90 95 36 of
+98 36 @cache
+f 99 107 36 of
+110 7 def total(xs: list[int]) -> int:
+120 15 out: Sum = Sum()
+122 16 for x in xs:
+123 17 out = out.add(Sum(x))
+125 18 return out.n
+f 111 126 7 total
+129 36 @cache
+187 34 def squares(n: int) -> int:
+191 41 s = Square()
+194 42 return s.of(n) + s.of(n)
+f 188 200 34 squares
+203 1 """Classes defined in the functions of typed code."""
+209 36 @cache
+216 45 print(total([1, 2, 3]), squares(3))
+220 46 print(Shelf().sizes(["a", "bc"]))
+f 204 223 1 <module>
+227 1 """Classes defined in the functions of typed code."""

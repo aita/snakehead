@@ -92,7 +92,7 @@ TEST(gc_side_table_names_the_heap_of_every_page)
         {
             Heap::Scope scope(a);
             Object *small = make(&Plain::info, sizeof(Plain));
-            Object *medium = make(&blob, 2000);        /* a cell of a medium class */
+            Object *medium = make(&blob, 2600);        /* a cell of a medium class */
             Object *big = make(&blob, 300 * 1024);     /* a run of five pages */
             CHECK(small != nullptr && medium != nullptr && big != nullptr);
             id_a = a.state.id;
@@ -256,7 +256,7 @@ TEST(gc_empty_pages_of_medium_cells_are_released)
     CHECK(snakehead::gc::add_root_tracer(&trace_roots, &roots) == Status::ok);
     std::vector<Object *> made;
     for (int i = 0; i < 6000; ++i) {
-        Object *o = make(&blob, i % 2 ? 2000 : 3000);  /* 15 MB in pages of two classes */
+        Object *o = make(&blob, i % 2 ? 2600 : 3600);  /* 15 MB in pages of two classes */
         CHECK(o != nullptr);
         if (o == nullptr)
             return;

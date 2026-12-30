@@ -30,9 +30,9 @@ constexpr const char* snk_file_ = "dynamic_bytes_like.py";
 // L10: def __init__(self):
 SNK_SMALL void Other::init_()
 {
-    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 10, void);
 
-    this->got = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->got = py::stored<list<Any>>(this, list<Any>::to_fill());
 }
 
 // L13: def compress(self, data):

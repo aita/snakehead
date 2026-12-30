@@ -85,7 +85,7 @@ void snk_h_top()
     dynamic_assert_message::f(py::box(Int(0)), py::box(Int(3)));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(0)), py::box(str("a")));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(0)), Any());  SNK_CHECK_GC(7);
-    dynamic_assert_message::f(py::box(list<Any>()),
+    dynamic_assert_message::f(py::box(list<Any>::to_fill()),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(7);
     // L7: f(0, ValueError("x"))

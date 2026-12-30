@@ -38,7 +38,7 @@ Row* Row::fill(Int n)
     SNK_DEF("fill", 12, Row*);
 
     // L13: self.names = list([(i, None) for i in range(n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -76,7 +76,7 @@ Row* Row::fill(Int n)
             SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
     this->names = py::stored<Optional<list<Any>>>(this, tmp_3);
     // L14: self.table = dict([("k" + str(i), None) for i in range(n)])
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
     std::int64_t i_a_1_2 = 0;

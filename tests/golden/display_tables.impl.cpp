@@ -203,7 +203,8 @@ void main()
     py::print(display_tables::CODES, py::len(display_tables::CODES));  SNK_CHECK_GC(86);
     py::print(display_tables::WIDE, display_tables::BIG);  SNK_CHECK_GC(87);
     // L88: print(RATIOS, [x / 2 for x in MIXED], FLAGS)
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::with_room(py::room_of(display_tables::MIXED));
+            SNK_KEEP(comp);
     {
         auto&& held = display_tables::MIXED;  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(88);
@@ -213,7 +214,7 @@ void main()
     py::print(display_tables::RATIOS, comp, display_tables::FLAGS);  SNK_DROP(comp); SNK_GC();
     py::print(display_tables::LIMITS);  SNK_GC();
     // L90: print([len(s) for s in NUL])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(display_tables::NUL));  SNK_KEEP(comp_2);
     {
         auto&& held_2 = display_tables::NUL;  SNK_KEEP(held_2);
         for (str s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(90);

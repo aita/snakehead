@@ -137,7 +137,8 @@ void main()
         // L31: v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
         Any snk_u =
                 py::box(list<Any>{py::box(str("a\tb")), py::box(str("\"q\"")), py::box(0.1),
-                py::box(dict<str, Any>()), py::box(list<Any>())});  SNK_KEEP(snk_u); SNK_GC();
+                py::box(dict<str, Any>()), py::box(list<Any>::to_fill())});
+                SNK_KEEP(snk_u); SNK_GC();
         dict<str, Any> tmp_1 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         tmp_1.set("extra", snk_u);  SNK_DROP(snk_u, tmp_1);
         // L32: print(json.dumps(v["extra"]), json.dumps(v, indent="\t") ==
@@ -242,7 +243,7 @@ void main()
         }
     }
             SNK_DROP(bad);
-    list<Any> loop;  SNK_KEEP(loop);
+    list<Any> loop = list<Any>::to_fill();  SNK_KEEP(loop);
     loop.append(py::box(loop));  SNK_CHECK_GC(49);
     SNK_TRY {
         ::snk::json::dumps(py::box(loop), false, true, true, true, Any(), Any(), Any(), Any(),

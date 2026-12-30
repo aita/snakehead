@@ -83,7 +83,7 @@ template <class T> list<T> Pile<T>::walk()
 {
     SNK_DEF("walk", 34, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::with_room(py::room_of(this->xs));
     {
         auto held = this->xs;
         for (T x : held) {  SNK_GC_WITH(this, out_, held, x); SNK_POLL(36);

@@ -14,6 +14,7 @@
 // Enum is a value of the compiler's own. The names in `_x_` are for the code the compiler writes.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"

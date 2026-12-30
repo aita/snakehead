@@ -400,7 +400,7 @@ f 296 341 58 whole
 349 0 
 351 32 ONES = []
 354 33 TABLE = {}
-358 69 main()
-359 70 whole()
-f 345 360 1 <module>
-364 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+357 69 main()
+358 70 whole()
+f 345 359 1 <module>
+363 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the

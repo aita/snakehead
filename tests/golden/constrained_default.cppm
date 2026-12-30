@@ -32,7 +32,7 @@ template <> inline list<Int> scale<Int>(list<Int> xs, Int k)
 {
     SNK_DEF("scale", 5, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, k, comp, x); SNK_POLL(6);
         comp.append(x * k);
     }
@@ -43,7 +43,7 @@ template <> inline list<double> scale<double>(list<double> xs, Int k)
 {
     SNK_DEF("scale", 5, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::with_room(py::room_of(xs));
     for (double x : xs) {  SNK_GC_WITH(xs, k, comp); SNK_POLL(6);
         // L6: [x * k for x in xs]
         double value_1{};

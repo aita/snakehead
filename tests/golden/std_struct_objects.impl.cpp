@@ -34,8 +34,19 @@ SNK_SMALL void I::init_(Any v)
 // L12: def __index__(self):
 SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 12, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any v_1 = this->v;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(v_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"__index__", snk_file_, 12};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L13: return self.v
     Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(13);
     return tmp_1;
@@ -401,7 +412,7 @@ void main()
     Any tmp_10 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(py::make<B>());  SNK_KEEP(tmp_11); SNK_GC();
     Any tmp_12 = py::box(py::make<F>());  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(list<Any>());  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_13 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_14); SNK_CHECK_GC(63);
     {
         auto&& held_6 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, py::box(str("")),
@@ -571,7 +582,22 @@ void made_again()
                 SNK_KEEP(held); SNK_GC();
         for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(105);
             SNK_TRY {
-                py::dyn::callmethod(site_init_2, s, {py::box(bad)});  SNK_CHECK(107);
+                bool quick_1 = false;
+                while (!quick_1) {
+                    const py::Descriptor* type_1 = s.type();
+                    if (type_1 == &I::descriptor) {
+                        I* const object_2 = py::dyn::as_a<I>(s);
+                        if (!py::dyn::quick_plain(object_2))
+                            break;
+                        py::quick_store<Any>(object_2, object_2->v, py::box(bad));
+                        quick_1 = true;
+                        break;
+                    }
+                    break;
+                }
+                if (!quick_1) {
+                    py::dyn::callmethod(site_init_2, s, {py::box(bad)});  SNK_CHECK(107);
+                }
             } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
                 py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY

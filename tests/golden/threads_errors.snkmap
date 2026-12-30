@@ -340,23 +340,23 @@ f 164 177 59 chain
 280 93 for w in ws:
 282 94 w.join()
 286 95 print([(w.name, w.result) for w in ws])
-295 96 lock = Lock()
-297 97 t = Thread(target=chain, args=(lock,), name="chained")
-302 98 t.start()
-303 99 t.join()
-304 100 print("after", lock.locked())
-305 101 try:
-306 102 t.start()
-l 306 307
-309 104 print(e)
-l 308 311
-312 105 try:
-314 106 Thread(target=chain, args=(lock,)).join()
-l 313 320
-322 108 print(e)
-l 321 324
-f 181 325 67 main
-328 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 329 333 1 <module>
-348 67 def main() -> None:
-353 112 main()
+296 96 lock = Lock()
+298 97 t = Thread(target=chain, args=(lock,), name="chained")
+303 98 t.start()
+304 99 t.join()
+305 100 print("after", lock.locked())
+306 101 try:
+307 102 t.start()
+l 307 308
+310 104 print(e)
+l 309 312
+313 105 try:
+315 106 Thread(target=chain, args=(lock,)).join()
+l 314 321
+323 108 print(e)
+l 322 325
+f 181 326 67 main
+329 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 330 334 1 <module>
+349 67 def main() -> None:
+354 112 main()

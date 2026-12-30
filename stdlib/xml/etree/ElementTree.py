@@ -184,10 +184,23 @@ class Element:
             raise TypeError("Element() argument 2 must be dict, not %s" % (
                 _type_name(attrib),))
         self.tag = tag
-        self.attrib = {**attrib, **extra} if extra else {**attrib} if attrib else {}
+        self._snk_attrib = {**attrib, **extra} if extra else {**attrib} if attrib else None   # (the dict once it is asked for)
         self.text = None
         self.tail = None
-        self._snk_children = []
+        self._snk_children: list = []
+
+    @property
+    def attrib(self):
+        """A dictionary containing the element's attributes"""
+        if self._snk_attrib is None:
+            self._snk_attrib = {}
+        return self._snk_attrib
+
+    @attrib.setter
+    def attrib(self, value):
+        if not isinstance(value, dict):
+            raise TypeError("attrib must be dict, not %s" % _type_name(value))
+        self._snk_attrib = value
 
     def __repr__(self):
         return "<Element %r at %#x>" % (self.tag, id(self))
@@ -204,7 +217,8 @@ class Element:
         return Element(tag, attrib)
 
     def __copy__(self):
-        elem = self.makeelement(self.tag, self.attrib)
+        elem = Element(self.tag)   # (with the same dict, as in C)
+        elem._snk_attrib = self._snk_attrib
         elem.text = self.text
         elem.tail = self.tail
         elem.extend(self)
@@ -216,7 +230,8 @@ class Element:
     def __getitem__(self, index):
         if not isinstance(index, slice) and not -len(self._snk_children) <= index < len(self._snk_children):
             raise IndexError("child index out of range")
-        return self._snk_children[index]
+        children: Any = self._snk_children   # (an index of either kind)
+        return children[index]
 
     def __setitem__(self, index, element):
         if isinstance(index, slice):
@@ -228,12 +243,14 @@ class Element:
             raise TypeError("expected an Element, not \"%s\"" % _type_name(element))
         if not isinstance(index, slice) and not -len(self._snk_children) <= index < len(self._snk_children):
             raise IndexError("child assignment index out of range")
-        self._snk_children[index] = element
+        children: Any = self._snk_children   # (an index of either kind)
+        children[index] = element
 
     def __delitem__(self, index):
         if not isinstance(index, slice) and not -len(self._snk_children) <= index < len(self._snk_children):
             raise IndexError("child assignment index out of range")
-        del self._snk_children[index]
+        children: Any = self._snk_children   # (an index of either kind)
+        del children[index]
 
     def append(self, subelement):
         """Add *subelement* to the end of this element.
@@ -353,7 +370,7 @@ class Element:
         the text and tail attributes to None.
 
         """
-        self.attrib.clear()
+        self._snk_attrib = None   # (a dict that it was given stays as it is)
         self._snk_children = []
         self.text = self.tail = None
 
@@ -368,7 +385,8 @@ class Element:
         attribute was not found.
 
         """
-        return self.attrib.get(key, default)
+        attrib = self._snk_attrib
+        return default if attrib is None else attrib.get(key, default)
 
     def set(self, key, value):
         """Set element attribute.
@@ -420,17 +438,17 @@ class Element:
         if tag is None or self.tag == tag:
             yield self
         # (the children that are being gone through, and how far)
-        lists = [self._snk_children]
-        places = [0]
+        lists: list[list[Any]] = [self._snk_children]
+        places: list[int] = [0]
         while lists:
-            children = lists[-1]
-            i = places[-1]
+            children: list[Any] = lists[-1]
+            i: int = places[-1]
             if i >= len(children):
                 lists.pop()
                 places.pop()
                 continue
             places[-1] = i + 1
-            e = children[i]
+            e: Element = children[i]
             if tag is None or e.tag == tag:
                 yield e
             if e._snk_children:
@@ -473,9 +491,11 @@ def SubElement(parent, tag, attrib={}, **extra):
         raise TypeError("SubElement() argument 1 must be xml.etree.ElementTree.Element, not %s" % _type_name(parent))
     if not isinstance(attrib, dict):
         raise TypeError("SubElement() argument 3 must be dict, not %s" % _type_name(attrib))
+    element = Element(tag)   # (not the parent's makeelement(), as in C)
     if extra:
-        attrib = {**attrib, **extra}
-    element = Element(tag, attrib)   # (which copies the dict; not the parent's makeelement(), as in C)
+        element._snk_attrib = {**attrib, **extra}
+    elif attrib:
+        element._snk_attrib = {**attrib}
     parent.append(element)
     return element
 
@@ -834,9 +854,12 @@ def _namespaces(elem, default_namespace=None):
             _raise_serialization_error(qname)
 
     # populate qname and namespaces table
+    last = None
     for elem in _snk_elements(elem):
         tag = elem.tag
-        if isinstance(tag, QName):
+        if tag is last:   # (as the element before)
+            pass
+        elif isinstance(tag, QName):
             if tag.text not in qnames:
                 add_qname(tag.text)
         elif isinstance(tag, str):
@@ -844,7 +867,8 @@ def _namespaces(elem, default_namespace=None):
                 add_qname(tag)
         elif tag is not None and tag is not Comment and tag is not PI:
             _raise_serialization_error(tag)
-        for key, value in elem.items():
+        last = tag
+        for key, value in elem.items() if type(elem) is not Element or elem._snk_attrib else ():
             if isinstance(key, QName):
                 key = key.text
             if key not in qnames:
@@ -852,7 +876,7 @@ def _namespaces(elem, default_namespace=None):
             if isinstance(value, QName) and value.text not in qnames:
                 add_qname(value.text)
         text = elem.text
-        if isinstance(text, QName) and text.text not in qnames:
+        if text is not None and type(text) is not str and isinstance(text, QName) and text.text not in qnames:
             add_qname(text.text)
     return qnames, namespaces
 
@@ -888,15 +912,16 @@ def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any
     elif tag is ProcessingInstruction:
         out.append("<?%s?>" % text)
     else:
-        name = qnames[tag]
+        name: Any = qnames[tag]
         if name is None:
             if text:
                 out.append(_snk_text(text))
             for e in children:
                 _snk_write(out, e, qnames, None, short_empty_elements)
         else:
-            out.append(f"<{name}")
-            items = elem.attrib
+            out.append("<")
+            out.append(name)
+            items = elem._snk_attrib
             if namespaces:
                 for v, k in sorted(namespaces.items(),
                                    key=lambda x: x[1]):  # sort on prefix
@@ -911,14 +936,20 @@ def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any
                         v = qnames[v.text]
                     elif not (isinstance(v, str) and _snk_plain(v, True)):
                         v = _escape_attrib(v)
-                    out.append(f" {qnames[k]}=\"{v}\"")
+                    out.append(" ")
+                    out.append(qnames[k])
+                    out.append("=\"")
+                    out.append(v)
+                    out.append("\"")
             if text or children or not short_empty_elements:
                 out.append(">")
                 if text:
                     out.append(_snk_text(text))
                 for e in children:
                     _snk_write(out, e, qnames, None, short_empty_elements)
-                out.append(f"</{name}>")
+                out.append("</")
+                out.append(name)
+                out.append(">")
             else:
                 out.append(" />")
     if elem.tail:
@@ -1317,7 +1348,7 @@ class XMLPullParser:
         # See https://bugs.python.org/issue17741 for more details.
 
         self._events_queue = Events()
-        self._parser = _parser or XMLParser(target=TreeBuilder())
+        self._parser = _parser or XMLParser()
         # wire up the parser for event reporting
         if events is None:
             events = ("end",)
@@ -1379,7 +1410,7 @@ def XML(text, parser=None):
 
     """
     if not parser:
-        parser = XMLParser(target=TreeBuilder())
+        parser = XMLParser()
     parser.feed(text)
     return parser.close()
 
@@ -1395,7 +1426,7 @@ def XMLID(text, parser=None):
 
     """
     if not parser:
-        parser = XMLParser(target=TreeBuilder())
+        parser = XMLParser()
     parser.feed(text)
     tree = parser.close()
     ids = {}
@@ -1420,7 +1451,7 @@ def fromstringlist(sequence, parser=None):
 
     """
     if not parser:
-        parser = XMLParser(target=TreeBuilder())
+        parser = XMLParser()
     for text in sequence:
         parser.feed(text)
     return parser.close()
@@ -1451,8 +1482,8 @@ class TreeBuilder:
     def __init__(self, element_factory=None, *,
                  comment_factory=None, pi_factory=None,
                  insert_comments=False, insert_pis=False):
-        self._snk_data = [] # data collector
-        self._snk_elem = [] # element stack
+        self._snk_data: list = [] # data collector
+        self._snk_elem: list = [] # element stack
         self._snk_last = None # last element
         self._snk_root = None # root element
         self._snk_tail = None # true if we're after an end tag
@@ -1477,7 +1508,8 @@ class TreeBuilder:
     def _snk_flush(self):
         if self._snk_data:
             if self._snk_last is not None:
-                text = "".join(self._snk_data)
+                parts: Any = self._snk_data
+                text = parts[0] if len(parts) == 1 else "".join(parts)
                 if self._snk_tail:
                     assert self._snk_last.tail is None, "internal error (tail)"
                     self._snk_last.tail = text
@@ -1561,6 +1593,7 @@ class XMLParser:
     """
 
     def __init__(self, *, target=None, encoding=None):
+        self._snk_own = target is None   # (a builder of its own, whose methods are done in place: _snk_build)
         if target is None:
             target = TreeBuilder()
         self.target = target
@@ -1595,8 +1628,56 @@ class XMLParser:
         err.position = value.line, value.column
         raise err
 
+    def _snk_build(self):
+        """_snk_run() for a TreeBuilder of the parser's own: what its methods do, in place"""
+        scanner: XMLScanner = self._snk_scanner
+        builder: TreeBuilder = self.target
+        queue = self._snk_queue
+        starts = "start" in self._snk_events
+        ends = "end" in self._snk_events
+        stack: list = builder._snk_elem
+        scanner.lends = True
+        kind: int = 0
+        while True:
+            try:
+                kind = scanner.next()
+            except XMLError as v:
+                self._snk_raiseerror(v)
+            if kind == DATA:
+                builder._snk_data.append(scanner.text)
+            elif kind == START:
+                if builder._snk_data:
+                    builder._snk_flush()
+                elem: Element = Element(scanner.name)
+                if scanner.attrs:
+                    elem._snk_attrib = scanner.attrs
+                builder._snk_last = elem
+                if stack:
+                    parent: Element = stack[-1]
+                    parent._snk_children.append(elem)
+                elif builder._snk_root is None:
+                    builder._snk_root = elem
+                stack.append(elem)
+                builder._snk_tail = 0
+                if starts:
+                    queue.append(("start", elem))
+            elif kind == END:
+                if builder._snk_data:
+                    builder._snk_flush()
+                elem = stack.pop()
+                builder._snk_last = elem
+                builder._snk_tail = 1
+                if ends:
+                    queue.append(("end", elem))
+            elif kind == NEED_MORE:
+                return
+            else:
+                self._snk_other(kind, scanner)
+
     def _snk_run(self):
         """Gives the target what was read."""
+        if self._snk_own:
+            return self._snk_build()
         scanner = self._snk_scanner
         start = self._snk_start
         end = self._snk_end

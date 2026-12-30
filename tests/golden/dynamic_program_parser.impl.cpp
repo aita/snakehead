@@ -58,16 +58,15 @@ SNK_SMALL str Token::repr_()
 // L17: def __init__(self, s):
 SNK_SMALL void Parser::init_(str s)
 {
-    SNK_DEF("__init__", 17, void);
-    SNK_ROOTS(this, s, (::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1);
+    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, s, (::snk::_dyn_collections::deque*) deque_1);
 
     // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
-            py::box(py::init(py::make<Lexer>(), s)), Any());  SNK_KEEP(deque_1); SNK_CHECK_GC(17);
+            py::box(py::init(py::make<Lexer>(), s)), Any());
+            SNK_KEEP(deque_1); SNK_DROP(s); SNK_CHECK_GC(17);
     this->toks = deque_1;
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_DROP(deque_1, s); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(17);
     this->env = py::stored<Any>(this, tmp_1);
 }
 
@@ -75,20 +74,20 @@ SNK_SMALL void Parser::init_(str s)
 SNK_SMALL Token* Parser::peek()
 {
     SNK_DEF("peek", 18, Token*);
-    SNK_ROOTS(this, (Int) _len_1, (Any) value_1, (Any) _getitem_1, (Token*) tmp_1);
+    SNK_ROOTS(this, (Int) _len_1, (Any) value_2, (Any) _getitem_1, (Token*) tmp_1);
 
     // L18: return self.toks[0] if self.toks else None
     Int _len_1 = this->toks->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK_GC(18);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_2;  SNK_KEEP(value_2);
     if (_len_1 != 0) {
         Any _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
                 SNK_KEEP(_getitem_1); SNK_CHECK_GC(18);
-        value_1 = _getitem_1;  SNK_KEEP(value_1); SNK_DROP(_getitem_1);
+        value_2 = _getitem_1;  SNK_KEEP(value_2); SNK_DROP(_getitem_1);
     } else {
-        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
+        value_2 = Any();  SNK_KEEP(value_2); SNK_GC();
     }
-    Token* tmp_1 = py::dyn::to_object<Token>(value_1, true);
-            SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(18);
+    Token* tmp_1 = py::dyn::to_object<Token>(value_2, true);
+            SNK_KEEP(tmp_1); SNK_DROP(value_2); SNK_CHECK_GC(18);
     return tmp_1;
 }
 
@@ -105,7 +104,7 @@ std::variant<double, Int> Parser::expr(Int p)
     static constinit const py::dyn::Site site_OPS_1{"OPS"};
     static constinit const py::dyn::Site site_PREC_2{"PREC"};
             SNK_ROOTS(this, p, (Any) popleft_1, (Token*) t, (std::variant<double, Int>) left,
-                    (std::variant<double, Int>) value_1, (Any) tmp_7, (Any) tmp_8, (Token*) n,
+                    (std::variant<double, Int>) value_2, (Any) tmp_7, (Any) tmp_8, (Token*) n,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) snk_u,
                     (Any) tmp_16, (Any) tmp_17, (Int) tmp_18, (std::variant<double, Int>) expr_2);
     // L20: t = self.toks.popleft()
@@ -134,17 +133,17 @@ std::variant<double, Int> Parser::expr(Int p)
             bool tmp_3 = py::dyn::eq(t->kind, py::box(str("NUM")));  SNK_CHECK_GC(23);
             if (tmp_3) {
                 bool tmp_4 = py::dyn::is_in(py::box(str(".")), t->val);  SNK_CHECK_GC(23);
-                std::variant<double, Int> value_1;  SNK_KEEP(value_1);
+                std::variant<double, Int> value_2;  SNK_KEEP(value_2);
                 if (tmp_4) {
                     double tmp_5 = py::dyn::number_of(t->val);  SNK_CHECK(23);
-                    value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
-                            SNK_KEEP(value_1);
+                    value_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
+                            SNK_KEEP(value_2);
                 } else {
                     Int tmp_6 = py::dyn::whole_of(t->val);  SNK_CHECK(23);
-                    value_1 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
-                            SNK_KEEP(value_1);
+                    value_2 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
+                            SNK_KEEP(value_2);
                 }
-                left = value_1;  SNK_KEEP(left); SNK_DROP(value_1);
+                left = value_2;  SNK_KEEP(left); SNK_DROP(value_2);
             } else {
                 Any tmp_7 = py::dyn::method_there(site_get_1, this->env);
                         SNK_KEEP(tmp_7); SNK_CHECK(24);

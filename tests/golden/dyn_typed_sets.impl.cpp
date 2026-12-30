@@ -127,7 +127,7 @@ Any loop(Any d)
 {
     SNK_DEF("loop", 42, Any);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     Any k;  SNK_ROOTS(out_, k, (py::dyn::Loop) loop_1);
     // L44: for k in d:
     //          out.append(k)
@@ -157,8 +157,22 @@ SNK_SMALL Any unpacked(Any d)
 // L54: def merge(d, other):
 SNK_SMALL Any merge(Any d, Any other)
 {
-    SNK_DEF("merge", 54, Any);  SNK_ROOTS(d, other);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(d, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(other, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return py::box(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"merge", snk_file_, 54};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(d, other);
     d = py::dyn::arith(py::dyn::Op(61), d, other);  SNK_KEEP(d); SNK_DROP(other); SNK_CHECK_GC(55);
     return d;
 }
@@ -517,7 +531,7 @@ Any lambda_closure_8::operator()(Any s)
     SNK_DEF("<lambda>", 74, Any);  SNK_ROOTS(s);
 
     // L74: [] in s
-    bool tmp_1 = py::dyn::is_in(py::box(list<Any>()), s);  SNK_DROP(s); SNK_CHECK_GC(74);
+    bool tmp_1 = py::dyn::is_in(py::box(list<Any>::to_fill()), s);  SNK_DROP(s); SNK_CHECK_GC(74);
     return py::box(tmp_1);
 }
 
@@ -879,7 +893,7 @@ Any lambda_closure_40::operator()(Any s)
     SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS(s);
 
     // L80: s == []
-    bool tmp_1 = py::dyn::eq(s, py::box(list<Any>()));  SNK_DROP(s); SNK_CHECK_GC(80);
+    bool tmp_1 = py::dyn::eq(s, py::box(list<Any>::to_fill()));  SNK_DROP(s); SNK_CHECK_GC(80);
     return py::box(tmp_1);
 }
 
@@ -1121,7 +1135,7 @@ Any lambda_closure_62::operator()(Any s)
 
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(s, (Any) tmp_1);
     // L86: s.add([])
-    Any tmp_1 = py::dyn::callmethod(site_add_1, s, {py::box(list<Any>())});
+    Any tmp_1 = py::dyn::callmethod(site_add_1, s, {py::box(list<Any>::to_fill())});
             SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(86);
     return tmp_1;
 }
@@ -1133,7 +1147,7 @@ Any lambda_closure_63::operator()(Any s)
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     // L86: [s.add(i * 5) for i in range(30)]
-    list<Any> comp;  SNK_ROOTS(s, comp, (Any) tmp_1);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(s, comp, (Any) tmp_1);
     for (std::int64_t i = 0; i < 30; i++) {  SNK_GC();
         // L86: [s.add(i * 5) for i in range(30)]
         Any tmp_1 = py::dyn::method_there(site_add_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(86);
@@ -1173,7 +1187,7 @@ Any lambda_closure_66::operator()(Any s)
 
     static constinit const py::dyn::Site site_remove_1{"remove"};  SNK_ROOTS(s, (Any) tmp_1);
     // L87: s.remove([])
-    Any tmp_1 = py::dyn::callmethod(site_remove_1, s, {py::box(list<Any>())});
+    Any tmp_1 = py::dyn::callmethod(site_remove_1, s, {py::box(list<Any>::to_fill())});
             SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(87);
     return tmp_1;
 }
