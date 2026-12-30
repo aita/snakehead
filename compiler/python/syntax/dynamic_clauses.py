@@ -5,9 +5,10 @@ starred_lambdas in compiler/ocaml/src/semantic/dynamic.ml)."""
 
 from __future__ import annotations
 
-from syntax.ast_map import map_block, map_blocks
+from syntax.ast_map import Mapper, map_block, map_blocks
 from syntax.ast_names import Names, assigned_names
 from syntax.ast_walk import blocks, children, own_exprs, present, target_names
+from syntax.ctxmgr import after_future, import_at, import_one
 from syntax.dynamic_forms import Bound, hidden_builtin
 from syntax.pyast import (
     AnnAssign,
@@ -55,6 +56,46 @@ from syntax.pyast import (
 )
 
 UNBOUND = "<unbound>"
+
+
+# -- getattr(x, "__dict__") ---------------------------------------------------------------------------------------------
+
+DICT_OR = "_snk_object_dict_or"  # stdlib/_dyn_vars.py's object_dict_or
+
+
+class SpecialGetattrs:
+    """getattr(x, "__dict__") and getattr(x, "__class__"): the attribute, which the compiler gives; with a value for where there is
+    none, object_dict_or of stdlib/_dyn_vars.py. And x.__class__(...), which no object has as a method: type(x)(...)"""
+
+    def __init__(self) -> None:
+        self.used = False
+
+    def called(self, x: Expr) -> Expr:
+        match x.e:
+            case Call(Expr(e=Attribute(of, "__class__")) as f, args, kws):
+                kind = Expr(Call(name_expr(hidden_builtin("type"), f.loc), [of], []), f.loc)
+                return Expr(Call(kind, args, kws), x.loc)
+            case _:
+                return x
+
+    def read(self, x: Expr) -> Expr:
+        match x.e:
+            case Call(Expr(e=Name("getattr")), [of, Expr(e=Constant("str", b"__dict__" | b"__class__" as n))], []):
+                return self.called(Expr(Attribute(of, n.decode("utf-8")), x.loc))
+            case Call(Expr(e=Name("getattr")), [of, Expr(e=Constant("str", b"__class__")), Expr(e=Constant())], []):
+                return self.called(Expr(Attribute(of, "__class__"), x.loc))
+            case Call(Expr(e=Name("getattr")) as f, [of, Expr(e=Constant("str", b"__dict__")), other], []):
+                self.used = True
+                return Expr(Call(name_expr(DICT_OR, f.loc), [of, other], []), x.loc)
+            case _:
+                return self.called(x)
+
+    def module(self, ss: list[Stmt]) -> list[Stmt]:
+        own = "getattr" in assigned_names(ss)
+        body = Mapper(self.called if own else self.read).block(ss)
+        if not self.used:
+            return body
+        return after_future([import_one("_dyn_vars", "object_dict_or", DICT_OR, import_at(body))], body)
 
 
 # -- case Node(a, b) ----------------------------------------------------------------------------------------------------

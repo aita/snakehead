@@ -165,25 +165,25 @@ SNK_SMALL str kind(std::variant<Point*, Vec*> a);
 Optional<double> first_time(Any ts);
 
 // L87: def tried(f):
-void tried(fn<Any()> f);
+void tried(fn<Vec*()> f);
 
 // L96: lambda:
 struct lambda_closure_0 {
-    Any operator()();
+    Vec* operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L98: lambda:
 struct lambda_closure_1 {
-    Any operator()();
+    Vec* operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L99: lambda:
 struct lambda_closure_2 {
-    Any operator()();
+    Vec* operator()();
 
     void trace_fields(py::Tracer&) const;
 };

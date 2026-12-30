@@ -641,7 +641,9 @@ class EnumClass:
         m = At(loc)
         given = [m.name("member_name_"), m.name("member_value_")]
         above = m.call(m.attribute(m.call(m.name("super"), []), "__init__"), given)
-        own = [first, Arg("member_name_", None, first.loc), Arg("member_value_", None, first.loc)]
+        # (what makes the member gives Anys)
+        given_names = [Arg(n, any_type(first.loc), first.loc) for n in ("member_name_", "member_value_")]
+        own = [first] + given_names
         posonly = own + a.posonlyargs[1:] if len(a.posonlyargs) > 0 else []
         args = a.args if len(a.posonlyargs) > 0 else own + a.args[1:]
         params = Arguments(posonly, args, a.vararg, a.kwonlyargs, a.kw_defaults, a.kwarg, a.defaults)
@@ -676,14 +678,19 @@ class EnumClass:
         m = At(loc)
         var = class_attr(self.name, n)
         if not self.has_init:
-            return [m.assign(var, self.added(m, n, v, []))]
+            # (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any)
+            return [m.s(AnnAssign(m.name(var), m.name(self.name), self.added(m, n, v, []), True))]
         # __init__ takes a tuple's items, or the value
         items: list[Expr] = []
         match v.e:
             case Tuple(xs):
                 for i, x in enumerate(xs):
-                    at = At(x.loc)
-                    items.append(at.e(Subscript(m.name(var), at.e(Constant("int", str(i).encode("utf-8"))))))
+                    match x.e:
+                        case Constant() | UnaryOp("USub", Expr(e=Constant())):  # (of the type it is)
+                            items.append(x)
+                        case _:
+                            at = At(x.loc)
+                            items.append(at.e(Subscript(m.name(var), at.e(Constant("int", str(i).encode("utf-8"))))))
             case Constant() | UnaryOp() | BinOp() | List() | Dict() | Set() | JoinedStr():
                 items.append(m.name(var))
             case _:

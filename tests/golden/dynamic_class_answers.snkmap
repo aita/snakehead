@@ -73,48 +73,48 @@ f 258 279 79 first_time
 282 87 def tried(f):
 286 88 try:
 288 89 print(f())
-l 287 290
-292 91 print(type(e).__name__, e)
-l 291 294
-f 283 295 87 tried
-297 96 tried(lambda: r.at(first_time([None])))
-f 298 310 96 <lambda>
-312 98 tried(lambda: Vec(1, 2) - Point(1, 2))
-f 313 325 98 <lambda>
-327 99 tried(lambda: Point(1, 2) - None)
-f 328 338 99 <lambda>
-341 94 r = Ray(Point(1, 2.5), Point(4, 8))
-357 95 print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
-374 96 tried(lambda: r.at(first_time([None])))
-376 97 print(Vec(1, 2) - Vec(0.5, 1))
-385 98 tried(lambda: Vec(1, 2) - Point(1, 2))
-386 99 tried(lambda: Point(1, 2) - None)
-389 100 print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1), Below(3, 3))])
-f 342 418 1 <module>
-422 94 r = Ray(Point(1, 2.5), Point(4, 8))
+l 287 291
+293 91 print(type(e).__name__, e)
+l 292 295
+f 283 296 87 tried
+298 96 tried(lambda: r.at(first_time([None])))
+f 299 311 96 <lambda>
+313 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+f 314 324 98 <lambda>
+326 99 tried(lambda: Point(1, 2) - None)
+f 327 335 99 <lambda>
+338 94 r = Ray(Point(1, 2.5), Point(4, 8))
+354 95 print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
+371 96 tried(lambda: r.at(first_time([None])))
+373 97 print(Vec(1, 2) - Vec(0.5, 1))
+380 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+381 99 tried(lambda: Point(1, 2) - None)
+384 100 print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1), Below(3, 3))])
+f 339 413 1 <module>
+417 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 533
+534 94 r = Ray(Point(1, 2.5), Point(4, 8))
 g 538
 539 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 543
-544 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 547
-548 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 542
+543 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 545
+546 94 r = Ray(Point(1, 2.5), Point(4, 8))
 g 550
 551 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 555
-556 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 578
+579 94 r = Ray(Point(1, 2.5), Point(4, 8))
 g 583
 584 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 588
-589 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 592
-593 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 595
-596 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 587
+588 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 590
+591 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 617
+618 94 r = Ray(Point(1, 2.5), Point(4, 8))
 g 622
 623 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 627
-628 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 645
-646 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 666
-667 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 640
+641 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 661
+662 94 r = Ray(Point(1, 2.5), Point(4, 8))

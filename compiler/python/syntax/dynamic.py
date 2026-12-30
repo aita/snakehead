@@ -33,7 +33,13 @@ from syntax.dynamic_classes import (
     special_attr,
     special_def,
 )
-from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
+from syntax.dynamic_clauses import (
+    ComputedHandlers,
+    ExceptNames,
+    OwnMatchArgs,
+    SpecialGetattrs,
+    StarredLambdas,
+)
 from syntax.dynamic_forms import CachedProperties, UnionAliases
 from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
 from syntax.early_names import built_ins_first, clause_names
@@ -1044,7 +1050,8 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
 
 def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
     """The module's forms that the checker knows by others, before its classes are read."""
-    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    plain = SpecialGetattrs().module(first)
+    body = ComputedHandlers(plain).scope({}, OwnMatchArgs().module(plain))
     body = ExceptNames(True, [], body).block(body)
     body = StarredLambdas().block(False, named_factories(body))
     return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))

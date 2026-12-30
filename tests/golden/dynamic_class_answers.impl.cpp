@@ -279,14 +279,15 @@ Optional<double> first_time(Any ts)
 }
 
 // L87: def tried(f):
-void tried(fn<Any()> f)
+void tried(fn<Vec*()> f)
 {
-    SNK_DEF("tried", 87, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("tried", 87, void);  SNK_ROOTS(f, (Vec*) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L89: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(89);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(89);
+        Vec* result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(89);
+        str _str_1 = result_1->str_();  SNK_DROP(result_1); SNK_CHECK(89);
+        py::print(_str_1);  SNK_CHECK_GC(89);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         // L91: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -294,9 +295,9 @@ void tried(fn<Any()> f)
     } SNK_END_TRY
 }
 
-Any lambda_closure_0::operator()()
+Vec* lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 96, Any);  SNK_ROOTS((Optional<double>) first_time_1, (Vec*) at_1);
+    SNK_DEF("<lambda>", 96, Vec*);  SNK_ROOTS((Optional<double>) first_time_1, (Vec*) at_1);
 
     // L96: r.at(first_time([None]))
     Optional<double> first_time_1 = dynamic_class_answers::first_time(py::box(list<Any>{Any()}));
@@ -306,35 +307,31 @@ Any lambda_closure_0::operator()()
              return std::variant<double, Int, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, first_time_1));
             SNK_KEEP(at_1); SNK_DROP(first_time_1); SNK_CHECK_GC(96);
-    return py::box(at_1);
+    return at_1;
 }
 
-Any lambda_closure_1::operator()()
+Vec* lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 98, Vec*);  SNK_ROOTS((Vec*) _sub_1);
 
     // L98: Vec(1, 2) - Point(1, 2)
-    Any tmp_1 =
-            py::dyn::sub(
-            py::box(py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
-            std::variant<double, Int>{std::in_place_index<1>, 2})),
-            py::box(py::init(py::make<Point>(), 1,
-            std::variant<double, Int>{std::in_place_index<1>, 2})));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    return tmp_1;
+    Vec* _sub_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 2})->operator-(
+            std::variant<Point*, Vec*>{std::in_place_index<0>,
+            py::init(py::make<Point>(), 1, std::variant<double, Int>{std::in_place_index<1>, 2})});
+            SNK_KEEP(_sub_1); SNK_CHECK_GC(98);
+    return _sub_1;
 }
 
-Any lambda_closure_2::operator()()
+Vec* lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 99, Vec*);  SNK_ROOTS((Vec*) _sub_1);
 
     // L99: Point(1, 2) - None
-    Any tmp_1 =
-            py::dyn::sub(
-            py::box(py::init(py::make<Point>(), 1,
-            std::variant<double, Int>{std::in_place_index<1>, 2})), Any());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
-    return tmp_1;
+    Vec* _sub_1 = py::init(py::make<Point>(), 1,
+            std::variant<double, Int>{std::in_place_index<1>, 2})->operator-(nullptr);
+            SNK_KEEP(_sub_1); SNK_CHECK_GC(99);
+    return _sub_1;
 }
 
 // dynamic_class_answers.py's top, which the initialisation runs.
@@ -342,8 +339,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Ray*) ray_1, (Vec*) print_arg0, (Vec*) print_arg1, (Vec*) print_arg2,
-            (Optional<double>) first_time_1, (Vec*) print_arg3, (Any) tmp_1, (list<Any>) comp,
-            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Own*) own_1, (Any) tmp_6,
+            (Optional<double>) first_time_1, (Vec*) print_arg3, (list<Any>) comp, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Own*) own_1, (Any) tmp_5,
             (py::shadow::ErasedWide) held, (Any) a, (str) kind_1);
 
     // L94: r = Ray(Point(1, 2.5), Point(4, 8))
@@ -373,44 +370,42 @@ void snk_h_top()
             SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(95);
     dynamic_class_answers::tried(lambda_closure_0{});  SNK_CHECK(96);
     // L97: print(Vec(1, 2) - Vec(0.5, 1))
-    Any tmp_1 =
-            py::dyn::sub(
-            py::box(py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
-            std::variant<double, Int>{std::in_place_index<1>, 2})),
-            py::box(py::init(py::make<Vec>(),
-            std::variant<double, Int>{std::in_place_index<0>, 0.5},
-            std::variant<double, Int>{std::in_place_index<1>, 1})));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(97);
+    Vec* _sub_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 2})->operator-(
+            std::variant<Point*, Vec*>{std::in_place_index<1>,
+            py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<0>, 0.5},
+            std::variant<double, Int>{std::in_place_index<1>, 1})});  SNK_CHECK(97);
+    str _str_1 = _sub_1->str_();  SNK_CHECK(97);
+    py::print(_str_1);  SNK_CHECK_GC(97);
     dynamic_class_answers::tried(lambda_closure_1{});  SNK_CHECK(98);
     dynamic_class_answers::tried(lambda_closure_2{});  SNK_CHECK(99);
     // L100: print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1),
     //         Below(3, 3))])
     list<Any> comp;  SNK_KEEP(comp);
-    Any tmp_2 =
+    Any tmp_1 =
             py::box(py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 =
+            py::box(py::init(py::make<Point>(), 1,
             std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 =
-            py::box(py::init(py::make<Point>(), 1,
+            py::box(py::init(py::make<Odd>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 =
-            py::box(py::init(py::make<Odd>(), std::variant<double, Int>{std::in_place_index<1>, 1},
-            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 =
             py::box(py::init(py::make<Odd>(), std::variant<double, Int>{std::in_place_index<1>, 2},
-            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_5); SNK_GC();
+            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_4); SNK_GC();
     Own* own_1 = py::init_rooted(py::make<Own>(), 1, 1);  SNK_KEEP(own_1); SNK_CHECK_GC(100);
-    Any tmp_6 = py::box(own_1);  SNK_KEEP(tmp_6); SNK_DROP(own_1); SNK_GC();
+    Any tmp_5 = py::box(own_1);  SNK_KEEP(tmp_5); SNK_DROP(own_1); SNK_GC();
     {
-        auto&& held = list<Any>{tmp_2, tmp_3, tmp_4, tmp_5, tmp_6,
+        auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 py::box(py::init(py::make<Below>(),
                 std::variant<double, Int>{std::in_place_index<1>, 3},
                 std::variant<double, Int>{std::in_place_index<1>, 3}))};  SNK_KEEP(held); SNK_GC();
         for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(100);
-            std::variant<Point*, Vec*> tmp_7 =
+            std::variant<Point*, Vec*> tmp_6 =
                     py::dyn::to_union<std::variant<Point*, Vec*>>(a, "Point | Vec");
                     SNK_CHECK(100);
-            str kind_1 = dynamic_class_answers::kind(tmp_7);  SNK_KEEP(kind_1); SNK_CHECK(100);
+            str kind_1 = dynamic_class_answers::kind(tmp_6);  SNK_KEEP(kind_1); SNK_CHECK(100);
             comp.append(py::box(kind_1));  SNK_DROP(kind_1); SNK_CHECK(100);
         }
     }
