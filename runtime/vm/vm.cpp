@@ -2660,7 +2660,8 @@ constexpr NativeEntry native_table[] = {
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
     {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
-    // (None: stdlib/_dyn_itertools.py does it)
+    {"dyn.heap_down", NV(x) *r = wi(0); NE},   // (False, None: stdlib/_dyn_heapq.py and _dyn_itertools.py do it)
+    {"dyn.heap_up", NV(x) *r = wi(0); NE},
     {"dyn.starmap", NV(x) *r = wp(nullptr); NE},
     {"dyn.chain", NV(x) *r = wp(nullptr); NE},
     {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},

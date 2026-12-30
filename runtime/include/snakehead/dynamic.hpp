@@ -3044,6 +3044,9 @@ Any getslice(Any o, Any from, Any to, Any step);
 // o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
 void aug_item(Op op, Any o, Any key, Any v);
 void bump(Any d, Any key, Any v);
+// heapq's two walks, of a heap whose least item is first or (`most`) whose greatest is
+bool heap_down(Any heap, Int start, Int at, bool most);
+bool heap_up(Any heap, Int at, bool most);
 // itertools' starmap(), chain.from_iterable() and zip_longest(), over any values
 Any starmap_of(Any f, Any xs);
 Any chain_of(Any xs);

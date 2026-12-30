@@ -2202,6 +2202,16 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
 {
     if (nparams > max_params)
         return not_yet("a function of more than 16 parameters");
+    if (nkw == 0 && npos <= nparams) {   // (by position alone, the rest left to their defaults)
+        std::size_t i = 0;
+        while (i < nparams && (i < npos ? params[i].kind <= 1 : params[i].kind <= 2 && params[i].has_default))
+            i++;
+        if (i == nparams) {
+            std::copy(args, args + npos, bound);
+            std::fill(bound + npos, bound + nparams, Any::of_object(&missing_desc, nullptr));
+            return;
+        }
+    }
     bool set[max_params] = {};
     std::size_t npositional = 0, nrequired = 0, npos_taken = npos;
     std::size_t varkw = nparams;
@@ -5142,6 +5152,41 @@ bool order_sets(Op op, const Any& a, const Any& b)
     }
 }
 
+// a and b in order (`less` than, the same as or more than one another: -1, 0, 1), of two strs, small ints, floats or tuples of
+// these, with no call and nothing raised; false: something else, or a nan
+bool plain_order(const Any& a, const Any& b, int& less, int deep = 6)
+{
+    if (two_small(a, b)) {
+        const std::int64_t x = a.int_value().value(), y = b.int_value().value();
+        less = (x > y) - (x < y);
+        return true;
+    }
+    if (a.type() != b.type())
+        return false;
+    if (a.type() == &StrObject::descriptor) {
+        const int c = str_of(a).view().compare(str_of(b).view());
+        less = (c > 0) - (c < 0);
+        return true;
+    }
+    if (a.type() == &float_type) {
+        const double x = a.float_value(), y = b.float_value();
+        less = (x > y) - (x < y);
+        return less != 0 || x == y;
+    }
+    if (a.type() != &tuple_type || deep == 0)
+        return false;
+    const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+    const std::size_t n = std::min(x.size(), y.size());
+    for (std::size_t i = 0; i < n; i++) {
+        if (const int same = plain_same(x[i], y[i]); same < 0)
+            return false;
+        else if (same == 0)
+            return plain_order(x[i], y[i], less, deep - 1);
+    }
+    less = (x.size() > y.size()) - (x.size() < y.size());
+    return true;
+}
 bool order(Op op, const Any& a, const Any& b)
 {
     bool r = false;
@@ -6625,24 +6670,23 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held);
 bool call_partial(const PartialClass& c, const Any& f, const Spec& s, const Any* args, bool held, Any& out)
 {
     const Any func = field_get(c.func, f.object()), first = field_get(c.args, f.object()), named = field_get(c.keywords, f.object());
-    const AnyTable* const t = own_table(named);
-    if (first.type() != &tuple_type || t == nullptr)
+    // (the keywords of the __init__, a dict[str, Any], or one that the program put there)
+    const auto* const given_names = named.type() == &DictObject<str, Any>::descriptor ? &static_cast<const DictObject<str, Any>*>(named.object_unchecked())->table : nullptr;
+    if (first.type() != &tuple_type || given_names == nullptr)
         return false;
     const auto& before = static_cast<const ListObject<Any>*>(first.object_unchecked())->items;
     const std::size_t npos = before.size() + s.npos;
     Any all[max_params];
-    if (npos + static_cast<std::size_t>(t->used) + s.nkw > max_params)
+    if (npos + static_cast<std::size_t>(given_names->used) + s.nkw > max_params)
         return false;
     std::copy(before.begin(), before.end(), all);
     std::copy(args, args + s.npos, all + before.size());
     Spec given;
     given.npos = npos;
-    for (std::size_t i = 0, n = static_cast<std::size_t>(t->used); n != 0; i++)   // (a keyword of the call's instead of the same one of f's, in its place)
-        if (const auto& e = t->entries[i]; e.live) {
+    for (std::size_t i = 0, n = static_cast<std::size_t>(given_names->used); n != 0; i++)   // (a keyword of the call's instead of the same one of f's, in its place)
+        if (const auto& e = given_names->entries[i]; e.live) {
             n--;
-            if (e.key.a.type() != &StrObject::descriptor)
-                return false;
-            given.kw.push_back(str_of(e.key.a).view());
+            given.kw.push_back(e.key.view());
             all[npos + given.nkw++] = e.value;
         }
     const std::size_t own = given.nkw;
@@ -7694,7 +7738,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 }
                 acc = Any::of_float(floats.value());
             }
-            acc = eval(Op::Add, "", {acc, v});
+            acc = add(acc, v);
             if (raised())
                 return acc;
             if (acc.kind() == Kind::Float)
@@ -10027,6 +10071,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return call_method(x[0], s, given, s.npos + s.nkw, false);
     }
     case Op::Builtin: {
+        if (name == "pow" && (n == 2 || (n == 3 && x[2].is_none())))
+            return arithmetic(Op::Pow, x[0], x[1], false);
         if (n != 0 && n <= 2 && name == "range" && two_small(x[0], x[n - 1]))
             return n == 1 ? new_range(0, x[0].int_value().value(), 1) : new_range(x[0].int_value().value(), x[1].int_value().value(), 1);
         if (!spreads(name))
@@ -10455,6 +10501,8 @@ bool compares_rest(Op op, Any a, Any b)
             return (same != 0) == (op == Op::Eq);
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
+    if (int less; op >= Op::Lt && op <= Op::Ge && a.type() == b.type() && plain_order(a, b, less))
+        return op == Op::Lt ? less < 0 : op == Op::Le ? less <= 0 : op == Op::Gt ? less > 0 : less >= 0;
     if ((op == Op::Lt || op == Op::Le || op == Op::Gt || op == Op::Ge) && a.object() != nullptr && b.object() != nullptr && is_set(a) && is_set(b)) {
         const bool r = order_sets(op, a, b);
         settle();
@@ -11168,6 +11216,102 @@ void aug_item(Op op, Any o, Any key, Any v)
     item = op == Op::IAdd ? iadd(item, v) : op == Op::ISub ? isub(item, v) : arith(op, item, v);
     if (!raised())
         setitem(o, key, item);
+}
+// x < y for a heap, in `r`: false where it is asked of the program's code, which may change the heap
+SNAKEHEAD_INLINE bool heap_before(const Any& x, const Any& y, bool& r)
+{
+    if (two_small(x, y)) [[likely]] {
+        r = x.int_value().value() < y.int_value().value();
+        return true;
+    }
+    int less = 0;
+    if (!plain_order(x, y, less))
+        return false;
+    r = less < 0;
+    return true;
+}
+// _siftdown() and _siftup() of stdlib/_dyn_heapq.py over a list of dynamic code: false, with nothing done, for another list.
+// The item on its way is put down where a comparison runs the program's code, and at the end.
+bool heap_down(Any heap, Int start, Int at, bool most)
+{
+    if (heap.type() != list_desc())
+        return false;
+    const list<Any> l = list_of(heap);
+    const Int size = l.size();
+    if (at >= size)
+        return raise_kind(FaultKind::IndexError, "index out of range"), true;
+    std::int64_t pos = at.value();
+    Any x = l[Int(pos)];
+    bool held = false;
+    while (pos > start.value()) {
+        const std::int64_t parent = (pos - 1) >> 1;
+        Any y = l[Int(parent)];
+        bool before = false;
+        if (!(most ? heap_before(y, x, before) : heap_before(x, y, before))) {
+            if (held)
+                l.set(Int(pos), x);
+            held = false;
+            before = most ? compares(Op::Lt, y, x) : compares(Op::Lt, x, y);
+            if (raised())
+                return true;
+            if (l.size() != size)
+                return raise_kind(FaultKind::RuntimeError, "list changed size during iteration"), true;
+            x = l[Int(pos)];
+            y = l[Int(parent)];
+        }
+        if (!before)
+            break;
+        l.set(Int(pos), y);
+        held = true;
+        pos = parent;
+    }
+    if (held)
+        l.set(Int(pos), x);
+    return true;
+}
+bool heap_up(Any heap, Int at, bool most)
+{
+    if (heap.type() != list_desc())
+        return false;
+    const list<Any> l = list_of(heap);
+    const Int size = l.size();
+    if (at >= size)
+        return raise_kind(FaultKind::IndexError, "index out of range"), true;
+    const std::int64_t end = size.value();
+    std::int64_t pos = at.value();
+    Any x = l[Int(pos)];
+    bool held = false;
+    while (pos < end >> 1) {
+        // the smaller child (the larger, of a maxheap) goes up
+        std::int64_t child = 2 * pos + 1;
+        Any y = l[Int(child)];
+        if (child + 1 < end) {
+            const Any z = l[Int(child + 1)];
+            bool first = false;
+            if (!(most ? heap_before(z, y, first) : heap_before(y, z, first))) {
+                if (held)
+                    l.set(Int(pos), x);
+                held = false;
+                first = most ? compares(Op::Lt, z, y) : compares(Op::Lt, y, z);
+                if (raised())
+                    return true;
+                if (l.size() != size)
+                    return raise_kind(FaultKind::RuntimeError, "list changed size during iteration"), true;
+                x = l[Int(pos)];
+                child += !first;
+                y = l[Int(child)];
+            } else if (!first) {
+                child++;
+                y = z;
+            }
+        }
+        l.set(Int(pos), y);
+        held = true;
+        pos = child;
+    }
+    if (held)
+        l.set(Int(pos), x);
+    return heap_down(heap, at, Int(pos), most);
 }
 namespace {
 bool StarIter::next(Any& out)
