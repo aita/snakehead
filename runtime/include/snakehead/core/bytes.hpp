@@ -31,6 +31,18 @@ inline size_t snk_bytes_find(const char* s, size_t n, const char* p, size_t np, 
     const uint8_t first = snakehead::low::load<uint8_t>(p, 0);
     const size_t stop = n - np + 1;   // past the last place a match may start
     size_t at = from;
+    if (np > 1 && stop - at >= 9) {   // eight places at a time, by the needle's first two bytes
+        constexpr uint64_t ones = 0x0101010101010101u;
+        const uint64_t one = ones * first, two = ones * snakehead::low::load<uint8_t>(p, 1);
+        for (; stop - at >= 9; at += 8) {   // (the last of the eight has its second byte before the end)
+            const uint64_t other = (snakehead::low::load_at<uint64_t>(s, at) ^ one) | (snakehead::low::load_at<uint64_t>(s, at + 1) ^ two);
+            if (((other - ones) & ~other & ones * 0x80) == 0)
+                continue;
+            for (size_t k = at; k < at + 8; ++k)
+                if (snakehead::low::load<uint8_t>(s, k) == first && snakehead::low::equal(snakehead::low::at(s, k), p, np))
+                    return k;
+        }
+    }
     while (at < stop) {
         const size_t next = snakehead::low::find_byte(snakehead::low::at(s, at), first, stop - at);
         if (next == snakehead::low::none)

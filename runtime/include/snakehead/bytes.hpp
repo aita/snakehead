@@ -274,7 +274,11 @@ public:
         return Self::from(out);
     }
 
-    str hex() const { return str(detail::bytes_hex(self().view())); }
+    str hex() const
+    {
+        const std::string text = detail::bytes_hex(self().view());
+        return str::of_counted(text, static_cast<std::int64_t>(text.size()));
+    }
     SNAKEHEAD_INLINE str decode_utf8() const
     {
         return detail::decode_utf8(self().view());

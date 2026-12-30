@@ -390,6 +390,16 @@ SNAKEHEAD_INLINE void* allocate(snakehead::gc::Heap& heap, std::size_t bytes)
     ctx().allocations += 1;
     return p;
 }
+// ... of which `size` bytes after the first `from` are not cleared: the caller writes all of them at once
+SNAKEHEAD_INLINE void* allocate_text(std::size_t bytes, std::size_t from, std::size_t size)
+{
+    void* p;
+    const snakehead::gc::Status status = snakehead::gc::allocate_text(snakehead::gc::current_heap(), bytes, from, size, &p);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    ctx().allocations += 1;
+    return p;
+}
 // (on the current heap: a caller making an object reaches it once and passes it on)
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes) { return allocate(snakehead::gc::current_heap(), bytes); }
 

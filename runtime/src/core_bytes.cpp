@@ -216,6 +216,13 @@ int64_t snk_bytes_count(const char* s, size_t n, const char* p, size_t np)
 bool snk_bytes_is_ascii(const char* s, size_t n)
 {
     size_t i = 0;
+    for (; n - i >= 64; i += 64) {   // (a compiler makes vector instructions of it)
+        uint64_t any = 0;
+        for (size_t k = 0; k < 64; k += 8)
+            any |= low::load_at<uint64_t>(s, i + k);
+        if ((any & 0x8080808080808080u) != 0)
+            return false;
+    }
     for (; n - i >= 8; i += 8)
         if ((low::load_at<uint64_t>(s, i) & 0x8080808080808080u) != 0)
             return false;

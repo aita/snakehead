@@ -65,14 +65,72 @@ void raise_lent() { raise_kind(FaultKind::BufferError, "Existing exports of data
 namespace {
 
 // A new bytes object of n zeros: one allocation, the bytes and a NUL after the header.
-BytesObject* new_zero_bytes(std::size_t n)
+BytesObject* bytes_in(void* p, std::size_t n)
 {
-    void* p = allocate(sizeof(BytesObject) + n + 1);
     Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<BytesObject>(p);
     o->size = n;
     return o;
+}
+BytesObject* new_zero_bytes(std::size_t n) { return bytes_in(allocate(sizeof(BytesObject) + n + 1), n); }
+// ... whose bytes the caller writes at once, all of them
+BytesObject* new_unset_bytes(std::size_t n) { return bytes_in(allocate_text(sizeof(BytesObject) + n + 1, sizeof(BytesObject), n), n); }
+
+// The two hexadecimal digits of each byte of s into `o`: eight at a time, each in a byte of a word, by sums that carry
+// into no other byte
+void hex_digits(unsigned char* o, std::string_view s)
+{
+    constexpr std::uint64_t ones = 0x0101010101010101u;
+    std::size_t i = 0;
+    if constexpr (std::endian::native == std::endian::little)
+        for (; s.size() - i >= 4; i += 4, o += 8) {
+            std::uint32_t four;
+            std::memcpy(&four, s.data() + i, 4);
+            std::uint64_t x = four;
+            x = (x | x << 16) & 0x0000FFFF0000FFFFu;
+            x = (x | x << 8) & 0x00FF00FF00FF00FFu;
+            x = (x >> 4 | x << 8) & (ones * 15);
+            x += ones * '0' + ((x + ones * 6) >> 4 & ones) * ('a' - '0' - 10);
+            std::memcpy(o, &x, 8);
+        }
+    for (; i < s.size(); ++i) {
+        const auto b = static_cast<std::uint8_t>(s[i]);
+        *o++ = static_cast<unsigned char>("0123456789abcdef"[b >> 4]);
+        *o++ = static_cast<unsigned char>("0123456789abcdef"[b & 15]);
+    }
+}
+constexpr int digit_value(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+// The bytes that the pairs of digits in s say, up to a pair that is none: how many
+std::size_t from_hex_digits(unsigned char* out, std::string_view s)
+{
+    constexpr std::uint64_t ones = 0x0101010101010101u;
+    const std::size_t size = s.size() / 2;
+    std::size_t n = 0;
+    if constexpr (std::endian::native == std::endian::little)
+        for (; size - n >= 4; n += 4) {
+            std::uint64_t x;
+            std::memcpy(&x, s.data() + 2 * n, 8);
+            if ((x & ones * 0x80) != 0)
+                break;
+            const std::uint64_t lower = x | ones * 32;
+            const std::uint64_t digit = (x + ones * (0x80 - '0')) & ~(x + ones * (0x80 - '9' - 1));   // (in the top bit of each)
+            const std::uint64_t letter = (lower + ones * (0x80 - 'a')) & ~(lower + ones * (0x80 - 'f' - 1));
+            if (((digit | letter) & ones * 0x80) != ones * 0x80)
+                break;
+            x = (x & ones * 15) + (letter >> 7 & ones) * 9;
+            x = (x << 4 | x >> 8) & 0x00FF00FF00FF00FFu;
+            x = (x | x >> 8) & 0x0000FFFF0000FFFFu;
+            const auto four = static_cast<std::uint32_t>(x | x >> 16);
+            std::memcpy(out + n, &four, 4);
+        }
+    for (; n < size; ++n) {
+        const int high = digit_value(s[2 * n]), low = digit_value(s[2 * n + 1]);
+        if (high < 0 || low < 0)
+            break;
+        out[n] = static_cast<unsigned char>(high << 4 | low);
+    }
+    return n;
 }
 
 // The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
@@ -89,7 +147,7 @@ BytesObject* new_bytes_object(std::string_view raw)
 {
     if (raw.size() == 1)
         return &one_bytes[static_cast<unsigned char>(raw[0])].o;
-    BytesObject* o = new_zero_bytes(raw.size());
+    BytesObject* o = new_unset_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -505,11 +563,12 @@ std::string bytes_replace(std::string_view s, std::string_view old, std::string_
     }
     std::size_t from = 0;
     std::int64_t done = 0;
+    out.reserve(s.size() + s.size() / 8);
     while (done < count) {
         const std::size_t at = byte_find_in(s, old, from);
         if (at == std::string_view::npos)
             break;
-        out += s.substr(from, at - from);
+        out.append(s, from, at - from);
         out += replacement;
         from = at + old.size();
         ++done;
@@ -547,7 +606,7 @@ std::string bytes_lower(std::string_view s)
 std::string bytes_hex(std::string_view s)
 {
     std::string out(s.size() * 2, '\0');
-    snk_bytes_hex(out.data(), s.data(), s.size());
+    hex_digits(reinterpret_cast<unsigned char*>(out.data()), s);
     return out;
 }
 
@@ -570,6 +629,8 @@ std::string bytes_translate(std::string_view s, const char* table, std::string_v
 std::string bytes_fromhex(std::string_view text)
 {
     std::string out(text.size() / 2, '\0');
+    if (text.size() % 2 == 0 && from_hex_digits(reinterpret_cast<unsigned char*>(out.data()), text) == out.size())   // (no spaces)
+        return out;
     const snk_unhexed r = snk_bytes_from_hex(out.data(), text.data(), text.size());
     switch (r.status) {
     case SNK_OK: out.resize(r.size); return out;
@@ -650,6 +711,8 @@ std::string bytes_repr(std::string_view s, bool array)
 // writes U+FFFD once for the error range, "backslashreplace" each of its bytes.
 str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
     std::string out;
     std::size_t from = 0;   // what is decoded already
     for (;;) {
@@ -748,7 +811,7 @@ bytes concat_bytes(std::string_view a, std::string_view b)
 {
     if (a.empty() && b.empty())
         return bytes();
-    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    BytesObject* o = new_unset_bytes(a.size() + b.size());
     if (!a.empty())
         std::memcpy(o->data(), a.data(), a.size());
     if (!b.empty())
@@ -775,7 +838,7 @@ std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
 {
     const std::string_view t = s.view();
-    if (handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
+    if (s.size() == Int(static_cast<std::int64_t>(t.size())) || handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -1127,65 +1190,20 @@ constexpr ValueTable hex_values = [] {
 }();
 }  // namespace
 
-// (eight digits at a time, each in a byte of a word: sums that carry into no other byte)
 bytes hex_text(const bytes& data)
 {
-    constexpr std::uint64_t ones = 0x0101010101010101u;
     const std::string_view s = data.view();
-    BytesObject* const made = new_zero_bytes(2 * s.size());
-    unsigned char* o = made->data();
-    std::size_t i = 0;
-    if constexpr (std::endian::native == std::endian::little)
-        for (; s.size() - i >= 4; i += 4, o += 8) {
-            std::uint32_t four;
-            std::memcpy(&four, s.data() + i, 4);
-            std::uint64_t x = four;
-            x = (x | x << 16) & 0x0000FFFF0000FFFFu;
-            x = (x | x << 8) & 0x00FF00FF00FF00FFu;
-            x = (x >> 4 | x << 8) & (ones * 15);
-            x += ones * '0' + ((x + ones * 6) >> 4 & ones) * ('a' - '0' - 10);
-            std::memcpy(o, &x, 8);
-        }
-    for (; i < s.size(); ++i) {
-        const auto b = static_cast<std::uint8_t>(s[i]);
-        *o++ = static_cast<unsigned char>("0123456789abcdef"[b >> 4]);
-        *o++ = static_cast<unsigned char>("0123456789abcdef"[b & 15]);
-    }
+    BytesObject* const made = new_unset_bytes(2 * s.size());
+    hex_digits(made->data(), s);
     return bytes::of_object(made);
 }
 
 bytes hex_data(const bytes& text)
 {
-    constexpr std::uint64_t ones = 0x0101010101010101u;
     const std::string_view s = text.view();
-    const std::size_t size = s.size() / 2;
-    BytesObject* const made = new_zero_bytes(size);
-    unsigned char* const out = made->data();
-    std::size_t n = 0;
-    if constexpr (std::endian::native == std::endian::little)
-        for (; size - n >= 4; n += 4) {
-            std::uint64_t x;
-            std::memcpy(&x, s.data() + 2 * n, 8);
-            if ((x & ones * 0x80) != 0)
-                break;
-            const std::uint64_t lower = x | ones * 32;
-            const std::uint64_t digit = (x + ones * (0x80 - '0')) & ~(x + ones * (0x80 - '9' - 1));   // (in the top bit of each)
-            const std::uint64_t letter = (lower + ones * (0x80 - 'a')) & ~(lower + ones * (0x80 - 'f' - 1));
-            if (((digit | letter) & ones * 0x80) != ones * 0x80)
-                break;
-            x = (x & ones * 15) + (letter >> 7 & ones) * 9;
-            x = (x << 4 | x >> 8) & 0x00FF00FF00FF00FFu;
-            x = (x | x >> 8) & 0x0000FFFF0000FFFFu;
-            const auto four = static_cast<std::uint32_t>(x | x >> 16);
-            std::memcpy(out + n, &four, 4);
-        }
-    for (; n < size; ++n) {
-        const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
-        if ((high | low) > 15)
-            return bytes(std::string_view(reinterpret_cast<const char*>(out), n));
-        out[n] = static_cast<unsigned char>(high << 4 | low);
-    }
-    return bytes::of_object(made);
+    BytesObject* const made = new_unset_bytes(s.size() / 2);
+    const std::size_t n = from_hex_digits(made->data(), s);
+    return n == s.size() / 2 ? bytes::of_object(made) : bytes(std::string_view(reinterpret_cast<const char*>(made->data()), n));
 }
 
 // Quoted-printable, as CPython's Modules/binascii.c has it

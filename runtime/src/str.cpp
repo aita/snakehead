@@ -327,7 +327,7 @@ std::size_t cell_bytes(std::size_t size, std::int64_t length)
 // and the unknown offsets are there.
 StrObject* blank(std::size_t bytes, std::size_t size, std::int64_t length, bool index)
 {
-    void* p = allocate(bytes);
+    void* p = allocate_text(bytes, sizeof(StrObject), size);   // (the text is the caller's to write, at once)
     Object* typed = detail::typed_cell<StrObject>(p);
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);

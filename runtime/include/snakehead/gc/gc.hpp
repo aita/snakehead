@@ -606,6 +606,8 @@ SNAKEHEAD_GC_INLINE void count_allocated(Heap &h, std::size_t bytes) noexcept
 }
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
+/* a cell of more than small_max bytes, zeroed but for `size` of them after the first `from` */
+Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t size, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
 Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
@@ -1010,6 +1012,18 @@ inline constexpr CellInverses cell_inverses;
     *out = p;
     return Status::ok;
 #endif
+}
+
+/* allocate() of an object that holds text: the `size` bytes after the first `from`, which the caller
+ * writes at once, all of them, may be left as they are. (To clear a long text first costs as much as to copy it.) */
+[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate_text(Heap &heap, std::size_t bytes, std::size_t from, std::size_t size, void **out) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_GC_STRESS)
+    if (bytes > small_max)
+        return detail::allocate_large(heap, bytes, from, size, out);
+#endif
+    (void)from, (void)size;
+    return allocate(heap, bytes, out);
 }
 
 /* The type of the object being constructed: Object's constructor takes it. The

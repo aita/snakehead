@@ -621,9 +621,19 @@ bool translate_text(std::string& out, const str& s, Append&& append, bool once =
     };
     out.reserve(s.view().size());
     if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
-        for (const char c : s.view())
-            if (!step(static_cast<unsigned char>(c)))
+        const std::string_view t = s.view();
+        for (std::size_t i = 0; i < t.size();) {
+            // (a run of characters whose own is known and one: in their places at once)
+            char run[256];
+            const std::size_t most = (std::min)(t.size() - i, sizeof run);
+            std::size_t n = 0;
+            for (; n < most && kept[static_cast<unsigned char>(t[i + n])] == One; ++n)
+                run[n] = to[static_cast<unsigned char>(t[i + n])];
+            out.append(run, n);
+            i += n;
+            if (n < most && !step(static_cast<unsigned char>(t[i++])))
                 return false;
+        }
         return true;
     }
     for (const char32_t c : code_points_of(s))
