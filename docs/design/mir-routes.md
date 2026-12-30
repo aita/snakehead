@@ -21,8 +21,8 @@ What the owner said, as passed on by the session that coordinates the work:
   HIR --> C++                      (stays; it is what ships)
 ```
 
-**Open** (2026-12-30): what the route ahead of time starts from. This page takes it to be the HIR. The owner wants the levels of the IRs looked at again first (「Cは良さそうだがやるならIRの階層を見直したい」, passed on by the session that coordinates the work);
-the ways are compared in `bytecode-aot.md`, on the branch `claude/05-bytecode-design`. The VM and the JIT start from bytecode.
+**Decided by the owner** (2026-12-30, passed on by the session that coordinates the work): ahead of time starts from the HIR, from its typed form H2. Between H2 and MIR there is to be a flat list of instructions (L2), in memory, from which the VM's image is made too.
+A trial on seven functions compares that with going from H2 at once (L1), and settles it. The layers are in `ir-layers.md`, on the branch `claude/05-bytecode-design`. The VM and the JIT start from bytecode.
 
 The two meet in the dialect `py`. What is above it differs, and what is below it is written once.
 
