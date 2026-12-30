@@ -79,7 +79,10 @@ let replace at e =
 
 (* The parameters and the body of a function with names of their own, for each place they are written: one call may
    stand in an argument of another (mk (Call (mk x))), and the two are not the same variable. *)
-let copy (pats : pattern list) body =
+let copy ?(types = []) (pats : pattern list) body =
+  (* (a function of any type is written with the types that the call has: [types], its variables and what they are there) *)
+  let vars = List.map fst types and insts = List.map snd types in
+  let typed t = if types = [] || not (List.exists (fun v -> Trans.occurs v t) vars) then t else (try Ctype.apply Env.empty vars t insts with _ -> t) in
   let own = Hashtbl.create 8 in
   let note i = if not (Hashtbl.mem own (Ident.unique_name i)) then Hashtbl.replace own (Ident.unique_name i) (Ident.create_local (Ident.name i)) in
   let pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
@@ -91,12 +94,14 @@ let copy (pats : pattern list) body =
   let named i = Option.value (Hashtbl.find_opt own (Ident.unique_name i)) ~default:i in
   let pat : type k. Tast_mapper.mapper -> k general_pattern -> k general_pattern = fun self p ->
     let p = Tast_mapper.default.pat self p in
+    let p = { p with pat_type = typed p.pat_type } in
     match p.pat_desc with
     | Tpat_var (i, s, u) -> { p with pat_desc = Tpat_var (named i, s, u) }
     | Tpat_alias (q, i, s, u) -> { p with pat_desc = Tpat_alias (q, named i, s, u) }
     | _ -> p in
   let expr self e =
     let e = Tast_mapper.default.expr self e in
+    let e = { e with exp_type = typed e.exp_type } in
     match e.exp_desc with
     | Texp_ident (Path.Pident i, l, d) -> { e with exp_desc = Texp_ident (Path.Pident (named i), l, d) }
     | Texp_for (i, p, a, b, dir, body) -> { e with exp_desc = Texp_for (named i, p, a, b, dir, body) }
@@ -107,8 +112,8 @@ let copy (pats : pattern list) body =
 (* [body] after its parameters are given [args]: a [let] for each, the last argument's outermost, for OCaml
    works them out from the last to the first. A name or a constant goes in the parameter's place. [vb] is the
    function's binding, whose other fields the new ones take. *)
-let rec given vb pats args body =
-  let pats, body = copy pats body in
+let rec given ?types vb pats args body =
+  let pats, body = copy ?types pats body in
   List.fold_left2 (fun body (p : pattern) (a : expression) ->
       let trivial = match a.exp_desc with
         | Texp_ident (Path.Pident _, _, _) | Texp_constant _ | Texp_construct (_, _, []) -> true
@@ -134,7 +139,10 @@ let expand e = match e.exp_desc with
        (match calls id n rest with
         | Some count when count > 0 && size body * (count - 1) <= grown ->
           Some (replace (fun e -> match e.exp_desc with
-              | Texp_apply (f, args) when is id f -> Some (given vb pats (List.filter_map snd args) body)
+              | Texp_apply (f, args) when is id f ->
+                let types = ref [] in
+                Mono.matches types vb.vb_pat.pat_type f.exp_type;
+                Some (given ~types:!types vb pats (List.filter_map snd args) body)
               | _ -> None) rest)
         | _ -> None)
      | None -> None)

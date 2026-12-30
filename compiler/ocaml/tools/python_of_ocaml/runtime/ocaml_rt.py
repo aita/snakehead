@@ -12,6 +12,7 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any
 
 
@@ -1005,6 +1006,14 @@ def hashtbl_filter_map_inplace[K, V](t: Hashtbl[K, V], f: Callable[[K, V], Some[
         i += 1
 
 
+def hashtbl_to_seq_values[K, V](t: Hashtbl[K, V]) -> Cons[V] | Nil:
+    out: list[V] = []
+    for b in t.buckets:
+        for entry in b:
+            out.append(entry[3])
+    return of_array(out)
+
+
 def hashtbl_to_seq_keys[K, V](t: Hashtbl[K, V]) -> Cons[K] | Nil:
     out: list[K] = []
     for b in t.buckets:
@@ -1153,6 +1162,19 @@ def set_subset[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> bool:
         if cmp(a[i], b[j]) == 0:
             i += 1
         j += 1
+    return True
+
+
+def set_disjoint[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> bool:
+    i = j = 0
+    while i < len(a) and j < len(b):
+        c = cmp(a[i], b[j])
+        if c == 0:
+            return False
+        if c < 0:
+            i += 1
+        else:
+            j += 1
     return True
 
 
@@ -1763,6 +1785,47 @@ def _hash_any(x, depth: int, seen: set[int]) -> int:
         seen.discard(i)
 
 
+def any_key(x: Any) -> bytes:
+    """What says whether two keys of a type known only at run time (a generic function's) are the same. The text that the
+    translator writes for a type it knows, but for a class's, which has its name"""
+    if x is None:
+        return b"-"
+    if isinstance(x, bool):
+        return b"1" if x else b"0"
+    if isinstance(x, int):
+        return string_of_int(x) + b","
+    if isinstance(x, float):
+        return repr(x).encode() + b","
+    if isinstance(x, bytes):
+        return string_of_int(len(x)) + b":" + x
+    if isinstance(x, bytearray):
+        return string_of_int(len(x)) + b":" + bytes(x)
+    if isinstance(x, Some):
+        return b"+" + any_key(x.v)
+    out = bytearray()
+    if isinstance(x, (Cons, Nil)):
+        while isinstance(x, Cons):
+            out += b";" + any_key(x.head)
+            x = x.tail
+        return bytes(out) + b"."
+    if isinstance(x, tuple):
+        for e in x:
+            out += any_key(e)
+        return bytes(out)
+    if isinstance(x, list):
+        for e in x:
+            out += b";" + any_key(e)
+        return bytes(out) + b"]"
+    if isinstance(x, Enum):
+        return (type(x).__name__ + "." + x.name).encode() + b" "
+    if hasattr(x, "__dataclass_fields__"):
+        out += type(x).__name__.encode() + b"("
+        for name in x.__dataclass_fields__:
+            out += any_key(getattr(x, name))
+        return bytes(out) + b")"
+    raise InvalidArgument(b"compare: functional value")
+
+
 def hash_any(x) -> int:
     return _hash_any(x, 10, set())
 
@@ -2197,6 +2260,10 @@ def char_quoted(c: int) -> bytes:
     return b"'" + (b'"' if c == 34 else string_escaped(bytes([c]))) + b"'"
 
 
+def float_sign_bit(x: float) -> bool:
+    return math.copysign(1.0, x) < 0.0
+
+
 def float_is_integer(x: float) -> bool:
     return float_floor(x) == x and not math.isinf(x)
 
@@ -2628,6 +2695,22 @@ def array_mem[A](x: A, a: list[A], eq: Callable[[A, A], bool]) -> bool:
     return False
 
 
+def array_exists[A](a: list[A], f: Callable[[A], bool]) -> bool:
+    for x in a:
+        if f(x):
+            return True
+    return False
+
+
+def array_map2[A, B, C](a: list[A], b: list[B], f: Callable[[A, B], C]) -> list[C]:
+    if len(a) != len(b):
+        raise InvalidArgument(b"Array.map2: arrays must have the same length")
+    out: list[C] = []
+    for i in range(len(a)):
+        out.append(f(a[i], b[i]))
+    return out
+
+
 def array_for_all[A](a: list[A], f: Callable[[A], bool]) -> bool:
     for x in a:
         if not f(x):
@@ -2900,6 +2983,12 @@ def result_bind[A, B, E](r: Ok[A] | Error[E], f: Callable[[A], Ok[B] | Error[E]]
     return r
 
 
+def result_to_option[A, E](r: Ok[A] | Error[E]) -> Some[A] | None:
+    if isinstance(r, Ok):
+        return Some(r.v)
+    return None
+
+
 def result_get_ok[A, E](r: Ok[A] | Error[E]) -> A:
     if isinstance(r, Ok):
         return r.v
@@ -2914,6 +3003,15 @@ def result_get_error[A, E](r: Ok[A] | Error[E]) -> E:
 
 def sys_is_directory(path: bytes) -> bool:
     return os.path.isdir(path.decode("utf-8", "surrogateescape"))
+
+
+def filename_dir_sep() -> bytes:
+    return b"\\" if os.name == "nt" else b"/"
+
+
+def printexc_to_string(e: Exception) -> bytes:
+    """The exception's name (OCaml writes its arguments too)"""
+    return type(e).__name__.encode()
 
 
 def sys_executable_name() -> bytes:
@@ -3090,6 +3188,12 @@ def pos_out(oc: Out_channel) -> int:
 
 def out_channel_length(oc: Out_channel) -> int:
     return len(oc.data)
+
+
+def buffer_nth(b: bytearray, i: int) -> int:
+    if i < 0 or i >= len(b):
+        raise InvalidArgument(b"Buffer.nth")
+    return b[i]
 
 
 def buffer_output_buffer(oc: Out_channel, b: bytearray) -> None:

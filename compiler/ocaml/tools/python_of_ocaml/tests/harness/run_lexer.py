@@ -4,185 +4,185 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-from ocaml_rt import Cons, Nil, read_file
-from syntax import ast, diag, lexer, parser
+from ocaml_rt import Cons, Nil, list_length, read_file
+from syntax import ast, diag, lexer, token
 
 FIELDS: list[list[lexer.Tok]] = []
 
 
 def field(src: bytes, start: int, stop: int, line: int, bol: int) -> ast.Expr:
     toks = lexer.tokenize_expr(field, src, start, stop, line, bol)
-    FIELDS.append(toks)
+    FIELDS.append(lexer.named(toks))
     return ast.Expr(ast.Name(str(len(FIELDS) - 1).encode()), ast.no_loc)
 
 
-def shown(t: parser.Token) -> tuple[str, str, str]:
+def shown(t: token.T) -> tuple[str, str, str]:
     match t:
-        case parser.NAME(s):
+        case token.NAME(s):
             return ("NAME", "", s.decode())
-        case parser.NUMBER(ast.Int(s)):
+        case token.NUMBER(ast.Int(s)):
             return ("NUMBER", "int", s.decode())
-        case parser.NUMBER(ast.Float(f, s)):
+        case token.NUMBER(ast.Float(f, s)):
             return ("NUMBER", "float", f"{s.decode()} {f:.17e}")
-        case parser.NUMBER(ast.Imag(f)):
+        case token.NUMBER(ast.Imag(f)):
             return ("NUMBER", "imag", f"{f:.17e}")
-        case parser.STRING(ast.Str(s)):
+        case token.STRING(ast.Str(s)):
             return ("STRING", "str", s.hex())
-        case parser.STRING(ast.Bytes(s)):
+        case token.STRING(ast.Bytes(s)):
             return ("STRING", "bytes", s.hex())
-        case parser.AUGASSIGN(o):
+        case token.AUGASSIGN(o):
             return ("AUGASSIGN", o.name, "")
-        case parser.NEWLINE():
+        case token.NEWLINE():
             return ("NEWLINE", "", "")
-        case parser.INDENT():
+        case token.INDENT():
             return ("INDENT", "", "")
-        case parser.DEDENT():
+        case token.DEDENT():
             return ("DEDENT", "", "")
-        case parser.EOF():
+        case token.EOF():
             return ("EOF", "", "")
-        case parser.FALSE():
+        case token.FALSE():
             return ("FALSE", "", "")
-        case parser.NONE():
+        case token.NONE():
             return ("NONE", "", "")
-        case parser.TRUE():
+        case token.TRUE():
             return ("TRUE", "", "")
-        case parser.AND():
+        case token.AND():
             return ("AND", "", "")
-        case parser.AS():
+        case token.AS():
             return ("AS", "", "")
-        case parser.ASSERT():
+        case token.ASSERT():
             return ("ASSERT", "", "")
-        case parser.ASYNC():
+        case token.ASYNC():
             return ("ASYNC", "", "")
-        case parser.AWAIT():
+        case token.AWAIT():
             return ("AWAIT", "", "")
-        case parser.BREAK():
+        case token.BREAK():
             return ("BREAK", "", "")
-        case parser.CLASS():
+        case token.CLASS():
             return ("CLASS", "", "")
-        case parser.CONTINUE():
+        case token.CONTINUE():
             return ("CONTINUE", "", "")
-        case parser.DEF():
+        case token.DEF():
             return ("DEF", "", "")
-        case parser.DEL():
+        case token.DEL():
             return ("DEL", "", "")
-        case parser.ELIF():
+        case token.ELIF():
             return ("ELIF", "", "")
-        case parser.ELSE():
+        case token.ELSE():
             return ("ELSE", "", "")
-        case parser.EXCEPT():
+        case token.EXCEPT():
             return ("EXCEPT", "", "")
-        case parser.FINALLY():
+        case token.FINALLY():
             return ("FINALLY", "", "")
-        case parser.FOR():
+        case token.FOR():
             return ("FOR", "", "")
-        case parser.FROM():
+        case token.FROM():
             return ("FROM", "", "")
-        case parser.GLOBAL():
+        case token.GLOBAL():
             return ("GLOBAL", "", "")
-        case parser.IF():
+        case token.IF():
             return ("IF", "", "")
-        case parser.IMPORT():
+        case token.IMPORT():
             return ("IMPORT", "", "")
-        case parser.IN():
+        case token.IN():
             return ("IN", "", "")
-        case parser.IS():
+        case token.IS():
             return ("IS", "", "")
-        case parser.LAMBDA():
+        case token.LAMBDA():
             return ("LAMBDA", "", "")
-        case parser.NONLOCAL():
+        case token.NONLOCAL():
             return ("NONLOCAL", "", "")
-        case parser.NOT():
+        case token.NOT():
             return ("NOT", "", "")
-        case parser.OR():
+        case token.OR():
             return ("OR", "", "")
-        case parser.PASS():
+        case token.PASS():
             return ("PASS", "", "")
-        case parser.RAISE():
+        case token.RAISE():
             return ("RAISE", "", "")
-        case parser.RETURN():
+        case token.RETURN():
             return ("RETURN", "", "")
-        case parser.TRY():
+        case token.TRY():
             return ("TRY", "", "")
-        case parser.WHILE():
+        case token.WHILE():
             return ("WHILE", "", "")
-        case parser.WITH():
+        case token.WITH():
             return ("WITH", "", "")
-        case parser.YIELD():
+        case token.YIELD():
             return ("YIELD", "", "")
-        case parser.MATCH():
+        case token.MATCH():
             return ("MATCH", "", "")
-        case parser.CASE():
+        case token.CASE():
             return ("CASE", "", "")
-        case parser.TYPE():
+        case token.TYPE():
             return ("TYPE", "", "")
-        case parser.LPAR():
+        case token.LPAR():
             return ("LPAR", "", "")
-        case parser.RPAR():
+        case token.RPAR():
             return ("RPAR", "", "")
-        case parser.LSQB():
+        case token.LSQB():
             return ("LSQB", "", "")
-        case parser.RSQB():
+        case token.RSQB():
             return ("RSQB", "", "")
-        case parser.LBRACE():
+        case token.LBRACE():
             return ("LBRACE", "", "")
-        case parser.RBRACE():
+        case token.RBRACE():
             return ("RBRACE", "", "")
-        case parser.COMMA():
+        case token.COMMA():
             return ("COMMA", "", "")
-        case parser.COLON():
+        case token.COLON():
             return ("COLON", "", "")
-        case parser.SEMI():
+        case token.SEMI():
             return ("SEMI", "", "")
-        case parser.DOT():
+        case token.DOT():
             return ("DOT", "", "")
-        case parser.EQUAL():
+        case token.EQUAL():
             return ("EQUAL", "", "")
-        case parser.ARROW():
+        case token.ARROW():
             return ("ARROW", "", "")
-        case parser.ELLIPSIS():
+        case token.ELLIPSIS():
             return ("ELLIPSIS", "", "")
-        case parser.AT():
+        case token.AT():
             return ("AT", "", "")
-        case parser.COLONEQUAL():
+        case token.COLONEQUAL():
             return ("COLONEQUAL", "", "")
-        case parser.PLUS():
+        case token.PLUS():
             return ("PLUS", "", "")
-        case parser.MINUS():
+        case token.MINUS():
             return ("MINUS", "", "")
-        case parser.STAR():
+        case token.STAR():
             return ("STAR", "", "")
-        case parser.SLASH():
+        case token.SLASH():
             return ("SLASH", "", "")
-        case parser.DSLASH():
+        case token.DSLASH():
             return ("DSLASH", "", "")
-        case parser.PERCENT():
+        case token.PERCENT():
             return ("PERCENT", "", "")
-        case parser.DSTAR():
+        case token.DSTAR():
             return ("DSTAR", "", "")
-        case parser.TILDE():
+        case token.TILDE():
             return ("TILDE", "", "")
-        case parser.AMPER():
+        case token.AMPER():
             return ("AMPER", "", "")
-        case parser.VBAR():
+        case token.VBAR():
             return ("VBAR", "", "")
-        case parser.CIRCUMFLEX():
+        case token.CIRCUMFLEX():
             return ("CIRCUMFLEX", "", "")
-        case parser.LSHIFT():
+        case token.LSHIFT():
             return ("LSHIFT", "", "")
-        case parser.RSHIFT():
+        case token.RSHIFT():
             return ("RSHIFT", "", "")
-        case parser.LESS():
+        case token.LESS():
             return ("LESS", "", "")
-        case parser.GREATER():
+        case token.GREATER():
             return ("GREATER", "", "")
-        case parser.LESSEQ():
+        case token.LESSEQ():
             return ("LESSEQ", "", "")
-        case parser.GREATEREQ():
+        case token.GREATEREQ():
             return ("GREATEREQ", "", "")
-        case parser.EQEQ():
+        case token.EQEQ():
             return ("EQEQ", "", "")
-        case parser.NOTEQ():
+        case token.NOTEQ():
             return ("NOTEQ", "", "")
         case _:
             raise ValueError("a token")
@@ -196,7 +196,7 @@ def show(out: list[str], toks: list[lexer.Tok]) -> None:
     for t in toks:
         at = place(lexer.loc_of(t.s, t.e))
         k = t.t
-        if isinstance(k, parser.FSTRING):
+        if isinstance(k, token.FSTRING):
             out.append(f"FSTRING {at} [")
             parts(out, k.a0)
             out.append("]")
@@ -241,8 +241,8 @@ def main() -> None:
         try:
             toks, comments = lexer.tokenize_with_trivia(field, src)
             seconds += perf_counter() - start
-            count += len(toks)
-            show(out, toks)
+            count += list_length(toks)
+            show(out, lexer.named(toks))
             while isinstance(comments, Cons):
                 c = comments.head
                 out.append(f"comment {place(lexer.loc_of(c.cs, c.ce))} {c.ctext.hex()}")

@@ -98,7 +98,7 @@ let rec module_ ?names m : string =
             let id = Option.get var in
             let n = Hashtbl.find m.stamps (Ident.unique_name id) in
             (match (plain_call vb.vb_expr).exp_desc with
-             | Texp_function _ -> [ L ""; L ""; at ] @ define env n (Some id) vb.vb_expr vb.vb_pat.pat_type
+             | Texp_function _ -> [ L ""; L ""; at ] @ define ~named:true env n (Some id) vb.vb_expr vb.vb_pat.pat_type
              | _ -> [ L ""; at ] @ stmt env (Set (n, ty vb.vb_expr.exp_type, ref true)) vb.vb_expr)
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
@@ -169,12 +169,18 @@ let write path s =
   Out_channel.with_open_bin path (fun oc -> output_string oc s)
 
 let () =
-  let out = ref "" and mods = ref [] and runtime = ref "" in
+  let out = ref "" and mods = ref [] and runtime = ref "" and copies = ref [] in
   Arg.parse
     [ ("-I", Arg.String (fun s -> match String.index_opt s '=' with
           | Some i -> dirs := (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1)) :: !dirs
           | None -> raise (Arg.Bad "-I LIBRARY=DIRECTORY")), "LIB=DIR  the .cmt files of a library");
       ("-o", Arg.Set_string out, "DIR  where the Python goes");
+      ("--given", Arg.String (fun s -> match String.index_opt s '=' with
+          | Some i -> Hashtbl.replace given (String.sub s 0 i) (String.sub s (i + 1) (String.length s - i - 1))
+          | None -> raise (Arg.Bad "--given MODULE=FILE")), "MODULE=FILE  a module that is not translated, and the Python in its place");
+      ("--copy", Arg.String (fun s -> match String.index_opt s '=' with
+          | Some i -> copies := (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1)) :: !copies
+          | None -> raise (Arg.Bad "--copy PATH=FILE")), "PATH=FILE  a file of Python that a given module needs, written at PATH");
       ("--runtime", Arg.Set_string runtime, "FILE  ocaml_rt.py") ]
     (fun m -> mods := m :: !mods) "python_of_ocaml -I LIB=DIR ... --runtime FILE -o DIR MODULE ...";
   scan ();
@@ -190,11 +196,16 @@ let () =
     if not (Hashtbl.mem made n) then begin
       Hashtbl.replace made n ();
       let m = load n in
-      write (Filename.concat !out (Filename.concat m.package (py_module m ^ ".py"))) (module_ m);
-      List.iter make (Hashtbl.fold (fun n _ l -> n :: l) mods_used [])
+      let path = Filename.concat !out (Filename.concat m.package (py_module m ^ ".py")) in
+      match Hashtbl.find_opt given n with
+      | Some file -> write path (In_channel.with_open_bin file In_channel.input_all)
+      | None ->
+        write path (module_ m);
+        List.iter make (Hashtbl.fold (fun n _ l -> n :: l) mods_used [])
     end in
   List.iter make (List.rev !mods);
   write (Filename.concat !out "poly.py") (poly_module ());
   write (Filename.concat !out "ocaml_rt.py") src;
+  List.iter (fun (path, file) -> write (Filename.concat !out path) (In_channel.with_open_bin file In_channel.input_all)) !copies;
   List.iter (fun ((l : Location.t), s) -> Printf.printf "%s:%d: not translated: %s\n" l.loc_start.pos_fname l.loc_start.pos_lnum s) (List.sort_uniq compare !todos);
   exit (if !todos = [] then 0 else 1)

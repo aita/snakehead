@@ -13,7 +13,7 @@ let answer (file : string) : string =
   Syntax.Int_mode.set Syntax.Int_mode.Big;
   try
     let p = Semantic.Front.load_program file in
-    Syntax.Diag.flush_warnings ~default:file;
+    Syntax.Diag.flush_warnings ~default:file ();
     let b = Buffer.create 65536 in
     let line s = Buffer.add_string b s; Buffer.add_char b '\n' in
     let expr (x : expr) = line ("    " ^ place x.loc ^ " " ^ ty_name x.ty) in

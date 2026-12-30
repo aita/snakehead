@@ -10,7 +10,7 @@ let generic t = match T.get_desc t with T.Tvar _ -> T.get_level t = Btype.generi
 (* what each variable of the scheme [s] is in its instance [i] *)
 let rec matches acc s i =
   if generic s then (if List.exists (fun (v, _) -> T.get_id v = T.get_id s) !acc then () else acc := (s, i) :: !acc)
-  else match T.get_desc s, T.get_desc i with
+  else match Trans.desc s, Trans.desc i with
     | T.Tarrow (_, a, b, _), T.Tarrow (_, c, d, _) -> matches acc a c; matches acc b d
     | Ttuple l, Ttuple m when List.length l = List.length m -> List.iter2 (matches acc) l m
     | Tconstr (_, l, _), Tconstr (_, m, _) when List.length l = List.length m -> List.iter2 (matches acc) l m
@@ -18,29 +18,68 @@ let rec matches acc s i =
     | _, Tpoly (b, _) -> matches acc s b
     | _ -> ()
 
-let orders_any e =
+let orders_any ordering e =
   let found = ref false in
   Trans.iter_exprs (fun e -> (match e.exp_desc with
       | Texp_apply (f, (_, Some a) :: _) when List.mem (Trans.std_ident f) [ Some "compare"; Some "<"; Some ">"; Some "<="; Some ">="; Some "min"; Some "max"; Some "="; Some "<>" ] ->
         (match T.get_desc a.exp_type with T.Tvar _ -> found := true | _ -> ())
+      (* (compare handed on: List.sort_uniq compare) *)
+      | Texp_ident _ when Trans.std_ident e = Some "compare" ->
+        (match T.get_desc e.exp_type with T.Tarrow (_, a, _, _) when Trans.tvars a [] <> [] -> found := true | _ -> ())
+      (* (a function that itself orders them) *)
+      | Texp_ident (Path.Pident i, _, _) when Hashtbl.mem ordering (Ident.unique_name i) -> found := true
       | _ -> ()); true) e;
   !found
 
+(* Whether a table is asked in [e] for a key of any type: the key of a type that is known is written otherwise *)
+let keys_any e =
+  let found = ref false in
+  Trans.iter_exprs (fun e -> (match e.exp_desc with
+      | Texp_apply (f, _ :: (_, Some k) :: _) when (match Trans.std_ident f with
+          | Some n -> List.mem n [ "Hashtbl.add"; "Hashtbl.replace"; "Hashtbl.remove"; "Hashtbl.mem"; "Hashtbl.find"; "Hashtbl.find_opt"; "Hashtbl.find_all" ] | None -> false) ->
+        if Trans.tvars k.exp_type [] <> [] then found := true
+      | _ -> ()); true) e;
+  !found
+
+(* What the other modules use a module's values as: "Module.value", its types *)
+let elsewhere : (string, T.type_expr) Hashtbl.t Lazy.t = lazy (
+  let t = Hashtbl.create 1024 in
+  let here = !Names.current in
+  Hashtbl.iter (fun n _ ->
+      if not (Hashtbl.mem Names.wrappers n || Hashtbl.mem Trans.given n) then begin
+        let m = Names.load n in
+        Names.current := Some m;
+        let it = { Tast_iterator.default_iterator with expr = (fun self e ->
+            (match e.exp_desc with
+             | Texp_ident ((Path.Pdot _ as p), _, _) ->
+               (match Names.vflat p with u :: (_ :: _ as l) when u <> "Stdlib" -> Hashtbl.add t (u ^ "." ^ String.concat "." l) e.exp_type | _ -> ())
+             | _ -> ());
+            Tast_iterator.default_iterator.expr self e) } in
+        it.structure it m.str
+      end) (Hashtbl.copy Names.units);
+  Names.current := here;
+  t)
+
 let run (str : structure) =
   let uses : (string, T.type_expr) Hashtbl.t = Hashtbl.create 64 in
-  let depth = ref 0 and defs = ref [] in
+  let depth = ref 0 and defs = ref [] and ordering = Hashtbl.create 8 in
   let it = { Tast_iterator.default_iterator with
              expr = (fun self e ->
                  (match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.add uses (Ident.unique_name i) e.exp_type | _ -> ());
                  incr depth; Tast_iterator.default_iterator.expr self e; decr depth);
              value_binding = (fun self vb ->
                  (match vb.vb_pat.pat_desc with
-                  | Tpat_var (id, _, _) when !depth > 0 || orders_any vb.vb_expr -> defs := (id, vb.vb_pat.pat_type) :: !defs
+                  | Tpat_var (id, _, _) when !depth > 0 || orders_any ordering vb.vb_expr || keys_any vb.vb_expr ->
+                    if !depth = 0 then
+                      Option.iter (fun (m : Names.modinfo) -> List.iter (Hashtbl.add uses (Ident.unique_name id)) (Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) !Names.current;
+                    if !depth = 0 then Hashtbl.replace ordering (Ident.unique_name id) ();
+                    defs := (id, vb.vb_pat.pat_type) :: !defs
                   | _ -> ());
                  Tast_iterator.default_iterator.value_binding self vb) } in
   it.structure it str;
-  (* from the outside in: an outer one's types are those of the inner's uses *)
-  List.iter (fun (id, t) ->
+  (* from the outside in: an outer one's types are those of the inner's uses; and once more, for a function of the
+     module that a later one uses *)
+  let link () = List.iter (fun (id, t) ->
       let l = Hashtbl.find_all uses (Ident.unique_name id) |> List.map (fun u -> let acc = ref [] in matches acc t u; !acc) in
       match l with
       | [] -> ()
@@ -48,5 +87,8 @@ let run (str : structure) =
         List.iter (fun (v, i) ->
             let others = List.filter_map (fun m -> List.find_opt (fun (w, _) -> w == v || T.get_id w = T.get_id v) m) rest |> List.map snd in
             let others = List.filter (fun o -> T.get_id o <> T.get_id v) others in
-            if T.get_id i <> T.get_id v && generic v && List.for_all (fun o -> try Ctype.is_equal Env.empty false [ o ] [ i ] with _ -> false) others then T.link_type v i) first)
-    (List.rev !defs)
+            if T.get_id i <> T.get_id v && generic v && List.for_all (fun o -> (try Ctype.is_equal Env.empty false [ o ] [ i ] with _ -> false)
+                                                                                  (* (an abbreviation of the module's, and what it stands for) *)
+                                                                                  || (Trans.tvars o [] = [] && Trans.tvars i [] = [] && Trans.ty o = Trans.ty i)) others then T.link_type v i) first)
+    (List.rev !defs) in
+  link (); link ()

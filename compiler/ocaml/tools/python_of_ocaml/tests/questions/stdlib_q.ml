@@ -42,6 +42,23 @@ let caught f = match f () with
 let result_of f = match (try Ok (f ()) with e -> Error e) with
   | Ok s -> s | Error (Coded (_, s)) -> "coded " ^ s | Error _ -> "error"
 
+
+(* what stands between two parameters is done when the first is given *)
+let kept = ref 1
+let save () = let was = !kept in fun () -> kept := was
+let counted f = let calls = ref 0 in fun x -> incr calls; f x + (100 * !calls)
+
+(* a table whose keys are of any type, used with one *)
+let first_by key items =
+  let t = Hashtbl.create 8 in
+  List.iter (fun x -> let k = key x in if not (Hashtbl.mem t k) then Hashtbl.replace t k x) items;
+  fun k -> Hashtbl.find_opt t k
+
+exception Stop
+exception Coded_list of int list
+let ending f = match f () with () -> "done" | exception ((Stop | Not_found) as e) -> if e = Stop then "stop" else "lost"
+let first_code f = try f (); -1 with Coded_list (n :: _) -> n | Coded_list [] -> 0
+
 let show_word_pairs l = String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ string_of_int v) l)
 
 module IS = Set.Make (Int)
@@ -373,4 +390,22 @@ let () =
   print_endline ("inline.nested " ^ wrap (wrap ("a", "b"), wrap ("c", "d")));
   let append = [ 1 ] in
   print_endline ("name.append " ^ show_ints (append @ [ 2 ] @ append));
-  print_endline (Printf.sprintf "printf.sizes %Ld %Lx %lx %x %X" (-5L) (-1L) (-1l) (-1) (-2))
+  print_endline (Printf.sprintf "printf.sizes %Ld %Lx %lx %x %X" (-5L) (-1L) (-1l) (-1) (-2));
+
+  let back = save () in
+  kept := 7; back ();
+  let same x = x + 0 in
+  let c = counted same in
+  let one = c 1 in
+  let two = c 2 in
+  print_endline ("staged " ^ show_ints [ !kept; one; two ]);
+  let by_length = first_by String.length words in
+  print_endline ("key.any " ^ show_opt Fun.id (by_length 3) ^ " " ^ show_opt Fun.id (by_length 6) ^ " " ^ show_opt Fun.id (by_length 9));
+  print_endline ("exception.equal " ^ ending (fun () -> raise Stop) ^ " " ^ ending (fun () -> raise Not_found));
+  print_endline ("exception.items " ^ show_ints [ first_code (fun () -> raise (Coded_list [ 4; 5 ])); first_code (fun () -> raise (Coded_list [])) ]);
+  let plus a b = a + b in
+  let add = lazy plus in
+  print_endline ("lazy.function " ^ string_of_int (Lazy.force add 3 4));
+  print_endline ("compare.array " ^ show_ints (List.map Array.length (List.sort compare [ [| 1; 2 |]; [| 9 |]; [| 1; 1; 1 |] ])));
+  let shown = function `Red -> "red" | `Blue -> "blue" | `Mixed n -> "mixed" ^ string_of_int n in
+  print_endline ("compare.variant " ^ show_words (List.map shown (List.sort compare [ `Mixed 2; `Red; `Mixed 1; `Blue ])))

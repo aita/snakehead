@@ -8,7 +8,7 @@ And the whole checker (syntax, hir and semantic: every module is translated, wit
 says of programs of tests/cases and tests/rejects, down to the place and type of every expression, or the error, and the
 warnings (tests/questions/check_q.ml).
 
-    dune build @default ./compiler/ocaml/tools
+    dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
     python tests/python_of_ocaml_test.py               # the Python under CPython
     python tests/python_of_ocaml_test.py --compiled    # and compiled by Snakehead (the release profile)
 """
@@ -76,13 +76,14 @@ def big_questions(n: int) -> str:
 
 
 def libraries() -> list[str]:
-    return [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
+    """The compiler's .cmt files, and in place of its parser the one that polypact makes in Python (runtime/pygram.py)."""
+    given = ["--given", f"Pygram={TOOL / 'runtime' / 'pygram.py'}", "--copy", f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}"]
+    return given + [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
 
 
 def translate(to: Path) -> bool:
     r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), *libraries(), "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"), "-o", str(to), "Format_parse"],
                        cwd=ROOT, capture_output=True, text=True)
-    # (what is not translated is listed: the parser's own module among them)
     if not (to / "semantic" / "format_parse.py").is_file():
         print(f"FAIL python_of_ocaml: {r.stdout}{r.stderr}")
         return False

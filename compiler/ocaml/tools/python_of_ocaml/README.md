@@ -7,12 +7,16 @@ the OCaml is the source of truth the Python is made again from it, and is not ed
 OCaml it can become the source, and be made better by hand.
 
 ```bash
-dune build @default ./compiler/ocaml/tools
+dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
 ```
 
 ```bash
 python tests/python_of_ocaml_test.py --compiled
 ```
+
+The parser is not translated: the one that polypact makes in Python of the same grammar (`compiler/python/syntax/pygram.py`,
+the port's) stands in its place. `runtime/pygram.py` gives it the tokens and the tree of the translated modules
+(`--given Pygram=runtime/pygram.py --copy syntax/polypact_pygram.py=...`).
 
 `src/main.exe -I LIBRARY=DIRECTORY ... --runtime runtime/ocaml_rt.py -o OUT MODULE ...` writes the modules and all that they use,
 or `all`; it lists what it could not translate (`# not translated` in the Python) and then exits with 1.
@@ -37,7 +41,7 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | `'a result`, `('a, 'b) Either.t` | `Ok[T] \| Error[E]`, `Left[T] \| Right[E]` |
 | `Queue.t`, `Stack.t` | `Queue[T]`, `Stack[T]` |
 | `in_channel`, `out_channel` | `In_channel`, `Out_channel` (the whole file, in memory) |
-| `Lexing.position`, `Lexing.lexbuf` | `Position`, `Lexbuf` (the fields Menhir's parser reads) |
+| `Lexing.position`, `Lexing.lexbuf` | `Position`, `Lexbuf` (the fields a parser reads) |
 | `Format.formatter` | `Formatter`, OCaml's queue, boxes and break decisions |
 
 The translator is in `src/`: `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one
@@ -68,6 +72,10 @@ calls too. Else it stays a function of Python, whose object and shared variables
   `In_channel` and `Out_channel` API does — seeking, `input_line`, `input_byte`, `really_input_string` — is there.
   `Lexing`'s buffer is refilled from a string, a channel or a function, as OCaml's is.
 - An index of -1 reads from the end where OCaml raises.
+- A table whose keys are of any type, in a function used with several, asks the runtime for the key's text (`any_key`):
+  under CPython alone, for Snakehead takes no generic class out of an Any. A function that the program uses with one type
+  is written with that type.
+- A `Seq.t` is the list of its items, all worked out at once.
 - A `Hashtbl`'s bucket order is OCaml's: the hash of every type the translator models (numbers, strings, booleans,
   records, unions, tuples, lists, options, results, eithers, enums, nested) is written as `caml_hash` walks it. Only
   a value of a type it does not model (a function, a polymorphic variant, an abstract one) is hashed by its text.
@@ -79,27 +87,17 @@ calls too. Else it stays a function of Python, whose object and shared variables
 `tests/questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
 `Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
 channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
-CPython and compiled too; its 161 lines include a set of another order, 63-bit wraparound, a channel read a line at a
+CPython and compiled too; its 168 lines include a set of another order, 63-bit wraparound, a channel read a line at a
 time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
 a format written in a variable, a partly applied `Hashtbl.replace`, and exceptions whose `when` does not hold.
 
-Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated and every module of the compiler is
-written, Menhir's parser among them (its `.cmt` is made by `@default`, not by `./compiler/ocaml/tools`). The whole
+Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated and every module is written. The whole
 checker also runs, under CPython: `tests/questions/check_q.ml`, translated with it, writes what the checker says of a
 program (each function's result and exceptions, the place and type of every expression, or the error), and the test asks it
 of programs of `tests/cases` and `tests/rejects`, where the answer and the warnings are the OCaml's. It is some hundred
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
 time; those are counted, not compared. The whole checker is not compiled by Snakehead yet: `format_parse`, `bigint`,
-`lexer` and `stdlib_q` are.
-
-Of the 104 modules, each given to `snakehead check` as a program, 47 pass. The others stop, most of them in a module that
-they import, at one of these:
-
-- Menhir's parser: its stack has another type at each call, and it calls itself for every token, which OCaml does in no
-  stack; a generic function of Snakehead has no such type, and C++ would need a stack as deep as the file is long.
-- OCaml's `==` of values whose class is a value to Snakehead (a frozen dataclass of plain fields), which has no identity.
-- A record field of a polymorphic function (`crossing.ml`), and a local function that is polymorphic (`certificates.ml`).
-- `NIL` or `None` given where nothing else says the type (`cdef.ml`, `implicit.ml`).
+`lexer` (with the parser beside it) and `stdlib_q` are.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:

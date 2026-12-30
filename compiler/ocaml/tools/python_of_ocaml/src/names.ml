@@ -10,13 +10,14 @@ exception Unsupported of Location.t * string
 
 let unsupported loc fmt = Printf.ksprintf (fun s -> raise (Unsupported (loc, s))) fmt
 
-(* Names the output uses itself, or that Python keeps *)
+(* Names the output uses itself, or that Python keeps (mro: a method of every class, which a dataclass takes for the
+   default of a field of that name) *)
 let reserved =
   String.split_on_char ' '
     "False None True and as assert async await break class continue def del elif else except finally for from global if import in is \
      lambda nonlocal not or pass raise return try while with yield match case type len str int bytes bytearray list dict set tuple bool \
      float isinstance print min max ord range abs object super repr hash id input open sorted reversed enumerate zip map filter any all \
-     sum chr hex next iter vars dir replace dataclass Enum Callable NoReturn Some Cons Nil NIL Ref annotations self"
+     sum chr hex next iter vars dir replace dataclass Enum Callable NoReturn Some Cons Nil NIL Ref annotations self mro"
 
 let python_name s =
   let b = Buffer.create 16 in
