@@ -4162,6 +4162,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         return module_setattr(v, name, x);
 #endif
     if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->self_ == nullptr) {   // f.n = x
+        if (name != "__doc__" && name.starts_with("__") && name.ends_with("__"))
+            return throw_text<TypeError>("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet");
         auto* const f = static_cast<FnObj*>(v.p);
         if (f->attrs == nullptr) {
             dict<str, Word> d;

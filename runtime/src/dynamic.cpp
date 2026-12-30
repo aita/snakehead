@@ -2932,6 +2932,9 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         return false;   // (a class of a module that is loaded has another way: Op::SetAttr)
     }
     if (is_func(v)) {
+        // (what f.__name__, f.__defaults__ and the like are is the function's own: storing one is refused, not kept beside it)
+        if (name != "__doc__" && name.starts_with("__") && name.ends_with("__"))
+            return type_error("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet"), true;
         FuncObj* const f = func_obj(v);
         if (load(f->attrs).is_none())
             install_extras(f, &f->attrs);

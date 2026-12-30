@@ -649,6 +649,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   function's own name in its module: of `g = f`, `g.data` is the `AttributeError` of a function that has none. A nested or a decorated function whose
   name is given an attribute is one object, which has it by any name. An attribute given to a function through another name alone (`fn.calls = 0` of a
   parameter) is the value's that was passed: what `fn` is returned as has it, and the function's own name has not.
+- Storing what is a function's own (`f.__name__`, `f.__qualname__`, `f.__defaults__`), but its `__doc__`, is a TypeError in dynamic code.
 - `f.__doc__` is known of a function whose own name it is read by, and of one that `functools.wraps` gave its names.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
