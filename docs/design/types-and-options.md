@@ -602,6 +602,11 @@ Settled by the owner's lines: section 9's questions 1, 2, 3, 4 and 6 (1 as 13.3 
    functions are what they are. Proposed: the second; the library is the implementation's.
 8. Section 9's 5 (a loaded module is compiled against the program's interface), 7 (`snakehead.hints` goes), 8 (fixed widths), 9 (no copies of containers) and 10 to 13 (libraries and the build) stay open as they were.
 
+**Decided since by the owner, on check-cache.md's section 11** (`6c79dce7`): when the C++ is made is the mixture of 11.4 (a unit once for dev, the program whole for release), with dev at most 10% slower
+across borders; the standard library's kept units are shipped for two configurations; a third party's package comes as source alone; `snakehead prebuild`; for 0.5 `app.exports` only finds errors when a plug-in
+is compiled. So section 9's questions 10 and 11 are settled (10: no; 11: yes), question 9 above has its answer in the two configurations (the library keeps its modes in the REPL) unless the owner says
+otherwise, and 11.5's built form without source is not offered.
+
 ### 13.10 Numbers in the static mode: integer literals take the type of their place
 
 **[Decided]** by the owner (2026-12-30): 「リテラルを代入した場合、例えばフロートの変数に0を代入した場合、0.0 を代入した場合、いずれもフロートとして扱われてほしい」; 「互換は 0 のまま」; 「int を float に、bool を int に入れたときは、
