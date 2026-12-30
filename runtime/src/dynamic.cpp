@@ -5770,7 +5770,7 @@ bool str_containers(const str& s, const Spec& spec, const Any* args, Any& out)
             }
             to = eval(Op::GetItem, "", {table, code});
             return !raised();
-        })));
+        }, is_dict(table))));
         return true;
     }
     if (spec.name == "maketrans" && spec.nkw == 0) {

@@ -8206,7 +8206,14 @@ and call_global fs ?expected loc n args kws =
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
     | None ->
       let call = mk (Call (Func fn, xs, order)) fn.fsig.ret loc in
+      let rec unboxed (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> unboxed y | _ -> x in
       match (fn.fmod, fn.name, xs) with
+      (* copy.copy() of a list, or typed code's of a dict or a set: its own copy() *)
+      | "copy", "copy", [ x ] when Stdmods.is_std_module "copy"
+                                   && (match (unboxed x).ty with TList _ -> true | TDict _ | TSet _ -> not (dynamic_now ()) | _ -> false) ->
+        let x = unboxed x in
+        let copied = call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ] in
+        if dynamic_now () then to_any loc copied else copied
       | "copy", ("copy" | "deepcopy" | "replace"), x :: _ when Stdmods.is_std_module "copy" && not (dynamic_now ()) ->
         (* typeshed's `def copy(x: T) -> T`, which a dynamic module cannot say: a value of the argument's type *)
         let rec given (x : expr) = match x.e with Call (Builtin _, [ y ], _) when x.ty = TAny -> given y | _ -> x.ty in
