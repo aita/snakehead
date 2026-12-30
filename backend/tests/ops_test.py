@@ -141,7 +141,7 @@ def ways(text: str, table: Table, calls: list[Call]) -> list[str]:
     """What the calls do, which has to be the same before and after each pass."""
     module = parse(text, table)
     want = interpret(module, table, calls)
-    for passes in [[EXPAND], [EXPAND, ERASE], [EXPAND, ERASE, SIMPLIFY], [RANGES, EXPAND, ERASE, PARAMS, SIMPLIFY, RANGES, SIMPLIFY]]:
+    for passes in [[EXPAND], [EXPAND, ERASE], [EXPAND, ERASE, SIMPLIFY], [EXPAND, ERASE, PARAMS, SIMPLIFY, RANGES, SIMPLIFY]]:
         module = parse(text, table)
         run_passes(module, table, passes, True)
         if any("::" in i.op for f in module.functions for b in f.blocks for i in b.insts):

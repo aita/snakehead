@@ -115,19 +115,6 @@ class LibFn:
     text: str
 
 
-@dataclass(frozen=True)
-class Range:
-    """What is known of an integer: its least and greatest value (signed), and how many low bits are 0."""
-
-    lo: int
-    hi: int
-    zeros: int = 0
-
-
-Facts = Callable[[Inst, list[Range]], list[Range]]
-Choice = Callable[[Inst, list[Range]], str]
-
-
 @dataclass
 class InstDef:
     name: str
@@ -145,10 +132,6 @@ class InstDef:
     library: Callable[[Inst], LibFn | None] | None = None
     settings: list[str] = field(default_factory=list)  # the names of those a use may have, `mem: items`
     op: Op | None = None  # it is defined in MIR: its signature and its body are there
-    # what an extension may tell the pass `ranges` of its op (the core's are in ranges.py)
-    facts: Facts | None = None  # its results' ranges, from its operands'; None: nothing is known
-    cheaper: Choice | None = None  # the op that does the same for such operands, or ""
-    order: Choice | None = None  # the predicate of `icmp` that its result is of such operands, or ""
 
 
 @dataclass

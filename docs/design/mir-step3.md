@@ -11,7 +11,7 @@ A report on the first part of step 3 in the order of work of `mir.md` (a draft t
 
 | | |
 |---|---|
-| `snkpy/ops.py` | the extension: two types (`py::int`, `py::ref`) and 14 operations, in MIR's text |
+| `snkpy/ops.py` | the extension: two types (`py::int`, `py::ref`) and 14 operations, all macros in MIR's text |
 | `snkpy/image.py`, `snkpy/front.py` | an image read; a function's bytecode to MIR, with types found going forward |
 | `snkbe/ranges.py`, `snkbe/params.py` | two passes that know no language: what integers a value can be; block parameters that are always the same |
 
@@ -33,7 +33,7 @@ pub op add(a: py::int, b: py::int) -> py::int {
 }
 ```
 
-## 2. Before or after the operations are expanded?
+## 2. Before or after the operations are expanded? After
 
 `ranges` finds the least and greatest value of each integer and how many of its low bits are 0, and takes out the tests this decides. It ran in two ways:
 
@@ -59,15 +59,15 @@ Calls for large ints left in the function, and instructions run by the interpret
 - **After costs more time**: `ranges` took 2 to 6 times as long, since the code is longer. Under CPython; not measured compiled.
 - **The analysis was the reason for it to be equal**: it takes the slow path to be unreached until something reaches it, and so does not meet its result.
 
-**[Proposed]** Take the "before" half out again: the nine `_small` ops, and what the extension tells `ranges`. The operations stay as definitions, written once for the JIT and for ahead of time, and are
-expanded at once. It can come back if a JIT's time to compile asks for it.
+**Decided by the owner** (2026-12-30): 「py 命令の最適化用の知識を外す、py命令はマクロ命令としてあつかう」. What the extension told the optimiser is taken out, with the nine cheaper ops: **an operation of
+`py` is a macro**, a body written once, for the JIT and for ahead of time, and expanded before any other pass. The code of the comparison is in 6707006bf7.
 
 **What this does not show:** boxing of an `Any` and its undoing; reads of a list's length moved out of a loop; and what a guard that leaves the code gives, where a loop's sum is small for as long as it goes on. The sums of `int_loop` and
 `signs` keep their tests for that reason.
 
 ## 3. What was tested
 
-- 336 results, each function by four orders of the passes, with and without small parameters: the VM's own output (`shvm`), errors included;
+- 336 results in the comparison, and 168 since, each function with and without `ranges` and with and without small parameters: the VM's own output (`shvm`), errors included;
 - `ranges` and `params` on 60 random programs of any flow graph, and on the ops of `backend/tests/ops.mir`: the same output;
 - `snkpy` is accepted by `snakehead check`, and compiled it prints what it prints under CPython.
 

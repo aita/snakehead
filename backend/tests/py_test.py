@@ -2,8 +2,8 @@
 """The VM's bytecode through `snkpy` and MIR: the results are the VM's (and CPython's), on MIR's interpreter.
 
 The functions of bench/vm_jit/typed.py and py_programs.py are compiled to an image by the compiler, run
-by the VM, and translated; what each gives has to be the same however MIR's passes are put together. Then a
-table says what the passes do: before the ops are expanded, or after.
+by the VM, and translated; what each gives has to be the same with the pass `ranges` and without. A table says
+what the pass takes out.
 
     python tests/py_test.py [--table] [--snakehead PATH]
 """
@@ -24,9 +24,9 @@ from snkbe.expand import ERASE, EXPAND
 from snkbe.interp import Interpreter
 from snkbe.ir import Module
 from snkbe.passes import Pass, run_passes
-from snkbe.ranges import ranges
+from snkbe.ranges import Range, ranges
 from snkbe.simplify import SIMPLIFY
-from snkbe.table import Range, Table, core_table
+from snkbe.table import Table, core_table
 from snkpy import front
 from snkpy.front import translate
 from snkpy.image import Image, read_image
@@ -73,9 +73,9 @@ def ways(known: dict[str, dict[str, Range]], spent: list[float]) -> dict[str, li
         ranges(module, table, known)
         spent[0] += time.perf_counter() - start
 
-    r = Pass("ranges", timed)
+    r = Pass("ranges", timed, ["core-types"])
     low = [EXPAND, ERASE, SIMPLIFY]
-    return {"none": low, "before": [r, *low], "after": [*low, r, SIMPLIFY], "both": [r, *low, r, SIMPLIFY]}
+    return {"without": low, "with": [*low, r, SIMPLIFY]}
 
 
 def run(m: Module, table: Table, image: Image, name: str, n: int) -> tuple[str, int]:
@@ -120,7 +120,7 @@ def main() -> None:
         link = f"programs.{name}"
         for small in [False, True]:
             row: list[str] = []
-            for way in ["none", "before", "after", "both"]:
+            for way in ["without", "with"]:
                 m = translate(image, table, [link])
                 spent = [0.0]
                 run_passes(m, table, ways(assumed(m) if small else {}, spent)[way], True)
@@ -139,8 +139,7 @@ def main() -> None:
                 print(f"{name:10} {'small' if small else '':5}", " | ".join(row))
         k += len(inputs)
     if opts.table:
-        print("(each way: instructions, calls for large ints, instructions run, ms of `ranges`;")
-        print(" none | before ops are expanded | after | both)")
+        print("(without `ranges` | with it: instructions, calls for large ints, instructions run, ms of `ranges`)")
     print(f"py: {len(TYPED | OURS)} functions, {compared} results the VM's")
 
 

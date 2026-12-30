@@ -1,18 +1,15 @@
 # SPDX-License-Identifier: MIT
-"""The few operations of Python's that a pass has to see as what they are; all others are calls.
+"""Python's operations as macros: each is a body in MIR, written once and expanded before any pass looks.
 
-**An op is here only while some pass gains by it.** An int's word is twice the value, or the odd
-address of an int too large for that (runtime: the VM's registers hold it so). Three modules in MIR,
-and what the pass `ranges` may know of their ops. `extend` adds them to a table: the core is not changed.
+**No pass knows them**, so an op is here for its body to be shared, and not to be recognised
+(docs/design/mir-step3.md has what was tried). An int's word is twice the value, or the odd address of an
+int too large for that, as the VM's registers hold it. `extend` adds the modules to a table: the core is not changed.
 """
 
 from __future__ import annotations
 
-from snkbe.ir import Inst
 from snkbe.parser import parse
-from snkbe.ranges import fits, full, of_and, of_srem
-from snkbe.table import Range, Table
-from snkbe.ty import I64
+from snkbe.table import Table
 
 TYPES = """#![mir(1)]
 #![layout(ptr = 64, code = 64)]
@@ -37,14 +34,6 @@ pub op {name}(a: py::int, b: py::int) -> py::int {{
     br 'slow;
     'slow {{ return call snk_int_{name}(a, b); }}
 }}
-
-// the same of ints that are known to be small, and their result
-#[pure, commutes]
-pub op {name}_small(a: py::int, b: py::int) -> py::int {{
-    x: i64 = reinterpret(a);
-    y: i64 = reinterpret(b);
-    reinterpret::<py::int>({name}(x, {y}))
-}}
 """.replace(", commutes" if name == "sub" else "\0", "")
 
 
@@ -57,13 +46,6 @@ pub op {name}(a: py::int, b: py::int) -> py::int {{
     if eq(and(or(x, y), 1), 0) {{ return reinterpret::<py::int>({name}(x, y)); }}
     return call snk_int_{name}(a, b);
 }}
-
-#[pure, commutes]
-pub op {name}_small(a: py::int, b: py::int) -> py::int {{
-    x: i64 = reinterpret(a);
-    y: i64 = reinterpret(b);
-    reinterpret::<py::int>({name}(x, y))
-}}
 """
 
 
@@ -75,11 +57,6 @@ pub op {name}(a: py::int, b: py::int) -> i8 {{
     y: i64 = reinterpret(b);
     if eq(and(or(x, y), 1), 0) {{ return {inst}(x, y); }}
     return call snk_int_{name}(a, b);
-}}
-
-#[pure]
-pub op {name}_small(a: py::int, b: py::int) -> i8 {{
-    {inst}(reinterpret::<i64>(a), reinterpret::<i64>(b))
 }}
 """
 
@@ -129,12 +106,6 @@ pub op mod(a: py::int, b: py::int) -> (py::int, i8) {
         q, raised = call snk_int_mod(a, b);
         return q, raised;
     }
-}
-
-// the same of small ints, a not negative and b more than 0
-#[pure]
-pub op mod_small(a: py::int, b: py::int) -> (py::int, i8) {
-    return reinterpret::<py::int>(srem(reinterpret::<i64>(a), reinterpret::<i64>(b))), 0;
 }
 
 #[raises]
@@ -194,100 +165,8 @@ pub op set<T: Scalar>(xs: py::ref, k: i64, v: T) {
 }
 """
 
-# ---- what `ranges` may know of them
-
-
-def small(a: list[Range]) -> bool:
-    return all(x.zeros >= 1 for x in a)
-
-
-def result(inst: Inst, a: list[Range]) -> Range | None:
-    """The result's word, if it is no large int for certain."""
-    if not small(a):
-        return None
-    name = inst.op.removeprefix("py::int::").removesuffix("_small")
-    lo, hi = 0, -1
-    if name == "add":
-        lo, hi = a[0].lo + a[1].lo, a[0].hi + a[1].hi
-    elif name == "sub":
-        lo, hi = a[0].lo - a[1].hi, a[0].hi - a[1].lo
-    elif name == "mul":
-        half = Range(a[1].lo >> 1, a[1].hi >> 1)
-        ends = [a[0].lo * half.lo, a[0].lo * half.hi, a[0].hi * half.lo, a[0].hi * half.hi]
-        lo, hi = min(ends), max(ends)
-    elif name == "and":
-        r = of_and(a, I64)
-        return Range(r.lo, r.hi, max(r.zeros, 1))
-    elif name in ["or", "xor"]:
-        if a[0].lo >= 0 and a[1].lo >= 0:
-            return Range(0, (1 << max(a[0].hi, a[1].hi).bit_length()) - 1, 1)
-        return Range(full(I64).lo, full(I64).hi, 1)
-    return Range(lo, hi, 1) if lo <= hi and fits(lo, hi, I64) else None
-
-
-def facts(inst: Inst, a: list[Range]) -> list[Range]:
-    r = result(inst, a)
-    return [r if r is not None else full(I64)]
-
-
-def cheaper(inst: Inst, a: list[Range]) -> str:
-    return inst.op + "_small" if result(inst, a) is not None else ""
-
-
-def facts_mod(inst: Inst, a: list[Range]) -> list[Range]:
-    if small(a) and a[1].lo > 0:
-        r = of_srem(a, I64)
-        top = r.hi if a[0].lo >= 0 else a[1].hi - 2
-        return [Range(0, max(top, 0), 1), Range(0, 0, 8)]
-    return [full(I64), Range(0, 1)]
-
-
-def cheaper_mod(inst: Inst, a: list[Range]) -> str:
-    return "py::int::mod_small" if small(a) and a[0].lo >= 0 and a[1].lo > 0 else ""
-
-
-def facts_compare(inst: Inst, a: list[Range]) -> list[Range]:
-    if small(a):
-        if inst.op.startswith("py::int::lt"):
-            return [Range(1, 1) if a[0].hi < a[1].lo else Range(0, 0, 8) if a[0].lo >= a[1].hi else Range(0, 1)]
-        if a[0].hi < a[1].lo or a[1].hi < a[0].lo:
-            return [Range(0, 0, 8)]
-    return [Range(0, 1)]
-
-
-def cheaper_compare(inst: Inst, a: list[Range]) -> str:
-    return inst.op + "_small" if small(a) else ""
-
-
-def order(inst: Inst, a: list[Range]) -> str:
-    if not small(a):
-        return ""
-    return "slt" if inst.op.startswith("py::int::lt") else "eq"
-
-
-def facts_len(inst: Inst, a: list[Range]) -> list[Range]:
-    return [Range(0, 1 << 60, 1)]
-
-
-def facts_index(inst: Inst, a: list[Range]) -> list[Range]:
-    return [Range(0, 1 << 59), Range(0, 1)]
-
 
 def extend(table: Table) -> None:
-    """Adds the extension to a table: the modules, then what is known of their ops."""
+    """Adds the extension to a table: its modules, and nothing else."""
     for text in [TYPES, INT, LIST]:
         parse(text, table)
-    for name in ["add", "sub", "mul", "and", "or", "xor"]:
-        d = table.get(f"py::int::{name}")
-        d.facts, d.cheaper = facts, cheaper
-        table.get(f"py::int::{name}_small").facts = facts
-    for name in ["eq", "lt"]:
-        d = table.get(f"py::int::{name}")
-        d.facts, d.cheaper, d.order = facts_compare, cheaper_compare, order
-        d = table.get(f"py::int::{name}_small")
-        d.facts, d.order = facts_compare, order
-    d = table.get("py::int::mod")
-    d.facts, d.cheaper = facts_mod, cheaper_mod
-    table.get("py::int::mod_small").facts = facts_mod
-    table.get("py::list::len").facts = facts_len
-    table.get("py::list::index").facts = facts_index

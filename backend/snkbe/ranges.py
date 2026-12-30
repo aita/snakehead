@@ -1,26 +1,33 @@
 # SPDX-License-Identifier: MIT
 """Finds what integers a value can be, and takes out the tests this decides.
 
-Requires nothing, so it can run before ops are expanded and after; keeps every property. It takes
-a block to be unreached until an edge into it is found that may be taken (Wegman and Zadeck), so a test
-that a loop would need only if it had failed before is decided too. A branch tells more of what
-it compared, in the blocks it alone leads to.
-
-What an instruction gives is in RULES for the core, and with an extension's own entry (`facts`,
-`cheaper`, `order`) for its ops: this pass knows none of them.
+Requires `core-types`: ops are expanded, and it knows none. Keeps every property. It takes a block to be
+unreached until an edge into it is found that may be taken (Wegman and Zadeck), so a test that a loop
+would need only if it had failed before is decided too. A branch tells more of what it compared, in
+the blocks it alone leads to. What an instruction gives is in RULES.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from snkbe import bits
 from snkbe.cfg import Cfg, drop_unreached
 from snkbe.ir import Function, Inst, IntConst, Module, Operand, Target, Value, type_of
 from snkbe.passes import Pass
-from snkbe.table import Range, Table
+from snkbe.table import Table
 from snkbe.ty import Type, is_int
+
+
+@dataclass(frozen=True)
+class Range:
+    """What is known of an integer: its least and greatest value (signed), and how many low bits are 0."""
+
+    lo: int
+    hi: int
+    zeros: int = 0
+
 
 WIDEN = 3  # a value that grew so often grows to the next number the function speaks of
 END = 9  # ... and so often, to its type's last one
@@ -143,7 +150,7 @@ def of_select(a: list[Range], t: Type) -> Range:
 RULES: dict[str, Rule] = {
     "add": of_add, "sub": of_sub, "mul": of_mul, "and": of_and, "or": of_or, "xor": of_or, "shl": of_shl,
     "ashr": of_ashr, "lshr": of_lshr, "srem": of_srem, "sext": of_same, "zext": of_zext, "trunc": of_trunc,
-    "select": of_select, "reinterpret": of_same,
+    "select": of_select,
 }  # fmt: skip
 
 
@@ -205,9 +212,8 @@ def narrow(pred: str, a: Range, b: Range) -> Range | None:
 
 
 class Ranges:
-    def __init__(self, fn: Function, table: Table, assumed: dict[str, Range]) -> None:
+    def __init__(self, fn: Function, assumed: dict[str, Range]) -> None:
         self.fn = fn
-        self.table = table
         self.cfg = Cfg(fn)
         self.facts: dict[str, Range] = {}  # a value that has none is not reached yet
         self.grown: dict[str, int] = {}
@@ -324,10 +330,6 @@ class Ranges:
         return list(range(len(last.targets)))
 
     def results(self, inst: Inst, a: list[Range]) -> list[Range]:
-        d = self.table.get(inst.op)
-        facts = d.facts
-        if facts is not None:
-            return facts(inst, a)
         if inst.op == "icmp" and is_int(type_of(inst.args[0])):
             return [compare(inst.pred, a[0], a[1])]
         out: list[Range] = []
@@ -369,11 +371,10 @@ class Ranges:
             if on.name not in self.made:
                 return []
             inst = self.made[on.name]
-            order = self.table.get(inst.op).order
-            a = [self.fact(x, source) for x in inst.args]
-            pred = order(inst, a) if order is not None else inst.pred if inst.op == "icmp" else ""
-            if pred == "":
+            if inst.op != "icmp":
                 return []
+            a = [self.fact(x, source) for x in inst.args]
+            pred = inst.pred
             x, y = inst.args[0], inst.args[1]
             if pred in ["eq", "ne"] and isinstance(y, IntConst) and y.value == 0 and type_of(x).bits == 8:
                 holds = holds == (pred == "ne")
@@ -392,14 +393,11 @@ class Ranges:
 
 
 def apply(fn: Function, r: Ranges) -> None:
-    """Puts numbers for what is one, and cheaper ops; branches that are decided go one way."""
+    """Puts numbers for what is one; branches that are decided go one way."""
     for i in r.cfg.order:
         b = fn.blocks[i]
         for inst in b.insts:
             a = [r.fact(x, i) for x in inst.args]
-            cheaper = r.table.get(inst.op).cheaper
-            if cheaper is not None:
-                inst.op = cheaper(inst, a) or inst.op
             inst.args = numbers(inst.args, a)
             for t in inst.targets:
                 t.args = numbers(t.args, [r.fact(x, i) for x in t.args])
@@ -424,9 +422,9 @@ def ranges(module: Module, table: Table, assumed: dict[str, dict[str, Range]]) -
     """`assumed`: what is known of functions' parameters, by the function and the parameter."""
     for fn in module.functions:
         if fn.blocks:
-            r = Ranges(fn, table, assumed.get(fn.name, {}))
+            r = Ranges(fn, assumed.get(fn.name, {}))
             r.run()
             apply(fn, r)
 
 
-RANGES = Pass("ranges", lambda module, table: ranges(module, table, {}), [], [])
+RANGES = Pass("ranges", lambda module, table: ranges(module, table, {}), ["core-types"], [])
