@@ -116,15 +116,39 @@ Any sample(Any population, Any k)
     // L28: n = len(population)
     Int tmp_6 = py::dyn::len(population);  SNK_KEEP(tmp_6); SNK_CHECK(28);
     n = py::box(tmp_6);  SNK_KEEP(n);
-    // L29: if not 0 <= k <= n:
-    //          raise ValueError("Sample larger than population or is negative")
-    bool tmp_7 = py::dyn::le(py::box(Int(0)), k);  SNK_CHECK(29);
-    bool and_1 = tmp_7;
-    if (and_1) {
-        bool tmp_8 = py::dyn::le(k, n);  SNK_CHECK(29);
-        and_1 = tmp_8;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_le(py::box(Int(0)), k, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_le(k, n, is_2))
+                break;
+            if (is_2) {
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        value_1 = true;
+        quick_1 = true;
+        break;
     }
-    if (!and_1) {
+    if (!quick_1) {
+        bool tmp_7 = py::dyn::le(py::box(Int(0)), k);  SNK_CHECK(29);
+        bool and_1 = tmp_7;
+        if (and_1) {
+            bool tmp_8 = py::dyn::le(k, n);  SNK_CHECK(29);
+            and_1 = tmp_8;
+        }
+        value_1 = !and_1;
+    }
+    if (value_1) {
         // L30: raise ValueError("Sample larger than population or is negative")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Sample larger than population or is negative"))), 30);
@@ -138,24 +162,24 @@ Any sample(Any population, Any k)
         // L34: setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
         Any overload_arg0 = py::dyn::mul(k, py::box(Int(3)));
                 SNK_KEEP(overload_arg0); SNK_CHECK(34);
-        double value_1;
+        double value_3;
         if (py::any_is_int(overload_arg0)) {
             Int tmp_10 = py::dyn::to_int(overload_arg0);  SNK_CHECK(34);
             double log_1 = ::snk::math::log(
                     std::variant<double, Int>{std::in_place_index<1>, tmp_10},
                     std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});
                     SNK_CHECK(34);
-            value_1 = log_1;
+            value_3 = log_1;
         } else {
             double tmp_11 = py::dyn::to_float(overload_arg0);  SNK_CHECK(34);
             double log_2 = ::snk::math::log(
                     std::variant<double, Int>{std::in_place_index<0>, tmp_11},
                     std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});
                     SNK_CHECK(34);
-            value_1 = log_2;
+            value_3 = log_2;
         }
                 SNK_DROP(overload_arg0);
-        double overload_result0 = value_1;
+        double overload_result0 = value_3;
         Int ceil_1 = ::snk::math::ceil(
                 std::variant<double, Int>{std::in_place_index<0>, overload_result0});
                 SNK_KEEP(ceil_1); SNK_CHECK(34);

@@ -13,12 +13,17 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
-// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
-// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
-// (their types depend on the number of iterables), groupby with a key of another type (generic
-// overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
-// with a function of two types, count() of floats.
+// argument); product() of two to four iterables of several types gives a tuple of theirs,
+//         zip_longest() of two too
+// (the _snk_NAME_mixed functions, which the checker takes where the types differ:
+//         Check.mixed_variant), and groupby()
+// takes a key that gives another type. zip_longest() takes two iterables, starmap() a function of
+//         two arguments:
+// narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable, starmap and
+//         zip_longest of
+// other numbers of iterables (their types depend on the number of iterables), chain() of several
+//         types,
+// filterfalse(None, ...), accumulate() with a function of two types, count() of floats.
 //
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
@@ -49,7 +54,7 @@ using py::BaseException, py::Generator, py::Iterator, py::fn;
 
 export namespace snk::itertools {
 
-// L662: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
+// L778: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
 //         Iterator[R]:
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
@@ -68,7 +73,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
     using py::Generator<R, py::NoneType, py::NoneType>::returned;
     fn<R(A, B)> function;
     Iterator<std::pair<A, B>>* iterable = nullptr;
-    std::pair<A, B> snk_h_item667_8;
+    std::pair<A, B> snk_h_item783_8;
     A a = snakehead::unset<A>();
     B b = snakehead::unset<B>();
     std::pair<A, B> values_1;
@@ -79,7 +84,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
 
     starmap(fn<R(A, B)> function, Iterator<std::pair<A, B>>* iterable);
 
-    // L667: for: the body, to its next yield (false when it ends)
+    // L783: for: the body, to its next yield (false when it ends)
     bool body_1(R& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -105,17 +110,17 @@ template <class A, class B, class R> starmap<A, B, R>::starmap(fn<R(A, B)> funct
 {
 }
 
-// L667: for: the body, to its next yield (false when it ends)
+// L783: for: the body, to its next yield (false when it ends)
 template <class A, class B, class R> bool starmap<A, B, R>::body_1(R& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(snk_h_item667_8)) {
-            // L667: for a, b in iterable:
-            values_1 = snk_h_item667_8;
+        while (generator_1->next(snk_h_item783_8)) {
+            // L783: for a, b in iterable:
+            values_1 = snk_h_item783_8;
             a = values_1.first;
             b = values_1.second;
-            // L668: yield function(a, b)
+            // L784: yield function(a, b)
             result_1 = function(a, b);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -148,7 +153,7 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L667: for a, b in iterable:
+        // L783: for a, b in iterable:
         generator_1 = iterable;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -191,7 +196,7 @@ template <class A, class B, class R> void starmap<A, B, R>::trace_fields(py::Tra
     Generator<R, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->function);
     py::trace(t, this->iterable);
-    py::trace(t, this->snk_h_item667_8);
+    py::trace(t, this->snk_h_item783_8);
     py::trace(t, this->a);
     py::trace(t, this->b);
     py::trace(t, this->values_1);

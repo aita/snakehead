@@ -50,10 +50,8 @@ struct C : Object {
 inline Any xs{};
 inline Any t{};
 inline Any ys{};
-inline Any bad{};
+inline Optional<Int> bad = Optional<Int>{std::monostate{}};
 inline bool snk_h_set_bad{};
-inline Optional<Int> _dyn_bad_52_0 = Optional<Int>{std::monostate{}};
-inline bool snk_h_set_Zudyn_bad_52_0{};
 inline ::snk::_dyn_functools::partial* p{};
 inline ::snk::_dyn_string::Template* w{};
 
@@ -127,7 +125,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, t);
     py::trace(tracer, ys);
     py::trace(tracer, bad);
-    py::trace(tracer, _dyn_bad_52_0);
     py::trace(tracer, p);
     py::trace(tracer, w);
 }

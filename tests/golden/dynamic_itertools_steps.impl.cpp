@@ -31,6 +31,11 @@ Int lambda_closure_0::operator()(Int x)
     return x;
 }
 
+Int lambda_closure_1::operator()(Int x)
+{
+    return x;
+}
+
 // dynamic_itertools_steps.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -468,7 +473,7 @@ void snk_h_top()
     // L44: g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
     Iterator<Int>* iterable_4 = py::iter_list(list<Int>{1, 1, 2, 2, 3});
             SNK_KEEP(iterable_4); SNK_GC();
-    fn<Int(Int)> key = lambda_closure_0{};
+    fn<Int(Int)> key = lambda_closure_1{};
     Iterator<std::pair<Int, Iterator<Int>*>>* groupby_3 =
             ::snk::itertools::groupby<Int>(iterable_4, key);  SNK_DROP(iterable_4);
     dynamic_itertools_steps::g = py::stored_global<Iterator<std::pair<Int, Iterator<Int>*>>*>(
@@ -561,5 +566,7 @@ void snk_h_start()
 // ---- The classes' tables: for the collector and for reflection ----
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_itertools_steps

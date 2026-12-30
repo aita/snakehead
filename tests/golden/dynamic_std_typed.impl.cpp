@@ -45,8 +45,24 @@ SNK_SMALL void Task::init_(Int rank, str name)
 // L61: def __lt__(self, other):
 SNK_SMALL bool Task::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 61, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t rank_1 = 0;
+            if (!py::quick_int(this->rank, rank_1))
+                break;
+            if (!py::dyn::is_exactly<Task>(other))
+                break;
+            Task* const object_1 = py::dyn::as_a<Task>(other);
+            std::int64_t rank_2 = 0;
+            if (!py::quick_int(object_1->rank, rank_2))
+                break;
+            return rank_1 < rank_2;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 61};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_rank_1{"rank"};
     // L62: return self.rank < other.rank
@@ -127,12 +143,12 @@ list<Any> mixed_heap(list<std::variant<double, Int>> xs)
                     (Int) ZuZu42_10_from_1, (Int) tmp_1, (Int) ZuZu42_10_to_1,
                     (py::RangeLoop<true>) ZuZu42_10_range_1, (Int) ZuZu42_10_big_1,
                     (list<Any>) out_, (str) tmp_2);
-    h = py::box(list<Any>());  SNK_KEEP(h); SNK_GC();
+    h = py::box(list<Any>::to_fill());  SNK_KEEP(h); SNK_GC();
     for (std::variant<double, Int> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(40);
         ::snk::_dyn_heapq::heappush(h, std::visit([](const auto& v) { return py::box(v); }, x));
                 SNK_CHECK(41);
     }
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L42: [heappop(h) for _ in range(len(h))]
     Int ZuZu42_10_from_1 = Int(0);  SNK_KEEP(ZuZu42_10_from_1);
     Int tmp_1 = py::dyn::len(h);  SNK_KEEP(tmp_1); SNK_CHECK(42);
@@ -193,7 +209,7 @@ list<Any> tasks()
     SNK_DEF("tasks", 65, list<Any>);
 
     static constinit const py::dyn::Site site_name_1{"name"};
-    list<Any> h;
+    list<Any> h = list<Any>::to_fill();
     std::int64_t count67_16 = 0;
             SNK_ROOTS(h, (py::shadow::ErasedWide) held, (str) counted67_16,
                     (py::shadow::ErasedWide) held_2, (list<Any>) comp, (Any) heappop_1);
@@ -208,7 +224,7 @@ list<Any> tasks()
                     SNK_CHECK(68);
         }
     }
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu69_11 = 0; ZuZu69_11 < 3; ) {  SNK_GC_POLL(69);
         const std::int64_t ZuZu69_11_end_1 = py::range_block_end(ZuZu69_11, 3, 1);
         for (; ZuZu69_11 < ZuZu69_11_end_1; ZuZu69_11++) {  SNK_GC();
@@ -298,8 +314,8 @@ void kinds()
             SNK_ROOTS((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1,
                     (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_2, (Any) match_1,
                     (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_3,
-                    (list<Any>) box, (Any) b, (str) tmp_4, (Any) object89_4, (Any) aug_item89_4,
-                    (Any) held90, (Any) held90_2, (Any) held90_3);
+                    (list<Any>) box, (Any) b, (str) tmp_4, (Any) object89_4, (Any) held90,
+                    (Any) held90_2, (Any) held90_3);
     // L84: box = [deque([1, 2]), Counter("abca"), re.match(r"(\d+)", "12 x"), OrderedDict(a=1),
     //         odd(True), "s"]
     ::snk::_dyn_collections::deque* deque_1 =
@@ -339,17 +355,16 @@ void kinds()
         }
         py::print_with(" ", "; ", tmp_4, snk_u, or_1);  SNK_DROP(tmp_4); SNK_CHECK(86);
     }
-            SNK_DROP(counter_1, deque_1, match_1, ordereddict_1, tmp_1, tmp_2, tmp_3);
     py::print();  SNK_GC();
     py::dyn::callmethod(site_append_1, box.unchecked(0), {py::box(str("three"))});
             SNK_CHECK_GC(88);
     Any object89_4 = box.unchecked(1);  SNK_KEEP(object89_4);
-    Any aug_item89_4 = py::dyn::getitem(object89_4, py::box(str("z")));
-            SNK_KEEP(aug_item89_4); SNK_CHECK_GC(89);
-    aug_item89_4 = py::dyn::iadd(aug_item89_4, py::box(Int(5)));
-            SNK_KEEP(aug_item89_4); SNK_CHECK_GC(89);
-    py::dyn::setitem(object89_4, py::box(str("z")), aug_item89_4);
-            SNK_DROP(aug_item89_4, object89_4); SNK_CHECK_GC(89);
+    static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(object89_4)
+            ? py::dyn::as_a<::snk::_dyn_collections::Counter>(object89_4)->_snk_bump(
+            py::box(str("z")), py::box(Int(5)))
+            : py::dyn::aug_item(py::dyn::Op(50), object89_4, py::box(str("z")), py::box(Int(5))));
+            SNK_DROP(counter_1, deque_1, match_1, ordereddict_1, object89_4, tmp_1, tmp_2, tmp_3);
+            SNK_CHECK_GC(89);
     // L90: print(box[0], box[1].most_common(1), box[2].group(1))
     Any held90 = box.unchecked(0);  SNK_KEEP(held90);
     Any held90_2 = py::dyn::callmethod(site_most_common_1, box.unchecked(1), {py::box(Int(1))});
@@ -474,7 +489,7 @@ void snk_h_top()
             SNK_DROP(heappush, mixed_heap_1, shortest_1, held106_2, held106, held106_3, tasks_1);
             SNK_DROP(words_1); SNK_PASS();
     SNK_TRY {
-        ::snk::_dyn_heapq::heappop(py::box(list<Any>()));  SNK_CHECK_GC(115);
+        ::snk::_dyn_heapq::heappop(py::box(list<Any>::to_fill()));  SNK_CHECK_GC(115);
     } SNK_EXCEPT(IndexError, e) {
         // L117: print(e)
         str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(117);

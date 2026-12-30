@@ -225,7 +225,7 @@ template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", 
         &accumulate<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<accumulate<T>>};
 
-// L479: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+// L505: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
 // Return successive entries from an iterable as long as the predicate evaluates to true for each
 //         entry.
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -249,7 +249,7 @@ struct takewhile final : Generator<T, py::NoneType, py::NoneType> {
 
     takewhile(fn<bool(T)> predicate, Iterator<T>* iterable);
 
-    // L481: for: the body, to its next yield (false when it ends)
+    // L507: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -274,13 +274,13 @@ template <class T> takewhile<T>::takewhile(fn<bool(T)> predicate, Iterator<T>* i
 {
 }
 
-// L481: for: the body, to its next yield (false when it ends)
+// L507: for: the body, to its next yield (false when it ends)
 template <class T> bool takewhile<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L482: if predicate(x):
+            // L508: if predicate(x):
             //           yield x
             //       else:
             //           break
@@ -290,7 +290,7 @@ template <class T> bool takewhile<T>::body_1(T& out)
                 return false;
             }
             if (result_1) {
-                // L483: yield x
+                // L509: yield x
                 out = x;
                 tstate_1 = 1;
                 return true;
@@ -321,7 +321,7 @@ template <class T> bool takewhile<T>::snk_h_step(T& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L481: for x in iterable:
+        // L507: for x in iterable:
         generator_1 = iterable;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -381,19 +381,19 @@ template <class T> const py::Descriptor takewhile<T>::descriptor{"takewhile", nu
 
 namespace snk::itertools {
 
-// L432: def _take[T](it: Iterator[T]) -> list[T]:
+// L458: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L433: for x in it:
+    // L459: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(433);
+            SNK_DROP(generator_1, x); SNK_CHECK(459);
     return list<T>();
 }
 

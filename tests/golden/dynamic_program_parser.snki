@@ -2,10 +2,10 @@ snakehead-interface 1
 module dynamic_program_parser (dynamic_program_parser.py)
 imports re collections itertools functools _dyn_re
 class Token: heap
-  field val: Any
   field kind: Any
+  field val: Any
   field pos: Any
-  def __init__(kind: Any, val: Any, pos: Any) -> None: may raise RecursionError; noalloc; escapes kind, val, pos
+  def __init__(kind: Any, val: Any, pos: Any) -> None: noalloc; escapes kind, val, pos
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
 class Lexer: heap
   field s: str
@@ -20,4 +20,4 @@ class Parser: heap
 def Lexer___iter__(self: Lexer) -> Iterator[Token]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
-cpp-interface 15fb51c158868aaab65b5b0af2692b6c
+cpp-interface 3cd27b4026edfe3c3d9286be55438dd1

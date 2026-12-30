@@ -32,16 +32,16 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (re and collections are typed code's until an Any comes to them, which is a load more where one does: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (7, 125, 0),
-    "tests/cases/dynamic_paths_files.py": (20, 1316, 238390),
-    "tests/cases/dynamic_csv_writer.py": (11, 431, 45672),
-    "tests/cases/dynamic_program_parser.py": (6, 598, 45024),
-    "tests/cases/dynamic_re_lexer.py": (11, 473, 87687),
-    "tests/cases/dynamic_sort_calls.py": (10, 3108, 15166),
+    "tests/cases/dynamic_paths_files.py": (20, 1316, 238488),
+    "tests/cases/dynamic_csv_writer.py": (11, 431, 48008),
+    "tests/cases/dynamic_program_parser.py": (6, 641, 50939),
+    "tests/cases/dynamic_re_lexer.py": (11, 481, 84943),
+    "tests/cases/dynamic_sort_calls.py": (10, 3109, 15166),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
     "tests/vm/cases/dynamic_range_past_memory.py": (9, 976, 0),
     "tests/vm/cases/dynamic_cycles.py": (8, 1104, 0),
-    "tests/vm/cases/dynamic_library.py": (13, 6041, 7093),
-    "compiler/python/print_checker_parts.py": (1, 10974, 2906),
+    "tests/vm/cases/dynamic_library.py": (13, 6041, 9455),
+    "compiler/python/print_checker_parts.py": (1, 10974, 2910),
 }
 
 GROWN = '''

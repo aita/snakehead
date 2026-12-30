@@ -35,9 +35,6 @@ constexpr const char* snk_file_ = "dynamic_program_parser.py";
 // L5: def __init__(self, kind, val, pos):
 SNK_SMALL void Token::init_(Any kind, Any val, Any pos)
 {
-    SNK_DEF("__init__", 5, void);
-
-    this->val = py::stored<Any>(this, Any());
     std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{kind, val, pos};
     auto& [unpacked5, unpacked5_2, unpacked5_3] = held;
     this->kind = py::stored<Any>(this, unpacked5);
@@ -103,13 +100,7 @@ bool Lexer_ZuZuiter_Zu::body_1(Token*& out)
                     tstate_1 = 0;
                     return false;
                 }
-                token_1 = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
-                if (py::raised()) {
-                    py::tb_here(&fn_, 13);
-                    tstate_1 = 0;
-                    return false;
-                }
-                out = token_1;
+                out = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -232,36 +223,34 @@ Iterator<Token*>* Lexer::snk_u_ZuZuiter_Zu()
 void Parser::init_(str s)
 {
     SNK_DEF("__init__", 17, void);
-    SNK_ROOTS(this, s, (Iterator<Token*>*) _iter_1, (::snk::collections::deque<Token*>*) deque_1,
-            (Any) tmp_1);
+    SNK_ROOTS(this, s, (Iterator<Token*>*) _iter_1, (::snk::collections::deque<Token*>*) deque_1);
 
     // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
     Iterator<Token*>* _iter_1 = py::init(py::make<Lexer>(), s)->snk_u_ZuZuiter_Zu();
-            SNK_KEEP(_iter_1); SNK_CHECK_GC(17);
+            SNK_KEEP(_iter_1); SNK_DROP(s); SNK_CHECK_GC(17);
     ::snk::collections::deque<Token*>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Token*>>(), _iter_1,
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(17);
+            Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_DROP(_iter_1); SNK_CHECK_GC(17);
     this->toks = deque_1;
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_DROP(_iter_1, deque_1, s); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(17);
     this->env = py::stored<Any>(this, tmp_1);
 }
 
 // L18: def peek(self):
 Token* Parser::peek()
 {
-    SNK_DEF("peek", 18, Token*);  SNK_ROOTS(this, (Token*) value_1, (Token*) _getitem_1);
+    SNK_DEF("peek", 18, Token*);  SNK_ROOTS(this, (Token*) value_2, (Token*) _getitem_1);
 
     // L18: return self.toks[0] if self.toks else None
-    Token* value_1;
+    Token* value_2;
     if (this->toks->snk_u_ZuZulen_Zu() != 0) {
         Token* _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(0);
                 SNK_KEEP(_getitem_1); SNK_CHECK_GC(18);
-        value_1 = _getitem_1;  SNK_KEEP(value_1);
+        value_2 = _getitem_1;  SNK_KEEP(value_2);
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_2 = nullptr;  SNK_KEEP(value_2);
     }
-    return value_1;
+    return value_2;
 }
 
 // L19: def expr(self, p=0):
@@ -277,7 +266,7 @@ std::variant<double, Int> Parser::expr(Int p)
     static constinit const py::dyn::Site site_OPS_1{"OPS"};
     static constinit const py::dyn::Site site_PREC_2{"PREC"};
             SNK_ROOTS(this, p, (Token*) t, (std::variant<double, Int>) left,
-                    (std::variant<double, Int>) value_1, (Any) tmp_7, (Any) tmp_8, (Token*) n,
+                    (std::variant<double, Int>) value_2, (Any) tmp_7, (Any) tmp_8, (Token*) n,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) snk_u,
                     (Any) tmp_16, (Any) tmp_17, (Int) tmp_18, (std::variant<double, Int>) expr_2);
     Token* t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
@@ -304,17 +293,17 @@ std::variant<double, Int> Parser::expr(Int p)
             bool tmp_3 = py::dyn::eq(t->kind, py::box(str("NUM")));  SNK_CHECK_GC(23);
             if (tmp_3) {
                 bool tmp_4 = py::dyn::is_in(py::box(str(".")), t->val);  SNK_CHECK_GC(23);
-                std::variant<double, Int> value_1;  SNK_KEEP(value_1);
+                std::variant<double, Int> value_2;  SNK_KEEP(value_2);
                 if (tmp_4) {
                     double tmp_5 = py::dyn::number_of(t->val);  SNK_CHECK(23);
-                    value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
-                            SNK_KEEP(value_1);
+                    value_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
+                            SNK_KEEP(value_2);
                 } else {
                     Int tmp_6 = py::dyn::whole_of(t->val);  SNK_CHECK(23);
-                    value_1 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
-                            SNK_KEEP(value_1);
+                    value_2 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
+                            SNK_KEEP(value_2);
                 }
-                left = value_1;  SNK_KEEP(left); SNK_DROP(value_1);
+                left = value_2;  SNK_KEEP(left); SNK_DROP(value_2);
             } else {
                 Any tmp_7 = py::dyn::method_there(site_get_1, this->env);
                         SNK_KEEP(tmp_7); SNK_CHECK(24);
@@ -565,8 +554,8 @@ void snk_h_start()
 
 void Token::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->val);
     py::trace(t, this->kind);
+    py::trace(t, this->val);
     py::trace(t, this->pos);
     py::trace(t, this->dyn_attrs_);
 }
@@ -604,7 +593,6 @@ void Lexer_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->token_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -627,8 +615,8 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class Token for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Token_fields_[] = {
-    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("kind", [](Object* o) -> Any* { return &static_cast<Token*>(o)->kind; }),
+    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Token*>(o)->pos; }),
 };
 static const py::dyn::Param snk_dyn_Token_params0_[] =

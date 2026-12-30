@@ -121,7 +121,7 @@ SNK_SMALL Queue* idle(Any state_, Any work)
 SNK_SMALL Queue* start(Any state_, Leaf* work)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             return py::quick_made<Queue, &Queue::first, &Queue::state_>(work, state_);
         }
@@ -178,9 +178,9 @@ Node* chain(list<Int> items)
         auto held = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count67_16 += 1;
-        Node* value_1;
+        Node* value_1 = py::unset<Node*>();  SNK_KEEP(value_1);
         bool quick_1 = false;
-        if (py::quick_room(1) && !py::gc::step_wanted()) {
+        if (py::quick_room(1) && !py::shadow::step_due()) {
             while (!quick_1) {
                 std::int64_t i_13 = 0;
                 if (!py::quick_int(i, i_13))
@@ -408,9 +408,9 @@ void main()
     py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);  SNK_GC();
     Queue* a = dynamic_flow_converted::idle(py::box(Int(1)), dynamic_flow_converted::NO_NODE);
             SNK_KEEP(a); SNK_CHECK_GC(112);
-    Queue* value_4;
+    Queue* value_4 = py::unset<Queue*>();  SNK_KEEP(value_4);
     bool quick_3 = false;
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (!quick_3) {
             value_4 = py::quick_made<Queue, &Queue::first, &Queue::state_>(
                     py::quick_made<Leaf, &Leaf::key, &Leaf::value, &Leaf::next>(Int(7),

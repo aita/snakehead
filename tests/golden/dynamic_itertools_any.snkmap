@@ -1,269 +1,290 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-62 456 class _TeeData[T]:
-108 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-135 76 def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
-184 80 yield element
-192 81 saved.append(element)
-216 78 saved: list[T] = []
-218 79 for element in iterable:
-225 82 while saved:
-226 83 for element in saved:
-232 84 yield element
-292 87 def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
-337 92 if times is None:
-338 93 while True:
-340 94 yield object
-346 96 for _ in range(_size(times)):
-352 97 yield object
-404 143 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
-457 146 batch.append(element)
-462 147 if len(batch) == n:
-464 148 yield _as_tuple(*batch)
-472 149 batch = []
-493 144 batch: list[T] = []
-495 145 for element in it:
-502 150 if batch:
-503 151 if strict:
-505 152 raise ValueError("batched(): incomplete batch")
-511 153 yield _as_tuple(*batch)
-575 166 def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
-629 173 for d in data:
-634 174 s = next(flags, None)
-640 175 if s is None:
-641 176 return
-645 177 if s:
-647 178 yield d
-675 172 flags = iter(selectors)
-677 173 for d in data:
-750 181 def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-807 188 if not predicate(x):
-809 189 yield x
-817 190 break
-836 192 yield x
-863 186 it = iter(iterable)
-865 187 for x in it:
-873 191 for x in it:
-940 195 def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-990 203 if not predicate(x):
-992 204 yield x
-1021 202 for x in iterable:
-1082 358 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-1156 368 yield x
-1180 371 taken += 1
-1182 372 yield x
-1190 373 if taken >= stop:
-1191 374 return
-1211 380 taken += 1
-1212 381 old = at
-1213 382 at += step
-1214 383 if at < old or (stop != -1 and at > stop):
-1215 384 at = stop
-1218 385 yield x
-1226 386 more = True
-1227 387 break
-1247 360 taken = 0
-1248 361 while taken < start:
-1251 362 if not _advance(it):
-1253 363 return
-1256 364 taken += 1
-1258 365 if step == 1:
-1259 366 if stop == -1:
-1261 367 for x in it:
-1268 369 elif taken < stop:
-1270 370 for x in it:
-1282 375 return
-1285 376 at = start
-1286 377 while stop == -1 or taken < stop:
-1287 378 more = False
-1289 379 for x in it:
-1296 388 if not more:
-1297 389 return
-1300 390 while taken < at:
-1303 391 if not _advance(it):
-1305 392 return
-1308 393 taken += 1
-1384 408 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
-1434 419 yield (a, b)
-1442 420 a = b
-1462 413 it = iter(iterable)
-1464 414 first = _take(it)
-1466 415 if len(first) == 0:
-1467 416 return
-1470 417 a = first[0]
-1472 418 for b in it:
-1533 423 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-1583 426 if predicate(x):
-1585 427 yield x
-1594 429 break
-1616 425 for x in iterable:
-1676 514 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
-1750 515 pools: list[list[T]] = []
-1751 516 for _ in range(repeat):
-1755 517 for p in given:
-1760 518 pools.append(p)
-1763 519 for p in pools:
-1768 520 if not p:
-1769 521 return
-1773 522 n = len(pools)
-1774 523 if n == 2:
-1775 524 last = pools[1]
-1776 525 for x in pools[0]:
-1781 526 for y in last:
-1787 527 yield _as_tuple(x, y)
-1793 528 return
-1796 530 at = [0 for _ in range(n)]
-1801 531 result = [p[0] for p in pools]
-1816 532 while True:
-1818 533 yield _as_tuple(*result)
-1822 534 i = n - 1
-1823 535 while i >= 0:
-1824 536 pool = pools[i]
-1826 537 at[i] += 1
-1835 538 if at[i] < len(pool):
-1837 539 result[i] = pool[at[i]]
-1847 540 break
-1849 541 at[i] = 0
-1851 542 result[i] = pool[0]
-1861 543 i -= 1
-1863 544 if i < 0:
-1864 545 return
-1937 563 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-2021 565 n = len(pool)
-2022 566 if r > n:
-2023 567 return
-2026 568 indices = [i for i in range(n)]
-2031 569 cycles = [n - i for i in range(r)]
-2047 570 result = [pool[k] for k in range(r)]
-2064 571 yield _as_tuple(*result)
-2068 572 while n:
-2069 573 found = False
-2070 574 for i in reversed(range(r)):
-2075 575 cycles[i] -= 1
-2084 576 if cycles[i] == 0:
-2086 577 moved = indices[i]
-2094 578 for k in range(i, n - 1):
-2102 579 indices[k] = indices[k + 1]
-2109 578 for k in range(i, n - 1):
-2110 580 indices[n - 1] = moved
-2114 581 cycles[i] = n - i
-2116 584 j = cycles[i]
-2118 585 swapped = indices[i]
-2125 586 indices[i] = indices[n - j]
-2131 587 indices[n - j] = swapped
-2134 588 for k in range(i, r):
-2142 589 result[k] = pool[indices[k]]
-2158 588 for k in range(i, r):
-2160 590 yield _as_tuple(*result)
-2165 591 found = True
-2166 592 break
-2169 593 if not found:
-2170 594 return
-2262 481 def reader(self) -> Iterator[T]:
-2302 482 i = 0
-2306 483 while self.fill(i):
-2311 484 yield self.values[i]
-2320 485 i += 1
-2365 460 def __init__(self, it: Iterator[T]) -> None:
-2367 461 self.it = it
-2368 462 self.values: list[T] = []
-2369 463 self.done = False
-2370 464 self.running = False
-2374 466 def fill(self, i: int) -> bool:
-2378 467 while len(self.values) <= i and not self.done:
-2379 468 if self.running:
-2381 469 raise RuntimeError("cannot re-enter the tee iterator")
-2384 470 self.running = True
-2386 471 try:
-2388 472 got = _take(self.it)
-l 2387 2390
-2391 474 self.running = False
-l 2391 2392
-2393 475 if len(got) == 0:
-2394 476 self.done = True
-2396 478 self.values.append(got[0])
-2400 479 return i < len(self.values)
-2404 481 def reader(self) -> Iterator[T]:
-2410 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-2412 43 return items
-2444 120 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-2450 138 if _size(n) < 1:
-2453 139 raise ValueError("n must be at least one")
-2455 140 return _batched(iter(iterable), n, strict)
-2468 321 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-2472 336 count = len(args)
-2475 337 if count < 1:
-2477 338 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-2480 339 if count > 3:
-2482 340 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-2485 341 start: int | None = None if count == 1 else args[0]
-2486 342 stop: int | None = args[0] if count == 1 else args[1]
-2487 343 step: int | None = None if count < 3 else args[2]
-2488 344 if stop is not None and (stop < 0 or not _fits(stop)):
-2489 346 if stop == -1 or not _fits(stop):
-2492 347 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-2500 348 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-2505 349 first = 0 if start is None else start
-2506 350 by = 1 if step is None else step
-2507 351 if first < 0 or not _fits(first):
-2510 352 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-2515 353 if by < 1 or not _fits(by):
-2517 354 raise ValueError("Step for islice() must be a positive integer or None.")
-2521 355 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-2529 396 def _advance[T](it: Iterator[T]) -> bool:
-2536 397 for _ in it:
-2538 398 return True
-2541 399 return False
-2545 402 def _take[T](it: Iterator[T]) -> list[T]:
-2552 403 for x in it:
-2554 404 return [x]
-2557 405 return []
-2566 432 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-2573 434 if n < 0:
-2575 435 raise ValueError("n must be >= 0")
-2577 436 its: list[Iterator[T]] = []
-2578 437 if n > 0:
-2579 438 it = iter(iterable)
-2580 439 reader = _TeeData(it).reader()
-2582 441 copy = _copied(it, reader)
-2583 442 its.append(reader if copy is None else copy)
-2588 443 for _ in range(n - 1):
-2601 444 more = _copied(its[0], reader)
-2604 445 if more is not None:
-2605 446 its.append(more)
-2611 444 more = _copied(its[0], reader)
-2614 445 if more is not None:
-2615 446 its.append(more)
-2622 447 return _as_tuple(*its)
-2632 450 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-2634 453 return None
-2655 491 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-2661 506 if _size(repeat) < 0:
-2666 507 raise ValueError("repeat argument cannot be negative")
-2669 508 pools: list[list[T]] = []
-2670 509 for it in iterables:
-2672 510 pools.append([x for x in it])
-2681 511 return _product(pools, repeat)
-2689 548 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-2696 553 if r is not None:
-2697 554 _size(r)
-2699 555 pool = [x for x in iterable]
-2708 556 n = len(pool)
-2709 557 k = n if r is None else r
-2710 558 if k < 0:
-2712 559 raise ValueError("r must be non-negative")
-2714 560 return _permutations(pool, k)
+68 538 class _TeeData[T]:
+114 61 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+141 77 def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
+190 81 yield element
+198 82 saved.append(element)
+222 79 saved: list[T] = []
+224 80 for element in iterable:
+231 83 while saved:
+232 84 for element in saved:
+238 85 yield element
+298 88 def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
+343 93 if times is None:
+344 94 while True:
+346 95 yield object
+352 97 for _ in range(_size(times)):
+358 98 yield object
+410 144 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+463 147 batch.append(element)
+468 148 if len(batch) == n:
+470 149 yield _as_tuple(*batch)
+478 150 batch = []
+499 145 batch: list[T] = []
+501 146 for element in it:
+508 151 if batch:
+509 152 if strict:
+511 153 raise ValueError("batched(): incomplete batch")
+517 154 yield _as_tuple(*batch)
+581 167 def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
+635 174 for d in data:
+640 175 s = next(flags, None)
+646 176 if s is None:
+647 177 return
+651 178 if s:
+653 179 yield d
+681 173 flags = iter(selectors)
+683 174 for d in data:
+756 182 def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+813 189 if not predicate(x):
+815 190 yield x
+823 191 break
+842 193 yield x
+869 187 it = iter(iterable)
+871 188 for x in it:
+879 192 for x in it:
+946 196 def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+996 204 if not predicate(x):
+998 205 yield x
+1027 203 for x in iterable:
+1088 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+1162 424 yield x
+1186 427 taken += 1
+1188 428 yield x
+1196 429 if taken >= stop:
+1197 430 return
+1217 436 taken += 1
+1218 437 old = at
+1219 438 at += step
+1220 439 if at < old or (stop != -1 and at > stop):
+1221 440 at = stop
+1224 441 yield x
+1232 442 more = True
+1233 443 break
+1253 416 taken = 0
+1254 417 while taken < start:
+1257 418 if not _advance(it):
+1259 419 return
+1262 420 taken += 1
+1264 421 if step == 1:
+1265 422 if stop == -1:
+1267 423 for x in it:
+1274 425 elif taken < stop:
+1276 426 for x in it:
+1288 431 return
+1291 432 at = start
+1292 433 while stop == -1 or taken < stop:
+1293 434 more = False
+1295 435 for x in it:
+1302 444 if not more:
+1303 445 return
+1306 446 while taken < at:
+1309 447 if not _advance(it):
+1311 448 return
+1314 449 taken += 1
+1390 490 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+1440 501 yield (a, b)
+1448 502 a = b
+1468 495 it = iter(iterable)
+1470 496 first = _take(it)
+1472 497 if len(first) == 0:
+1473 498 return
+1476 499 a = first[0]
+1478 500 for b in it:
+1539 505 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+1589 508 if predicate(x):
+1591 509 yield x
+1600 511 break
+1622 507 for x in iterable:
+1682 596 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+1756 597 pools: list[list[T]] = []
+1757 598 for _ in range(repeat):
+1761 599 for p in given:
+1766 600 pools.append(p)
+1769 601 for p in pools:
+1774 602 if not p:
+1775 603 return
+1779 604 n = len(pools)
+1780 605 if n == 2:
+1781 606 last = pools[1]
+1782 607 for x in pools[0]:
+1787 608 for y in last:
+1793 609 yield _as_tuple(x, y)
+1799 610 return
+1802 612 at = [0 for _ in range(n)]
+1807 613 result = [p[0] for p in pools]
+1822 614 while True:
+1824 615 yield _as_tuple(*result)
+1828 616 i = n - 1
+1829 617 while i >= 0:
+1830 618 pool = pools[i]
+1832 619 at[i] += 1
+1841 620 if at[i] < len(pool):
+1843 621 result[i] = pool[at[i]]
+1853 622 break
+1855 623 at[i] = 0
+1857 624 result[i] = pool[0]
+1867 625 i -= 1
+1869 626 if i < 0:
+1870 627 return
+1943 635 def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
+1987 636 for x in a:
+1992 637 for y in b:
+1998 638 yield (x, y)
+2049 645 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
+2103 646 for x in a:
+2108 647 for y in b:
+2113 648 for z in c:
+2119 649 yield (x, y, z)
+2178 656 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
+2238 657 for x in a:
+2243 658 for y in b:
+2248 659 for z in c:
+2253 660 for w in d:
+2259 661 yield (x, y, z, w)
+2326 679 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+2410 681 n = len(pool)
+2411 682 if r > n:
+2412 683 return
+2415 684 indices = [i for i in range(n)]
+2420 685 cycles = [n - i for i in range(r)]
+2436 686 result = [pool[k] for k in range(r)]
+2453 687 yield _as_tuple(*result)
+2457 688 while n:
+2458 689 found = False
+2459 690 for i in reversed(range(r)):
+2464 691 cycles[i] -= 1
+2473 692 if cycles[i] == 0:
+2475 693 moved = indices[i]
+2483 694 for k in range(i, n - 1):
+2491 695 indices[k] = indices[k + 1]
+2498 694 for k in range(i, n - 1):
+2499 696 indices[n - 1] = moved
+2503 697 cycles[i] = n - i
+2505 700 j = cycles[i]
+2507 701 swapped = indices[i]
+2514 702 indices[i] = indices[n - j]
+2520 703 indices[n - j] = swapped
+2523 704 for k in range(i, r):
+2531 705 result[k] = pool[indices[k]]
+2547 704 for k in range(i, r):
+2549 706 yield _as_tuple(*result)
+2554 707 found = True
+2555 708 break
+2558 709 if not found:
+2559 710 return
+2651 563 def reader(self) -> Iterator[T]:
+2691 564 i = 0
+2695 565 while self.fill(i):
+2700 566 yield self.values[i]
+2709 567 i += 1
+2754 542 def __init__(self, it: Iterator[T]) -> None:
+2756 543 self.it = it
+2757 544 self.values: list[T] = []
+2758 545 self.done = False
+2759 546 self.running = False
+2763 548 def fill(self, i: int) -> bool:
+2767 549 while len(self.values) <= i and not self.done:
+2768 550 if self.running:
+2770 551 raise RuntimeError("cannot re-enter the tee iterator")
+2773 552 self.running = True
+2775 553 try:
+2777 554 got = _take(self.it)
+l 2776 2779
+2780 556 self.running = False
+l 2780 2781
+2782 557 if len(got) == 0:
+2783 558 self.done = True
+2785 560 self.values.append(got[0])
+2789 561 return i < len(self.values)
+2793 563 def reader(self) -> Iterator[T]:
+2799 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+2801 44 return items
+2833 121 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+2839 139 if _size(n) < 1:
+2842 140 raise ValueError("n must be at least one")
+2844 141 return _batched(iter(iterable), n, strict)
+2857 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+2861 392 count = len(args)
+2864 393 if count < 1:
+2866 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+2869 395 if count > 3:
+2871 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+2874 397 start: int | None = None if count == 1 else args[0]
+2875 398 stop: int | None = args[0] if count == 1 else args[1]
+2876 399 step: int | None = None if count < 3 else args[2]
+2877 400 if stop is not None and (stop < 0 or not _fits(stop)):
+2878 402 if stop == -1 or not _fits(stop):
+2881 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+2889 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+2894 405 first = 0 if start is None else start
+2895 406 by = 1 if step is None else step
+2896 407 if first < 0 or not _fits(first):
+2899 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+2904 409 if by < 1 or not _fits(by):
+2906 410 raise ValueError("Step for islice() must be a positive integer or None.")
+2910 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+2918 452 def _advance[T](it: Iterator[T]) -> bool:
+2925 453 for _ in it:
+2927 454 return True
+2930 455 return False
+2934 458 def _take[T](it: Iterator[T]) -> list[T]:
+2941 459 for x in it:
+2943 460 return [x]
+2946 461 return []
+2955 514 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+2962 516 if n < 0:
+2964 517 raise ValueError("n must be >= 0")
+2966 518 its: list[Iterator[T]] = []
+2967 519 if n > 0:
+2968 520 it = iter(iterable)
+2969 521 reader = _TeeData(it).reader()
+2971 523 copy = _copied(it, reader)
+2972 524 its.append(reader if copy is None else copy)
+2977 525 for _ in range(n - 1):
+2990 526 more = _copied(its[0], reader)
+2993 527 if more is not None:
+2994 528 its.append(more)
+3000 526 more = _copied(its[0], reader)
+3003 527 if more is not None:
+3004 528 its.append(more)
+3011 529 return _as_tuple(*its)
+3021 532 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+3023 535 return None
+3044 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+3050 588 if _size(repeat) < 0:
+3055 589 raise ValueError("repeat argument cannot be negative")
+3058 590 pools: list[list[T]] = []
+3059 591 for it in iterables:
+3061 592 pools.append([x for x in it])
+3070 593 return _product(pools, repeat)
+3075 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+3081 632 return _product_2([x for x in a], [y for y in b])
+3102 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
+3109 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
+3138 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+3145 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+3184 664 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+3191 669 if r is not None:
+3192 670 _size(r)
+3194 671 pool = [x for x in iterable]
+3203 672 n = len(pool)
+3204 673 k = n if r is None else r
+3205 674 if k < 0:
+3207 675 raise ValueError("r must be non-negative")
+3209 676 return _permutations(pool, k)
 file itertools.impl.cpp ../../stdlib/itertools.py
-61 70 n = start
-62 71 while True:
-64 72 yield n
-68 73 n += step
-99 46 def _fits(n: int) -> bool:
-101 48 return -sys.maxsize - 1 <= n <= sys.maxsize
-105 51 def _size(n: int) -> int:
-109 52 if not _fits(n):
-111 53 raise OverflowError("Python int too large to convert to C ssize_t")
-114 54 return n
+67 71 n = start
+68 72 while True:
+70 73 yield n
+74 74 n += step
+105 47 def _fits(n: int) -> bool:
+107 49 return -sys.maxsize - 1 <= n <= sys.maxsize
+111 52 def _size(n: int) -> int:
+115 53 if not _fits(n):
+117 54 raise OverflowError("Python int too large to convert to C ssize_t")
+120 55 return n
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 40 58 def count(start=0, step=1):
 67 66 def compress(data, selectors):

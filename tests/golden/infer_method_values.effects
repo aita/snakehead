@@ -1,7 +1,7 @@
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError, ZeroDivisionError; may allocate: line 104 is a generator, whose call allocates its frame
-_take: may raise ValueError, ZeroDivisionError; may allocate: line 433 resumes a generator, which may do anything
-takewhile: may raise ValueError, ZeroDivisionError; may allocate: line 479 is a generator, whose call allocates its frame
+_take: may raise ValueError, ZeroDivisionError; may allocate: line 459 resumes a generator, which may do anything
+takewhile: may raise ValueError, ZeroDivisionError; may allocate: line 505 is a generator, whose call allocates its frame
 [../../stdlib/functools.py]
 reduce: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
 _take: may raise ValueError, ZeroDivisionError; may allocate: line 63 resumes a generator, which may do anything

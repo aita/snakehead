@@ -12,15 +12,15 @@ file itertools.cppm ../../stdlib/itertools.py
 160 114 total = first[0]
 163 115 yield total
 168 116 for element in it:
-232 479 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-287 482 if predicate(x):
-294 483 yield x
-303 485 break
-325 481 for x in iterable:
-385 432 def _take[T](it: Iterator[T]) -> list[T]:
-392 433 for x in it:
-394 434 return [x]
-397 435 return []
+232 505 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+287 508 if predicate(x):
+294 509 yield x
+303 511 break
+325 507 for x in iterable:
+385 458 def _take[T](it: Iterator[T]) -> list[T]:
+392 459 for x in it:
+394 460 return [x]
+397 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file functools.cppm ../../stdlib/functools.py
 53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:

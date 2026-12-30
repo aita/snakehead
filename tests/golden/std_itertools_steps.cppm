@@ -80,6 +80,13 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L45: lambda x:
+struct lambda_closure_1 {
+    Int operator()(Int x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {

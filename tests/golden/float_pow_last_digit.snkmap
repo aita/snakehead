@@ -27,10 +27,11 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 93 24 _sys_platform: str = _platform()
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 181 def pow(x: float, y: float, /) -> float:
-60 46 inf: Final = float("inf")
-68 47 nan: Final = float("nan")
-74 46 inf: Final = float("inf")
+50 181 def pow(x: float, y: float, /) -> float:
+62 46 inf: Final = float("inf")
+70 47 nan: Final = float("nan")
+73 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+78 46 inf: Final = float("inf")
 file float_pow_last_digit.cppm float_pow_last_digit.py
 file float_pow_last_digit.impl.cpp float_pow_last_digit.py
 30 9 def square(x: float) -> float:

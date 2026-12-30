@@ -62,7 +62,7 @@ SNK_SMALL std::variant<double, Int> Square::area()
 SNK_SMALL Any Square::scale(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t k_1 = 0;
             if (!py::quick_int(k, k_1))
@@ -103,7 +103,7 @@ SNK_SMALL std::variant<double, Int> Circle::area()
 SNK_SMALL Any Circle::scale(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::gc::step_wanted()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t k_1 = 0;
             if (!py::quick_int(k, k_1))

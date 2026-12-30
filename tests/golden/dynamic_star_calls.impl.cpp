@@ -265,18 +265,17 @@ void snk_h_top()
                     (Any) held47, (Any) tmp_58, (Any) tmp_59, (Any) held47_2, (Any) tmp_60,
                     (Any) tmp_61, (Any) tmp_62, (Any) held47_3, (Any) part_none, (Any) tmp_63,
                     (Any) tmp_64, (Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68,
-                    (py::shadow::ErasedWide) held, (Optional<Int>) _dyn_bad_52_0_item_1,
-                    (Optional<Int>) _dyn_bad_52_0_1, (Any) tmp_69, (Any) bad_1, (Any) tmp_70,
-                    (Any) tmp_71, (Any) tmp_72, (::snk::_dyn_functools::partial*) partial_1,
-                    (Any) held58, (Any) held58_2, (Any) held58_3, (Any) tmp_73,
-                    (::snk::_dyn_functools::partial*) partial_2, (Any) held58_4, (Any) tmp_74,
-                    (::snk::_dyn_functools::partial*) partial_3, (Any) snk_u_1, (Any) held58_5,
-                    (::snk::_dyn_functools::partial*) partial_4, (Any) held58_6, (Any) tmp_75,
-                    (Any) held59, (Any) tmp_76, (Any) held59_2, (Any) tmp_77, (Any) tmp_78,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2, (Any) held61,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_2, (Any) snk_u_3, (Any) held61_2,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_3),
-                    ((Any) snk_u_4, (Any) held61_3,
+                    (py::shadow::ErasedWide) held, (Optional<Int>) bad_item_1, (Any) tmp_69,
+                    (Optional<Int>) bad_1, (Any) tmp_70, (Any) tmp_71, (Any) tmp_72,
+                    (::snk::_dyn_functools::partial*) partial_1, (Any) held58, (Any) held58_2,
+                    (Any) held58_3, (Any) tmp_73, (::snk::_dyn_functools::partial*) partial_2,
+                    (Any) held58_4, (Any) tmp_74, (::snk::_dyn_functools::partial*) partial_3,
+                    (Any) snk_u_1, (Any) held58_5, (::snk::_dyn_functools::partial*) partial_4,
+                    (Any) held58_6, (Any) tmp_75, (Any) held59, (Any) tmp_76, (Any) held59_2,
+                    (Any) tmp_77, (Any) tmp_78, (::snk::_dyn_operator::attrgetter*) attrgetter_1,
+                    (Any) snk_u_2, (Any) held61, (::snk::_dyn_operator::attrgetter*) attrgetter_2,
+                    (Any) snk_u_3, (Any) held61_2, (::snk::_dyn_operator::attrgetter*) attrgetter_3,
+                    (Any) snk_u_4), ((Any) held61_3,
                     (::snk::_dyn_operator::attrgetter*) attrgetter_4, (Any) h,
                     (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_79,
                     (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held66,
@@ -287,8 +286,6 @@ void snk_h_top()
     dynamic_star_calls::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_star_calls::t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_star_calls::ys = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_star_calls::bad = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_star_calls::snk_h_set_bad = false;
 
     dynamic_star_calls::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
@@ -681,14 +678,8 @@ void snk_h_top()
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::some, 5}, Optional<Int>{py::nothing}};
                 SNK_KEEP(held);
-        for (Optional<Int> _dyn_bad_52_0_item_1 : held) {  SNK_KEEP(_dyn_bad_52_0_item_1); SNK_GC();
-            dynamic_star_calls::_dyn_bad_52_0 = _dyn_bad_52_0_item_1;  SNK_POLL(52);
-            dynamic_star_calls::snk_h_set_Zudyn_bad_52_0 = true;
-            // L52: bad
-            Optional<Int> _dyn_bad_52_0_1 = dynamic_star_calls::_dyn_bad_52_0;
-                    SNK_KEEP(_dyn_bad_52_0_1);
-            dynamic_star_calls::bad = py::stored_global<Any>(
-                    std::visit([](const auto& v) { return py::box(v); }, _dyn_bad_52_0_1));
+        for (Optional<Int> bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+            dynamic_star_calls::bad = bad_item_1;  SNK_POLL(52);
             dynamic_star_calls::snk_h_set_bad = true;
             SNK_TRY {
                 // L54: f(*bad)
@@ -705,8 +696,9 @@ void snk_h_top()
                          const auto a0_ = py::dyn::to_tuple(a[0]);
                         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
                         return f(a0_, a1_); });  SNK_KEEP(tmp_69); SNK_CHECK(54);
-                Any bad_1 = dynamic_star_calls::bad;  SNK_KEEP(bad_1);
-                Any tmp_70 = py::dyn::run(py::dyn::Op(49), "args*1", {bad_1});
+                Optional<Int> bad_1 = dynamic_star_calls::bad;  SNK_KEEP(bad_1);
+                Any tmp_70 = py::dyn::run(py::dyn::Op(49), "args*1",
+                        {std::visit([](const auto& v) { return py::box(v); }, bad_1)});
                         SNK_KEEP(tmp_70); SNK_CHECK(54);
                 Any tmp_71 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                         SNK_KEEP(tmp_71); SNK_CHECK(54);
@@ -714,7 +706,7 @@ void snk_h_top()
                         SNK_DROP(bad_1, tmp_69, tmp_70, tmp_71); SNK_CHECK(54);
             } SNK_EXCEPT(TypeError) {
                 py::print("TypeError");
-            } SNK_END_GUARD  SNK_DROP(_dyn_bad_52_0_1); SNK_PASS();
+            } SNK_END_TRY
         }
     }
     // L57: p = functools.partial(g, 1, d=7)
