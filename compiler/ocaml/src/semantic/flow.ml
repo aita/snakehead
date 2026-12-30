@@ -1554,9 +1554,15 @@ and eval ctx (e : A.expr) : v =
   if not convert then eval_ ctx e
   else begin
     let v = eval_ ctx e in
-    let t = (s ()).values and k = ((fn_of ctx.f).u.cname, e.loc) in
-    Hashtbl.replace t k (match Hashtbl.find_opt t k with Some old -> union old v | None -> v);
+    gives ctx e.loc v;
     v
+  end
+
+(* What the expression at [loc] gives, or the operation of an augmented assignment there *)
+and gives ctx (loc : A.loc) v =
+  if convert then begin
+    let t = (s ()).values and k = ((fn_of ctx.f).u.cname, loc) in
+    Hashtbl.replace t k (match Hashtbl.find_opt t k with Some old -> union old v | None -> v)
   end
 
 and eval_ ctx (e : A.expr) : v =
@@ -2008,7 +2014,7 @@ and stmt ctx (st : A.stmt) =
       (* (a list, a set or a dict is changed where it is) *)
       let held = function Lst _ | St _ | Dct _ -> true | Obj (c, _) -> (cls_of c).below_list && (op = A.Add || op = A.Mult) | _ -> false in
       (match l with
-       | Top -> asked_by_name (op_name op); leave r; assign ctx t Top
+       | Top -> asked_by_name (op_name op); leave r; gives ctx st.sloc Top; assign ctx t Top
        | Of s ->
          S.iter (function
              | Obj (c, x) when (cls_of c).below_list && op = A.Add -> add (Elem (own_items c x)) (items r)
@@ -2030,7 +2036,9 @@ and stmt ctx (st : A.stmt) =
              | Obj (c, x) as a -> (match own_method c x ("__i" ^ op_name op ^ "__") [ one a; r ] with
                  | Some (Of s) -> Of (S.remove Not_impl s) | Some Top -> Top | None -> none)
              | _ -> none) (S.elements rest)) in
-         assign ctx t (joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else binop op (Of rest) r); own ]))
+         let v = joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else binop op (Of rest) r); own ] in
+         gives ctx st.sloc v;
+         assign ctx t v)
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
     | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) ->

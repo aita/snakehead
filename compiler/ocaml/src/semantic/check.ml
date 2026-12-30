@@ -846,13 +846,18 @@ and check_display fs ?expected (e : A.expr) : expr =
          && (match (check_expr fs a).ty with TUnion _ -> true | TOptional t -> (match t with TClass _ -> false | _ -> true) | _ -> false) ->
     union_type_name fs loc (as_bound (check_any fs a))
   | A.Attribute (base, attr) -> check_attribute fs loc base (seen_name fs base attr)
+  (* (where a set or None is expected, that set, as list_lit has it of a list) *)
+  | A.Call ({ desc = A.Name ("set" | "dict" as n); _ }, [], [])
+    when builtin_name fs n && (match empty_one_of n expected with Some _ -> true | None -> false) ->
+    check_expr fs ?expected:(empty_one_of n expected) e
   | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> builtin_name fs "set" | _ -> false) ->
     call_builtin_ SetLit (Option.get expected) loc [] []
   | A.Call ({ desc = A.Name "dict"; _ }, [], []) when (match expected with Some (TDict _) -> builtin_name fs "dict" | _ -> false) ->
     call_builtin_ DictLit (Option.get expected) loc [] []
   | A.Call ({ desc = A.Name "frozenset"; _ }, args, kws) when builtin_name fs "frozenset" && not (dynamic_now ()) ->
     builtin_frozenset fs ?expected loc args kws
-  | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None && not (displays_any None) ->
+  | A.Call ({ desc = A.Name ("set" | "dict" as n); _ }, [], [])
+    when not (dynamic_now () && (expected <> None || displays_any None)) && builtin_name fs n ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call ({ desc = A.Name "next"; _ }, [ g; d ], []) when (match expected with Some (TFloat | TOptional TFloat) -> true | Some (TUnion ts) -> List.mem TFloat ts && not (List.mem TInt ts) | _ -> false)
          && builtin_name fs "next" && not (dynamic_now ()) ->
@@ -1774,6 +1779,14 @@ and sliced_by fs loc (v : expr) (i : A.expr) =
   let bound k = Some (A.mk (A.Subscript (bounds, a_int k i.loc)) i.loc) in
   ([ first; second; third ], A.mk (A.Subscript (whole, A.mk (A.Slice (bound 0, bound 1, bound 2)) i.loc)) loc)
 
+(* The one set (dict) type of a union that is expected, for set() or dict() *)
+and empty_one_of n expected =
+  let own = function TSet _ -> n = "set" | TDict _ -> n = "dict" | _ -> false in
+  match expected with
+  | Some (TOptional t) when own t -> Some t
+  | Some (TUnion ts) -> (match List.filter own ts with [ t ] -> Some t | _ -> None)
+  | _ -> None
+
 (* [a, b, ...]: of the element type expected, or of the first element's *)
 and list_lit fs ?expected loc (elts : A.expr list) =
   (* where a union of one list type is expected (`list[int] | None`), that list type *)
@@ -2540,7 +2553,7 @@ and check_name fs loc n =
         if gc_function "disable" f then collections_held loc;
         plain_params loc n f.fsig.params;
         let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
-        result_by_values loc f;
+        result_by_values fs loc f [];
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
         (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
@@ -4472,6 +4485,10 @@ and compare_checked fs loc ops xs =
     if b = (op = A.Is) then x else mk (Not x) TBool loc
   | [ (A.Is | A.IsNot) as op ], [ ({ ty = TBool; _ } as x); ({ ty = TBool; _ } as y) ] ->
     mk (Compare ((if op = A.Is then A.Eq else A.NotEq), x, y)) TBool loc
+  (* dynamic code: of two ints, strs and the like as of two Anys (a list or a tuple would be copied for it) *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when dynamic_now () && List.for_all (fun (x : expr) -> number_or_none x.ty || List.mem x.ty [ TBool; TStr; TBytes; TNone ]) xs && dyn_boxable xs ->
+    dyn (dyn_cmpop op) TBool loc [ to_any x.loc x; to_any y.loc y ]
   | _ ->
     List.iter (fun op -> match op with
         | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`, and between two objects, lists, dicts, sets or bytearrays"
@@ -7131,7 +7148,13 @@ and sized fs (e : A.expr) =
   else e
 
 and sorted_of fs loc args kws =
-  match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
+  let items (x : expr) = match x.ty with
+    | TStr -> items_taken fs x
+    (* (a set's own order shows among items that a key makes equal; without a key those are the same) *)
+    | TSet t | TFrozenSet t when set_sortable t && kws <> [] && List.for_all (fun (k : A.keyword) -> k.arg = Some "reverse") kws ->
+      call_builtin Sorted (TList t) loc [ x ]
+    | _ -> as_seq_keys x in
+  match List.map items (simple_args fs loc "sorted" args [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] when set_sortable t ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
@@ -7155,7 +7178,7 @@ and objects_min_max fs loc which t (xs : expr) default =
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
   let xs = match args with
-    | [ a ] -> [ as_seq_keys (check_expr fs (as_list_arg fs a)) ]
+    | [ a ] -> let x = check_expr fs (as_list_arg fs a) in [ (if x.ty = TStr then items_taken fs x else as_seq_keys x) ]
     | _ -> List.map (fun a -> check_expr fs a) args in   (* each argument kept as it is: max(t, u) gives t or u *)
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
@@ -8441,7 +8464,7 @@ and call_global fs ?expected loc n args kws =
         (String.sub fn.name 0 (String.length fn.name - 3));
     traceback_call loc fn args kws;
     if gc_function "disable" fn then collections_held loc;
-    result_by_values loc fn;
+    result_by_values fs loc fn args;
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
@@ -8903,7 +8926,11 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     if kws <> [] then error loc "str.translate() takes no keyword arguments";
     match args with
     | [ a ] ->
-      let t = check_expr fs a in
+      (* ({ord("a"): None}: nothing but characters to leave out) *)
+      let expected = match a.desc with
+        | A.Dict (_, (_ :: _ as vs)) when List.for_all (fun (v : A.expr) -> v.desc = A.Constant A.None_) vs -> Some (TDict (TInt, TUnion [ TInt; TNone ]))
+        | _ -> None in
+      let t = check_expr fs ?expected a in
       (match t.ty with
        | TDict (TInt, v) when translate_value v -> ()
        | ty -> error a.loc "str.translate() takes a dict[int, ...] of int, str or None values here, not a %s" (ty_name ty));
@@ -10260,9 +10287,14 @@ and objects_function fs (fn : func) (args : A.expr list) =
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
 (* A function of a standard module that typed code has of floats, where CPython's result takes the types of
    its data (statistics.mean([1, 2, 3]) is 2): dynamic code's own (stdlib/_dyn_*.py), so a module with the marker is not typed *)
-and result_by_values loc (fn : func) =
+and result_by_values fs loc (fn : func) (args : A.expr list) =
+  (* (of floats alone each of them gives floats, as CPython's does; but for harmonic_mean(), whose 0 is an int) *)
+  let floats () = args <> [] && fn.name <> "harmonic_mean" && List.for_all (fun (a : A.expr) -> match a.desc with
+      | A.Name _ | A.Attribute _ -> (match (check_expr fs a).ty with TList TFloat | TTupleOf TFloat -> true | _ -> false)
+      | A.List xs | A.Tuple xs -> xs <> [] && List.for_all (fun (x : A.expr) -> match x.desc with A.Constant (A.Float _) -> true | _ -> false) xs
+      | _ -> false) args in
   if Stdmods.is_std_module fn.fmod && fn.fmod = "statistics"
-     && List.mem fn.name (Option.value (List.assoc_opt fn.fmod Syntax.Twins.names) ~default:[]) && not (Stdmods.in_std_module ()) then
+     && List.mem fn.name (Option.value (List.assoc_opt fn.fmod Syntax.Twins.names) ~default:[]) && not (Stdmods.in_std_module ()) && not (floats ()) then
     ignore (known_when_run loc (Printf.sprintf "the type of what %s.%s() gives" fn.fmod fn.name))
 
 and range_parts fs (args : A.expr list) = match args with
@@ -10274,7 +10306,7 @@ and range_parts fs (args : A.expr list) = match args with
   | _ -> None
 
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
-  result_by_values loc fn;
+  result_by_values fs loc fn args;
   let whole = Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g ("_snk_" ^ fn.name ^ "_of_range")) in
   match (if Dynamic.chooses fn.fmod fn.name then range_parts fs args else None), whole with
   | Some args, Some (GFunc g) ->
@@ -11013,6 +11045,9 @@ and key_fn fs (elt : ty) (k : A.expr) =
       lambda (fun x -> A.mk (A.Call (k, [ x ], [])) k.loc)
     | A.Attribute ({ desc = A.Name "str"; _ }, m) when builtin "str" ->
       lambda (fun x -> A.mk (A.Call (A.mk (A.Attribute (x, m)) k.loc, [], [])) k.loc)
+    (* key=d.get, key=s.count, key=self.score: a method of an object that a name holds *)
+    | A.Attribute ({ desc = A.Name n; _ } as b, m) when bound_method_key fs n b m ->
+      lambda (fun x -> A.mk (A.Call (k, [ x ], [])) k.loc)
     | _ -> k in
   let x = match k.desc with
     | A.Lambda (_, body) ->
@@ -11026,6 +11061,16 @@ and key_fn fs (elt : ty) (k : A.expr) =
     if not (key_comparable r) then error k.loc "a key of type %s is not supported yet (ints, floats, strs, bools and tuples of those are)" (ty_name r);
     x
   | t -> error k.loc "key= must be a function of one %s (this is %s)" (ty_name elt) (ty_name t)
+
+and bound_method_key fs n (b : A.expr) m =
+  (* (self is neither a local nor a module's name) *)
+  (lookup_local fs n <> None || (match global_of fs n with Some (GVar _) -> true | Some _ -> false | None -> fs.self_cls <> None && n = "self"))
+  && (match (check_expr fs b).ty with
+      | TDict _ -> m = "get"
+      | TStr -> List.mem m [ "count"; "index"; "find"; "rindex"; "rfind" ]
+      | TList _ | TTupleOf _ -> List.mem m [ "count"; "index" ]
+      | TClass c -> find_method c m <> None
+      | _ -> false)
 
 (* key= and reverse= of sort() and sorted(): the key, reverse, and their evaluation order (as
    the parameters 1 and 2 of the runtime function, in source order) *)
@@ -11056,7 +11101,11 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
        error a.loc "%s() of a generator expression with key= is not supported yet: CPython calls the key between the elements (pass a list comprehension)" which
      | _ -> ());
     taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) @@ fun a ->
-    let xs = as_seq (check_expr fs a) in
+    let xs = check_expr fs a in
+    let xs = match xs.ty with
+      | TDict _ | TDictView _ -> as_seq_keys xs
+      | TStr -> items_taken fs xs
+      | _ -> as_seq xs in
     let t = match xs.ty with TList t -> t | t -> error a.loc "%s() of a %s is not supported yet" which (ty_name t) in
     let key_x = Option.map (fun (k : A.keyword) -> key_fn fs t k.value) !key in
     let default_x, ty = match !default with
