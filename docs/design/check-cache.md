@@ -103,7 +103,7 @@ Five parts for each unit, in SC's files. What differs from SC 4 is in bold.
 |---|---|---|
 | **shape** | public names, signatures, classes, constants, variables, imports and their order (SC 4), and **each module's language mode**. **Of types it holds written hints alone** (TO 8, 10.2): a `snakehead` unit's public names all have them, or its build fails; a `cpython` unit's public name without one is "no hint" | every user |
 | **bodies: H2** | the checked tree of each function and method, with an index by name, **before** the rewrites of `opt/`; for generic functions the one body over `T` | release; who specialises; the VM; later MIR |
-| **the tree: H1** | of every module, names resolved and not yet checked: it does not depend on the mode. **No templates**: nothing is typed at the use any more (section 6). It is kept for the REPL, which runs what it imports in its own mode and builds a module of the other mode again from this (TO 9); an image carries it too | the REPL; a build in the other mode |
+| **the tree: H1** | of every module, names resolved and not yet checked: it does not depend on the mode. **No templates**: nothing is typed at the use any more (section 6). **No image carries it**: a module keeps the mode it was built in, in the REPL too (decided 2026-12-30; TO 9 and `shared-bytecode.md`, as `claude/05-shared-bytecode` has them). What is left that reads it is a build of the same source in the other mode, which it saves the parsing; whether that is worth its place is open | a build in the other mode |
 | **facts** | by function: edges, raises, what escapes, ...; **what the order of initialisation reads: the module variables a function reads and binds, and the imports it runs** | the final pass; release |
 | **findings** | obligations (SC 5, G), functions that failed with their error, warnings, **the types that inference found** | the final pass; `check`, the editor, `annotate` |
 
@@ -223,7 +223,7 @@ A plain consequence for S4 of build-speed.md: the common instances (`list[int]`,
 
 ## 8. Loaded modules (`claude/05-loading`)
 
-With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL it runs in the REPL's mode, built again from its tree where the two differ (TO 9). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
+With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL too it keeps the mode it was built in, and TO 8's border is between it and what is typed (TO 9, as `claude/05-shared-bytecode` has it). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
 
 - **What the program gives out**: `snakehead build` of a program with `register=` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
 - **`snakehead vm --module --against app.exports plug.py`** then reads the program's types:
