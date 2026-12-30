@@ -298,7 +298,7 @@ let rec eval st env (x : expr) : value =
 
 (* The body of the method in place. One that a class below overrides is this one of an object of just this class *)
 and method_call st env (m : meth) (o : expr) xs : value option =
-  if env.nested >= most_nested || m.mhost <> None || m.mmono <> [] || not (plain_class m.mcls)
+  if env.nested >= most_nested || m.mbody = [] || m.mhost <> None || m.mmono <> [] || not (plain_class m.mcls)
      || List.length xs <> List.length m.msig.params || Semantic.Effects.is_recursive_meth m
      || List.exists (fun (p : param) -> p.pvar.boxed) m.msig.params then raise No;
   let self = eval st env o in
