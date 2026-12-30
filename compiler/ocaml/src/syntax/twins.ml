@@ -35,6 +35,7 @@ let names = [
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
+  ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 

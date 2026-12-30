@@ -92,6 +92,8 @@ let module_ ~md (m : A.module_) : A.module_ =
       | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; p ], []) when Option.fold ~none:false ~some:checkable (own p) && plain x -> (
         match Option.bind (own p) members with
         | None -> e
+        (* (an operator of a built-in value is no value yet that getattr() gives: the runtime knows which there are) *)
+        | Some ms when List.exists (fun (n, is_method) -> is_method && String.starts_with ~prefix:"__" n) ms -> mk (A.Call (mk (A.Name instance), [ x; p ], []))
         | Some ms ->
           (* (a method that is None says that the class has it not, as __hash__ = None does) *)
           let has (n, is_method) =

@@ -11,8 +11,9 @@
    included; it runs on each module's tree before the checker, so the error is the same whatever
    the checker would have said of the expression.
 
-   Two SyntaxErrors CPython gives once it has the tree are found here too: a parameter's name
-   given twice, and a bare except clause before another one. *)
+   SyntaxErrors that CPython gives once it has the tree are found here too: a parameter's name
+   given twice, a bare except clause before another one, `__debug__` bound, `return` in no function,
+   a yield in an annotation, and a `global` or `nonlocal` of a parameter or after a use. *)
 
 module A = Ast
 
@@ -91,7 +92,10 @@ let check_index (v : A.expr) (s : A.expr) =
      | _ -> ())
 
 (* CPython's symbol table: a function's (a lambda's) parameters have different names *)
+let bound (loc : A.loc) n = if n = "__debug__" then Diag.error loc "cannot assign to __debug__ (CPython's SyntaxError)"
+
 let distinct_parameters (a : A.arguments) =
+  List.iter (fun (x : A.arg) -> bound x.aloc x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
   ignore (List.fold_left (fun seen (x : A.arg) ->
       if List.mem x.name seen then Diag.error x.aloc "duplicate argument '%s' in function definition" x.name;
       x.name :: seen) []
@@ -102,7 +106,8 @@ let distinct_parameters (a : A.arguments) =
 let rec expr ?(store = false) (e : A.expr) =
   (match e.desc with
    | A.Compare (l, ops, cs) -> check_compare e l ops cs
-   | A.Call (f, _, _) -> check_caller f
+   | A.Call (f, _, kws) -> check_caller f; List.iter (fun (k : A.keyword) -> Option.iter (bound k.kloc) k.arg) kws
+   | A.Name n | A.Attribute (_, n) when store -> bound e.loc n
    | A.Lambda (a, _) -> distinct_parameters a
    | A.Subscript (v, s) when not store -> check_subscripter v; check_index v s
    | _ -> ());
@@ -117,25 +122,55 @@ let rec expr ?(store = false) (e : A.expr) =
 and comprehensions gs =
   List.iter (fun (g : A.comprehension) -> expr g.iter; expr ~store:true g.target; List.iter (fun x -> expr x) g.ifs) gs
 
+let annotation (x : A.expr) =
+  if Ast_walk.exists_expr (fun (y : A.expr) -> match y.desc with A.Yield _ | A.YieldFrom _ -> true | _ -> false) x then
+    Diag.error x.loc "yield expression cannot be used within an annotation (CPython's SyntaxError)";
+  expr x
+
 let arguments (a : A.arguments) =
   distinct_parameters a;
-  let arg (x : A.arg) = Option.iter (fun x -> expr x) x.annotation in
+  let arg (x : A.arg) = Option.iter annotation x.annotation in
   List.iter arg (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
   List.iter (fun x -> expr x) a.defaults;
   List.iter (Option.iter (fun x -> expr x)) a.kw_defaults
 
+(* The names a function declares global or nonlocal: no parameters, and declared before they are used *)
+let declared_names (f : A.funcdef) =
+  let a = f.fargs in
+  let params = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let rec stmt (s : A.stmt) =
+    let names kind = List.iter (fun n ->
+        if List.mem n params then Diag.error s.sloc "name '%s' is parameter and %s (CPython's SyntaxError: an error when compiling there too)" n kind;
+        Option.iter (fun msg -> Diag.error s.sloc "%s (CPython's SyntaxError: an error when compiling there too)" msg)
+          (Ast_walk.global_misuse ~kind f.body n s.sloc)) in
+    match s.s with
+    | A.Global ns -> names "global" ns
+    | A.Nonlocal ns -> names "nonlocal" ns
+    | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter stmt f.body
+
+(* whether the statement is in a function's own body *)
+let in_function = ref false
+let within v run = let was = !in_function in in_function := v; Fun.protect ~finally:(fun () -> in_function := was) run
+
 (* [final]: the statement is in a finally clause, and in no function or loop inside that clause *)
 let rec stmt ~final (s : A.stmt) =
   let e x = expr x and t x = expr ~store:true x and body = List.iter (stmt ~final) and inner = List.iter (stmt ~final:false) in
+  let type_params = List.iter (fun (p : A.type_param) -> bound p.tloc p.tname; Option.iter e p.tbound) in
   let leaves what = if final then warning s.sloc "'%s' in a 'finally' block" what in
   match s.s with
   | A.FunctionDef f ->
-    List.iter e f.decorators; arguments f.fargs; Option.iter e f.returns;
-    List.iter (fun (p : A.type_param) -> Option.iter e p.tbound) f.type_params; inner f.body
+    bound s.sloc f.fname;
+    List.iter e f.decorators; arguments f.fargs; Option.iter annotation f.returns; type_params f.type_params;
+    declared_names f;
+    within true (fun () -> inner f.body)
   | A.ClassDef c ->
-    List.iter e c.cdecorators; List.iter e c.bases; List.iter (fun (k : A.keyword) -> e k.value) c.keywords;
-    List.iter (fun (p : A.type_param) -> Option.iter e p.tbound) c.ctype_params; body c.cbody
+    bound s.sloc c.cname;
+    List.iter e c.cdecorators; List.iter e c.bases; List.iter (fun (k : A.keyword) -> e k.value) c.keywords; type_params c.ctype_params;
+    within false (fun () -> body c.cbody)
+  | A.Return _ when not !in_function -> Diag.error s.sloc "'return' outside function (CPython's SyntaxError)"
   | A.Return v -> leaves "return"; Option.iter e v
+  | A.Import als | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> bound s.sloc (Option.value a.asname ~default:a.aname)) als
   | A.Break -> leaves "break"
   | A.Continue -> leaves "continue"
   | A.Delete ts -> List.iter t ts
@@ -154,7 +189,7 @@ let rec stmt ~final (s : A.stmt) =
       | _ :: rest -> last_bare rest
       | [] -> () in
     last_bare hs;
-    body b; List.iter (fun (h : A.handler) -> Option.iter e h.htype; body h.hbody) hs; body o; List.iter (stmt ~final:true) f
+    body b; List.iter (fun (h : A.handler) -> Option.iter e h.htype; Option.iter (bound h.hloc) h.hname; body h.hbody) hs; body o; List.iter (stmt ~final:true) f
   | A.Assert (x, m) ->
     (* SW5: codegen_assert *)
     (match x.desc with
@@ -169,4 +204,4 @@ let rec stmt ~final (s : A.stmt) =
   | _ -> ()
 
 (* Every statement of a module's tree, in source order: the first such construct is the error. *)
-let check (m : A.module_) = List.iter (stmt ~final:false) m.body
+let check (m : A.module_) = within false (fun () -> List.iter (stmt ~final:false) m.body)
