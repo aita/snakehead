@@ -9535,15 +9535,22 @@ bool is_same_other(const Any& a, const Any& b)
     return same;
 }
 
-Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
+// What the rest of the runtime asks of dynamic code's values: their text, a dict's entries, whether one is an Enum's member. Whichever
+// operation is a program's first says it, and all of it: a part alone would keep the others from doing so.
+static void hook_values()
 {
-    const Any* x = args.begin();
-    const std::size_t n = args.size();
-    hook_dynamic();   // an exception's args may hold the values made here
+    hook_dynamic();
     if (dyn_dict_hook.load(std::memory_order_relaxed) == nullptr) [[unlikely]] {
         dyn_pairs_hook.store(pairs_of, std::memory_order_relaxed);
         dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
     }
+}
+
+Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    const Any* x = args.begin();
+    const std::size_t n = args.size();
+    hook_values();   // an exception's args may hold the values made here
     Any r;
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:
@@ -10520,8 +10527,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
     if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
         && is_dict(o) && !is_iter(*args.begin())) {
-        set_dynamic_repr(repr_dynamic);
-        dyn_dict_hook = str_dict;
+        hook_values();
         const std::optional<Any> v = dict_find(o, *args.begin());
         return settled(v ? *v : n == 2 && !raised() ? args.begin()[1] : Any());   // (it may be held here alone by then)
     }
@@ -10532,8 +10538,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
             return Any();
         }
         if (o.type() == &SetObj::descriptor && s.hash == name_hash("add") && std::string_view(s.name, s.size) == "add") {
-            set_dynamic_repr(repr_dynamic);
-            dyn_dict_hook = str_dict;
+            hook_values();
             if (SetObj* const to = set_write(o); to != nullptr) [[likely]]
                 set_add(to, *args.begin());
             else
@@ -10544,8 +10549,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
         const std::string_view name(s.name, s.size);
         if (const Any& it = *args.begin(); is_iter(it) && ((o.type() == list_desc() && name == "extend") || (o.type() == &SetObj::descriptor && name == "update"))) {
             // (each value as it comes, and a safe point after it: what is held is here)
-            set_dynamic_repr(repr_dynamic);
-            dyn_dict_hook = str_dict;
+            hook_values();
             if (o.type() == list_desc() && !left_fits(it))
                 return settled(Any());
             for (Any v; next_of(it, v);) {
@@ -10575,8 +10579,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
     Spec spec;
     spec.name = std::string_view(s.name, s.size);
     spec.npos = args.size();
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     return settled(call_method(o, spec, args.begin(), args.size(), false));
 }
 
@@ -10619,8 +10622,7 @@ bool quick_call(const NativeBound* b, const Any* args, std::size_t n, Any& out)
         return m->call(f.object_unchecked(), args.begin());
     Spec spec;
     spec.npos = args.size();
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     return settled(call_spec(f, spec, args.begin(), false));
 }
 }  // namespace
@@ -10822,8 +10824,7 @@ void delitem(Any a, Any key)
 }
 Any empty_dict()
 {
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     return box_adict(ADict());
 }
 Any lesser(Any a, Any b)
@@ -10889,8 +10890,7 @@ bool drained(std::string_view name, const Any& it, Any& out)
     const bool set = name == "set";
     if (!set && name != "list" && name != "tuple" && name != "sorted")
         return false;
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     Context& c = ctx();
     shadow::Roots<Any, Any> roots{c};
     const shadow::Unlink unlink{c, roots.prev};

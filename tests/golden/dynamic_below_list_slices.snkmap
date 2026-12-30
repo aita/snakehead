@@ -88,7 +88,7 @@ g 32
 627 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
 632 207 items.insert(index, value)
 642 209 def pop(self, index=-1, /):
-648 214 if isinstance(index, int):
+648 214 if isinstance(index, int) and not isinstance(index, bool):
 650 215 return self._snk_l.pop(index)
 658 216 items: Any = self._snk_l
 663 217 return items.pop(index)

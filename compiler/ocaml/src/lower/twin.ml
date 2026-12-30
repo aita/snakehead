@@ -467,7 +467,8 @@ let special = function A.Add -> ("__add__", "__radd__", "__iadd__") | A.Sub -> (
 let method_of (c : cls) name =
   if List.exists (fun (k : cls) -> Known_classes.own_field k name <> None || Known_classes.own_attr k name) (c :: above c) then raise No;
   match find_method c name with
-  | Some m when m.mast.decorators = [] -> m
+  (* (the arguments are given by their places) *)
+  | Some m when m.mast.decorators = [] && List.for_all (fun (p : param) -> p.pkind = Positional || p.pkind = PosOnly) m.msig.params -> m
   | _ -> raise No
 
 let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =

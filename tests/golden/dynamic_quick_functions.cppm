@@ -155,6 +155,25 @@ struct Edge : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L204: class Put(object):
+struct Put : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Any dyn_attrs_{};
+
+    // L205: def __init__(self, x):
+    SNK_SMALL void init_(Int x);
+
+    // L208: def put(self, a, *, b=1):
+    SNK_SMALL Int put(Int a, Int b = 1);
+
+    // L211: def get(self, a, b):
+    SNK_SMALL Int get(Int a, Int b);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any shapes{};
 inline Int big{};
 inline list<Any> values = list<Any>::of_object(nullptr);
@@ -192,6 +211,21 @@ Any counted(Any n, Any start);
 
 // L194: def deep(v, n):
 Any deep(Any v, Any n);
+
+// L215: def put_two(o):
+SNK_SMALL Any put_two(Any o);
+
+// L219: def put_one(o):
+SNK_SMALL Any put_one(Put* o);
+
+// L223: def get_three(o):
+SNK_SMALL Any get_three(Put* o);
+
+// L227: def get_two(o):
+SNK_SMALL Any get_two(Any o);
+
+// L231: def tells(f, o):
+Any tells(Any f, Put* o);
 
 // L67: lambda:
 struct lambda_closure_0 {
