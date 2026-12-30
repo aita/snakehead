@@ -448,7 +448,8 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
           | "Generator" -> A.mk (A.Subscript (A.mk (A.Name "Generator") loc, A.mk (A.Tuple [ any_ann loc; any_ann loc; any_ann loc ]) loc)) loc
           | t -> A.mk (A.Name t) loc) in
   (match List.rev f.body with
-   | last :: _ when !falls = [] && f.returns = None && Hashtbl.mem Anys.names (Anys.Ends (!path, Anys.at at)) -> falls := [ returns_none last ]
+   (* (not one whose result has a type of its own, __str__'s: that it may reach its end is the error) *)
+   | last :: _ when !falls = [] && f.returns = None && not (is_method && dunder_ret f.fname <> None) && Hashtbl.mem Anys.names (Anys.Ends (!path, Anys.at at)) -> falls := [ returns_none last ]
    | _ -> ());
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
@@ -601,6 +602,12 @@ and is_enum_base (b : Hir.cls) = (b.cname = "Enum" && b.cmod = enum_module) || i
 let rec is_value_enum (c : Hir.cls) =
   match c.base with
   | Some b -> (b.cmod = enum_module && (b.cname = "IntEnum" || b.cname = "StrEnum")) || is_value_enum b
+  | None -> false
+
+(* Whether [c] is one of dynamic code below [kind], IntEnum or StrEnum *)
+let rec is_enum_of kind (c : Hir.cls) =
+  match c.base with
+  | Some b -> (b.cmod = enum_module && b.cname = kind) || is_enum_of kind b
   | None -> false
 
 (* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
