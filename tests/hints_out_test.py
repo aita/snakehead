@@ -52,8 +52,7 @@ ONLY_VM = {
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
-    **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_nested_fields"), UNION_FIELD),
-    "cases/recursion_limit_deep": UNION_FIELD,
+    "cases/threads_dataclass": UNION_FIELD,
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
