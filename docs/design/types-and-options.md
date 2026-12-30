@@ -254,8 +254,8 @@ code of the mode it was built in. The REPL, which has the compiler, checks and l
 - **Not taken**: both codes in every image (images and builds twice as large for every user, and a text that is no `snakehead` program has no second code anyway); a second, general body for each function,
   entered where a test fails (the same size, and two layouts of one class alive at once).
 - State is never carried over: the choice is made when a module is first imported, so no object of one form meets code of the other.
-- **The standard library keeps its modules' modes in the REPL**, as built-in functions are what they are: the library is shipped once for each of two configurations (check-cache.md, decided), not once more
-  for each mode. Proposed; section 13.
+- **[Decided]** (line 15) **The standard library keeps its modules' modes in the REPL**, as built-in functions are what they are: the library is shipped once for each of two configurations
+  (check-cache.md, decided), not once more for each mode. It is the one exception to line 7.
 - A program compiled to C++ that holds the VM to load modules (loading.md, 10) is no REPL: its images keep their mode.
 
 ## 10. Libraries and the build
@@ -378,6 +378,7 @@ In the order they came, as relayed (words that the dictation got wrong are writt
     in a `snakehead` REPL fails its import; images carry their tree; what a `snakehead` unit shows outside has written hints; a name without a hint that is given `0` and floats is a float.
 14. On check-cache.md's section 11: when the C++ is made is the mixture (10.3), dev at most 10% slower; the standard library's kept units are shipped for two configurations; third parties' packages as
     source alone; `snakehead prebuild`; `check`'s comparison with `ast` off by default; `app.exports` finds errors alone in 0.5.
+15. On the standard library in a `cpython` REPL: 「snakehead のまま」.
 
 How the earlier lines read now: 1 and 4 are the `cpython` mode, 4 word for word. 2, 3 and 5 are the `snakehead` mode, with line 8 saying that its `TypeError` is the border's alone, and line 5's "dynamic
 library" a module that is loaded. An earlier form of this note had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`), with tests as the program runs wherever
@@ -385,7 +386,7 @@ an unknown value met a hint; lines 6 to 8 replaced it.
 
 ## 13. Still open, with what is proposed
 
-None is urgent. The first six are this note's; the rest belong to notes it leans on.
+None is urgent, and the owner confirms them together before anything is built. The first five are this note's; the rest belong to notes it leans on.
 
 | | Question | Proposed |
 |---|---|---|
@@ -393,12 +394,11 @@ None is urgent. The first six are this note's; the rest belong to notes it leans
 | 2 | A list made by `cpython` code and given to a `snakehead` `list[int]` | tested there and held to it from then on, never copied (section 8), as dicts are today |
 | 3 | Release proving more than dev across units | yes: with section 8 nothing of meaning rests on it. trust-hints.md, 5, forbade it to keep results equal, which they now are without it |
 | 4 | `libs=` and `modules` renamed `c-libs=` and `cxx-modules=` | yes |
-| 5 | The standard library in a `cpython` REPL | its `snakehead` modules stay `snakehead` (section 9), which the two shipped configurations imply. To be confirmed, as it is an exception to line 7 |
-| 6 | The library's 49 dynamic modules | they are `cpython` modules; their public functions get hints one by one, so that `snakehead` programs get types from them. No decision needed, but it is work that the modes make visible |
-| 7 | A plug-in compiled against `app.exports`, after 0.5 | hints kept and calls made without a search by name, the image carrying the digest of each name it uses (check-cache.md, 8) |
-| 8 | Fixed widths as hints (section 7) | left as a declaration that wraps in `snakehead` and fails a `cpython` module's build; whether they become values of a type is integers.md's |
-| 9 | The unit is a directory (SC 12.2) | yes; with section 8 it is also what decides which names must have written hints, so it should be settled before those errors are built |
-| 10 | A unit built beforehand is always open (10.3) | yes, if check-cache.md's step 1 finds the library's text to be one for all programs |
+| 5 | The library's 49 dynamic modules | they are `cpython` modules; their public functions get hints one by one, so that `snakehead` programs get types from them. No decision needed, but it is work that the modes make visible |
+| 6 | A plug-in compiled against `app.exports`, after 0.5 | hints kept and calls made without a search by name, the image carrying the digest of each name it uses (check-cache.md, 8) |
+| 7 | Fixed widths as hints (section 7) | left as a declaration that wraps in `snakehead` and fails a `cpython` module's build; whether they become values of a type is integers.md's |
+| 8 | The unit is a directory (SC 12.2) | yes; with section 8 it is also what decides which names must have written hints, so it should be settled before those errors are built |
+| 9 | A unit built beforehand is always open (10.3) | yes, if check-cache.md's step 1 finds the library's text to be one for all programs |
 
 Settled by section 8, and no longer open in SC: its 12.1 (an unhinted public class) and its 6 (instances of unhinted public functions on the using side).
 
