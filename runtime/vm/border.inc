@@ -288,9 +288,18 @@ ClassOver* class_over(const VClass* c)
     return nullptr;
 }
 // (an object of a loaded module's class that derives from the program's is C++'s: derived.inc)
+#if SNAKEHEAD_VM_LOADING
 const VClass* derived_class(const Descriptor* d);
 const Func* derived_function(Object* self, const char* name);
-ClassOver* class_over(const Object* self) { return class_over(self->type->trace == trace_vobj ? class_of(self) : derived_class(descriptor_of(self))); }
+#else
+const VClass* derived_class(const Descriptor*) { return nullptr; }
+const Func* derived_function(Object*, const char*) { return nullptr; }
+#endif
+ClassOver* class_over(const Object* self)
+{
+    const VClass* const derived = derived_class(descriptor_of(self));
+    return class_over(derived != nullptr ? derived : class_of(self));
+}
 
 Any get_over(Object* self, const char* name)
 {

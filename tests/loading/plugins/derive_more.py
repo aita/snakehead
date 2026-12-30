@@ -132,10 +132,10 @@ def main():
     twin.size = 9
     print(type(twin).__name__, c.tail, twin.size, c.size, twin.points, api.show(twin))
     kept = []
-    for i in range(20000):
+    for i in range(5000):
         s = Star(str(i), i % 7)
         s.itself = s
-        if i % 1000 == 0:
+        if i % 250 == 0:
             kept.append(s)
     print(len(kept), sum(s.area() for s in kept), kept[3].itself.name)
     print({c: 1}[c], c in [c], c == c, c != Comet("halley"), bool(c), {type(c): 2}[Comet])

@@ -7563,7 +7563,8 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     const bool class_level = std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == name; });
                     if (class_level && !c->exception) {   // (on an object of the class that no __init__ ran on, as C.m() by name)
                         Few<Word> all(n);
-                        all[0] = wp(new_object(const_cast<VClass*>(c)));
+                        // (of a class below one of the program's it is not read: Syntax.Loaded.derived)
+                        all[0] = c->derived != nullptr ? wp(nullptr) : wp(new_object(const_cast<VClass*>(c)));
                         for (std::uint32_t i = 1; i < n; i++)
                             all[i] = x[i];
                         return dyn_call(own, &all[0], n, 1, kws);

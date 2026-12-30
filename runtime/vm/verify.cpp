@@ -418,6 +418,10 @@ struct Verifier {
         }
     }
     // (once the classes are known)
+    // Whether the class is one of which the VM makes another as the program runs, below one of the program's (Syntax.Loaded.derived,
+    // derived.inc): its methods are given that one's objects, so a value of the type may be any
+    static bool made_below(std::string_view link) { return link.substr(link.rfind('.') + 1).starts_with("_snk_own_"); }
+
     void settle_types()
     {
         const auto plain = [&](std::uint8_t tag, std::uint32_t a = 0) { return shape(Shape{tag, a, 0, {}, 0}); };
@@ -442,6 +446,10 @@ struct Verifier {
                 if (d.a >= classrefs.size())
                     refuse("a class out of range");
                 s.a = classrefs[d.a];
+                if (made_below(classes[s.a].link)) {
+                    types.push_back(s_any);
+                    continue;
+                }
                 break;
             case T_LIST: case T_TUPOF: case T_OPT: case T_DICT:
                 s.a = types[d.a];
@@ -942,6 +950,13 @@ struct Verifier {
         ok();
     }
 
+    // Whether the function is a method of such a class (made_below)
+    bool takes_any(std::string_view name) const
+    {
+        const std::size_t dot = name.rfind('.');
+        return dot != std::string_view::npos && class_named.find(name.substr(0, dot)) != class_named.end() && made_below(name.substr(0, dot));
+    }
+
     void settle_functions()
     {
         for (std::size_t i = 0; i < fns.size(); i++) {
@@ -952,6 +967,10 @@ struct Verifier {
                 f.regtypes[reg] = type1(t);
             for (std::uint32_t j = 0; j < f.nparams; j++) {
                 f.ptypes.push_back(type1(raw.ptypes[j]));
+                if (j == 0 && takes_any(f.name)) {
+                    f.ptypes.back() = f.regtypes[0] = s_any;
+                    continue;
+                }
                 if (f.ptypes.back() == nothing)   // (dynamic code cannot pass it: only what the registers say)
                     f.ptypes.back() = f.regtypes[j];
                 if (f.ptypes.back() == nothing && j == 0)   // (a method's object, as its name says: settle_classes looks at the others)

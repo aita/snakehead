@@ -282,7 +282,10 @@ void retype(Object* o, const snakehead::gc::Type* t) { snakehead::store(o->type,
 // class NAME(base): `own`
 Word derive_class(Word own_type, Word base, const std::string& name, const std::string& abstract)
 {
-    const VClass* const own = class_named(type_of_box(own_type));
+    // (an image from outside may say anything: only a class whose methods the check takes as those of any object, verify.cpp's takes_any)
+    const VClass* const own = is_typebox(own_type) ? class_named(type_of_box(own_type)) : nullptr;
+    if (own == nullptr || own->derived != nullptr || own->image == nullptr || !own->image->loaded || !std::string_view(own->link).substr(own->link.rfind('.') + 1).starts_with("_snk_own_"))
+        return throw_refused<TypeError>("class " + name + ": it has no body of its own (Snakehead)"), Word();
     if (!is_typebox(base))
         return throw_refused<TypeError>("class " + name + ": its base is a '" + any_type_name(base) + "', no class"), Word();
     const Descriptor* const b = type_of_box(base);
@@ -584,6 +587,8 @@ Word above_call(Word cls, Word self, const std::string& name, Word args, Word kw
     const Derived* const k = class_of_super(cls, self);
     if (k == nullptr)
         return Word();
+    if (!is_tuple_w(args))
+        return throw_refused<TypeError>("super()." + name + "(...): its arguments are no tuple (Snakehead)"), Word();
     const auto given = static_cast<std::uint32_t>(tuple_size(args.p));
     const Word names = dyn_aslist(kws);
     if (raised())
@@ -596,7 +601,11 @@ Word above_call(Word cls, Word self, const std::string& name, Word args, Word kw
         x[1 + i] = fields_of(args.p)[i];
     for (std::uint32_t i = 0; i < named; i++) {
         const Word key = any_of_element(names.p, i);
+        if (any_kind(key) != A_OBJ || key.p == nullptr || key.p->type != &StrObject::gc_type)
+            return throw_text<TypeError>("keywords must be strings"), Word();
         x[1 + given + i] = dyn_getitem(kws, key);
+        if (raised())
+            return Word();
         by_name.push_back(as_str(key).view());   // (the dict keeps it)
     }
     const auto n = static_cast<std::uint32_t>(x.size());

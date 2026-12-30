@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-from inv import *
+import queue
 
 
 def test_x():
-    assert 1 == 1
+    assert queue.Queue().empty()

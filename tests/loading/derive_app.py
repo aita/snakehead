@@ -14,3 +14,4 @@ for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors",
 for s in derive_api.shapes:
     print(derive_api.show(s), type(s).__name__, isinstance(s, derive_api.Square))
 print(derive_api.largest().name)
+print(repr(importlib.import_module("derive_shapes")).split(" from ")[0], str(derive_api.shapes[-1]))
