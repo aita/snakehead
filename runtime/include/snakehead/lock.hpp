@@ -31,7 +31,7 @@ struct ListNote {
     std::uint64_t stamp = ~std::uint64_t{0};
     const void* data = nullptr;
     std::int64_t size = 0;
-    operator bool() const { return unshared; }
+    SNAKEHEAD_INLINE operator bool() const { return unshared; }
 };
 
 #if defined(SNAKEHEAD_THREADS)

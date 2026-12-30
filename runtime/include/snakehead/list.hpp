@@ -635,12 +635,12 @@ public:
             return {};
         return now;
     }
-    SNAKEHEAD_INLINE bool read_seen(const Seen& seen, std::int64_t at, typename Slot::type& out) const
+    SNAKEHEAD_INLINE bool read_seen(const Seen& seen, std::int64_t at, void* out) const
     {
         if (static_cast<std::uint64_t>(at) >= static_cast<std::uint64_t>(seen.size)
             || detail::stamp_of(o_->lock_word, std::memory_order_acquire) != seen.stamp) [[unlikely]]
             return false;
-        out = detail::load_word_after(static_cast<const typename Slot::type*>(seen.data)[at]);
+        ::new (out) typename Slot::type(detail::load_word_after(static_cast<const typename Slot::type*>(seen.data)[at]));
         return detail::stamp_of(o_->lock_word, std::memory_order_relaxed) == seen.stamp;
     }
     template <class I>
@@ -660,9 +660,9 @@ public:
     }
     SNAKEHEAD_INLINE bool item_seen(Seen& seen, std::int64_t at, T& out) const
     {
-        typename Slot::type slot;
+        alignas(typename Slot::type) unsigned char slot[sizeof(typename Slot::type)];
         if (read_seen(seen, at, slot)) {
-            out = Slot::get(slot);
+            out = Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(slot)));
             return true;
         }
         const bool there = item_read(at, out);
@@ -1537,9 +1537,9 @@ public:
             if (!o_->type.may_be_shared())
                 return false;
             if constexpr (notes) {
-                typename Slot::type slot;
+                alignas(typename Slot::type) unsigned char slot[sizeof(typename Slot::type)];
                 if (list(o_, detail::Adopt{}).read_seen(seen_, static_cast<std::int64_t>(i_), slot)) [[likely]] {
-                    ::new (static_cast<void*>(at_)) typename Slot::type(slot);
+                    std::memcpy(at_, slot, sizeof slot);
                     return filled_ = true;
                 }
                 const bool there = next_apart();

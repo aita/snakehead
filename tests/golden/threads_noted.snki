@@ -8,6 +8,7 @@ class Data: heap
   field xs: list[int]
   field names: list[str]
   field cells: list[Cell]
+  field flags: list[bool]
   field turn: list[int]
   def __init__() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def grow(xs: list[int], by: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
@@ -21,4 +22,4 @@ def nothing() -> None: noalloc
 def all_of_it(d: Data) -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
-cpp-interface 25114db3d1700b27cc9734688b5b7f32
+cpp-interface 680938459e990106d13db9d0b434de18

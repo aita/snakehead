@@ -14,6 +14,7 @@ class Data:
         self.xs: list[int] = list(range(20))
         self.names: list[str] = [str(i) for i in range(20)]
         self.cells: list[Cell] = [Cell(i) for i in range(20)]
+        self.flags: list[bool] = [i % 3 == 0 for i in range(20)]
         self.turn: list[int] = list(range(64))
 
 
@@ -81,6 +82,13 @@ def steps(d: Data) -> int:
             d.names.append(name + str(i))
         elif i % 3 == 0:
             d.names.pop()
+    flags = d.flags
+    for i in range(40):
+        if flags[i]:
+            total += 1
+        flags.append(flags[len(flags) - 1] != flags[i])
+    for f in flags:
+        total += 2 if f else 0
     for c in d.cells:
         total += c.n
         if len(d.cells) < 3000:

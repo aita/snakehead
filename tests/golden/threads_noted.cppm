@@ -47,6 +47,7 @@ struct Data : Object {
     list<Int> xs{};
     list<str> names{};
     list<Cell*> cells{};
+    list<bool> flags{};
     list<Int> turn{};
 
     // L13: def __init__(self) -> None:
@@ -60,36 +61,36 @@ inline list<str> WRONG = list<str>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline ::snk::threading::Event* STOP{};
 
-// L24: def grow(xs: list[int], by: int) -> None:
+// L25: def grow(xs: list[int], by: int) -> None:
 void grow(list<Int> xs, Int by);
 
-// L29: def shrink(xs: list[int], to: int) -> None:
+// L30: def shrink(xs: list[int], to: int) -> None:
 void shrink(list<Int> xs, Int to);
 
-// L34: def walk_and_change(d: Data) -> list[int]:
+// L35: def walk_and_change(d: Data) -> list[int]:
 // The list changed by this thread under the loop that reads it by index.
 list<Int> walk_and_change(Data* d);
 
-// L54: def end_of_list(d: Data) -> str:
+// L55: def end_of_list(d: Data) -> str:
 // An index that a change left outside.
 str end_of_list(Data* d);
 
-// L71: def steps(d: Data) -> int:
+// L72: def steps(d: Data) -> int:
 // `for x in xs` where the body changes xs, and strings and objects made anew under it.
 Int steps(Data* d);
 
-// L92: def other(d: Data, stop: threading.Event) -> None:
+// L100: def other(d: Data, stop: threading.Event) -> None:
 // Turns the list round, makes it longer and shorter: it always holds 0 to 63 in some turn, and
 //         maybe -1 after them.
 void other(Data* d, ::snk::threading::Event* stop);
 
-// L108: def beside(d: Data) -> None:
+// L116: def beside(d: Data) -> None:
 void beside(Data* d);
 
-// L123: def nothing() -> None:
+// L131: def nothing() -> None:
 SNK_SMALL void nothing();
 
-// L127: def all_of_it(d: Data) -> None:
+// L135: def all_of_it(d: Data) -> None:
 void all_of_it(Data* d);
 
 // The module variables that hold references: roots of the collector.
