@@ -54,6 +54,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 constexpr double e = 2.718281828459045;
 
@@ -116,6 +117,12 @@ SNK_SMALL Int _bit_length(Int n);
 }  // namespace snk::math
 
 export namespace snk::math {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

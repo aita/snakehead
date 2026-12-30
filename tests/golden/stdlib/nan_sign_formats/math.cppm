@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 }  // namespace snk::math
 
@@ -49,6 +50,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L444: def copysign(x: float, y: float, /) -> float:
 // Return a float with the magnitude (absolute value) of x but the sign of y.
@@ -56,6 +58,12 @@ inline double nan{};
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
 SNK_SMALL double copysign(double x, double y);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

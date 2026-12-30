@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 }  // namespace snk::math
 
@@ -49,6 +50,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L365: def gamma(x: float, /) -> float:
 // Gamma function at x.
@@ -57,6 +59,12 @@ SNK_SMALL double gamma(double x);
 // L371: def lgamma(x: float, /) -> float:
 // Natural logarithm of absolute value of Gamma function at x.
 SNK_SMALL double lgamma(double x);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

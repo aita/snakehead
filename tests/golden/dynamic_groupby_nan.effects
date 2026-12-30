@@ -2,9 +2,9 @@
 [../../stdlib/_dyn_itertools.py]
 _Groups.__init__: noraise; noalloc
 _Groups.advance: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything
-_Groups.in_group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 runs a dynamic operation, which may do anything
-_grouper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 is a generator, whose call allocates its frame
-groupby: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 132 is a generator, whose call allocates its frame
+_Groups.in_group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 124 runs a dynamic operation, which may do anything
+_grouper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 127 is a generator, whose call allocates its frame
+groupby: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 [dynamic_groupby_nan.py]
 Never.__eq__: noraise; noalloc

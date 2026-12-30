@@ -55,7 +55,7 @@ struct partial : Object {
     // L146: def __call__(self, /, *args, **keywords):
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords);
 
-    // L151: def __repr__(self):
+    // L157: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;

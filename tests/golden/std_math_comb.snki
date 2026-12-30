@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_math_comb (std_math_comb.py)
+imports math
+def $init() -> None: may raise ValueError, NameError, MemoryError, IndexError, KeyboardInterrupt, AssertionError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, NameError, MemoryError, IndexError, KeyboardInterrupt, AssertionError, RecursionError; may allocate
+cpp-interface 49af4825496f6ae11c33a9e20fe4ef08

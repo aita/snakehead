@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 }  // namespace snk::math
 
@@ -49,8 +50,15 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 constexpr double pi = 3.141592653589793;
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

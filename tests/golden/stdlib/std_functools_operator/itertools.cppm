@@ -224,19 +224,19 @@ template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", 
 
 namespace snk::itertools {
 
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
+// L402: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L377: for x in it:
+    // L403: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_DROP(generator_1, x); SNK_CHECK(403);
     return list<T>();
 }
 

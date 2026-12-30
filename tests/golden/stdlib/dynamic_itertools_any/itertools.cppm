@@ -55,7 +55,7 @@ Int _size(Int n);
 template <class T> bool _advance(Iterator<T>* it);
 template <class T> list<T> _take(Iterator<T>* it);
 
-// L430: class _TeeData[T]:
+// L456: class _TeeData[T]:
 // The elements tee()'s iterators have read, each kept until every iterator has it (here:
 // kept; CPython frees them in links of 57).
 template <class T>
@@ -561,14 +561,15 @@ template <class T> const py::GcType _batched<T>::gc_type{sizeof(_batched<T>),
 template <class T> const py::Descriptor _batched<T>::descriptor{"_batched", nullptr,
         &_batched<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_batched<T>>};
 
-// L347: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+// L358: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _islice final : Generator<T, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
@@ -577,14 +578,33 @@ struct _islice final : Generator<T, py::NoneType, py::NoneType> {
     Int stop;
     Int step;
     Int taken;
+    T x = snakehead::unset<T>();
     Int at;
-    bool skipped;
-    list<T> found;
+    bool more;
     Int old;
     bool _advance_1;
-    list<T> _take_1;
+    bool _advance_2;
+    bool returning = false;
+    Iterator<T>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+    Iterator<T>* generator_2 = nullptr;
+    int tstate_2 = 0;
+    BaseException* hexc_2 = nullptr;
+    Iterator<T>* generator_3 = nullptr;
+    int tstate_3 = 0;
+    BaseException* hexc_3 = nullptr;
 
     _islice(Iterator<T>* it, Int start, Int stop, Int step);
+
+    // L367: for: the body, to its next yield (false when it ends)
+    bool body_1(T& out);
+
+    // L370: for: the body, to its next yield (false when it ends)
+    bool body_2(T& out);
+
+    // L379: for: the body, to its next yield (false when it ends)
+    bool body_3(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -595,6 +615,9 @@ struct _islice final : Generator<T, py::NoneType, py::NoneType> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -607,6 +630,95 @@ template <class T> _islice<T>::_islice(Iterator<T>* it, Int start, Int stop, Int
 {
 }
 
+// L367: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            // L368: yield x
+            out = x;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L370: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_2(T& out)
+{
+    switch (tstate_2) {
+    case 0:
+        while (generator_2->next(x)) {
+            taken += 1;
+            // L372: yield x
+            out = x;
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            if (taken >= stop) {
+                returning = true;
+                tstate_2 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
+    }
+    tstate_2 = 0;
+    return false;
+}
+
+// L379: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_3(T& out)
+{
+    switch (tstate_3) {
+    case 0:
+        while (generator_3->next(x)) {
+            taken += 1;
+            old = at;
+            at += step;
+            if (at < old || stop != -1 && at > stop) {
+                at = stop;
+            }
+            // L385: yield x
+            out = x;
+            tstate_3 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_3 = 0;
+                return false;
+            }
+            more = true;
+            break;
+        }
+        if (py::raised()) {
+            tstate_3 = 0;
+            return false;
+        }
+    }
+    tstate_3 = 0;
+    return false;
+}
+
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool _islice<T>::snk_h_step(T& out)
 {
@@ -617,40 +729,68 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         taken = 0;
+        while (taken < start) {
+            // L362: if not _advance(it):
+            //           return
+            _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+            if (!_advance_1) {
+                state = -1;
+                return false;
+            }
+            taken += 1;
+        }
+        if (step == 1) {
+            if (stop == -1) {
+                // L367: for x in it:
+                generator_1 = it;
+            case 1:;
+                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                    state = 1;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+            } else if (taken < stop) {
+                // L370: for x in it:
+                generator_2 = it;
+            case 2:;
+                if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+                    state = 2;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+                if (returning) {
+                    state = -1;
+                    return false;
+                }
+            }
+            state = -1;
+            return false;
+        }
         at = start;
-        while (true) {
+        while (stop == -1 || taken < stop) {
+            more = false;
+            // L379: for x in it:
+            generator_3 = it;
+        case 3:;
+            if (py::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
+                state = 3;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+            if (!more) {
+                state = -1;
+                return false;
+            }
             while (taken < at) {
-                // L353: skipped = _advance(it)
-                _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
-                skipped = _advance_1;
-                if (!skipped) {
+                // L391: if not _advance(it):
+                //           return
+                _advance_2 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+                if (!_advance_2) {
                     state = -1;
                     return false;
                 }
                 taken += 1;
             }
-            if (stop != -1 && taken >= stop) {
-                state = -1;
-                return false;
-            }
-            // L359: found = _take(it)
-            _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
-            found = _take_1;
-            if (py::len(found) == 0) {
-                state = -1;
-                return false;
-            }
-            taken += 1;
-            old = at;
-            at += step;
-            if (at < old || stop != -1 && at > stop) {
-                at = stop;
-            }
-            // L367: yield found[0]
-            out = found.unchecked(0);  SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -675,6 +815,15 @@ template <class T> bool _islice<T>::next(T& out)
     return yielded_;
 }
 
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void _islice<T>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hexc_2 = nullptr;
+    hexc_3 = nullptr;
+}
+
 template <class T> void _islice<T>::trace_fields(py::Tracer& t) const
 {
     Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
@@ -683,16 +832,27 @@ template <class T> void _islice<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->stop);
     py::trace(t, this->step);
     py::trace(t, this->taken);
+    py::trace(t, this->x);
     py::trace(t, this->at);
-    py::trace(t, this->skipped);
-    py::trace(t, this->found);
+    py::trace(t, this->more);
     py::trace(t, this->old);
     py::trace(t, this->_advance_1);
-    py::trace(t, this->_take_1);
+    py::trace(t, this->_advance_2);
+    py::trace(t, this->returning);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->generator_2);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->generator_3);
+    py::trace(t, this->tstate_3);
+    py::trace(t, this->hexc_3);
 }
 
 template <class T> const py::GcType _islice<T>::gc_type{sizeof(_islice<T>),
-        &py::trace_object<_islice<T>>, nullptr, true, 0, &_islice<T>::descriptor};
+        &py::trace_object<_islice<T>>, nullptr, true, 0, &_islice<T>::descriptor, nullptr, false,
+        nullptr, &py::keep_suspended<_islice<T>>};
 template <class T> const py::Descriptor _islice<T>::descriptor{"_islice", nullptr,
         &_islice<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_islice<T>>};
 
@@ -700,7 +860,7 @@ template <class T> const py::Descriptor _islice<T>::descriptor{"_islice", nullpt
 
 export namespace snk::itertools {
 
-// L382: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+// L408: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
 // Return an iterator of overlapping pairs taken from the input iterator.
 //
 // s -> (s0,s1), (s1,s2), (s2, s3), ...
@@ -727,7 +887,7 @@ struct pairwise final : Generator<std::pair<T, T>, py::NoneType, py::NoneType> {
 
     explicit pairwise(Iterator<T>* iterable);
 
-    // L392: for: the body, to its next yield (false when it ends)
+    // L418: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<T, T>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -748,13 +908,13 @@ struct pairwise final : Generator<std::pair<T, T>, py::NoneType, py::NoneType> {
 
 template <class T> pairwise<T>::pairwise(Iterator<T>* iterable) : iterable(iterable) {}
 
-// L392: for: the body, to its next yield (false when it ends)
+// L418: for: the body, to its next yield (false when it ends)
 template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(b)) {
-            // L393: yield (a, b)
+            // L419: yield (a, b)
             out = std::pair<T, T>{a, b};
             tstate_1 = 1;
             return true;
@@ -784,7 +944,7 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
         return py::detail::already_running();
     case 0:
         it = iterable;
-        // L388: first = _take(it)
+        // L414: first = _take(it)
         _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
         first = _take_1;
         if (py::len(first) == 0) {
@@ -792,7 +952,7 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
             return false;
         }
         a = first.unchecked(0);
-        // L392: for b in it:
+        // L418: for b in it:
         generator_1 = it;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -854,7 +1014,7 @@ template <class T> const py::Descriptor pairwise<T>::descriptor{"pairwise", null
 
 namespace snk::itertools {
 
-// L488: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+// L514: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
@@ -870,25 +1030,35 @@ struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     list<list<T>> pools;
     Int _;
     list<T> p;
-    list<list<T>> result;
-    list<T> pool;
-    list<list<T>> grown;
-    list<T> x;
+    std::int64_t n = 0;
+    list<T> last;
+    T x = snakehead::unset<T>();
     T y = snakehead::unset<T>();
-    list<T> prod;
+    std::int64_t snk_h_v_ZuZu530_9 = 0;
+    list<Int> snk_h_comp_530_9;
+    list<Int> at;
+    list<T> snk_h_v_p_531_13;
+    list<T> snk_h_comp_531_13;
+    list<T> result;
+    std::int64_t i = 0;
+    list<T> pool;
     Int _from_1;
     Int _to_1;
     py::RangeLoop<true> _range_1;
     list<list<T>> p_seq_1;
     py::iterator_of<list<list<T>>> p_it_1;
-    list<list<T>> pool_seq_1;
-    py::iterator_of<list<list<T>>> pool_it_1;
-    list<list<T>> x_seq_1;
-    py::iterator_of<list<list<T>>> x_it_1;
+    list<list<T>> p_seq_2;
+    py::iterator_of<list<list<T>>> p_it_2;
+    list<T> x_seq_1;
+    py::iterator_of<list<T>> x_it_1;
     list<T> y_seq_1;
     py::iterator_of<list<T>> y_it_1;
-    list<list<T>> prod_seq_1;
-    py::iterator_of<list<list<T>>> prod_it_1;
+    list<list<T>> snk_h_v_p_531_13_seq_1;
+    py::iterator_of<list<list<T>>> snk_h_v_p_531_13_it_1;
+    T item_1 = snakehead::unset<T>();
+    Int item_2;
+    T item_3 = snakehead::unset<T>();
+    T item_4 = snakehead::unset<T>();
 
     _product(list<list<T>> given, Int repeat);
 
@@ -933,38 +1103,110 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
                 pools.append(p);
             }
         }
-        result = list<list<T>>{list<T>()};
-        pool_seq_1 = pools;
-        pool_it_1 = pool_seq_1.begin();
-        while (pool_it_1 != pool_seq_1.end()) {
-            pool = *pool_it_1;
-            ++pool_it_1;
-            grown = list<list<T>>();
-            x_seq_1 = result;
+        p_seq_2 = pools;
+        p_it_2 = p_seq_2.begin();
+        while (p_it_2 != p_seq_2.end()) {
+            p = *p_it_2;
+            ++p_it_2;
+            if (py::len(p) == 0) {
+                state = -1;
+                return false;
+            }
+        }
+        n = py::len(pools).value();
+        if (n == 2) {
+            last = pools.unchecked(1);
+            x_seq_1 = pools.unchecked(0);
             x_it_1 = x_seq_1.begin();
             while (x_it_1 != x_seq_1.end()) {
                 x = *x_it_1;
                 ++x_it_1;
-                y_seq_1 = pool;
+                y_seq_1 = last;
                 y_it_1 = y_seq_1.begin();
                 while (y_it_1 != y_seq_1.end()) {
                     y = *y_it_1;
                     ++y_it_1;
-                    grown.append(x + list<T>{y});
+                    // L527: yield _as_tuple(x, y)
+                    out = itertools::_as_tuple<T>(tuple_of<T>{x, y});  SNK_KEEP(out);
+                    state = 1;
+                    return true;
+                case 1:;  SNK_LEAVE_PASS();
                 }
             }
-            result = grown;
+            state = -1;
+            return false;
         }
-        prod_seq_1 = result;
-        prod_it_1 = prod_seq_1.begin();
-        while (prod_it_1 != prod_seq_1.end()) {
-            prod = *prod_it_1;
-            ++prod_it_1;
-            // L501: yield _as_tuple(*prod)
-            out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(prod)));  SNK_KEEP(out);
-            state = 1;
+        snk_h_comp_530_9 = list<Int>();
+        for (snk_h_v_ZuZu530_9 = 0; snk_h_v_ZuZu530_9 < n; snk_h_v_ZuZu530_9++) {
+            snk_h_comp_530_9.append(0);
+        }
+        at = snk_h_comp_530_9;
+        snk_h_comp_531_13 = list<T>();
+        snk_h_v_p_531_13_seq_1 = pools;
+        snk_h_v_p_531_13_it_1 = snk_h_v_p_531_13_seq_1.begin();
+        while (snk_h_v_p_531_13_it_1 != snk_h_v_p_531_13_seq_1.end()) {
+            snk_h_v_p_531_13 = *snk_h_v_p_531_13_it_1;
+            ++snk_h_v_p_531_13_it_1;
+            // L531: [p[0] for p in pools]
+            item_1 = py::unfilled<T>();
+            if (!snk_h_v_p_531_13.item(0, item_1)) {
+                state = -1;
+                return py::raised_out(this);
+            }
+            snk_h_comp_531_13.append(item_1);  SNK_LEAVE_PASS();
+        }
+        result = snk_h_comp_531_13;
+        while (true) {
+            // L533: yield _as_tuple(*result)
+            out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));  SNK_KEEP(out);
+            state = 2;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 2:;  SNK_LEAVE_PASS();
+            i = n - 1;
+            while (i >= 0) {
+                pool = pools.unchecked(i);
+                // L537: at[i] += 1
+                item_2 = Int{};
+                if (!at.item(i, item_2)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                if (!at.put(i, item_2 + 1)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                if (at.unchecked(i) < py::len(pool)) {
+                    // L539: result[i] = pool[at[i]]
+                    item_3 = py::unfilled<T>();
+                    if (!pool.item(at.unchecked(i), item_3)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                    if (!result.put(i, item_3)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                            SNK_LEAVE_PASS();
+                    break;
+                }
+                at.set_unchecked(i, 0);
+                // L542: result[i] = pool[0]
+                item_4 = py::unfilled<T>();
+                if (!pool.item(0, item_4)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                if (!result.put(i, item_4)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                        SNK_LEAVE_PASS();
+                i -= 1;
+            }
+            if (i < 0) {
+                state = -1;
+                return false;
+            }
         }
     }
     state = -1;
@@ -997,25 +1239,35 @@ template <class T> void _product<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->pools);
     py::trace(t, this->_);
     py::trace(t, this->p);
-    py::trace(t, this->result);
-    py::trace(t, this->pool);
-    py::trace(t, this->grown);
+    py::trace(t, this->n);
+    py::trace(t, this->last);
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->prod);
+    py::trace(t, this->snk_h_v_ZuZu530_9);
+    py::trace(t, this->snk_h_comp_530_9);
+    py::trace(t, this->at);
+    py::trace(t, this->snk_h_v_p_531_13);
+    py::trace(t, this->snk_h_comp_531_13);
+    py::trace(t, this->result);
+    py::trace(t, this->i);
+    py::trace(t, this->pool);
     py::trace(t, this->_from_1);
     py::trace(t, this->_to_1);
     py::trace(t, this->_range_1);
     py::trace(t, this->p_seq_1);
     py::trace(t, this->p_it_1);
-    py::trace(t, this->pool_seq_1);
-    py::trace(t, this->pool_it_1);
+    py::trace(t, this->p_seq_2);
+    py::trace(t, this->p_it_2);
     py::trace(t, this->x_seq_1);
     py::trace(t, this->x_it_1);
     py::trace(t, this->y_seq_1);
     py::trace(t, this->y_it_1);
-    py::trace(t, this->prod_seq_1);
-    py::trace(t, this->prod_it_1);
+    py::trace(t, this->snk_h_v_p_531_13_seq_1);
+    py::trace(t, this->snk_h_v_p_531_13_it_1);
+    py::trace(t, this->item_1);
+    py::trace(t, this->item_2);
+    py::trace(t, this->item_3);
+    py::trace(t, this->item_4);
 }
 
 template <class T> const py::GcType _product<T>::gc_type{sizeof(_product<T>),
@@ -1023,7 +1275,7 @@ template <class T> const py::GcType _product<T>::gc_type{sizeof(_product<T>),
 template <class T> const py::Descriptor _product<T>::descriptor{"_product", nullptr,
         &_product<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_product<T>>};
 
-// L519: def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+// L563: def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
@@ -1037,53 +1289,51 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     list<T> pool;
     Int r;
     std::int64_t n = 0;
-    std::int64_t snk_h_v_i_524_14 = 0;
-    list<Int> snk_h_comp_524_14;
+    std::int64_t snk_h_v_i_568_14 = 0;
+    list<Int> snk_h_comp_568_14;
     list<Int> indices;
-    std::int64_t snk_h_v_i_525_13 = 0;
-    list<Int> snk_h_comp_525_13;
+    std::int64_t snk_h_v_i_569_13 = 0;
+    list<Int> snk_h_comp_569_13;
     list<Int> cycles;
-    std::int64_t snk_h_v_k_526_21 = 0;
-    list<T> snk_h_comp_526_21;
+    std::int64_t snk_h_v_k_570_13 = 0;
+    list<T> snk_h_comp_570_13;
+    list<T> result;
     bool found;
     Int i;
     Int moved;
     std::int64_t k = 0;
     Int j;
     Int swapped;
-    std::int64_t snk_h_v_k_542_33 = 0;
-    list<T> snk_h_comp_542_33;
-    Int snk_h_v_i_525_13_from_1;
-    Int snk_h_v_i_525_13_to_1;
-    std::int64_t snk_h_v_i_525_13_a_1;
-    std::int64_t snk_h_v_i_525_13_b_1;
-    bool snk_h_v_i_525_13_cut_1;
-    Int snk_h_v_k_526_21_from_1;
-    Int snk_h_v_k_526_21_to_1;
-    std::int64_t snk_h_v_k_526_21_a_1;
-    std::int64_t snk_h_v_k_526_21_b_1;
-    bool snk_h_v_k_526_21_cut_1;
-    T item_1 = snakehead::unset<T>();
+    Int snk_h_v_i_569_13_from_1;
+    Int snk_h_v_i_569_13_to_1;
+    std::int64_t snk_h_v_i_569_13_a_1;
+    std::int64_t snk_h_v_i_569_13_b_1;
+    bool snk_h_v_i_569_13_cut_1;
+    Int snk_h_v_k_570_13_from_1;
+    Int snk_h_v_k_570_13_to_1;
+    std::int64_t snk_h_v_k_570_13_a_1;
+    std::int64_t snk_h_v_k_570_13_b_1;
+    bool snk_h_v_k_570_13_cut_1;
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
-    Int item_2;
+    Int item_1;
+    Int item_4;
     Int item_5;
+    Int k_from_2;
+    Int k_to_2;
+    std::int64_t k_a_2;
+    std::int64_t k_b_2;
+    bool k_cut_2;
     Int item_6;
-    Int snk_h_v_k_542_33_from_1;
-    Int snk_h_v_k_542_33_to_1;
-    std::int64_t snk_h_v_k_542_33_a_1;
-    std::int64_t snk_h_v_k_542_33_b_1;
-    bool snk_h_v_k_542_33_cut_1;
-    Int item_7;
-    T item_8 = snakehead::unset<T>();
-    Int item_3;
+    T item_7 = snakehead::unset<T>();
+    Int item_2;
     Int k_from_1;
     Int k_to_1;
     std::int64_t k_a_1;
     std::int64_t k_b_1;
     bool k_cut_1;
-    Int item_4;
+    Int item_3;
 
     _permutations(list<T> pool, Int r);
 
@@ -1116,49 +1366,45 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_524_14 = list<Int>();
-        for (snk_h_v_i_524_14 = 0; snk_h_v_i_524_14 < n; snk_h_v_i_524_14++) {
-            snk_h_comp_524_14.append(py::small(snk_h_v_i_524_14));
+        snk_h_comp_568_14 = list<Int>();
+        for (snk_h_v_i_568_14 = 0; snk_h_v_i_568_14 < n; snk_h_v_i_568_14++) {
+            snk_h_comp_568_14.append(py::small(snk_h_v_i_568_14));
         }
-        indices = snk_h_comp_524_14;
-        snk_h_comp_525_13 = list<Int>();
-        // L525: [n - i for i in range(r)]
-        snk_h_v_i_525_13_from_1 = Int(0);
-        snk_h_v_i_525_13_to_1 = r;
-        snk_h_v_i_525_13_a_1 = 0;
-        snk_h_v_i_525_13_b_1 = 0;
-        snk_h_v_i_525_13_cut_1 = false;
-        py::range_bounds(snk_h_v_i_525_13_from_1, snk_h_v_i_525_13_to_1, 1, snk_h_v_i_525_13_a_1,
-                snk_h_v_i_525_13_b_1, nullptr, &snk_h_v_i_525_13_cut_1);
-        for (snk_h_v_i_525_13 = snk_h_v_i_525_13_a_1;
-                snk_h_v_i_525_13 < snk_h_v_i_525_13_b_1 || py::range_cut(snk_h_v_i_525_13_cut_1);
-                snk_h_v_i_525_13++) {
-            snk_h_comp_525_13.append(py::small(n - snk_h_v_i_525_13));
-        }
-                SNK_LEAVE_PASS();
-        cycles = snk_h_comp_525_13;
-        // L526: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-        snk_h_comp_526_21 = list<T>();
-        snk_h_v_k_526_21_from_1 = Int(0);
-        snk_h_v_k_526_21_to_1 = r;
-        snk_h_v_k_526_21_a_1 = 0;
-        snk_h_v_k_526_21_b_1 = 0;
-        snk_h_v_k_526_21_cut_1 = false;
-        py::range_bounds(snk_h_v_k_526_21_from_1, snk_h_v_k_526_21_to_1, 1, snk_h_v_k_526_21_a_1,
-                snk_h_v_k_526_21_b_1, nullptr, &snk_h_v_k_526_21_cut_1);
-        for (snk_h_v_k_526_21 = snk_h_v_k_526_21_a_1;
-                snk_h_v_k_526_21 < snk_h_v_k_526_21_b_1 || py::range_cut(snk_h_v_k_526_21_cut_1);
-                snk_h_v_k_526_21++) {
-            item_1 = py::unfilled<T>();
-            if (!pool.item(indices.unchecked(snk_h_v_k_526_21), item_1)) {
-                state = -1;
-                return py::raised_out(this);
-            }
-            snk_h_comp_526_21.append(item_1);  SNK_LEAVE_PASS();
+        indices = snk_h_comp_568_14;
+        snk_h_comp_569_13 = list<Int>();
+        // L569: [n - i for i in range(r)]
+        snk_h_v_i_569_13_from_1 = Int(0);
+        snk_h_v_i_569_13_to_1 = r;
+        snk_h_v_i_569_13_a_1 = 0;
+        snk_h_v_i_569_13_b_1 = 0;
+        snk_h_v_i_569_13_cut_1 = false;
+        py::range_bounds(snk_h_v_i_569_13_from_1, snk_h_v_i_569_13_to_1, 1, snk_h_v_i_569_13_a_1,
+                snk_h_v_i_569_13_b_1, nullptr, &snk_h_v_i_569_13_cut_1);
+        for (snk_h_v_i_569_13 = snk_h_v_i_569_13_a_1;
+                snk_h_v_i_569_13 < snk_h_v_i_569_13_b_1 || py::range_cut(snk_h_v_i_569_13_cut_1);
+                snk_h_v_i_569_13++) {
+            snk_h_comp_569_13.append(py::small(n - snk_h_v_i_569_13));
         }
                 SNK_LEAVE_PASS();
-        out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(snk_h_comp_526_21)));
-                SNK_KEEP(out);
+        cycles = snk_h_comp_569_13;
+        snk_h_comp_570_13 = list<T>();
+        // L570: [pool[k] for k in range(r)]
+        snk_h_v_k_570_13_from_1 = Int(0);
+        snk_h_v_k_570_13_to_1 = r;
+        snk_h_v_k_570_13_a_1 = 0;
+        snk_h_v_k_570_13_b_1 = 0;
+        snk_h_v_k_570_13_cut_1 = false;
+        py::range_bounds(snk_h_v_k_570_13_from_1, snk_h_v_k_570_13_to_1, 1, snk_h_v_k_570_13_a_1,
+                snk_h_v_k_570_13_b_1, nullptr, &snk_h_v_k_570_13_cut_1);
+        for (snk_h_v_k_570_13 = snk_h_v_k_570_13_a_1;
+                snk_h_v_k_570_13 < snk_h_v_k_570_13_b_1 || py::range_cut(snk_h_v_k_570_13_cut_1);
+                snk_h_v_k_570_13++) {
+            snk_h_comp_570_13.append(pool.unchecked(snk_h_v_k_570_13));  SNK_LEAVE_PASS();
+        }
+                SNK_LEAVE_PASS();
+        result = snk_h_comp_570_13;
+        // L571: yield _as_tuple(*result)
+        out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
@@ -1168,25 +1414,25 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
             i_to_1 = Int(0 - 1);
             i_range_1 = py::RangeLoop<false>(i_from_1, i_to_1, -1);
             for (; i_range_1.next(i); ) {
-                // L530: cycles[i] -= 1
-                item_2 = Int{};
-                if (!cycles.item(i, item_2)) {
+                // L575: cycles[i] -= 1
+                item_1 = Int{};
+                if (!cycles.item(i, item_1)) {
                     state = -1;
                     return py::raised_out(this);
                 }
-                if (!cycles.put(i, item_2 - 1)) {
+                if (!cycles.put(i, item_1 - 1)) {
                     state = -1;
                     return py::raised_out(this);
                 }
                 if (cycles.unchecked(i.value()) == 0) {
-                    // L532: moved = indices[i]
-                    item_3 = Int{};
-                    if (!indices.item(i, item_3)) {
+                    // L577: moved = indices[i]
+                    item_2 = Int{};
+                    if (!indices.item(i, item_2)) {
                         state = -1;
                         return py::raised_out(this);
                     }
-                    moved = item_3;
-                    // L533: for k in range(i, n - 1):
+                    moved = item_2;
+                    // L578: for k in range(i, n - 1):
                     //           indices[k] = indices[k + 1]
                     k_from_1 = i;
                     k_to_1 = Int(n - 1);
@@ -1195,13 +1441,13 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                     k_cut_1 = false;
                     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                     for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {
-                        // L534: indices[k] = indices[k + 1]
-                        item_4 = Int{};
-                        if (!indices.item(k + 1, item_4)) {
+                        // L579: indices[k] = indices[k + 1]
+                        item_3 = Int{};
+                        if (!indices.item(k + 1, item_3)) {
                             state = -1;
                             return py::raised_out(this);
                         }
-                        indices.set_unchecked(k, item_4);
+                        indices.set_unchecked(k, item_3);
                     }
                             SNK_LEAVE_PASS();
                     if (!indices.put(n - 1, moved)) {
@@ -1211,48 +1457,50 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                     cycles.set_unchecked(i.value(), py::small(n - i.value()));
                 } else {
                     j = cycles.unchecked(i.value());
-                    // L539: swapped = indices[i]
+                    // L585: swapped = indices[i]
+                    item_4 = Int{};
+                    if (!indices.item(i, item_4)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                    swapped = item_4;
+                    // L586: indices[i] = indices[n - j]
                     item_5 = Int{};
-                    if (!indices.item(i, item_5)) {
+                    if (!indices.item(py::small(n) - j, item_5)) {
                         state = -1;
                         return py::raised_out(this);
                     }
-                    swapped = item_5;
-                    // L540: indices[i] = indices[n - j]
-                    item_6 = Int{};
-                    if (!indices.item(py::small(n) - j, item_6)) {
-                        state = -1;
-                        return py::raised_out(this);
-                    }
-                    indices.set_unchecked(i.value(), item_6);
+                    indices.set_unchecked(i.value(), item_5);
                     indices.set(n - j.value(), swapped);
-                    // L542: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-                    snk_h_comp_542_33 = list<T>();
-                    snk_h_v_k_542_33_from_1 = Int(0);
-                    snk_h_v_k_542_33_to_1 = r;
-                    snk_h_v_k_542_33_a_1 = 0;
-                    snk_h_v_k_542_33_b_1 = 0;
-                    snk_h_v_k_542_33_cut_1 = false;
-                    py::range_bounds(snk_h_v_k_542_33_from_1, snk_h_v_k_542_33_to_1, 1,
-                            snk_h_v_k_542_33_a_1, snk_h_v_k_542_33_b_1, nullptr,
-                            &snk_h_v_k_542_33_cut_1);
-                    for (snk_h_v_k_542_33 = snk_h_v_k_542_33_a_1;
-                            snk_h_v_k_542_33 < snk_h_v_k_542_33_b_1 ||
-                            py::range_cut(snk_h_v_k_542_33_cut_1); snk_h_v_k_542_33++) {
-                        item_7 = Int{};
-                        if (!indices.item(snk_h_v_k_542_33, item_7)) {
+                    // L588: for k in range(i, r):
+                    //           result[k] = pool[indices[k]]
+                    k_from_2 = i;
+                    k_to_2 = r;
+                    k_a_2 = 0;
+                    k_b_2 = 0;
+                    k_cut_2 = false;
+                    py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
+                    for (k = k_a_2; k < k_b_2 || py::range_cut(k_cut_2); k++) {
+                        // L589: result[k] = pool[indices[k]]
+                        item_6 = Int{};
+                        if (!indices.item(k, item_6)) {
                             state = -1;
                             return py::raised_out(this);
                         }
-                        item_8 = py::unfilled<T>();
-                        if (!pool.item(item_7, item_8)) {
+                        item_7 = py::unfilled<T>();
+                        if (!pool.item(item_6, item_7)) {
                             state = -1;
                             return py::raised_out(this);
                         }
-                        snk_h_comp_542_33.append(item_8);  SNK_LEAVE_PASS();
+                        if (!result.put(k, item_7)) {
+                            state = -1;
+                            return py::raised_out(this);
+                        }
+                                SNK_LEAVE_PASS();
                     }
                             SNK_LEAVE_PASS();
-                    out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(snk_h_comp_542_33)));
+                    // L590: yield _as_tuple(*result)
+                    out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));
                             SNK_KEEP(out);
                     state = 2;
                     return true;
@@ -1295,53 +1543,51 @@ template <class T> void _permutations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->pool);
     py::trace(t, this->r);
     py::trace(t, this->n);
-    py::trace(t, this->snk_h_v_i_524_14);
-    py::trace(t, this->snk_h_comp_524_14);
+    py::trace(t, this->snk_h_v_i_568_14);
+    py::trace(t, this->snk_h_comp_568_14);
     py::trace(t, this->indices);
-    py::trace(t, this->snk_h_v_i_525_13);
-    py::trace(t, this->snk_h_comp_525_13);
+    py::trace(t, this->snk_h_v_i_569_13);
+    py::trace(t, this->snk_h_comp_569_13);
     py::trace(t, this->cycles);
-    py::trace(t, this->snk_h_v_k_526_21);
-    py::trace(t, this->snk_h_comp_526_21);
+    py::trace(t, this->snk_h_v_k_570_13);
+    py::trace(t, this->snk_h_comp_570_13);
+    py::trace(t, this->result);
     py::trace(t, this->found);
     py::trace(t, this->i);
     py::trace(t, this->moved);
     py::trace(t, this->k);
     py::trace(t, this->j);
     py::trace(t, this->swapped);
-    py::trace(t, this->snk_h_v_k_542_33);
-    py::trace(t, this->snk_h_comp_542_33);
-    py::trace(t, this->snk_h_v_i_525_13_from_1);
-    py::trace(t, this->snk_h_v_i_525_13_to_1);
-    py::trace(t, this->snk_h_v_i_525_13_a_1);
-    py::trace(t, this->snk_h_v_i_525_13_b_1);
-    py::trace(t, this->snk_h_v_i_525_13_cut_1);
-    py::trace(t, this->snk_h_v_k_526_21_from_1);
-    py::trace(t, this->snk_h_v_k_526_21_to_1);
-    py::trace(t, this->snk_h_v_k_526_21_a_1);
-    py::trace(t, this->snk_h_v_k_526_21_b_1);
-    py::trace(t, this->snk_h_v_k_526_21_cut_1);
-    py::trace(t, this->item_1);
+    py::trace(t, this->snk_h_v_i_569_13_from_1);
+    py::trace(t, this->snk_h_v_i_569_13_to_1);
+    py::trace(t, this->snk_h_v_i_569_13_a_1);
+    py::trace(t, this->snk_h_v_i_569_13_b_1);
+    py::trace(t, this->snk_h_v_i_569_13_cut_1);
+    py::trace(t, this->snk_h_v_k_570_13_from_1);
+    py::trace(t, this->snk_h_v_k_570_13_to_1);
+    py::trace(t, this->snk_h_v_k_570_13_a_1);
+    py::trace(t, this->snk_h_v_k_570_13_b_1);
+    py::trace(t, this->snk_h_v_k_570_13_cut_1);
     py::trace(t, this->i_from_1);
     py::trace(t, this->i_to_1);
     py::trace(t, this->i_range_1);
-    py::trace(t, this->item_2);
+    py::trace(t, this->item_1);
+    py::trace(t, this->item_4);
     py::trace(t, this->item_5);
+    py::trace(t, this->k_from_2);
+    py::trace(t, this->k_to_2);
+    py::trace(t, this->k_a_2);
+    py::trace(t, this->k_b_2);
+    py::trace(t, this->k_cut_2);
     py::trace(t, this->item_6);
-    py::trace(t, this->snk_h_v_k_542_33_from_1);
-    py::trace(t, this->snk_h_v_k_542_33_to_1);
-    py::trace(t, this->snk_h_v_k_542_33_a_1);
-    py::trace(t, this->snk_h_v_k_542_33_b_1);
-    py::trace(t, this->snk_h_v_k_542_33_cut_1);
     py::trace(t, this->item_7);
-    py::trace(t, this->item_8);
-    py::trace(t, this->item_3);
+    py::trace(t, this->item_2);
     py::trace(t, this->k_from_1);
     py::trace(t, this->k_to_1);
     py::trace(t, this->k_a_1);
     py::trace(t, this->k_b_1);
     py::trace(t, this->k_cut_1);
-    py::trace(t, this->item_4);
+    py::trace(t, this->item_3);
 }
 
 template <class T> const py::GcType _permutations<T>::gc_type{sizeof(_permutations<T>),
@@ -1354,7 +1600,7 @@ template <class T> const py::Descriptor _permutations<T>::descriptor{"_permutati
 
 export namespace snk::itertools {
 
-// L455: def reader(self) -> Iterator[T]:
+// L481: def reader(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct TeeData_Zureader final : Generator<T, py::NoneType, py::NoneType> {
@@ -1397,14 +1643,14 @@ template <class T> bool TeeData_Zureader<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         i = 0;
-        // L457: while self.fill(i):
+        // L483: while self.fill(i):
         //           yield self.values[i]
         //           i += 1
         while (true) {
             fill_1 = self->fill(py::small(i));  SNK_LEAVE_PASS();
             if (!fill_1)
                 break;
-            // L458: yield self.values[i]
+            // L484: yield self.values[i]
             item_1 = py::unfilled<T>();
             if (!self->values.item(i, item_1)) {
                 state = -1;
@@ -1458,7 +1704,7 @@ template <class T> const py::Descriptor TeeData_Zureader<T>::descriptor{"_TeeDat
 
 namespace snk::itertools {
 
-// L434: def __init__(self, it: Iterator[T]) -> None:
+// L460: def __init__(self, it: Iterator[T]) -> None:
 template <class T> void TeeData_<T>::init_(Iterator<T>* it)
 {
     this->it = py::stored<Iterator<T>*>(this, it);  SNK_ROOTS_IN(py::ctx(), this);
@@ -1467,22 +1713,22 @@ template <class T> void TeeData_<T>::init_(Iterator<T>* it)
     this->running = false;
 }
 
-// L440: def fill(self, i: int) -> bool:
+// L466: def fill(self, i: int) -> bool:
 template <class T> bool TeeData_<T>::fill(Int i)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, i, (list<T>) got);
 
     while (py::len(this->values) <= i && !this->done) {
         if (this->running) {
-            // L443: raise RuntimeError("cannot re-enter the tee iterator")
+            // L469: raise RuntimeError("cannot re-enter the tee iterator")
             SNK_RAISE(py::exception_with<RuntimeError>(
-                    py::box(str("cannot re-enter the tee iterator"))), 443);
+                    py::box(str("cannot re-enter the tee iterator"))), 469);
         }
         this->running = true;
         list<T> got = py::unset<list<T>>();  SNK_KEEP(got);
         SNK_TRY {
-            // L446: got = _take(self.it)
-            list<T> _take_1 = itertools::_take<T>(this->it);  SNK_CHECK(446);
+            // L472: got = _take(self.it)
+            list<T> _take_1 = itertools::_take<T>(this->it);  SNK_CHECK(472);
             got = _take_1;  SNK_KEEP(got);
         } SNK_FINALLY {
             this->running = false;
@@ -1490,14 +1736,14 @@ template <class T> bool TeeData_<T>::fill(Int i)
         if (py::len(got) == 0) {
             this->done = true;
         } else {
-            this->values.append(got.unchecked(0));  SNK_CHECK(452);
+            this->values.append(got.unchecked(0));  SNK_CHECK(478);
         }
                 SNK_DROP(got);
     }
     return i < py::len(this->values);
 }
 
-// L455: def reader(self) -> Iterator[T]:
+// L481: def reader(self) -> Iterator[T]:
 template <class T> Iterator<T>* TeeData_<T>::reader()
 {
     return py::make<itertools::TeeData_Zureader<T>>(this);
@@ -1552,7 +1798,7 @@ template <class T> Iterator<tuple_of<T>>* batched(Iterator<T>* iterable, Int n, 
     return py::make<itertools::_batched<T>>(iterable, n, strict);
 }
 
-// L310: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+// L321: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) --> islice object
 // islice(iterable, start, stop[, step]) --> islice object
 //
@@ -1570,49 +1816,49 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
             SNK_ROOTS_IN(py::ctx(), iterable, args, (Optional<Int>) start, (Optional<Int>) stop,
                     (Optional<Int>) step, (Int) first, (Int) by);
     if (count < 1) {
-        // L327: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+        // L338: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 327);
+                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 338);
     }
     if (count > 3) {
-        // L329: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        // L340: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 329);
+                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 340);
     }
     Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
     Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
     Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
     if (stop != none && (*stop < 0 || !itertools::_fits(*stop))) {
         if (*stop == -1 || !itertools::_fits(*stop)) {
-            // L336: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
+            // L347: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(
                     str(
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                    336);
+                    347);
         }
-        // L337: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        // L348: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                337);
+                348);
     }
     Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
     Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
     if (first < 0 || !itertools::_fits(first)) {
-        // L341: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        // L352: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                341);
+                352);
     }
     if (by < 1 || !itertools::_fits(by)) {
-        // L343: raise ValueError("Step for islice() must be a positive integer or None.")
+        // L354: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Step for islice() must be a positive integer or None."))), 343);
+                py::box(str("Step for islice() must be a positive integer or None."))), 354);
     }
             SNK_DROP(args, start, step);
     return py::make<itertools::_islice<T>>(iterable, first, stop == none ? Int(-1) : *stop, by);
@@ -1622,35 +1868,35 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
 
 namespace snk::itertools {
 
-// L370: def _advance[T](it: Iterator[T]) -> bool:
+// L396: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
 
     T _ = py::unset<T>();
-    // L371: for _ in it:
+    // L397: for _ in it:
     //           return True
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), _, generator_1);
     while (generator_1->next(_)) {  SNK_KEEP(_);
         return true;
     }
-            SNK_KEEP(_); SNK_CHECK(371);
+            SNK_KEEP(_); SNK_CHECK(397);
     return false;
 }
 
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
+// L402: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L377: for x in it:
+    // L403: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_DROP(generator_1, x); SNK_CHECK(403);
     return list<T>();
 }
 
@@ -1658,7 +1904,7 @@ template <class T> list<T> _take(Iterator<T>* it)
 
 export namespace snk::itertools {
 
-// L406: def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+// L432: def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
 // Returns a tuple of n independent iterators.
 template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
 {
@@ -1668,17 +1914,17 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
             (Int) _big_1);
 
     if (n < 0) {
-        // L409: raise ValueError("n must be >= 0")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be >= 0"))), 409);
+        // L435: raise ValueError("n must be >= 0")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be >= 0"))), 435);
     }
     list<Iterator<T>*> its;  SNK_KEEP(its);
     if (n > 0) {
         Iterator<T>* it = iterable;  SNK_KEEP(it);
         Iterator<T>* reader = py::init_rooted(py::make<TeeData_<T>>(), it)->reader();
                 SNK_KEEP(reader);
-        Iterator<T>* copy = py::copy_generator(it, reader);  SNK_DROP(it); SNK_CHECK(415);
+        Iterator<T>* copy = py::copy_generator(it, reader);  SNK_DROP(it); SNK_CHECK(441);
         its.append(copy == none ? reader : copy);
-        // L417: for _ in range(n - 1):
+        // L443: for _ in range(n - 1):
         //           more = _copied(its[0], reader)
         //           if more is not None:
         //               its.append(more)
@@ -1694,20 +1940,20 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
                     SNK_KEEP(_range_1);
             Int _big_1;  SNK_KEEP(_big_1);
             for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
-                // L418: more = _copied(its[0], reader)
+                // L444: more = _copied(its[0], reader)
                 Iterator<T>* item_1 = nullptr;
-                SNK_REQUIRE(its.item(0, item_1), 418);
-                Iterator<T>* more = py::copy_generator(item_1, reader);  SNK_CHECK(418);
+                SNK_REQUIRE(its.item(0, item_1), 444);
+                Iterator<T>* more = py::copy_generator(item_1, reader);  SNK_CHECK(444);
                 if (more != none) {
                     its.append(more);
                 }
             }
         } else {
             for (std::int64_t _ = _a_1; _ < _b_1; _++) {
-                // L418: more = _copied(its[0], reader)
+                // L444: more = _copied(its[0], reader)
                 Iterator<T>* item_2 = nullptr;
-                SNK_REQUIRE(its.item(0, item_2), 418);
-                Iterator<T>* more = py::copy_generator(item_2, reader);  SNK_CHECK(418);
+                SNK_REQUIRE(its.item(0, item_2), 444);
+                Iterator<T>* more = py::copy_generator(item_2, reader);  SNK_CHECK(444);
                 if (more != none) {
                     its.append(more);
                 }
@@ -1723,7 +1969,7 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
 
 namespace snk::itertools {
 
-// L424: def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+// L450: def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
 // A copy of the generator `it`, or None if another function made it than `like` (the
 // compiler calls the runtime's in its place).
 template <class T> SNK_SMALL Iterator<T>* _copied(Iterator<T>* it, Iterator<T>* like)
@@ -1735,7 +1981,7 @@ template <class T> SNK_SMALL Iterator<T>* _copied(Iterator<T>* it, Iterator<T>* 
 
 export namespace snk::itertools {
 
-// L465: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+// L491: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
 // Cartesian product of input iterables.  Equivalent to nested for-loops.
 //
 // For example, product(A, B) returns the same as:  ((x,y) for x in A for y in B).
@@ -1753,32 +1999,32 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
 {
     SNK_LIB_FRAME(Iterator<tuple_of<T>>*);
 
-    // L480: if _size(repeat) < 0:
+    // L506: if _size(repeat) < 0:
     //           raise ValueError("repeat argument cannot be negative")
-    Int _size_1 = itertools::_size(repeat);  SNK_CHECK(480);
+    Int _size_1 = itertools::_size(repeat);  SNK_CHECK(506);
             SNK_ROOTS_IN(py::ctx(), iterables, repeat, _size_1, (list<list<T>>) pools,
                     (Iterator<T>*) it, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
-        // L481: raise ValueError("repeat argument cannot be negative")
+        // L507: raise ValueError("repeat argument cannot be negative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("repeat argument cannot be negative"))), 481);
+                py::box(str("repeat argument cannot be negative"))), 507);
     }
     list<list<T>> pools;  SNK_KEEP(pools);
     for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
-        // L484: pools.append([x for x in it])
+        // L510: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);
         T x = py::unset<T>();  SNK_KEEP(x);
         Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x);
-            comp.append(x);  SNK_CHECK(484);
+            comp.append(x);  SNK_CHECK(510);
         }
-                SNK_DROP(generator_1, x); SNK_CHECK(484);
+                SNK_DROP(generator_1, x); SNK_CHECK(510);
         pools.append(comp);  SNK_DROP(comp);
     }
     return py::make<itertools::_product<T>>(pools, repeat);
 }
 
-// L504: def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T,
+// L548: def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T,
 //         ...]]:
 // Return successive r-length permutations of elements in the iterable.
 //
@@ -1791,22 +2037,22 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
             (list<T>) pool, (Int) k);
 
     if (r != none) {
-        itertools::_size(*r);  SNK_CHECK(510);
+        itertools::_size(*r);  SNK_CHECK(554);
     }
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    // L511: [x for x in iterable]
+    // L555: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        comp.append(x);  SNK_CHECK(511);
+        comp.append(x);  SNK_CHECK(555);
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(511);
+            SNK_DROP(generator_1, x); SNK_CHECK(555);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
     std::int64_t n = py::len(pool).value();
     Int k = r == none ? py::small(n) : *r;  SNK_KEEP(k);
     if (k < 0) {
-        // L515: raise ValueError("r must be non-negative")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 515);
+        // L559: raise ValueError("r must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 559);
     }
     return py::make<itertools::_permutations<T>>(pool, k);
 }

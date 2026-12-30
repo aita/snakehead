@@ -52,6 +52,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L320: def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 // Return the Euclidean distance between two points p and q.
@@ -100,7 +101,7 @@ double fsum(Iterator<double>* seq);
 // Find n!.
 Int factorial(Int n);
 
-// L799: def perm(n: int, k: int | None = None, /) -> int:
+// L808: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -112,6 +113,12 @@ Int factorial(Int n);
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
 Int perm(Int n, Optional<Int> k = Optional<Int>{py::nothing});
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

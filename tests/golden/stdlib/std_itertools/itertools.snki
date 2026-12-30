@@ -19,6 +19,7 @@ class _GroupBy: heap
   field it: Iterator[T]
   field key: Callable[[T], T] | None
   field value: list[T]
+  field fresh: bool
   field currkey: list[T]
   field tgtkey: list[T]
   field same: bool
@@ -46,7 +47,7 @@ class _TeeData: heap
   def fill(i: int) -> bool: may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate
   def reader() -> Iterator[T]: may allocate; escapes self
 def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes repeat
-def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
+def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes given, repeat
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes r
@@ -56,4 +57,4 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, RuntimeError; may allocate; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
-cpp-interface 2e4da556437b5a46a1c0766be23e4eed
+cpp-interface 11091e8e5e19b4cb0abc84a44f74eaa9

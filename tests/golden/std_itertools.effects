@@ -14,33 +14,33 @@ dropwhile: may raise ValueError, OverflowError, IndexError, RuntimeError; may al
 filterfalse: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 195 is a generator, whose call allocates its frame
 groupby: noraise; may allocate: line 220 allocates a _GroupBy object (its field it is a Iterator[T])
 _GroupBy.__init__: noraise; may allocate: line 231 allocates a list
-_GroupBy.advance: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 240 calls _take, which resumes a generator, which may do anything (line 377)
+_GroupBy.advance: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 241 resumes a generator, which may do anything
 _GroupBy.same_key: noraise; noalloc
-_GroupBy.groups: noraise; may allocate: line 253 creates a generator, which allocates its frame
-_GroupBy.grouper: noraise; may allocate: line 264 creates a generator, which allocates its frame
-zip_longest: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 276 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
-_islice: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 347 is a generator, whose call allocates its frame
-_advance: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 371 resumes a generator, which may do anything
-_take: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 377 resumes a generator, which may do anything
-pairwise: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 382 is a generator, whose call allocates its frame
-takewhile: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 397 is a generator, whose call allocates its frame
-tee: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 410 allocates a list
+_GroupBy.groups: noraise; may allocate: line 261 creates a generator, which allocates its frame
+_GroupBy.grouper: noraise; may allocate: line 276 creates a generator, which allocates its frame
+zip_longest: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 287 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 355 creates a generator, which allocates its frame
+_islice: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 358 is a generator, whose call allocates its frame
+_advance: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 397 resumes a generator, which may do anything
+_take: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 403 resumes a generator, which may do anything
+pairwise: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 408 is a generator, whose call allocates its frame
+takewhile: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 423 is a generator, whose call allocates its frame
+tee: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 436 allocates a list
 _copied: noraise; noalloc
-_TeeData.__init__: noraise; may allocate: line 436 allocates a list
-_TeeData.fill: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
-_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
-product: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 482 allocates a list
-_product: noraise; may allocate: line 488 is a generator, whose call allocates its frame
-permutations: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 511 allocates a list
-_permutations: may raise IndexError; may allocate: line 519 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 556 allocates a list
-_combinations: may raise IndexError; may allocate: line 559 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 586 allocates a list
-_combinations_with_replacement: may raise IndexError; may allocate: line 589 is a generator, whose call allocates its frame
-_GroupBy_groups: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 253 is a generator, whose call allocates its frame
-_GroupBy_grouper: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 264 is a generator, whose call allocates its frame
-_TeeData_reader: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 455 is a generator, whose call allocates its frame
+_TeeData.__init__: noraise; may allocate: line 462 allocates a list
+_TeeData.fill: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 472 calls _take, which resumes a generator, which may do anything (line 403)
+_TeeData.reader: noraise; may allocate: line 481 creates a generator, which allocates its frame
+product: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 508 allocates a list
+_product: may raise IndexError; may allocate: line 514 is a generator, whose call allocates its frame
+permutations: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 555 allocates a list
+_permutations: may raise IndexError; may allocate: line 563 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 604 allocates a list
+_combinations: may raise IndexError; may allocate: line 607 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError, RuntimeError; may allocate: line 637 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 640 is a generator, whose call allocates its frame
+_GroupBy_groups: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 261 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise ValueError, OverflowError, IndexError, RuntimeError; may allocate: line 276 is a generator, whose call allocates its frame
+_TeeData_reader: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 481 is a generator, whose call allocates its frame
 [std_itertools.py]
 squares: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 main: may raise ValueError, OverflowError, IndexError, RuntimeError, StopIteration, TypeError; may allocate: line 16 creates a generator, which allocates its frame

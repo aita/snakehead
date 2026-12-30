@@ -36,7 +36,8 @@ file math.impl.cpp ../../stdlib/math.py
 224 728 return n.bit_length()
 232 46 inf: Final = float("inf")
 240 47 nan: Final = float("nan")
-246 46 inf: Final = float("inf")
+243 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+248 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 29 7 def show(f, *a):

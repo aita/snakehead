@@ -12,7 +12,17 @@ for r in range(5):
     print([x for x in it.permutations([1, 2, 3], r)])
     print([x for x in it.combinations([1, 2, 3, 4], r)])
     print([x for x in it.combinations_with_replacement([1, 2, 3], r)])
-for lo, hi, by in [(0, 5, 1), (2, 5, 1), (5, 2, 1), (1, 9, 3), (0, 20, 4), (3, 4, 2), (0, 0, 1), (4, 1, 3), (0, 10, 7)]:
+for lo, hi, by in [
+    (0, 5, 1),
+    (2, 5, 1),
+    (5, 2, 1),
+    (1, 9, 3),
+    (0, 20, 4),
+    (3, 4, 2),
+    (0, 0, 1),
+    (4, 1, 3),
+    (0, 10, 7),
+]:
     src = iter(list(range(10)))
     print([x for x in it.islice(src, lo, hi, by)])
     print(next(src, None))

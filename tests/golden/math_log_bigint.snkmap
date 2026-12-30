@@ -36,7 +36,8 @@ file math.impl.cpp ../../stdlib/math.py
 224 728 return n.bit_length()
 232 46 inf: Final = float("inf")
 240 47 nan: Final = float("nan")
-246 46 inf: Final = float("inf")
+243 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+248 46 inf: Final = float("inf")
 file math_log_bigint.cppm math_log_bigint.py
 33 23 logs: list[Callable[[float], float]] = [math.log2, log10]
 file math_log_bigint.impl.cpp math_log_bigint.py

@@ -52,11 +52,13 @@ Any e(fn<Any()> f)
 Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 8, Any);
+    SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
+            (Any) tmp_3);
 
     // L8: Template(t).substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
-            py::init(py::make<::snk::_dyn_string::Template>(), t);  SNK_CHECK(8);
-            SNK_ROOTS(template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
+            SNK_KEEP(template_1); SNK_CHECK_GC(8);
     Any snk_u = py::box(template_1);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*0", {m});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
@@ -68,11 +70,13 @@ Any lambda_closure_0::operator()()
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 8, Any);
+    SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
+            (Any) tmp_3);
 
     // L8: Template(t).safe_substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
-            py::init(py::make<::snk::_dyn_string::Template>(), t);  SNK_CHECK(8);
-            SNK_ROOTS(template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
+            SNK_KEEP(template_1); SNK_CHECK_GC(8);
     Any snk_u = py::box(template_1);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*0", {m});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
@@ -96,13 +100,13 @@ Any s(Any t, Any m, dict<str, Any> _dyn_k)
     Any e_2 = dynamic_string_template::e(lambda_closure_1{t, m, k});
             SNK_KEEP(e_2); SNK_DROP(k, m); SNK_CHECK(8);
     ::snk::_dyn_string::Template* template_1 =
-            py::init(py::make<::snk::_dyn_string::Template>(), t);
-            SNK_KEEP(template_1); SNK_CHECK(8);
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
+            SNK_KEEP(template_1); SNK_CHECK_GC(8);
     Any is_valid_1 = template_1->is_valid();
             SNK_KEEP(is_valid_1); SNK_DROP(template_1); SNK_CHECK(8);
     ::snk::_dyn_string::Template* template_2 =
-            py::init(py::make<::snk::_dyn_string::Template>(), t);
-            SNK_KEEP(template_2); SNK_DROP(t); SNK_CHECK(8);
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
+            SNK_KEEP(template_2); SNK_DROP(t); SNK_CHECK_GC(8);
     Any get_identifiers_1 = template_2->get_identifiers();
             SNK_KEEP(get_identifiers_1); SNK_DROP(template_2); SNK_CHECK(8);
     return py::box(std::tuple<Any, Any, Any, Any>{e_1, e_2, is_valid_1, get_identifiers_1});
@@ -126,13 +130,13 @@ void snk_h_top()
     // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
     //         string.Template("$x").substitute({"x": [1]}, y=2))
     ::snk::_dyn_string::Template* template_1 =
-            py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$a ${b} $$ $a.")));
-            SNK_KEEP(template_1); SNK_CHECK_GC(9);
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(),
+            py::box(str("$a ${b} $$ $a.")));  SNK_KEEP(template_1); SNK_CHECK_GC(9);
     Any held9 = template_1->substitute(py::dyn::omitted_value(),
             dict<str, Any>{{"a", py::box(Int(1))}, {"b", py::box(str("x"))}});
             SNK_KEEP(held9); SNK_CHECK_GC(9);
     ::snk::_dyn_string::Template* template_2 =
-            py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$x")));
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), py::box(str("$x")));
             SNK_KEEP(template_2); SNK_CHECK_GC(9);
     ::snk::_dyn_string::Template* self_1 = template_2;  SNK_KEEP(self_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -184,7 +188,7 @@ void snk_h_top()
     // L11: print(Template("$q").substitute(collections.defaultdict(int)),
     //         Template("$q").safe_substitute())
     ::snk::_dyn_string::Template* template_3 =
-            py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$q")));
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), py::box(str("$q")));
             SNK_KEEP(template_3); SNK_CHECK_GC(11);
     ::snk::_dyn_string::Template* self_2 = template_3;  SNK_KEEP(self_2);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -198,7 +202,7 @@ void snk_h_top()
     Any held11 = self_2->substitute(tmp_5, dict<str, Any>());
             SNK_KEEP(held11); SNK_DROP(self_2, tmp_5); SNK_CHECK_GC(11);
     ::snk::_dyn_string::Template* template_4 =
-            py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$q")));
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), py::box(str("$q")));
             SNK_KEEP(template_4); SNK_CHECK_GC(11);
     Any held11_2 = template_4->safe_substitute(py::dyn::omitted_value(), dict<str, Any>());
             SNK_KEEP(held11_2); SNK_DROP(template_4); SNK_CHECK_GC(11);

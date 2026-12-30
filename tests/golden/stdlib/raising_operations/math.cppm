@@ -55,6 +55,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 constexpr double e = 2.718281828459045;
 
@@ -214,7 +215,7 @@ export namespace snk::math {
 // Return the integer part of the square root of the input.
 Int isqrt(Int n);
 
-// L748: def comb(n: int, k: int, /) -> int:
+// L752: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -227,6 +228,12 @@ Int isqrt(Int n);
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
 Int comb(Int n, Int k);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();
