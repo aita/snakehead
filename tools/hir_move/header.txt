@@ -1,0 +1,19 @@
+(* SPDX-License-Identifier: MIT *)
+(* TRIAL (docs/design/hir-check.md): a part of the checker of bodies (Check) that reads the HIR before its types (Uhir) in
+   place of the syntax tree. It takes the questions that Check's parts ask one another (Crossing), and asks Check what is not
+   ported, whose arguments go back to the syntax tree in the shims below. Lines marked (*T*) are of the trial alone. *)
+
+[@@@warning "-9"]   (*T*)
+
+module A = Syntax.Ast
+module U = Uhir
+module Semantic_narrow = Narrow
+module Semantic_crossing = Crossing
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+open Decl
+open Check
+
