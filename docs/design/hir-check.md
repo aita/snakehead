@@ -43,8 +43,8 @@ the calls by which `Dynamic` marks its own operations are not taken apart. Each 
 A module's tree is made H1 once, whole, where its check begins (`Check.module_phases`), and nothing after that finds one tree by the other: no table, no identity across them. What reads the records outside the checker (`lower`, `vm`,
 `hirjson`, `formal`, some thirty files) asks for type parameters, decorators and `async` for the most part, and changed in a dozen lines. The document of [hir-json.md](hir-json.md) is as it was.
 
-**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: NPROG programs, NERR of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
-planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: the same user time over all of them (NEWT s, OLDT s of 0.4's).
+**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 5,046 programs, 2,041 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
+planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: some 6% more user time than 0.4 to load a program (2% more instructions; the rest is the collector, for the second tree of each module).
 
 **Conversions that are left**, each of a small tree and by its form alone (`Tree.to_syntax`, `Lower.of_...`, `Lower.back_...`): a hint read from an expression; a text that the checker parses (a stub, C's signatures);
 and rewrites of the syntax tree that are asked for while checking (`Mangle` for a nested generator, `Overloads` and `Read_params` for `$eq_object`, `Decorate.gives_back`). The names in what they give are `Made`.
