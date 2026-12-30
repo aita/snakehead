@@ -32,6 +32,7 @@ exception Large
 type value =
   | Num of C.expr   (* a small int, as a std::int64_t *)
   | Flo of C.expr
+  | Real of C.expr   (* a number of that value, which is an int perhaps: it is computed with, and never given *)
   | Boo of C.expr
   | Nil
   | Ref of { at : C.expr; cls : cls; exact : bool }   (* an object, of just this class or one below too *)
@@ -49,6 +50,7 @@ type env = {
   self : value option;
   vars : (int * value) list;
   heap : (int * (string * value) list) list;
+  doubles : (C.expr * C.expr) list;   (* Anys whose value was read as a double *)
   facts : (C.expr * value) list;   (* fields read, and Anys whose class or kind was tested *)
   stores : store list;   (* the last first *)
   counted : int;   (* the activations that count, around this one *)
@@ -65,7 +67,10 @@ type st = {
   fx : fctx;
   mine : module_;
   floats : bool;   (* two Anys that are added are floats, or one of them; else of any kind *)
+  reals : bool;   (* ... or neither, where only the sum's value matters: Real *)
   global : expr -> C.expr option;
+  outer : expr -> (C.expr * bool) option;   (* a local of the function around, whether it is a std::int64_t: for an expression's quick way *)
+  most : int;
   mutable total : int;
   mutable depth : int;
   mutable ends : int;   (* the ways that come to an end *)
@@ -77,7 +82,7 @@ type st = {
   mutable placed : int list;   (* the objects made that this end has made: each once *)
 }
 
-let most_total = 260
+let most_total = 400
 let most_nested = 7
 (* The most that a way which leaves may have cost before *)
 let most_lost = 30
@@ -89,7 +94,7 @@ let line s = C.s s
 
 let tick st env n =
   st.total <- st.total + n;
-  if st.total > most_total then raise Large;
+  if st.total > st.most then raise Large;
   { env with cost = env.cost + n }
 
 (* A local of the quick way's *)
@@ -205,7 +210,7 @@ let rec any st env (v : value) : C.expr =
     st.makes <- true;
     box (C.Braced (Some (cty (TTuple (List.map (fun _ -> TAny) vs))), List.map (any st env) vs))
   | Omitted -> C.Call (id "snakehead::dyn::omitted_value", [])
-  | Class _ | As_is _ -> raise No
+  | Class _ | As_is _ | Real _ -> raise No
 
 (* An object made here, at last: only at the very end. Its fields are set as its __init__ sets them; nothing it refers to needs a root, as
    nothing is collected before the function returns *)
@@ -249,13 +254,15 @@ let bits = function A.BitAnd -> Some "&" | A.BitOr -> Some "|" | A.BitXor -> Som
 
 let as_double st env (v : value) k =
   match v with
-  | Flo c -> k env c
+  | Flo c | Real c -> k env c
   | Num c when is_const c -> k env (C.Call (id "static_cast<double>", [ c ]))
   | Num c -> given st env "double" "0.0" "real" (id "snakehead::dyn::quick_exact") [ c ] k
-  | Dyn c -> given st env "double" "0.0" "real" (id "snakehead::dyn::quick_real") [ c ] k
+  | Dyn c -> (match List.assoc_opt c env.doubles with
+      | Some d -> k env d
+      | None -> given st env "double" "0.0" "real" (id "snakehead::dyn::quick_real") [ c ] (fun env d -> k { env with doubles = (c, d) :: env.doubles } d))
   | _ -> raise No
 
-let is_number = function Num _ | Flo _ | Dyn _ -> true | _ -> false
+let is_number = function Num _ | Flo _ | Real _ | Dyn _ -> true | _ -> false
 
 let rec arith st env (op : A.binop) (a : value) (b : value) k =
   let a = known env a and b = known env b in
@@ -287,6 +294,12 @@ let rec arith st env (op : A.binop) (a : value) (b : value) k =
       | v -> next env v in
     int env a (fun env a -> int env b (fun env b -> arith st env op a b k))
   | (A.Add | A.Sub | A.Mult), Num a, Num b -> int_given st env "n" (rt (verb op)) [ a; b ] k
+  (* (exact in doubles where they are ints, as every int on the way is: quick_real; an int's 0 has no sign) *)
+  | (A.Add | A.Sub | A.Mult), (Dyn _ | Num _ | Real _), (Dyn _ | Num _ | Real _) when st.reals ->
+    st.numbers <- true;
+    as_double st env a (fun env x -> as_double st env b (fun env y ->
+        hold st env "double" "real" (C.Bin (sign op, x, y)) (fun env c ->
+            test st env (C.Un ("!", dyn (if op = A.Mult then "quick_product" else "quick_sum") [ c ])) (fun env -> k env (Real c)))))
   | (A.Add | A.Sub | A.Mult), Dyn x, Dyn y when st.floats ->
     st.numbers <- true;
     let p = fresh st.fx "left" and q = fresh st.fx "right" in
@@ -322,7 +335,7 @@ let compare st env (op : A.cmpop) (a : value) (b : value) k =
   match a, b with
   | Num a, Num b -> k env (Boo (C.Bin (symbol op, a, b)))
   | Flo a, Flo b -> k env (Boo (C.Bin (symbol op, a, b)))
-  | (Flo _, (Num _ | Dyn _)) | ((Num _ | Dyn _), Flo _) ->
+  | ((Flo _ | Real _), (Num _ | Dyn _ | Flo _ | Real _)) | ((Num _ | Dyn _), (Flo _ | Real _)) ->
     as_double st env a (fun env a -> as_double st env b (fun env b -> k env (Boo (C.Bin (symbol op, a, b)))))
   | Boo a, Boo b when equality -> same a b
   | Nil, Nil when equality -> k env (Boo (id (if op = A.Eq then "true" else "false")))
@@ -386,6 +399,7 @@ let rec convert st env (t : ty) (v : value) k =
   | TAny, _ -> k env v
   | TNone, _ -> k env Nil
   | TFloat, (Flo _ as v) | TInt, (Num _ as v) | TBool, (Boo _ as v) -> k env v
+  | TFloat, Real c -> k env (Flo c)
   | TFloat, (Num _ as v) -> as_double st env v (fun env c -> k env (Flo c))
   | TFloat, Dyn c -> st.worth <- true; float_given st env "real" (id "snakehead::dyn::quick_real") [ c ] k
   | TInt, Dyn c -> st.worth <- true; int_given st env "n" (id "snakehead::dyn::quick_small") [ c ] (fun env v -> k (learn env c v) v)
@@ -457,7 +471,15 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
        | Some v -> k env v
        | None -> of_type st env v.vname v.vty c (fun env v -> k (learn env c v) v))
   | Local v when v.boxed || v.vforward <> None -> raise No
-  | Local v -> (match List.assoc_opt v.vid env.vars with Some v -> k env (known env v) | None -> raise No)
+  | Local v -> (match List.assoc_opt v.vid env.vars with
+      | Some v -> k env (known env v)
+      | None ->
+        if env.nested > 0 then raise No;
+        match st.outer x with
+        | None -> raise No
+        | Some (c, machine) ->
+          let next env value = k { env with vars = (v.vid, value) :: env.vars } value in
+          if machine then next env (Num c) else argument st env v.vname v.vty c next)
   | Const { kvalue = { e = Int _ | Float _ | Bool _; _ } as v; kruntime = None; _ } -> eval st env v k
   | Field (o, _, f) -> eval st env o (fun env o -> read st env o f.fname k)
   | TupleLit xs -> each st env xs (fun env vs -> k env (Tup vs))
@@ -489,6 +511,16 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
   | Call (Super m, o :: args, _) -> eval st env o (fun env o -> each st env args (fun env args -> call st env m o args k))
   | Call (Builtin b, args, _) -> builtin st env x b args k
   | _ -> raise No
+
+(* A parameter or another local as it is *)
+and argument st env stem (t : ty) c next = match t with
+  | TAny -> next env (Dyn c)
+  | TFloat -> next env (Flo c)
+  | TBool -> next env (Boo c)
+  | TClass q when plain_class q -> named st q; next env (object_ q c)
+  | TOptional (TClass q) when plain_class q -> named st q; next env (Opt (c, q))
+  | TInt -> int_given st env stem (rt "quick_int") [ c ] next
+  | t -> next env (As_is (c, t))
 
 and each st env xs k =
   let rec go env xs done_ = match xs with
@@ -671,7 +703,7 @@ and builtin st env (x : expr) (b : builtin) args k =
     eval st env a (fun env v -> match b.bk, known env v with
         (* (a float is asked for, and no int will do) *)
         | AnyGet TFloat, Dyn c -> float_given st env "real" (id "snakehead::dyn::quick_float") [ c ] (fun env v -> k (learn env c v) v)
-        | AnyGet TFloat, Num _ -> raise No
+        | AnyGet TFloat, (Num _ | Real _) -> raise No
         | _ -> convert st env t v k)
   | AnyIs (TClass q), [ a ] when plain_class q -> eval st env a (fun env v -> match known env v with
       | Dyn c -> named st q; k env (Boo (dyn (Printf.sprintf "is_a<%s>" (cls_cpp q)) [ c ]))
@@ -692,6 +724,14 @@ and builtin st env (x : expr) (b : builtin) args k =
     (match op, rest, args with
      | _, "", [ a; b ] when List.mem op binops || (op.[0] = 'i' && List.mem (String.sub op 1 (String.length op - 1)) binops) ->
        eval st env a (fun env a -> eval st env b (fun env b -> operate st env ~inplace:(op.[0] = 'i') (binop op) a b k))
+     | ("contains" | "notcontains"), "", [ a; c ] ->
+       eval st env a (fun env a -> eval st env c (fun env c -> match known env a, known env c with
+           | (Num _ | Dyn _ as a), Dyn c ->
+             st.worth <- true;
+             bool_given st env "in" (id "snakehead::dyn::quick_contains") [ any st env a; c ] (fun env v -> match v with
+                 | Boo b when op = "notcontains" -> k env (Boo (negated b))
+                 | v -> k env v)
+           | _ -> raise No))
      | "abs", "", [ a ] -> eval st env a (fun env a -> magnitude st env a k)
      | "getitem", "", [ a; i ] -> eval st env a (fun env a -> eval st env i (fun env i -> item st env a i TAny k))
      | "len", "", [ a ] -> eval st env a (fun env a -> match known env a with
@@ -726,7 +766,7 @@ and builtin st env (x : expr) (b : builtin) args k =
          match known env a, known env b with
          | Nil, Nil -> boo (id "true")
          | Dyn c, Nil | Nil, Dyn c -> st.worth <- true; boo (C.Call (C.Dot (c, "is_none"), []))
-         | (Ref _ | Made _ | Num _ | Flo _ | Boo _ | Tup _), Nil | Nil, (Ref _ | Made _ | Num _ | Flo _ | Boo _ | Tup _) -> boo (id "false")
+         | (Ref _ | Made _ | Num _ | Flo _ | Real _ | Boo _ | Tup _), Nil | Nil, (Ref _ | Made _ | Num _ | Flo _ | Real _ | Boo _ | Tup _) -> boo (id "false")
          | Opt (c, _), Nil | Nil, Opt (c, _) -> boo (C.Bin ("==", c, id "nullptr"))
          | Omitted, Omitted -> boo (id "true")
          | Dyn c, Omitted -> boo (dyn "is_omitted" [ c ])
@@ -773,7 +813,7 @@ and truth st env (x : expr) k =
       | Boo _ as v -> k env v
       | Nil -> k env (Boo (id "false"))
       | Num c -> k env (Boo (C.Bin ("!=", c, id "0")))
-      | Flo c -> k env (Boo (C.Bin ("!=", c, id "0.0")))
+      | Flo c | Real c -> k env (Boo (C.Bin ("!=", c, id "0.0")))
       | Opt (c, q) when plain_truth q -> k env (Boo (C.Bin ("!=", c, id "nullptr")))
       | (Ref { cls = q; _ } | Made (_, q)) when plain_truth q -> k env (Boo (id "true"))
       | Dyn c -> st.worth <- true; bool_given st env "is" (id "snakehead::dyn::quick_truth") [ c ] k
@@ -785,7 +825,7 @@ and truth st env (x : expr) k =
       | Nil -> boo (id "true")
       | Opt (c, _) -> boo (C.Bin ("==", c, id "nullptr"))
       | Dyn c -> boo (C.Call (C.Dot (c, "is_none"), []))
-      | Ref _ | Made _ | Num _ | Flo _ | Boo _ | Tup _ -> boo (id "false")
+      | Ref _ | Made _ | Num _ | Flo _ | Real _ | Boo _ | Tup _ -> boo (id "false")
       | _ -> raise No)
   | _ -> cond st env x ~yes:(fun env -> k env (Boo (id "true"))) ~no:(fun env -> k env (Boo (id "false")))
 
@@ -953,13 +993,13 @@ and loop st env ~var ?test:while_ body go head element =
   | code -> code
   | exception No -> attempt ~anys:true
 
-(* What waits is stored, and the value returned *)
-let finish ret st env (v : value) : C.stmt list =
+(* What waits is stored, and the value given: [how] of its C++, None where [t] is None's type *)
+let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
   st.ends <- st.ends + 1;
   st.placed <- [];
   st.ending <- true;
   Fun.protect ~finally:(fun () -> st.ending <- false) @@ fun () ->
-  let result = match ret, v with
+  let result = match t, v with
     | TNone, _ -> None
     | t, v -> Some (as_type st env t v) in
   (* (a field stored twice in one object: the last alone) *)
@@ -970,55 +1010,121 @@ let finish ret st env (v : value) : C.stmt list =
   let stores = List.rev_map (fun s ->
       line (C.ExprS (C.Bin ("=", C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname),
                             C.Call (id (Printf.sprintf "snakehead::stored<%s>" (cty s.fld.fty)), [ s.obj; as_type st env s.fld.fty s.what ]))))) (last [] env.stores) in
-  (* (an object made for the result is made before anything is stored: it reads none of it) *)
-  stores @ [ line (C.Return result) ]
+  (* (an object made for the result is made after what was stored, and reads none of it) *)
+  stores @ how result
+
+let allowed () = !Quick.enabled && !Syntax.Int_mode.bigint && not (!Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace)
+
+(* How numbers are taken: their values as doubles, whatever they are; floats; any *)
+type kinds = Reals | Floats | Any_numbers
+
+let state fx (m : module_) ~global ~outer ~most ~kinds ~counted =
+  { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
+
+let around ?self ~counted ret =
+  { self; vars = []; heap = []; doubles = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
+
+(* The code for floats, and that for any numbers where there are any; each runs while [unfinished] *)
+let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
+  let ways = match (match one Reals with None -> one Floats | first -> first) with
+    | Some (st, _) as first when st.numbers -> [ first; one Any_numbers ]
+    | Some _ as first -> [ first ]
+    | None -> [ one Any_numbers ] in
+  match List.filter_map Fun.id ways with
+  | [] -> []
+  | ways ->
+    uses_tests := true;
+    need "cstdint";
+    let depth = List.fold_left (fun n (st, _) -> max n st.depth) 0 ways in
+    let makes = List.exists (fun (st, _) -> st.makes) ways in
+    let ready = List.filter_map Fun.id
+        [ (if depth > 0 then Some (C.Call (rt "quick_room", [ id (string_of_int depth) ])) else None);
+          (if makes then Some (C.Un ("!", C.Call (id "snakehead::gc::step_wanted", []))) else None) ] in
+    let code = List.map (fun (_, code) -> line (C.While (unfinished, code))) ways in
+    match ready with
+    | [] -> code
+    | c :: cs -> [ line (C.If (List.fold_left (fun a b -> C.Bin ("&&", a, b)) c cs, code, [])) ]
+
+let attempt st code = match code () with
+  | code when st.worth && st.ends > 0 -> Some (st, code)
+  | _ -> None
+  | exception (No | Large) -> None
 
 (* The quick way through the function whose body is [body], to be before it; [] where there is none *)
 let before fx (m : module_) ~(global : expr -> C.expr option) ~(self : cls option) ~static ~counts ~recursive (sg : signature) (body : stmt list) : C.stmt list =
-  if not (!Quick.enabled && !Syntax.Int_mode.bigint) || recursive || !Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace
-     || not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) || body = []
+  if not (allowed ()) || recursive || not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) || body = []
      || List.exists (fun (p : param) -> p.pvar.boxed || p.pvar.vglobal <> None) sg.params
      || (match self with Some c -> not (plain_class c) | None -> false) then []
   else begin
-    let one floats =
-      let counted = if counts then 1 else 0 in
-      let st = { fx; mine = m; floats; global; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] } in
-      let env = { self = (match self with Some c when not static -> Some (object_ c (id "this")) | Some c -> Some (Class c) | None -> None);
-                  vars = []; heap = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret = finish sg.ret st; next = None; out = None } in
-      let rec bind env ps vars = match ps with
-        | [] -> run st { env with vars } body
-        | (p : param) :: ps ->
-          let c = id p.pvar.cname_ in
-          let next env v = bind env ps ((p.pvar.vid, v) :: vars) in
-          (match p.pty with
-           | TAny -> next env (Dyn c)
-           | TFloat -> next env (Flo c)
-           | TBool -> next env (Boo c)
-           | TClass q when plain_class q -> next env (object_ q c)
-           | TOptional (TClass q) when plain_class q -> next env (Opt (c, q))
-           | TInt -> int_given st env p.pname (rt "quick_int") [ c ] next
-           | t -> next env (As_is (c, t))) in
-      match bind env sg.params [] with
-      | code when st.worth && st.ends > 0 -> Some (st, code)
-      | _ -> None
-      | exception (No | Large) -> None in
-    let ways = match one true with
-      | Some (st, _) as first when st.numbers -> [ first; one false ]
-      | Some _ as first -> [ first ]
-      | None -> [ one false ] in
-    match List.filter_map Fun.id ways with
+    let counted = if counts then 1 else 0 in
+    let self = match self with Some c when not static -> Some (object_ c (id "this")) | Some c -> Some (Class c) | None -> None in
+    let one kinds =
+      let st = state fx m ~global ~outer:(fun _ -> None) ~most:most_total ~kinds ~counted in
+      let ret env v = finish sg.ret st env v ~how:(fun c -> [ line (C.Return c) ]) in
+      attempt st (fun () ->
+          let rec bind env ps vars = match ps with
+            | [] -> run st { env with vars } body
+            | (p : param) :: ps -> argument st env p.pname p.pty (id p.pvar.cname_) (fun env v -> bind env ps ((p.pvar.vid, v) :: vars)) in
+          bind (around ?self ~counted ret) sg.params []) in
+    match ways ~unfinished:(id "true") one with
     | [] -> []
-    | ways ->
-      uses_tests := true;
-      need "cstdint";
-      let depth = List.fold_left (fun n (st, _) -> max n st.depth) 0 ways in
-      let makes = List.exists (fun (st, _) -> st.makes) ways in
-      let ready = List.filter_map Fun.id
-          [ (if depth > 0 then Some (C.Call (rt "quick_room", [ id (string_of_int depth) ])) else None);
-            (if makes then Some (C.Un ("!", C.Call (id "snakehead::gc::step_wanted", []))) else None) ] in
-      let code = List.map (fun (_, code) -> line (C.While (id "true", code))) ways in
-      line (C.Comment [ "The quick way, which leaves for the body below where a value is not what it takes." ])
-      :: (match ready with
-          | [] -> code
-          | c :: cs -> [ line (C.If (List.fold_left (fun a b -> C.Bin ("&&", a, b)) c cs, code, [])) ])
+    | code -> line (C.Comment [ "The quick way, which leaves for the body below where a value is not what it takes." ]) :: code
   end
+
+(* -- the quick way of one expression ----------------------------------------------- *)
+
+(* Whether the expressions of the function being lowered have one: where the function has none. Lifetime: a function's lowering *)
+let expressions = ref false
+
+(* Their code, which the passes over the function's body do not see: each stands there as a call that gives the value. Lifetime: as above *)
+let codes : (string, C.stmt list) Hashtbl.t = Hashtbl.create 8
+let mark = "@quick:"
+
+(* The operations of dynamic code in [x], and the calls of the program's methods *)
+let rec weight (x : expr) =
+  let own = match x.e with
+    | Call (Builtin { bk = Dyn spec; _ }, _, _) ->
+      let op = List.hd (String.split_on_char ':' spec) in
+      if List.mem op binops || List.mem op [ "callmethod"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "neg"; "abs"; "getitem" ] then 1 else 0
+    | Call ((Method _ | Super _ | Func _ | Ctor _), _, _) -> 1
+    | _ -> 0 in
+  List.fold_left (fun n y -> n + weight y) own (children x)
+
+(* The statement that gives [into] the value of [x] and sets [finished], where the quick way comes to its end *)
+let expression fx (m : module_) ~global ~outer ~(self : cls option) (x : expr) ~into ~finished : C.stmt option =
+  if not (!expressions && allowed ()) || weight x < 2 then None
+  else begin
+    let self = Option.bind self (fun c -> if plain_class c then Some (object_ c (id "this")) else None) in
+    let one kinds =
+      let st = state fx m ~global ~outer ~most:200 ~kinds ~counted:0 in
+      let ret env v = finish x.ty st env v ~how:(fun c ->
+          [ line (C.ExprS (C.Bin ("=", id into, Option.get c))); line (C.ExprS (C.Bin ("=", id finished, id "true"))); line C.Break ]) in
+      attempt st (fun () -> eval st (around ?self ~counted:0 ret) x ret) in
+    match ways ~unfinished:(C.Un ("!", id finished)) one with
+    | [] -> None
+    | code ->
+      let name = mark ^ into in
+      Hashtbl.replace codes name code;
+      Some (line (C.ExprS (C.Bin ("=", id into, C.Call (id name, [])))))
+  end
+
+(* The body with the code in its places *)
+let rec put (b : C.stmt list) : C.stmt list =
+  if Hashtbl.length codes = 0 then b
+  else List.concat_map (fun (x : C.stmt) ->
+      let be st = [ { x with C.st = st } ] in
+      match x.C.st with
+      | C.ExprS (C.Bin ("=", _, C.Call (C.Id name, []))) when Hashtbl.mem codes name -> Hashtbl.find codes name
+      (* (kept in its root where it is assigned: Shadow) *)
+      | C.ExprS (C.Call (keep, [ slot; C.Bin ("=", v, C.Call (C.Id name, [])) ])) when Hashtbl.mem codes name ->
+        Hashtbl.find codes name @ be (C.ExprS (C.Call (keep, [ slot; v ])))
+      | C.TryGuard (a, hs, o, f) -> be (C.TryGuard (put a, List.map (fun (t, v, h) -> (t, v, put h)) hs, Option.map put o, Option.map put f))
+      | C.WithGuard (m, t, v, a, after, l) -> be (C.WithGuard (m, t, v, put a, put after, l))
+      | C.If (c, a, d) -> be (C.If (c, put a, put d))
+      | C.While (c, a) -> be (C.While (c, put a))
+      | C.For (h, a) -> be (C.For (h, put a))
+      | C.ForEach (t, n, r, a) -> be (C.ForEach (t, n, r, put a))
+      | C.Block a -> be (C.Block (put a))
+      | C.Switch (c, a) -> be (C.Switch (c, put a))
+      | C.Check (c, one) -> (match put [ one ] with [ one ] -> be (C.Check (c, one)) | several -> be (C.If (c, several, [])))
+      | _ -> [ x ]) b

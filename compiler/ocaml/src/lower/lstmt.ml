@@ -199,13 +199,43 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   stmt_lines := (s.sloc.line, s.sloc.end_line);
   cur_line := s.sloc.line;
   let restore () = stmt_lines := fst saved; cur_line := snd saved in
-  match lstmt_ fx sx s with
+  match (match quick_value fx sx s with Some r -> r | None -> lstmt_ fx sx s) with
   | r ->
     restore ();
     (* (a list that typed code holds a copy of is not changed: list.hpp, changing; the methods of a key run
        again at the store of d[k] op= v) *)
     if Semantic.Effects.changed_raises s <> [] || Semantic.Effects.stores_key s then r @ [ check_stmt fx sx ] else r
   | exception ex -> restore (); raise ex
+
+(* The statement whose value has a quick way (Twin.expression): the value first, that way or the general one *)
+and quick_value fx sx (s : stmt) =
+  let with_value = match s.s with
+    | Assign (v, x) when not v.boxed && not (Eager.is_move s) -> Some (x, fun x -> Assign (v, x))
+    | AugLocal (v, op, x) when not v.boxed -> Some (x, fun x -> AugLocal (v, op, x))
+    | SetField (o, c, f, x) when (match o.e with Self | Local _ -> true | _ -> false) -> Some (x, fun x -> SetField (o, c, f, x))
+    | Return (Some x) -> Some (x, fun x -> Return (Some x))
+    | If (c, a, b) -> Some (c, fun c -> If (c, a, b))
+    | _ -> None in
+  match with_value with
+  | Some (x, again) when !Twin.expressions && fx.gen = None && x.ty <> TNone && fx.self_via = None && Twin.weight x >= 2 ->
+    let names (x : expr) = match lexpr_k fx sx x with
+      | [], c, k -> Some (c, k = KRaw)
+      | _ -> None
+      | exception Syntax.Diag.Error _ -> None in
+    let outer (x : expr) = match x.e with Local v when v.vglobal = None && not v.boxed -> names x | _ -> None in
+    let into = fresh fx "value" and finished = fresh fx "quick" in
+    let self = if Hashtbl.mem fx.shadow "this" then None else fx.self_cls in
+    (match Twin.expression fx fx.m ~global:(fun x -> Option.map fst (names x)) ~outer ~self x ~into ~finished with
+     | None -> None
+     | Some first ->
+       let value = { (Semantic.Context.new_var into x.ty) with cname_ = into } in
+       let pre, c, k = lexpr_k fx sx x in
+       let general = pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id into, (if x.ty = TInt then as_int_k c k else c)))) ] @ (if raises_call x then [ check_stmt fx sx ] else []) in
+       let start = with_src s.id
+           [ C.s (C.Decl (cty x.ty, into, C.NoInit)); C.s (C.Decl ("bool", finished, C.Eq (C.Id "false"))); first;
+             C.s (C.If (C.Un ("!", C.Id finished), general, [])) ] in
+       Some (start @ lstmt_ fx sx { s with s = again { x with e = Local value } }))
+  | _ -> None
 
 (* The test at the head of a loop's copy for ints within a bound (Opt.Bounds) *)
 and bounds_test (c : expr) =

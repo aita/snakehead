@@ -2326,6 +2326,9 @@ SNAKEHEAD_INLINE bool quick_floats(const Any& a, const Any& b, double& x, double
     }
     return (a.type() == &float_type || b.type() == &float_type) && quick_real(a, x) && quick_real(b, y);
 }
+// a sum or a product of doubles that ints perhaps are the values of: the int would be of this value
+SNAKEHEAD_INLINE bool quick_sum(double r) { return r >= -9007199254740992.0 && r <= 9007199254740992.0; }
+SNAKEHEAD_INLINE bool quick_product(double r) { return quick_sum(r) && !(r == 0.0 && std::signbit(r)); }
 #define SNK_DYN_QUICK(NAME, SYMBOL)                                                                                    \
     SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, Any& out)                                                   \
     {                                                                                                                  \
@@ -2381,6 +2384,8 @@ SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
     return true;
 }
 SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
+// a small int in a list or a tuple of ints, strs and Nones
+bool quick_contains(const Any& x, const Any& c, bool& out);
 // == of two values that are no objects of the program's
 bool quick_same(const Any& a, const Any& b, bool& out);
 #define SNK_DYN_QUICK(NAME, SYMBOL, REST)                                                                              \
@@ -2619,6 +2624,8 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
         return a->call(o.object_unchecked(), args.begin());
     return callmethod_of(s, o, args);
 }
+// o.name(args..., *last), the last of args the values that are spread
+Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 

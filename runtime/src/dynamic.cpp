@@ -10114,6 +10114,35 @@ void setattr_of(const Site& s, Any o, Any v)
     (void)run(Op::SetAttr, std::string_view(s.name, s.size), {o, v});
 }
 
+Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args)
+{
+    constexpr std::size_t most = 12;
+    const std::size_t n = args.size() - 1;
+    const Any& last = args.begin()[n];
+    if (std::int64_t more; quick_length(last, more) && n + static_cast<std::size_t>(more) <= most) [[likely]] {
+        const std::size_t all = n + static_cast<std::size_t>(more);
+        const Answer* a = s.last.load(std::memory_order_acquire);
+        if (o.type() != a->calls)
+            a = find_answer(s, o);
+        if (o.type() == a->calls && a->nparams == all) {
+            Any given[most];   // (the method has them in roots of its own before it runs anything)
+            std::copy_n(args.begin(), n, given);
+            for (std::size_t i = n; i < all; i++)
+                given[i] = quick_part(last, static_cast<std::int64_t>(i - n));
+            return a->call(o.object_unchecked(), given);
+        }
+    }
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, o);
+    const Any l = run(Op::Builtin, "list*" + std::string(n, '0') + "1", args);
+    if (raised())
+        return Any();
+    shadow::root<1>(roots, l);
+    const Any none = box_adict(ADict());
+    return run(Op::CallMethod, std::string(s.name, s.size) + "/*", {o, l, none});
+}
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
     if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
@@ -10343,6 +10372,14 @@ void setitem_other(Any a, Any key, Any v)
         if (auto* const o = static_cast<ArrayObject*>(a.object_unchecked()); v.type() == &float_type && o->code == 'd' && two_small(key, key)) [[likely]]
             if (const LockedWrite hold(o); static_cast<std::uint64_t>(key.int_value().value()) < static_cast<std::uint64_t>(o->count())) [[likely]]
                 return detail::array_save(o->items.begin(), o->shift, key.int_value().value(), std::bit_cast<std::uint64_t>(v.float_value()));
+        // (... an int that fits into one of up to 32 bits)
+        if (auto* const o = static_cast<ArrayObject*>(a.object_unchecked()); two_small(key, v) && o->shift < 3 && std::strchr("bBhHiIlL", o->code) != nullptr) [[likely]] {
+            const std::int64_t x = v.int_value().value(), bits = std::int64_t{8} << o->shift;
+            const bool is_signed = o->code >= 'a';
+            const std::int64_t low = is_signed ? -(std::int64_t{1} << (bits - 1)) : 0, high = is_signed ? -low : std::int64_t{1} << bits;
+            if (const LockedWrite hold(o); x >= low && x < high && static_cast<std::uint64_t>(key.int_value().value()) < static_cast<std::uint64_t>(o->count())) [[likely]]
+                return detail::array_save(o->items.begin(), o->shift, key.int_value().value(), static_cast<std::uint64_t>(x));
+        }
         return array_setitem(a, key, v, array_host);
     }
     return setitem_rest(a, key, v);
@@ -10595,14 +10632,35 @@ int in_table(const Any& x, const Any& c)
             return p.at >= 0 ? 1 : 0;
     return -1;
 }
+bool quick_contains(const Any& x, const Any& c, bool& out)
+{
+    std::int64_t n, k;
+    if (!quick_length(c, n) || !quick_small(x, k))
+        return false;
+    for (std::int64_t i = 0; i < n; ++i) {
+        const Any& v = quick_part(c, i);
+        if (std::int64_t w; quick_small(v, w)) [[likely]] {
+            if (w == k)
+                return out = true;
+        } else if (!v.is_none() && v.type() != &StrObject::descriptor) {
+            return false;
+        }
+    }
+    out = false;
+    return true;
+}
 bool is_in(Any x, Any c)
 {
+    if (bool in; quick_contains(x, c, in))
+        return in;
     if (const int in = in_table(x, c); in >= 0) [[likely]]
         return in != 0;
     return run(Op::Contains, "", {x, c}).bool_value();
 }
 bool is_not_in(Any x, Any c)
 {
+    if (bool in; quick_contains(x, c, in))
+        return !in;
     if (const int in = in_table(x, c); in >= 0) [[likely]]
         return in == 0;
     return run(Op::NotContains, "", {x, c}).bool_value();

@@ -507,6 +507,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   (* (the set of a comprehension, which nothing but its loop has yet) *)
   | "callmethod", "add", [ C.Id s; x ] when String.starts_with ~prefix:made_here s -> (f "include" [ C.Id s; x ], TNone)
   | "builtin", "set", [] -> (f "empty_set" [], TAny)
+  | "callmethod", _, o :: args when String.ends_with ~suffix:"*" rest && not (String.contains rest '/') ->
+    (match site (String.sub rest 0 (String.length rest - 1)) with
+     | Some s -> (f "callmethod_spread" [ C.Id s; o; C.Braced (None, args) ], TAny)
+     | None -> failwith (Printf.sprintf "line %d: a call with values spread in a constant expression" line))
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
@@ -2636,6 +2640,14 @@ and attribute_read (t : ty) args = match args with
     Some (inner, o, order, String.sub spec 8 (String.length spec - 8))
   | _ -> None
 
+(* A call by position whose last argument alone is spread, looked up by its name: "callmethod:name*" of the object and its arguments *)
+and spread_call spec args =
+  let name = if String.starts_with ~prefix:"callmethod:" spec && String.ends_with ~suffix:"/*" spec then String.sub spec 0 (String.length spec - 2) else "" in
+  match args with
+  | [ o; { e = Call (Builtin { bk = Dyn list; _ }, (_ :: _ as xs), _); _ }; { e = Call (Builtin { bk = Dyn "builtin:kwargs*"; _ }, [], _); _ } ]
+    when name <> "" && list = "builtin:list*" ^ String.make (List.length xs - 1) '0' ^ "1" -> Some (name ^ "*", o :: xs)
+  | _ -> None
+
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   only_looked_for callee args;
   match callee with
@@ -2660,6 +2672,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
   | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order
+  (* o.name(a, *xs): the values that are spread are given from where they are *)
+  | Builtin { bk = Dyn spec; _ } when spread_call spec args <> None ->
+    let spec, args = Option.get (spread_call spec args) in
+    (match (Semantic.Builtin_facts.call (Dyn spec) TAny e.loc args).e with
+     | Call (callee, args, order) -> lcall_k fx sx ~top { e with e = Call (callee, args, order) } callee args order
+     | _ -> internal "line %d: a call with values spread" e.loc.line)
   (* the length of an object below list, or its truth: of the list it holds *)
   | Builtin { bk = Dyn ("len" | "truth"); _ } when (match args with [ x ] -> boxed_here x && Known_classes.held (unboxed x).ty "__len__" (C.Id "") <> None | _ -> false) ->
     lcall_k fx sx ~top e callee [ unboxed (List.hd args) ] order
