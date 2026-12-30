@@ -684,6 +684,7 @@ The measure of 9.1 came after these answers. If the HIR's way is taken, B1 is re
 **Open:**
 
 - **B9. The way to MIR for ahead of time: from the HIR?** By the owner's measure I recommend yes (9.1). B7 and B8 then fall away.
+  Held back since (2026-12-30): the owner finds C good, and wants the layers looked at first: 「Cは良さそうだがやるならIRの階層を見直したい」. That is [ir-layers.md](ir-layers.md), which keeps C's one form, in the compiler's memory, and leaves its file out.
 - **B7. Where the information is.** I recommend: what has to be believed in the **full image**, a file that only ahead of time reads (4.2, 6.1), and the recorded run's **profile** as a second file, of hints (section 5). Before the requirement I had recommended a file of facts beside the VM's image. That
   is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
 - **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
