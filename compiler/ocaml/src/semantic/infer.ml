@@ -469,6 +469,8 @@ let apply (r : result) (u : unit_in) : A.module_ =
           let ends = match f.returns, fm.ret, List.rev f.body with
             | None, Some t, last :: _ when String.ends_with ~suffix:"| None" t && (Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname)
                                          && not (Anys.yields f.body) && Bare_hints.falls f.body -> [ Dynamic.returns_none last ]
+            (* (a generator's too, in any code) *)
+            | None, Some t, last :: _ when String.starts_with ~prefix:"Generator[" t && String.ends_with ~suffix:"| None]" t && Bare_hints.falls f.body -> [ Dynamic.returns_none last ]
             | _ -> [] in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body @ ends })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))

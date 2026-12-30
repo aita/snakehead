@@ -686,7 +686,7 @@ A name of dynamic code that holds an `int` here and a `str` there was an `Any`, 
   (`Check.boxed_unions`): the result, or CPython's error, is as for an `Any`, and the name keeps its type. This is done where the check of an expression
   fails and one of its operands is a union; an error that no operand of it is the cause of is not looked at again by the expressions around it.
 - **A list beside other values** is a member too, `int | list[int]`, where the solver sees everything that is put into it and all of it is of one
-  built-in type or class. An `Any` made of the union, or of such a list alone, holds that very list, by reference (`Types.held_as_it_is`): what dynamic
+  built-in type or class, or a tuple of numbers, strs and bytes. An `Any` made of the union, or of such a list alone, holds that very list, by reference (`Types.held_as_it_is`): what dynamic
   code puts into it there is among what the solver saw, so it fits (`Flow.proves`). A list that has gone where the solver does not follow stays a list
   of `Any`s, as before. Sets, dicts and tuples stay out: the register VM reads no typed dict as an `Any` yet.
 
@@ -696,6 +696,13 @@ A name of dynamic code that holds an `int` here and a `str` there was an `Any`, 
 **Which names lose their types for an error.** An error of a load takes the types of the names that it is about. Two kinds of errors named none, and every
 name of the module was an `Any` for them: one at a parameter's default is about that parameter now, and one about a container that would be
 copied to become an `Any` is about the names that hold that container, as the solver has them (`Flow.holders`).
+
+**A tuple made into an `Any`** is a new object, which only `is` and `id()` tell. The program was asked as a whole: one `is` between two values that
+might be tuples, and no tuple with a type became an `Any`, so its names lost their types. Now the solver is asked at each `is` whether a tuple may be on both
+sides (`Types.holds_tuple`): `node is self` says nothing of tuples.
+
+**What an int does not take.** `r.append(t)`, `r[0]`, `r[0] = t` of an `int | list` go to the list alone: the int raises, and `t` goes nowhere. The solver took
+`t` for given to code that it does not see. Nor does `xs.sort()` give the parts of plain tuples to anything.
 
 ## 18. What the inference fills since
 

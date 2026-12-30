@@ -12344,6 +12344,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | A.Return (Some _) -> true
       | _ -> List.exists (List.exists gives) (W.blocks s) in
     let gives = is_gen && List.exists gives body in
+    (* (... that may reach its end gives None there) *)
+    let body = if gives && Bare_hints.falls body then body @ [ Dynamic.returns_none (List.hd (List.rev body)) ] else body in
     (* (what a `v = yield x` is given: None, or what the calls of send() give) *)
     let rec takes (s : A.stmt) = match s.s with
       | A.Assign (_, { desc = A.Yield _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _; _ }, _) -> true
