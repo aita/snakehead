@@ -299,7 +299,14 @@ void print_mir_stats()
     if (mir.blocks) {
         for (MirUnit* u : mir_units)
             if (u != nullptr)
+                {
                 u->close = nullptr, mir_figures(u);
+                if (mir.dump)   // (the code of each function as it is at the end: u0.bin, ...)
+                    if (std::FILE* f = std::fopen(("u" + std::to_string(u->number) + ".bin").c_str(), "wb")) {
+                        std::fwrite(u->bytes.data(), 1, u->bytes.size(), f);
+                        std::fclose(f);
+                    }
+                }
         const auto us = [](std::uint64_t ns) { return std::to_string(ns / 1000); };
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::to_string(mir.loops) + " loops compiled, " + std::to_string(mir.refused) + " refused, " + std::to_string(mir.dropped) + " dropped, "
                               + std::to_string(mir.left) + " guards failed; " + std::to_string(mir.units) + " functions, " + std::to_string(mir.requests) + " requests, " + std::to_string(mir.made)

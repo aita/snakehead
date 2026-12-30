@@ -226,6 +226,11 @@ class Blocks(X86):
                             ints |= c
                 if self.handlers:
                     live = every
+                if not self.known(pc):  # (what the baseline's code expects in its registers: they may stand for a live one too)
+                    if self.entry_t[pc] >= 0:
+                        live |= 1 << self.entry_t[pc]
+                    if self.entry_f[pc] >= 0:
+                        live |= 1 << self.entry_f[pc]
                 if live != self.live[pc] or ints != self.ints[pc] or floats != self.floats[pc]:
                     self.live[pc] = live
                     self.ints[pc] = ints
@@ -435,12 +440,13 @@ class Blocks(X86):
         for r in range(self.nregs):
             if self.is_live(pc, r):
                 self.store(r)
-        if self.points[pc] != 0 or self.entry_t[pc] == -2:  # (its code would come right back; or it has none)
+        t = self.entry_t[pc]
+        f = self.entry_f[pc]
+        lacks = (t >= 0 and not self.is_live(pc, t)) or (f >= 0 and not self.is_live(pc, f))
+        if self.points[pc] != 0 or t == -2 or lacks:  # (its code would come right back; or it has none)
             self.movi(RAX, pc)
             self.out.append(0xC3)
             return
-        t = self.entry_t[pc]
-        f = self.entry_f[pc]
         if t >= 0:
             self.mem(0, 1, 0x8B, 2, RDI, t * 8)
         if f >= 0:
