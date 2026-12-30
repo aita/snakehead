@@ -6312,6 +6312,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
             d.twin = r.u32();
+        } else if (d.tag == 23) {   // an iterator that a parameter takes, and of what (a: 1 + its type)
+            d.tag = T_GEN;
+            d.a = r.u32();
+            if (d.a >= nt)
+                r.error = "an iterator's type out of range";
+            d.a++;
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
