@@ -1441,12 +1441,14 @@ let rec may_be_tuple = function
   | TOptional t | TMaybe t -> may_be_tuple t
   | TUnion ts -> List.exists may_be_tuple ts
   | _ -> false
+(* (int | float: see numbers_kept) *)
+let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> true | _ -> false
 (* (not one that may hold a container, whose repr could lead back to the tuple) *)
 let rec plain_tuple = function
   | TTuple ts -> List.for_all plain_tuple ts
   | TTupleOf t | TOptional t -> plain_tuple t
   | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
-  | _ -> false
+  | t -> num_union t
 let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
    tuple there: `a is b`), and how many took it *)
@@ -1574,6 +1576,18 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
+
+(* The union int | float, whose arithmetic dynamic code has: what a name holds that the program gives ints and floats
+   and nothing else. An int stays an int in it. The operations are dynamic code's on the two boxed (so the VM runs them as
+   any other), the result read as the type it is known to have; the C++ calls snakehead::num's (Lexpr.number_operation).
+   SNAKEHEAD_NUMBERS=0 is without it: such a name is an Any. *)
+let numbers_kept = Sys.getenv_opt "SNAKEHEAD_NUMBERS" <> Some "0"
+let number t = t = TInt || t = TFloat || num_union t
+(* ... or None, whose use as a number is the TypeError that dynamic code raises *)
+let number_or_none t = number t || (match t with TUnion ts -> List.length ts = 3 && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat) ts | _ -> false)
+let known_as ty (e : expr) = Builtin_facts.call (DynTo (ty, LKeep)) ty e.loc [ e ]
+(* an operation of dynamic code on numbers, wherever it is written *)
+let dyn_number op ty loc (args : expr list) = for_dynamic (fun () -> dyn op ty loc args)
 
 (* An object of a plain class in dynamic code: an operator on it is its dunder method's *)
 let dyn_object (x : expr) = dynamic_now () && (match x.ty with TClass _ -> unboxable x.ty = None | _ -> false)
@@ -1904,6 +1918,11 @@ let rec items_settle ~target (t : ty) =
 (* Whether a tuple of type [t] is one of type [target] whose items are held otherwise: a tuple[int, int] where a
    tuple[object, ...] is expected, a tuple[Dog, ...] where a tuple[Animal, ...] is. A tuple never changes, so a tuple
    of the converted items stands for it. (Not an int's as a float: CPython keeps the int.) *)
+(* A tuple of numbers where dynamic code holds one of int | floats: each item the value it was *)
+let widens_numbers ~target (t : ty) = match target, t with
+  | TTuple ts, TTuple us -> List.length ts = List.length us && List.for_all2 (fun t u -> equal_ty t u || num_union t && number u) ts us
+  | _ -> false
+
 let rec tuple_fits ~target (t : ty) =
   let item a b =
     equal_ty a b || assignable ~target:a b || tuple_fits ~target:a b
@@ -1992,6 +2011,11 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
+let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
+(* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
+   of its name as the variable of a for or among a tuple's targets. None: another value, or not known *)
+let target_objects : (string -> A.loc -> ((string * string) list * bool) option) ref = ref (fun _ _ -> None)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
@@ -2001,6 +2025,10 @@ let read_as_proved ~target (e : expr) =
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))
     | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
+    | t when num_union t -> Some (DynTo (target, LKeep))
+    (* (a new tuple, which only its identity would tell) *)
+    | TTuple ts when List.for_all num_union ts && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
+    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || same_object t) ts -> Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
   let default = !Def_defaults.checking <> None
@@ -2008,6 +2036,7 @@ let read_as_proved ~target (e : expr) =
   match bk with
   | Some bk when not default && !proved !cur_mod e.loc target ->
     incr converted;
+    if (match target with TUnion _ -> true | _ -> false) then Some (dyn_to e.loc ~target e) else
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
       | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
@@ -2038,6 +2067,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | (TInt | TFloat), _ when num_union e.ty && dynamic_now () -> expect_ty loc ~target (to_any loc e)
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     (match read_as_proved ~target e with
      | Some x -> x
@@ -2126,9 +2156,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
   | TTupleOf t, _ when (match e.ty with TTuple us -> List.for_all (equal_ty t) us | _ -> false) ->
     mk (Pack [ (e, true) ]) target e.loc
-  | TTuple ts, TupleLit xs when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+  | TTuple ts, TupleLit xs when (not (dynamic_now ()) || widens_numbers ~target e.ty) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
-  | (TTuple _ | TTupleOf _), _ when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+  | (TTuple _ | TTupleOf _), _ when (not (dynamic_now ()) || widens_numbers ~target e.ty && not !identity_asked) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+    if dynamic_now () then tuples_made := true;
     (match !settled_items loc target e with Some x -> x | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
   | TOptional t, _ when not (dynamic_now ()) && not (equal_ty t e.ty) && tuple_fits ~target:t e.ty ->
     expect_ty loc ~target (expect_ty loc ~target:t e)

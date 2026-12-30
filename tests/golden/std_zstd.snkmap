@@ -2863,36 +2863,36 @@ l 174 177
 360 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 365 196 if text:
 368 197 return as_text(binary, encoding, errors, newline)
-378 198 return binary
-389 14 import io
-393 18 from _zstd import (
-394 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-395 0 
-401 14 import io
-g 484
-485 14 import io
-g 493
-494 14 import io
+379 198 return binary
+386 14 import io
+390 18 from _zstd import (
+391 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+392 0 
+398 14 import io
+g 481
+482 14 import io
+g 490
+491 14 import io
+g 495
+496 14 import io
 g 498
 499 14 import io
 g 501
 502 14 import io
 g 504
 505 14 import io
-g 507
-508 14 import io
-g 546
-547 14 import io
+g 543
+544 14 import io
+g 562
+563 14 import io
 g 565
 566 14 import io
-g 568
-569 14 import io
+g 569
+570 14 import io
 g 572
 573 14 import io
-g 575
-576 14 import io
-g 581
-582 14 import io
+g 578
+579 14 import io
 file std_zstd.cppm std_zstd.py
 file std_zstd.impl.cpp std_zstd.py
 32 10 def tried(data: bytes) -> str:

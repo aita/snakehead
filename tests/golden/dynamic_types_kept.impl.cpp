@@ -13,9 +13,12 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_types_kept;
@@ -29,20 +32,20 @@ using py::Any, py::Generator, py::Int, py::Object, py::RuntimeError, py::StopIte
         py::bytearray, py::bytes, py::list, py::str;
 
 // L41: def __init__(self, w=COUNT, h=RATE):
-void Box::init_(Any w, Any h)
+void Box::init_(Any w, std::variant<double, Int> h)
 {
     SNK_DEF("__init__", 41, void);
 
     this->w = py::stored<Any>(this, w);
-    this->h = py::stored<Any>(this, h);
-    list<Any> comp;  SNK_ROOTS(this, w, comp);
+    this->h = py::stored<std::variant<double, Int>>(this, h);
+    list<std::variant<double, Int>> comp;  SNK_ROOTS(this, w, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         // L44: [i * w for i in range(3)]
         Any tmp_1 = py::dyn::mul(py::box(Int(i)), w);  SNK_CHECK(44);
-        comp.append(tmp_1);  SNK_CHECK(44);
+        std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(44);
+        comp.append(tmp_2);
     }
-            SNK_DROP(w);
-    this->cells = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp); SNK_GC();
+    this->cells = py::stored<list<std::variant<double, Int>>>(this, comp);
 }
 
 in_turn::in_turn(Any items) : items(items) {}
@@ -190,33 +193,54 @@ bool in_turn::next(Any& out)
     return yielded_;
 }
 
-// L20: def total(row):
-Any total(Any row)
+// L12: def clamp(low, x, high):
+std::variant<double, Int> clamp(std::variant<double, Int> low, std::variant<double, Int> x,
+        std::variant<double, Int> high)
 {
-    SNK_DEF("total", 20, Any);
+    SNK_DEF("clamp", 12, std::variant<double, Int>);
+    SNK_ROOTS(low, x, high, (Any) snk_u, (Any) tmp_1);
 
-    Any n = py::dyn::unbound();  SNK_ROOTS(row, n, (Any) v, (py::dyn::Loop) loop_1);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
-    Any v;  SNK_KEEP(v);
+    // L13: return max(low, min(x, high))
+    Any snk_u = std::visit([](const auto& v) { return py::box(v); }, low);
+            SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::lesser(std::visit([](const auto& v) { return py::box(v); }, x),
+            std::visit([](const auto& v) { return py::box(v); }, high));
+            SNK_KEEP(tmp_1); SNK_DROP(high, low, x); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::greater(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(13);
+    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(13);
+    return tmp_3;
+}
+
+// L20: def total(row):
+std::variant<double, Int> total(Any row)
+{
+    SNK_DEF("total", 20, std::variant<double, Int>);
+
+    std::variant<double, Int> n = std::variant<double, Int>{std::in_place_index<1>, 0};
+    Any v;  SNK_ROOTS(row, n, v, (py::dyn::Loop) loop_1);
     // L22: for v in row:
     //          n = n + v
-    py::dyn::Loop loop_1 = py::dyn::loop(row);  SNK_KEEP(loop_1); SNK_DROP(row); SNK_CHECK_GC(22);
+    py::dyn::Loop loop_1 = py::dyn::loop(row);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(22);
-        n = py::dyn::add(n, v);  SNK_KEEP(n); SNK_CHECK(23);
+        // L23: n = n + v
+        Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, n), v);
+                SNK_CHECK(23);
+        n = py::num::read(tmp_1);  SNK_KEEP(n); SNK_CHECK(23);
     }
-            SNK_DROP(loop_1, v); SNK_CHECK_GC(22);
+            SNK_DROP(loop_1, row, v); SNK_CHECK_GC(22);
     return n;
 }
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Int times)
+SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,
+        std::variant<double, Int> by, Int times)
 {
-    SNK_DEF("scaled", 27, Any);  SNK_ROOTS(times, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("scaled", 27, std::variant<double, Int>);
+    SNK_ROOTS(times, (std::variant<double, Int>) tmp_1);
 
     // L28: return x * by * times
-    Any tmp_1 = py::dyn::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Any tmp_2 = py::dyn::mul(tmp_1, py::box(times));
-            SNK_KEEP(tmp_2); SNK_DROP(times, tmp_1); SNK_CHECK_GC(28);
+    std::variant<double, Int> tmp_1 = py::num::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    std::variant<double, Int> tmp_2 = py::num::mul(tmp_1, times);  SNK_CHECK(28);
     return tmp_2;
 }
 
@@ -245,51 +269,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-            SNK_ROOTS_GROUPS(((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
-                    (py::stack<Box>) box_obj_2, (Int) clamp_1, (Int) clamp_3, (Any) held54,
-                    (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held54_5, (Any) held54_6,
-                    (Any) held54_7, (Any) held55_2, (Int) held55_3, (str) held55_7, (Int) held56,
-                    (Any) held56_2, (Any) held56_3, (Any) held56_4, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Int) x, (Any) held56_5, (Int) tmp_1,
-                    (std::pair<Int, Int>) tmp_3, (std::pair<double, double>) tmp_4, (Any) held58,
-                    (Any) held58_2, (Any) held58_3, (list<Int>) comp_2, (list<Int>) held58_4,
-                    (py::shadow::ErasedWide) held_2, (Int) elt, (str) held58_6, (str) held58_7,
-                    (Int) tmp_5, (str) held58_9, (bytes) held59, (bytes) held59_2,
-                    (list<Int>) comp_4, (bytes) held59_3, (bytearray) held59_4, (Any) held59_5,
-                    (list<Any>) comp_5, (list<Any>) comp_6, (Any) held64, (Any) held64_2,
-                    (list<Any>) comp_7, (Any) held64_3, (Any) held68, (Any) held68_2,
-                    (Any) held68_3, (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
-                    (py::shadow::ErasedWide) held_3, (list<Int>) row_item_1, (list<Any>) comp_10,
-                    (py::shadow::ErasedWide) held_4, (str) n, (Any) held83, (Any) held83_2,
-                    (Any) held83_3, (Any) held83_4),
-                    ((py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_5,
-                    (Any) _dyn_v_86_0_item_1, (std::tuple<Int, str, double>) taken89_9,
-                    (list<Any>) taken_items89_9, (Any) _dyn_v_89_0_item_1, (Any) tmp_7,
-                    (list<Any>) comp_11, (Any) v, (py::dyn::Loop) loop_2, (Any) held93, (Any) tmp_9,
-                    (Any) held93_2, (Any) tmp_10, (Any) tmp_11, (Any) held93_3, (Any) held93_4,
-                    (Any) tmp_12, (list<Any>) comp_12, (Any) v_4, (py::dyn::Loop) loop_3,
-                    (Any) tmp_14, (bytes) snk_u, (list<str>) comp_13, (Any) v_5,
-                    (py::dyn::Loop) loop_4, (str) snk_u_1, (Any) held97, (Any) held97_2,
-                    (Any) held97_3, (Any) held97_4, (list<Int>) own35, (list<Int>) grown_1,
-                    (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3,
-                    (list<Int>) grown_3, (list<Int>) grown_4, (Box*) box_1, (Box*) b_1,
-                    (Any) held101, (Box*) b_2, (Any) held101_2, (Box*) b_3, (Any) held101_3,
-                    (Box*) box_2, (Any) held101_4, (Box*) box_3, (Any) held101_5, (Box*) box_4,
-                    (Any) held101_6, (dynamic_types_kept::in_turn*) in_turn_1,
-                    (Any) _dyn_one_114_0_1, (Any) one_1, (Any) comp_14, (Any) one_2, (Int) tmp_19,
-                    (Any) comp_15, (Any) one_3, (Any) part_element_2, (Int) tmp_20, (Any) comp_16,
-                    (Any) one_4));
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
     dynamic_types_kept::PAIR = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::mixed = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::squares = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_types_kept::halves = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::names = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::also = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::v = py::stored_global<Any>(py::dyn::unbound());
@@ -299,12 +284,51 @@ void snk_h_top()
 
     dynamic_types_kept::COUNT = 3;
     dynamic_types_kept::RATE = 1.5;
+            SNK_ROOTS_GROUPS(((std::variant<double, Int>) clamp_1,
+                    (std::variant<double, Int>) clamp_2, (std::variant<double, Int>) clamp_3,
+                    (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held54_5,
+                    (Any) held54_6, (Any) held54_7, (Any) held55_2, (Int) held55_3, (str) held55_7,
+                    (Int) held56, (Any) held56_2, (Any) held56_3, (Any) held56_4, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Int) x, (Any) held56_5, (Int) tmp_1,
+                    (std::pair<Int, Int>) tmp_3, (std::pair<double, double>) tmp_4, (Any) held58,
+                    (Any) held58_2, (Any) held58_3, (list<Int>) comp_2, (list<Int>) held58_4,
+                    (py::shadow::ErasedWide) held_2, (Int) elt, (str) held58_6, (str) held58_7,
+                    (Int) tmp_5, (str) held58_9, (bytes) held59, (bytes) held59_2,
+                    (list<Int>) comp_4, (bytes) held59_3, (bytearray) held59_4, (Any) held59_5,
+                    (list<Any>) comp_5, (list<std::variant<double, Int>>) comp_6, (Any) held64,
+                    (list<std::variant<double, Int>>) held64_2, (list<Any>) comp_7, (Any) held64_3,
+                    (Any) held68, (list<std::variant<double, Int>>) held68_2, (Any) held68_3,
+                    (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) row_item_1, (list<Any>) comp_10,
+                    (py::shadow::ErasedWide) held_4, (str) n, (std::variant<double, Int>) total_1,
+                    (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
+                    (std::variant<double, Int>) total_4, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held_5),
+                    ((Any) _dyn_v_86_0_item_1, (std::tuple<Int, str, double>) taken89_9,
+                    (list<Any>) taken_items89_9, (Any) _dyn_v_89_0_item_1, (Any) tmp_7,
+                    (list<Any>) comp_11, (Any) v, (py::dyn::Loop) loop_2, (Any) held93, (Any) tmp_9,
+                    (Any) held93_2, (Any) tmp_10, (Any) tmp_11, (Any) held93_3, (Any) held93_4,
+                    (Any) tmp_12, (list<Any>) comp_12, (Any) v_4, (py::dyn::Loop) loop_3,
+                    (Any) tmp_14, (bytes) snk_u, (list<str>) comp_13, (Any) v_5,
+                    (py::dyn::Loop) loop_4, (str) snk_u_1, (std::variant<double, Int>) scaled_1,
+                    (std::variant<double, Int>) scaled_2, (std::variant<double, Int>) scaled_3,
+                    (std::variant<double, Int>) scaled_4, (list<Int>) own35, (list<Int>) grown_1,
+                    (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3,
+                    (list<Int>) grown_3, (list<Int>) grown_4, (Box*) box_1, (Box*) b_1,
+                    (Any) held101, (Box*) b_2, (std::variant<double, Int>) held101_2, (Box*) b_3,
+                    (list<std::variant<double, Int>>) held101_3, (Box*) box_2,
+                    (std::variant<double, Int>) held101_4, (Box*) box_3, (Any) held101_5,
+                    (Box*) box_4, (list<std::variant<double, Int>>) held101_6,
+                    (dynamic_types_kept::in_turn*) in_turn_1, (Any) _dyn_one_114_0_1, (Any) one_1,
+                    (Any) comp_14, (Any) one_2, (Int) tmp_19, (Any) comp_15, (Any) one_3,
+                    (Any) part_element_2, (Int) tmp_20, (Any) comp_16, (Any) one_4));
     dynamic_types_kept::PAIR = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     dynamic_types_kept::SHARED = py::stored_global<list<Int>>(list<Int>{1});
 
     dynamic_types_kept::snk_h_default_scaledZd_by =
-            py::stored_global<Any>(py::box(dynamic_types_kept::RATE));  SNK_GC();
+            py::stored_global<std::variant<double, Int>>(
+            std::variant<double, Int>{std::in_place_index<0>, dynamic_types_kept::RATE});
 
     dynamic_types_kept::snk_h_default_scaledZd_times =
             py::stored_global<Int>(dynamic_types_kept::COUNT);
@@ -316,7 +340,8 @@ void snk_h_top()
     dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w =
             py::stored_global<Any>(py::box(dynamic_types_kept::COUNT));  SNK_GC();
     dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h =
-            py::stored_global<Any>(py::box(dynamic_types_kept::RATE));  SNK_GC();
+            py::stored_global<std::variant<double, Int>>(
+            std::variant<double, Int>{std::in_place_index<0>, dynamic_types_kept::RATE});
 
     dynamic_types_kept::COUNT = 10;
     dynamic_types_kept::mixed = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
@@ -324,10 +349,23 @@ void snk_h_top()
     py::print(dynamic_types_kept::mixed);  SNK_CHECK_GC(50);
 
     // L53: print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
-    Int clamp_1 = dynamic_types_kept::clamp<Int>(0, 5, 3);  SNK_KEEP(clamp_1); SNK_CHECK(53);
-    double clamp_2 = dynamic_types_kept::clamp<double>(0.5, 0.25, 2.0);  SNK_CHECK(53);
-    Int clamp_3 = dynamic_types_kept::clamp<Int>(0, -1, 2);  SNK_KEEP(clamp_3); SNK_CHECK(53);
-    py::print(clamp_1, clamp_2, clamp_3);  SNK_CHECK_GC(53);
+    std::variant<double, Int> clamp_1 =
+            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 5},
+            std::variant<double, Int>{std::in_place_index<1>, 3});
+            SNK_KEEP(clamp_1); SNK_CHECK(53);
+    std::variant<double, Int> clamp_2 =
+            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<0>, 0.5},
+            std::variant<double, Int>{std::in_place_index<0>, 0.25},
+            std::variant<double, Int>{std::in_place_index<0>, 2.0});
+            SNK_KEEP(clamp_2); SNK_CHECK(53);
+    std::variant<double, Int> clamp_3 =
+            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, -1},
+            std::variant<double, Int>{std::in_place_index<1>, 2});
+            SNK_KEEP(clamp_3); SNK_CHECK(53);
+    py::print(dynamic_types_kept::union_text_(clamp_1), dynamic_types_kept::union_text_(clamp_2),
+            dynamic_types_kept::union_text_(clamp_3));  SNK_CHECK_GC(53);
     // L54: print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b",
     //         "a"), smaller(1, 1.0), smaller(1.0, 1))
     Any held54 = dynamic_types_kept::smaller<Int, double>(1, 2.5);  SNK_KEEP(held54); SNK_CHECK(54);
@@ -443,14 +481,14 @@ void snk_h_top()
     }
 
     dynamic_types_kept::squares = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<std::variant<double, Int>> comp_6;  SNK_KEEP(comp_6);
     for (std::int64_t i_4 = 0; i_4 < 3; i_4++) {  SNK_GC();
-        comp_6.append(py::box(py::truediv(i_4, 2)));  SNK_CHECK(63);
+        comp_6.append(std::variant<double, Int>{std::in_place_index<0>, py::truediv(i_4, 2)});
     }
-    dynamic_types_kept::halves = py::stored_global<Any>(py::box(comp_6));  SNK_GC();
+    dynamic_types_kept::halves = py::stored_global<list<std::variant<double, Int>>>(comp_6);
     // L64: print(squares, halves, [i > 0 for i in range(2)])
     Any held64 = dynamic_types_kept::squares;  SNK_KEEP(held64);
-    Any held64_2 = dynamic_types_kept::halves;  SNK_KEEP(held64_2);
+    list<std::variant<double, Int>> held64_2 = dynamic_types_kept::halves;  SNK_KEEP(held64_2);
     list<Any> comp_7;  SNK_KEEP(comp_7);
     for (std::int64_t i_5 = 0; i_5 < 2; i_5++) {  SNK_GC();
         comp_7.append(py::box(i_5 > 0));  SNK_CHECK(64);
@@ -459,13 +497,12 @@ void snk_h_top()
     py::print_in_turn(held64, held64_2, held64_3);  SNK_CHECK_GC(64);
     py::dyn::callmethod(site_append_1, dynamic_types_kept::squares, {py::box(1.5)});
             SNK_CHECK_GC(65);
-    py::dyn::callmethod(site_append_2, dynamic_types_kept::halves, {py::box(Int(1))});
-            SNK_CHECK_GC(66);
-    py::dyn::callmethod(site_append_3, dynamic_types_kept::squares, {py::box(true)});
+    dynamic_types_kept::halves.append(std::variant<double, Int>{std::in_place_index<1>, 1});
+    py::dyn::callmethod(site_append_2, dynamic_types_kept::squares, {py::box(true)});
             SNK_CHECK_GC(67);
     // L68: print(squares, halves, sum(squares), max(squares))
     Any held68 = dynamic_types_kept::squares;  SNK_KEEP(held68);
-    Any held68_2 = dynamic_types_kept::halves;  SNK_KEEP(held68_2);
+    list<std::variant<double, Int>> held68_2 = dynamic_types_kept::halves;  SNK_KEEP(held68_2);
     Any held68_3 = py::dyn::run(py::dyn::Op(49), "sum", {dynamic_types_kept::squares});
             SNK_KEEP(held68_3); SNK_CHECK_GC(68);
     Any held68_4 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_types_kept::squares});
@@ -514,7 +551,7 @@ void snk_h_top()
     }
     dynamic_types_kept::names = py::stored_global<Any>(py::box(comp_10));  SNK_GC();
     dynamic_types_kept::also = py::stored_global<Any>(dynamic_types_kept::names);
-    py::dyn::callmethod(site_append_4, dynamic_types_kept::also, {py::box(str("c"))});
+    py::dyn::callmethod(site_append_3, dynamic_types_kept::also, {py::box(str("c"))});
             SNK_CHECK_GC(76);
     // L77: print(names, also is names)
     bool tmp_6 = py::dyn::is_same(dynamic_types_kept::also, dynamic_types_kept::names);
@@ -522,27 +559,28 @@ void snk_h_top()
     py::print(dynamic_types_kept::names, tmp_6);  SNK_CHECK_GC(77);
     dynamic_types_kept::held = py::stored_global<list<Any>>(
             list<Any>{dynamic_types_kept::names, py::box(Int(1))});  SNK_GC();
-    py::dyn::callmethod(site_append_5, dynamic_types_kept::held.unchecked(0), {py::box(str("d"))});
+    py::dyn::callmethod(site_append_4, dynamic_types_kept::held.unchecked(0), {py::box(str("d"))});
             SNK_CHECK_GC(79);
     py::print(dynamic_types_kept::names, py::box(dynamic_types_kept::held));  SNK_CHECK_GC(80);
 
     // L83: print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-    Any held83 = dynamic_types_kept::total(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(held83); SNK_CHECK_GC(83);
-
-    Any held83_2 = dynamic_types_kept::total(
-            py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_KEEP(held83_2); SNK_CHECK_GC(83);
-
-    Any held83_3 = dynamic_types_kept::total(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)}));
-            SNK_KEEP(held83_3); SNK_CHECK_GC(83);
-
-    Any held83_4 = dynamic_types_kept::total(py::box(list<Any>{py::box(true), py::box(true)}));
-            SNK_KEEP(held83_4); SNK_CHECK_GC(83);
-
-    py::print_in_turn(held83, held83_2, held83_3, held83_4);  SNK_CHECK_GC(83);
+    std::variant<double, Int> total_1 =
+            dynamic_types_kept::total(py::box(
+            std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
+            SNK_KEEP(total_1); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_2 =
+            dynamic_types_kept::total(py::box(
+            std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
+            SNK_KEEP(total_2); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_3 =
+            dynamic_types_kept::total(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)}));
+            SNK_KEEP(total_3); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_4 =
+            dynamic_types_kept::total(py::box(list<Any>{py::box(true), py::box(true)}));
+            SNK_KEEP(total_4); SNK_CHECK_GC(83);
+    py::print(dynamic_types_kept::union_text_(total_1), dynamic_types_kept::union_text_(total_2),
+            dynamic_types_kept::union_text_(total_3), dynamic_types_kept::union_text_(total_4));
+            SNK_CHECK_GC(83);
     // L84: for v in PAIR:
     //          print(v, end=" ")
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_types_kept::PAIR);
@@ -672,22 +710,24 @@ void snk_h_top()
     py::print(tmp_14, snk_u, snk_u_1);  SNK_CHECK_GC(94);
 
     // L97: print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-    Any held97 = dynamic_types_kept::scaled(py::box(Int(2)),
+    std::variant<double, Int> scaled_1 =
+            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
             dynamic_types_kept::snk_h_default_scaledZd_by,
-            dynamic_types_kept::snk_h_default_scaledZd_times);  SNK_KEEP(held97); SNK_CHECK_GC(97);
-
-    Any held97_2 = dynamic_types_kept::scaled(py::box(Int(2)), py::box(Int(3)),
-            dynamic_types_kept::snk_h_default_scaledZd_times);
-            SNK_KEEP(held97_2); SNK_CHECK_GC(97);
-
-    Any held97_3 = dynamic_types_kept::scaled(py::box(Int(2)),
-            dynamic_types_kept::snk_h_default_scaledZd_by, 1);
-            SNK_KEEP(held97_3); SNK_CHECK_GC(97);
-
-    Any held97_4 = dynamic_types_kept::scaled(py::box(1.0), py::box(Int(1)), 1);
-            SNK_KEEP(held97_4); SNK_CHECK_GC(97);
-
-    py::print_in_turn(held97, held97_2, held97_3, held97_4);  SNK_CHECK_GC(97);
+            dynamic_types_kept::snk_h_default_scaledZd_times);  SNK_KEEP(scaled_1); SNK_CHECK(97);
+    std::variant<double, Int> scaled_2 =
+            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
+            std::variant<double, Int>{std::in_place_index<1>, 3},
+            dynamic_types_kept::snk_h_default_scaledZd_times);  SNK_KEEP(scaled_2); SNK_CHECK(97);
+    std::variant<double, Int> scaled_3 =
+            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
+            dynamic_types_kept::snk_h_default_scaledZd_by, 1);  SNK_KEEP(scaled_3); SNK_CHECK(97);
+    std::variant<double, Int> scaled_4 =
+            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<0>, 1.0},
+            std::variant<double, Int>{std::in_place_index<1>, 1}, 1);
+            SNK_KEEP(scaled_4); SNK_CHECK(97);
+    py::print(dynamic_types_kept::union_text_(scaled_1), dynamic_types_kept::union_text_(scaled_2),
+            dynamic_types_kept::union_text_(scaled_3), dynamic_types_kept::union_text_(scaled_4));
+            SNK_CHECK_GC(97);
     // L98: print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
     bool tmp_16 =
             py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
@@ -734,22 +774,24 @@ void snk_h_top()
     Box* b_1 = dynamic_types_kept::b;  SNK_KEEP(b_1);
     Any held101 = b_1->w;  SNK_KEEP(held101);
     Box* b_2 = dynamic_types_kept::b;  SNK_KEEP(b_2);
-    Any held101_2 = b_2->h;  SNK_KEEP(held101_2);
+    std::variant<double, Int> held101_2 = b_2->h;  SNK_KEEP(held101_2);
     Box* b_3 = dynamic_types_kept::b;  SNK_KEEP(b_3);
-    Any held101_3 = b_3->cells;  SNK_KEEP(held101_3);
-    Box* box_2 = py::init_rooted(box_obj.make(), py::box(Int(2)), py::box(Int(1)));
+    list<std::variant<double, Int>> held101_3 = b_3->cells;  SNK_KEEP(held101_3);
+    Box* box_2 = py::init_rooted(py::make<Box>(), py::box(Int(2)),
+            std::variant<double, Int>{std::in_place_index<1>, 1});
             SNK_KEEP(box_2); SNK_CHECK_GC(101);
-    Any held101_4 = box_2->h;  SNK_KEEP(held101_4);
-    Box* box_3 = py::init_rooted(box_obj_1.make(), py::box(2.5),
+    std::variant<double, Int> held101_4 = box_2->h;  SNK_KEEP(held101_4);
+    Box* box_3 = py::init_rooted(py::make<Box>(), py::box(2.5),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_3); SNK_CHECK_GC(101);
     Any held101_5 = box_3->w;  SNK_KEEP(held101_5);
-    Box* box_4 = py::init_rooted(box_obj_2.make(), py::box(true),
+    Box* box_4 = py::init_rooted(py::make<Box>(), py::box(true),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_4); SNK_CHECK_GC(101);
-    Any held101_6 = box_4->cells;  SNK_KEEP(held101_6);
-    py::print_in_turn(held101, held101_2, held101_3, held101_4, held101_5, held101_6);
-            SNK_CHECK_GC(101);
+    list<std::variant<double, Int>> held101_6 = box_4->cells;  SNK_KEEP(held101_6);
+    py::print_with(" ", " ", held101, dynamic_types_kept::union_text_(held101_2), held101_3,
+            dynamic_types_kept::union_text_(held101_4));  SNK_CHECK_GC(101);
+    py::print(held101_5, held101_6);  SNK_CHECK_GC(101);
 
     dynamic_types_kept::in_turn* in_turn_1 =
             py::make<dynamic_types_kept::in_turn>(
@@ -907,8 +949,22 @@ SNK_GENERATOR_TABLES(in_turn, "in_turn");
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {
     py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
-    py::dyn::any_field("h", [](Object* o) -> Any* { return &static_cast<Box*>(o)->h; }),
-    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Box*>(o)->cells; }),
+    {"h", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->h); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
+        static_cast<Box*>(o)->h = py::stored<std::variant<double, Int>>(o, x); }, true},
+    {"cells",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Box*>(o)->cells,
+        "list[float | int]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::variant<double, Int>> {
+         return py::dyn::to_list_by<std::variant<double, Int>>(v, "list[float | int]",
+        [](const Any& x) -> std::variant<double, Int> {
+         return py::dyn::to_union<std::variant<double, Int>>(x, "float | int"); }); });
+        if (py::raised()) return; static_cast<Box*>(o)->cells =
+        py::stored<list<std::variant<double, Int>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Box*>(o)->cells, set, fill); }},
 };
 static const py::dyn::Param snk_dyn_Box_params0_[] = {{"w", 0, true}, {"h", 0, true}};
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
@@ -917,7 +973,9 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
+        ? static_cast<std::variant<double, Int>>(
+        dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h)
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
         if (py::raised()) return Any(); static_cast<Box*>(o)->init_(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, true}, {"h", 0, true}};
@@ -928,7 +986,9 @@ static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
+        ? static_cast<std::variant<double, Int>>(
+        dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h)
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};

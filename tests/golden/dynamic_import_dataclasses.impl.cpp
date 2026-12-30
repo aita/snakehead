@@ -31,20 +31,18 @@ void J::init_(Any a, Any t)
 }
 
 // L13: def f(self):
-Any S::f()
+Int S::f()
 {
-    SNK_DEF_LEAF("f", 13, Any);
+    SNK_DEF_LEAF("f", 13, Int);
 
     // L13: def f(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
 }
 
 // L15: def f(self) -> "typing.Any":
-SNK_SMALL Any T::f()
+SNK_SMALL Int T::f()
 {
-    SNK_DEF("f", 15, Any);
-
-    return py::box(Int(3));
+    return 3;
 }
 
 // L8: def f(x):
@@ -61,7 +59,7 @@ void snk_h_top()
             (py::stack<J>) j_obj_2, (Any) tmp_1, (E*) self_1, (Any) _dyncls_E_members_1, (E*) e_1,
             (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_I_members_1, (I*) i_1,
             (Any) tmp_4, (Any) held17, (Any) held17_2, (Any) _dyncls_E_A_1, (Any) _dyncls_I_B_1,
-            (Any) held17_3, (Any) held17_4, (Any) held17_5);
+            (Any) held17_3, (Int) held17_4, (Any) held17_5);
 
     py::stack<J> j_obj;  SNK_KEEP(j_obj);
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
@@ -128,12 +126,11 @@ void snk_h_top()
     Any _dyncls_I_B_1 = dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B;  SNK_KEEP(_dyncls_I_B_1);
     Any held17_3 = py::dyn::add(_dyncls_I_B_1, py::box(Int(1)));
             SNK_KEEP(held17_3); SNK_DROP(_dyncls_I_B_1); SNK_CHECK_GC(17);
-    Any held17_4 = t_obj.make()->f();  SNK_KEEP(held17_4); SNK_CHECK_GC(17);
+    Int held17_4 = t_obj.make()->f();  SNK_KEEP(held17_4); SNK_GC();
     Any held17_5 = dynamic_import_dataclasses::f(
             py::init_rooted(j_obj_2.make(), py::box(Int(5)), Any()));  SNK_KEEP(held17_5); SNK_GC();
     py::print_in_turn(held17, held17_2, _dyncls_E_A_1, held17_3, held17_4, held17_5);
-            SNK_DROP(_dyncls_E_A_1, held17_2, held17_3, held17_4, held17_5, held17);
-            SNK_CHECK_GC(17);
+            SNK_DROP(_dyncls_E_A_1, held17_2, held17_3, held17_5, held17); SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (dynamic_import_dataclasses.py's top): it runs once, at the first
@@ -298,7 +295,8 @@ static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_T_methods_[] = {
     {"f", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->f(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<T*>(o)->f()); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

@@ -42,11 +42,11 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
     SNK_DEF("f1", 7, std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str>);
     SNK_ROOTS(a, b, (Any) tmp_1, (str) tmp_2,
             (std::variant<::snk::snakehead_files::PathLike*, str>) a_1, (str) join_1, (Any) tmp_3,
-            (Any) tmp_4, (std::variant<Int, str>) tmp_5, (Any) tmp_6, (Any) tmp_7,
-            (std::variant<::snk::pathlib::PurePath*, str>) tmp_8, (::snk::pathlib::Path*) path_1,
-            (Any) tmp_9, (Any) tmp_10, (std::variant<::snk::pathlib::PurePath*, str>) tmp_11,
-            (::snk::pathlib::Path*) path_2, (Any) tmp_12, (str) tmp_13, (str) basename_1,
-            (Any) tmp_14);
+            (std::variant<Int, str>) tmp_4, (Any) tmp_5,
+            (std::variant<::snk::pathlib::PurePath*, str>) tmp_6, (::snk::pathlib::Path*) path_1,
+            (Any) tmp_7, (std::variant<::snk::pathlib::PurePath*, str>) tmp_8,
+            (::snk::pathlib::Path*) path_2, (Any) tmp_9, (str) tmp_10, (str) basename_1,
+            (Any) tmp_11);
 
     // L7: return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b),
     //         os.path.basename(a), os.fspath(a)
@@ -60,55 +60,46 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b}});
             SNK_KEEP(join_1);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_3, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
-    std::variant<Int, str> tmp_5 = py::dyn::to_union<std::variant<Int, str>>(tmp_4, "int | str");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
+    std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3, "int | str");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
     bool exists_1 = ::snk::posixpath::exists(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_5));  SNK_CHECK_GC(7);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_6, py::box(str("PurePath | str")), py::box(&::snk::pathlib::PurePath::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
-    std::variant<::snk::pathlib::PurePath*, str> tmp_8 =
-            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_7,
-            "PurePath | str");  SNK_KEEP(tmp_8); SNK_CHECK_GC(7);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_4));  SNK_CHECK_GC(7);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
+    std::variant<::snk::pathlib::PurePath*, str> tmp_6 =
+            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_5,
+            "PurePath | str");  SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
     ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_8)});
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_6)});
             SNK_KEEP(path_1); SNK_CHECK_GC(7);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_9); SNK_CHECK_GC(7);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_9, py::box(str("PurePath | str")), py::box(&::snk::pathlib::PurePath::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(7);
-    std::variant<::snk::pathlib::PurePath*, str> tmp_11 =
-            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_10,
-            "PurePath | str");  SNK_KEEP(tmp_11); SNK_CHECK_GC(7);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
+    std::variant<::snk::pathlib::PurePath*, str> tmp_8 =
+            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_7,
+            "PurePath | str");  SNK_KEEP(tmp_8); SNK_CHECK_GC(7);
     ::snk::pathlib::Path* path_2 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_11),
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_8),
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
             std::in_place_index<2>, b}});  SNK_KEEP(path_2); SNK_CHECK_GC(7);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
-    str tmp_13 = py::dyn::to_str(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(7);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_9); SNK_CHECK_GC(7);
+    str tmp_10 = py::dyn::to_str(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(7);
     str basename_1 = ::snk::os::path::basename(
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_13});
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_10});
             SNK_KEEP(basename_1);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "fspath", {a});
-            SNK_KEEP(tmp_14); SNK_DROP(a_1, b, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(7);
-    str tmp_15 = py::dyn::to_str(tmp_14);  SNK_CHECK(7);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "fspath", {a});
+            SNK_KEEP(tmp_11); SNK_DROP(a_1, b, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(7);
+    str tmp_12 = py::dyn::to_str(tmp_11);  SNK_CHECK(7);
     str fspath_1 = ::snk::snakehead_files::fspath(
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_15});
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_12});
     return {join_1, exists_1, path_1, path_2, basename_1, fspath_1};
 }
 

@@ -1,87 +1,87 @@
 snakehead-sourcemap 1
 file dynamic_class_constants.cppm dynamic_class_constants.py
-26 6 class Draw(object):
-45 34 class Below(object):
-57 41 class Under(Below):
-65 45 class Plain(Below):
-73 52 class Own(object):
-85 67 class Counted(object):
-98 82 class Itself(object):
-110 94 class Given(object):
+53 6 class Draw(object):
+72 34 class Below(object):
+84 41 class Under(Below):
+92 45 class Plain(Below):
+100 52 class Own(object):
+112 67 class Counted(object):
+125 82 class Itself(object):
+137 94 class Given(object):
 file dynamic_class_constants.impl.cpp dynamic_class_constants.py
-24 37 def twice(self):
-31 38 return self.unit * 2
-f 25 35 37 twice
-38 55 def get(self):
-45 56 return self.rate + 1
-f 39 48 55 get
-51 85 def spend(self):
-60 86 self.turns -= 1
-66 87 return self.turns
-f 52 69 85 spend
-72 97 def show(self):
-78 98 return self.mark
-f 73 80 97 show
-83 13 def __init__(self, seed):
-87 14 self.start(seed)
-f 84 88 13 __init__
-91 16 def start(self, seed):
-96 17 self.k = seed * 0.5
-f 92 99 16 start
-102 19 def step(self):
-107 20 k = self.k - 3
-109 21 if k < 0:
-110 22 k += self.top
-112 23 self.k = k
-113 24 return k * self.scale
-f 103 114 19 step
-117 26 def text(self):
-124 27 return self.label + str(self.big + 1)
-f 118 132 26 text
-135 70 def __init__(self):
-140 71 Counted.made += 1
-f 136 144 70 __init__
-147 73 def count(self):
-154 74 return self.made
-f 148 157 73 count
-160 0 
-193 7 BITS = 32
-196 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
-209 9 scale = 1.0 / float(top)
-215 10 label = "draw"
-217 11 big = 1 << 70
-224 30 d = Draw(3)
-227 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
-241 35 unit = 2
-243 42 unit = 2.5
-247 49 print(Below().twice(), Under().twice(), Plain().twice())
-254 53 rate = 3
-257 59 a = Own()
-258 60 b = Own()
-259 61 b.rate = 10
-262 62 print(a.get(), b.get())
-265 63 b.rate = -1
-268 64 print(b.get())
-270 68 made = 0
-273 77 Counted()
-275 78 c = Counted()
-279 79 print(c.count(), Counted().count(), c.count())
-285 83 turns = 5
-288 90 t = Itself()
-290 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
-295 95 mark = 7
-298 101 g = Given()
-299 102 setattr(g, "mark", "seven")
-305 103 print(g.show(), Given().show())
-f 161 308 1 <module>
-312 0 
-g 416
-g 420
+27 37 def twice(self):
+34 38 return self.unit * 2
+f 28 39 37 twice
+42 55 def get(self):
+49 56 return self.rate + 1
+f 43 52 55 get
+55 85 def spend(self):
+64 86 self.turns -= 1
+70 87 return self.turns
+f 56 73 85 spend
+76 97 def show(self):
+82 98 return self.mark
+f 77 84 97 show
+87 13 def __init__(self, seed):
+91 14 self.start(seed)
+f 88 92 13 __init__
+95 16 def start(self, seed):
+100 17 self.k = seed * 0.5
+f 96 103 16 start
+106 19 def step(self):
+111 20 k = self.k - 3
+113 21 if k < 0:
+114 22 k += self.top
+116 23 self.k = k
+117 24 return k * self.scale
+f 107 118 19 step
+121 26 def text(self):
+128 27 return self.label + str(self.big + 1)
+f 122 136 26 text
+139 70 def __init__(self):
+144 71 Counted.made += 1
+f 140 148 70 __init__
+151 73 def count(self):
+158 74 return self.made
+f 152 161 73 count
+164 0 
+198 7 BITS = 32
+201 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
+214 9 scale = 1.0 / float(top)
+220 10 label = "draw"
+222 11 big = 1 << 70
+229 30 d = Draw(3)
+232 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
+246 35 unit = 2
+248 42 unit = 2.5
+252 49 print(Below().twice(), Under().twice(), Plain().twice())
+261 53 rate = 3
+264 59 a = Own()
+265 60 b = Own()
+266 61 b.rate = 10
+269 62 print(a.get(), b.get())
+272 63 b.rate = -1
+275 64 print(b.get())
+277 68 made = 0
+280 77 Counted()
+282 78 c = Counted()
+286 79 print(c.count(), Counted().count(), c.count())
+292 83 turns = 5
+295 90 t = Itself()
+297 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
+303 95 mark = 7
+306 101 g = Given()
+307 102 setattr(g, "mark", "seven")
+313 103 print(g.show(), Given().show())
+f 165 316 1 <module>
+320 0 
 g 424
-g 427
-g 464
-g 503
-g 522
-g 525
-g 544
-g 564
+g 428
+g 432
+g 435
+g 472
+g 511
+g 530
+g 533
+g 552
+g 572

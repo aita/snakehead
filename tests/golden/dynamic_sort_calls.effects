@@ -25,7 +25,7 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 [dynamic_sort_calls.py]
 Rng.__init__: noraise; noalloc
 Rng.randrange: may raise ZeroDivisionError; may allocate: line 15 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-Rng.choice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+Rng.choice: may raise IndexError, ZeroDivisionError; may allocate: line 19 calls Rng.randrange, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 15)
 Version.__init__: noraise; noalloc
 Version.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 Version.__gt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything

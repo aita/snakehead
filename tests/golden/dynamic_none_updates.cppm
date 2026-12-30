@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_none_updates;
@@ -15,7 +18,31 @@ import snakehead;
 namespace snk::dynamic_none_updates {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Int, py::Object, py::Optional, py::list;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_none_updates
 
@@ -25,8 +52,7 @@ export namespace snk::dynamic_none_updates {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any xs{};
-    Any dyn_attrs_{};
+    Optional<list<Int>> xs{};
 
     // L5: def __init__(self):
     SNK_SMALL void init_();
@@ -35,7 +61,7 @@ struct B : Object {
     SNK_SMALL void fill();
 
     // L7: def swap(self):
-    SNK_SMALL Any swap();
+    SNK_SMALL list<Int> swap();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,8 +70,7 @@ struct B : Object {
 struct B2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any xs{};
-    Any dyn_attrs_{};
+    Optional<Int> xs{};
 
     // L12: def __init__(self):
     SNK_SMALL void init_();
@@ -63,8 +88,7 @@ struct B2 : Object {
 struct B3 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any xs{};
-    Any dyn_attrs_{};
+    Optional<list<Int>> xs{};
 
     // L19: def __init__(self):
     SNK_SMALL void init_();
@@ -73,15 +97,15 @@ struct B3 : Object {
     SNK_SMALL void fill();
 
     // L21: def swap(self):
-    SNK_SMALL Any swap();
+    SNK_SMALL list<Int> swap();
 
     // L22: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL Optional<list<Int>> go();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any b{};
+inline std::variant<B*, B3*> b{};
 inline B2* b2{};
 inline B3* c{};
 
@@ -100,7 +124,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: class B:
+// L8: b = B(); b.fill() b.xs += b.swap() print(b.xs) class B2:
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_updates

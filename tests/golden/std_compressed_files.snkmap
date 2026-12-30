@@ -4364,34 +4364,34 @@ l 220 223
 305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
 310 201 if text:
 313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-347 21 import io
-g 428
-429 21 import io
-g 434
-435 21 import io
-g 439
-440 21 import io
-g 442
-443 21 import io
-g 445
-446 21 import io
-g 448
-449 21 import io
-g 451
-452 21 import io
-g 485
-486 21 import io
-g 503
-504 21 import io
+324 203 return file
+331 21 import io
+335 25 from _lzma import (
+336 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+337 0 
+343 21 import io
+g 424
+425 21 import io
+g 430
+431 21 import io
+g 435
+436 21 import io
+g 438
+439 21 import io
+g 441
+442 21 import io
+g 444
+445 21 import io
+g 447
+448 21 import io
+g 481
+482 21 import io
+g 499
+500 21 import io
+g 502
+503 21 import io
 g 506
 507 21 import io
-g 510
-511 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
@@ -5854,36 +5854,36 @@ l 174 177
 356 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 361 196 if text:
 364 197 return as_text(binary, encoding, errors, newline)
-374 198 return binary
-385 14 import io
-389 18 from _zstd import (
-390 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-391 0 
-397 14 import io
-g 480
-481 14 import io
-g 489
-490 14 import io
+375 198 return binary
+382 14 import io
+386 18 from _zstd import (
+387 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+388 0 
+394 14 import io
+g 477
+478 14 import io
+g 486
+487 14 import io
+g 491
+492 14 import io
 g 494
 495 14 import io
 g 497
 498 14 import io
 g 500
 501 14 import io
-g 503
-504 14 import io
-g 542
-543 14 import io
+g 539
+540 14 import io
+g 558
+559 14 import io
 g 561
 562 14 import io
-g 564
-565 14 import io
+g 565
+566 14 import io
 g 568
 569 14 import io
-g 571
-572 14 import io
-g 577
-578 14 import io
+g 574
+575 14 import io
 file std_compressed_files.cppm std_compressed_files.py
 61 43 print(shown(lambda: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))), shown(lambda: str(f.read(-2))))
 85 46 print(f.closed, shown(lambda: str(f.read(1))), shown(lambda: str(f.tell())))

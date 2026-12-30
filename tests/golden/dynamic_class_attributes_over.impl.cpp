@@ -73,29 +73,34 @@ SNK_SMALL void E::init_(Int x)
 }
 
 // L16: def of(o):
-SNK_SMALL Any of(Any o)
+SNK_SMALL std::pair<Int, Int> of(P* o)
 {
-    SNK_DEF("of", 16, Any);
+    SNK_DEF("of", 16, std::pair<Int, Int>);
 
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_b_1{"b"};
+            SNK_ROOTS(o, (Any) tmp_1, (Int) tmp_2, (Any) tmp_3, (Int) tmp_4);
     // L16: return o.a, o.b
-    Any tmp_1 = py::dyn::getattr(site_a_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    Any tmp_2 = py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK(16);
-    return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
+    Any tmp_1 = py::dyn::getattr(site_a_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_3 = py::dyn::getattr(site_b_1, py::box(o));
+            SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(16);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+    return {tmp_2, tmp_4};
 }
 
 // L34: def store(o):
-SNK_SMALL Int store(Any o)
+SNK_SMALL Int store(Set* o)
 {
     SNK_DEF("store", 34, Int);
 
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o, (Int) tmp_2);
-    py::dyn::setattr(site_a_1, o, py::box(Int(7)));  SNK_CHECK_GC(34);
+    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o, (Any) tmp_1, (Int) tmp_2);
+    py::dyn::setattr(site_a_1, py::box(o), py::box(Int(7)));  SNK_CHECK_GC(34);
     // L34: return o.a
-    Any tmp_1 = py::dyn::getattr(site_a_2, o);  SNK_DROP(o); SNK_CHECK(34);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+    Any tmp_1 = py::dyn::getattr(site_a_2, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(34);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
     return tmp_2;
 }
 
@@ -261,20 +266,22 @@ void snk_h_top()
     static constinit const py::dyn::Site site_a_17{"a"};
             SNK_ROOTS((Any) held15, (Any) held15_2, (Any) held15_3, (Any) held15_4, (Any) held15_5,
                     (Any) held15_6, (Any) held15_7, (Any) held15_8, (Any) held15_9, (Any) held15_10,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held, (P*) o, (Any) held19,
-                    (Any) held19_2, (Any) tmp_1, (Any) held32, (Any) held32_2, (Any) held32_3,
-                    (Any) b_1, (Any) b_2, (Any) held33, (Any) held33_2, (Int) store_1,
-                    (Int) store_2, (Int) store_3, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (std::pair<Any, Any>) values_1, (str) tmp_13,
-                    (str) tmp_14, (str) held55_2, (Any) a_1, (Any) b_3, (Any) a_2, (Any) b_4,
-                    (Any) a_3, (Any) a_4, (Any) a_5, (Any) b_5, (Any) tmp_15, (Int) held55_6,
-                    (Any) held55_8, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (py::shadow::ErasedWide) held_2, (Any) f_item_1, (Any) tmp_21, (S*) s_1,
-                    (S*) s_2, (Any) tmp_22);
+                    (list<Any>) comp, (py::shadow::ErasedWide) held, (P*) o,
+                    (std::pair<Int, Int>) of_1, (Any) held19, (Any) held19_2, (Any) tmp_1,
+                    (Any) held32, (Any) held32_2, (Any) held32_3, (Any) b_1, (Any) b_2,
+                    (Any) held33, (Any) held33_2, (Int) store_1, (Int) store_2, (Int) store_3,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (std::pair<Any, Any>) values_1, (str) tmp_13, (str) tmp_14, (str) held55_2,
+                    (Any) a_1, (Any) b_3, (Any) a_2, (Any) b_4, (Any) a_3, (Any) a_4, (Any) a_5,
+                    (Any) b_5, (Any) tmp_15, (Int) held55_6, (Any) held55_8, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held_2,
+                    (Any) f_item_1, (Any) tmp_21, (S*) s_1, (S*) s_2, (Any) tmp_22);
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     dynamic_class_attributes_over::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_h_set_b = false;
+    dynamic_class_attributes_over::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_a = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_u_Zudyncls_QZd_a =
@@ -317,8 +324,9 @@ void snk_h_top()
     {
         auto&& held = list<P*>{py::make<P>(), py::make<Q>(), py::make<R>()};  SNK_KEEP(held);
         for (P* o : held) {  SNK_KEEP(o); SNK_GC_POLL(17);
-            Any of_1 = dynamic_class_attributes_over::of(py::box(o));  SNK_CHECK(17);
-            comp.append(of_1);  SNK_CHECK(17);
+            std::pair<Int, Int> of_1 = dynamic_class_attributes_over::of(o);
+                    SNK_KEEP(of_1); SNK_CHECK(17);
+            comp.append(py::box(of_1));  SNK_DROP(of_1); SNK_CHECK(17);
         }
     }
     py::print(py::box(comp));  SNK_CHECK_GC(17);
@@ -363,12 +371,12 @@ void snk_h_top()
             SNK_KEEP(held33_2); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2);  SNK_CHECK_GC(33);
     // L35: print(store(Plain()), store(Body()), store(Set()))
-    Int store_1 = dynamic_class_attributes_over::store(py::box(py::make<Plain>()));
-            SNK_KEEP(store_1); SNK_CHECK_GC(35);
-    Int store_2 = dynamic_class_attributes_over::store(py::box(py::make<Body>()));
-            SNK_KEEP(store_2); SNK_CHECK_GC(35);
-    Int store_3 = dynamic_class_attributes_over::store(py::box(py::make<Set>()));
-            SNK_KEEP(store_3); SNK_CHECK_GC(35);
+    Int store_1 = dynamic_class_attributes_over::store(py::make<Plain>());
+            SNK_KEEP(store_1); SNK_CHECK(35);
+    Int store_2 = dynamic_class_attributes_over::store(py::make<Body>());
+            SNK_KEEP(store_2); SNK_CHECK(35);
+    Int store_3 = dynamic_class_attributes_over::store(py::make<Set>());
+            SNK_KEEP(store_3); SNK_CHECK(35);
     py::print(store_1, store_2, store_3);  SNK_CHECK_GC(35);
     if (::snk::snakehead_sys::_sys_platform == "aix") {
         // L43: Shown.__repr__ = lambda self: "x"

@@ -572,21 +572,21 @@ f 50 64 15 <lambda>
 67 4 from enum import Enum
 73 0 
 92 5 x = "g"
-107 7 x = 1
-108 8 y = [x for _ in range(2)]
-113 9 w = [i for i in range(x)]
-143 10 v = x
-145 11 u = {k: x for k in "a"}
-154 12 t = (lambda: x)()
-157 13 s = list(x for _ in "a")
-166 14 r = [x for x in "ab"]
-175 15 q = lambda x=x: x
-178 16 p = [(x, i) for i in (x, 2) if x]
-191 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
-208 18 class E(Enum):
-213 19 A = 1
-223 20 B = A + 1
-236 21 D = sum([A for A in (3, 4)])
-255 22 print(list(E))
-f 68 263 1 <module>
-267 4 from enum import Enum
+108 7 x = 1
+109 8 y = [x for _ in range(2)]
+114 9 w = [i for i in range(x)]
+144 10 v = x
+146 11 u = {k: x for k in "a"}
+155 12 t = (lambda: x)()
+158 13 s = list(x for _ in "a")
+167 14 r = [x for x in "ab"]
+176 15 q = lambda x=x: x
+179 16 p = [(x, i) for i in (x, 2) if x]
+192 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
+213 18 class E(Enum):
+218 19 A = 1
+228 20 B = A + 1
+241 21 D = sum([A for A in (3, 4)])
+260 22 print(list(E))
+f 68 268 1 <module>
+272 4 from enum import Enum

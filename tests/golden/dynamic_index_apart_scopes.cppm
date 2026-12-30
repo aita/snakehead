@@ -31,7 +31,7 @@ struct Binds : Object {
     Any dyn_attrs_{};
 
     // L10: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Int snk_u_ZuZugetitem_Zu(Any i);
 
     void trace_fields(py::Tracer& t) const;
 };

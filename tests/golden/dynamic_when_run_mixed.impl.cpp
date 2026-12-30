@@ -9,7 +9,10 @@
 //         Anys.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_when_run_mixed;
@@ -24,23 +27,26 @@ using py::Any, py::Int, py::SystemExit, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 
 // L8: def p(a, b):
-SNK_SMALL Any p(Int a, Int b)
+SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 8, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 8, std::variant<double, Int>);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L9: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
-    return tmp_1;
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(9);
+    return tmp_2;
 }
 
 // L12: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e)
+SNK_SMALL std::variant<double, Int> ip(Any x, Int e)
 {
-    SNK_DEF("ip", 12, Any);  SNK_ROOTS(x, e);
+    SNK_DEF("ip", 12, std::variant<double, Int>);  SNK_ROOTS(x, e);
 
     x = py::dyn::arith(py::dyn::Op(57), x, py::box(e));  SNK_KEEP(x); SNK_DROP(e); SNK_CHECK_GC(13);
-    return x;
+    // L14: return x
+    std::variant<double, Int> tmp_1 = py::num::read(x);  SNK_CHECK(14);
+    return tmp_1;
 }
 
 // L17: def code(f):
@@ -105,10 +111,11 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (Any) held45, (Any) held45_2,
-            (Any) held45_3, (Any) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5, (Any) snk_u_1,
-            (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2, (Any) held46_3,
-            (Any) held46_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (std::variant<double, Int>) held45,
+            (std::variant<double, Int>) held45_2, (std::variant<double, Int>) held45_3,
+            (std::variant<double, Int>) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
+            (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
+            (Any) held46_3, (Any) held46_4);
 
     dynamic_when_run_mixed::mix = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_GC();
@@ -124,11 +131,13 @@ void snk_h_top()
     }
     dynamic_when_run_mixed::m = py::stored_global<Any>(Any());  SNK_GC();
     // L45: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-    Any held45 = dynamic_when_run_mixed::p(2, -1);  SNK_KEEP(held45); SNK_CHECK(45);
-    Any held45_2 = dynamic_when_run_mixed::p(2, 3);  SNK_KEEP(held45_2); SNK_CHECK(45);
-    Any held45_3 = dynamic_when_run_mixed::ip(py::box(Int(2)), -2);
+    std::variant<double, Int> held45 = dynamic_when_run_mixed::p(2, -1);
+            SNK_KEEP(held45); SNK_CHECK(45);
+    std::variant<double, Int> held45_2 = dynamic_when_run_mixed::p(2, 3);
+            SNK_KEEP(held45_2); SNK_CHECK(45);
+    std::variant<double, Int> held45_3 = dynamic_when_run_mixed::ip(py::box(Int(2)), -2);
             SNK_KEEP(held45_3); SNK_CHECK_GC(45);
-    Any held45_4 = dynamic_when_run_mixed::ip(py::box(Int(3)), 2);
+    std::variant<double, Int> held45_4 = dynamic_when_run_mixed::ip(py::box(Int(3)), 2);
             SNK_KEEP(held45_4); SNK_CHECK_GC(45);
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_2 = py::parse_int("-3");  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
@@ -138,8 +147,12 @@ void snk_h_top()
     Int tmp_3 = py::parse_int("3");  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
     Any held45_6 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_3)});
             SNK_KEEP(held45_6); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(45);
-    py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5, held45_6);
-            SNK_DROP(held45_2, held45_3, held45_4, held45_5, held45_6, held45); SNK_CHECK_GC(45);
+    py::print_with(" ", " ", dynamic_when_run_mixed::union_text_(held45),
+            dynamic_when_run_mixed::union_text_(held45_2),
+            dynamic_when_run_mixed::union_text_(held45_3),
+            dynamic_when_run_mixed::union_text_(held45_4));
+            SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45);
+    py::print_in_turn(held45_5, held45_6);  SNK_DROP(held45_5, held45_6); SNK_CHECK_GC(45);
     // L46: print(code(a), code(b), code(c), code(d))
     Any held46 = dynamic_when_run_mixed::code(dynamic_when_run_mixed::a);
             SNK_KEEP(held46); SNK_CHECK(46);

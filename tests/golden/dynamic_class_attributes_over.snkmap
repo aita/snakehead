@@ -64,108 +64,108 @@ f 57 61 26 a
 64 38 def __init__(self, x): self.x = x
 70 40 def __init__(self, x): self.x = x
 76 16 def of(o): return o.a, o.b
-f 77 86 16 of
-89 34 def store(o): o.a = 7; return o.a
-f 90 100 34 store
-102 43 Shown.__repr__ = lambda self: "x"
-f 103 107 43 <lambda>
-109 44 Shown.__str__ = lambda self: "s"
-f 110 114 44 <lambda>
-116 45 E.__eq__ = lambda self, o: True
-f 117 121 45 <lambda>
-123 46 E.__hash__ = lambda self: 1
-f 124 128 46 <lambda>
-130 47 H.__len__ = lambda self: 0
-f 131 135 47 <lambda>
-137 48 H.__bool__ = lambda self: False
-f 138 142 48 <lambda>
-144 49 H.__getitem__ = lambda self, i: 0
-f 145 149 49 <lambda>
-151 50 H.__call__ = lambda self: 0
-f 152 156 50 <lambda>
-158 51 H.__iter__ = lambda self: iter([])
-f 159 165 51 <lambda>
-167 52 H.__contains__ = lambda self, x: True
-f 168 172 52 <lambda>
-174 53 H.__add__ = lambda self, x: 1
-f 175 179 53 <lambda>
-181 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-f 182 188 56 <lambda>
-f 191 198 56 <lambda>
-f 201 208 56 <lambda>
-f 211 218 56 <lambda>
-221 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-276 0 
-280 12 class Q(P): pass
-289 14 Q.a = 5; Q.b = 6; Q.m = 7
-293 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
-316 17 print([of(o) for o in (P(), Q(), R())])
-326 19 print(T().a, T().b)
-331 27 class Plain(Set): pass
-334 29 a = 5
-337 30 q = Plain(); print(q.a); q.a = 9
-344 31 Plain.a = 5
-345 32 q.a = 3; print(q.a, Plain().a, Set().a)
-355 33 b = Body(); b.a = 4; print(b.a, Body.a)
-366 35 print(store(Plain()), store(Body()), store(Set()))
-373 42 if sys.platform == "aix":
-375 43 Shown.__repr__ = lambda self: "x"
-g 379
-380 43 Shown.__repr__ = lambda self: "x"
-383 44 Shown.__str__ = lambda self: "s"
+f 77 90 16 of
+93 34 def store(o): o.a = 7; return o.a
+f 94 105 34 store
+107 43 Shown.__repr__ = lambda self: "x"
+f 108 112 43 <lambda>
+114 44 Shown.__str__ = lambda self: "s"
+f 115 119 44 <lambda>
+121 45 E.__eq__ = lambda self, o: True
+f 122 126 45 <lambda>
+128 46 E.__hash__ = lambda self: 1
+f 129 133 46 <lambda>
+135 47 H.__len__ = lambda self: 0
+f 136 140 47 <lambda>
+142 48 H.__bool__ = lambda self: False
+f 143 147 48 <lambda>
+149 49 H.__getitem__ = lambda self, i: 0
+f 150 154 49 <lambda>
+156 50 H.__call__ = lambda self: 0
+f 157 161 50 <lambda>
+163 51 H.__iter__ = lambda self: iter([])
+f 164 170 51 <lambda>
+172 52 H.__contains__ = lambda self, x: True
+f 173 177 52 <lambda>
+179 53 H.__add__ = lambda self, x: 1
+f 180 184 53 <lambda>
+186 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+f 187 193 56 <lambda>
+f 196 203 56 <lambda>
+f 206 213 56 <lambda>
+f 216 223 56 <lambda>
+226 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+281 0 
+287 12 class Q(P): pass
+296 14 Q.a = 5; Q.b = 6; Q.m = 7
+300 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
+323 17 print([of(o) for o in (P(), Q(), R())])
+334 19 print(T().a, T().b)
+339 27 class Plain(Set): pass
+342 29 a = 5
+345 30 q = Plain(); print(q.a); q.a = 9
+352 31 Plain.a = 5
+353 32 q.a = 3; print(q.a, Plain().a, Set().a)
+363 33 b = Body(); b.a = 4; print(b.a, Body.a)
+374 35 print(store(Plain()), store(Body()), store(Set()))
+381 42 if sys.platform == "aix":
+383 43 Shown.__repr__ = lambda self: "x"
 g 387
-388 44 Shown.__str__ = lambda self: "s"
-391 45 E.__eq__ = lambda self, o: True
+388 43 Shown.__repr__ = lambda self: "x"
+391 44 Shown.__str__ = lambda self: "s"
 g 395
-396 45 E.__eq__ = lambda self, o: True
-399 46 E.__hash__ = lambda self: 1
+396 44 Shown.__str__ = lambda self: "s"
+399 45 E.__eq__ = lambda self, o: True
 g 403
-404 46 E.__hash__ = lambda self: 1
-407 47 H.__len__ = lambda self: 0
+404 45 E.__eq__ = lambda self, o: True
+407 46 E.__hash__ = lambda self: 1
 g 411
-412 47 H.__len__ = lambda self: 0
-415 48 H.__bool__ = lambda self: False
+412 46 E.__hash__ = lambda self: 1
+415 47 H.__len__ = lambda self: 0
 g 419
-420 48 H.__bool__ = lambda self: False
-423 49 H.__getitem__ = lambda self, i: 0
+420 47 H.__len__ = lambda self: 0
+423 48 H.__bool__ = lambda self: False
 g 427
-428 49 H.__getitem__ = lambda self, i: 0
-431 50 H.__call__ = lambda self: 0
+428 48 H.__bool__ = lambda self: False
+431 49 H.__getitem__ = lambda self, i: 0
 g 435
-436 50 H.__call__ = lambda self: 0
-439 51 H.__iter__ = lambda self: iter([])
+436 49 H.__getitem__ = lambda self, i: 0
+439 50 H.__call__ = lambda self: 0
 g 443
-444 51 H.__iter__ = lambda self: iter([])
-447 52 H.__contains__ = lambda self, x: True
+444 50 H.__call__ = lambda self: 0
+447 51 H.__iter__ = lambda self: iter([])
 g 451
-452 52 H.__contains__ = lambda self, x: True
-455 53 H.__add__ = lambda self, x: 1
+452 51 H.__iter__ = lambda self: iter([])
+455 52 H.__contains__ = lambda self, x: True
 g 459
-460 53 H.__add__ = lambda self, x: 1
-468 54 a, b = E(1), E(1)
-478 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
-506 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 509
-510 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 514
-515 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 519
-520 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 524
-525 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-531 57 try: print(f())
-l 532 535
-536 58 except TypeError as e: print("TypeError")
-l 536 537
-540 62 __slots__ = ("a",)
-542 63 s = S(); s.a = 2; print(s.a)
-551 64 if sys.platform == "aix": S.a = 4
-555 65 print(hasattr(S(), "a"))
-f 222 563 1 <module>
-567 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 728
-729 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 827
-828 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 849
-850 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+460 52 H.__contains__ = lambda self, x: True
+463 53 H.__add__ = lambda self, x: 1
+g 467
+468 53 H.__add__ = lambda self, x: 1
+476 54 a, b = E(1), E(1)
+486 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
+514 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 517
+518 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 522
+523 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 527
+528 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 532
+533 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+539 57 try: print(f())
+l 540 543
+544 58 except TypeError as e: print("TypeError")
+l 544 545
+548 62 __slots__ = ("a",)
+550 63 s = S(); s.a = 2; print(s.a)
+559 64 if sys.platform == "aix": S.a = 4
+563 65 print(hasattr(S(), "a"))
+f 227 571 1 <module>
+575 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 736
+737 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 835
+836 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 857
+858 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

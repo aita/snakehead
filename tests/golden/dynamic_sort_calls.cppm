@@ -42,7 +42,7 @@ struct Rng : Object {
     SNK_SMALL Int randrange(Int k);
 
     // L18: def choice(self, xs):
-    SNK_SMALL Any choice(Any xs);
+    SNK_SMALL std::variant<double, Int> choice(list<std::variant<double, Int>> xs);
 
     void trace_fields(py::Tracer& t) const;
 };

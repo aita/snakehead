@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file dynamic_any_hints.cppm dynamic_any_hints.py
+53 8 class Vec:
+file dynamic_any_hints.impl.cpp dynamic_any_hints.py
+g 27
+33 12 def __init__(self, x: Any, y: Any = 0) -> None:
+37 13 self.x = x
+38 14 self.y = y
+39 15 self.tag: Any = None
+f 34 40 12 __init__
+43 17 def dot(self, o: Any) -> Any:
+49 18 return self.x * o.x + self.y * o.y
+f 44 54 17 dot
+57 20 def scaled(self, k: Any) -> Any:
+61 21 if k == 0:
+62 22 return None
+66 23 return Vec(self.x * k, self.y * k)
+f 58 70 20 scaled
+73 8 class Vec:
+f 74 107 8 __repr__
+110 26 def anything(x: Any) -> Any:
+112 27 return x
+116 30 def total(xs: Any) -> Any:
+121 31 t: Any = 0
+125 32 for x in xs:
+127 33 t += x
+131 34 return t
+f 117 133 30 total
+136 40 def main() -> None:
+145 41 v = Vec(1, 2.5)
+148 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+167 43 v.x = "text"
+168 44 v.tag = [1, "a"]
+170 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+180 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+199 47 k: Any = 1
+200 48 k = k + 1
+201 49 print(k, type(k).__name__)
+f 137 202 40 main
+205 37 LIMIT: Any = 3
+211 52 main()
+f 206 212 1 <module>
+216 37 LIMIT: Any = 3
+g 267
+268 37 LIMIT: Any = 3
+g 274
+275 37 LIMIT: Any = 3
+g 278
+279 37 LIMIT: Any = 3
+g 282
+283 37 LIMIT: Any = 3

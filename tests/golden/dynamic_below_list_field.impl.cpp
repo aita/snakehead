@@ -556,14 +556,18 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) pop_1);
+    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) tmp_1);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     // L48: Row().pop()
     Row* row_1 = py::init_rooted(row_obj.make(), py::dyn::omitted_value());
-            SNK_KEEP(row_1); SNK_CHECK_GC(48);
-    Any pop_1 = row_1->pop(py::box(Int(-1)));  SNK_KEEP(pop_1); SNK_DROP(row_1); SNK_CHECK_GC(48);
-    return pop_1;
+            SNK_KEEP(row_1); SNK_CHECK(48);
+    SNK_REQUIRE(py::field_set_ok(row_1, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
+            48);  SNK_GC();
+    Any tmp_1 = py::get_field(row_1, &::snk::_dyn_bases::ListObject::_snk_l,
+            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").pop();
+            SNK_KEEP(tmp_1); SNK_DROP(row_1); SNK_CHECK_GC(48);
+    return tmp_1;
 }
 
 Any lambda_closure_11::operator()(Any x)

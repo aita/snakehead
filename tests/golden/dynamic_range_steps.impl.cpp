@@ -11,6 +11,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_range_steps;
@@ -20,8 +21,9 @@ import snakehead;
 namespace snk::dynamic_range_steps {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::RuntimeError,
-        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::Optional, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::UnboundLocalError, py::ValueError, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_range_steps.py";
 
@@ -446,15 +448,15 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
 {
     SNK_DEF("changed", 45, std::tuple<list<Int>, Int, Int>);
 
-    Any i = py::dyn::unbound();
+    Int i;
+    bool is_set_i = false;
     list<Int> out_;
     std::int64_t part_range_start = 0;
     Int part_range_stop = n;
     Int part_range_step = step;
             SNK_ROOTS(n, step, i, out_, part_range_stop, part_range_step,
                     (Int) part_range_at_from_1, (Int) part_range_at_to_1,
-                    (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1,
-                    (Int) tmp_4);
+                    (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
     if (part_range_step == 0) {
         // L47: for i in range(0, n, step):
         //          out.append(i)
@@ -494,13 +496,12 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
                     SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
                     SNK_GC_POLL(47);
-            Int _dyn_i_47_4 = py::own::add<2>(py::small(part_range_start),
-                    part_range_at_big_1 * part_range_step);
-            i = py::box(_dyn_i_47_4);  SNK_KEEP(i);
-            // L48: out.append(i)
-            Int tmp_1 = py::unbox_int(i, nullptr);  SNK_CHECK(48);
-            out_.append(tmp_1);
-            i = py::box(Int(100));  SNK_KEEP(i);
+            i = py::own::add<2>(py::small(part_range_start), part_range_at_big_1 * part_range_step);
+                    SNK_KEEP(i);
+            is_set_i = true;
+            out_.append(i);
+            i = 100;  SNK_KEEP(i);
+            is_set_i = true;
             n = 0;  SNK_KEEP(n);
         }
                 SNK_GC();
@@ -510,21 +511,25 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
             const std::int64_t part_range_at_end_1 =
                     py::range_block_end(part_range_at, part_range_at_b_1, 1);
             for (; part_range_at < part_range_at_end_1; part_range_at++) {  SNK_GC();
-                Int _dyn_i_47_4 = py::own::add<2>(py::small(part_range_start),
-                        Int(part_range_at) * part_range_step);
-                i = py::box(_dyn_i_47_4);  SNK_KEEP(i);
-                // L48: out.append(i)
-                Int tmp_2 = py::unbox_int(i, nullptr);  SNK_CHECK(48);
-                out_.append(tmp_2);
-                i = py::box(Int(100));  SNK_KEEP(i);
+                i = py::own::add<2>(py::small(part_range_start),
+                        Int(part_range_at) * part_range_step);  SNK_KEEP(i);
+                is_set_i = true;
+                out_.append(i);
+                i = 100;  SNK_KEEP(i);
+                is_set_i = true;
                 n = 0;  SNK_KEEP(n);
             }
         }
     }
     // L51: return out, i, n
-    Any tmp_3 = py::dyn::bound(i, "i");  SNK_DROP(i); SNK_CHECK(51);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-    return {out_, tmp_4, n};
+    if (!is_set_i) {
+        SNK_RAISE(py::exception_with<UnboundLocalError>(
+                py::box(
+                str("cannot access local variable 'i' where it is not associated with a value"))),
+                51);
+    }
+    Int read51 = i;
+    return {out_, read51, n};
 }
 
 Int say_closure_0::operator()(Int x)
@@ -625,7 +630,7 @@ list<Int> order(list<Int> log)
 }
 
 // L78: def anything(a, b, step):
-Any anything(Any a, Any b, Any step)
+Any anything(Any a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
@@ -642,7 +647,9 @@ Any anything(Any a, Any b, Any step)
         //          out.append(i)
         //          if len(out) > 4:
         //              break
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {a, b, step});
+        SNK_REQUIRE(py::not_none_or(b, "'NoneType' object cannot be interpreted as an integer"),
+                81);  SNK_GC();
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {a, py::box(py::not_none(b)), step});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
@@ -813,13 +820,17 @@ void main()
             // L103: print(anything(*args))
             Any tmp_4 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_range_steps::anything>,
-                    fn<Any(Any, Any, Any)>>(dynamic_range_steps::anything,
+                    fn<Any(Any, Optional<Int>, Any)>>(dynamic_range_steps::anything,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
                     {{"a", 0, false}, {"b", 0, false}, {"step", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"anything", ps, 3}; return &info; }(),
-                    [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_4); SNK_CHECK(103);
+                    [](
+                    const fn<Any(Any, Optional<Int>,
+                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
+                    if (py::raised()) return Any(); return f(a[0], a1_, a[2]); });
+                    SNK_KEEP(tmp_4); SNK_CHECK(103);
             Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                     SNK_KEEP(tmp_5); SNK_CHECK(103);
             Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});

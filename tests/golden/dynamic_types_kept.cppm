@@ -13,9 +13,12 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_types_kept;
@@ -33,17 +36,49 @@ export namespace snk::dynamic_types_kept {
 
 inline constexpr const char* snk_file_ = "dynamic_types_kept.py";
 
+}  // namespace snk::dynamic_types_kept
+
+namespace snk::dynamic_types_kept {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_types_kept
+
+export namespace snk::dynamic_types_kept {
+
 // L40: class Box:
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any w{};
-    Any h{};
-    Any cells{};
+    std::variant<double, Int> h{};
+    list<std::variant<double, Int>> cells{};
     Any dyn_attrs_{};
 
     // L41: def __init__(self, w=COUNT, h=RATE):
-    void init_(Any w, Any h);
+    void init_(Any w, std::variant<double, Int> h);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -52,7 +87,6 @@ inline Any PAIR{};
 inline Any snk_h_default_sameZd_t{};
 inline Any mixed{};
 inline Any squares{};
-inline Any halves{};
 inline Any names{};
 inline Any also{};
 inline Any v{};
@@ -62,11 +96,12 @@ inline bool snk_h_set_one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
-inline Any snk_h_default_scaledZd_by{};
+inline std::variant<double, Int> snk_h_default_scaledZd_by{};
 inline Int snk_h_default_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
-inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline std::variant<double, Int> snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline list<std::variant<double, Int>> halves = list<std::variant<double, Int>>::of_object(nullptr);
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
 inline list<Int> row = list<Int>::of_object(nullptr);
 inline bool snk_h_set_row{};
@@ -137,21 +172,9 @@ struct in_turn final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> SNK_SMALL T clamp(T low, T x, T high);
-
-template <> inline Int clamp<Int>(Int low, Int x, Int high)
-{
-    SNK_DEF("clamp", 12, Int);
-
-    return py::max_of<Int>(low, py::min_of<Int>(x, high));
-}
-
-template <> inline double clamp<double>(double low, double x, double high)
-{
-    SNK_DEF("clamp", 12, double);
-
-    return py::max_of<double>(low, py::min_of<double>(x, high));
-}
+// L12: def clamp(low, x, high):
+std::variant<double, Int> clamp(std::variant<double, Int> low, std::variant<double, Int> x,
+        std::variant<double, Int> high);
 
 template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
@@ -304,10 +327,11 @@ template <> inline Any smaller<double, str>(double a, str b)
 }
 
 // L20: def total(row):
-Any total(Any row);
+std::variant<double, Int> total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Int times);
+SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,
+        std::variant<double, Int> by, Int times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);
@@ -322,7 +346,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_sameZd_t);
     py::trace(tracer, mixed);
     py::trace(tracer, squares);
-    py::trace(tracer, halves);
     py::trace(tracer, names);
     py::trace(tracer, also);
     py::trace(tracer, v);
@@ -334,6 +357,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_grownZd_xs);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_w);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
+    py::trace(tracer, halves);
     py::trace(tracer, grid);
     py::trace(tracer, row);
     py::trace(tracer, i);
