@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: decided in part (section 11: B1 to B4 and B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
-He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6).
+He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6). And: 「jitのプロファイルをaotでも使えるようにしたい」, what the JIT records is to serve ahead of time as well (5.1).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
 Pages named without a link are on other branches: `mir-routes.md` (`claude/05-mir-step1`), `mir-step3.md` (`claude/05-mir-step3`), `typed-ops.md` (`claude/05-typed-ops`), `bytecode-opt.md` (`claude/05-inline`).
@@ -21,7 +21,7 @@ Marks: **measured** (for this page, section 12 says how, or in the page named), 
 - **Three kinds of information, kept apart by the format**: *meaning* (the VM relies on it, a type check proves it), *claims* (each with a rule that proves it in one pass; ahead of time alone reads them, after the proof) and *hints*
   (they choose a test, never replace one). **What no rule can prove can only be a hint.**
 - **The VM's image need not change.** Claims, finer types and what the VM has no form for are in the full image, which the VM never sees. So the interpreter and the JIT cannot get slower.
-- **A profile of a recorded run is another file, of hints.** It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
+- **What the JIT records while a program runs is written to a file, and both routes ahead of time read it** (the owner's requirement; 5.1): a profile, of hints. It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
 - **Decided: bytecode is the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
 
 ## 2. What the image says about types today
@@ -242,21 +242,90 @@ A test needs something to look at. **The VM's registers have no tags** ([microco
 
 **A failed test ahead of time goes to the general arm in the same function**, for there need be no interpreter to go back to. The JIT leaves for the interpreter there. That is the one difference between the two in using a profile, and `mir-routes.md` has it already (section 1).
 
-### One record with the build from a recorded run
+### 5.1 The JIT's record, for ahead of time too
 
-That build is decided ([SPEC.md](../../SPEC.md) 10, "After 0.4", item 2), and so is that it comes first and shares one record with the JIT ([jit.md](jit.md) 9.9, step 1; 9.10). **The profile here is that record written to a file, and nothing of its own.**
+**The requirement** (the owner, 2026-12-30): the JIT's profile can be used ahead of time. Decided before: a build from a recorded run comes before the optimising JIT and shares one record with it ([SPEC.md](../../SPEC.md) 10, "After 0.4", item 2; [jit.md](jit.md) 9.9, step 1; 9.10).
+**The profile is that record written to a file, and nothing of its own.** How it is done is **[Proposed]**.
+
+```text
+the VM and its JIT --> raw record: by pc --+--> snakehead's reader --> the profile: by the source --+--> HIR --> C++
+                       (a file a run)      |    + the table of places                               +--> HIR --> full image --> MIR
+                                           +--> MIR, for an image without source                    +--> the JIT, to start warm (later)
+```
+
+**What is recorded**
+
+| | today (**read**, `jit.inc`, `vm.cpp`) | jit.md's step 1 adds |
+|---|---|---|
+| the class at an attribute, a method, `==`, `isinstance`, a call of a value: the function | a cell for each instruction, up to four, an old one pushed out by a fifth | that there were more than four |
+| operands of arithmetic, an index, an item read | nothing | a few bits an instruction: int, float, other |
+| parameters and results | nothing | a set of kinds in the function. For ahead of time also the size of an int: up to 2^31, up to 2^47, more |
+| how often | a function's countdown | the second count: calls, and rounds of loops |
+
+"Ints alone" is told by bits that were never set (jit.md 9.3). So the record also has to say that the place was reached, which the counts do for its function: a function that did not run has no entry.
+
+**How it is written out**
+
+- **Asked for by name**, by an option of the run or the environment, never by itself: a profile says what the program worked on. The options' names are open; `--record` is taken, by the record of inferred hints, and `profile` means dev and release.
+- **When**: at the program's end, also by `sys.exit()` or an uncaught exception; and when the program is asked, for one that does not end. A crash writes nothing.
+- **What the JIT lets go is kept.** `forget` and `free_retired` free a function's cells with its code; their content is first joined to the function's record. A function that was only interpreted has the interpreter's slots (`QSlot`).
+- **By the VM, and simple**: the image's digest; then for each function its name, counts and kinds; for each `pc` its bits and the names of its classes and functions. Pointers become names here, as only the VM can do that. It knows nothing of the source.
+- **One file for each process**, written under another name and then renamed. The reader joins them.
+- **From a loaded module** in a compiled program the same: that program holds the VM. A VM without the JIT, a board's too, can write what its interpreter keeps. Compiled C++ writes none; that could come later.
+
+**From `pc` to a place in the source**
 
 | | |
 |---|---|
-| what it holds | what jit.md 9.3 names: classes and callees at an instruction, a few bits for its operands' kinds, kinds of parameters and results. New: the size of int parameters (up to 2^31, 2^47, more), rounds of loops |
-| who reads it | the route to C++, through the HIR (the build that is decided); MIR from bytecode; the JIT, to start warm |
-| how it names a place | **by the source, not by `pc`**: module, function, a digest of the function's text, and which operation of its kind it is in the function. The compiler numbers them in the HIR, and writes the table from number to `pc` with the image. A function whose digest is another loses its entries, the others keep theirs |
-| what is needed for that | the number has to live through rewrites and inlining: an operation copied has its original's number |
-| its types | by name (`app.Node`, `list[int]`), as indexes are an image's own |
-| several runs | added up: sets of kinds joined, counts summed |
-| trust | none. A name that is not there is dropped. It may come from anywhere, but it does say what the program worked on, so it is not written unless asked for |
+| a place is | module, qualified name of the function, digest of the function's text; then line and column from the function's first line, the operation (`getattr x`, `add`, `call m`), and a number where one expression has several of a kind |
+| why not `pc` | each change of the compiler moves it, and the route to C++ has none |
+| why from the function's first line | a line added above a function changes nothing for it |
+| where it comes from | each expression of the HIR has its place already (`loc`, [hir-json.md](hir-json.md)). Code that the compiler copies has the same place with a mark in the column: the copies' records are joined |
+| the table from `pc` to place | the generator writes it while it makes the image, into the build directory with the image's digest. **It is not in the image**, whose line table has lines alone. If it is gone, the same source and compiler make it again, and the digest says whether it is the same |
+| rewrites and inlining | an instruction keeps the place of the expression it was made for, in `opt/` and in `inline.ml`. One that has none (made by the compiler) has no entry |
 
-**Not one file for both.** A profile lives for many builds, comes from users' machines and is never believed. Facts live for one image and are proven. In one file, a reader would have to ask of each line which it is. What they share is the reader's code and the way to write a type.
+**How ahead of time uses it: read once, in the HIR**, right after the checker. What it gives is ordinary typed HIR behind a test, so the route to C++ and the full image both have it, and the two routes cannot differ in what they made of a profile.
+
+| used by | there today | with the profile |
+|---|---|---|
+| a method or attribute of an `Any` | `known_classes.ml` asks for each class of the program that has the name, where these are few | the classes that came, the most frequent first; also where many have the name |
+| an inner loop on `Any`s written twice | `typed_loops.ml` guesses the kinds from what the loop does | the kinds that came, also for items, attributes and results, which it does not reach |
+| **a function in two versions** | not built ("block versions", [faster-than-node.md](faster-than-node.md), 2) | a test at the entry: classes, "a small int" |
+| a call of a function value, small functions taken in | | the function that came, compared, then called directly |
+| which code is worth it | size alone (`small.ml`) | counts: no second version of what ran seldom, and cold code told to clang |
+
+For **MIR** two things stay: the counts go along as hints of blocks, and an image from outside, which has no source, is compiled with a raw record of that very image, by `pc`.
+
+**The test decides, always.** A profile, right, old or hostile, changes speed and size and no result. So the number of versions a place is limited (2 to 4) and a function's growth too.
+
+**Old records**
+
+| what changed since | what happens |
+|---|---|
+| another function, or lines above this one | nothing: the entry holds |
+| **this function's text** (the digest) | its entries are dropped, all of them; the others keep theirs. Matching what is alike is not tried: a wrong match would only cost time, but nobody could say why a build got slower |
+| a class or function that is named is gone or renamed | that name is dropped from the entry |
+| a class has got a subclass | nothing: a test is for exactly the class that came |
+| types that inference finds now | the entry is not used: there is no `Any` left to test |
+| the compiler | the format has a version, and operations are named: what the reader does not know is dropped. A raw record needs its table of places, so it is turned into a profile right after the run |
+
+- **Several profiles are joined**: kinds as sets, counts added; for a function with several texts, that of today's.
+- **The build says how much was used**: "412 of 430 functions, 96% of the calls", and warns below half. An old profile is slow in silence otherwise.
+- **A build stays repeatable**: the profile is an input like a source file, its digest is in the build cache's key, and its text is sorted, so that it can be kept beside the source and compared. A build never takes one that it was not given.
+
+**When.** Before the full image and apart from it, since the route to C++ gains at once:
+
+| | step | when | goes on if |
+|---|---|---|---|
+| P0 | **the record in the VM** (jit.md 9.9, step 1), with ints' sizes and "more than four" | 0.5 | the JIT and the interpreter are not slower by section 7's rule, with recording off and on |
+| P1 | **writing it out**, the table of places, the reader that makes the profile | 0.5, after P0 | two runs of a program give the same text but for counts; over the corpora every recorded `pc` has one place, or is named as the compiler's own; the freed code's cells are there |
+| P2 | **the route to C++ reads it**, in the HIR: first the order and choice of classes and the loops' kinds, then versions of functions | 0.5 or 0.6; the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
+| P3 | **the full image has it too** | with step 3 of section 10, no work of its own but the counts | the ledger (6.3) has what the profile gave, by both routes |
+| P4 | raw records on MIR, for images without source; the JIT starts warm | with step 6; after the optimising JIT | |
+
+P0 and P1 are one piece of work with the JIT's plan, and no second one. **Not known: what it gains.** jit.md's step 0 asks the same first. With hints the 12 programs run 3.01 times as fast compiled ([jit.md](jit.md) 9.9), which bounds what better types can do, not what tests reach of it.
+
+**Not one file for both.** A profile lives for many builds, may come from users' machines and is never believed. Facts live for one image and are proven. In one file, a reader would have to ask of each line which it is. What they share is the reader's code and the way to write a type.
 
 ### Compared
 
@@ -402,7 +471,7 @@ The VM's images stay as they are. For the size of the facts in the full ones: th
 
 So **2 to 4% of the image's size with everything** (*est.*), without the types and signatures of 6.1, and nothing of it is shipped. `FIX` makes images smaller. The inlining of `bytecode-opt.md` costs 11%, for comparison. A profile's size is not estimated.
 
-**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, (B5), together with the marks of `bytecode-opt.md` if these are taken.
+**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35 (B5), together with the marks of `bytecode-opt.md` if these are taken.
 The full image has the same version and another form. Each kind of facts has a version of its own, so claims can be tried without breaking an image that somebody has. The hash of the instructions' names, which loaded modules have, is to cover the natives' signatures and be in every image. A profile names things by the source and outlives them all.
 
 **No promise that an old image can be compiled.** Java and .NET promise it, and pay with formats that they can never mend. The natives' names, 585 of them, change with the runtime. Who ships a plug-in as an image compiles it again for a new version, as for the VM today.
@@ -439,7 +508,7 @@ that can be run on each function. And C++ from the HIR stays, so whatever byteco
 
 ## 10. Steps, and what each has to show
 
-Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
+The profile has steps of its own, P0 to P4 in 5.1, which wait for none of these but P3. Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
 
 | | step | when | measured | goes on if |
 |---|---|---|---|---|
@@ -447,7 +516,7 @@ Each is useful if the next is never taken. Step 0 serves the JIT and the VM's ch
 | 1 | **The full image**: the generator's second mode, the type table, natives by name for sets, dicts, threads, `ffi`, hosts, the prefix for registers, `TYPE`. The list of 6.3, point 2. Apart from it, if it is wanted, `FIX`, image version 35 (B5) | 0.5 | reads with their full type; programs that pass `check` and give a full image (92.6% give the VM's now); functions of typed programs with dynamic operations (3.6% now) | **all programs give one**; typed code has no dynamic operation that C++ does not have; over 99% of reads typed and the rest named; the VM's images byte for byte as before (but for `FIX`, by section 7's rule); each constructor of the HIR has its row |
 | 2 | **The check in Python** for full images, from the table | 0.5 or 0.6 | images of the corpora accepted; those broken on purpose refused (the fuzzing of `tests/loading_test.py`); its time | all accepted, 100,000 broken ones neither crash nor pass and misbehave |
 | 3 | **Ahead of time without claims**: bytecode, MIR, then C by `snkbe/cgen.py`, so without waiting for the native back end. First functions on numbers, lists, fields and calls, then handlers and generators | 0.6 | the corpus's output against the VM and C++; the share of functions translated; time beside C++ on section 3's ten programs and are-we-fast-yet with hints; the ledger for the kinds that are found again | the same output and tracebacks for each program translated; **the gate**, below |
-| 4 | **Claims**, one kind at a time, in the order of their gain: ranges, effects, certificates, `keeps`. The analyses done again; thread facts. **Beside them the profile**, once jit.md's step 1 has the record | 0.6 | the ledger; each kind's gain and cost; ranges by a claim against a test at the entry | **the ledger has no weaker or missing entry over the corpora**, no row of 6.2 is open, and time beside C++: 1.05 as the mean and no program above 1.15 |
+| 4 | **Claims**, one kind at a time, in the order of their gain: ranges, effects, certificates, `keeps`. The analyses done again; thread facts. Ranges by the profile beside them (5.1, P2 and P3) | 0.6 | the ledger; each kind's gain and cost; ranges by a claim against a test at the entry | **the ledger has no weaker or missing entry over the corpora**, no row of 6.2 is open, and time beside C++: 1.05 as the mean and no program above 1.15 |
 | 5 | **The VM learns the full image's words**: typed sets and dicts of any key, then threads | after the gate (B6); threads as decided | functions that the VM can run in both forms, compared | the same output |
 | 6 | **Images from outside** compiled ahead of time | after 0.6 | hostile images; the wrong claims of 4.6 | |
 
@@ -474,6 +543,7 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
   is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
 - **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
   interpreter's and the boards' gain, and I recommend it only if that is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
+- **What is open of the profile** (5.1): the options' names, and whether P2 is 0.5's or 0.6's. That the JIT's record serves ahead of time, C++ included, is the owner's requirement and no question.
 - **B6 stays as decided**: the VM gets typed sets and dicts after the gate. Their names, signatures and types come in step 1, for the full image.
 
 No step is begun.
