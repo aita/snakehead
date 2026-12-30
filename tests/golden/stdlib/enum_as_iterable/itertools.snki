@@ -13,6 +13,12 @@ def _advance[T](it: Iterator[T]) -> bool: may raise OverflowError, ValueError, I
 def _take[T](it: Iterator[T]) -> list[T]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate
 def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate; escapes repeat
 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
+def _snk_product_mixed_2[A, B](a: Iterator[A], b: Iterator[B]) -> Iterator[tuple[A, B]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate
+def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]: generator; noalloc; escapes a, b
+def _snk_product_mixed_3[A, B, C](a: Iterator[A], b: Iterator[B], c: Iterator[C]) -> Iterator[tuple[A, B, C]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate
+def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]: generator; noalloc; escapes a, b, c
+def _snk_product_mixed_4[A, B, C, D](a: Iterator[A], b: Iterator[B], c: Iterator[C], d: Iterator[D]) -> Iterator[tuple[A, B, C, D]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate
+def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]: generator; noalloc; escapes a, b, c, d
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-cpp-interface c42132849b7fac77b2c553f76e53b8b9
+cpp-interface 71c561b378c07d3dce183bb532c44d71

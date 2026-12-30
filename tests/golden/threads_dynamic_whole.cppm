@@ -16,11 +16,12 @@ module;
 export module threads_dynamic_whole;
 
 import snakehead;
+import threading;
 
 namespace snk::threads_dynamic_whole {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::Int, py::bytearray, py::list;
 
 }  // namespace snk::threads_dynamic_whole
 
@@ -30,16 +31,16 @@ inline Any TABLE{};
 inline list<Int> ONES = list<Int>::of_object(nullptr);
 
 // L6: def add(start, ba, xs):
-void add(Any start, Any ba, Any xs);
+void add(::snk::threading::Event* start, bytearray ba, list<Int> xs);
 
 // L12: def repeat(start, ba, xs):
-void repeat(Any start, Any ba, Any xs);
+void repeat(::snk::threading::Event* start, bytearray ba, list<Int> xs);
 
 // L18: def main():
 void main();
 
 // L36: def change(done):
-void change(Any done);
+void change(::snk::threading::Event* done);
 
 // L54: lambda d:
 struct lambda_closure_0 {
@@ -63,7 +64,7 @@ struct lambda_closure_2 {
 };
 
 // L49: def look(done, torn):
-void look(Any done, Any torn);
+void look(::snk::threading::Event* done, list<list<Int>> torn);
 
 // L58: def whole():
 void whole();

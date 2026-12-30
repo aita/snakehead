@@ -24,68 +24,72 @@ f 83 90 33 <lambda>
 f 93 103 33 <lambda>
 f 106 118 33 <lambda>
 f 121 141 33 <lambda>
-144 23 def main():
-155 24 big = {K(i, i) for i in range(3000)}
-173 25 ACT.append(lambda: big.clear())
-g 177
-178 25 ACT.append(lambda: big.clear())
-181 26 big.add(K(-1, 2900))
-185 27 print(big, len(big))
-188 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
-206 29 for op in ops:
-207 30 for act in range(4):
-210 31 s = {K(i, i % 3) for i in range(5)}
-220 32 t = {K(i, i % 3) for i in range(3, 9)}
-232 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 236
-237 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 242
-243 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 248
-249 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 254
-255 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-258 34 ACT[:] = [acts[act]]
-263 35 x = K(77, 1)
-264 36 r = None
-265 37 try:
-266 38 if op == "add":
-267 39 s.add(x)
-268 40 elif op == "discard":
-269 41 s.discard(x)
-270 42 elif op == "in":
-272 43 r = x in s
-275 44 elif op == "|=":
-277 45 s |= t
-279 46 elif op == "&=":
-281 47 s &= t
-283 48 elif op == "-=":
-285 49 s -= t
-287 50 elif op == "^=":
-289 51 s ^= t
-291 52 elif op == "|":
-293 53 r = s | t
-295 54 elif op == "&":
-297 55 r = s & t
-299 56 elif op == "-":
-301 57 r = s - t
-303 58 elif op == "^":
-305 59 r = s ^ t
-307 60 elif op == "<=":
-309 61 r = s <= t
-313 63 r = s == t
-l 266 316
-318 65 print(e)
-l 317 320
-323 66 ACT[:] = []
-325 67 print(op, act, s, t, r)
-f 145 329 23 main
-332 0 
-338 20 ACT = []
-340 70 main()
-f 333 341 1 <module>
-345 0 
-g 422
-g 426
-g 429
-g 432
+f 144 151 33 <lambda>
+f 154 164 33 <lambda>
+f 167 179 33 <lambda>
+f 182 202 33 <lambda>
+205 23 def main():
+216 24 big = {K(i, i) for i in range(3000)}
+233 25 ACT.append(lambda: big.clear())
+g 237
+238 25 ACT.append(lambda: big.clear())
+241 26 big.add(K(-1, 2900))
+245 27 print(big, len(big))
+248 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
+266 29 for op in ops:
+267 30 for act in range(4):
+270 31 s = {K(i, i % 3) for i in range(5)}
+280 32 t = {K(i, i % 3) for i in range(3, 9)}
+292 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 296
+297 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 302
+303 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 308
+309 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 314
+315 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+317 34 ACT[:] = [acts[act]]
+319 35 x = K(77, 1)
+320 36 r = None
+321 37 try:
+322 38 if op == "add":
+323 39 s.add(x)
+324 40 elif op == "discard":
+325 41 s.discard(x)
+326 42 elif op == "in":
+328 43 r = x in s
+331 44 elif op == "|=":
+333 45 s |= t
+335 46 elif op == "&=":
+337 47 s &= t
+339 48 elif op == "-=":
+341 49 s -= t
+343 50 elif op == "^=":
+345 51 s ^= t
+347 52 elif op == "|":
+349 53 r = s | t
+351 54 elif op == "&":
+353 55 r = s & t
+355 56 elif op == "-":
+357 57 r = s - t
+359 58 elif op == "^":
+361 59 r = s ^ t
+363 60 elif op == "<=":
+365 61 r = s <= t
+369 63 r = s == t
+l 322 372
+374 65 print(e)
+l 373 376
+378 66 ACT[:] = []
+380 67 print(op, act, s, t, r)
+f 206 384 23 main
+387 0 
+393 20 ACT = []
+395 70 main()
+f 388 396 1 <module>
+400 0 
+g 497
+g 501
+g 504
+g 507

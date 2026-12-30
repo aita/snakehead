@@ -45,11 +45,11 @@ struct Bag : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any alias{};
 inline Bag* b{};
 inline list<Any> ys = list<Any>::of_object(nullptr);
 inline dict<str, Any> d = dict<str, Any>::of_object(nullptr);
 inline list<Any> zs = list<Any>::of_object(nullptr);
+inline list<Any> alias = list<Any>::of_object(nullptr);
 inline Any e{};
 inline tuple_of<Any> t = tuple_of<Any>(list<Any>::of_object(nullptr));
 inline bool snk_h_set_t{};
@@ -72,11 +72,11 @@ SNK_SMALL Int never(list<Any> xs);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, alias);
     py::trace(tracer, b);
     py::trace(tracer, ys);
     py::trace(tracer, d);
     py::trace(tracer, zs);
+    py::trace(tracer, alias);
     py::trace(tracer, e);
     py::trace(tracer, t);
 }
@@ -88,8 +88,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Hints of Anys in containers: what is found is of narrower types, and each list and dict
-//         stays the one it is.""" from typing import Any
+// L48: b = Bag() ys:
 void snk_h_start();
 
 }  // namespace snk::dynamic_any_items

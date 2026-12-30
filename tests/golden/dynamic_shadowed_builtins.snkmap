@@ -617,11 +617,11 @@ g 364
 g 367
 g 370
 file itertools.cppm ../../stdlib/itertools.py
-55 397 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-105 400 if predicate(x):
-107 401 yield x
-116 403 break
-138 399 for x in iterable:
+60 479 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+115 482 if predicate(x):
+122 483 yield x
+131 485 break
+153 481 for x in iterable:
 file itertools.impl.cpp ../../stdlib/itertools.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
@@ -2352,95 +2352,93 @@ f 581 619 61 g
 691 75 return None
 f 623 692 71 mm
 695 77 def bad(x):
-700 78 if x == 2: raise ValueError("two")
-705 79 return x < 5
-f 696 707 77 bad
-710 87 def hasattr(*a): return True
-f 711 716 87 hasattr
-719 88 def format(*a): return "myformat"
-f 720 725 88 format
-728 89 def dict(*a, **k): return {}
-f 729 737 89 dict
-739 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-750 37 class Shape(A):
-795 0 
-796 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-800 0 
-817 13 buf = io.StringIO()
-823 14 with rs(buf): print("in", *[1, 2])
-l 827 831
-833 15 with cl.redirect_stdout(buf): print("in2")
-l 837 839
-841 16 print(repr(buf.getvalue()))
-845 26 @deco2
-g 851
-852 26 @deco2
-860 25 @deco
-866 30 print(named(1), named.__name__)
-872 36 print(V(1) <= V(1), V(2) < V(1))
-883 42 try: Shape()
-l 884 892
-894 43 except TypeError as e: print(e)
-l 893 896
-897 44 print(Sq().area())
-899 47 print(P().zip, P().x)
-906 51 class E(str, en.Enum):
-910 52 A = "a"
-928 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-949 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
-968 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-971 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-980 67 g(KeyError)
-981 69 __match_args__ = ("a", "b")
-985 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-995 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-g 1001
-1002 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-1008 81 print(next(tw))
-1011 82 try: next(tw)
-l 1012 1013
-1015 83 except ValueError as e: print(e)
-l 1014 1017
-1020 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-l 1031 1037
-l 1038 1039
-1043 93 c = CC(); print(c.v, c.v)
-1053 94 class E2(int, en.Enum):
-1067 95 ONE = 1
-1080 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 751 1096 1 <module>
-1100 37 class Shape(A):
-g 1255
-1256 37 class Shape(A):
-g 1258
-1259 37 class Shape(A):
-g 1261
-1262 37 class Shape(A):
-g 1264
-1265 37 class Shape(A):
-g 1267
-1268 37 class Shape(A):
-g 1270
-1271 37 class Shape(A):
-g 1295
-1296 37 class Shape(A):
-g 1308
-1309 37 class Shape(A):
-g 1321
-1322 37 class Shape(A):
-g 1336
-1337 37 class Shape(A):
-g 1339
-1340 37 class Shape(A):
-g 1393
-1394 37 class Shape(A):
-g 1396
-1397 37 class Shape(A):
-g 1415
-1416 37 class Shape(A):
-g 1438
-1439 37 class Shape(A):
-g 1457
-1458 37 class Shape(A):
-g 1460
-1461 37 class Shape(A):
+699 78 if x == 2: raise ValueError("two")
+703 79 return x < 5
+f 696 704 77 bad
+707 87 def hasattr(*a): return True
+f 708 713 87 hasattr
+716 88 def format(*a): return "myformat"
+f 717 722 88 format
+725 89 def dict(*a, **k): return {}
+f 726 734 89 dict
+736 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+747 37 class Shape(A):
+791 0 
+792 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+796 0 
+813 13 buf = io.StringIO()
+819 14 with rs(buf): print("in", *[1, 2])
+l 823 827
+829 15 with cl.redirect_stdout(buf): print("in2")
+l 833 835
+837 16 print(repr(buf.getvalue()))
+841 26 @deco2
+g 847
+848 26 @deco2
+856 25 @deco
+862 30 print(named(1), named.__name__)
+868 36 print(V(1) <= V(1), V(2) < V(1))
+879 42 try: Shape()
+l 880 888
+890 43 except TypeError as e: print(e)
+l 889 892
+893 44 print(Sq().area())
+895 47 print(P().zip, P().x)
+902 51 class E(str, en.Enum):
+906 52 A = "a"
+924 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
+945 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+964 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+967 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+976 67 g(KeyError)
+977 69 __match_args__ = ("a", "b")
+981 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+990 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+994 81 print(next(tw))
+997 82 try: next(tw)
+l 998 999
+1001 83 except ValueError as e: print(e)
+l 1000 1003
+1006 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+l 1017 1023
+l 1024 1025
+1029 93 c = CC(); print(c.v, c.v)
+1039 94 class E2(int, en.Enum):
+1053 95 ONE = 1
+1066 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 748 1082 1 <module>
+1086 37 class Shape(A):
+g 1241
+1242 37 class Shape(A):
+g 1244
+1245 37 class Shape(A):
+g 1247
+1248 37 class Shape(A):
+g 1250
+1251 37 class Shape(A):
+g 1253
+1254 37 class Shape(A):
+g 1256
+1257 37 class Shape(A):
+g 1281
+1282 37 class Shape(A):
+g 1294
+1295 37 class Shape(A):
+g 1307
+1308 37 class Shape(A):
+g 1322
+1323 37 class Shape(A):
+g 1325
+1326 37 class Shape(A):
+g 1379
+1380 37 class Shape(A):
+g 1382
+1383 37 class Shape(A):
+g 1401
+1402 37 class Shape(A):
+g 1424
+1425 37 class Shape(A):
+g 1443
+1444 37 class Shape(A):
+g 1446
+1447 37 class Shape(A):

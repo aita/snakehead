@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_int_or_float_more {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -123,7 +123,7 @@ struct more_closure_0 {
 fn<std::variant<double, Int>()> counter(std::variant<double, Int> step);
 
 // L75: def work(out, i):
-void work(Any out_, Any i);
+void work(list<Any> out_, Int i);
 
 // L84: def main():
 void main();

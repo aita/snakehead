@@ -12,6 +12,7 @@
 // reached through super().
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_abstract_family;
@@ -39,13 +40,13 @@ struct Shape : ::snk::abc::ABC {
     SNK_SMALL void init_(str name);
 
     // L14: def area(self):
-    virtual Any area();
+    virtual Int area();
 
     // L18: def describe(self, prefix):
-    virtual Any describe(Any prefix);
+    virtual str describe(str prefix);
 
     // L21: def twice(self):
-    SNK_SMALL Any twice();
+    SNK_SMALL Int twice();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,16 +55,16 @@ struct Shape : ::snk::abc::ABC {
 struct Square : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any side{};
+    Int side{};
 
     // L26: def __init__(self, side):
     SNK_SMALL void init_(Int side);
 
     // L30: def area(self):
-    SNK_SMALL Any area() override;
+    SNK_SMALL Int area() override;
 
     // L33: def describe(self, prefix):
-    SNK_SMALL Any describe(Any prefix) override;
+    SNK_SMALL str describe(str prefix) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -78,13 +79,10 @@ struct Circle : Shape {
     SNK_SMALL void init_(Int r);
 
     // L42: def area(self):
-    SNK_SMALL Any area() override;
-
-    // L42: def area(self):
-    SNK_SMALL Int snk_h_own_4_area_Circle();
+    SNK_SMALL Int area() override;
 
     // L45: def describe(self, prefix):
-    SNK_SMALL Any describe(Any prefix) override;
+    SNK_SMALL str describe(str prefix) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -110,16 +108,16 @@ struct Other : Object {
     SNK_SMALL Int area();
 
     // L58: def describe(self, prefix):
-    SNK_SMALL Any describe(Any prefix);
+    SNK_SMALL str describe(str prefix);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L62: def total(items):
-Any total(list<Any> items);
+Any total(Any items);
 
 // L69: def names(items):
-list<Any> names(list<Any> items);
+list<str> names(list<std::variant<Circle*, Other*, Square*>> items);
 
 // L73: def main():
 void main();

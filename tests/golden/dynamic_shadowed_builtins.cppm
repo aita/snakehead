@@ -21,7 +21,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -200,7 +200,7 @@ inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline ::snk::io::StringIO* buf{};
 inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
 inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
-inline Generator<Any, Any, Any>* tw{};
+inline Iterator<Int>* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
 inline E2* snk_u_Zudyncls_E2Zd_ONE{};
@@ -265,7 +265,7 @@ void g(const py::Descriptor* n);
 Any mm(Any x);
 
 // L77: def bad(x):
-Any bad(Any x);
+bool bad(Int x);
 
 // L87: def hasattr(*a):
 SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a);

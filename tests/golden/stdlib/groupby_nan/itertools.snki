@@ -2,6 +2,7 @@ snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
 def groupby[T](iterable: Iterator[T], key: Callable[[T], T] | None) -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes iterable, key
+def _snk_groupby_mixed[T, K](iterable: Iterator[T], key: Callable[[T], K]) -> Iterator[tuple[K, Iterator[T]]]: may allocate; escapes iterable, key
 class _GroupBy: heap
   field it: Iterator[T]
   field key: Callable[[T], T] | None
@@ -15,7 +16,22 @@ class _GroupBy: heap
   def same_key() -> bool: noalloc
   def groups() -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes self
   def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
+class _GroupByKey: heap
+  field it: Iterator[T]
+  field key: Callable[[T], K]
+  field value: list[T]
+  field currkey: list[K]
+  field tgtkey: list[K]
+  field same: bool
+  field id: int
+  def __init__(it: Iterator[T], key: Callable[[T], K]) -> None: may allocate; escapes it, key
+  def advance() -> bool: may raise IndexError, ValueError; may allocate
+  def same_key() -> bool: noalloc
+  def groups() -> Iterator[tuple[K, Iterator[T]]]: may allocate; escapes self
+  def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, ValueError; may allocate
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise ValueError, IndexError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, IndexError; may allocate; escapes self, id
-cpp-interface 6c03aa3393b5bcd9bcd5a6c2c5d93e4d
+def _GroupByKey_groups[T, K](self: _GroupByKey[T, K]) -> Iterator[tuple[K, Iterator[T]]]: generator; may raise ValueError, IndexError; may allocate; escapes self
+def _GroupByKey_grouper[T, K](self: _GroupByKey[T, K], id: int) -> Iterator[T]: generator; may raise ValueError, IndexError; may allocate; escapes self, id
+cpp-interface 149dbf3bb5884852932e331d1850c434

@@ -12,6 +12,7 @@
 // reached through super().
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_abstract_family;
@@ -33,9 +34,9 @@ SNK_SMALL void Shape::init_(str name)
 }
 
 // L14: def area(self):
-Any Shape::area()
+Int Shape::area()
 {
-    SNK_DEF_LEAF("area", 14, Any);
+    SNK_DEF_LEAF("area", 14, Int);
 
     // L14: def area(self):
     //          pass
@@ -43,26 +44,19 @@ Any Shape::area()
 }
 
 // L18: def describe(self, prefix):
-Any Shape::describe(Any prefix)
+str Shape::describe(str prefix)
 {
-    SNK_DEF("describe", 18, Any);  SNK_ROOTS(this, prefix, (Any) tmp_1);
-
-    // L19: return prefix + self.name
-    Any tmp_1 = py::dyn::add(prefix, py::box(this->name));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(19);
-    return tmp_1;
+    return prefix + this->name;
 }
 
 // L21: def twice(self):
-SNK_SMALL Any Shape::twice()
+SNK_SMALL Int Shape::twice()
 {
-    SNK_DEF("twice", 21, Any);  SNK_ROOTS(this, (Any) area_1, (Any) tmp_1);
+    SNK_DEF("twice", 21, Int);
 
     // L22: return self.area() * 2
-    Any area_1 = area();  SNK_KEEP(area_1); SNK_CHECK_GC(22);
-    Any tmp_1 = py::dyn::mul(area_1, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_DROP(area_1); SNK_CHECK_GC(22);
-    return tmp_1;
+    Int area_1 = area();  SNK_CHECK(22);
+    return area_1 * 2;
 }
 
 // L26: def __init__(self, side):
@@ -71,33 +65,24 @@ SNK_SMALL void Square::init_(Int side)
     SNK_DEF("__init__", 26, void);
 
     Shape::init_("square");
-    this->side = py::stored<Any>(this, py::box(side));
+    this->side = py::stored<Int>(this, side);
 }
 
 // L30: def area(self):
-SNK_SMALL Any Square::area()
+SNK_SMALL Int Square::area()
 {
-    SNK_DEF("area", 30, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
-    // L31: return self.side * self.side
-    Any tmp_1 = py::dyn::mul(this->side, this->side);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    return tmp_1;
+    return this->side * this->side;
 }
 
 // L33: def describe(self, prefix):
-SNK_SMALL Any Square::describe(Any prefix)
+SNK_SMALL str Square::describe(str prefix)
 {
-    SNK_DEF("describe", 33, Any);
-    SNK_ROOTS(this, (Any) describe_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_DEF("describe", 33, str);  SNK_ROOTS(this, prefix, (str) value_1);
 
     // L34: return super().describe(prefix) + " of " + str(self.side)
-    Any describe_1 = Shape::describe(prefix);  SNK_KEEP(describe_1); SNK_CHECK_GC(34);
-    Any tmp_1 = py::dyn::add(describe_1, py::box(str(" of ")));
-            SNK_KEEP(tmp_1); SNK_DROP(describe_1); SNK_CHECK_GC(34);
-    str tmp_2 = py::dyn::as_str(py::dyn::str_text(this->side));  SNK_KEEP(tmp_2); SNK_CHECK(34);
-    Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(34);
-    return tmp_3;
+    str value_1 = py::format(Shape::describe(prefix), " of ", this->side);
+            SNK_KEEP(value_1); SNK_DROP(prefix); SNK_CHECK_GC(34);
+    return value_1;
 }
 
 // L38: def __init__(self, r):
@@ -110,28 +95,15 @@ SNK_SMALL void Circle::init_(Int r)
 }
 
 // L42: def area(self):
-SNK_SMALL Any Circle::area()
-{
-    SNK_LIB_DEF(Any);
-
-    return py::box(snk_h_own_4_area_Circle());
-}
-
-// L42: def area(self):
-SNK_SMALL Int Circle::snk_h_own_4_area_Circle()
+SNK_SMALL Int Circle::area()
 {
     return py::own::mul<1>(3 * this->r, this->r);
 }
 
 // L45: def describe(self, prefix):
-SNK_SMALL Any Circle::describe(Any prefix)
+SNK_SMALL str Circle::describe(str prefix)
 {
-    SNK_DEF("describe", 45, Any);  SNK_ROOTS(prefix, (Any) tmp_1);
-
-    // L46: return prefix + "round"
-    Any tmp_1 = py::dyn::add(prefix, py::box(str("round")));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(46);
-    return tmp_1;
+    return prefix + "round";
 }
 
 // L50: def __init__(self):
@@ -149,49 +121,60 @@ SNK_SMALL Int Other::area()
 }
 
 // L58: def describe(self, prefix):
-SNK_SMALL Any Other::describe(Any prefix)
+SNK_SMALL str Other::describe(str prefix)
 {
-    SNK_DEF("describe", 58, Any);  SNK_ROOTS(prefix, (Any) tmp_1);
-
-    // L59: return prefix + "other"
-    Any tmp_1 = py::dyn::add(prefix, py::box(str("other")));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(59);
-    return tmp_1;
+    return prefix + "other";
 }
 
 // L62: def total(items):
-Any total(list<Any> items)
+Any total(Any items)
 {
     SNK_DEF("total", 62, Any);
 
     static constinit const py::dyn::Site site_area_1{"area"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(items, n, (Any) it);
+    Any n = py::dyn::unbound();  SNK_ROOTS(items, n, (Any) it, (py::dyn::Loop) loop_1);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
-    for (Any it : items) {  SNK_KEEP(it); SNK_GC_POLL(64);
+    Any it;  SNK_KEEP(it);
+    // L64: for it in items:
+    //          n += it.area()
+    py::dyn::Loop loop_1 = py::dyn::loop(items);
+            SNK_KEEP(loop_1); SNK_DROP(items); SNK_CHECK_GC(64);
+    while (loop_1.next(it)) {  SNK_KEEP(it); SNK_GC_POLL(64);
         // L65: n += it.area()
         Any tmp_1 = py::dyn::is_exactly_plainly<Other>(it)
-                ? py::box(py::dyn::as_a<Other>(it)->area())
+                ? py::box(py::dyn::as_a<Other>(it)->area()) : py::dyn::is_a_plainly<Shape>(it)
+                ? py::box(py::dyn::as_a<Shape>(it)->area())
                 : py::dyn::callmethod(site_area_1, it, {});  SNK_CHECK(65);
         n = py::dyn::iadd(n, tmp_1);  SNK_KEEP(n); SNK_CHECK(65);
     }
+            SNK_DROP(it, loop_1); SNK_CHECK_GC(64);
     return n;
 }
 
 // L69: def names(items):
-list<Any> names(list<Any> items)
+list<str> names(list<std::variant<Circle*, Other*, Square*>> items)
 {
-    SNK_DEF("names", 69, list<Any>);
+    SNK_DEF("names", 69, list<str>);
 
-    static constinit const py::dyn::Site site_describe_1{"describe"};
-    list<Any> comp;  SNK_ROOTS(items, comp, (Any) it);
-    for (Any it : items) {  SNK_KEEP(it); SNK_GC_POLL(70);
+    list<str> comp;
+            SNK_ROOTS(items, comp, (std::variant<Circle*, Other*, Square*>) it, (str) value_1,
+                    (str) value_2);
+    for (std::variant<Circle*, Other*, Square*> it : items) {  SNK_KEEP(it); SNK_GC_POLL(70);
         // L70: [it.describe("a ") for it in items]
-        Any tmp_1 = py::dyn::is_exactly_plainly<Other>(it)
-                ? py::dyn::as_a<Other>(it)->describe(py::box(str("a ")))
-                : py::dyn::is_a_plainly<Shape>(it)
-                ? py::dyn::as_a<Shape>(it)->describe(py::box(str("a ")))
-                : py::dyn::callmethod(site_describe_1, it, {py::box(str("a "))});  SNK_CHECK(70);
-        comp.append(tmp_1);  SNK_CHECK(70);
+        str value_1;  SNK_KEEP(value_1);
+        if (it.index() == 0) {
+            value_1 = (*std::get_if<0>(&it))->describe("a ");  SNK_KEEP(value_1);
+        } else {
+            str value_2;  SNK_KEEP(value_2);
+            if (it.index() == 1) {
+                value_2 = (*std::get_if<1>(&it))->describe("a ");  SNK_KEEP(value_2);
+            } else {
+                str describe_1 = (*std::get_if<2>(&it))->describe("a ");  SNK_CHECK(70);
+                value_2 = describe_1;  SNK_KEEP(value_2);
+            }
+            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        }
+        comp.append(value_1);  SNK_DROP(value_1);
     }
     return comp;
 }
@@ -204,41 +187,65 @@ void main()
     static constinit const py::dyn::Site site_twice_1{"twice"};
     // L74: items = [Square(2), Circle(1), Dot(), Square(3), Other()]
     Square* square_1 = py::init(py::make<Square>(), 2);  SNK_CHECK(74);
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Square*) square_2, (list<Any>) items,
-                    (Any) held75, (Any) held75_2, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (Any) s, (Square*) square_3, (list<Any>) mixed);
-    Any tmp_1 = py::box(square_1);  SNK_KEEP(tmp_1); SNK_GC();
+    std::variant<Circle*, Other*, Square*> tmp_1 =
+            std::variant<Circle*, Other*, Square*>{std::in_place_index<2>, square_1};
     Circle* circle_1 = py::init(py::make<Circle>(), 1);  SNK_CHECK(74);
-    Any tmp_2 = py::box(circle_1);  SNK_KEEP(tmp_2); SNK_GC();
+    std::variant<Circle*, Other*, Square*> tmp_2 =
+            std::variant<Circle*, Other*, Square*>{std::in_place_index<0>, circle_1};
     Dot* dot_1 = py::init(py::make<Dot>());  SNK_CHECK(74);
-    Any tmp_3 = py::box(dot_1);  SNK_KEEP(tmp_3); SNK_GC();
-    Square* square_2 = py::init(py::make<Square>(), 3);  SNK_KEEP(square_2); SNK_CHECK(74);
-    list<Any> items{tmp_1, tmp_2, tmp_3, py::box(square_2), py::box(py::make<Other>())};
-            SNK_KEEP(items); SNK_DROP(square_2, tmp_1, tmp_2, tmp_3); SNK_GC();
+    std::variant<Circle*, Other*, Square*> tmp_3 =
+            std::variant<Circle*, Other*, Square*>{std::in_place_index<0>, dot_1};
+    Square* square_2 = py::init(py::make<Square>(), 3);  SNK_CHECK(74);
+    list<std::variant<Circle*, Other*, Square*>> items{tmp_1, tmp_2, tmp_3,
+            std::variant<Circle*, Other*, Square*>{std::in_place_index<2>, square_2},
+            std::variant<Circle*, Other*, Square*>{std::in_place_index<1>, py::make<Other>()}};
+            SNK_ROOTS(square_1, tmp_1, circle_1, tmp_2, dot_1, tmp_3, square_2, items, (Any) tmp_4,
+                    (Any) total_1, (list<str>) names_1, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (std::variant<Circle*, Other*, Square*>) s,
+                    (Any) value_1, (Any) value_2, (Square*) square_3,
+                    (list<std::variant<Square*, Int>>) mixed, (Any) tmp_6);
     // L75: print(total(items), names(items))
-    Any held75 = dynamic_abstract_family::total(items);  SNK_KEEP(held75); SNK_CHECK(75);
-    list<Any> names_1 = dynamic_abstract_family::names(items);  SNK_CHECK(75);
-    Any held75_2 = py::box(names_1);  SNK_KEEP(held75_2); SNK_GC();
-    py::print_in_turn(held75, held75_2);  SNK_DROP(held75, held75_2); SNK_CHECK_GC(75);
+    Any tmp_4 = py::dyn::box_list(items, "list[Circle | Other | Square]");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
+    Any total_1 = dynamic_abstract_family::total(tmp_4);  SNK_KEEP(total_1); SNK_CHECK(75);
+    list<str> names_1 = dynamic_abstract_family::names(items);  SNK_KEEP(names_1); SNK_CHECK(75);
+    py::print(total_1, names_1);  SNK_CHECK_GC(75);
     // L76: print([s.twice() for s in items[:4]])
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = items.slice(0, 4);  SNK_KEEP(held); SNK_GC();
-        for (Any s : held) {  SNK_KEEP(s); SNK_GC_POLL(76);
-            Any tmp_4 = py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->twice()
-                    : py::dyn::callmethod(site_twice_1, s, {});  SNK_CHECK(76);
-            comp.append(tmp_4);  SNK_CHECK(76);
+        for (std::variant<Circle*, Other*, Square*> s : held) {  SNK_KEEP(s); SNK_GC_POLL(76);
+            Any value_1;  SNK_KEEP(value_1);
+            if (s.index() == 0) {
+                Int twice_1 = (*std::get_if<0>(&s))->twice();  SNK_CHECK(76);
+                value_1 = py::box(twice_1);  SNK_KEEP(value_1);
+            } else {
+                Any value_2;  SNK_KEEP(value_2);
+                if (s.index() == 1) {
+                    Any tmp_5 = py::dyn::callmethod(site_twice_1, py::box(*std::get_if<1>(&s)), {});
+                            SNK_CHECK(76);
+                    value_2 = tmp_5;  SNK_KEEP(value_2);
+                } else {
+                    Int twice_2 = (*std::get_if<2>(&s))->twice();  SNK_CHECK(76);
+                    value_2 = py::box(twice_2);  SNK_KEEP(value_2);
+                }
+                value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            }
+            comp.append(value_1);  SNK_DROP(value_1); SNK_CHECK(76);
         }
     }
-    py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(76);
+    py::print(py::box(comp));  SNK_CHECK_GC(76);
     // L77: mixed = [Square(1), 5]
     Square* square_3 = py::init(py::make<Square>(), 1);  SNK_KEEP(square_3); SNK_CHECK(77);
-    list<Any> mixed{py::box(square_3), py::box(Int(5))};
-            SNK_KEEP(mixed); SNK_DROP(square_3); SNK_GC();
+    list<std::variant<Square*, Int>> mixed{
+            std::variant<Square*, Int>{std::in_place_index<0>, square_3},
+            std::variant<Square*, Int>{std::in_place_index<1>, 5}};  SNK_KEEP(mixed);
     SNK_TRY {
         // L79: print(total(mixed))
-        Any total_1 = dynamic_abstract_family::total(mixed);  SNK_CHECK(79);
-        py::print(total_1);  SNK_CHECK_GC(79);
+        Any tmp_6 = py::dyn::box_list(mixed, "list[Square | int]");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(79);
+        Any total_2 = dynamic_abstract_family::total(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(79);
+        py::print(total_2);  SNK_CHECK_GC(79);
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(81);
     } SNK_END_TRY
@@ -355,7 +362,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
     {"describe", snk_dyn_Shape_params2_, 1, nullptr},
     {"twice", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Shape*>(o)->twice(); }},
+         return py::box(static_cast<Shape*>(o)->twice()); }},
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 1,
@@ -368,7 +375,9 @@ static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shap
 static const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Square_fields_[] = {
-    py::dyn::any_field("side", [](Object* o) -> Any* { return &static_cast<Square*>(o)->side; }),
+    {"side", [](Object* o) -> Any { return py::box(static_cast<Square*>(o)->side); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Square*>(o)->side = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Square_params0_[] = {{"side", 0, false}};
 static const py::dyn::Param snk_dyn_Square_params2_[] = {{"prefix", 0, false}};
@@ -379,10 +388,11 @@ static const py::dyn::Method snk_dyn_Square_methods_[] = {
         static_cast<Square*>(o)->init_(a0_); return Any(); }},
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Square*>(o)->area(); }},
+         return py::box(static_cast<Square*>(o)->area()); }},
     {"describe", snk_dyn_Square_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Square*>(o)->describe(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Square*>(o)->describe(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Square_init_[] = {{"side", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
@@ -407,10 +417,11 @@ static const py::dyn::Method snk_dyn_Circle_methods_[] = {
         static_cast<Circle*>(o)->init_(a0_); return Any(); }},
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Circle*>(o)->snk_h_own_4_area_Circle()); }},
+         return py::box(static_cast<Circle*>(o)->area()); }},
     {"describe", snk_dyn_Circle_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Circle*>(o)->describe(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Circle*>(o)->describe(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Circle_init_[] = {{"r", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Circle_{&Circle::descriptor, snk_dyn_Circle_fields_, 1,
@@ -440,7 +451,8 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
          return py::box(static_cast<Other*>(o)->area()); }},
     {"describe", snk_dyn_Other_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Other*>(o)->describe(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Other*>(o)->describe(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, nullptr, 0,
         snk_dyn_Other_methods_, 2, nullptr, 0,
