@@ -118,7 +118,7 @@ let value_of ~fmod f = hidden ("called_" ^ f ^ "_of_" ^ fmod)
 let shown name =
   let prefix = hidden "called_" in
   let n = String.length prefix in
-  if not (String.starts_with ~prefix name) then name
+  if not (String.starts_with ~prefix name) then Syntax.Redefined.written_name name
   else
     let rec cut i = if i <= n then String.length name else if String.length name - i >= 4 && String.sub name i 4 = "_of_" then i else cut (i - 1) in
     String.sub name n (cut (String.length name) - n)

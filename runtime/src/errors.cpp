@@ -1966,10 +1966,11 @@ namespace {
 struct NamedClass {
     const char* name;
     snakehead::BaseException* (*make)();
+    const snakehead::Descriptor* desc;
 };
 template <class E>
 snakehead::BaseException* make_named() { return snakehead::make<E>(); }
-#define SNAKEHEAD_NAMED(Name) {#Name, &make_named<snakehead::Name>},
+#define SNAKEHEAD_NAMED(Name) {#Name, &make_named<snakehead::Name>, &snakehead::Name::descriptor},
 constexpr NamedClass named_classes[] = {
     SNAKEHEAD_NAMED(BaseException) SNAKEHEAD_NAMED(Exception)
     SNAKEHEAD_NAMED(KeyboardInterrupt) SNAKEHEAD_NAMED(SystemExit) SNAKEHEAD_NAMED(ArithmeticError)
@@ -1995,6 +1996,16 @@ constexpr NamedClass named_classes[] = {
     SNAKEHEAD_NAMED(SyntaxWarning) SNAKEHEAD_NAMED(UnicodeWarning) SNAKEHEAD_NAMED(UserWarning)
 };
 #undef SNAKEHEAD_NAMED
+
+}  // namespace
+snakehead::BaseException* snakehead::make_built_in_exception(const snakehead::Descriptor* d)
+{
+    for (const NamedClass& c : named_classes)
+        if (c.desc == d)
+            return c.make();
+    return nullptr;
+}
+namespace {
 
 void host_fault_of(snakehead::BaseException* (*make)(), const char* text, std::size_t size)
 {
