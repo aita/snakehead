@@ -3686,6 +3686,7 @@ and load_program_once ~first ~again ~project source : program =
   all_classes := [];
   attr_checks := [];
   Check.reflect_checks := [];
+  H1.Lower.reset ();
   program_reflects := false;
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();

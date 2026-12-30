@@ -25,13 +25,13 @@ let function_scope own sc = { sc with own; outer = (fun n -> sc.own n || sc.oute
 
 let first_line (l : S.loc) = Hashtbl.hash (l.line, l.col)
 
-module Of_syntax = Ephemeron.K1.Make (struct
+module Of_syntax = Hashtbl.Make (struct
     type t = S.stmt list
     let equal = ( == )
     let hash = function (s : S.stmt) :: _ -> first_line s.sloc | [] -> 0
   end)
 
-module To_syntax = Ephemeron.K1.Make (struct
+module To_syntax = Hashtbl.Make (struct
     type t = T.stmt list
     let equal = ( == )
     let hash = function (s : T.stmt) :: _ -> first_line s.sloc | [] -> 0
@@ -41,9 +41,12 @@ let lowered : T.stmt list Of_syntax.t = Of_syntax.create 256
 let written : S.stmt list To_syntax.t = To_syntax.create 256
 
 (* the statements of a module's top, which its initialisation takes one by one *)
-module Of_stmt = Ephemeron.K1.Make (struct type t = S.stmt let equal = ( == ) let hash (s : t) = first_line s.sloc end)
+module Of_stmt = Hashtbl.Make (struct type t = S.stmt let equal = ( == ) let hash (s : t) = first_line s.sloc end)
 
 let lowered_top : T.stmt Of_stmt.t = Of_stmt.create 64
+
+(* another load of a program, whose modules are lowered again *)
+let reset () = Of_syntax.reset lowered; To_syntax.reset written; Of_stmt.reset lowered_top
 
 let same (a : S.stmt list) (u : T.stmt list) =
   if a <> [] && u <> [] then (Of_syntax.replace lowered a u; To_syntax.replace written u a)
