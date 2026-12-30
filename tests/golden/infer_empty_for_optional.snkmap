@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file infer_empty_for_optional.cppm infer_empty_for_optional.py
+33 9 def first[T](xs: list[T] | None, d: T) -> T:
+35 10 return d if xs is None or not xs else xs[0]
+file infer_empty_for_optional.impl.cpp infer_empty_for_optional.py
+28 5 def count(xs: list[str] | None) -> int:
+30 6 return 0 if xs is None else len(xs)
+34 13 def sizes(d: dict[str, int] | None, s: set[int] | None = None) -> int:
+36 14 return (0 if d is None else len(d)) + (0 if s is None else len(s))
+41 17 def main():
+45 18 names = []
+46 19 print(count(names))
+48 20 names.append("a")
+49 21 print(count(names), names)
+51 22 texts = []
+52 23 print(first(texts, "none"))
+54 24 table = {}
+55 25 seen = set()
+56 26 print(sizes(table, seen))
+58 27 table["k"] = 1
+59 28 seen.add(3)
+60 29 print(sizes(table, seen), table)
+f 42 62 17 main
+65 32 main()
+f 66 70 1 <module>

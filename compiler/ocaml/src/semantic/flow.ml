@@ -272,6 +272,7 @@ let as_list = function
   | Obj (c, x) when (cls_of c).below_list && not (cls_of c).opaque -> Lst (own_items c x)
   | a -> a
 let as_lists = function Top -> Top | Of x -> Of (S.map as_list x)
+let number_methods = [ "bit_length"; "bit_count"; "to_bytes"; "from_bytes"; "as_integer_ratio"; "conjugate"; "is_integer"; "hex"; "fromhex"; "from_number" ]
 let list_names = [ "append"; "extend"; "insert"; "remove"; "pop"; "clear"; "index"; "count"; "sort"; "reverse"; "copy" ]
 
 (* ([quiet]: a container is opened, which puts no value of the program's into it) *)
@@ -1201,6 +1202,9 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
       if (match k with Of s -> S.mem None_ s | Top -> true) then ordered (items_ ());
       ordered (call_value k [ items_ () ] [] ~star:false) in
   match a, n with
+  (* (an int | list[int] whose list is appended to: the int has no such method, so that call is an AttributeError and takes nothing) *)
+  | (Int | Float | Bool | None_), _ when not (List.mem n number_methods || String.starts_with ~prefix:"__" n) -> none
+  | (Str | Bytes), ("append" | "extend" | "insert" | "remove" | "pop" | "clear" | "sort" | "reverse" | "copy" | "add" | "update" | "keys" | "values" | "items" | "get") -> none
   (* (of an object of collections: what its class has beside a list's or a dict's) *)
   | Lst g, "appendleft" when made_as g <> None -> add (Elem g) (last ()); one None_
   | Lst g, "extendleft" when made_as g <> None -> add (Elem g) (items (arg 0)); one None_
@@ -1461,7 +1465,12 @@ and ordered v =
   | Top -> List.iter wild_read [ "__lt__"; "__gt__" ]
   | Of s ->
     let objects = S.filter (function Obj _ -> true | _ -> false) s in
-    S.iter (function Lst _ | Tup _ as a -> leave_atom a | _ -> ()) s;   (* (their items may be compared) *)
+    (* (their items may be compared: what has a method that this asks for has left, plain values have none) *)
+    let rec plain depth a = match a with
+      | Int | Float | Bool | Str | Bytes | Barr | None_ | Arr _ -> true
+      | Lst _ | Tup _ when depth < 4 -> (match items (one a) with Top -> false | Of s -> S.for_all (plain (depth + 1)) s)
+      | _ -> false in
+    S.iter (function Lst _ | Tup _ as a when not (plain 0 a) -> leave_atom a | _ -> ()) s;
     if not (S.is_empty objects) then
       S.iter (fun a -> match a with
           | Obj (c, x) -> List.iter (fun n -> ignore (own_method c x n [ one a; v ])) [ "__lt__"; "__gt__" ]
@@ -1693,7 +1702,17 @@ and eval_ ctx (e : A.expr) : v =
     List.iter (fun x -> Option.iter (fun x -> ignore (ev x)) x) [ a; b; c ];
     (match ev x with
      | Top -> any_indexed (); sliced (); Top
-     | Of s -> joins (List.map (function (Lst _ | Str | Bytes | Barr | Arr _) as a -> one a | None_ -> none | a -> sliced (); leave_atom a; Top) (S.elements s)))
+     | Of s -> joins (List.map (function
+         | (Lst _ | Str | Bytes | Barr | Arr _) as a -> one a
+         | None_ | Int | Float | Bool -> none   (* (a TypeError) *)
+         (* (of a tuple between bounds that are written: the items there, in a tuple of its own) *)
+         | Tup (g, n) when c = None && written_bound a <> None && written_bound b <> None ->
+           let at d x = match Option.get (written_bound x) with None -> d | Some k -> max 0 (min n (if k < 0 then k + n else k)) in
+           let from = at 0 a in
+           let m = max 0 (at n b - from) and h = site u e.loc 0 in
+           for i = 0 to m - 1 do add (Item (h, i)) (get (Item (g, from + i))) done;
+           one (Tup (h, m))
+         | a -> sliced (); leave_atom a; Top) (S.elements s)))
   | A.Subscript (x, i) ->
     let iv = ev i in
     (* (an index that may be anything may be a slice, where the program has them as values) *)
@@ -1702,7 +1721,8 @@ and eval_ ctx (e : A.expr) : v =
      | Top -> any_indexed (); leave iv; Top
      | Of s -> joins (List.map (function
          | Lst g -> join (get (Elem g)) (part (Lst g))
-         | Dct g -> under_key g (Some i)
+         (* (a defaultdict puts a key into itself that it is asked for) *)
+         | Dct g -> if made_as g = Some "defaultdict" then add (Dkey g) iv; under_key g (Some i)
          | Tup _ as a when part a <> none -> leave_atom a; Top
          | Tup (g, n) -> (match i.desc with
              | A.Constant (A.Int k) when (match int_of_string_opt k with Some k -> k < n | None -> false) -> get (Item (g, int_of_string k))
@@ -1714,7 +1734,7 @@ and eval_ ctx (e : A.expr) : v =
            let g = own_items c x in
            (match i.desc with A.Slice _ -> one (Lst g) | _ -> join (get (Elem g)) (part (Lst g)))
          | Obj (c, x) when not (cls_of c).outside -> Option.value (own_method c x "__getitem__" [ one (Obj (c, x)); iv ]) ~default:none
-         | None_ -> none   (* (a TypeError) *)
+         | None_ | Int | Float | Bool -> none   (* (a TypeError) *)
          | Cls c when (cls_of c).enum -> leave iv; one (Obj (c, 0))   (* (a member by its name) *)
          | Cls c -> one (Cls c)   (* (a generic class with its arguments) *)
          | a -> leave iv; leave_atom a; Top) (S.elements s)))
@@ -1729,6 +1749,13 @@ and eval_ ctx (e : A.expr) : v =
   | A.YieldFrom x -> let v = ev x in add (Elem (given_by (fn_of ctx.f))) (items v); Top
   | A.Await x -> goes ~star:false [ ev x ]; Top
   | A.Slice (a, b, c) -> List.iter (fun x -> Option.iter (fun x -> ignore (ev x)) x) [ a; b; c ]; Top
+
+(* A slice's bound that is written there: Some None where it has none, None where it is no constant *)
+and written_bound (x : A.expr option) = match x with
+  | None | Some { desc = A.Constant A.None_; _ } -> Some None
+  | Some { desc = A.Constant (A.Int k); _ } -> Option.map Option.some (int_of_string_opt k)
+  | Some { desc = A.UnaryOp (A.USub, { desc = A.Constant (A.Int k); _ }); _ } -> Option.map (fun k -> Some (- k)) (int_of_string_opt k)
+  | Some _ -> None
 
 and type_of ctx (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name "type"; _ }, [ ({ desc; _ } as x) ], []) when (match desc with A.Starred _ -> false | _ -> true)
@@ -1945,7 +1972,7 @@ and assign ctx (t : A.expr) v =
          | Obj _ as a -> leave_atom a; leave v; leave iv
          | Lst g -> add (Elem g) (if sliced then items v else v); if iv = Top && get slices = Top then add (Elem g) (items v)
          | Dct g -> add (Dkey g) iv; add (Elem g) v
-         | None_ -> ()   (* (a TypeError) *)
+         | None_ | Int | Float | Bool | Str | Bytes | Tup _ -> ()   (* (a TypeError) *)
          | _ -> leave v; leave iv) s)
   | A.Tuple ts | A.List ts ->
     let n = List.length ts in
@@ -2922,7 +2949,12 @@ and members_text u depth (l : atom list) =
       | _ -> false) l ->
     let lists, rest = List.partition (function Lst _ -> true | _ -> false) l in
     let objects, plain = List.partition (function Obj _ -> true | _ -> false) rest in
-    let flat = function Some t -> String.starts_with ~prefix:"list[" t && not (String.contains_from t 5 '[') && not (String.contains t '|') | None -> false in
+    (* (of values that are no containers, or of tuples of such) *)
+    let flat = function
+      | Some t ->
+        let from = if String.starts_with ~prefix:"list[tuple[" t then 11 else 5 in
+        String.starts_with ~prefix:"list[" t && not (String.contains_from t from '[') && not (String.contains t '|')
+      | None -> false in
     let texts = List.map (fun a -> members_text u depth [ a ]) plain @ (if objects = [] then [] else [ members_text u depth objects ])
                 @ (if lists = [] then [] else let t = members_text u depth lists in [ (if flat t then t else None) ]) in
     if List.for_all (fun t -> t <> None) texts then Some (String.concat " | " (List.filter_map Fun.id texts)) else None
@@ -3052,6 +3084,13 @@ let proves ~contents = (fun cname loc t ->
                   | _ -> false)
               | TUnion ts -> let ts = List.map of_type ts in (fun a -> List.exists (fun f -> f a) ts)
               | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
+              | TTuple ts when contents && Types.plain_tuple t && not !Types.identity_asked ->
+                (* (a tuple in a list that an Any holds: each read of it there makes one anew, which nothing asks of) *)
+                let fs = List.map of_type ts in
+                (function
+                  | Tup (g, n) -> n = List.length ts && List.for_all Fun.id (List.mapi (fun i f -> match Hashtbl.find_opt s.places (Item (g, i)) with
+                      | Some { v = Of x; _ } -> S.for_all f x | _ -> false) fs) && (Types.tuples_made := true; true)
+                  | _ -> false)
               | TOptional t when contents -> let f = of_type t in (fun a -> a = None_ || f a)
               | TList e when contents -> (function
                   | Lst g ->
@@ -3063,8 +3102,37 @@ let proves ~contents = (fun cname loc t ->
                         | Some { v = Top; _ } -> false
                         | Some { v = Of x; _ } -> S.for_all (of_type e) x)
                   | _ -> false)
+              | (TDict _ | TSet _ | TFrozenSet _) when contents ->
+                let holds place t = match Hashtbl.find_opt s.places place with
+                  | None -> true
+                  | Some { v = Top; _ } -> false
+                  | Some { v = Of x; _ } -> S.for_all (of_type t) x in
+                let whole g = Option.value (Hashtbl.find_opt s.site_orig g) ~default:g in
+                let seen g = made_as g = None && not (Hashtbl.mem s.leaky (Sites g)) && not (Hashtbl.mem s.spread g) in
+                (function
+                  | Dct g -> let g = whole g in seen g && (match t with TDict (k, v) -> holds (Dkey g) k && holds (Elem g) v | _ -> false)
+                  | St g -> let g = whole g in seen g && (match t with TSet e | TFrozenSet e -> holds (Elem g) e | _ -> false)
+                  | _ -> false)
               | _ -> (fun _ -> false) in
             not (S.is_empty x) && S.for_all (of_type t) x))
+
+let () = Types.other_keys := (fun cname loc ->
+    match if !solved then !full_state else None with
+    | None -> false
+    | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
+      | Some (Of x) -> S.exists (function
+          | Dct g -> (match Hashtbl.find_opt s.places (Dkey (Option.value (Hashtbl.find_opt s.site_orig g) ~default:g)) with
+              | Some { v = Of k; _ } -> S.exists (fun a -> a <> Str) k
+              | _ -> false)
+          | _ -> false) x
+      | _ -> false)
+
+let () = Types.holds_tuple := (fun cname loc ->
+    match if !solved then !full_state else None with
+    | None -> true
+    | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
+      | Some (Of x) -> S.exists (function Tup _ -> true | _ -> false) x
+      | Some Top | None -> true)
 
 let () = if convert then begin
     Types.proved := proves ~contents:false;

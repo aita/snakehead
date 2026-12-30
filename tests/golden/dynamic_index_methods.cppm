@@ -144,7 +144,7 @@ struct Hidden : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L63: def __getitem__(self, at):
-    SNK_SMALL str snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL str snk_u_ZuZugetitem_Zu(std::pair<Int, str> at);
 
     // L66: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, double v);
@@ -234,7 +234,7 @@ std::variant<double, Int, str, std::monostate> snk_h_ov200_anything(Int x);
 std::variant<double, str, std::monostate> snk_h_ov250_anything(str x);
 
 // L110: def index_any(box, k):
-SNK_SMALL Any index_any(Hidden* box, std::pair<Int, str> k);
+str index_any(Hidden* box, std::pair<Int, str> k);
 
 // L116: def store_any(box, k, v):
 SNK_SMALL void store_any(Hidden* box, str k, double v);

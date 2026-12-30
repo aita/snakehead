@@ -7,6 +7,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_apart_scopes;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_index_apart_scopes {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::fn, py::str;
 
 }  // namespace snk::dynamic_index_apart_scopes
 
@@ -53,7 +54,7 @@ struct Yields : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Generator<Any, py::NoneType, str>* snk_u_ZuZugetitem_Zu(Any i);
+    SNK_SMALL Generator<Any, py::NoneType, Optional<str>>* snk_u_ZuZugetitem_Zu(Any i);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,7 +67,7 @@ inline Yields* yields{};
 
 // L29: def __getitem__(self, i):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Yields_ZuZugetitem_Zu final : Generator<Any, py::NoneType, str> {
+struct Yields_ZuZugetitem_Zu final : Generator<Any, py::NoneType, Optional<str>> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

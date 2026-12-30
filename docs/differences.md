@@ -333,8 +333,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
-  dynamic code yet, a `TypeError` too.
+  is the int, and an int in a `list[float]` the float. A list of tuples takes a tuple whose
+  items fit; on the register VM not one with a list or a dict in it yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
@@ -730,7 +730,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   - Not supported yet:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then), another module's only where that module sets it again; a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_slices_raise {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list;
 
 }  // namespace snk::dynamic_slices_raise
 
@@ -115,7 +115,7 @@ struct Bad2_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L30: def tries(f, a, v):
-void tries(Any f, Any a, Any v);
+void tries(Any f, list<Int> a, Any v);
 
 // L37: def s1(a, v):
 SNK_SMALL void s1(Any a, Any v);

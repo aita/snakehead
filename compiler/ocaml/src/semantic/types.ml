@@ -1449,6 +1449,10 @@ let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
    all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
    object each time, which nothing else shows of a tuple of plain values *)
 let identity_asked = ref false
+(* Whether what an expression at a place of a module gives may be a tuple: false where the flow of types has seen that it is none (Flow) *)
+let holds_tuple : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
+(* ... and whether the loads since it was first asked that have noted what they ask *)
+let identity_solved = ref false
 let tuples_made = ref false
 let note_identity () =
   if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
@@ -1466,7 +1470,7 @@ let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> tr
 let rec plain_tuple = function
   | TTuple ts -> List.for_all plain_tuple ts
   | TTupleOf t | TOptional t -> plain_tuple t
-  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ -> true
   | t -> num_union t
 let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
@@ -1477,6 +1481,8 @@ let note_temp (v : var) (from : expr) =
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 (* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
    name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
+(* SNAKEHEAD_HELD_TABLES=0: a dict or a set with a type that inference found is none that an Any holds *)
+let held_tables = Sys.getenv_opt "SNAKEHEAD_HELD_TABLES" <> Some "0"
 let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 (* (list[int] | None and list[int] | str: the member that it holds, the list by reference) *)
 let list_member = function TList t -> t <> TAny && unboxable t = None | _ -> false
@@ -1484,7 +1490,32 @@ let with_lists (t : ty) = match t with
   | TOptional t -> list_member t
   | TUnion ts -> List.exists list_member ts && List.for_all (fun t -> list_member t || t = TNone || unboxable t = None) ts
   | _ -> false
-let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty) && !contents_proved !cur_mod e.loc e.ty
+(* The dicts and sets that an Any holds so: of keys whose hash and == are not the program's own, which typed code asks at other times than
+   dynamic code (set(d) of a dict), and of values that the register VM reads by their types too *)
+let held_table (t : ty) =
+  let rec key = function
+    | TInt | TFloat | TBool | TStr | TBytes | TNone -> true
+    | TTuple ts -> List.for_all key ts
+    | TClass c | TOptional (TClass c) ->
+      let rec own (c : cls) = Dunders.find (TClass c) "__hash__" <> None || Dunders.find (TClass c) "__eq__" <> None || List.exists own c.subclasses in
+      unboxable (TClass c) = None && not c.value && not (own c)
+    | t -> num_union t in
+  let rec value t = key t || (match t with
+      | TByteArray -> true
+      | TClass c | TOptional (TClass c) -> unboxable (TClass c) = None && not c.value
+      | TTuple ts -> List.for_all (function TTuple _ as t -> value t | t -> key t || t = TByteArray) ts
+      | TList (TInt | TFloat | TBool | TStr | TBytes | TClass _ as e) -> value e
+      | t -> table_ t)
+  and table_ = function
+    | TDict (TStr, TAny) -> false
+    | TDict (k, v) -> key k && value v
+    | TSet e | TFrozenSet e -> key e
+    | _ -> false in
+  table_ t && table t
+let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tables && held_table e.ty) && !contents_proved !cur_mod e.loc e.ty
+
+(* Whether the flow of types has seen a key that is no str put into a dict that the expression at a place of a module gives, or looked for in it *)
+let other_keys : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
@@ -1495,6 +1526,10 @@ let to_any loc (e : expr) =
   | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e || held_as_it_is e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    (match e.ty with
+     | TDict (TStr, TAny) | TOptional (TDict (TStr, TAny)) when not (fresh e || hinted_value e) && !other_keys !cur_mod e.loc ->
+       error loc "a dict[str, Any] made into an Any would be copied, as other keys are put into it"
+     | _ -> ());
     match (e.e, e.ty) with
     (* (the star parameter's tuple in dynamic code: the box holds that one) *)
     | _, TTupleOf TAny -> ()
@@ -1535,7 +1570,7 @@ let to_any loc (e : expr) =
   (* a typed dict or set, or a list of them, whose type a hint gives: the one it is. (Of another its type is the compiler's
      guess, which what dynamic code puts in it may prove wrong.) *)
   | _, (TDict _ | TSet _ | TFrozenSet _ | TList (TDict _ | TSet _ | TFrozenSet _))
-    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ())) ->
+    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ()) || held_as_it_is e) ->
     Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]

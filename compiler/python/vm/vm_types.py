@@ -76,6 +76,10 @@ ANY = TAny()
 # of a body are the generic's own). Gen.enter() sets it; nothing outside an instance has any.
 BOUND: dict[str, Ty] = {}
 
+# The dicts of strs or of ints that dynamic code holds too, by their types: each is a dict of dynamic code, as one of
+# other keys, in the whole image, since the words of a typed one have no tags for it to read (vmgen.dicts_shared)
+SHARED: dict[Ty, bool] = {}
+
 
 @dataclass(eq=False)
 class FuncInstance:
@@ -397,7 +401,7 @@ def base_ty(t: Ty) -> Ty:
             return FLOAT if name in ("f32", "f64") else INT
         case TSet() | TFrozenSet():
             return ANY  # a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys
-        case TDict(k, _) if not dict_key_ok(k):
+        case TDict(k, v) if not dict_typed(k, v):
             return ANY  # a dict of dynamic code: its keys and values Anys
         case TEnum():
             return INT
@@ -417,10 +421,32 @@ def dict_key_ok(k: Ty) -> bool:
             return False
 
 
+def bound_in(t: Ty) -> Ty:
+    """A type with the type parameters in it replaced, as far as a dict's in SHARED may have any."""
+    match t:
+        case TVar(name):
+            return BOUND.get(name, t)
+        case TList(e):
+            return TList(bound_in(e))
+        case TOptional(e, maybe):
+            return TOptional(bound_in(e), maybe)
+        case TTuple(ts):
+            return TTuple(tuple([bound_in(u) for u in ts]))
+        case TDict(k, v):
+            return TDict(bound_in(k), bound_in(v))
+        case _:
+            return t
+
+
+def dict_typed(k: Ty, v: Ty) -> bool:
+    """Whether a dict of these is a typed one here."""
+    return dict_key_ok(k) and (len(SHARED) == 0 or bound_in(TDict(k, v)) not in SHARED)
+
+
 def is_adict(t: Ty) -> bool:
     match t:
-        case TDict(k, _):
-            return not dict_key_ok(k)
+        case TDict(k, v):
+            return not dict_typed(k, v)
         case _:
             return False
 

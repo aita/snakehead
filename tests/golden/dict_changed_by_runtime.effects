@@ -22,11 +22,11 @@ by_shown_list: may raise RuntimeError; may allocate: line 133 allocates a list
 by_equal: may raise RuntimeError; may allocate: line 140 calls Writer.__eq__, which calls grow, which stores into a dict, which can allocate (line 7)
 by_listed: may raise RuntimeError; may allocate: line 147 allocates a list
 by_keyed: may raise RuntimeError; may allocate: line 154 allocates a dict
-by_length: may raise RuntimeError, ValueError; may allocate: line 161 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
-by_truth: may raise RuntimeError, ValueError; may allocate: line 168 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
+by_length: may raise RuntimeError, ValueError, OverflowError; may allocate: line 161 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
+by_truth: may raise RuntimeError, ValueError, OverflowError; may allocate: line 168 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
 by_called: may raise RuntimeError, ValueError; may allocate: line 176 allocates a list
 by_mapped: may raise RuntimeError, ValueError; may allocate: line 183 allocates a list
-main: may raise ValueError, StopIteration, TypeError; may allocate: line 188 allocates a dict
-$init: may raise ValueError, StopIteration, TypeError; may allocate: line 244 calls main, which allocates a dict (line 188)
-$start: may raise ValueError, StopIteration, TypeError; may allocate: line 244 calls $init, which calls main, which allocates a dict (line 188)
+main: may raise ValueError, StopIteration, TypeError, OverflowError; may allocate: line 188 allocates a dict
+$init: may raise ValueError, StopIteration, TypeError, OverflowError; may allocate: line 244 calls main, which allocates a dict (line 188)
+$start: may raise ValueError, StopIteration, TypeError, OverflowError; may allocate: line 244 calls $init, which calls main, which allocates a dict (line 188)
 f (line 190): noraise; may allocate: line 191 calls grow, which stores into a dict, which can allocate (line 7)

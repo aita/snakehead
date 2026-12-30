@@ -469,6 +469,8 @@ let apply (r : result) (u : unit_in) : A.module_ =
           let ends = match f.returns, fm.ret, List.rev f.body with
             | None, Some t, last :: _ when String.ends_with ~suffix:"| None" t && (Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname)
                                          && not (Anys.yields f.body) && Bare_hints.falls f.body -> [ Dynamic.returns_none last ]
+            (* (a generator's too, in any code) *)
+            | None, Some t, last :: _ when String.starts_with ~prefix:"Generator[" t && String.ends_with ~suffix:"| None]" t && Bare_hints.falls f.body -> [ Dynamic.returns_none last ]
             | _ -> [] in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body @ ends })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
@@ -1364,6 +1366,9 @@ let retry_later (r : result) moved ~file (loc : A.loc) =
 
 (* -- --show-inferred ---------------------------------------------------------------------- *)
 
+(* A line's text with the program's own names *)
+let as_written s = Syntax.Made.written_name (Syntax.Own_member.written s)
+
 let signature_text (ff : fn_fill) (fm : form) =
   let f = ff.fdef in
   let a = Syntax.Exit_args.original f.fargs in
@@ -1380,7 +1385,7 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Syntax.Redefined.written_name (Option.value (Const_params.written n) ~default:n)) (String.split_on_char '.' ff.qual)) in
-  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw @ (match a.kwarg with Some x -> [ "**" ^ x.name ^ ann x ] | None -> []))) ret
+  as_written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw @ (match a.kwarg with Some x -> [ "**" ^ x.name ^ ann x ] | None -> []))) ret
 
 (* The types found for the cached functions that were asked for (Syntax.Memo), whether there were any *)
 let keep_cached (r : result) =
@@ -1405,8 +1410,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (v.vtarget ^ ": " ^ v.vhint))) r.vars
               @ Hashtbl.fold (fun (file, (at : A.loc)) (t : Syntax.Memo.types) acc -> (file, at.line, t.line) :: acc) Syntax.Memo.found [] in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
@@ -1425,7 +1430,7 @@ let annotated_source (r : result) (u : unit_in) =
   Array.iteri (fun i l -> starts.(i + 1) <- starts.(i) + String.length l + 1) lines;
   let off line col = starts.(line - 1) + (col mod Syntax.Ast.copy_columns) in
   let edits = ref [] in
-  let insert at text = edits := (at, text) :: !edits in
+  let insert at text = edits := (at, Syntax.Made.written_name text) :: !edits in
   let n = String.length src in
   let skip_string i =
     let q = src.[i] in

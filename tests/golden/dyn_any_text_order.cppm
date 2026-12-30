@@ -30,6 +30,9 @@ struct A : Object {
     Int n{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     SNK_SMALL void init_(Int n);
 
     SNK_SMALL str repr_();
@@ -37,7 +40,7 @@ struct A : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any g{};
+inline A* g{};
 inline list<std::variant<A*, str, std::monostate>> seen =
         list<std::variant<A*, str, std::monostate>>::of_object(nullptr);
 inline Any v{};
@@ -61,7 +64,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: g = None seen = [] class A:
+// L4: g = None seen = [] class A:
 void snk_h_start();
 
 }  // namespace snk::dyn_any_text_order

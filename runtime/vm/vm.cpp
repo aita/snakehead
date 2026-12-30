@@ -3393,10 +3393,7 @@ constexpr NativeEntry native_table[] = {
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
     {"hash_result", NV(x) *r = wI(snakehead::hash_result(iv(a[0]))); NE},   // a __hash__'s -1 is -2, as CPython's
-    {"len_result", NV(x)   // a __len__'s: not below 0
-        if (iv(a[0]) < Int(0))
-            return raise_text<ValueError>("__len__() should return >= 0");
-        *r = a[0]; NE},
+    {"len_result", NV(x) *r = wI(snakehead::len_result(iv(a[0]))); NE},   // a __len__'s: not below 0, nor past 64 bits
     {"decline", NV(x) *r = wi(snakehead::decline() ? 1 : 0); NE},   // `return NotImplemented` of a __eq__
     {"put_aside", NV(x) *r = wi(snakehead::put_aside() ? 1 : 0); NE},
     {"put_back", NV(x) *r = wi(snakehead::put_back(a[0].i != 0) ? 1 : 0); NE},

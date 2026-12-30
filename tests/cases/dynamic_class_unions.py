@@ -127,6 +127,15 @@ def nearest(shapes, d):
     return best
 
 
+def resized(shapes):
+    some = shapes[0]
+    for s in shapes:
+        if s.area() > some.area():
+            some = s
+    some.size = 7
+    print(type(some).__name__, some.size, tried(lambda: some.r))
+
+
 def main():
     v, p = Vector(1, 2.5), Point(0.5, 1)
     print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
@@ -141,12 +150,7 @@ def main():
         found = nearest(shapes, d)
         print(d, None if found is None else (type(found[0]).__name__, found[1]))
     print([colour(n) for n in range(4)])
-    some = shapes[0]
-    for s in shapes:
-        if s.area() > some.area():
-            some = s
-    some.size = 7
-    print(type(some).__name__, some.size, tried(lambda: some.r))
+    resized(shapes)
 
 
 main()

@@ -15,6 +15,6 @@ Text.cut: noraise; may allocate: line 80 allocates a str
 Text.twice: noraise; may allocate: line 83 allocates a str where S is str
 Text.starts: noraise; noalloc
 Text.__len__: noraise; noalloc
-main: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 93 allocates a bytearray
-$init: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 117 calls main, which allocates a bytearray (line 93)
-$start: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 117 calls $init, which calls main, which allocates a bytearray (line 93)
+main: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, OverflowError, KeyError; may allocate: line 93 allocates a bytearray
+$init: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, OverflowError, KeyError; may allocate: line 117 calls main, which allocates a bytearray (line 93)
+$start: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, OverflowError, KeyError; may allocate: line 117 calls $init, which calls main, which allocates a bytearray (line 93)
