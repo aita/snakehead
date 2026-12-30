@@ -72,7 +72,7 @@ class Inliner:
         w = func.code[pc]
         if w & 255 == CALL:
             return self.image.funcrefs[func.code[pc + 1]]
-        if not known[pc]:
+        if not known or not known[pc]:
             return ""
         t = known[pc][w >> 8 & 255]
         return self.method(self.k.all[t], func.code[pc + 1]) if t >= 0 else ""

@@ -745,8 +745,9 @@ class Front(Code):
             t = plain[r]
             if live >> r & 1 and t != UNSET and t != K_CLASH and t != K_NONE:
                 regs.append(r)
-                values.append(self.env[r])
-                kinds.append(self.regs[r])
+                none = self.regs[r] == K_NONE
+                values.append(self.zero(self.mir(t)) if none else self.env[r])
+                kinds.append(t if none else self.regs[r])
                 left[r] = t
         self.left[self.pc] = left
         self.exits.append(Exit(self.pc, self.b.block([]), regs, values, kinds))
@@ -1234,6 +1235,7 @@ class Front(Code):
                 m.params.append(p)
                 self.env[r] = p
         if self.guarded:  # (a loop then asks no more whether its bound is small)
+            self.pc = 0
             self.regs = list(first)
             for r in range(len(first)):
                 if first[r] != UNSET and self.mir(first[r]) == k.int and self.live[0] >> r & 1:
