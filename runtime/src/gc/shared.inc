@@ -1376,9 +1376,11 @@ namespace {
  * since the last cycle. The same steps in the same order, each word of the page looked up once. False: nothing was done. */
 SNAKEHEAD_GC_INLINE bool promote_quickly(Heap &h, const Object *value) noexcept
 {
+    /* (the page first: value may be null, or an object that is in no heap) */
+    if (detail::entry_of(value) != (h.state.id | mixed_bit) || h.records == nullptr || detail::shared_marking.load(std::memory_order_acquire))
+        return false;
     const Type *const type = value->type;
-    if (h.records == nullptr || type == nullptr || type->trace != nullptr || type->trace_range != nullptr || type->region_bound ||
-        type->rescan || detail::entry_of(value) != (h.state.id | mixed_bit) || detail::shared_marking.load(std::memory_order_acquire))
+    if (type == nullptr || type->trace != nullptr || type->trace_range != nullptr || type->region_bound || type->rescan)
         return false;
     const std::uintptr_t a = reinterpret_cast<std::uintptr_t>(value);
     PageHeader *const pg = detail::page_of(value);
