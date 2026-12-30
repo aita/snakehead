@@ -8257,21 +8257,29 @@ and assigned_once m n =
   if List.mem n (W.rebound_globals body) then None
   else match List.filter (fun s -> Hashtbl.mem (W.assigned_names [ s ]) n) body with
     | [ { A.s = A.Assign ([ { desc = A.Name _; _ } ], x) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some x, _); _ } as st ]
-      when not (Hashtbl.mem marked_mods m || Hashtbl.mem mixed_mods m || Hashtbl.mem dynamic_mods m) || quiet_before body st -> Some (m, x)
+      when not (Hashtbl.mem marked_mods m || Hashtbl.mem mixed_mods m || Hashtbl.mem dynamic_mods m) || quiet_before m body st -> Some (m, x)
     | _ -> None
 
 (* Whether no statement of a module's top before [st] may call a function of the module, which would read the variable that [st]
    assigns too soon: CPython's NameError, which a read whose value is known when compiling would not raise *)
-and quiet_before (body : A.stmt list) st =
+and quiet_before m (body : A.stmt list) st =
+  let library (f : A.expr) =
+    let known n = Option.bind (Hashtbl.find_opt pctx.module_globals m) (fun g -> Hashtbl.find_opt g n) in
+    let std md = Stdmods.is_std_module md in
+    match f.desc with
+    | A.Attribute ({ desc = A.Name n; _ }, _) -> (match known n with Some (GModule _) -> true | Some (GClass c) -> std c.cmod | _ -> false)
+    | A.Name n -> (match known n with
+        | Some (GClass c) -> std c.cmod
+        | Some (GFunc f) -> std f.fmod
+        (* ("struct.Struct": what a module's name and an attribute of it have become) *)
+        | _ -> (match String.rindex_opt n '.' with Some i -> Stdmods.has (String.sub n 0 i) | None -> false))
+    | _ -> false in
   let rec plain (e : A.expr) = match e.desc with
     | A.Constant _ | A.Name _ | A.Lambda _ -> true
     | A.List _ | A.Tuple _ | A.Dict _ | A.Set _ | A.BinOp _ | A.UnaryOp _ -> List.for_all plain (W.children e)
     (* (of a standard module: struct.Struct("<h"), re.compile("a")) *)
-    | A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, _); _ }, args, kws) ->
-      List.exists (fun (s : A.stmt) -> match s.s with
-          | A.Import ns -> List.exists (fun (a : A.alias) -> Option.value a.asname ~default:a.aname = m && Stdmods.has a.aname) ns
-          | _ -> false) body
-      && List.for_all plain args && List.for_all (fun (k : A.keyword) -> plain k.value) kws
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name _; _ }, _) | A.Name _; _ } as f, args, kws) when library f ->
+      List.for_all plain args && List.for_all (fun (k : A.keyword) -> plain k.value) kws
     | A.Call ({ desc = A.Name ("len" | "ord" | "chr" | "bytes" | "range" | "int" | "float" | "str" | "frozenset" | "set" | "dict" | "list" | "tuple"); _ }, args, []) ->
       List.for_all plain args
     | _ -> false in
@@ -8279,11 +8287,11 @@ and quiet_before (body : A.stmt list) st =
     | [] -> true
     | s :: _ when s == st -> true
     | (s : A.stmt) :: rest ->
-      (match s.s with
+      (W.marker_module s <> None || match s.s with
        | A.Import _ | A.ImportFrom _ | A.Pass | A.FunctionDef { decorators = []; _ } -> true
        | A.ClassDef c -> c.cdecorators = [] && c.keywords = [] && go c.cbody
        | A.Assign (_, x) | A.AnnAssign (_, _, Some x, _) | A.Expr x -> plain x
-       | _ -> W.marker_module s <> None)
+       | _ -> false)
       && go rest in
   go body
 
