@@ -152,7 +152,6 @@ JOBS = [
     ], 2),
     Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
-        py("tests/cpython_lib_test.py", "--listed"),   # (half an hour: early, and on the machine that escape_forms_test's first part is not on)
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
@@ -168,6 +167,8 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
     ], 2),
+    # (a machine of its own: it takes every processor)
+    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed")]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
