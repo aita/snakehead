@@ -50,6 +50,8 @@ u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
+const void* J_optimise(W* R, F* fr, Loop* loop);
+extern char J_REC[];          // a dynamic operation's record of the types that came (RECORD)
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
@@ -268,6 +270,34 @@ VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCO
     }
 FORSTEP(FORLT, <)
 FORSTEP(FORGT, >)
+
+// a loop's head, before its first instruction, where the optimising tier is on (opt.inc): the second count, and the
+// way into the loop's optimised code
+STENCIL(HEAD)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(--l->left < 0))
+        SLOW;
+    NEXT;
+}
+STENCIL(HEAD_HOT)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(STOP))   // (the back edge is the interpreter's then, with its safe point)
+        NEXT;
+#if SNAKEHEAD_VM_GC_INCREMENTAL
+    if (unlikely(J_marking && l->stores != 0))
+        NEXT;
+#endif
+    const void* code = l->code;
+    if (unlikely(code == nullptr)) {
+        code = J_optimise(R, fr, l);
+        if (code == nullptr)
+            NEXT;
+    }
+    FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, t, f);
+}
 
 // -- calls --------------------------------------------------------------------------------------
 
@@ -710,6 +740,11 @@ AI bool number(u64 b, double* out)
     }
     return false;
 }
+// what came to an operation of two Anys, for the optimising tier (opt.inc). Two ints write nothing; nor does what
+// came before. Bits: 1 the left one was a float, 2 an int, 4 and 8 the same of the right one, 16 something else
+#define RECORD(bits) do { std::uint8_t* const rec_ = reinterpret_cast<std::uint8_t*>(H64(J_REC)); const std::uint8_t had_ = *rec_, came_ = (bits); \
+                          if (unlikely((had_ & came_) != came_)) *rec_ = had_ | came_; } while (0)
+#define CAME(b, c) static_cast<std::uint8_t>((is_int48(b) ? 2 : 1) | (is_int48(c) ? 8 : 4))
 #define U_M(x) REG(x).u
 #define U_T(x) static_cast<u64>(t)
 // (C a constant: K an int's word, F a float's value; else in a register)
@@ -723,8 +758,11 @@ AI bool number(u64 b, double* out)
             INT; \
         } else { \
             double x, y; \
-            if (unlikely(!number(b, &x) || !number(c, &y))) \
+            if (unlikely(!number(b, &x) || !number(c, &y))) { \
+                RECORD(16); \
                 SLOW; \
+            } \
+            RECORD(CAME(b, c)); \
             FLOAT; \
         } \
         t = static_cast<i64>(r); \
@@ -743,8 +781,11 @@ AI bool number(u64 b, double* out)
         } else { \
             const i64 k = y; \
             double x; \
-            if (unlikely(!is_float(b))) \
+            if (unlikely(!is_float(b))) { \
+                RECORD(16); \
                 SLOW; \
+            } \
+            RECORD(1 | 8); \
             x = as_double(b); \
             { const double y = to_double(k >> 16); FLOAT; } \
         } \
@@ -761,8 +802,11 @@ AI bool number(u64 b, double* out)
         W k; \
         k.u = H64(J_P); \
         const double y = k.f; \
-        if (unlikely(!number(b, &x))) \
+        if (unlikely(!number(b, &x))) { \
+            RECORD(16); \
             SLOW; \
+        } \
+        RECORD((is_int48(b) ? 2 : 1) | 4); \
         FLOAT; \
         t = static_cast<i64>(r); \
         REG(A).u = r; \
@@ -845,6 +889,7 @@ SAME_FIRST(EQT_SAME, true) SAME_FIRST(NET_SAME, false)
         if (likely(both_int48(b, c))) { \
             r = u64{(high(b) == high(c)) == IS} << 1; \
         } else if (likely(number(b, &x) && number(c, &y))) { \
+            RECORD(CAME(b, c)); \
             r = u64{(x == y) == IS} << 1; \
         } else { \
             const int e = same_value(b, c); \
