@@ -3439,6 +3439,14 @@ and stmt fc (s : stmt) =
      let r = temp loc fc in
      aug_value fc loc op { e = Local tv; ty = elt; loc } v t r;
      abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
+   | Unpack (vs, { e = TupleLit xs; _ }) when List.length xs = List.length vs ->
+     (* a, b = b, a + b: the values in registers, and no tuple made *)
+     let base = temps loc fc (List.length xs) in
+     List.iteri (fun i e -> into fc e (base + i)) xs;
+     List.iteri (fun i (v : var) ->
+         match v.vglobal with
+         | None -> abc fc "MOV" (reg_of loc fc v) (base + i) 0
+         | Some _ -> abx fc "SETG" (base + i) (global_index loc v)) vs
    | Unpack (vs, e) ->
      let r = expr fc e in
      let tmp = temp loc fc in
