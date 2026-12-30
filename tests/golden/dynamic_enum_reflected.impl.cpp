@@ -49,50 +49,56 @@ SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L32: SE.A + 1
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
-    Any tmp_1 = py::dyn::add(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, py::box(Int(1)));
+    Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    return tmp_1;
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    return tmp_2;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L32: SE.A + None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
-    Any tmp_1 = py::dyn::add(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, Any());
+    Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    return tmp_1;
+    Any tmp_2 = py::dyn::add(tmp_1, Any());  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    return tmp_2;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L32: SE.A * "a"
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
-    Any tmp_1 = py::dyn::mul(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, py::box(str("a")));
+    Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    return tmp_1;
+    Any tmp_2 = py::dyn::mul(tmp_1, py::box(str("a")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    return tmp_2;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L32: IE.A * None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A,
             py::FaultKind::NameError, "name '_dyncls_IE$_A' is not defined"), 32);  SNK_GC();
-    Any tmp_1 = py::dyn::mul(dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A, Any());
+    Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    return tmp_1;
+    Any tmp_2 = py::dyn::mul(tmp_1, Any());  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    return tmp_2;
 }
 
 // dynamic_enum_reflected.py's top, which the initialisation runs.
@@ -104,32 +110,31 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_x_4{"x"};
-            SNK_ROOTS((Any) tmp_1, (SE*) self_1, (Any) _dyncls_SE_members_1, (SE*) se_1,
-                    (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (IE*) self_2,
-                    (Any) _dyncls_IE_members_1, (IE*) ie_1, (Any) tmp_4, (Any) _add_2,
-                    (Any) _dyncls_SE_A_1, (Any) _dyncls_IE_A_1, (py::shadow::ErasedWide) held,
-                    (Any) e_item_1, (Any) e_1, (Any) tmp_5, (Any) tmp_6, (str) tmp_7, (Any) e_2,
-                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) e_3, (Any) add_1, (Any) tmp_11,
-                    (str) tmp_12, (Any) tmp_13, (Any) e_4, (Any) reduce_1, (Any) tmp_14,
-                    (Any) _dyncls_SE_A_2, (Any) held31, (Any) _dyncls_SE_A_3, (Any) held31_2,
-                    (Any) snk_u, (Any) _dyncls_SE_A_4, (Any) held31_3, (Any) _dyncls_SE_A_5,
-                    (Any) _dyncls_SE_A_6, (Any) held31_4, (Any) _dyncls_IE_A_2, (Any) held31_5,
-                    (Any) _dyncls_IE_A_3, (Any) _dyncls_IE_A_4, (Any) held31_6,
-                    (Any) _dyncls_IE_A_5, (Any) held31_7, (Any) _dyncls_IE_A_6, (Any) held31_8,
-                    (Any) _dyncls_SE_A_7, (Any) _dyncls_IE_A_7, (Any) held31_9,
-                    (Any) _dyncls_IE_A_8, (Any) held31_10, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_19, (py::shadow::ErasedWide) held_2, (Any) f_item_1);
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (SE*) self_1, (Any) _dyncls_SE_members_1, (SE*) se_1,
+                    (Any) tmp_2, (Any) _add_1, (SE*) tmp_3, (Any) tmp_4, (IE*) self_2,
+                    (Any) _dyncls_IE_members_1, (IE*) ie_1, (Any) tmp_5, (Any) _add_2, (IE*) tmp_6,
+                    (SE*) _dyncls_SE_A_1, (Any) tmp_7, (IE*) _dyncls_IE_A_1, (Any) tmp_8,
+                    (py::shadow::ErasedWide) held, (Any) e_item_1, (Any) e_1, (Any) tmp_9,
+                    (Any) tmp_10, (str) tmp_11, (Any) e_2, (Any) tmp_12, (Any) tmp_13, (str) tmp_14,
+                    (Any) e_3, (Any) add_1, (Any) tmp_15, (str) tmp_16, (Any) tmp_17, (Any) e_4,
+                    (Any) reduce_1, (Any) tmp_18, (SE*) _dyncls_SE_A_2, (Any) tmp_20, (Any) held31,
+                    (SE*) _dyncls_SE_A_3, (Any) tmp_21, (Any) held31_2, (Any) snk_u,
+                    (SE*) _dyncls_SE_A_4, (Any) tmp_22, (Any) held31_3, (SE*) _dyncls_SE_A_5,
+                    (Any) tmp_23, (SE*) _dyncls_SE_A_6, (Any) tmp_24, (Any) held31_4,
+                    (IE*) _dyncls_IE_A_2, (Any) tmp_25, (Any) held31_5, (IE*) _dyncls_IE_A_3,
+                    (Any) tmp_26, (IE*) _dyncls_IE_A_4, (Any) tmp_27, (Any) held31_6,
+                    (IE*) _dyncls_IE_A_5, (Any) tmp_28, (Any) held31_7, (IE*) _dyncls_IE_A_6,
+                    (Any) tmp_29), ((Any) held31_8, (SE*) _dyncls_SE_A_7, (Any) tmp_30,
+                    (IE*) _dyncls_IE_A_7, (Any) tmp_31, (Any) held31_9, (IE*) _dyncls_IE_A_8,
+                    (Any) tmp_32, (Any) held31_10, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
+                    (Any) tmp_36, (py::shadow::ErasedWide) held_2, (Any) f_item_1));
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
-    dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A = false;
     dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = false;
-    dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A = false;
 
     // L9: class SE(StrEnum):
     //         A = "x"
@@ -146,13 +151,14 @@ void snk_h_top()
             SNK_KEEP(se_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::box(se_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Any _add_1 = SE::_add_(_dyncls_SE_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(10);
-    dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(_add_1);  SNK_CHECK(10);
+    SE* tmp_3 = py::dyn::to_object<SE>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
+    dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A = py::stored_global<SE*>(tmp_3);  SNK_CHECK(10);
     dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A = true;
 
     // L13: class IE(IntEnum):
     //          A = 2
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-    dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
+    dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
             SNK_CHECK(13);
 
     dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = true;
@@ -162,18 +168,21 @@ void snk_h_top()
             SNK_KEEP(_dyncls_IE_members_1);
     IE* ie_1 = py::init_rooted(py::make<IE>(), py::box(str("A")), py::box(Int(2)));
             SNK_KEEP(ie_1); SNK_CHECK_GC(14);
-    Any tmp_4 = py::box(ie_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
-    Any _add_2 = IE::_add_(_dyncls_IE_members_1, tmp_4);  SNK_KEEP(_add_2); SNK_CHECK(14);
-    dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A = py::stored_global<Any>(_add_2);  SNK_CHECK(14);
+    Any tmp_5 = py::box(ie_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
+    Any _add_2 = IE::_add_(_dyncls_IE_members_1, tmp_5);  SNK_KEEP(_add_2); SNK_CHECK(14);
+    IE* tmp_6 = py::dyn::to_object<IE>(_add_2, false);  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
+    dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A = py::stored_global<IE*>(tmp_6);  SNK_CHECK(14);
     dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A = true;
 
     // L28: for e in (SE.A, IE.A):
     //          print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e, Own(1)).x))
     //          print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-    Any _dyncls_SE_A_1 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_1);
-    Any _dyncls_IE_A_1 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_1);
+    SE* _dyncls_SE_A_1 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_1);
+    Any tmp_7 = py::box(_dyncls_SE_A_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
+    IE* _dyncls_IE_A_1 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_1);
+    Any tmp_8 = py::box(_dyncls_IE_A_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(28);
     {
-        auto&& held = list<Any>{_dyncls_SE_A_1, _dyncls_IE_A_1};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_7, tmp_8};  SNK_KEEP(held);
 
         for (Any e_item_1 : held) {  SNK_KEEP(e_item_1); SNK_GC();
             dynamic_enum_reflected::e = e_item_1;  SNK_POLL(28);
@@ -183,29 +192,30 @@ void snk_h_top()
             // L29: print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e,
             //         Own(1)).x))
             Any e_1 = dynamic_enum_reflected::e;  SNK_KEEP(e_1);
-            Any tmp_5 = py::dyn::add(e_1, py::box(py::init(py::make<Own>(), py::box(Int(1)))));
-                    SNK_KEEP(tmp_5); SNK_CHECK(29);
-            Any tmp_6 = py::dyn::is_exactly<Own>(tmp_5) ? py::dyn::as_a<Own>(tmp_5)->x
-                    : py::dyn::getattr(site_x_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(29);
-            str tmp_7 = py::dyn::as_str(py::dyn::repr_text(tmp_6));  SNK_KEEP(tmp_7); SNK_CHECK(29);
+            Any tmp_9 = py::dyn::add(e_1, py::box(py::init(py::make<Own>(), py::box(Int(1)))));
+                    SNK_KEEP(tmp_9); SNK_CHECK(29);
+            Any tmp_10 = py::dyn::is_exactly<Own>(tmp_9) ? py::dyn::as_a<Own>(tmp_9)->x
+                    : py::dyn::getattr(site_x_1, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(29);
+            str tmp_11 = py::dyn::as_str(py::dyn::repr_text(tmp_10));
+                    SNK_KEEP(tmp_11); SNK_CHECK(29);
             Any e_2 = dynamic_enum_reflected::e;  SNK_KEEP(e_2);
-            Any tmp_8 = py::dyn::mul(e_2, py::box(py::init(py::make<Own>(), py::box(Int(1)))));
-                    SNK_KEEP(tmp_8); SNK_CHECK(29);
-            Any tmp_9 = py::dyn::is_exactly<Own>(tmp_8) ? py::dyn::as_a<Own>(tmp_8)->x
-                    : py::dyn::getattr(site_x_2, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(29);
-            str tmp_10 = py::dyn::as_str(py::dyn::repr_text(tmp_9));
-                    SNK_KEEP(tmp_10); SNK_CHECK(29);
+            Any tmp_12 = py::dyn::mul(e_2, py::box(py::init(py::make<Own>(), py::box(Int(1)))));
+                    SNK_KEEP(tmp_12); SNK_CHECK(29);
+            Any tmp_13 = py::dyn::is_exactly<Own>(tmp_12) ? py::dyn::as_a<Own>(tmp_12)->x
+                    : py::dyn::getattr(site_x_2, tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(29);
+            str tmp_14 = py::dyn::as_str(py::dyn::repr_text(tmp_13));
+                    SNK_KEEP(tmp_14); SNK_CHECK(29);
             Any e_3 = dynamic_enum_reflected::e;  SNK_KEEP(e_3);
             Any add_1 = ::snk::_dyn_operator::add(e_3,
                     py::box(py::init(py::make<Own>(), py::box(Int(1)))));
                     SNK_KEEP(add_1); SNK_CHECK(29);
-            Any tmp_11 = py::dyn::is_exactly<Own>(add_1) ? py::dyn::as_a<Own>(add_1)->x
-                    : py::dyn::getattr(site_x_3, add_1);  SNK_KEEP(tmp_11); SNK_CHECK(29);
-            str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));
-                    SNK_KEEP(tmp_12); SNK_CHECK(29);
-            py::print(tmp_7, tmp_10, tmp_12);  SNK_CHECK(29);
+            Any tmp_15 = py::dyn::is_exactly<Own>(add_1) ? py::dyn::as_a<Own>(add_1)->x
+                    : py::dyn::getattr(site_x_3, add_1);  SNK_KEEP(tmp_15); SNK_CHECK(29);
+            str tmp_16 = py::dyn::as_str(py::dyn::repr_text(tmp_15));
+                    SNK_KEEP(tmp_16); SNK_CHECK(29);
+            py::print(tmp_11, tmp_14, tmp_16);  SNK_CHECK(29);
             // L30: print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-            Any tmp_13 =
+            Any tmp_17 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::mul>,
                     fn<Any(Any, Any)>>(::snk::_dyn_operator::mul,
                     []() -> const py::dyn::FuncInfo* {
@@ -213,53 +223,62 @@ void snk_h_top()
                     static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0], a[1]); });
-                    SNK_KEEP(tmp_13); SNK_DROP(add_1, e_1, e_2, e_3, tmp_10, tmp_11, tmp_12, tmp_5);
-                    SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(30);
+                    SNK_KEEP(tmp_17);
+                    SNK_DROP(add_1, e_1, e_2, e_3, tmp_10, tmp_11, tmp_12, tmp_13);
+                    SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_9); SNK_CHECK(30);
             Any e_4 = dynamic_enum_reflected::e;  SNK_KEEP(e_4);
-            Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_13,
+            Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_17,
                     py::box(list<Any>{e_4, py::box(py::init(py::make<Own>(), py::box(Int(1))))}),
                     py::dyn::omitted_value());
-                    SNK_KEEP(reduce_1); SNK_DROP(e_4, tmp_13); SNK_CHECK(30);
-            Any tmp_14 = py::dyn::is_exactly<Own>(reduce_1) ? py::dyn::as_a<Own>(reduce_1)->x
+                    SNK_KEEP(reduce_1); SNK_DROP(e_4, tmp_17); SNK_CHECK(30);
+            Any tmp_18 = py::dyn::is_exactly<Own>(reduce_1) ? py::dyn::as_a<Own>(reduce_1)->x
                     : py::dyn::getattr(site_x_4, reduce_1);
-                    SNK_KEEP(tmp_14); SNK_DROP(reduce_1); SNK_CHECK(30);
-            str tmp_15 = py::dyn::as_str(py::dyn::repr_text(tmp_14));
-                    SNK_DROP(tmp_14); SNK_CHECK(30);
-            py::print(tmp_15);  SNK_CHECK(30);
+                    SNK_KEEP(tmp_18); SNK_DROP(reduce_1); SNK_CHECK(30);
+            str tmp_19 = py::dyn::as_str(py::dyn::repr_text(tmp_18));
+                    SNK_DROP(tmp_18); SNK_CHECK(30);
+            py::print(tmp_19);  SNK_CHECK(30);
         }
     }
     // L31: print(SE.A + "y", SE.A * 2, 2 * SE.A, SE.A + SE.A, IE.A * 3, IE.A * IE.A, IE.A * "ab",
     //         IE.A * [1], SE.A * IE.A, IE.A * 1.5)
-    Any _dyncls_SE_A_2 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_2);
-    Any held31 = py::dyn::add(_dyncls_SE_A_2, py::box(str("y")));
-            SNK_KEEP(held31); SNK_CHECK_GC(31);
-    Any _dyncls_SE_A_3 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_3);
-    Any held31_2 = py::dyn::mul(_dyncls_SE_A_3, py::box(Int(2)));
-            SNK_KEEP(held31_2); SNK_CHECK_GC(31);
+    SE* _dyncls_SE_A_2 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_2);
+    Any tmp_20 = py::box(_dyncls_SE_A_2);  SNK_KEEP(tmp_20); SNK_CHECK_GC(31);
+    Any held31 = py::dyn::add(tmp_20, py::box(str("y")));  SNK_KEEP(held31); SNK_CHECK_GC(31);
+    SE* _dyncls_SE_A_3 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_3);
+    Any tmp_21 = py::box(_dyncls_SE_A_3);  SNK_KEEP(tmp_21); SNK_CHECK_GC(31);
+    Any held31_2 = py::dyn::mul(tmp_21, py::box(Int(2)));  SNK_KEEP(held31_2); SNK_CHECK_GC(31);
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
-    Any _dyncls_SE_A_4 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_4);
-    Any held31_3 = py::dyn::mul(snk_u, _dyncls_SE_A_4);  SNK_KEEP(held31_3); SNK_CHECK(31);
-    Any _dyncls_SE_A_5 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_5);
-    Any _dyncls_SE_A_6 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_6);
-    Any held31_4 = py::dyn::add(_dyncls_SE_A_5, _dyncls_SE_A_6);  SNK_KEEP(held31_4); SNK_CHECK(31);
-    Any _dyncls_IE_A_2 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_2);
-    Any held31_5 = py::dyn::mul(_dyncls_IE_A_2, py::box(Int(3)));
-            SNK_KEEP(held31_5); SNK_CHECK_GC(31);
-    Any _dyncls_IE_A_3 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_3);
-    Any _dyncls_IE_A_4 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_4);
-    Any held31_6 = py::dyn::mul(_dyncls_IE_A_3, _dyncls_IE_A_4);  SNK_KEEP(held31_6); SNK_CHECK(31);
-    Any _dyncls_IE_A_5 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_5);
-    Any held31_7 = py::dyn::mul(_dyncls_IE_A_5, py::box(str("ab")));
-            SNK_KEEP(held31_7); SNK_CHECK_GC(31);
-    Any _dyncls_IE_A_6 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_6);
-    Any held31_8 = py::dyn::mul(_dyncls_IE_A_6, py::box(list<Any>{py::box(Int(1))}));
+    SE* _dyncls_SE_A_4 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_4);
+    Any tmp_22 = py::box(_dyncls_SE_A_4);  SNK_KEEP(tmp_22); SNK_CHECK_GC(31);
+    Any held31_3 = py::dyn::mul(snk_u, tmp_22);  SNK_KEEP(held31_3); SNK_CHECK(31);
+    SE* _dyncls_SE_A_5 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_5);
+    Any tmp_23 = py::box(_dyncls_SE_A_5);  SNK_KEEP(tmp_23); SNK_CHECK_GC(31);
+    SE* _dyncls_SE_A_6 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_6);
+    Any tmp_24 = py::box(_dyncls_SE_A_6);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
+    Any held31_4 = py::dyn::add(tmp_23, tmp_24);  SNK_KEEP(held31_4); SNK_CHECK(31);
+    IE* _dyncls_IE_A_2 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_2);
+    Any tmp_25 = py::box(_dyncls_IE_A_2);  SNK_KEEP(tmp_25); SNK_CHECK_GC(31);
+    Any held31_5 = py::dyn::mul(tmp_25, py::box(Int(3)));  SNK_KEEP(held31_5); SNK_CHECK_GC(31);
+    IE* _dyncls_IE_A_3 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_3);
+    Any tmp_26 = py::box(_dyncls_IE_A_3);  SNK_KEEP(tmp_26); SNK_CHECK_GC(31);
+    IE* _dyncls_IE_A_4 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_4);
+    Any tmp_27 = py::box(_dyncls_IE_A_4);  SNK_KEEP(tmp_27); SNK_CHECK_GC(31);
+    Any held31_6 = py::dyn::mul(tmp_26, tmp_27);  SNK_KEEP(held31_6); SNK_CHECK(31);
+    IE* _dyncls_IE_A_5 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_5);
+    Any tmp_28 = py::box(_dyncls_IE_A_5);  SNK_KEEP(tmp_28); SNK_CHECK_GC(31);
+    Any held31_7 = py::dyn::mul(tmp_28, py::box(str("ab")));  SNK_KEEP(held31_7); SNK_CHECK_GC(31);
+    IE* _dyncls_IE_A_6 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_6);
+    Any tmp_29 = py::box(_dyncls_IE_A_6);  SNK_KEEP(tmp_29); SNK_CHECK_GC(31);
+    Any held31_8 = py::dyn::mul(tmp_29, py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(held31_8); SNK_CHECK_GC(31);
-    Any _dyncls_SE_A_7 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_7);
-    Any _dyncls_IE_A_7 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_7);
-    Any held31_9 = py::dyn::mul(_dyncls_SE_A_7, _dyncls_IE_A_7);  SNK_KEEP(held31_9); SNK_CHECK(31);
-    Any _dyncls_IE_A_8 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_8);
-    Any held31_10 = py::dyn::mul(_dyncls_IE_A_8, py::box(1.5));
-            SNK_KEEP(held31_10); SNK_CHECK_GC(31);
+    SE* _dyncls_SE_A_7 = dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A;  SNK_KEEP(_dyncls_SE_A_7);
+    Any tmp_30 = py::box(_dyncls_SE_A_7);  SNK_KEEP(tmp_30); SNK_CHECK_GC(31);
+    IE* _dyncls_IE_A_7 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_7);
+    Any tmp_31 = py::box(_dyncls_IE_A_7);  SNK_KEEP(tmp_31); SNK_CHECK_GC(31);
+    Any held31_9 = py::dyn::mul(tmp_30, tmp_31);  SNK_KEEP(held31_9); SNK_CHECK(31);
+    IE* _dyncls_IE_A_8 = dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A;  SNK_KEEP(_dyncls_IE_A_8);
+    Any tmp_32 = py::box(_dyncls_IE_A_8);  SNK_KEEP(tmp_32); SNK_CHECK_GC(31);
+    Any held31_10 = py::dyn::mul(tmp_32, py::box(1.5));  SNK_KEEP(held31_10); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6, held31_7, held31_8,
             held31_9, held31_10);  SNK_CHECK_GC(31);
     // L32: for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A *
@@ -268,43 +287,45 @@ void snk_h_top()
     //              print(f())
     //          except TypeError as e:
     //              print(e)
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(32);
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+            SNK_KEEP(tmp_33); SNK_CHECK_GC(32);
+    Any tmp_34 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(32);
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+            SNK_KEEP(tmp_34); SNK_CHECK_GC(32);
+    Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(32);
-    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+            SNK_KEEP(tmp_35); SNK_CHECK_GC(32);
+    Any tmp_36 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_19);
-            SNK_DROP(_add_1, _add_2, _dyncls_IE_A_2, _dyncls_IE_A_3, _dyncls_IE_A_4);
-            SNK_DROP(_dyncls_IE_A_5, _dyncls_IE_A_6, _dyncls_IE_A_7, _dyncls_IE_A_8);
-            SNK_DROP(_dyncls_IE_members_1, _dyncls_SE_A_2, _dyncls_SE_A_3, _dyncls_SE_A_4);
-            SNK_DROP(_dyncls_SE_A_5, _dyncls_SE_A_6, _dyncls_SE_A_7, _dyncls_SE_members_1, ie_1);
-            SNK_DROP(se_1, self_1, self_2, held31_10, held31_2, held31_3, held31_4, held31_5);
-            SNK_DROP(held31_6, held31, held31_7, held31_8, held31_9, snk_u, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(32);
+            SNK_KEEP(tmp_36);
+            SNK_DROP(_add_1, _add_2, _dyncls_IE_A_1, _dyncls_IE_A_2, _dyncls_IE_A_3);
+            SNK_DROP(_dyncls_IE_A_4, _dyncls_IE_A_5, _dyncls_IE_A_6, _dyncls_IE_A_7);
+            SNK_DROP(_dyncls_IE_A_8, _dyncls_IE_members_1, _dyncls_SE_A_1, _dyncls_SE_A_2);
+            SNK_DROP(_dyncls_SE_A_3, _dyncls_SE_A_4, _dyncls_SE_A_5, _dyncls_SE_A_6);
+            SNK_DROP(_dyncls_SE_A_7, _dyncls_SE_members_1, ie_1, se_1, self_1, self_2, held31_10);
+            SNK_DROP(held31_2, held31_3, held31_4, held31_5, held31_6, held31, held31_7, held31_8);
+            SNK_DROP(held31_9, snk_u, tmp_1, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
+            SNK_DROP(tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30);
+            SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(32);
     {
-        auto&& held_2 = list<Any>{tmp_16, tmp_17, tmp_18, tmp_19};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_33, tmp_34, tmp_35, tmp_36};  SNK_KEEP(held_2);
         for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
             dynamic_enum_reflected::f = f_item_1;  SNK_POLL(32);
             dynamic_enum_reflected::snk_h_set_f = true;
             SNK_TRY {
                 // L34: print(f())
                 Any f_1 = dynamic_enum_reflected::f;
-                Any tmp_20 = py::dyn::call(f_1, {});  SNK_CHECK(34);
-                py::print(tmp_20);  SNK_CHECK(34);
+                Any tmp_37 = py::dyn::call(f_1, {});  SNK_CHECK(34);
+                py::print(tmp_37);  SNK_CHECK(34);
             } SNK_EXCEPT(TypeError, _snk_except_35_4) {
                 dynamic_enum_reflected::e = py::stored_global<Any>(py::box(_snk_except_35_4));
                 dynamic_enum_reflected::snk_h_set_e = true;
@@ -396,10 +417,10 @@ static const py::dyn::Field snk_dyn_SE_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu},
-    {"A", [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A; },
-        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A},
+    {"A",
+        [](Object* ) -> Any { return py::box(
+        static_cast<SE*>(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A)); },
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_SE_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -417,10 +438,10 @@ static const py::dyn::Field snk_dyn_IE_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu},
-    {"A", [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A; },
-        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A},
+    {"A",
+        [](Object* ) -> Any { return py::box(
+        static_cast<IE*>(dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A)); },
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_IE_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

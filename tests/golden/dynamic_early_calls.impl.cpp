@@ -114,7 +114,7 @@ _genexpr_73_6_gen::_genexpr_73_6_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L73: for: the body, to its next yield (false when it ends)
 bool _genexpr_73_6_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_73_6_gen", 73);
+    SNK_PART_OF("<genexpr>", 73);
 
     switch (tstate_1) {
     case 0:
@@ -153,7 +153,7 @@ bool _genexpr_73_6_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_73_6_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_73_6_gen", 73);
+    SNK_PART_OF("<genexpr>", 73);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -380,7 +380,7 @@ Any lambda_closure_1::operator()(Any o)
 
 Iterator<Any>* _genexpr_73_6_closure_2::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_73_6", 73, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 73, Iterator<Any>*);
 
     return py::make<dynamic_early_calls::_genexpr_73_6_gen>(_gen_iter);
 }

@@ -65,14 +65,14 @@ SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a)
 }
 
 // L10: def g():
-SNK_SMALL Int g()
+SNK_SMALL Any g()
 {
-    SNK_DEF_LEAF("g", 10, Int);
+    SNK_DEF("g", 10, Any);
 
     // L11: return LATER
     SNK_REQUIRE(py::var_is_set(dynamic_early_reads::snk_h_set_LATER, py::FaultKind::NameError,
             "name 'LATER' is not defined"), 11);
-    return dynamic_early_reads::LATER;
+    return py::box(dynamic_early_reads::LATER);
 }
 
 // L25: def tried(f, *a):
@@ -115,7 +115,27 @@ Any lambda_closure_0::operator()()
     return py::box(dynamic_early_reads::GIVEN);
 }
 
-Any lambda_closure_1::operator()(Any a)
+Any lambda_closure_1::operator()()
+{
+    SNK_DEF("<lambda>", 33, Any);
+
+    // L33: GIVEN
+    SNK_REQUIRE(py::var_is_set(dynamic_early_reads::snk_h_set_GIVEN, py::FaultKind::NameError,
+            "name 'GIVEN' is not defined"), 33);
+    return py::box(dynamic_early_reads::GIVEN);
+}
+
+Any lambda_closure_2::operator()()
+{
+    SNK_DEF("<lambda>", 33, Any);
+
+    // L33: GIVEN
+    SNK_REQUIRE(py::var_is_set(dynamic_early_reads::snk_h_set_GIVEN, py::FaultKind::NameError,
+            "name 'GIVEN' is not defined"), 33);
+    return py::box(dynamic_early_reads::GIVEN);
+}
+
+Any lambda_closure_3::operator()(Any a)
 {
     SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -124,7 +144,7 @@ Any lambda_closure_1::operator()(Any a)
     return tmp_1;
 }
 
-Any lambda_closure_2::operator()(Any a)
+Any lambda_closure_4::operator()(Any a)
 {
     SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -137,20 +157,21 @@ Any lambda_closure_2::operator()(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
 
+    dynamic_early_reads::fs = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     // L32: tried(g)
 
-    Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Int()>>(
+    Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Any()>>(
             dynamic_early_reads::g,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     dynamic_early_reads::tried(tmp_1, tuple_of<Any>());  SNK_CHECK_GC(32);
     // L33: tried(lambda: GIVEN)
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -158,7 +179,7 @@ void snk_h_top()
     dynamic_early_reads::tried(tmp_2, tuple_of<Any>());  SNK_CHECK_GC(33);
     dynamic_early_reads::k = py::stored_global<K*>(py::init(py::make<K>(), 1));
     // L35: tried(lambda a: a + a, k)
-    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -179,11 +200,11 @@ void snk_h_top()
             SNK_CHECK_GC(36);
     // L37: fs = {"g": g}
     Any snk_u = py::box(str("g"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Int()>>(
+    Any tmp_5 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Any()>>(
             dynamic_early_reads::g,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(37);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, tmp_5});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(37);
@@ -206,15 +227,15 @@ void snk_h_top()
     dynamic_early_reads::GIVEN = 6;
     dynamic_early_reads::snk_h_set_GIVEN = true;
     // L44: tried(g)
-    Any tmp_9 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Int()>>(
+    Any tmp_9 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Any()>>(
             dynamic_early_reads::g,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_9); SNK_CHECK_GC(44);
     dynamic_early_reads::tried(tmp_9, tuple_of<Any>());  SNK_CHECK_GC(44);
     // L45: tried(lambda a: a + a, k)
-    Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+    Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -279,6 +300,10 @@ void lambda_closure_0::trace_fields(py::Tracer&) const {}
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_K_fields_[] = {

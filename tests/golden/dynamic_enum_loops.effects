@@ -1,0 +1,4 @@
+gen: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+S_names: noraise; may allocate: line 14 allocates a list
+$init: may raise NameError; may allocate: line 25 allocates a str
+$start: may raise NameError; may allocate: line 22 calls $init, which allocates a str (line 25)

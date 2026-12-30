@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_bare_local {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::str;
 
 }  // namespace snk::dynamic_bare_local
 
@@ -33,7 +33,7 @@ void never();
 
 // L28: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* n;
+    Int n;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -41,7 +41,7 @@ struct lambda_closure_0 {
 
 // L28: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* s;
+    str s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -57,7 +57,8 @@ struct lambda_closure_2 {
 
 // L28: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* n;
+    Int n;
+    bool snk_h_is_set_n;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -65,7 +66,8 @@ struct lambda_closure_3 {
 
 // L28: lambda:
 struct lambda_closure_4 {
-    py::Cell<Any>* s;
+    str s;
+    bool snk_h_is_set_s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

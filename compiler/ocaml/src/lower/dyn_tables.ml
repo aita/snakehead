@@ -43,8 +43,9 @@ let not_yet what =
 let immutable = Semantic.Types.immutable
 
 (* [marked]: what records the write in the object's order (vars()), of a field that every __init__ sets;
-   [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
-let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
+   [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges);
+   [member]: an Enum's member, of its class's type, which nothing is stored over *)
+let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) ?(member = false) (name : string) (t : ty) (read : string) =
   if t = TAny && self_of <> "" && has = None && written = None && marked = "" && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
@@ -57,7 +58,8 @@ let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = f
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
-  let set = match (if machine then None else lent_text LKeep t "v") with
+  let set = if member then Printf.sprintf "[](snakehead::Object*, const snakehead::Any&) { snakehead::dyn::over_member(%s); }" (c_string name) else
+    match (if machine then None else lent_text LKeep t "v") with
     | Some given ->
       (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
       let x = if t = TAny then given else "x" in
@@ -176,7 +178,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
-          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" name v.vty (Lexpr.var_id v) in
+          let member = match v.vty with TClass k -> k.cname = c.cname && k.cmod = c.cmod && Semantic.Dynamic.is_enum_class c | _ -> false in
+          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" ~member name v.vty (Lexpr.var_id v) in
           (* (an Any: its place too, so that a read needs no call) *)
           let entry = "}," in
           if v.vty = TAny && String.ends_with ~suffix:("; }" ^ entry) e then
@@ -363,7 +366,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
       @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s%s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone itself;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Syntax.Redefined.written_name (Semantic.Decl.ctor_shown c))) generated data_ref (List.length data) clone itself;
         ] in
     let refusals =
       { methods = List.map (fun (me : meth) ->

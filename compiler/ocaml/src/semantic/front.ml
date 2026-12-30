@@ -703,6 +703,7 @@ let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
 (* What each module's names are read by (reach), of the load before this one: a load that looks for Anys
    takes it, as a name's hint changes nothing of it *)
 let last_reach : (string, string list) Hashtbl.t option ref = ref None
+let reach_of = ref 0   (* with how many typed functions that calls ask for (Syntax.Twins) *)
 let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
 let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
@@ -939,6 +940,7 @@ and load_unit ?(again = false) st (u : unit_) =
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
+        Syntax.Scope_errors.check parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)
@@ -954,6 +956,10 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
+        (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
+        let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
+                     && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+          then Syntax.Redefined.module_ ast else ast in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
         Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
@@ -991,7 +997,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_objects.module_ (Syntax.Function_attrs.module_ ast)) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path ast else ast in
       let ast = if not dynamic then ast
         else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)
@@ -1024,7 +1030,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ u.path ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) u.path ast else ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
@@ -2204,6 +2210,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
   (* the functions C calls (snakehead.ffi's extern "Python") *)
   List.iter (fun (d : Ffi.defined) ->
       List.iter (fun (u : unit_) -> if u.cname = d.in_module then visit u d.pyname) st.order) !Ffi.defined;
+  (* the typed functions that calls of dynamic code's other forms of them are (Syntax.Twins) *)
+  Hashtbl.iter (fun (m, n) () -> Option.iter (fun u -> visit u n) (Hashtbl.find_opt st.units m)) Syntax.Twins.wanted;
   (* each module's top: its initialisation runs it all (its variables, its statements), as
      CPython does *)
   List.iter (fun (u : unit_) ->
@@ -3287,7 +3295,7 @@ let judged_ignores (p : program) =
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
   Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
-  Hashtbl.reset Check.flags; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
+  Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
   Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
 
 let reset_generic_tables () =
@@ -3367,6 +3375,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
+      (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
+         set by its name tests the value) *)
+      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | _ -> false) !Anys.flow_postponed; lay_back None) then go false
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
       else if Whose.disproved () then go false
@@ -3747,13 +3758,14 @@ and load_program_once ~first ~again ~project source : program =
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
   check_register project.register st root;
-  let reached = match !last_reach with
+  let typed_functions = Hashtbl.length Syntax.Twins.wanted in
+  let reached = match if !reach_of = typed_functions then !last_reach else None with
     | Some names when !Anys.trial -> fun (u : unit_) -> Option.value (Hashtbl.find_opt names u.pyname) ~default:[]
     | _ ->
       let reached = reach ~register:project.register st root in
       let names = Hashtbl.create 8 in
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
-      last_reach := (if !Anys.trial then Some names else None);
+      last_reach := (if !Anys.trial then Some names else None); reach_of := typed_functions;
       reached in
   unreached_now := None;
   if constants_passed ~project st then raise Class_consts.Load_again;
@@ -3832,13 +3844,13 @@ and load_program_once ~first ~again ~project source : program =
     if not !fresh then begin
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
-      reset_by_id ();
+      reset_by_id (); Effects.runtime_text := [];
       Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; ne_defaults := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; ne_defaults := []; attr_checks := []; Check.reflect_checks := []; Check.field_defaults := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -3990,6 +4002,7 @@ and load_program_once ~first ~again ~project source : program =
     type_only_guards (List.combine st.order modules);
     if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
     let p = { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
+    Check.check_field_defaults ();
     Hold.unseen_classes := !loaded <> None || !loads;
     Hold.program p;
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
@@ -4035,5 +4048,21 @@ and load_program_once ~first ~again ~project source : program =
   Anys.finish_run ();
   enter_mod root_m.mod_name;
   p
+
+(* The program as it is written, and once more without its Any hints where it has such and the solver sees it whole (Bare_hints): what
+   compiles, and what is warned of, is what the first load says *)
+let load_program ?(project : Project.t = Project.empty) source : program =
+  let ids = !next_id, !next_site, Context.pctx.var_count in
+  let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
+  let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
+  Bare_hints.any_seen := false;
+  let p = as_written () in
+  if not !Bare_hints.any_seen then p
+  else
+    Syntax.Diag.already_said (fun () ->
+        from_start ();
+        match load_program ~project source with
+        | p -> p
+        | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
 
 let load ?project file : module_ = (load_program ?project file).root

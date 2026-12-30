@@ -113,7 +113,7 @@ _genexpr_53_14_gen::_genexpr_53_14_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L53: for: the body, to its next yield (false when it ends)
 bool _genexpr_53_14_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_53_14_gen", 53);
+    SNK_PART_OF("<genexpr>", 53);
 
     switch (tstate_1) {
     case 0:
@@ -152,7 +152,7 @@ bool _genexpr_53_14_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_53_14_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_53_14_gen", 53);
+    SNK_PART_OF("<genexpr>", 53);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -324,18 +324,21 @@ Any match(Any v)
 }
 
 // L56: def swap(v):
-void swap(Any v)
+void swap(L* v)
 {
     SNK_DEF("swap", 56, void);
-    SNK_ROOTS(v, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held);
+    SNK_ROOTS(v, (Any) _getitem_1, (Any) _getitem_2, (py::shadow::ErasedWide) held);
 
     // L56: v[0], v[1] = v[1], v[0]
-    Any tmp_1 = py::dyn::getitem(v, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::getitem(v, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    auto held = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held); SNK_DROP(tmp_1, tmp_2);
+    Any _getitem_1 = v->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
+            SNK_KEEP(_getitem_1); SNK_CHECK_GC(56);
+    Any _getitem_2 = v->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
+            SNK_KEEP(_getitem_2); SNK_CHECK_GC(56);
+    auto held = std::pair<Any, Any>{_getitem_1, _getitem_2};
+            SNK_KEEP(held); SNK_DROP(_getitem_1, _getitem_2);
     auto& [unpacked56, unpacked56_2] = held;
-    py::dyn::setitem(v, py::box(Int(0)), unpacked56);  SNK_CHECK_GC(56);
-    py::dyn::setitem(v, py::box(Int(1)), unpacked56_2);  SNK_DROP(v); SNK_CHECK_GC(56);
+    v->snk_u_ZuZusetitem_Zu(py::box(Int(0)), unpacked56);  SNK_CHECK_GC(56);
+    v->snk_u_ZuZusetitem_Zu(py::box(Int(1)), unpacked56_2);  SNK_DROP(v); SNK_CHECK_GC(56);
 }
 
 Any lambda_closure_0::operator()()
@@ -864,7 +867,7 @@ Any lambda_closure_25::operator()()
 
 Iterator<Any>* _genexpr_53_14_closure_26::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_53_14", 53, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 53, Iterator<Any>*);
 
     return py::make<dynamic_below_list_dict::_genexpr_53_14_gen>(_gen_iter);
 }
@@ -1130,7 +1133,8 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((K*) k_1, (D*) d_1, (E*) e_1, (E*) e_2, (Any) _getitem_1, (NoInit*) noinit_1,
-                    (L*) l_1, (L*) xs_1, (L*) xs_3, (L*) l_2, (Any) tmp_1, (Any) z_2, (Any) tmp_2);
+                    (L*) l_1, (L*) xs_1, (L*) xs_3, (L*) l_2, (Any) tmp_1, (L*) tmp_2, (Any) z_2,
+                    (Any) tmp_3);
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     dynamic_below_list_dict::z = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_dict::snk_h_set_z = false;
@@ -1214,13 +1218,14 @@ void snk_h_top()
     dynamic_below_list_dict::z = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(57);
     dynamic_below_list_dict::snk_h_set_z = true;
     Any z_1 = dynamic_below_list_dict::z;
-    dynamic_below_list_dict::swap(z_1);  SNK_CHECK(57);
+    L* tmp_2 = py::dyn::to_object<L>(z_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
+    dynamic_below_list_dict::swap(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(57);
     dynamic_below_list_dict::show(lambda_closure_31{});  SNK_CHECK(57);
     // L58: z += (5, 6); show(lambda: (type(z).__name__, z))
     Any z_2 = dynamic_below_list_dict::z;  SNK_KEEP(z_2);
-    Any tmp_2 = py::dyn::iadd(z_2, py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
-            SNK_KEEP(tmp_2); SNK_DROP(z_2); SNK_CHECK_GC(58);
-    dynamic_below_list_dict::z = py::stored_global<Any>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(58);
+    Any tmp_3 = py::dyn::iadd(z_2, py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
+            SNK_KEEP(tmp_3); SNK_DROP(z_2); SNK_CHECK_GC(58);
+    dynamic_below_list_dict::z = py::stored_global<Any>(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(58);
     dynamic_below_list_dict::snk_h_set_z = true;
     dynamic_below_list_dict::show(lambda_closure_32{});  SNK_CHECK(58);
     ::snk::copy::snk_h_init();

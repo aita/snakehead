@@ -99,7 +99,7 @@ SNK_SMALL Any by_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));
 SNK_SMALL Any by_object(Any q);
 
 // L42: def by_unset(q):
-SNK_SMALL Any by_unset(Any q);
+Any by_unset(Any q);
 
 // L48: def by_slice(q, a="a", b=2):
 SNK_SMALL Any by_slice(Any q, Any a = py::box(str("a")), Any b = py::box(Int(2)));

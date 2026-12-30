@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module field_ranges_by_name;
@@ -59,7 +60,7 @@ inline bool snk_h_set_o{};
 inline Box* c{};
 
 // L24: def give(o, v):
-SNK_SMALL void give(Any o, Int v);
+SNK_SMALL void give(std::variant<Box*, Other*> o, Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

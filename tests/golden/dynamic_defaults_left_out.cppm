@@ -41,6 +41,9 @@ struct Vec : Object {
     // L9: def grow(self, by=2, fill=None):
     SNK_SMALL Int grow(Int by = 2, Optional<str> fill = Optional<str>{py::nothing});
 
+    // L5: class Vec:
+    SNK_SMALL str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
 

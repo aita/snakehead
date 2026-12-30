@@ -26,6 +26,11 @@
 // (element, order) entries kept as indices on merge()'s sifts, sorted at the end through float
 //         ranks
 // (an element not equal to itself, a nan, keyed by a nan); no key=.
+module;
+
+#include <cstdint>
+#include "snakehead/check.hpp"
+
 export module heapq;
 
 import snakehead;
@@ -33,5 +38,430 @@ import snakehead;
 namespace snk::heapq {
 
 namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::list, py::tuple_of;
+
+template <class T> void _merge_siftup(list<Int> h, Int pos, list<T> values, list<Int> orders,
+        bool reverse);
+template <class T> list<T> _take(Iterator<T>* it);
+
+}  // namespace snk::heapq
+
+export namespace snk::heapq {
+
+// L176: def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:
+// Merge multiple sorted inputs into a single sorted output.
+//
+// Similar to sorted(itertools.chain(*iterables)) but returns a generator,
+// does not pull the data into memory all at once, and assumes that each of
+// the input streams is already sorted (smallest to largest).
+//
+// >>> list(merge([1,3,5,7], [0,2,4,8], [5,10,15,20], [], [25]))
+// [0, 1, 2, 3, 4, 5, 5, 7, 8, 10, 15, 20, 25]
+//
+// If *key* is not None, applies a key function to each element to determine
+// its sort order.
+//
+// >>> list(merge(['dog', 'horse'], ['cat', 'fish', 'kangaroo'], key=len))
+// ['dog', 'cat', 'fish', 'horse', 'kangaroo']
+//
+// Snakehead: no key function yet (see the module docstring).
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class T>
+struct merge final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    tuple_of<Iterator<T>*> iterables;
+    bool reverse;
+    std::int64_t direction = 0;
+    list<T> values;
+    list<Int> orders;
+    list<Iterator<T>*> sources;
+    list<Int> h;
+    std::int64_t order = 0;
+    Iterator<T>* iterable = nullptr;
+    Iterator<T>* it = nullptr;
+    list<T> first;
+    std::int64_t i = 0;
+    Int s;
+    list<T> got;
+    Int last;
+    T x = snakehead::unset<T>();
+    list<Iterator<T>*> iterable_seq_1;
+    py::iterator_of<list<Iterator<T>*>> iterable_it_1;
+    list<T> _take_1;
+    Int i_from_1;
+    Int i_to_1;
+    Int i_by_1;
+    std::uint64_t i_left_1;
+    T item_1 = snakehead::unset<T>();
+    Iterator<T>* item_2 = nullptr;
+    list<T> _take_2;
+    Int tmp_1;
+    T item_3 = snakehead::unset<T>();
+    Iterator<T>* item_4 = nullptr;
+    Iterator<T>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    merge(tuple_of<Iterator<T>*> iterables, bool reverse = false);
+
+    // L229: for: the body, to its next yield (false when it ends)
+    bool body_1(T& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class T> merge<T>::merge(tuple_of<Iterator<T>*> iterables, bool reverse)
+    : iterables(iterables),
+      reverse(reverse)
+{
+}
+
+// L229: for: the body, to its next yield (false when it ends)
+template <class T> bool merge<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            // L230: yield x
+            out = x;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool merge<T>::snk_h_step(T& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        direction = (reverse ? Int(-1) : Int(1)).value();
+        values = list<T>();
+        orders = list<Int>();
+        sources = list<Iterator<T>*>();
+        h = list<Int>();
+        order = 0;
+        iterable_seq_1 = iterables;
+        iterable_it_1 = iterable_seq_1.begin();
+        while (iterable_it_1 != iterable_seq_1.end()) {
+            iterable = *iterable_it_1;
+            ++iterable_it_1;
+            it = iterable;
+            // L205: first = _take(it)
+            _take_1 = heapq::_take<T>(it);  SNK_LEAVE_PASS();
+            first = _take_1;
+            if (py::len(first) == 1) {
+                h.append(py::len(values));
+                values.append(first.unchecked(0));  SNK_LEAVE_PASS();
+                orders.append(py::small(order * direction));
+                sources.append(it);
+            }
+            order += 1;
+        }
+        // L212: for i in reversed(range(len(h) // 2)):
+        //           _merge_siftup(h, i, values, orders, reverse)
+        i_from_1 = Int(0);
+        i_to_1 = Int(py::floordiv64(py::len(h).value(), 2));
+        i_by_1 = Int(1);
+        i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
+        for (i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+                i = py::range_next(i, -1)) {
+            heapq::_merge_siftup<T>(h, i, values, orders, reverse);  SNK_LEAVE_PASS();
+        }
+        while (py::len(h) > 1) {
+            s = h.unchecked(0);
+            // L216: yield values[s]
+            item_1 = py::unfilled<T>();
+            if (!values.item(s, item_1)) {
+                state = -1;
+                return py::raised_out(this);
+            }
+            out = item_1;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+            // L217: got = _take(sources[s])
+            item_2 = nullptr;
+            if (!sources.item(s, item_2)) {
+                state = -1;
+                return py::raised_out(this);
+            }
+            _take_2 = heapq::_take<T>(item_2);  SNK_LEAVE_PASS();
+            got = _take_2;
+            if (py::len(got) == 1) {
+                if (!values.put(s, got.unchecked(0))) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                        SNK_LEAVE_PASS();
+                heapq::_merge_siftup<T>(h, 0, values, orders, reverse);  SNK_LEAVE_PASS();
+            } else {
+                // L222: last = h.pop()
+                tmp_1 = h.pop();  SNK_LEAVE_PASS();
+                last = tmp_1;
+                if (py::len(h) != 0) {
+                    h.set_unchecked(0, last);
+                    heapq::_merge_siftup<T>(h, 0, values, orders, reverse);  SNK_LEAVE_PASS();
+                }
+            }
+        }
+        if (py::len(h) != 0) {
+            s = h.unchecked(0);
+            // L228: yield values[s]
+            item_3 = py::unfilled<T>();
+            if (!values.item(s, item_3)) {
+                state = -1;
+                return py::raised_out(this);
+            }
+            out = item_3;  SNK_KEEP(out);
+            state = 2;
+            return true;
+        case 2:;  SNK_LEAVE_PASS();
+            // L229: for x in sources[s]:
+            item_4 = nullptr;
+            if (!sources.item(s, item_4)) {
+                state = -1;
+                return py::raised_out(this);
+            }
+            generator_1 = item_4;
+        case 3:;
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                state = 3;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool merge<T>::snk_h_next(T& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool merge<T>::next(T& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void merge<T>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+}
+
+template <class T> void merge<T>::trace_fields(py::Tracer& t) const
+{
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->iterables);
+    py::trace(t, this->reverse);
+    py::trace(t, this->direction);
+    py::trace(t, this->values);
+    py::trace(t, this->orders);
+    py::trace(t, this->sources);
+    py::trace(t, this->h);
+    py::trace(t, this->order);
+    py::trace(t, this->iterable);
+    py::trace(t, this->it);
+    py::trace(t, this->first);
+    py::trace(t, this->i);
+    py::trace(t, this->s);
+    py::trace(t, this->got);
+    py::trace(t, this->last);
+    py::trace(t, this->x);
+    py::trace(t, this->iterable_seq_1);
+    py::trace(t, this->iterable_it_1);
+    py::trace(t, this->_take_1);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_by_1);
+    py::trace(t, this->i_left_1);
+    py::trace(t, this->item_1);
+    py::trace(t, this->item_2);
+    py::trace(t, this->_take_2);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->item_3);
+    py::trace(t, this->item_4);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+}
+
+template <class T> const py::GcType merge<T>::gc_type{sizeof(merge<T>), &py::trace_object<merge<T>>,
+        nullptr, true, 0, &merge<T>::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<merge<T>>};
+template <class T> const py::Descriptor merge<T>::descriptor{"merge", nullptr, &merge<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<merge<T>>};
+
+}  // namespace snk::heapq
+
+namespace snk::heapq {
+
+// L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse:
+//         bool) -> bool:
+template <class T> SNK_SMALL bool _merge_before(list<T> values, list<Int> orders, Int a, Int b,
+        bool reverse)
+{
+    SNK_LIB_FRAME(bool);
+
+    Int x = reverse ? b : a;
+    Int y = reverse ? a : b;
+    // L355: if values[x] == values[y]:
+    //           return orders[x] < orders[y]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(values.item(x, item_1), 355);
+    T item_2 = py::unfilled<T>();
+    SNK_REQUIRE(values.item(y, item_2), 355);
+    if (py::py_eq<T>(item_1, item_2)) {
+        // L356: return orders[x] < orders[y]
+        Int item_3{};
+        SNK_REQUIRE(orders.item(x, item_3), 356);
+        Int item_4{};
+        SNK_REQUIRE(orders.item(y, item_4), 356);
+        return item_3 < item_4;
+    }
+    // L357: return values[x] < values[y]
+    T item_5 = py::unfilled<T>();
+    SNK_REQUIRE(values.item(x, item_5), 357);
+    T item_6 = py::unfilled<T>();
+    SNK_REQUIRE(values.item(y, item_6), 357);
+    return py::py_lt<T>(item_5, item_6);
+}
+
+// L360: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T],
+//         orders: list[int], reverse: bool) -> None:
+template <class T> void _merge_siftdown(list<Int> h, Int startpos, Int pos, list<T> values,
+        list<Int> orders, bool reverse)
+{
+    SNK_LIB_FRAME(void);
+
+    // L362: newitem = h[pos]
+    Int item_1{};
+    SNK_REQUIRE(h.item(pos, item_1), 362);
+    Int newitem = item_1;
+    while (pos > startpos) {
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
+        // L365: parent = h[parentpos]
+        Int item_2{};
+        SNK_REQUIRE(h.item(parentpos, item_2), 365);
+        Int parent = item_2;
+        // L366: if _merge_before(values, orders, newitem, parent, reverse):
+        //           h[pos] = parent
+        //           pos = parentpos
+        //           continue
+        bool _merge_before_1 = heapq::_merge_before<T>(values, orders, newitem, parent, reverse);
+                SNK_CHECK(366);
+        if (_merge_before_1) {
+            SNK_REQUIRE(h.put(pos, parent), 367);
+            pos = py::small(parentpos);
+            continue;
+        }
+        break;
+    }
+    SNK_REQUIRE(h.put(pos, newitem), 371);
+}
+
+// L374: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int],
+//         reverse: bool) -> None:
+template <class T> void _merge_siftup(list<Int> h, Int pos, list<T> values, list<Int> orders,
+        bool reverse)
+{
+    SNK_LIB_FRAME(void);
+
+    std::int64_t endpos = py::len(h).value();
+    Int startpos = pos;
+    // L377: newitem = h[pos]
+    Int item_1{};
+    SNK_REQUIRE(h.item(pos, item_1), 377);
+    Int newitem = item_1;
+    Int childpos = py::small(2 * pos.value() + 1);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;
+        // L381: if rightpos < endpos and not _merge_before(values, orders, h[childpos],
+        //         h[rightpos], reverse):
+        //           childpos = rightpos
+        if (rightpos < py::small(endpos)) {
+            Int item_2{};
+            SNK_REQUIRE(h.item(childpos, item_2), 381);
+            Int item_3{};
+            SNK_REQUIRE(h.item(rightpos, item_3), 381);
+            bool _merge_before_1 = heapq::_merge_before<T>(values, orders, item_2, item_3, reverse);
+                    SNK_CHECK(381);
+            if (!_merge_before_1) {
+                childpos = rightpos;
+            }
+        }
+        // L383: h[pos] = h[childpos]
+        Int item_4{};
+        SNK_REQUIRE(h.item(childpos, item_4), 383);
+        SNK_REQUIRE(h.put(pos, item_4), 383);
+        pos = childpos;
+        childpos = py::small(2 * pos.value() + 1);
+    }
+    SNK_REQUIRE(h.put(pos, newitem), 386);
+    heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);  SNK_CHECK(387);
+}
+
+// L390: def _take[T](it: Iterator[T]) -> list[T]:
+template <class T> list<T> _take(Iterator<T>* it)
+{
+    SNK_LIB_FRAME(list<T>);
+
+    T x = py::unset<T>();
+    // L391: for x in it:
+    //           return [x]
+    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        return list<T>{x};
+    }
+            SNK_DROP(generator_1, x); SNK_CHECK(391);
+    return list<T>();
+}
 
 }  // namespace snk::heapq

@@ -1719,6 +1719,30 @@ SNK_SMALL Int randrange(Int start, Optional<Int> stop, Int step)
     return randrange_1;
 }
 
+// L652: def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+SNK_SMALL Int _snk_choice_of_range(Int start, Int stop, Int step)
+{
+    SNK_LIB_FRAME(Int);
+
+    // L653: return _inst._choice_of_range(start, stop, step)
+    Int _choice_of_range_1 = random::_inst->_choice_of_range(start, stop, step);  SNK_CHECK(653);
+    return _choice_of_range_1;
+}
+
+// L656: def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None
+//         = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
+SNK_SMALL list<Int> _snk_choices_of_range(Int start, Int stop, Int step, Iterator<double>* weights,
+        Iterator<double>* cum_weights, Int k)
+{
+    SNK_LIB_FRAME(list<Int>);
+
+    // L658: return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights,
+    //         k=k)
+    list<Int> _choices_of_range_1 = random::_inst->_choices_of_range(start, stop, step, weights,
+            cum_weights, k);  SNK_CHECK(658);
+    return _choices_of_range_1;
+}
+
 // ../../stdlib/random.py's top, which the initialisation runs.
 void snk_h_top()
 {

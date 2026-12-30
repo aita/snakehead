@@ -84,8 +84,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) _dyn_as_23_38,
-            (str) d_1, (Int) write_1, (str) p_2, (str) p_3, (::snk::io::TextIOWrapper*) tmp_1,
+            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d_1, (str) d_2,
+            (Int) write_1, (str) p_2, (str) p_3, (::snk::io::TextIOWrapper*) tmp_1,
             (str) _snk_then_close_read_1, (str) p_4, (::snk::io::TextIOWrapper*) tmp_2,
             (Out*) out_1, (Out*) o_1, (Out*) o_3, (Any) held30, (Out*) o_4, (Any) held30_2,
             (Any) held30_3);
@@ -111,20 +111,19 @@ void snk_h_top()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, false, true);
             SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(23);
-    SNK_WITH(temporarydirectory_1, 23, str _dyn_as_23_38) {
-                SNK_KEEP(_dyn_as_23_38);
-
-        io_dynamic_stored::d = py::stored_global<str>(_dyn_as_23_38);
+    SNK_WITH(temporarydirectory_1, 23, str d_1) {
+                SNK_KEEP(d_1);
+        io_dynamic_stored::d = py::stored_global<str>(d_1);
 
         io_dynamic_stored::snk_h_set_d = true;
         // L24: p = os.path.join(d, "t.txt")
-        str d_1 = io_dynamic_stored::d;  SNK_KEEP(d_1);
+        str d_2 = io_dynamic_stored::d;  SNK_KEEP(d_2);
         io_dynamic_stored::p = py::stored_global<str>(
                 ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, d_1},
+                std::in_place_index<1>, d_2},
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                "t.txt"}}));  SNK_DROP(d_1);
+                "t.txt"}}));  SNK_DROP(d_2);
         io_dynamic_stored::snk_h_set_p = true;
         // L25: print(write(p, "one\ntwo\n"), os.path.getsize(p))
         str p_1 = io_dynamic_stored::p;

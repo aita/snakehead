@@ -1,0 +1,5 @@
+Sized.__init__: noraise; noalloc
+Sized.__len__: noraise; noalloc
+show: noraise; may allocate: line 19 allocates a str
+$init: noraise; may allocate: line 27 calls show, which allocates a str (line 19)
+$start: noraise; may allocate: line 27 calls $init, which calls show, which allocates a str (line 19)

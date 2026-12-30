@@ -1,7 +1,18 @@
-[../../stdlib/collections.py]
-[../../stdlib/heapq.py]
 [../../stdlib/functools.py]
+reduce: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 resumes a generator, which may do anything
+[../../stdlib/heapq.py]
+heappush: may raise TypeError, IndexError; may allocate: line 34 appends to a list, which can allocate
+heappop: may raise IndexError, TypeError, KeyError; may allocate: line 46 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+_siftdown: may raise IndexError, TypeError; noalloc
+_siftup: may raise IndexError, TypeError; may allocate: line 308 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
+_heappush_objects: may raise TypeError, IndexError, RuntimeError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, TypeError, KeyError, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_siftdown_objects: may raise IndexError, RuntimeError, TypeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, RuntimeError, TypeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 [../../stdlib/operator.py]
+mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
+[../../stdlib/collections.py]
 [../../stdlib/_dyn_collections.py]
 DictBase.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
 DictBase._snk_held: may raise AttributeError; noalloc
@@ -168,4 +179,4 @@ Graph.path: may raise TypeError, AttributeError, ValueError, IndexError, KeyErro
 P._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
 P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 allocates a str
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which makes an object of what it stores as Any, which allocates (line 800)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 800)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 800)

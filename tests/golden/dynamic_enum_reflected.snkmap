@@ -606,43 +606,43 @@ f 36 40 21 __radd__
 47 25 return Own((o,))
 f 44 48 24 __rmul__
 50 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-f 51 60 32 <lambda>
-f 63 72 32 <lambda>
-f 75 84 32 <lambda>
-f 87 96 32 <lambda>
-99 4 import functools
-123 0 
-136 9 class SE(StrEnum):
-142 10 A = "x"
-154 13 class IE(IntEnum):
-160 14 A = 2
-173 28 for e in (SE.A, IE.A):
-185 29 print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e, Own(1)).x))
-208 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-g 214
-215 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-233 31 print(SE.A + "y", SE.A * 2, 2 * SE.A, SE.A + SE.A, IE.A * 3, IE.A * IE.A, IE.A * "ab", IE.A * [1], SE.A * IE.A, IE.A * 1.5)
-271 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 274
-275 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 279
-280 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 284
-285 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 289
+f 51 62 32 <lambda>
+f 65 75 32 <lambda>
+f 78 89 32 <lambda>
+f 92 102 32 <lambda>
+105 4 import functools
+132 0 
+141 9 class SE(StrEnum):
+147 10 A = "x"
+160 13 class IE(IntEnum):
+166 14 A = 2
+180 28 for e in (SE.A, IE.A):
+194 29 print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e, Own(1)).x))
+218 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
+g 224
+225 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
+244 31 print(SE.A + "y", SE.A * 2, 2 * SE.A, SE.A + SE.A, IE.A * 3, IE.A * IE.A, IE.A * "ab", IE.A * [1], SE.A * IE.A, IE.A * 1.5)
 290 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-303 33 try:
-305 34 print(f())
-l 304 308
-309 36 print(e)
-l 312 315
-l 316 318
-l 309 319
-f 100 322 1 <module>
-326 4 import functools
-g 443
-444 4 import functools
-g 446
-447 4 import functools
-g 449
-450 4 import functools
+g 293
+294 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 298
+299 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 303
+304 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 308
+309 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+324 33 try:
+326 34 print(f())
+l 325 329
+330 36 print(e)
+l 333 336
+l 337 339
+l 330 340
+f 106 343 1 <module>
+347 4 import functools
+g 464
+465 4 import functools
+g 467
+468 4 import functools
+g 470
+471 4 import functools

@@ -62,12 +62,7 @@ Int Named::hash_()
 {
     SNK_DEF("__hash__", 16, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L17: return hash(self.name)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(this->name)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(17);
-    return tmp_2;
+    return py::hash_str(this->name);
 }
 
 // L21: def __eq__(self, other: object) -> bool:
@@ -90,12 +85,7 @@ SNK_SMALL Int Louder::hash_()
 {
     SNK_DEF("__hash__", 25, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L26: return hash(self.name)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(this->name)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(26);
-    return tmp_2;
+    return py::hash_str(this->name);
 }
 
 // L30: def __eq__(self, other: object) -> bool:

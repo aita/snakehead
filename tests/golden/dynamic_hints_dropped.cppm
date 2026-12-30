@@ -8,7 +8,10 @@
 // Hints that count as none: of a type that cannot be made here.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_hints_dropped;
@@ -18,7 +21,31 @@ import snakehead;
 namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_hints_dropped
 
@@ -63,29 +90,27 @@ inline Row* r{};
 
 // L33: def gen(xs) -> Iterable[Optional[int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<Any, py::NoneType, py::NoneType> {
+struct gen final : Generator<Optional<Int>, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     list<Int> xs;
     Int x;
-    Any snk_h_boolop_35_14;
     list<Int> x_seq_1;
     py::iterator_of<list<Int>> x_it_1;
-    bool tmp_1;
 
     explicit gen(list<Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Optional<Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Optional<Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Optional<Int>& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };

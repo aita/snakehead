@@ -31,6 +31,7 @@ import builtins
 import itertools
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,7 @@ PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHS
 NOT_SOLVED = "flow: not solved"
 # what CPython calls the things that give items one after the other, beside the names that end in "iterator"
 ITERATORS = {"dict_keys", "dict_values", "dict_items", "enumerate", "zip", "map", "filter", "reversed", "generator",
-             "~_grouper", *("~" + n for n in dir(itertools) if isinstance(getattr(itertools, n), type)), *(n for n in dir(itertools) if isinstance(getattr(itertools, n), type))}
+             "~_grouper", "odict_keys", "odict_values", "odict_items", *("~" + n for n in dir(itertools) if isinstance(getattr(itertools, n), type)), *(n for n in dir(itertools) if isinstance(getattr(itertools, n), type))}
 
 
 def read(text: str) -> dict[str, set[str]]:
@@ -98,6 +99,8 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             have = have | {"~StackSummary"}   # (traceback's, a list)
         if "set" in have:
             have = have | {"frozenset"}
+        # (the objects of collections that the solver follows: a library's classes to the record)
+        have = have | {"~" + h for h in have & {"Counter", "defaultdict", "OrderedDict", "deque"}}
         for t in sorted(types - have):
             bad.append(f"{key}: {t.lstrip('~')} is not in {{{', '.join(sorted(have))}}}")
     return compared, bad
@@ -112,7 +115,8 @@ def solved(snakehead: Path, path: Path, tmp: str) -> dict[str, set[str]] | str:
     if r.returncode != 0 or "flow:" not in r.stderr:
         last = (r.stderr.strip().splitlines() or ["?"])[-1]
         return "does not compile" if "error:" in last else "FAIL the solver ended with: " + last[:300]
-    return read(r.stdout)
+    # (the second class A of a file is the solver's A$1, whose objects CPython calls A too)
+    return {key: {re.sub(r"\$\d+$", "", t) for t in types} for key, types in read(r.stdout).items()}
 
 
 def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:

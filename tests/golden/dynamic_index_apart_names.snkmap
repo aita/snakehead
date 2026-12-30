@@ -22,24 +22,24 @@ f 40 49 28 __init__
 66 12 return "no int"
 f 53 67 9 __getitem__
 70 35 def which(o):
-76 37 case B(v=x):
-85 38 return x
-90 39 return "no B"
-f 71 91 35 which
-94 0 
-113 5 tuple = int
-119 15 own = Own()
-121 16 print(own[1], own[1, 2])
-129 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
-152 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
-169 44 print(A(1).late[0] + 1, B(1).late + "c")
-182 45 try:
-184 46 print(B(7).late)
-l 183 188
-190 48 print(e)
-l 189 192
-f 95 193 1 <module>
-197 0 
-g 255
-g 272
-g 289
+74 37 case B(v=x):
+76 38 return x
+78 39 return "no B"
+f 71 79 35 which
+82 0 
+101 5 tuple = int
+107 15 own = Own()
+109 16 print(own[1], own[1, 2])
+117 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
+140 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
+157 44 print(A(1).late[0] + 1, B(1).late + "c")
+170 45 try:
+172 46 print(B(7).late)
+l 171 176
+178 48 print(e)
+l 177 180
+f 83 181 1 <module>
+185 0 
+g 243
+g 260
+g 277

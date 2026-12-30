@@ -74,8 +74,7 @@ void snk_h_top()
     // L18: print(make(P, 3).x)
     P* make_1 = dynamic_type_values::make(&P::descriptor, 3);  SNK_KEEP(make_1); SNK_CHECK(18);
     py::print(make_1->x);  SNK_CHECK_GC(18);
-    py::print(py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}));
-            SNK_CHECK_GC(19);
+    py::print(list<const py::Descriptor*>{&P::descriptor, &Q::descriptor});  SNK_CHECK_GC(19);
     // L20: d = {P: 1, Q: 2}
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(&P::descriptor), py::box(Int(1)), py::box(&Q::descriptor), py::box(Int(2))});

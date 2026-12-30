@@ -306,6 +306,34 @@ bool other_way(Any a, Num* b);
 // L49: def show(*xs):
 void show(tuple_of<Any> _dyn_xs);
 
+// L67: orted([Num(3), Num(1), Num(2)])
+struct lambda_closure_0 {
+    bool operator()(Num* snk_h_left, Num* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L67: orted([Num(3), Num(1), Num(2)])
+struct lambda_closure_1 {
+    bool operator()(Num* snk_h_left, Num* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L67: orted([Num(3), Num(1), Num(2)])
+struct lambda_closure_2 {
+    bool operator()(Num* snk_h_left, Num* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L67: orted([Num(3), Num(1), Num(2)])
+struct lambda_closure_3 {
+    bool operator()(Num* snk_h_left, Num* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L53: def operators():
 void operators();
 
@@ -337,7 +365,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L5: import copy import functools import operator class Num:
+// L0: import copy import functools import operator class Num:
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_wider

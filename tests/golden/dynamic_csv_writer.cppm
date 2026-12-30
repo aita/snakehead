@@ -82,7 +82,7 @@ export namespace snk::dynamic_csv_writer {
 SNK_SMALL void row(Any x);
 
 // L12: def rd(t):
-Any rd(str t);
+Any rd(Any t);
 
 // L9: (str(i) for i in [1, 2]); print(repr(b.getvalue())) import csv
 struct _genexpr_9_69_closure_0 {

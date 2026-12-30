@@ -68,8 +68,7 @@ SNK_SMALL bool check(Int given)
 // dynamic_field_of_base_joined.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1, (Any) snk_u, (Any) snk_u_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1);
 
     py::stack<State> state_obj;  SNK_KEEP(state_obj);
 
@@ -87,13 +86,9 @@ void snk_h_top()
     Block* block_2 = py::init(py::make<Block>(), dynamic_field_of_base_joined::b, with_pending_1,
             dynamic_field_of_base_joined::x.unchecked(1));  SNK_CHECK(31);
     dynamic_field_of_base_joined::c = py::stored_global<Block*>(block_2);  SNK_CHECK(31);
-    // L32: print(b.pending, c.pending, c.link is b, check(3))
-    Any snk_u = dynamic_field_of_base_joined::b->pending;  SNK_KEEP(snk_u);
-    Any snk_u_1 = dynamic_field_of_base_joined::c->pending;  SNK_KEEP(snk_u_1);
-    bool tmp_1 = py::dyn::is_same(py::box(dynamic_field_of_base_joined::c->link),
-            py::box(dynamic_field_of_base_joined::b));  SNK_CHECK_GC(32);
-    py::print(snk_u, snk_u_1, tmp_1, dynamic_field_of_base_joined::check(3));
-            SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(32);
+    py::print(dynamic_field_of_base_joined::b->pending, dynamic_field_of_base_joined::c->pending,
+            py::same_object(dynamic_field_of_base_joined::c->link, dynamic_field_of_base_joined::b),
+            dynamic_field_of_base_joined::check(3));  SNK_CHECK_GC(32);
 }
 
 // The module's initialisation (dynamic_field_of_base_joined.py's top): it runs once, at the first

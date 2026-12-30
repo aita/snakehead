@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_numbers;
@@ -26,8 +27,6 @@ using py::Any, py::Int, py::Object;
 
 export namespace snk::dynamic_class_numbers {
 
-inline constexpr const char* snk_file_ = "dynamic_class_numbers.py";
-
 // L6: class Numbers(object):
 struct Numbers : Object {
     static const py::GcType gc_type;
@@ -36,7 +35,7 @@ struct Numbers : Object {
 
     Any all();
 
-    template <class T> std::tuple<double, double, Int, Int, Int, double> used(T k);
+    std::tuple<double, double, Int, Int, Int, double> used(std::variant<double, Int> k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -93,41 +92,6 @@ inline Any snk_u_Zudyncls_MadeZd_first{};
 inline Any snk_u_Zudyncls_StoredZd_limit{};
 inline Any snk_u_Zudyncls_StoredZd_half{};
 inline Numbers* n{};
-
-// L35: def used(self, k):
-template <> inline std::tuple<double, double, Int, Int, Int, double> Numbers::used<Int>(Int k)
-{
-    SNK_DEF_LEAF("used", 35, std::tuple<double, double, Int, Int, Int, double>);
-
-    if (k < 0) {
-        k += 2147483647;
-    }
-    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
-    //         self.whole
-    double value_1{};
-    SNK_REQUIRE(py::to_float(k, value_1), 38);
-    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
-            SNK_CHECK(38);
-    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
-            SNK_CHECK(38);
-    return {value_1 * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
-}
-// L35: def used(self, k):
-template <> inline std::tuple<double, double, Int, Int, Int, double> Numbers::used<double>(double k)
-{
-    SNK_DEF_LEAF("used", 35, std::tuple<double, double, Int, Int, Int, double>);
-
-    if (k < 0) {
-        k += 2147483647.0;
-    }
-    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
-    //         self.whole
-    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
-            SNK_CHECK(38);
-    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
-            SNK_CHECK(38);
-    return {k * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
-}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

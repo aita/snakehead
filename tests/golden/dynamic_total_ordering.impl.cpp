@@ -229,16 +229,9 @@ SNK_SMALL bool W::eq_(Any o)
 }
 
 // L17: def __ge__(self, o):
-SNK_SMALL bool W::snk_u_ZuZuge_Zu(Any o)
+SNK_SMALL bool W::snk_u_ZuZuge_Zu(W* o)
 {
-    SNK_DEF("__ge__", 17, bool);
-
-    static constinit const py::dyn::Site site_n_1{"n"};
-    // L17: return self.n >= o.n
-    Int tmp_1 = this->n;  SNK_ROOTS(o, tmp_1, (Int) tmp_2);
-    Int tmp_2 = py::dyn::is_exactly<W>(o) ? py::dyn::as_a<W>(o)->n
-            : py::dyn::attr_as<Int>(site_n_1, o);  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(17);
-    return tmp_1 >= tmp_2;
+    return this->n >= o->n;
 }
 
 // L14: class W:
@@ -588,7 +581,8 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
          return py::box(static_cast<W*>(o)->eq_(a[0])); }},
     {"__ge__", snk_dyn_W_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<W*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
+         const auto a0_ = py::dyn::to_object<W>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<W*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__le__", snk_dyn_W_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<W*>(o)->snk_u_ZuZule_Zu(a[0])); }},

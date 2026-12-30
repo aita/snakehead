@@ -1,0 +1,120 @@
+snakehead-sourcemap 1
+file dynamic_class_answers.cppm dynamic_class_answers.py
+54 7 class Vec:
+78 27 class Point:
+101 45 class Ray:
+119 54 class Odd(Vec):
+132 66 self.is_point = lambda: True
+139 61 class Own(Vec):
+151 69 class Below(Vec):
+171 96 tried(lambda: r.at(first_time([None])))
+178 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+185 99 tried(lambda: Point(1, 2) - None)
+file dynamic_class_answers.impl.cpp dynamic_class_answers.py
+g 27
+33 28 def __init__(self, x, y):
+35 29 self.x = x
+36 30 self.y = y
+40 32 def __sub__(self, o):
+49 33 if o.is_point():
+56 34 return Vec(self.x - o.x, self.y - o.y)
+68 36 return Point(self.x - o.x, self.y - o.y)
+f 41 79 32 __sub__
+82 38 def is_point(self):
+84 39 return True
+88 41 def __repr__(self):
+94 42 return "Point(%s, %s)" % (self.x, self.y)
+f 89 100 41 __repr__
+103 46 def __init__(self, start, end):
+107 47 self.start = start
+109 48 self.way = end - start
+f 104 111 46 __init__
+114 50 def at(self, t):
+119 51 return self.way.scale(t)
+f 115 121 50 at
+124 57 def is_point(self):
+129 58 return self.x > 1
+f 125 131 57 is_point
+134 64 def __init__(self, x, y):
+138 65 super().__init__(x, y)
+141 66 self.is_point = lambda: True
+g 145
+146 66 self.is_point = lambda: True
+f 135 148 64 __init__
+151 8 def __init__(self, x, y):
+153 9 self.x = x
+154 10 self.y = y
+158 12 def __sub__(self, o):
+166 13 if o.is_point():
+179 14 raise TypeError("a point from a vector")
+182 15 return Vec(self.x - o.x, self.y - o.y)
+f 159 190 12 __sub__
+193 17 def is_point(self):
+195 18 return False
+199 20 def scale(self, k):
+204 21 return Vec(k * self.x, k * self.y)
+f 200 207 20 scale
+210 23 def __repr__(self):
+216 24 return "Vec(%s, %s)" % (self.x, self.y)
+f 211 221 23 __repr__
+224 66 self.is_point = lambda: True
+f 225 229 66 <lambda>
+232 73 def kind(a):
+239 74 if not a.is_point():
+250 75 return "vector"
+252 76 return "point"
+f 233 253 73 kind
+257 79 def first_time(ts):
+265 81 for t in ts:
+267 82 if t is not None:
+269 83 return t
+278 84 return None
+f 258 279 79 first_time
+282 87 def tried(f):
+286 88 try:
+288 89 print(f())
+l 287 291
+293 91 print(type(e).__name__, e)
+l 292 295
+f 283 296 87 tried
+298 96 tried(lambda: r.at(first_time([None])))
+f 299 311 96 <lambda>
+313 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+f 314 324 98 <lambda>
+326 99 tried(lambda: Point(1, 2) - None)
+f 327 335 99 <lambda>
+338 94 r = Ray(Point(1, 2.5), Point(4, 8))
+354 95 print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
+371 96 tried(lambda: r.at(first_time([None])))
+373 97 print(Vec(1, 2) - Vec(0.5, 1))
+380 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+381 99 tried(lambda: Point(1, 2) - None)
+384 100 print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1), Below(3, 3))])
+f 339 413 1 <module>
+417 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 533
+534 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 538
+539 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 542
+543 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 545
+546 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 550
+551 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 578
+579 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 583
+584 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 587
+588 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 590
+591 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 617
+618 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 622
+623 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 640
+641 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 661
+662 94 r = Ray(Point(1, 2.5), Point(4, 8))

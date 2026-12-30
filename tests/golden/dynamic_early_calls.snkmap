@@ -31,8 +31,8 @@ f 41 47 17 step
 63 59 yield V6
 c 53 82 58 Prop___iter__
 122 73 gen = (V8 for i in [1])
-c 116 151 73 _genexpr_73_6_gen
-c 155 186 73 _genexpr_73_6_gen
+c 116 151 73 <genexpr>
+c 155 186 73 <genexpr>
 224 49 def p(self):
 229 50 return V3
 f 225 232 49 p
@@ -76,7 +76,7 @@ f 361 370 69 <lambda>
 372 70 tried(lambda o: o == 1, q)
 f 373 379 70 <lambda>
 381 73 gen = (V8 for i in [1])
-f 382 386 73 _genexpr_73_6
+f 382 386 73 <genexpr>
 388 75 table = [lambda: V9]
 f 389 396 75 <lambda>
 f 399 406 75 <lambda>

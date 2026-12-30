@@ -56,5 +56,10 @@ class _Shared(Random): heap
   def random() -> float: noalloc
 def seed(a: int | None) -> None: may allocate
 def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError; may allocate; escapes start, stop, step
+def _snk_choice_of_range(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError, IndexError, OverflowError, MemoryError; may allocate
+def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[int]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError; may allocate
+def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError, MemoryError; may allocate
+def sample[T](population: Iterator[T], k: int) -> list[T]: may raise ValueError, TypeError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate
+def choices[T](population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface a9af179965189ada6a796a3bb87eb870
+cpp-interface 45a5f9e41acda439b0faf2f3d810f3f2

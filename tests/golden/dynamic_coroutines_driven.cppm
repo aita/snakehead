@@ -375,15 +375,13 @@ struct Service_Zudyn_co_Service_named final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_name_1{"__name__"};
     Service* snk_h_class_object = nullptr;
-    Any operand_1;
+    str operand_1;
     Any snk_h_from_it;
     Any returned_1;
-    Any tmp_1;
     Any awaited_1;
-    Any tmp_2;
-    bool tmp_3;
+    Any tmp_1;
+    bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     explicit Service_Zudyn_co_Service_named(Service* snk_h_class_object);

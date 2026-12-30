@@ -153,6 +153,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
   text there is `[WinError 6] The handle is invalid`.
+- The text of `OSError(2, "text", "a", None, "b")` begins with `[Errno 2]` on Windows too; CPython's begins there with
+  `[WinError None]`.
 - On WebAssembly a file's times have node's precision, a millisecond.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
@@ -331,8 +333,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
-  dynamic code yet, a `TypeError` too.
+  is the int, and an int in a `list[float]` the float. A list of tuples takes a tuple whose
+  items fit; on the register VM it takes no new item from dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
@@ -645,8 +647,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
   with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
-- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
-  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- An attribute of a function of dynamic code (`f.data = None`) that the module's own statements give a function without a decorator is reached by the
+  function's own name in its module: of `g = f`, `g.data` is the `AttributeError` of a function that has none. A nested or a decorated function whose
+  name is given an attribute is one object, which has it by any name. An attribute given to a function through another name alone (`fn.calls = 0` of a
+  parameter) is the value's that was passed: what `fn` is returned as has it, and the function's own name has not.
+- A static or a class method as a value of dynamic code is one of the object or the class it was read from: `P(1).named == P.named` is False,
+  `repr(P(1).named)` names the object, and `Q.each == P.each` of a method that `Q` inherits is False, where CPython's are True and name the class.
+- `Q._asdict`, `Q._replace` and `Q._make` read off a NamedTuple's class that a name holds (`c = Q; c._asdict(c(3))`) are an AttributeError in dynamic
+  code; `Q._make(...)` by the class's own name, and all of them of an object, are not.
+- Storing what is a function's own (`f.__name__`, `f.__qualname__`, `f.__defaults__`), but its `__doc__`, is a TypeError in dynamic code.
+- `f.__doc__` is known of a function whose own name it is read by, and of one that `functools.wraps` gave its names.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
@@ -720,7 +730,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   - Not supported yet:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then), another module's only where that module sets it again; a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program

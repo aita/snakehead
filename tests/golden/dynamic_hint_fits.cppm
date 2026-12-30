@@ -94,7 +94,7 @@ inline Any snk_u_Zudyncls_TextZd_send{};
 inline bool snk_h_set_Zudyncls_TextZd_send{};
 inline Any w{};
 inline bool snk_h_set_w{};
-inline Any a{};
+inline Int a{};
 inline Near* p{};
 inline P* o{};
 inline bool snk_h_set_o{};

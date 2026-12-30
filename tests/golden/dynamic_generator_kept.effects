@@ -5,3 +5,4 @@ ident: noraise; noalloc
 K_walk: noraise; may allocate: line 6 is a generator, whose call allocates its frame
 $init: may raise ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 20 allocates a K object (it escapes: passed to ident, which keeps it at line 20)
 $start: may raise ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which allocates a K object (it escapes: passed to ident, which keeps it at line 20) (line 20)
+lambda (line 28): noraise; may allocate: line 28 allocates a str

@@ -465,6 +465,37 @@ let known_types = List.map (fun (n, d) -> ("\"" ^ n ^ "\"", "snakehead::" ^ d))
 let copying = List.map (fun n -> ("\"" ^ n ^ "\"", n))
     [ "__copy__"; "__deepcopy__"; "__reduce_ex__"; "__reduce__"; "__getstate__"; "__setstate__"; "__getnewargs__"; "__getnewargs_ex__"; "__getinitargs__" ]
 
+(* The operations of snakehead::num (dynamic.hpp) in place of dynamic code's: where one operand is an int | float and the
+   others are numbers, boxed for the tree alone (Semantic.Types.num_union). None for any other expression *)
+let number_operation (e : expr) : expr option =
+  let module T = Semantic.Types in
+  let bare (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) when T.number_or_none y.ty -> Some y | _ -> None in
+  let to_ n xs = Some Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a big int") (CFunc ("snakehead::num::" ^ n))) e.ty e.loc xs) in
+  let on spec args =
+    let xs = List.filter_map bare args in
+    if List.length xs <> List.length args || not (List.exists (fun (x : expr) -> x.ty <> TInt && x.ty <> TFloat) xs) then None
+    else match spec, xs with
+      | ("add" | "sub" | "mul" | "neg"), _ when T.num_union e.ty -> to_ spec xs
+      (* (a float beside what may be None: a float, or the error) *)
+      | ("add" | "sub" | "mul"), _ when e.ty = TFloat ->
+        let both = TUnion [ TFloat; TInt ] in
+        let made = Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a big int") (CFunc ("snakehead::num::" ^ spec))) both e.loc xs) in
+        Some Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a big int") (CFunc "snakehead::num::to_float")) TFloat e.loc [ made ])
+      | "abs", _ when T.num_union e.ty -> to_ "absolute" xs
+      | "pow", [ a; { ty = TInt; _ } ] when T.num_union e.ty && T.num_union a.ty -> to_ spec xs
+      | "truediv", _ when e.ty = TFloat -> to_ spec xs
+      | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _ when e.ty = TBool -> to_ spec xs
+      | _ -> None in
+  match e.e with
+  | Call (Builtin { bk = Dyn spec; _ }, args, _) when e.ty = TBool -> on spec args
+  | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _) when T.num_union e.ty -> to_ "read" [ x ]
+  (* (without a float: the read tests the type itself and takes a bool as an int, as the test before it would let it pass) *)
+  | Call ((Builtin { bk = DynTo (TUnion ts, _); _ } as read), [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _)
+    when List.for_all (function TNone | TStr | TClass _ | TInt | TBool | TBytes -> true | _ -> false) ts -> Some { e with e = Call (read, [ x ], [ 0 ]) }
+  | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn spec; _ }, args, _); _ } ], _) -> on spec args
+  | Call (Builtin { bk = DynTo (TFloat, _); _ }, [ x ], _) -> (match bare x with Some y when T.num_union y.ty -> to_ "to_float" [ y ] | _ -> None)
+  | _ -> None
+
 let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
   let typed = if typed = [] then List.map (fun _ -> None) xs else typed in
   let of_ = match typed with Some (t, _) :: _ -> t | _ -> TAny in
@@ -517,6 +548,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "isinstance_builtin", [ x; C.Call (_, [ C.Call (_, [ C.Id "\"tuple\"" ]) ]) ] -> (f "is_tuple_value" [ x ], TBool)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "omitted", [] -> (f "left_out" [], TAny)
+  | "builtin", "exact", [ x; C.Call (_, [ C.Call (_, [ C.Id (("\"int\"" | "\"str\"") as t) ]) ]) ] -> (f (if t = "\"int\"" then "exact_int" else "exact_str") [ x ], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
@@ -1068,7 +1100,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
-      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
+      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ Syntax.Redefined.written_name m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1403,6 +1435,14 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    method reads it (a field or a method of the same name) would win C++'s lookup. *)
 let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
 
+(* What a suspension gives into the variable [v], wherever it lives: the cell that the function's closures share, the module's
+   namespace, or the generator itself *)
+let store_var (v : var) cv =
+  let own = C.Id (var_id v) in
+  if v.boxed then stores ~refs:(holds_references v.vty) (C.Arrow (own, "value")) (store_into v.vty own cv)
+  else if v.vglobal <> None then stores_global own (store_global_into v cv)
+  else C.ExprS (C.Bin ("=", own, cv))
+
 (* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
    top itself *)
 let assigned_test fx (v : var) =
@@ -1420,6 +1460,7 @@ let assigned_test fx (v : var) =
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
+  let e = Option.value (number_operation e) ~default:e in
   let first, last = !stmt_lines in
   let l = e.loc.line in
   (* an operation that fails in this function's own frame, or a call that may raise (the
@@ -2566,6 +2607,9 @@ and seq ?copies fx sx items : C.stmt list * C.expr list =
   (pre, List.map fst xs)
 
 and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
+  let e, callee, args, order = match number_operation e with
+    | Some ({ e = Call (c, a, o); _ } as x) -> (x, c, a, o)
+    | _ -> (e, callee, args, order) in
   let pre, c, _ = lcall_k fx sx ~top e callee args order in
   (pre, c)
 
@@ -2829,6 +2873,7 @@ and lcall_places fx sx callee params (args : expr list) order =
 (* An expression as the value of a declaration or assignment: value structs and
    lists keep their braces. *)
 let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
+  let x = Option.value (number_operation x) ~default:x in
   match x.e with
   | Call ((Ctor (c, _) as ctor), args, order) when c.value ->
     let pre, ce = lcall fx sx ~top:true x ctor args order in

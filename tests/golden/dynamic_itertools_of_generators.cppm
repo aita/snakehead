@@ -194,7 +194,7 @@ void snk_h_top();
 //         first import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: import functools import heapq import itertools import operator def gen(n=6):
+// L0: import functools import heapq import itertools import operator def gen(n=6):
 void snk_h_start();
 
 }  // namespace snk::dynamic_itertools_of_generators

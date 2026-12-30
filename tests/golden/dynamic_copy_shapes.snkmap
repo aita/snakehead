@@ -914,8 +914,8 @@ f 152 171 138 __getattr__
 174 140 return lambda memo: "asked for " + name
 f 175 181 140 <lambda>
 197 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-c 191 220 118 _genexpr_118_17_gen
-c 224 255 118 _genexpr_118_17_gen
+c 191 220 118 <genexpr>
+c 224 255 118 <genexpr>
 293 53 def refused(x):
 299 54 try:
 300 55 copy.deepcopy(x)
@@ -976,7 +976,7 @@ f 440 587 89 objects
 632 112 print(copy.deepcopy(x, {id(x[1]): "given"}), copy.deepcopy(x, {id(x[1]): None}))
 f 591 651 107 own_memo
 653 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-f 654 658 118 _genexpr_118_17
+f 654 658 118 <genexpr>
 661 115 def others():
 680 116 print(copy.deepcopy({1, 2}) == {1, 2}, copy.deepcopy(frozenset([1])), copy.deepcopy(range(3)), copy.deepcopy(bytearray(b"ab")))
 697 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))

@@ -123,14 +123,23 @@ class ListObject:
     def __contains__(self, value):
         return value in self._snk_l
 
+    # (an int first; a slice asks the list for its part: stdlib/_dyn_slice.py)
     def __getitem__(self, i):
+        if not isinstance(i, int) and hasattr(i, "_snk_get"):
+            return i._snk_get(self._snk_l)
         return self._snk_l[i]
 
     def __setitem__(self, i, value):
-        self._snk_l[i] = value
+        if not isinstance(i, int) and hasattr(i, "_snk_set"):
+            i._snk_set(self._snk_l, value)
+        else:
+            self._snk_l[i] = value
 
     def __delitem__(self, i):
-        del self._snk_l[i]
+        if not isinstance(i, int) and hasattr(i, "_snk_del"):
+            i._snk_del(self._snk_l)
+        else:
+            del self._snk_l[i]
 
     def __eq__(self, other):
         items = _items(other)

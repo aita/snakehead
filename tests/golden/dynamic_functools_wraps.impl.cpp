@@ -116,7 +116,7 @@ Any go_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 // L14: log def go(self, x):
 Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
 {
-    SNK_DEF("_snk_function_dynamic_functools_wraps_M_snk_as_go", 14, Any);
+    SNK_DEF("<class>M", 14, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_4{};  SNK_ROOTS(go, (Any) tmp_1);
     // L14: log
@@ -124,9 +124,7 @@ Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_functools_wraps_M_snk_as_go.<locals>.go", ps, 3}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"M.go", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {

@@ -1,13 +1,13 @@
 snakehead-interface 1
 module str_hash_kept (str_hash_kept.py)
 imports io
-def grown(n: int) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt; may allocate
+def grown(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 class Same: heap
   field text: str
   def __init__(text: str) -> None: noalloc; escapes text
-  def __hash__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+  def __hash__() -> int: may raise RecursionError; may allocate
   def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes other
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError; may allocate
 cpp-interface 9e458d63e555f5da120028f2430e3813

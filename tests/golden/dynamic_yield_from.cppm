@@ -231,8 +231,8 @@ struct two final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any x;
-    Any b;
     Any a;
+    Any b;
     Any snk_h_from_it;
     Any tmp_1;
     bool tmp_2;

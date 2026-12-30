@@ -67,43 +67,115 @@ void attempt(fn<Any()> f);
 
 // L41: lambda:
 struct lambda_closure_0 {
-    Any a;
+    A* a;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L41: lambda:
+struct lambda_closure_1 {
+    A* a;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L41: lambda:
+struct lambda_closure_2 {
+    A* a;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L42: lambda:
-struct lambda_closure_1 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L43: lambda:
-struct lambda_closure_2 {
-    Any a;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L44: lambda:
 struct lambda_closure_3 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L45: lambda:
+// L42: lambda:
 struct lambda_closure_4 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L46: lambda:
+// L42: lambda:
 struct lambda_closure_5 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L43: lambda:
+struct lambda_closure_6 {
+    A* a;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L44: lambda:
+struct lambda_closure_7 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L44: lambda:
+struct lambda_closure_8 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L44: lambda:
+struct lambda_closure_9 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L45: lambda:
+struct lambda_closure_10 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L45: lambda:
+struct lambda_closure_11 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L45: lambda:
+struct lambda_closure_12 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L46: lambda:
+struct lambda_closure_13 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L46: lambda:
+struct lambda_closure_14 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L46: lambda:
+struct lambda_closure_15 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

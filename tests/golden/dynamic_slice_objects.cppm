@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_slice_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_slice_objects
 
@@ -78,7 +78,7 @@ struct Grid : Object {
     Any snk_u_ZuZugetitem_Zu(Any key);
 
     // L41: def __setitem__(self, key, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Int v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,7 +109,7 @@ struct Log : Object {
 struct Text : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str s{};
+    Any s{};
     Any dyn_attrs_{};
 
     // L75: def __init__(self, s):
@@ -164,7 +164,7 @@ SNK_SMALL Int f(Int n);
 SNK_SMALL Any first(Any seq, Int n);
 
 // L95: def turned(make):
-SNK_SMALL Any turned(fn<Any()> make);
+SNK_SMALL Any turned(Any make);
 
 // L67: lambda:
 struct lambda_closure_0 {
@@ -231,6 +231,34 @@ struct lambda_closure_8 {
 
 // L99: lambda:
 struct lambda_closure_9 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_10 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_11 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_12 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_13 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

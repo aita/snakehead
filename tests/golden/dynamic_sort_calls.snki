@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_sort_calls (dynamic_sort_calls.py)
-imports bisect _dyn_bisect heapq _dyn_heapq
+imports bisect heapq _dyn_bisect _dyn_heapq
 class Rng: heap
   field n: int
   def __init__(seed: int) -> None: noalloc; escapes seed
   def randrange(k: int) -> int: may raise ZeroDivisionError; may allocate
-  def choice(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
+  def choice(xs: list[float | int]) -> float | int: may raise IndexError, ZeroDivisionError; may allocate
 class Version: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
@@ -31,4 +31,4 @@ class C: heap
   def __lt__(other: Any) -> bool: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface f4186746800081b023413857ea29b93b
+cpp-interface 0da1e26ef6456824912e69237e723d71

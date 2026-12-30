@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_typed_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_typed_values
 
@@ -46,8 +46,7 @@ struct Grid : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline dict<str, std::tuple<Any, Any, Any>> TABLE =
-        dict<str, std::tuple<Any, Any, Any>>::of_object(nullptr);
+inline Any TABLE{};
 
 // L26: def run(n, scale):
 double run(Int n, double scale);

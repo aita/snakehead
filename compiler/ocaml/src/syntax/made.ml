@@ -14,6 +14,7 @@
    VM finds a class's attributes by the same form (runtime/vm/dynamic.inc, class_attr). *)
 
 let decorated = "_decorated_"        (* Decorate *)
+let of_class = "<class>"             (* what stands for a class: a function that makes one of its methods (Hir.closure_qualnames) *)
 let class_attr = "_dyncls_"          (* Dynamic.class_attrs, Dynamic.enums *)
 let dyn_default = "_dyndef_"         (* Dynamic.defaults *)
 let default = "$default_"            (* Def_defaults *)
@@ -56,3 +57,22 @@ let parts n : (string * string list) option =
     match !found with
     | [ _ ] when not (Hashtbl.mem alone n || List.mem kind memo) -> None
     | ps -> Some (kind, List.rev ps)
+
+(* A name, or a text with names in it, as the program wrote it: without the number that a definition has where there are several
+   (`f$1`: Redefined, the REPL's earlier ones) *)
+let written_name s =
+  if not (String.contains s '$') then s
+  else begin
+    let b = Buffer.create (String.length s) and n = String.length s in
+    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
+    let rec go i =
+      if i < n then
+        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
+          let j = ref (i + 1) in
+          while digit !j do incr j done;
+          go !j
+        end
+        else (Buffer.add_char b s.[i]; go (i + 1)) in
+    go 0;
+    Buffer.contents b
+  end

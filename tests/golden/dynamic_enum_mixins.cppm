@@ -161,7 +161,7 @@ struct Color : ::snk::_enum::Enum {
     static const py::Descriptor descriptor;
 
     // L18: def hex(self):
-    str hex();
+    SNK_SMALL str hex();
 
     // L20: def parse(cls, s):
     SNK_SMALL Color* parse(str s);
@@ -171,35 +171,35 @@ struct Color : ::snk::_enum::Enum {
 
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SZd_OK{};
-inline bool snk_h_set_Zudyncls_SZd_OK{};
-inline Any snk_u_Zudyncls_SZd_BAD{};
-inline bool snk_h_set_Zudyncls_SZd_BAD{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_NZd_ONE{};
-inline bool snk_h_set_Zudyncls_NZd_ONE{};
-inline Any snk_u_Zudyncls_NZd_TWO{};
-inline bool snk_h_set_Zudyncls_NZd_TWO{};
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_ColorZd_RED{};
+inline S* snk_u_Zudyncls_SZd_OK{};
+inline bool snk_h_set_Zudyncls_SZd_OK{};
+inline S* snk_u_Zudyncls_SZd_BAD{};
+inline bool snk_h_set_Zudyncls_SZd_BAD{};
+inline N* snk_u_Zudyncls_NZd_ONE{};
+inline bool snk_h_set_Zudyncls_NZd_ONE{};
+inline N* snk_u_Zudyncls_NZd_TWO{};
+inline bool snk_h_set_Zudyncls_NZd_TWO{};
+inline Color* snk_u_Zudyncls_ColorZd_RED{};
 inline bool snk_h_set_Zudyncls_ColorZd_RED{};
-inline Any snk_u_Zudyncls_ColorZd_GREEN{};
+inline Color* snk_u_Zudyncls_ColorZd_GREEN{};
 inline bool snk_h_set_Zudyncls_ColorZd_GREEN{};
-inline Any snk_u_Zudyncls_ColorZd_BLUE{};
+inline Color* snk_u_Zudyncls_ColorZd_BLUE{};
 inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SZd_OK);
     py::trace(tracer, snk_u_Zudyncls_SZd_BAD);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
     py::trace(tracer, snk_u_Zudyncls_NZd_TWO);
-    py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_GREEN);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_BLUE);

@@ -75,7 +75,7 @@ struct snk_u_ownZpZflocalsZgZpQ : Object {
     Any dyn_attrs_{};
 
     // L28: def __init_subclass__(cls):
-    void snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
+    SNK_SMALL void snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
 
     void trace_fields(py::Tracer& t) const;
 };

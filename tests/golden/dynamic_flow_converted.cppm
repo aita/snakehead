@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_flow_converted {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_flow_converted
 
@@ -46,6 +46,9 @@ struct Node : Object {
 
     // L8: def __init__(self, key, value):
     SNK_SMALL void init_(Any key, Any value);
+
+    // L7: class Node:
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

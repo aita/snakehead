@@ -277,60 +277,60 @@ f 259 282 22 m
 328 15 return t
 f 286 329 10 churn
 332 109 def main():
-363 110 print(type(K0)([N(9)][0]).x.n)
-375 111 for make in [Late, Below, Copied, First, Stored]:
-380 112 made = make(7)
-381 113 churn(20)
-383 114 print(type(made).__name__, made.x)
-390 115 late = [Late][0](1, 2, 3, key=[4])
-395 116 print(late.x)
-399 117 failed = [Failed][0]("no")
-414 118 print(failed, failed.what, failed.args)
-421 119 bare = [Bare][0](30)
-435 120 other = [str(i) for i in range(200)]
-440 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
-443 122 quiet = [Quiet][0]("no")
-457 123 churn(20)
-459 124 print(quiet, quiet.args)
-462 125 s = Stored("s")
-465 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
-489 127 pair = [Pair][0]([1], str(2))
-509 128 churn(20)
-511 129 print(pair, pair._replace(b=[3]))
-515 130 print(copy.deepcopy(Copied("z")).x)
-f 333 522 109 main
-525 5 import copy
-530 0 
-535 60 Pair = namedtuple("Pair", "a b")
-540 106 K0 = K(None)
-545 133 main()
-f 526 546 1 <module>
-550 5 import copy
-g 689
-690 5 import copy
-g 692
-693 5 import copy
-g 710
-711 5 import copy
-g 729
-730 5 import copy
-g 756
-757 5 import copy
-g 786
-787 5 import copy
-g 789
-790 5 import copy
-g 819
-820 5 import copy
-g 822
-823 5 import copy
-g 841
-842 5 import copy
-g 857
-858 5 import copy
-g 885
-886 5 import copy
-g 888
-889 5 import copy
-g 891
-892 5 import copy
+364 110 print(type(K0)([N(9)][0]).x.n)
+374 111 for make in [Late, Below, Copied, First, Stored]:
+379 112 made = make(7)
+380 113 churn(20)
+382 114 print(type(made).__name__, made.x)
+389 115 late = [Late][0](1, 2, 3, key=[4])
+394 116 print(late.x)
+398 117 failed = [Failed][0]("no")
+413 118 print(failed, failed.what, failed.args)
+420 119 bare = [Bare][0](30)
+434 120 other = [str(i) for i in range(200)]
+439 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
+442 122 quiet = [Quiet][0]("no")
+456 123 churn(20)
+458 124 print(quiet, quiet.args)
+461 125 s = Stored("s")
+464 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
+488 127 pair = [Pair][0]([1], str(2))
+508 128 churn(20)
+510 129 print(pair, pair._replace(b=[3]))
+514 130 print(copy.deepcopy(Copied("z")).x)
+f 333 521 109 main
+524 5 import copy
+529 0 
+534 60 Pair = namedtuple("Pair", "a b")
+539 106 K0 = K(None)
+544 133 main()
+f 525 545 1 <module>
+549 5 import copy
+g 688
+689 5 import copy
+g 691
+692 5 import copy
+g 709
+710 5 import copy
+g 728
+729 5 import copy
+g 755
+756 5 import copy
+g 785
+786 5 import copy
+g 788
+789 5 import copy
+g 818
+819 5 import copy
+g 821
+822 5 import copy
+g 840
+841 5 import copy
+g 856
+857 5 import copy
+g 884
+885 5 import copy
+g 887
+888 5 import copy
+g 890
+891 5 import copy

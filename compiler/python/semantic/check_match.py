@@ -767,7 +767,7 @@ class Matching:
         match inner:
             case TClass(i):
                 c = self.cls(i)
-                if derives(c, d):
+                if derives(c, d) or generic_of(c) is d:
                     here: list[Step] = [Test(compare_at(path, "IsNot", none_at(l), l))] if isinstance(t, TOptional) else []
                     return (here, c)
                 # (a Protocol's value: the object's class asked)
@@ -780,6 +780,11 @@ class Matching:
                     what = f"{n}() on a {self.name(t)}, whose type arguments are type parameters, is not supported yet"
                     raise SourceError(l, what)
             case TUnion(ts) if not isinstance(t, TOptional):
+                # (a generic member class: the member, with what its parameters are)
+                held = [self.cls(m.cls) for m in ts if isinstance(m, TClass)]
+                instances = [k for k in held if generic_of(k) is d]
+                if len(instances) == 1 and not any(k is d for k in held):
+                    return (tested, instances[0])
                 for m in ts:
                     match m:
                         case TClass(k) if k == d.index or (not self.cls(k).value and subclass(d, generic_of(self.cls(k)))):
@@ -1186,15 +1191,17 @@ class Matching:
         return nest(x.steps, x.captures + success, l) + self.later(set_flag, earlier + [c], rest, l)
 
     def later(self, set_flag: bool, earlier: list[Case], rest: list[Compiled], l: Loc) -> list[Stmt]:
-        if len(rest) == 0 or all(is_pass(s) for s in self.build(set_flag, earlier, rest)):
-            return []  # (case _: pass)
+        # (made once: made again to be looked at, it would take twice as long with each case)
+        after = self.build(set_flag, earlier, rest)
+        if all(is_pass(s) for s in after):
+            return []  # (no case more, or case _: pass)
         test = not_at(name_at(self.flag, l), l)
         left = self.exclusion(earlier)
         if left is not None:
             place, t = left
             self.note_test(test, place, t)
         self.flag_read = True
-        return [if_at(test, self.build(set_flag, earlier, rest), [], l)]
+        return [if_at(test, after, [], l)]
 
     def run(self) -> list[hir.Stmt]:
         self.past_every_member()

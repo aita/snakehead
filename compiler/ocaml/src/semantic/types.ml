@@ -491,6 +491,18 @@ let hashable_kinds =
    called (generic_call) *)
 let hashable_decl = function TVar _ -> true | t -> hashable t
 
+(* While an expression of a dynamic module with types inferred but for some names is checked as an ordinary module's
+   (Check.typed_first): nothing in it is an Any or becomes one, and an operation known only when it runs is an error, for
+   which its caller takes dynamic code's *)
+let typed_only = ref false
+
+(* Whether an object of [c] may be of a class with an __eq__ and no __hash__ below one that has a __hash__. An ordinary
+   module gives such a class one that raises (Decl.with_no_hash), dynamic code finds that it has none when it runs *)
+let may_lose_hash (c : cls) =
+  List.exists (fun (k : cls) ->
+      let own n = List.exists (fun (m : meth) -> m.mname = n) k.methods in
+      own "__eq__" && not (own "__hash__") && (k == c || List.memq c (strict_ancestors k)) && (match find_method k "__hash__" with Some m -> not m.mcls.cbuiltin | None -> false)) !all_classes
+
 (* [t] as a dict key ([`Key]), a set element ([`Elt]) or either: an error where it cannot be
    one yet ([decl]: in a declaration, where a type parameter can be one). *)
 let require_hashable ?(decl = false) what loc t =
@@ -519,6 +531,9 @@ let require_hashable ?(decl = false) what loc t =
   (match t with
    | TClass c when (match find_method c "__eq__" with Some m -> is_host_special m | None -> false) && find_method c "__hash__" = None ->
      error loc "a %s is unhashable (CPython: TypeError: unhashable type: '%s'): the host class has an __eq__ and no __hash__" c.cname c.cname
+   | _ -> ());
+  (match t with
+   | TClass c when !typed_only && may_lose_hash c -> error loc "whether a %s has a __hash__ is known only when it runs" c.cname
    | _ -> ());
   if not (hashable_decl t) then
     match what with
@@ -1271,7 +1286,10 @@ let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
   | _ -> ()
-let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_mod
+let mixed_now () = Hashtbl.length mixed_mods > 0 && not !typed_only && Hashtbl.mem mixed_mods !cur_mod
+
+(* Whether a run of the inference goes on past what it records there *)
+let runs_on () = !typed_only || mixed_now ()
 
 (* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
    for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
@@ -1281,7 +1299,8 @@ let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_
 let typed_rules = ref false and typed_takes = ref false
 let as_typed () = !typed_rules || (typed_takes := true; false)
 let known_when_run ?(hinted = false) loc what =
-  if Hashtbl.mem mixed_mods !cur_mod then true
+  if !typed_only then (if hinted then false else error loc "%s is known only when it runs" what)
+  else if Hashtbl.mem mixed_mods !cur_mod then true
   else if hinted then false
   else if Hashtbl.mem dynamic_mods !cur_mod then true
   else if Hashtbl.mem marked_mods !cur_mod && not (as_typed ()) then error loc "%s is known only when it runs" what
@@ -1337,7 +1356,7 @@ let is_dyn_exit (m : meth) =
 (* Set while a typed module's argument is boxed for a function of dynamic code *)
 let boxing_for_dynamic = ref false
 
-let dynamic_now () = Hashtbl.length dynamic_mods > 0 && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && not !typed_only && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
 
 (* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
    boxes, a tuple or a function too, from a typed caller *)
@@ -1441,12 +1460,14 @@ let rec may_be_tuple = function
   | TOptional t | TMaybe t -> may_be_tuple t
   | TUnion ts -> List.exists may_be_tuple ts
   | _ -> false
+(* (int | float: see numbers_kept) *)
+let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> true | _ -> false
 (* (not one that may hold a container, whose repr could lead back to the tuple) *)
 let rec plain_tuple = function
   | TTuple ts -> List.for_all plain_tuple ts
   | TTupleOf t | TOptional t -> plain_tuple t
   | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
-  | _ -> false
+  | t -> num_union t
 let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
    tuple there: `a is b`), and how many took it *)
@@ -1455,6 +1476,9 @@ let note_temp (v : var) (from : expr) =
   (* (`_dyn_` ones are Dynamic's) *)
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
+  (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
+  if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None && not (Dynamic.is_enum_class (match e.ty with TClass c -> c | _ -> assert false))) | _ -> false) then
+    error loc "a %s made into an Any" (ty_name e.ty);
   match (e.e, !one_box) with
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
   | _ ->
@@ -1554,6 +1578,7 @@ let note_reach op (args : expr list) =
 
 (* A dynamic operation on [args] (each boxed), of result type [ty]. *)
 let dyn op ty loc (args : expr list) =
+  if !typed_only then error loc "%s is known only when it runs" op;
   note_reach op args;
   Builtin_facts.call (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args)
 
@@ -1574,6 +1599,18 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
+
+(* The union int | float, whose arithmetic dynamic code has: what a name holds that the program gives ints and floats
+   and nothing else. An int stays an int in it. The operations are dynamic code's on the two boxed (so the VM runs them as
+   any other), the result read as the type it is known to have; the C++ calls snakehead::num's (Lexpr.number_operation).
+   SNAKEHEAD_NUMBERS=0 is without it: such a name is an Any. *)
+let numbers_kept = Sys.getenv_opt "SNAKEHEAD_NUMBERS" <> Some "0"
+let number t = t = TInt || t = TFloat || num_union t
+(* ... or None, whose use as a number is the TypeError that dynamic code raises *)
+let number_or_none t = number t || (match t with TUnion ts -> List.length ts = 3 && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat) ts | _ -> false)
+let known_as ty (e : expr) = Builtin_facts.call (DynTo (ty, LKeep)) ty e.loc [ e ]
+(* an operation of dynamic code on numbers, wherever it is written *)
+let dyn_number op ty loc (args : expr list) = for_dynamic (fun () -> dyn op ty loc args)
 
 (* An object of a plain class in dynamic code: an operator on it is its dunder method's *)
 let dyn_object (x : expr) = dynamic_now () && (match x.ty with TClass _ -> unboxable x.ty = None | _ -> false)
@@ -1756,7 +1793,7 @@ and settle loc (target : ty) (t : ty) =
            makes it do: a list of Anys) *)
         let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
         let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
-        if mixed_now () then begin
+        if runs_on () then begin
           (* (settled by an earlier use of this run: at what both are, as a common base class, not at the last one's type) *)
           let t = match Hashtbl.find_opt Implicit.settled_as key with
             | Some was -> (match Implicit.join was t with Some TAny | None -> t | Some j -> j)
@@ -1795,7 +1832,7 @@ let to_c_double (a : A.expr) f =
   r
 
 let int_as_float (e : expr) =
-  if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || mixed_now ()) && not (as_typed ()) then begin
+  if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_now ()) && not (as_typed ()) then begin
     suspect ();
     error e.loc "an int where only floats were seen: CPython keeps the int"
   end;
@@ -1852,7 +1889,7 @@ let iterate_object (e : expr) : expr option =
     | None -> None)
   | _ -> None
 (* Whether the module's names without hints have types that are looked for: a dynamic module that is not all Anys *)
-let types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
+let types_looked_for () = !typed_only || mixed_now () || Hashtbl.mem marked_mods !cur_mod
 
 (* A `T | None` of dynamic code, whose operations are T's behind one test of None *)
 let but_none = function TOptional t | TUnion [ t; TNone ] -> Some t | _ -> None
@@ -1904,6 +1941,11 @@ let rec items_settle ~target (t : ty) =
 (* Whether a tuple of type [t] is one of type [target] whose items are held otherwise: a tuple[int, int] where a
    tuple[object, ...] is expected, a tuple[Dog, ...] where a tuple[Animal, ...] is. A tuple never changes, so a tuple
    of the converted items stands for it. (Not an int's as a float: CPython keeps the int.) *)
+(* A tuple of numbers where dynamic code holds one of int | floats: each item the value it was *)
+let widens_numbers ~target (t : ty) = match target, t with
+  | TTuple ts, TTuple us -> List.length ts = List.length us && List.for_all2 (fun t u -> equal_ty t u || num_union t && number u) ts us
+  | _ -> false
+
 let rec tuple_fits ~target (t : ty) =
   let item a b =
     equal_ty a b || assignable ~target:a b || tuple_fits ~target:a b
@@ -1992,6 +2034,13 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
+let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
+(* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
+   of its name as the variable of a for or among a tuple's targets. None: another value, or not known *)
+let target_objects : (string -> A.loc -> ((string * string) list * bool) option) ref = ref (fun _ _ -> None)
+(* Whether nothing comes to the expression at a place of a module: the side of `if x.is_point():` for what x never is *)
+let never_comes : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
@@ -2001,6 +2050,10 @@ let read_as_proved ~target (e : expr) =
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))
     | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
+    | t when num_union t -> Some (DynTo (target, LKeep))
+    (* (a new tuple, which only its identity would tell) *)
+    | TTuple ts when List.for_all num_union ts && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
+    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || same_object t) ts -> Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
   let default = !Def_defaults.checking <> None
@@ -2008,12 +2061,18 @@ let read_as_proved ~target (e : expr) =
   match bk with
   | Some bk when not default && !proved !cur_mod e.loc target ->
     incr converted;
+    if (match target with TUnion _ -> true | _ -> false) then Some (dyn_to e.loc ~target e) else
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
       | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
+
+(* The number that a read is proved to be; none where it never runs: any type is proved of that, and it is wanted as one it is not *)
+let read_as_number (e : expr) =
+  if !proved !cur_mod e.loc TInt && !proved !cur_mod e.loc TFloat then None
+  else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
@@ -2038,12 +2097,17 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | (TInt | TFloat), _ when num_union e.ty && dynamic_now () -> expect_ty loc ~target (to_any loc e)
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     (match read_as_proved ~target e with
      | Some x -> x
      | None ->
        suspect ();
        error loc "an Any value where only %s was seen" (ty_name target))
+  (* (an object of another class than the one that the solver found, where it found that nothing comes: read as that one, with the test) *)
+  | (TClass _ | TOptional (TClass _)), _
+    when (match e.ty with TClass _ -> true | _ -> false) && !into_hinted <> Hinted && (mixed_now () || dynamic_now ()) && unboxable e.ty = None
+         && not (assignable ~target e.ty) && !never_comes !cur_mod e.loc -> expect_ty loc ~target (to_any loc e)
   (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
      it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
@@ -2056,6 +2120,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                           List.length tested < List.length ts && tested <> [] && List.for_all dyn_union_member tested) ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
     expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
+  | (TIter TAny | TOptional (TIter TAny)), _ when e.ty = TAny && dynamic_now () && !scope <> None ->
+    (match !settled_items loc target e with Some x -> x | None -> dyn_to loc ~target e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->
@@ -2121,14 +2187,17 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
   (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
   | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
+  (* ... an iterator of ints or of what else where a hint says one of anything: one that walks it *)
+  | TIter TAny, _ when dynamic_now () && (match e.ty with TIter t | TGen (t, _, _) -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
   | TTupleOf t, _ when (match e.ty with TTuple us -> List.for_all (equal_ty t) us | _ -> false) ->
     mk (Pack [ (e, true) ]) target e.loc
-  | TTuple ts, TupleLit xs when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+  | TTuple ts, TupleLit xs when (not (dynamic_now ()) || widens_numbers ~target e.ty) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
-  | (TTuple _ | TTupleOf _), _ when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+  | (TTuple _ | TTupleOf _), _ when (not (dynamic_now ()) || widens_numbers ~target e.ty && not !identity_asked) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+    if dynamic_now () then tuples_made := true;
     (match !settled_items loc target e with Some x -> x | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
   | TOptional t, _ when not (dynamic_now ()) && not (equal_ty t e.ty) && tuple_fits ~target:t e.ty ->
     expect_ty loc ~target (expect_ty loc ~target:t e)

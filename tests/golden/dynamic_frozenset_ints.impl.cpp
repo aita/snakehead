@@ -20,7 +20,8 @@ import _dyn_builtins;
 namespace snk::dynamic_frozenset_ints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::fn, py::frozenset, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_frozenset_ints.py";
 
@@ -233,9 +234,8 @@ void snk_h_top()
                     ((Any) tmp_48, (Any) held55_2, (Any) held55_3, (Any) held55_4, (Any) tmp_49,
                     (Any) held55_6, (Any) held55_7, (Any) tmp_50, (Any) tmp_51, (Any) held57,
                     (Any) tmp_52, (Any) held57_2, (Any) held57_3, (Any) held57_4, (Any) tmp_53,
-                    (Any) tmp_54, (Any) part_chained_0, (Any) part_chained_1, (Any) tmp_56,
-                    (Any) tmp_57, (Any) tmp_59, (Any) tmp_60, (Any) tmp_61, (Any) tmp_62,
-                    (Any) held62_2));
+                    (Any) tmp_54, (frozenset<Int>) tmp_55, (frozenset<Int>) tmp_56,
+                    (list<Int>) comp, (Int) item_1));
 
     dynamic_frozenset_ints::d = py::stored_global<Any>(py::box(py::init(py::make<Dice>(), 7)));
             SNK_GC();
@@ -573,45 +573,27 @@ void snk_h_top()
         py::print(tmp_54);  SNK_DROP(tmp_54); SNK_CHECK_GC(59);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(61);
-    } SNK_END_TRY
+    } SNK_END_GUARD
+            SNK_DROP(held55_2, held55_3, held55_4, held55_6, held55_7, held57_3, held57_4, held57);
+            SNK_DROP(held57_2, tmp_18, tmp_19, tmp_47, tmp_48, tmp_49, tmp_50, tmp_51);
+            SNK_DROP(tmp_52); SNK_PASS();
     // L62: print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1,
     //         2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
-    Any part_chained_0 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(part_chained_0); SNK_CHECK_GC(62);
-    Any part_chained_1 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
-            SNK_KEEP(part_chained_1); SNK_CHECK_GC(62);
-    bool tmp_55 = py::dyn::le(part_chained_0, part_chained_1);  SNK_CHECK(62);
-    bool and_1 = tmp_55;
-    if (and_1) {
-        Any tmp_56 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(9))});
-                SNK_KEEP(tmp_56); SNK_CHECK_GC(62);
-        Any tmp_57 = py::dyn::run(py::dyn::Op(49), "frozenset", {tmp_56});
-                SNK_KEEP(tmp_57); SNK_DROP(tmp_56); SNK_CHECK_GC(62);
-        bool tmp_58 = py::dyn::le(part_chained_1, tmp_57);  SNK_DROP(tmp_57); SNK_CHECK(62);
-        and_1 = tmp_58;
+    frozenset<Int> tmp_55 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_55); SNK_GC();
+    bool chain_1 = false;
+    frozenset<Int> tmp_56 = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(tmp_56); SNK_GC();
+    chain_1 = tmp_55 <= tmp_56;  SNK_DROP(tmp_55);
+    if (chain_1) {
+        list<Int> comp = py::range_list(0, 9, 1);  SNK_KEEP(comp); SNK_GC();
+        chain_1 = tmp_56 <= py::frozenset_of(comp);  SNK_DROP(comp); SNK_GC();
     }
-    bool part_chained_1_result = and_1;
-    bool part_chained_0_result = part_chained_1_result;
-    bool held62 = part_chained_0_result;
-    Any tmp_59 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_59); SNK_CHECK_GC(62);
-    Any tmp_60 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_59, py::box(Int(5))});
-            SNK_KEEP(tmp_60); SNK_CHECK_GC(62);
-    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
-            SNK_KEEP(tmp_61); SNK_CHECK_GC(62);
-    Any tmp_62 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(3))})});
-            SNK_KEEP(tmp_62);
-            SNK_DROP(held55_2, held55_3, held55_4, held55_6, held55_7, held57_3, held57_4, held57);
-            SNK_DROP(held57_2, part_chained_0, part_chained_1, tmp_18, tmp_19, tmp_47, tmp_48);
-            SNK_DROP(tmp_49, tmp_50, tmp_51, tmp_52, tmp_59); SNK_CHECK_GC(62);
-    Any tmp_63 = py::dyn::sub(tmp_61, tmp_62);  SNK_DROP(tmp_61, tmp_62); SNK_CHECK(62);
-    Any held62_2 = py::dyn::getitem(tmp_60, tmp_63);
-            SNK_KEEP(held62_2); SNK_DROP(tmp_60); SNK_CHECK(62);
-    py::print_in_turn(held62, held62_2);  SNK_DROP(held62_2); SNK_CHECK_GC(62);
+            SNK_DROP(tmp_56);
+    Int item_1{};
+    SNK_REQUIRE(
+            (dict<frozenset<Int>, Int>{{py::frozenset_of(list<Int>{1, 2}), 5}}.item(
+            py::frozenset_of(list<Int>{1, 2, 3}) - py::frozenset_of(list<Int>{3}), item_1)), 62);
+            SNK_KEEP(item_1); SNK_GC();
+    py::print(chain_1, item_1);  SNK_CHECK_GC(62);
 }
 
 // The module's initialisation (dynamic_frozenset_ints.py's top): it runs once, at the first import

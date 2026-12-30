@@ -571,15 +571,14 @@ file dynamic_import_dataclasses.impl.cpp dynamic_import_dataclasses.py
 34 13 def f(self): ...
 f 35 40 13 f
 43 15 def f(self) -> "typing.Any": return 3
-f 44 48 15 f
-51 8 def f(x): return x.t
-57 11 class S(abc.ABC):
-76 0 
-88 9 class E(enum.Enum): A = 1
-103 10 class I(enum.IntEnum): B = 2
-120 16 x = 1; x = "a"
-123 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
-f 58 137 1 <module>
-141 11 class S(abc.ABC):
-g 301
-302 11 class S(abc.ABC):
+49 8 def f(x): return x.t
+55 11 class S(abc.ABC):
+74 0 
+82 9 class E(enum.Enum): A = 1
+97 10 class I(enum.IntEnum): B = 2
+116 16 x = 1; x = "a"
+119 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
+f 56 136 1 <module>
+140 11 class S(abc.ABC):
+g 300
+301 11 class S(abc.ABC):

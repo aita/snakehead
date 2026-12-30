@@ -122,15 +122,15 @@ struct N : ::snk::_enum::IntEnum {
 inline Any snk_u_Zudyncls_OutZd_In{};
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SZd_A{};
-inline bool snk_h_set_Zudyncls_SZd_A{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_NZd_ONE{};
-inline bool snk_h_set_Zudyncls_NZd_ONE{};
 inline Any show{};
 inline Any _{};
 inline Any show2{};
+inline S* snk_u_Zudyncls_SZd_A{};
+inline bool snk_h_set_Zudyncls_SZd_A{};
+inline N* snk_u_Zudyncls_NZd_ONE{};
+inline bool snk_h_set_Zudyncls_NZd_ONE{};
 
 }  // namespace snk::dynamic_import_names
 
@@ -163,12 +163,12 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_OutZd_In);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_SZd_A);
     py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
     py::trace(tracer, show);
     py::trace(tracer, _);
     py::trace(tracer, show2);
+    py::trace(tracer, snk_u_Zudyncls_SZd_A);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
 }
 
 // dynamic_import_names.py's top, which the initialisation runs.

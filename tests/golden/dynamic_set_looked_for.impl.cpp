@@ -31,14 +31,8 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 21, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
-    // L22: return hash(frozenset([5]))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(5))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
-    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(22);
-    return tmp_3;
+    py::Unrooted unrooted_;
+    return py::hash_frozenset(py::frozenset_of(list<Int>{5}));
 }
 
 // L24: def __eq__(self, other):

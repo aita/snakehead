@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_base_init_unused;
@@ -91,13 +92,13 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any xy)
 }
 
 // L22: def __setitem__(self, xy, v):
-SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> xy, Any v)
+void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> xy, std::variant<double, Int> v)
 {
     SNK_DEF("__setitem__", 22, void);
 
     auto [x, y] = xy;
     // L24: self.data[self.at(x, y)] = v
-    double tmp_1 = py::dyn::to_float(v);  SNK_CHECK(24);
+    double tmp_1 = py::num::to_float(v);  SNK_CHECK(24);
     SNK_REQUIRE(py::field_set_ok(this, &Grid::fields_set_, 2, "data"), 24);
     py::array<double> tmp_2 = py::get_field(this, &Grid::data, &Grid::fields_set_, 2, "data");
     Int at_1 = at(x, y);  SNK_CHECK(24);
@@ -337,10 +338,10 @@ void snk_h_top()
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 3, 2);  SNK_KEEP(grid_1); SNK_CHECK_GC(46);
     dynamic_base_init_unused::g = py::stored_global<Grid*>(grid_1);
             SNK_DROP(grid_1); SNK_CHECK(46);
-    dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{2, 1}, py::box(1.5));
-            SNK_CHECK_GC(47);
-    dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{0, 0}, py::box(Int(2)));
-            SNK_CHECK_GC(48);
+    dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{2, 1},
+            std::variant<double, Int>{std::in_place_index<0>, 1.5});  SNK_CHECK(47);
+    dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{0, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 2});  SNK_CHECK(48);
     // L49: print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
     Any held49 = dynamic_base_init_unused::g->snk_u_ZuZugetitem_Zu(
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(1))}));
@@ -549,7 +550,8 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
          const auto a0_ = [](const Any& t) {
          return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
         py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
-        if (py::raised()) return Any(); static_cast<Grid*>(o)->snk_u_ZuZusetitem_Zu(a0_, a[1]);
+        const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+        if (py::raised()) return Any(); static_cast<Grid*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_);
         return Any(); }},
     {"size", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_shadowed_builtins (dynamic_shadowed_builtins.py)
-imports _enum _dyn_slice io contextlib functools itertools _dyn_contextlib _dyn_functools _dyn_itertools _dyn_builtins abc
+imports _enum _dyn_slice itertools io contextlib functools _dyn_contextlib _dyn_functools _dyn_itertools _dyn_builtins abc
 def len(x: Any) -> Any: may raise RecursionError; noalloc
 def list(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
 def tuple(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
@@ -53,4 +53,4 @@ class E2(_enum.IntEnum): heap
   def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self, spec
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
-cpp-interface fabc6536793eb8117f59ae05ffa2b4a4
+cpp-interface e41f32d59b10064174b4616f3b89ad85

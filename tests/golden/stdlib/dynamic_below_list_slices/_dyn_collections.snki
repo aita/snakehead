@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_collections (../../stdlib/_dyn_collections.py)
+imports 
+def $init() -> None: may allocate
+cpp-interface c7590fc01c35a51e6c710d63b09eb30e

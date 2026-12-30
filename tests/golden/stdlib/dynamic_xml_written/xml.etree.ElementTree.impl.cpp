@@ -544,9 +544,8 @@ Any TreeBuilder::_snk_handle_single(Any factory, Any insert, tuple_of<Any> _dyn_
 void XMLParser::init_(Any target, Any encoding)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, target, encoding, (Any) tmp_1, (Any) tmp_2, (Optional<str>) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-            (Any) tmp_10);
+    SNK_ROOTS_IN(py::ctx(), this, target, encoding, (Any) tmp_1, (Optional<str>) tmp_2, (Any) tmp_3,
+            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
 
     if (target.is_none()) {
         // L1565: target = TreeBuilder()
@@ -560,46 +559,43 @@ void XMLParser::init_(Any target, Any encoding)
     this->entity = py::stored<Any>(this, tmp_1);
     this->version = py::stored<Any>(this, py::box(str("Expat 2.7.4")));
     // L1569: self._snk_scanner = XMLScanner(encoding)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {encoding, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_CHECK(1569);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");
-            SNK_KEEP(tmp_3); SNK_CHECK(1569);
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(encoding, "str | None");
+            SNK_KEEP(tmp_2); SNK_CHECK(1569);
     this->_snk_scanner = py::stored<Any>(this,
-            py::box(py::init_rooted(py::make<::snk::_snakehead_xml::XMLScanner>(), tmp_3)));
+            py::box(py::init_rooted(py::make<::snk::_snakehead_xml::XMLScanner>(), tmp_2)));
     // L1570: self._snk_start = getattr(target, "start", None)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("start")), Any()});
-            SNK_KEEP(tmp_4); SNK_CHECK(1570);
-    this->_snk_start = py::stored<Any>(this, tmp_4);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("start")), Any()});
+            SNK_KEEP(tmp_3); SNK_CHECK(1570);
+    this->_snk_start = py::stored<Any>(this, tmp_3);
     // L1571: self._snk_end = getattr(target, "end", None)
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("end")), Any()});
-            SNK_KEEP(tmp_5); SNK_CHECK(1571);
-    this->_snk_end = py::stored<Any>(this, tmp_5);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("end")), Any()});
+            SNK_KEEP(tmp_4); SNK_CHECK(1571);
+    this->_snk_end = py::stored<Any>(this, tmp_4);
     // L1572: self._snk_data = getattr(target, "data", None)
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("data")), Any()});
-            SNK_KEEP(tmp_6); SNK_CHECK(1572);
-    this->_snk_data = py::stored<Any>(this, tmp_6);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("data")), Any()});
+            SNK_KEEP(tmp_5); SNK_CHECK(1572);
+    this->_snk_data = py::stored<Any>(this, tmp_5);
     // L1573: self._snk_comment = getattr(target, "comment", None)
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("comment")), Any()});
-            SNK_KEEP(tmp_7); SNK_CHECK(1573);
-    this->_snk_comment = py::stored<Any>(this, tmp_7);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("comment")), Any()});
+            SNK_KEEP(tmp_6); SNK_CHECK(1573);
+    this->_snk_comment = py::stored<Any>(this, tmp_6);
     // L1574: self._snk_pi = getattr(target, "pi", None)
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("pi")), Any()});
-            SNK_KEEP(tmp_8); SNK_CHECK(1574);
-    this->_snk_pi = py::stored<Any>(this, tmp_8);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("pi")), Any()});
+            SNK_KEEP(tmp_7); SNK_CHECK(1574);
+    this->_snk_pi = py::stored<Any>(this, tmp_7);
     // L1575: self._snk_start_ns = getattr(target, "start_ns", None)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("start_ns")), Any()});
-            SNK_KEEP(tmp_9); SNK_CHECK(1575);
-    this->_snk_start_ns = py::stored<Any>(this, tmp_9);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("start_ns")), Any()});
+            SNK_KEEP(tmp_8); SNK_CHECK(1575);
+    this->_snk_start_ns = py::stored<Any>(this, tmp_8);
     // L1576: self._snk_end_ns = getattr(target, "end_ns", None)
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("end_ns")), Any()});
-            SNK_KEEP(tmp_10); SNK_CHECK(1576);
-    this->_snk_end_ns = py::stored<Any>(this, tmp_10);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("end_ns")), Any()});
+            SNK_KEEP(tmp_9); SNK_CHECK(1576);
+    this->_snk_end_ns = py::stored<Any>(this, tmp_9);
     // L1577: self._snk_doctype = getattr(target, "doctype", None)
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("doctype")), Any()});
-            SNK_DROP(tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9); SNK_CHECK(1577);
-    this->_snk_doctype = py::stored<Any>(this, tmp_11);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "getattr", {target, py::box(str("doctype")), Any()});
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
+            SNK_CHECK(1577);
+    this->_snk_doctype = py::stored<Any>(this, tmp_10);
     this->_snk_queue = py::stored<Any>(this, Any());
     this->_snk_events = py::stored<Any>(this, py::box(std::tuple<>{}));
 }

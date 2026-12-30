@@ -2910,30 +2910,32 @@ l 713 723
 939 149 if not isinstance(option, str):
 940 150 return None
 947 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-956 152 self.item_separator, self.key_separator).encode(o)
-957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-960 152 self.item_separator, self.key_separator).encode(o)
-961 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-965 154 def encode(self, o: Any) -> str:
-970 155 """Return a JSON string representation of a Python data structure.
-972 162 text = self._snk_plain(o)
-973 163 if text is None:
-975 164 text = ''.join(self._snk_chunks(o, True))
-982 165 return text
-987 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-993 181 def _snk_chunks(self, o, whole):
-999 182 writer = _Writer(self, whole)
-1005 183 writer.value(o, 0)
-1012 184 return writer.out
-1025 187 def _size(x):
-1034 189 if isinstance(x, dict):
-1043 190 return dict.__len__(x)
-1048 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1065 19 from json._encode import PlainEncoder, float_text
-1068 0 
-1074 19 from json._encode import PlainEncoder, float_text
-g 1186
-1187 19 from json._encode import PlainEncoder, float_text
+953 152 self.item_separator, self.key_separator).encode(o)
+954 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+957 152 self.item_separator, self.key_separator).encode(o)
+958 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+962 154 def encode(self, o: Any) -> str:
+967 155 """Return a JSON string representation of a Python data structure.
+969 162 text = self._snk_plain(o)
+970 163 if text is None:
+972 164 text = ''.join(self._snk_chunks(o, True))
+979 165 return text
+984 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+990 181 def _snk_chunks(self, o, whole):
+996 182 writer = _Writer(self, whole)
+1002 183 writer.value(o, 0)
+1009 184 return writer.out
+1022 187 def _size(x):
+1031 189 if isinstance(x, dict):
+1040 190 return dict.__len__(x)
+1045 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1062 19 from json._encode import PlainEncoder, float_text
+1065 0 
+1071 19 from json._encode import PlainEncoder, float_text
+g 1183
+1184 19 from json._encode import PlainEncoder, float_text
+g 1199
+1200 19 from json._encode import PlainEncoder, float_text
 g 1202
 1203 19 from json._encode import PlainEncoder, float_text
 g 1205
@@ -2942,10 +2944,10 @@ g 1208
 1209 19 from json._encode import PlainEncoder, float_text
 g 1211
 1212 19 from json._encode import PlainEncoder, float_text
-g 1214
-1215 19 from json._encode import PlainEncoder, float_text
-g 1219
-1220 19 from json._encode import PlainEncoder, float_text
+g 1216
+1217 19 from json._encode import PlainEncoder, float_text
+g 1266
+1267 19 from json._encode import PlainEncoder, float_text
 g 1269
 1270 19 from json._encode import PlainEncoder, float_text
 g 1272
@@ -2960,8 +2962,6 @@ g 1284
 1285 19 from json._encode import PlainEncoder, float_text
 g 1287
 1288 19 from json._encode import PlainEncoder, float_text
-g 1290
-1291 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

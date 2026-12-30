@@ -8,6 +8,7 @@
 // tests/cases/repr_holds_itself.py without hints, and with sets: set(...) and frozenset(...).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -30,7 +31,7 @@ struct InList : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Any> items{};
+    list<InList*> items{};
     Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
@@ -40,7 +41,7 @@ struct InList : Object {
     SNK_SMALL void init_(Int n);
 
     // L11: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,6 +84,10 @@ struct InSet : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(InSet* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
+inline bool key_equal(InSet* a, InSet* b) { return a == b; }
+inline void hashes_by_identity(InSet*) {}
 
 // L32: class Nested:
 struct Nested : Object {

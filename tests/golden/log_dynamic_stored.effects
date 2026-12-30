@@ -51,6 +51,6 @@ $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 P.__init__: noraise; noalloc
 P.__repr__: noraise; may allocate: line 13 allocates a str
 keep: noraise; may allocate: line 17 allocates a list
-main: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 21 makes a function value, which allocates
-$init: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 185)
-$start: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)
+main: may raise RuntimeError, ValueError; may allocate: line 21 makes a function value, which allocates
+$init: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)

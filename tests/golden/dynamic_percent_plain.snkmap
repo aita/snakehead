@@ -2,22 +2,22 @@ snakehead-sourcemap 1
 file dynamic_percent_plain.cppm dynamic_percent_plain.py
 30 6 class Shown:
 file dynamic_percent_plain.impl.cpp dynamic_percent_plain.py
-29 7 def __str__(self):
-31 8 return "shown"
-35 11 def of(text, args):
-40 12 try:
-42 13 return text % args
-l 41 44
-46 15 return type(e).__name__ + ": " + str(e)
-l 45 50
-51 12 try:
-f 36 52 11 of
-55 18 big = 2**70
-72 19 for text in ("%s", "%d", "%s-%d", "%d%%", "%%", "", "plain", "a%sb%sc", "%", "%s %", "%x", "%5d", "%s\u00e9%s", "%-3s|"):
-98 20 print(repr(text), [of(text, a) for a in (1, "x", (1,), ("x",), (1, 2), ("x", 2), (), 1.5, True, None, big, (big, "\u4e2d"), [1], {"a": 1}, Shown(), ("%s", "%d"), (-5, -(2**62)))])
-139 21 print(len("%s,%s" % ("a" * 300, "b" * 300)), "%s" % ("c" * 511,) == "c" * 511, "%s" % ("d" * 512,) == "d" * 512, len("%s" % "e" * 600))
-150 22 print("%(a)s %(b)d" % {"a": "x", "b": 2}, "100%%" % (), ("%s" % "\ud800").encode("utf-8", "surrogatepass"))
-f 56 164 1 <module>
-168 18 big = 2**70
-g 206
-207 18 big = 2**70
+30 7 def __str__(self):
+32 8 return "shown"
+36 11 def of(text, args):
+42 12 try:
+44 13 return text % args
+l 43 48
+50 15 return type(e).__name__ + ": " + str(e)
+l 49 54
+55 12 try:
+f 37 56 11 of
+59 18 big = 2**70
+74 19 for text in ("%s", "%d", "%s-%d", "%d%%", "%%", "", "plain", "a%sb%sc", "%", "%s %", "%x", "%5d", "%s\u00e9%s", "%-3s|"):
+100 20 print(repr(text), [of(text, a) for a in (1, "x", (1,), ("x",), (1, 2), ("x", 2), (), 1.5, True, None, big, (big, "\u4e2d"), [1], {"a": 1}, Shown(), ("%s", "%d"), (-5, -(2**62)))])
+141 21 print(len("%s,%s" % ("a" * 300, "b" * 300)), "%s" % ("c" * 511,) == "c" * 511, "%s" % ("d" * 512,) == "d" * 512, len("%s" % "e" * 600))
+149 22 print("%(a)s %(b)d" % {"a": "x", "b": 2}, "100%%" % (), ("%s" % "\ud800").encode("utf-8", "surrogatepass"))
+f 60 159 1 <module>
+163 18 big = 2**70
+g 201
+202 18 big = 2**70

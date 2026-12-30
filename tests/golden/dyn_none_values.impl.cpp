@@ -6,7 +6,10 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_none_values;
@@ -17,7 +20,7 @@ import _dyn_builtins;
 namespace snk::dyn_none_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::Object, py::list, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_none_values.py";
 
@@ -191,7 +194,7 @@ Any T::go(Any xs)
 }
 
 // L42: def many(self, k):
-Any U::many(Int k)
+Any U::many(Any k)
 {
     SNK_DEF("many", 42, Any);
 
@@ -200,10 +203,10 @@ Any U::many(Int k)
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
             SNK_ROOTS(this, k, a, b, (Any) part_none, (Any) part_none_2, (Any) part_none_3,
-                    (Any) part_none_4, (list<Any>) comp, (Int) i_from_1, (Int) i_to_1,
+                    (Any) part_none_4, (list<Any>) comp, (Int) i_from_1, (Any) tmp_3, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
-                    (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Any) shorter_value_4,
-                    (Any) part_none_8, (Any) shorter_value_5);
+                    (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Optional<Int>) tmp_9,
+                    (Any) shorter_value_4, (Any) part_none_8, (Any) shorter_value_5);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     a = part_none;  SNK_KEEP(a); SNK_DROP(part_none);
     // L44: b = super().bench()
@@ -212,16 +215,19 @@ Any U::many(Int k)
     b = part_none_2;  SNK_KEEP(b); SNK_DROP(part_none_2);
     // L45: if k and not super().verify(super().bench()):
     //          a = [super().verify(i) for i in range(k)]
-    if (k != 0) {
+    bool tmp_1 = py::dyn::truth(k);  SNK_CHECK(45);
+    if (tmp_1) {
         S::bench();  SNK_CHECK(45);
         Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
         S::verify(part_none_3);  SNK_DROP(part_none_3); SNK_CHECK(45);
         Any part_none_4 = Any();  SNK_KEEP(part_none_4); SNK_GC();
-        bool tmp_1 = py::dyn::truth(part_none_4);  SNK_DROP(part_none_4); SNK_CHECK(45);
-        if (!tmp_1) {
+        bool tmp_2 = py::dyn::truth(part_none_4);  SNK_DROP(part_none_4); SNK_CHECK(45);
+        if (!tmp_2) {
             list<Any> comp;  SNK_KEEP(comp);
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = k;  SNK_KEEP(i_to_1);
+            Any tmp_3 = py::box(py::dyn::index_value(k));  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
+            Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(46);
+            Int i_to_1 = tmp_4;  SNK_KEEP(i_to_1);
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
@@ -254,11 +260,15 @@ Any U::many(Int k)
     // L47: while k and super().verify(show(show(k))) is None:
     //          k -= 1
     while (true) {  SNK_GC();
-        bool and_1 = k != 0;
+        bool tmp_5 = py::dyn::truth(k);  SNK_CHECK(47);
+        bool and_1 = tmp_5;
         if (and_1) {
-            dyn_none_values::show(py::box(k));  SNK_CHECK(47);
+            Optional<Int> tmp_6 = py::dyn::to_union<Optional<Int>>(k, "int | None");  SNK_CHECK(47);
+            dyn_none_values::show(tmp_6);  SNK_CHECK(47);
             Any shorter_value = Any();
-            dyn_none_values::show(shorter_value);  SNK_CHECK(47);
+            Optional<Int> tmp_7 = py::dyn::to_union<Optional<Int>>(shorter_value, "int | None");
+                    SNK_CHECK(47);
+            dyn_none_values::show(tmp_7);  SNK_CHECK(47);
             Any shorter_value_2 = Any();
             S::verify(shorter_value_2);  SNK_CHECK(47);
             Any part_none_6 = Any();  SNK_KEEP(part_none_6);
@@ -266,22 +276,24 @@ Any U::many(Int k)
         }
         if (!and_1)
             break;  SNK_POLL(47);
-        k -= 1;  SNK_KEEP(k);
+        k = py::dyn::isub(k, py::box(Int(1)));  SNK_KEEP(k); SNK_CHECK(48);
     }
             SNK_DROP(k);
     // L49: return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
     S::bench();  SNK_CHECK(49);
     Any part_none_7 = Any();  SNK_KEEP(part_none_7); SNK_GC();
     Any boolop = part_none_7;  SNK_KEEP(boolop); SNK_DROP(part_none_7);
-    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(49);
-    if (!tmp_2) {
-        dyn_none_values::show(py::box(Int(1)));  SNK_CHECK_GC(49);
+    bool tmp_8 = py::dyn::truth(boolop);  SNK_CHECK(49);
+    if (!tmp_8) {
+        dyn_none_values::show(Optional<Int>{py::some, 1});  SNK_CHECK(49);
         Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
-        dyn_none_values::show(shorter_value_3);  SNK_DROP(shorter_value_3); SNK_CHECK(49);
+        Optional<Int> tmp_9 = py::dyn::to_union<Optional<Int>>(shorter_value_3, "int | None");
+                SNK_KEEP(tmp_9); SNK_DROP(shorter_value_3); SNK_CHECK_GC(49);
+        dyn_none_values::show(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(49);
         Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4); SNK_GC();
         boolop = shorter_value_4;  SNK_KEEP(boolop); SNK_DROP(shorter_value_4);
-        bool tmp_3 = py::dyn::truth(boolop);  SNK_CHECK(49);
-        if (!tmp_3) {
+        bool tmp_10 = py::dyn::truth(boolop);  SNK_CHECK(49);
+        if (!tmp_10) {
             S::bench();  SNK_CHECK(49);
             Any part_none_8 = Any();  SNK_KEEP(part_none_8); SNK_GC();
             verify(part_none_8);  SNK_DROP(part_none_8); SNK_CHECK(49);
@@ -293,11 +305,11 @@ Any U::many(Int k)
 }
 
 // L37: def show(x):
-SNK_SMALL void show(Any x)
+SNK_SMALL void show(Optional<Int> x)
 {
-    SNK_DEF("show", 37, void);
+    SNK_DEF("show", 37, void);  SNK_ROOTS(x);
 
-    py::print("s", x);  SNK_CHECK_GC(38);
+    py::print("s", dyn_none_values::union_text_(x));  SNK_DROP(x); SNK_CHECK_GC(38);
 }
 
 // dyn_none_values.py's top, which the initialisation runs.
@@ -322,9 +334,9 @@ void snk_h_top()
 
 
     // L52: print(U().many(2), U().many(0))
-    Any held52 = u_obj.make()->many(2);  SNK_KEEP(held52); SNK_CHECK_GC(52);
+    Any held52 = u_obj.make()->many(py::box(Int(2)));  SNK_KEEP(held52); SNK_CHECK_GC(52);
 
-    Any held52_2 = u_obj_1.make()->many(0);  SNK_KEEP(held52_2); SNK_CHECK_GC(52);
+    Any held52_2 = u_obj_1.make()->many(py::box(Int(0)));  SNK_KEEP(held52_2); SNK_CHECK_GC(52);
 
     py::print_in_turn(held52, held52_2);  SNK_DROP(held52_2, held52); SNK_CHECK_GC(52);
 }
@@ -447,9 +459,8 @@ static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 static const py::dyn::Param snk_dyn_U_params0_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_U_methods_[] = {
     {"many", snk_dyn_U_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return static_cast<U*>(o)->many(a0_); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->many(a[0]);
+        }},
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

@@ -21,6 +21,5 @@ run (line 59): may raise TypeError, AttributeError, ValueError, IndexError, KeyE
 run (line 70): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
 run (line 95): noraise; may allocate: line 97 calls churn, which allocates a str (line 13)
 run (line 113): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything
-lambda (line 159): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 159 calls churn, which allocates a str (line 13)
-lambda (line 159): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 159 calls churn, which allocates a str (line 13)
+lambda (line 159): noraise; may allocate: line 159 calls churn, which allocates a str (line 13)
 lambda (line 160): noraise; may allocate: line 160 calls churn, which allocates a str (line 13)

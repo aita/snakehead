@@ -106,7 +106,7 @@ class DictWriter:
                              skipinitialspace=skipinitialspace, lineterminator=lineterminator, quoting=quoting, strict=strict)
 
     def writeheader(self):
-        return self.writer.writerow(self.fieldnames)
+        return self.writerow(dict(zip(self.fieldnames, self.fieldnames)))   # (a class below may have its own)
 
     def _dict_to_list(self, rowdict):
         if self.extrasaction == "raise":
@@ -119,5 +119,4 @@ class DictWriter:
         return self.writer.writerow(self._dict_to_list(rowdict))
 
     def writerows(self, rowdicts):
-        for rowdict in rowdicts:
-            self.writerow(rowdict)
+        return self.writer.writerows(map(self._dict_to_list, rowdicts))   # (past a writerow() of a class below, as CPython's)

@@ -3608,6 +3608,7 @@ Word of_class(Word o, Word x)
     for (std::uint32_t i = 0; i < f->ncap; i++)
         b->caps()[i] = f->caps()[i];
     b->wraps = f->wraps;
+    b->attrs = f->attrs;
     b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
                || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
     return wp(b);
@@ -3796,8 +3797,14 @@ bool native_bound_text(Word w, std::string* out)
 Word dyn_getattr(Word v, std::string_view name);
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->attrs != nullptr
+        && !(name == "__doc__" && static_cast<FnObj*>(v.p)->wraps != nullptr))
+        if (const Word* const x = dict<str, Word>::of_object(static_cast<VDictS*>(static_cast<FnObj*>(v.p)->attrs)).find(str(name))) {
+            *out = *x;
+            return true;
+        }
     if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->wraps != nullptr
-        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__" || name == "__doc__")) {
         const Word of = wp(static_cast<FnObj*>(v.p)->wraps);
         *out = name == "__wrapped__" ? of : dyn_getattr(of, name);
         return true;
@@ -4154,6 +4161,19 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_module(v))
         return module_setattr(v, name, x);
 #endif
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->self_ == nullptr) {   // f.n = x
+        if (name != "__doc__" && name.starts_with("__") && name.ends_with("__"))
+            return throw_text<TypeError>("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet");
+        auto* const f = static_cast<FnObj*>(v.p);
+        if (f->attrs == nullptr) {
+            dict<str, Word> d;
+            d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
+            f->attrs = d.object();
+            shade_word(wp(f->attrs));
+        }
+        dict<str, Word>::of_object(static_cast<VDictS*>(f->attrs)).set(str(name), x);
+        return;
+    }
     if (is_typebox(v)) {   // C.n = x: C's own variable
         const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
         for (auto& [n, c] : linker.classes)
@@ -4161,6 +4181,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                 if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
                     if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
                         return snakehead::dyn::over_cached(d, name);
+                    if (const Word* const slot = linker.globals[static_cast<std::size_t>(g)].second; std::ranges::find(linker.members, slot) != linker.members.end())
+                        return snakehead::dyn::over_member(name);
                     *linker.globals[static_cast<std::size_t>(g)].second = x;
                     shade_word(x);
                     return;
@@ -5247,6 +5269,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
 #if SNAKEHEAD_VM_LOADING
     has_attributes = has_attributes || is_module(v);   // (a module's function)
 #endif
+    if (Word x; any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->attrs != nullptr)
+        has_attributes = function_attr(v, name, &x);
     if (has_attributes) {
         list<Word> call;
         call.append(dyn_getattr(v, name));
@@ -7615,12 +7639,27 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             for (auto& [n_, c] : linker.classes)
                 if (c->descp == d)
                     vc = c;
+            if (vc == nullptr && kws.empty())
+                for (const BuiltinExc& b : builtin_excs)
+                    if (b.desc == d) {
+                        shade_word(x[0] = wp(b.make()));
+                        set_exception_args_from(x, n);
+                        return raised() ? Word() : x[0];
+                    }
             if (vc == nullptr)
                 return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
                 shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)
                 dyn_call(init, x, n, 1, kws);
+                if (raised())
+                    return Word();
+                obj = x[0];
+            } else if (vc->exception) {   // BaseException's: its args
+                if (!kws.empty())
+                    return throw_text<TypeError>(short_name(vc) + "() takes no keyword arguments"), Word();
+                shade_word(x[0] = obj);
+                set_exception_args_from(x, n);
                 if (raised())
                     return Word();
                 obj = x[0];

@@ -43,6 +43,29 @@ let twin_cname md =
 
 let kinds = [ "Enum"; "IntEnum"; "StrEnum" ]
 
+(* What the values of an Enum's members are where each is written as a constant of one type (auto() gives an int, but in a
+   StrEnum), by the class's body; none where something of the class may give a member another *)
+let value_kind (c : A.classdef) : [ `Int | `Float | `Str ] option =
+  let str_enum = List.exists (fun (b : A.expr) -> match b.desc with A.Name n | A.Attribute (_, n) -> n = "StrEnum" | _ -> false) c.bases in
+  let rec kind (v : A.expr) = match v.desc with
+    | A.Constant (A.Int _) -> Some `Int | A.Constant (A.Float _) -> Some `Float | A.Constant (A.Str _) -> Some `Str
+    | A.UnaryOp (A.USub, ({ desc = A.Constant (A.Int _ | A.Float _); _ } as x)) -> kind x
+    | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name "enum"; _ }, "auto"); _ }, [], []) when not str_enum -> Some `Int
+    | _ -> None in
+  let sunder n = String.starts_with ~prefix:"_" n && String.ends_with ~suffix:"_" n in
+  let special = List.exists (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f -> List.mem f.fname [ "__new__"; "_missing_"; "_generate_next_value_"; "value"; "_value_" ]
+      | A.AnnAssign _ -> true
+      | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> match t.desc with A.Name n -> sunder n && n <> "_order_" | _ -> true) ts
+      | _ -> false) c.cbody
+                || Syntax.Ast_walk.exists_attribute "_value_" c.cbody in
+  let kinds = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Assign (ts, v) when not (List.exists (fun (t : A.expr) -> match t.desc with A.Name n -> sunder n | _ -> false) ts) -> [ kind v ]
+      | _ -> []) c.cbody in
+  match kinds with
+  | Some k :: rest when not special && List.for_all (( = ) (Some k)) rest -> Some k
+  | _ -> None
+
 (* The Enums of a module's top, each with its kind. A Flag's values combine: it has none. *)
 let enums_of (m : A.module_) : (A.stmt * A.classdef * string) list =
   let names = List.concat_map (fun (s : A.stmt) -> match s.s with

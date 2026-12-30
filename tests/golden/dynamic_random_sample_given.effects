@@ -70,6 +70,7 @@ _Shared.seed: noraise; may allocate: line 614 makes an int that has no range (`_
 _Shared._next: noraise; may allocate: line 618 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
 randrange: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError; may allocate: line 643 calls Random.randrange, which calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
+sample: may raise ValueError, TypeError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate: line 673 allocates a list
 $init: may raise ValueError, IndexError; may allocate: line 623 allocates a _Shared object (it escapes: stored in a module variable at line 623)
 [../../stdlib/_dyn_bisect.py]
 [../../stdlib/_dyn_random.py]
@@ -79,5 +80,7 @@ $init: may raise ValueError, IndexError; may allocate: line 12 calls $init, whic
 gen: noraise; may allocate: line 5 is a generator, whose call allocates its frame
 f: noraise; may allocate: line 13 calls sample, which runs a dynamic operation, which may do anything (line 26)
 g: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 32 creates a generator, which allocates its frame
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 2 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 2 calls $init, which calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 0 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 0 calls $init, which calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
+lambda (line 26): noraise; may allocate: line 26 allocates a str
+lambda (line 26): noraise; may allocate: line 26 allocates a str

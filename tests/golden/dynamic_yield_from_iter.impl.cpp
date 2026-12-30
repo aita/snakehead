@@ -41,13 +41,7 @@ bool snk_u_sent::body_1(Int& out)
                 return false;
             }
             // L39: yield from t
-            tmp_2 = py::dyn::to_int(_dyn_from_39_4);
-            if (py::raised()) {
-                py::tb_here(&fn_, 39);
-                tstate_1 = 0;
-                return false;
-            }
-            out = tmp_2;
+            out = _dyn_from_39_4;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -80,19 +74,20 @@ bool snk_u_sent::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         // L39: yield from t
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(t)}));  SNK_GC();
+        _iter_1 = t->snk_u_ZuZuiter_Zu();  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 39);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        generator_1 = tmp_1;
+        generator_1 = _iter_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 39);  SNK_GC();
             state = -1;
@@ -153,13 +148,7 @@ bool always::body_1(Int& out)
                 return false;
             }
             // L44: yield from t
-            tmp_2 = py::dyn::to_int(_dyn_from_44_4);
-            if (py::raised()) {
-                py::tb_here(&fn_, 44);
-                tstate_1 = 0;
-                return false;
-            }
-            out = tmp_2;
+            out = _dyn_from_44_4;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -197,20 +186,20 @@ bool always::snk_h_step(Int& out)
             return py::raised_out(this);
         }
                 SNK_GC();
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(py::not_none(t))}));
-                SNK_GC();
+        _iter_1 = py::not_none(t)->snk_u_ZuZuiter_Zu();  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        generator_1 = tmp_1;
+        generator_1 = _iter_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
@@ -577,7 +566,9 @@ void snk_h_top()
                     (py::dyn::Loop) loop_2, (Any) held66_3, (list<Int>) comp_2, (Int) elt,
                     (dynamic_yield_from_iter::always*) always_1, (str) tmp_7, (list<Int>) comp_3,
                     (Int) elt_2, (Any) make_7, (Tree*) tmp_8,
-                    (dynamic_yield_from_iter::always*) always_2, (Any) tmp_9, (Any) tmp_10);
+                    (dynamic_yield_from_iter::always*) always_2, (Int) sum_of_comp, (Int) elt_3,
+                    (Iterator<Int>*) generator_1, (Int) len_of_comp, (Int) elt_4,
+                    (Iterator<Int>*) generator_2);
 
     dynamic_yield_from_iter::snk_u_Zudyndef_makeZd_cls =
             py::stored_global<Any>(py::box(&Tree::descriptor));  SNK_GC();
@@ -655,7 +646,10 @@ void snk_h_top()
     Any held66 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::g});
             SNK_KEEP(held66); SNK_CHECK_GC(66);
     Any held66_2 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::g});
-            SNK_KEEP(held66_2); SNK_CHECK_GC(66);
+            SNK_KEEP(held66_2);
+            SNK_DROP(make_1, make_2, make_3, make_5, make_6, held54_2, held54, held62_2);
+            SNK_DROP(held62_3, held62_4, held62_5, held62, tmp_1, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6); SNK_CHECK_GC(66);
     list<Any> comp;  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_yield_from_iter::g);
@@ -663,9 +657,10 @@ void snk_h_top()
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(66);
         comp.append(x_2);  SNK_CHECK(66);
     }
-            SNK_KEEP(x_2); SNK_CHECK_GC(66);
-    Any held66_3 = py::box(comp);  SNK_KEEP(held66_3); SNK_GC();
-    py::print_in_turn(held66, held66_2, held66_3);  SNK_CHECK_GC(66);
+            SNK_DROP(loop_2, x_2); SNK_CHECK_GC(66);
+    Any held66_3 = py::box(comp);  SNK_KEEP(held66_3); SNK_DROP(comp); SNK_GC();
+    py::print_in_turn(held66, held66_2, held66_3);
+            SNK_DROP(held66_2, held66_3, held66); SNK_CHECK_GC(66);
     SNK_TRY {
         // L68: print(list(always(None)))
         list<Int> comp_2;  SNK_KEEP(comp_2);
@@ -691,9 +686,10 @@ void snk_h_top()
     Int elt_2;  SNK_KEEP(elt_2);
     Any make_7 = dynamic_yield_from_iter::make(3, 5, py::dyn::omitted_value());
             SNK_KEEP(make_7); SNK_CHECK_GC(71);
-    Tree* tmp_8 = py::dyn::to_object<Tree>(make_7, true);  SNK_KEEP(tmp_8); SNK_CHECK_GC(71);
+    Tree* tmp_8 = py::dyn::to_object<Tree>(make_7, true);
+            SNK_KEEP(tmp_8); SNK_DROP(make_7); SNK_CHECK_GC(71);
     dynamic_yield_from_iter::always* always_2 = py::make<dynamic_yield_from_iter::always>(tmp_8);
-            SNK_KEEP(always_2);
+            SNK_KEEP(always_2); SNK_DROP(tmp_8);
     SNK_TRY {
         while (always_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(71);
             comp_3.append(elt_2);
@@ -701,8 +697,8 @@ void snk_h_top()
                 SNK_KEEP(elt_2); SNK_CHECK(71);
     } SNK_FINALLY {
         py::close_generator(always_2);  SNK_GC();
-    } SNK_END_TRY
-    py::print(comp_3);  SNK_CHECK_GC(71);
+    } SNK_END_GUARD  SNK_DROP(always_2); SNK_PASS();
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(71);
     dynamic_yield_from_iter::deep = py::stored_global<Tree*>(nullptr);
     for (std::int64_t i_i_1 = 0; i_i_1 < 150; ) {  SNK_GC_POLL(73);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 150, 1);
@@ -717,22 +713,37 @@ void snk_h_top()
         }
     }
     // L75: print(sum(deep), len(list(deep)))
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int elt_3;  SNK_KEEP(elt_3);
     SNK_REQUIRE(py::not_none_or(dynamic_yield_from_iter::deep, "'NoneType' object is not iterable"),
             75);  SNK_GC();
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sum",
-            {py::box(py::not_none(dynamic_yield_from_iter::deep))});
-            SNK_KEEP(tmp_9); SNK_CHECK(75);
+    Iterator<Int>* _iter_1 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
+            SNK_CHECK(75);
+    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
+    SNK_TRY {
+        while (generator_1->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(75);
+            sum_of_comp += elt_3;  SNK_KEEP(sum_of_comp);
+        }
+                SNK_KEEP(elt_3);
+    } SNK_FINALLY {
+        py::close_generator(generator_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(75);
+    Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
+    Int elt_4;  SNK_KEEP(elt_4);
     SNK_REQUIRE(py::not_none_or(dynamic_yield_from_iter::deep, "'NoneType' object is not iterable"),
-            75);  SNK_GC(); SNK_GC();
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::box(py::not_none(dynamic_yield_from_iter::deep))});
-            SNK_KEEP(tmp_10);
-            SNK_DROP(always_2, loop_2, make_1, make_2, make_3, make_5, make_6, make_7);
-            SNK_DROP(comp, comp_3, held54_2, held54, held62_2, held62_3, held62_4, held62_5);
-            SNK_DROP(held62, held66_2, held66_3, held66, x_2, tmp_1, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(75);
-    Int tmp_11 = py::dyn::len(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(75);
-    py::print(tmp_9, tmp_11);  SNK_DROP(tmp_9); SNK_CHECK_GC(75);
+            75);  SNK_GC();
+    Iterator<Int>* _iter_2 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
+            SNK_CHECK(75);
+    Iterator<Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
+    SNK_TRY {
+        while (generator_2->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(75);
+            len_of_comp += 1;  SNK_KEEP(len_of_comp);
+        }
+                SNK_KEEP(elt_4);
+    } SNK_FINALLY {
+        py::close_generator(generator_2);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(75);
+    py::print(sum_of_comp, len_of_comp);  SNK_CHECK_GC(75);
 }
 
 // The module's initialisation (dynamic_yield_from_iter.py's top): it runs once, at the first import
@@ -793,8 +804,7 @@ void snk_u_sent::trace_fields(py::Tracer& t) const
     Generator<Int, Int, Int>::trace_fields(t);
     py::trace(t, this->t);
     py::trace(t, this->_dyn_from_39_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
+    py::trace(t, this->_iter_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -810,8 +820,7 @@ void always::trace_fields(py::Tracer& t) const
     Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->t);
     py::trace(t, this->_dyn_from_44_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
+    py::trace(t, this->_iter_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

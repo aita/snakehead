@@ -1,0 +1,4 @@
+snakehead-interface 1
+module _dyn_bisect (../../stdlib/_dyn_bisect.py)
+imports 
+cpp-interface 229ec357d854bae81a51dc5b23a1f7a3

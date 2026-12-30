@@ -155,7 +155,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L3: import functools import functools as ft import operator from functools import reduce from
+// L0: import functools import functools as ft import operator from functools import reduce from
 //         operator import itemgetter
 void snk_h_start();
 

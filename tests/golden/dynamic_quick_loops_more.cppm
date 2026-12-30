@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_quick_loops_more {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_quick_loops_more
 
@@ -30,22 +30,26 @@ export namespace snk::dynamic_quick_loops_more {
 struct Rows : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any data{};
+    list<py::array<double>> data{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, n):
     void init_(Int n);
 
     // L11: def __getitem__(self, i):
-    Any snk_u_ZuZugetitem_Zu(Any i);
+    SNK_SMALL py::array<double> snk_u_ZuZugetitem_Zu(Int i);
 
     // L17: def __setitem__(self, i, v):
-    void snk_u_ZuZusetitem_Zu(Any i, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> i, double v);
+
+    // L17: def __setitem__(self, i, v):
+    SNK_SMALL void snk_h_ov240_ZuZusetitem_Zu(Int i, py::array<double> v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Rows* r{};
+inline py::array<double> snk_h_put1 = py::array<double>::of_object(nullptr);
 inline Int ii{};
 inline Int j{};
 inline Int n{};
@@ -67,6 +71,7 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, r);
+    py::trace(tracer, snk_h_put1);
     py::trace(tracer, ii);
     py::trace(tracer, j);
     py::trace(tracer, n);

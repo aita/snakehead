@@ -364,6 +364,34 @@ export namespace snk::random {
 // Choose a random item from range(stop) or range(start, stop[, step]).
 SNK_SMALL Int randrange(Int start, Optional<Int> stop = Optional<Int>{py::nothing}, Int step = 1);
 
+// L671: def sample[T](population: Iterable[T], k: int) -> list[T]:
+// Chooses k unique random elements from a population sequence.
+template <class T> list<T> sample(Iterator<T>* population, Int k)
+{
+    SNK_LIB_FRAME(list<T>);
+
+    // L673: pool = list(population)
+    list<T> comp;
+    T elt = py::unset<T>();
+    Iterator<T>* generator_1 = population;
+            SNK_ROOTS_IN(py::ctx(), k, comp, elt, generator_1, (list<T>) pool, (list<T>) comp_2);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt);
+        comp.append(elt);  SNK_CHECK(673);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(673);
+    list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
+    list<T> comp_2;  SNK_KEEP(comp_2);
+    // L674: [pool[j] for j in _inst._sample_indices(len(pool), k)]
+    list<Int> _sample_indices_1 = random::_inst->_sample_indices(py::len(pool), k);  SNK_CHECK(674);
+    for (Int j : _sample_indices_1) {
+        // L674: [pool[j] for j in _inst._sample_indices(len(pool), k)]
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(pool.item(j, item_1), 674);
+        comp_2.append(item_1);  SNK_CHECK(674);
+    }
+    return comp_2;
+}
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {

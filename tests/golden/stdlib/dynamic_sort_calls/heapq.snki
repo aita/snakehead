@@ -1,4 +1,31 @@
 snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
-cpp-interface cf55ac126651424c2d03f698275ffd4e
+def heappush[T](heap: list[T], item: T) -> None: may raise TypeError, IndexError; may allocate; escapes item
+def heappop[T](heap: list[T]) -> T: may raise IndexError, TypeError, KeyError; may allocate
+def heapreplace[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
+def heappushpop[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
+def heapify[T](heap: list[T]) -> None: may raise IndexError, TypeError; may allocate
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise RecursionError, ValueError, TypeError, IndexError; may allocate; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise RecursionError, ValueError, TypeError, IndexError; may allocate; escapes n
+def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError, TypeError; may allocate; escapes values, orders, reverse
+def heappush_max[T](heap: list[T], item: T) -> None: may raise TypeError, IndexError; may allocate; escapes item
+def heappop_max[T](heap: list[T]) -> T: may raise IndexError, TypeError, KeyError; may allocate
+def heapreplace_max[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
+def heappushpop_max[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
+def heapify_max[T](heap: list[T]) -> None: may raise IndexError, TypeError; may allocate
+def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError, TypeError; noalloc
+def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
+def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError, TypeError; noalloc
+def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
+def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; noalloc
+def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; noalloc
+def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
+def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes item
+def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, KeyError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes item
+def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes item
+def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 2cf60d0246bf44c85e5ca37afa9955fe

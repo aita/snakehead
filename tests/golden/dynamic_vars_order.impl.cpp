@@ -309,10 +309,8 @@ void snk_h_top()
     D2* d_3 = dynamic_vars_order::d;  SNK_KEEP(d_3);
     dynamic_vars_order::show(py::box(d_3));  SNK_DROP(d_3); SNK_CHECK_GC(44);
     // L50: show(E(1))
-    // L50: show(E(1))
     E* e_1 = py::init_rooted(py::make<E>(), 1);  SNK_KEEP(e_1); SNK_CHECK_GC(50);
     dynamic_vars_order::show(py::box(e_1));  SNK_DROP(e_1); SNK_CHECK_GC(50);
-    Any shorter_value = Any();  SNK_GC();
     // L58: m = More(1)
     More* more_1 = py::init_rooted(py::make<More>(), 1);  SNK_KEEP(more_1); SNK_CHECK_GC(58);
     dynamic_vars_order::m = py::stored_global<Any>(py::box(more_1));  SNK_DROP(more_1); SNK_GC();

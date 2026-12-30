@@ -65,7 +65,7 @@ Any e(bytes d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };

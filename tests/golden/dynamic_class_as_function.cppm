@@ -43,7 +43,7 @@ struct V : Object {
 
 // L18: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<Any, Any, Any> {
+struct gen final : Generator<V*, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -58,21 +58,21 @@ struct gen final : Generator<Any, Any, Any> {
     explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(V*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(V*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(V*& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L24: lambda v:
 struct lambda_closure_0 {
-    Any operator()(Any v);
+    Any operator()(V* v);
 
     void trace_fields(py::Tracer&) const;
 };

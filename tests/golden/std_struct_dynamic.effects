@@ -53,29 +53,29 @@ Struct.pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionEr
 Struct.$get0_size: noraise; noalloc
 $init: noraise; may allocate: line 239 allocates a dict
 [std_struct_dynamic.py]
-t0: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 11 allocates the tuple of *args
-t1: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 37 allocates the tuple of *args
-t2: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 63 allocates the tuple of *args
-t3: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 89 allocates the tuple of *args
-t4: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 115 allocates the tuple of *args
-t5: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 141 allocates the tuple of *args
-t6: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 167 allocates the tuple of *args
-t7: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 193 allocates the tuple of *args
-t8: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 219 allocates the tuple of *args
-t9: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 245 allocates the tuple of *args
-t10: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 271 allocates the tuple of *args
-t11: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 297 allocates the tuple of *args
-t12: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 323 allocates the tuple of *args
-t13: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 349 allocates the tuple of *args
-t14: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 375 allocates the tuple of *args
-t15: may raise ValueError, UnicodeEncodeError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 401 allocates the tuple of *args
-t16: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 427 allocates the tuple of *args
-t17: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 453 allocates the tuple of *args
-t18: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 479 allocates the tuple of *args
-t19: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 505 allocates the tuple of *args
-t20: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 531 allocates the tuple of *args
-t21: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 557 allocates the tuple of *args
-t22: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 583 allocates the tuple of *args
-t23: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 609 allocates the tuple of *args
-$init: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 4 calls $init, which allocates a dict (line 239)
-$start: may raise UnicodeEncodeError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, ZeroDivisionError; may allocate: line 4 calls $init, which calls $init, which allocates a dict (line 239)
+t0: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 11 allocates a bytearray
+t1: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 37 allocates a bytearray
+t2: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 63 allocates a bytearray
+t3: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 89 allocates a bytearray
+t4: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 115 allocates a bytearray
+t5: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 141 allocates a bytearray
+t6: may raise ValueError, MemoryError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 167 allocates a bytearray
+t7: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 193 allocates a bytearray
+t8: may raise ValueError, MemoryError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 219 allocates a bytearray
+t9: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 245 allocates a bytearray
+t10: may raise ValueError, MemoryError, IndexError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 271 allocates a bytearray
+t11: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 297 allocates a bytearray
+t12: may raise ValueError, MemoryError, IndexError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 323 allocates a bytearray
+t13: may raise ValueError, MemoryError, IndexError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 349 allocates a bytearray
+t14: may raise ValueError, MemoryError, IndexError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 375 allocates a bytearray
+t15: may raise ValueError, MemoryError, Exception, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 401 allocates a bytearray
+t16: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 427 allocates a bytearray
+t17: may raise ValueError, MemoryError, IndexError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 453 allocates a bytearray
+t18: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 479 allocates a bytearray
+t19: may raise ValueError, MemoryError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 505 allocates a bytearray
+t20: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 531 allocates a bytearray
+t21: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 557 allocates a bytearray
+t22: may raise ValueError, MemoryError, Exception, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 583 allocates a bytearray
+t23: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError; may allocate: line 609 allocates a bytearray
+$init: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError, Exception; may allocate: line 4 calls $init, which allocates a dict (line 239)
+$start: may raise ValueError, MemoryError, IndexError, UnicodeEncodeError, TypeError, AttributeError, ZeroDivisionError, Exception; may allocate: line 4 calls $init, which calls $init, which allocates a dict (line 239)

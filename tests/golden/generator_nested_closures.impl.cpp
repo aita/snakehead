@@ -25,7 +25,7 @@ g_gen::g_gen(Int k) : k(k) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen::snk_h_step(fn<Int()>& out)
 {
-    SNK_PART_OF("g_gen", 7);
+    SNK_PART_OF("g", 7);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -80,7 +80,7 @@ h_gen::h_gen(Iterator<Int>* xs) : xs(xs) {}
 // L12: for: the body, to its next yield (false when it ends)
 bool h_gen::body_1(fn<Int()>& out)
 {
-    SNK_PART_OF("h_gen", 11);
+    SNK_PART_OF("h", 11);
 
     switch (tstate_1) {
     case 0:
@@ -114,7 +114,7 @@ bool h_gen::body_1(fn<Int()>& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool h_gen::snk_h_step(fn<Int()>& out)
 {
-    SNK_PART_OF("h_gen", 11);
+    SNK_PART_OF("h", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
