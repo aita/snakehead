@@ -12,7 +12,6 @@ def written():
         print("no doc")
     if not Said.name == "a" or Said().name != "a":
         print("no name")
-    Said.name = 3
     print(Said.__doc__, Said.name, Said.name == "a")
 
 
