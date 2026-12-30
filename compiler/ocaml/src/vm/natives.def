@@ -398,10 +398,13 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_is_name
 re.json_name
+re.json_place
 re.json_plain_end
 re.json_put
 re.json_quote
+re.json_room
 re.json_text
 re.load
 re.lower

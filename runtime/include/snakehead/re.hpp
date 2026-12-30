@@ -187,6 +187,20 @@ SNAKEHEAD_INLINE std::int64_t byte_or_none(const str& s, std::int64_t at)
 // where one is free, which grows to as many places as s has bytes)
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names);
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names);   // (the VM's list[str])
+// The place of that str in `shared`, a hash table of a power of 2 places that keeps the first names it is given, whatever
+// document they are of: put there where it has room, or -1 (a long name's too)
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<str>& shared);
+std::int64_t json_place(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& shared);
+// Whether the bytes of s from `at` on are the name's, and a quote after them
+SNAKEHEAD_INLINE bool json_is_name(const str& s, std::int64_t at, const str& name)
+{
+    const std::string_view t = s.view(), n = name.view();
+    const auto from = static_cast<std::size_t>(at);
+    return !n.empty() && from + n.size() < t.size() && t[from + n.size()] == '"' && t[from] == n[0] && std::memcmp(t.data() + from, n.data(), n.size()) == 0;
+}
+// Room for n entries in a new dict
+template <class D>
+void json_room(const D& d, std::int64_t n) { d.reserve(n); }
 // The first byte of s from `at` on that ends a run of a JSON string's plain characters: a quote, a backslash or, with
 // `controls`, a control character; the size of s where there is none
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls);
