@@ -26,6 +26,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
+| `compiler/ocaml/src/h1/` | H1, the HIR before its types, which the checker of bodies reads: the form (`tree.ml`), its making from the syntax tree (`lower.ml`), the questions about it (`walk.ml`, written by `tools/hir_move/move.py`) ([design/hir-check.md](design/hir-check.md)) |
 | `compiler/ocaml/src/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/ocaml/src/semantic/struct_expand.ml` | `struct` calls with a constant format, written out as typed reads and writes |
 | `compiler/ocaml/src/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
@@ -339,6 +340,7 @@ python tests/parser_port_test.py [--compiled] [--stdlib]  # compiler/python/synt
 python compiler/polypact/generate.py --check       # the parsers made by polypact are of their spec as it is
 python tests/syntax_passes_test.py [--compiled]     # compiler/python/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/checker_parts_test.py [--compiled]     # compiler/python/: constant folding and the ranges' operations against the checker's
+python tests/hir_same_test.py --base TREE            # two compilers give the same HIR, errors and warnings: this tree's, and the one of another checkout
 python tests/checker_replay_test.py [--compiled]    # compiler/python/: parts of the checker of bodies, each with the others' answers from the compiler
 python tests/analyses_test.py [--compiled]          # compiler/python/: the analyses over the HIR after the checker, against the compiler's
 python tests/selfhost_test.py [--compiled]          # compiler/python/: the ports (the C++ printer, the effects pass, a part of the VM's

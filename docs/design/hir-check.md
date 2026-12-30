@@ -2,23 +2,52 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a trial, not built in** (2026-12-30). The question: can the checker of bodies read a HIR without types in place of the
-syntax tree by a translation line by line? For the part tried, yes.
+**Status: stages 1 and 2 are done on the branch `claude/05-hir-check`, for 0.5** (2026-12-30): `check.ml`, `narrow.ml` and the three files they hand expressions to
+(`array_check`, `bytes_check`, `cdata_check`) read H1, the HIR without types, and give the HIR they gave from the syntax tree. 0.4 is not touched.
 
 ## The form
 
-`compiler/ocaml/src/semantic/uhir.ml`. It is a tree beside `Hir`, not `Hir` with its types left open: `Hir`'s nodes are chosen by the
+`compiler/ocaml/src/h1/`: `tree.ml` is the form, `lower.ml` makes it from the syntax tree, `walk.ml` asks of it what `Ast_walk` asks of the syntax tree. It is a tree beside `Hir`, not `Hir` with its types left open: `Hir`'s nodes are chosen by the
 types of the operands (`Arith`, `Operator`, a call of the runtime's), so none stands for an operation whose types are not known. The checker
 stays a translation from one tree into the other. Beside the syntax tree it says:
 
 - what each name is, by the scopes alone: a local, an enclosing function's, the module's, a built-in's, or one the checker wrote itself;
-- the four comprehensions as one node of a kind; no `global` and `nonlocal`;
+- the four comprehensions as one node of a kind;
+- what `global` and `nonlocal` do, by the names (the statements stay for the errors of a misplaced one);
 - a hint stays the syntax tree's expression, which `Types` reads as before.
+
+`try`, `match` with its patterns, defs and classes are nodes of H1 too. Three things were decided with them:
+
+- **A type where a value stands** (`Box[int](x)`, `cast(T, x)`, `isinstance(x, T)`, `except E`, a pattern's class, a class's bases) is an expression as any other. The lowering cannot know that it is a type,
+  and a front end need not say so. The checker finds it from what the names stand for, and reads it by `Tree.as_hint`, which makes the hint from the expression alone: no node of its own, no kept syntax tree.
+- **Nothing is meant by identity, a table or a name's spelling** that was not before. The trial's number in each node is gone, and so are its tables from each expression to the other tree. The checker still tells the statement
+  that it is checking, and a comprehension's marks, by the node. That is of one body while it is checked.
+- **The names of the syntax tree's module stay.** `Tree` gives the constants, operators, places and parameters again, so a file that reads H1 says `module A = H1.Tree`, and only what differs changes in its text: a name
+  (`A.Name (n, _)`) and a comprehension (`A.Comp (kind, elements, generators)`). So a fix on 0.4 merges, also after the move.
 
 This is the least form. It is still near the syntax tree, and the numbers below hold for that: `with`, comprehensions, chained assignments and
 the calls by which `Dynamic` marks its own operations are not taken apart. Each that is would be a change of the checker's design.
 
+## The move (stage 2)
+
+`python tools/hir_move/move.py` writes the files from 0.4's: substitutions by a script, then a list of edits, each an error where its text is no longer there ([README](../../tools/hir_move/README.md)).
+
+| | |
+|---|---|
+| `check.ml` | 719 of 18,419 lines differ: names and comprehensions by the script, 62 edits by hand |
+| `narrow.ml` | the script alone |
+| `array_check`, `bytes_check`, `cdata_check`, `context`, `crossing` | the script, and 6 edits |
+| `h1/walk.ml` | made by the script from `ast_walk.ml` and two more, 12 edits |
+
+**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 4,997 programs, 2,034 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
+planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: 1.04 to 1.2 times the user time of loading a program.
+
+**The bridge that is left**, all in `h1/lower.ml`, goes with stage 3: the records (`fast`, `mast`, `ffactory`) hold the syntax tree, so a body is found by it (`Lower.body`, `top_stmt`), and a nested def is written back for its record
+(`back_def`). `Decl`, `Types` and some questions of `Dynamic` are asked in the syntax tree's form. The driver of a module (`check_module` and what declares) reads the module's own tree, as `Decl` does.
+
 ## What was tried
+
+(The trial's code is on the branch `claude/05-hir-check-trial`: `Uhir`, `hir_check.ml`, `tests/hir_trial_test.py`.)
 
 `hir_check.ml` has 84 functions of `check.ml` (3,161 lines of code of some 15,000): the operators, comparisons, conditions and narrowing, names, calls,
 generic calls and the bodies checked again for them, assignments and loops. A script made the text; the rest was written by hand. `Crossing` hands it the
@@ -44,8 +73,8 @@ counted, 76 ran on a sixth of the programs.
 
 ## What is hard
 
-- **A type where a value stands.** `Box[int](x)`, `cast(T, x)`, `isinstance(x, T)`: the type is read from the tree. Either the node keeps the syntax tree's expression, as a hint does, or
-  the lowering makes a node of its own, which needs to know that the name is a class.
+As the trial found it; the types where values stand are decided above.
+
 - **The names are not used yet.** The ported code still looks a name up by its text, with 119 uses of `lookup_local`, 93 of `global_of` and 86 of `builtin_name`. What the scopes say agreed with what the checker
   found in 99.9% of 5.7 million reads (0.25 million more were of names that the checker had written). The others are the trial's scopes: an `except ... as e` at a module's top, `self` in a function inside a method, a module's name read before it is declared.
 - **The checker writes code itself.** 479 lines make syntax and have it checked, depending on types (`x += v` as `x = x + v`, a loop over `enumerate`). They move as they are, but such names
@@ -77,7 +106,7 @@ what the form in stage 1 must not shut out. There would be three layers:
 
 | Layer | Now | Who may make it | Goes to |
 |---|---|---|---|
-| **H1**, names resolved, types not known but for hints | `Uhir` of this trial | a front end, of Python or another language | the checker |
+| **H1**, names resolved, types not known but for hints | `H1.Tree` | a front end, of Python or another language | the checker |
 | **H2**, typed, in the language's terms | the greater part of `Hir` | the checker; a tool; a rewrite | Python text, the VM, H3 |
 | **H3**, lowered for C++ | mixed into `Hir` | the compiler alone | the C++ tree |
 
@@ -119,9 +148,9 @@ which source language comes first, as its rules say which of table 3's rows are 
 
 ## A move in stages
 
-1. **The form.** `Uhir` in the `hir` library, with `try`, `match` and defs, and types where values stand decided. No meaning by identity or by a made name's spelling, as the section above asks. Its text form for the replay, which can be the JSON of H1.
-2. **`check.ml` and `narrow.ml` in one go**, by the script, with a bridge at the edges (`decl`, `front`). In one go because the bodies' checker is one knot, and a half-moved one needs the bridge
-   that this trial has. Held to today's HIR by `hir_trial_test.py`'s comparison, then the push set.
+1. **The form.** (Done.) H1 in a library of its own, below `hir`, with `try`, `match` and defs, and types where values stand decided. No meaning by identity or by a made name's spelling, as the section above asks. Its text form for the replay, which can be the JSON of H1.
+2. **`check.ml` and `narrow.ml` in one go** (done), by the script, with a bridge at the edges (`decl`, `front`). In one go because the bodies' checker is one knot, and a half-moved one needs the bridge
+   that this trial has. Held to 0.4's HIR by `hir_same_test.py`, then the push set.
 3. **The records**: `fast`, `mast`, `body_ast` hold the new form; the bridge goes. Measure the time here.
 4. **Use the names**: a lookup by what the lowering said. This is where the move begins to pay, and each step can be left out.
 5. **`compiler/python`**: the lowering, the replay, `check_match.py`; then the parts not ported yet, from the new form.

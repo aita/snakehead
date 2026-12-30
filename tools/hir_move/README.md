@@ -1,24 +1,26 @@
-# Moving the checker of bodies to the HIR without types
+# Moving the checker of bodies to H1
 
-Scripts of the move that [hir-check.md](../../docs/design/hir-check.md) plans, for the branch `claude/05-hir-check`. `check.ml` changes on 0.4 meanwhile, so the move is
-made to be done again: the text comes from `direct()` and a list of edits, never from a change by hand that is kept only in the result.
+`move.py` makes the checker that reads H1, the HIR without types ([hir-check.md](../../docs/design/hir-check.md)), from 0.4's, which reads the syntax tree. `check.ml` changes on 0.4 meanwhile, so
+the text of these files on the branch `claude/05-hir-check` is never changed by hand: it comes from the script and the edits.
 
 | File | What |
 |---|---|
-| `gen.py` | `direct(line)`: the substitutions; `build()`: the trial's `hir_check.ml` before the edits, with shims for what is not ported |
-| `edits_trial.py` | the edits of the trial, as (old text, new text, how often); `edit.py` applies them and says which no longer fit. A few more were made in place (the trial's `(*T*)` lines) |
-| `extract.py` | the functions of a file by their names |
-| `interfaces.sh` | the inferred interfaces that the shims are made from |
-| `typecheck.sh` | the first type error of `uhir.ml` and `hir_check.ml` in some seconds, without the rest of the build |
-| `header.txt`, `handshims.txt`, `ported.txt` | the trial's: its beginning, the shims by hand, the functions it has |
+| `move.py` | writes `check.ml`, `narrow.ml`, `array_check.ml`, `bytes_check.ml`, `cdata_check.ml`, `context.ml`, `crossing.ml` and `h1/walk.ml`; `--check` says whether they are what it writes |
+| `BASE` | the commit of 0.4 that they were made from |
+| `edits/FILE.txt` | the edits after the substitutions: `@@ N` (how often; none: once), the old text, `==`, the new text |
+| `edits/FILE.syntax` | the functions that keep the syntax tree (there `S`, its walk `SW`): a module's driver. `walk.syntax`: the functions of `ast_walk.ml` that are wanted for H1 too |
+| `typecheck.sh` | `move.py`, then the first type error of each file, in some seconds |
 
-## What to do next (stages 1 and 2)
+`h1/tree.ml` and `h1/lower.ml` are written by hand.
 
-1. `Uhir`: `Try`, `Match` and its patterns, `FunctionDef`, `ClassDef` as nodes of their own (the trial keeps the syntax tree's there), and types where values stand. Remove `id`, which only the trial's tables need.
-2. A script `move.py`: all of `check.ml` and `narrow.ml` from 0.4 through `direct()`, then the edits, into the branch's files. An edit whose old text is not there exactly as often as it says is an error, so that what
-   0.4 changed is seen. Taking 0.4 in: merge, take 0.4's side of the two files, run `move.py` again.
-3. `Ast_walk`'s functions that they use, for `Uhir`: by `direct()` too.
-4. The bridge at `decl.ml` and `front.ml`: a body is lowered once a load (nodes are compared with `==`).
-5. The test: today's checker is gone from the branch then, so `tests/hir_trial_test.py` has to compare with a compiler built from 0.4 (`hir_trial.exe tree` of the trial's branch, or `snakehead hir`).
+## Taking 0.4 in
 
-What went wrong in the trial: a table keyed by a node's place grew without end, since the checker writes many nodes at one place; `hear` runs on every question, so what it does has to be cheap.
+1. `git merge origin/0.4`. A conflict in one of the files above does not matter: they are written again.
+2. `python tools/hir_move/move.py origin/0.4`. An edit whose old text is not there as often as it says is an error that shows the text: 0.4 changed that place. Mend the edit in `edits/`.
+3. `bash tools/hir_move/typecheck.sh`: what is new on 0.4 and needs an edit is a type error. Mostly it is a type read from an expression (`written_type`, not `ann_ty`), a body from a record (`body_of`), or a hint that the
+   checker makes (`S.mk`, not `A.mk`).
+4. `git add`, then compare with 0.4: `git worktree add ../base origin/0.4 && python tests/hir_same_test.py --base ../base`.
+
+The types do not see one thing: `==` and `compare` of expressions. A name that the checker made has the scope `Made`, one from the source its own, so `x.desc = A.Name n` would be false. The script writes `A.is_name n x` for that form; another one needs an edit.
+
+These scripts go when 0.4 is no longer merged into 0.5's checker.
