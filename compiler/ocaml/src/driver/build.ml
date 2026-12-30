@@ -695,6 +695,11 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
         | _ -> []) in
   let all_files = List.concat_map files_of units in
   let cache = runtime_cache_dir t ~runtime ~newest ~modules ~vm:vm_key in
+  let complete c =
+    List.for_all (fun f ->
+        let cf = Filename.concat c (Filename.basename f) in
+        Sys.file_exists cf && (not (Filename.check_suffix f ".key") || first_line (Syntax.Parse.read_file cf) = key))
+      all_files in
   (* a complete cache entry: every file there, its keys this build's -- copied into the build
      directory unless it holds this key already *)
   let from_cache () =
@@ -702,12 +707,7 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
     | None -> None
     | Some c ->
       let cached f = Filename.concat c (Filename.basename f) in
-      let complete =
-        List.for_all (fun f ->
-            let cf = cached f in
-            Sys.file_exists cf && (not (Filename.check_suffix f ".key") || first_line (Syntax.Parse.read_file cf) = key))
-          all_files in
-      if not complete then None
+      if not (complete c) then None
       else begin
         mark_used c;
         (* the build directory holds this entry's objects: each stamp the entry's own (its key
@@ -747,14 +747,22 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
               ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ~engine:of_vm ~cflags ?pch src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
-    (* after the compiles: what was built goes into the cache, atomically per file (two builds
-       that miss it at once both compile and publish; the files are equal, and either stamp
-       recompiles the program's objects once) *)
+    (* after the compiles: what was built goes into the cache as a whole, a directory renamed to the entry's name. Two
+       builds that miss it at once both compile, and the first one's stays: file by file the entry would have
+       stamps of both, which is another key for the program's and the standard modules' objects than either's *)
     let publish () =
       match cache with
       | None -> ()
       | Some c ->
-        List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat c (Filename.basename f))) all_files;
+        let copy_to d = List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat d (Filename.basename f))) all_files in
+        let whole = Printf.sprintf "%s.%d" c (Unix.getpid ()) in
+        copy_to whole;
+        (match Sys.rename whole c with
+         | () -> ()
+         | exception Sys_error _ ->   (* (there is one already: another build's, or one that lacks a file) *)
+           (try Array.iter (fun f -> Sys.remove (Filename.concat whole f)) (Sys.readdir whole); Unix.rmdir whole
+            with Sys_error _ | Unix.Unix_error _ -> ());
+           if not (complete c) then copy_to c);
         prune_cache (Filename.dirname c) in
     (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units, publish)
 
