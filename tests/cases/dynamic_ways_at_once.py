@@ -168,7 +168,7 @@ def inner(n):
 
 class Holder(object):
     def __iter__(self):
-        yield from inner(2)
+        return inner(2)
 
 
 def outer():

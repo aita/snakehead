@@ -21,23 +21,22 @@ export module dynamic_ways_at_once;
 
 import snakehead;
 import _dyn_bases;
+import _dyn_collections;
 
 namespace snk::dynamic_ways_at_once {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_ways_at_once
 
 export namespace snk::dynamic_ways_at_once {
 
-struct Holder;
-
 // L15: class Canvas(object):
 struct Canvas : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int other{};
+    std::int64_t other{};
     Any seen{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -46,7 +45,7 @@ struct Canvas : Object {
     SNK_SMALL void init_();
 
     // L19: def plot(self, x, y, r, g, b):
-    SNK_SMALL Any plot(Any x, Any y, Any r, Any g, Any b);
+    SNK_SMALL Int plot(Any x, Any y, Any r, Any g, Any b);
 
     // L23: def any_number(self, *args):
     SNK_SMALL Any any_number(tuple_of<Any> _dyn_args);
@@ -85,7 +84,7 @@ struct Holder : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -94,30 +93,26 @@ struct Holder : Object {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L194: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any c{};
-inline Any colour{};
-inline bool snk_h_set_colour{};
 inline Any g{};
 inline bool snk_h_set_g{};
-inline Any counter{};
-inline Any word{};
-inline bool snk_h_set_word{};
-inline Any one{};
-inline Any two{};
 inline Any t{};
-inline Any _dyn_colour_31_0{};
-inline bool snk_h_set_Zudyn_colour_31_0{};
-inline str _dyn_word_186_0{};
-inline bool snk_h_set_Zudyn_word_186_0{};
+inline Canvas* c{};
+inline Any colour{};
+inline bool snk_h_set_colour{};
+inline ::snk::_dyn_collections::Counter* counter{};
+inline str word{};
+inline bool snk_h_set_word{};
+inline Item* one{};
+inline Item* two{};
 
 // L160: def inner(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -130,7 +125,7 @@ struct inner final : Generator<Any, Any, Any> {
     Any got;
     Any i;
     Int _dyn_i_162_4;
-    Any snk_h_held165_25_5;
+    Any snk_h_held165_25_43;
     Int _dyn_i_162_4_from_1;
     Any tmp_2;
     Int tmp_3;
@@ -166,40 +161,16 @@ struct outer final : Generator<Any, Any, Any> {
     Any tmp_1;
     bool tmp_2;
     Any tmp_3;
-    bool tmp_4;
-    Any tmp_5;
-    bool tmp_6;
+    Any tmp_4;
+    bool tmp_5;
+    Any tmp_6;
+    bool tmp_7;
     dynamic_ways_at_once::inner* inner_1 = nullptr;
     Generator<Any, Any, Any>* inner_2 = nullptr;
     Generator<Any, Any, Any>* inner_3 = nullptr;
     Generator<Any, Any, Any>* inner_4 = nullptr;
 
     outer();
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L170: def __iter__(self):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct Holder_ZuZuiter_Zu final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    Holder* self = nullptr;
-    dynamic_ways_at_once::inner* inner_1 = nullptr;
-
-    explicit Holder_ZuZuiter_Zu(Holder* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -229,13 +200,13 @@ SNK_SMALL Any _snk_lambda_37_9(tuple_of<Any> _dyn_args);
 export namespace snk::dynamic_ways_at_once {
 
 // L53: def walk(xs):
-Any walk(Any xs);
+Any walk(::snk::_dyn_bases::ListObject* xs);
 
 // L65: def lists(xs, d):
-Any lists(Any xs, Any d);
+Any lists(Any xs, dict<str, Int> d);
 
 // L89: def grows(xs):
-Any grows(Any xs);
+list<Int> grows(list<Int> xs);
 
 // L101: def sorts():
 void sorts();
@@ -298,16 +269,14 @@ struct lambda_closure_6 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, g);
+    py::trace(tracer, t);
     py::trace(tracer, c);
     py::trace(tracer, colour);
-    py::trace(tracer, g);
     py::trace(tracer, counter);
     py::trace(tracer, word);
     py::trace(tracer, one);
     py::trace(tracer, two);
-    py::trace(tracer, t);
-    py::trace(tracer, _dyn_colour_31_0);
-    py::trace(tracer, _dyn_word_186_0);
 }
 
 // dynamic_ways_at_once.py's top, which the initialisation runs.

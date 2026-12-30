@@ -393,6 +393,12 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
             SNK_KEEP(_dyn_key_99_8); SNK_CHECK(99);
 }
 
+// (object.__str__: its __repr__)
+str Counter::str_()
+{
+    return repr_();
+}
+
 Counter_elements::Counter_elements(Counter* self) : self(self) {}
 
 // L447: for: the body, to its next yield (false when it ends)

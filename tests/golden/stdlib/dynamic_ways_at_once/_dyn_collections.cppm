@@ -136,6 +136,9 @@ struct Counter : DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     SNK_SMALL void init_(Any iterable, dict<str, Any> _dyn_kwds);
 
     Any snk_u_ZuZugetitem_Zu(Any key) override;
