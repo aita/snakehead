@@ -2104,11 +2104,11 @@ struct GenAdapter final : DynIterator {
     bool next(Any& out) override
     {
         T v{};
-        if (it->state == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
-            ended = true;
+        if (load(it->state) == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
+            store(ended, true);
         if (!it->next(v)) {
-            told = ended;
-            ended = true;
+            store(told, load(ended));
+            store(ended, true);
             return false;
         }
         if constexpr (std::is_same_v<T, Any>)
@@ -2122,12 +2122,13 @@ struct GenAdapter final : DynIterator {
         if (sends == nullptr) {   // (one whose yields' values nothing reads: what is sent goes nowhere)
             if (it->takes_sent())
                 return false;
-            if (it->state == 0 && !v.is_none()) {
+            if (load(it->state) == 0 && !v.is_none()) {
                 raise_text<TypeError>("can't send non-None value to a just-started generator");
                 return false;
             }
             const T x = next_or_stop(it);
-            ended = ended || it->state == -1;
+            if (load(it->state) == -1)
+                store(ended, true);
             if constexpr (std::is_same_v<T, Any>)
                 out = x;
             else if (!raised())
@@ -2135,13 +2136,15 @@ struct GenAdapter final : DynIterator {
             return true;
         }
         out = sends(it, v);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
         return true;
     }
     Any throw_in(BaseException* e) override
     {
         const T v = throw_into(it, e);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
         if (raised())
             return Any();
         if constexpr (std::is_same_v<T, Any>)
@@ -2152,9 +2155,10 @@ struct GenAdapter final : DynIterator {
     void close() override
     {
         close_by_hand(it);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
     }
-    Object* stop_args() override { return told ? nullptr : it->stop_args(); }
+    Object* stop_args() override { return load(told) ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
 };
 template <class T>
