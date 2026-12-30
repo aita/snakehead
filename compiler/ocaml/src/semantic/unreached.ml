@@ -34,7 +34,7 @@ let called_by_runtime = [ "keys"; "write"; "flush"; "close"; "read"; "readline";
 
 let special n = String.length n > 2 && n.[0] = '_' && n.[String.length n - 1] = '_'
 (* ... and those that a call of the class and `del o.x` run without a name of them in the module (Syntax.New_method, Small_forms) *)
-let unnamed n = special n || n = Syntax.New_method.make || String.starts_with ~prefix:Syntax.Small_forms.deleter_prefix n
+let unnamed n = special n || n = Syntax.New_method.make || n = Syntax.Small_forms.hash_marker || String.starts_with ~prefix:Syntax.Small_forms.deleter_prefix n
 
 let words s =
   let word w = w <> "" && not (w.[0] >= '0' && w.[0] <= '9')

@@ -71,6 +71,31 @@ let property_methods (c : A.classdef) (body : A.stmt list) =
          | _ -> [ s ])
       | _ -> [ s ]) body
 
+let takes_hash_away (s : A.stmt) = match s.s with
+  | A.Assign ([ { desc = A.Name "__hash__"; _ } ], { desc = A.Constant A.None_; _ }) -> true
+  | _ -> false
+
+(* What says that such a class's objects are not Hashable (the runtimes' has_hash): a method; None in a class below with a __hash__ *)
+let hash_marker = "_snk_no_hash"
+let marked_hash (classes : A.classdef list) (c : A.classdef) (body : A.stmt list) =
+  let rec below seen (c : A.classdef) = List.exists (fun (b : A.expr) -> match b.desc with
+      | A.Name "object" -> false
+      | A.Name n when List.mem n seen -> false
+      | A.Name n ->
+        (match List.find_opt (fun (k : A.classdef) -> k.cname = n) classes with
+         | Some k -> List.exists takes_hash_away k.cbody || below (n :: seen) k
+         | None -> false)
+      | _ -> false) c.bases in
+  let at (s : A.stmt) = { s.sloc with end_col = s.sloc.end_col + 1 } in
+  match List.find_opt takes_hash_away c.cbody, List.find_opt (fun s -> W.def_name s = Some "__hash__") c.cbody with
+  | Some s, _ ->
+    let l = at s in
+    body @ [ { A.sloc = l; s = A.FunctionDef { A.fname = hash_marker; decorators = []; returns = None; type_params = []; is_async = false;
+      fargs = { posonlyargs = []; args = [ { A.name = "self"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] };
+      body = [ { A.sloc = l; s = A.Pass } ] } } ]
+  | None, Some s when below [ c.cname ] c -> let l = at s in body @ [ { A.sloc = l; s = A.Assign ([ A.mk (A.Name hash_marker) l ], A.mk (A.Constant A.None_) l) } ]
+  | _ -> body
+
 let no_hash (c : A.classdef) (s : A.stmt) = match s.s with
   (* (a class with an __eq__ and no __hash__ has none as it is) *)
   | A.Assign ([ { desc = A.Name "__hash__"; _ } ], { desc = A.Constant A.None_; _ }) when List.exists (fun s -> W.def_name s = Some "__eq__") c.cbody ->
@@ -166,11 +191,12 @@ let module_ (m : A.module_) : A.module_ =
     | A.Name "Ellipsis" when not (own "Ellipsis") -> used := true; { e with desc = A.Name ellipsis_name }
     | _ -> e in
   let in_class n = Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with A.Name "__class__" -> { e with desc = A.Name n } | _ -> e) in
+  let top_classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some c | _ -> None) m.body in
   let rec classes (s : A.stmt) : A.stmt = match s.s with
     | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map classes f.body } }
     | A.ClassDef c ->
       let body = List.map (fun (b : A.stmt) -> match (classes b).s with A.FunctionDef _ as d -> in_class c.cname { b with s = d } | d -> { b with s = d }) c.cbody in
-      { s with s = A.ClassDef { c with cbody = List.map (fun s -> deleter (no_hash c s)) (if own "property" then body else property_methods c body) } }
+      { s with s = A.ClassDef { c with cbody = marked_hash top_classes c (List.map (fun s -> deleter (no_hash c s)) (if own "property" then body else property_methods c body)) } }
     | _ -> W.map_blocks (List.map classes) s in
   let body = List.map (fun s -> Ctxmgr.map_stmt value (classes s)) m.body in
   if not !used then { A.body }

@@ -7179,7 +7179,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (is("callable"))
         return Any::of_bool(callable(x[0]));
     if (is("typename"))   // type(x).__name__
-        return of_str(str(std::string_view(type_name(x[0]))));
+        return of_str(str(std::string_view(is_func(x[0]) || is_native_bound(x[0]) ? type_short_name(type_of_value(x[0])) : type_name(x[0]))));
     if (is("dataclass_fields")) {   // the fields of a dataclass or of an object of one: each its name and its options (DataField); None of another
         const Descriptor* d = x[0].kind() == Kind::Type ? x[0].type_value() : x[0].object() != nullptr && !known(x[0]) ? x[0].type() : nullptr;
         for (; d != nullptr; d = d->base)
@@ -7649,7 +7649,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return note_copy(x[0].type_value(), x[1].type_value()), Any();
     if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
         return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
-            if (has_builtin_method(type_name(a), name))
+            if (!has_table(a) && has_builtin_method(type_name(a), name))
                 return 1;
             if (a.kind() != Kind::Type && !has_table(a) && (name.starts_with("__") || is_func(a) || is_native_bound(a)))
                 return 0;
@@ -8006,9 +8006,7 @@ bool has_builtin_method(std::string_view type, std::string_view name)
         if (type == m.type)
             return listed(m.names);
     if (type == "dict_keys" || type == "dict_items")
-        return listed(" isdisjoint mapping ");
-    if (type == "dict_values")
-        return listed(" mapping ");
+        return listed(" isdisjoint ");
     if (type == "range")
         return listed(" count index start step stop ");
     if ((type == "function" || type == "method" || type == "builtin_function_or_method") && name == "__call__")
@@ -8405,6 +8403,12 @@ const Descriptor* type_of_value(const Any& a)
             return &not_implemented_type;
         return (t->flags & DescFlags::type_form) == 0 || t == &omitted ? &type_type : union_of(t) != nullptr ? &union_type : &alias_type;
     }
+    // (len as a value is a function here, and C.m one looked up by its name)
+    if (is_func(a) && shown_name(func_obj(a)->info).data() != func_obj(a)->info->name)
+        return builtin_type("builtin_function_or_method");
+    if (is_native_bound(a) && native_bound(a)->self.kind() == Kind::Type)
+        if (const Descriptor* of; const Method* const m = own_method_of(native_bound(a)->self.type_value(), str_of(native_bound(a)->name).view(), of))
+            return builtin_type(m->class_level ? "method" : "function");
     const Descriptor* d = a.type();
     if (known(a) || d == nullptr || d->module == nullptr || std::string_view(d->module) == "builtins")
         if (const Descriptor* t = builtin_type(type_name(a)))
@@ -8515,10 +8519,12 @@ bool has_hash(const Any& a, const NotedProtocol* q)
     for (const std::string_view n : {"list", "dict", "set", "bytearray", "dict_keys", "dict_items", "array", "deque", "defaultdict", "Counter", "OrderedDict", "ChainMap"})
         if (own == n)
             return false;
-    if (a.object() == nullptr || known(a) || has_builtin_method(own, "__eq__"))
+    if (a.object() == nullptr || known(a) || type_of_value(a) == builtin_type(own))
         return true;
+    if (q->has(a, "_snk_no_hash") == 1)   // (__hash__ = None: Syntax.Small_forms)
+        return false;
     const int hash = q->has(a, "__hash__");
-    return hash == 1 || (hash == 0 && !has_method(a, "__eq__"_site));
+    return hash == 1 || (hash == 0 && !has_method(a, "__eq__"_site) && q->has(a, "__eq__") == 0);
 }
 
 bool conforms(const Any& a, const NotedProtocol* p)

@@ -39,6 +39,8 @@ class SimpleNamespace:
 
 class mappingproxy:
     def __init__(self, mapping, /):
+        if isinstance(mapping, (list, tuple)) or not hasattr(mapping, "__getitem__"):
+            raise TypeError("mappingproxy() argument must be a mapping, not " + type(mapping).__name__)
         self._snk_mapping = mapping
 
     def __getitem__(self, key, /):

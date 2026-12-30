@@ -3781,6 +3781,26 @@ const Func* method_of_type(Word type, std::string_view name)
     return nullptr;
 }
 
+// The type of a function's value: a method's bound to its object and a function's have one kind of object, as have len and str.join.
+// nullptr: another value
+const Descriptor* function_type(Word w)
+{
+    if (any_kind(w) != A_OBJ)
+        return nullptr;
+    if (is_bound_method(w.p))
+        return snakehead::dyn::builtin_type("method");
+    if (w.p->type == &fn_class_gctype() && static_cast<const FnObj*>(w.p)->fn->name.starts_with("_dyn_builtins."))
+        return snakehead::dyn::builtin_type("builtin_function_or_method");
+    if (!is_native_bound(w))
+        return nullptr;
+    const Word* const bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    if (is_typebox(bound[0]))
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p) && find_method(c, as_str(bound[1]).view()) != nullptr)
+                return snakehead::dyn::builtin_type(std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == as_str(bound[1]).view(); }) ? "method" : "function");
+    return snakehead::dyn::builtin_type("builtin_function_or_method");
+}
+
 bool native_bound_text(Word w, std::string* out)
 {
     if (!is_native_bound(w))
@@ -6417,7 +6437,12 @@ Word dyn_isinstance(const Word* x)
         return throw_text<TypeError>("isinstance() arg 2 must be a type, a tuple of types, or a union"), Word();
     if (is_namedtuple_w(x[0]) && reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p) == snakehead::dyn::builtin_type("tuple"))
         return wi(1);
-    return wi(snakehead::dyn::instance_of(to_any(x[0]), reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p)) ? 1 : 0);
+    const auto* const t = reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p);
+    if (t == snakehead::dyn::builtin_type("function") || t == snakehead::dyn::builtin_type("method") || t == snakehead::dyn::builtin_type("builtin_function_or_method")) {
+        const Descriptor* const f = function_type(x[0]);
+        return wi(f != nullptr ? f == t : snakehead::dyn::instance_of(to_any(x[0]), t));
+    }
+    return wi(snakehead::dyn::instance_of(to_any(x[0]), t) ? 1 : 0);
 }
 
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws)
@@ -6957,7 +6982,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (!only({}) || !arity(1, 1))
             return Word();
         // (a function's object holds a method's too)
-        return box_type(any_kind(x[0]) == A_OBJ && is_bound_method(x[0].p) ? snakehead::dyn::builtin_type("method") : snakehead::dyn::type_of_value(to_any(x[0])));
+        const Descriptor* const f = function_type(x[0]);
+        return box_type(f != nullptr ? f : snakehead::dyn::type_of_value(to_any(x[0])));
     }
     if (name == "union") {   // x where a union is expected: its text, and its members' types
         const snakehead::Any a = to_any(x[0]);
@@ -7343,6 +7369,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return x[0];
     }
     if (name == "typename")   // type(x).__name__
+        if (const Descriptor* const f = function_type(x[0]); f != nullptr)
+            return of_str(str(std::string_view(type_short_name(f))));
+    if (name == "typename")
         return of_str(str(std::string_view(any_type_name(x[0]))));
     if (name == "dataclass_fields") {   // the fields of a dataclass or of an object of one: each its name and its options (dynamic.hpp, DataField); None of another
         const VClass* c = script_class(x[0]);
