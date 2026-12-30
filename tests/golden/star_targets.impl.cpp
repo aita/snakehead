@@ -222,10 +222,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     list<Int> o = items38_4.slice(0, -1);  SNK_KEEP(o); SNK_GC();
     Int q = items38_4[-1];  SNK_KEEP(q);
     py::print(o, q);  SNK_CHECK_GC(39);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 0; elt_2 < 3; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(0, 3, 1);  SNK_KEEP(comp_2); SNK_GC();
     list<Int> unpacked40_4 = comp_2;  SNK_KEEP(unpacked40_4);
     if (py::len(unpacked40_4) < 1) {
         // L40: *w, z = range(3)

@@ -1,6 +1,7 @@
 snakehead-interface 1
 module _dyn_collections (../../stdlib/_dyn_collections.py)
 imports 
+class _Nothing: heap
 def _new(cls: Any, _dyn_args: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes cls, _dyn_args
 def _size(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
 def _place(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
@@ -53,4 +54,4 @@ class deque: heap
   def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may allocate
-cpp-interface 53fbce14fda2f603fc0cbf8b7e98eefe
+cpp-interface 1154e236e112d80460cb8568d761b9d1

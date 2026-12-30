@@ -25,7 +25,7 @@ let names = [
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
-  ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
+  ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "purge"; "escape" ]);
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);

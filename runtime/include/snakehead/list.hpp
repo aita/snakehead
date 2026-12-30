@@ -1382,6 +1382,17 @@ public:
             out.o_->items.assign(static_cast<std::size_t>(count), x);
         return out;
     }
+    // [x for _ in range(n)] of a constant x: raises nothing, and more than the memory holds is the fatal error
+    static SNAKEHEAD_INLINE list same(Int n, const T& x)
+    {
+        constexpr std::int64_t most = std::int64_t{1} << 57;
+        const std::int64_t count = n.is_small() ? std::min(n.value(), most) : Int(0) < n ? most : 0;
+        if (count <= 0)
+            return list();
+        list out = with_room(static_cast<std::size_t>(count));
+        out.o_->items.assign(static_cast<std::size_t>(count), x);
+        return out;
+    }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
         list out;

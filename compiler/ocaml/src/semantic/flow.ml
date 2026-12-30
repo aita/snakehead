@@ -3254,7 +3254,12 @@ and members_text u depth (l : atom list) =
      | _ -> None)
   | _ when List.exists (function Lst g | Dct g -> made_as g <> None | _ -> false) l -> None   (* (no hint says its class) *)
   | _ when all (function Lst g -> Some g | _ -> None) ->
-    Option.map (fun t -> "list[" ^ t ^ "]") (same (List.map (function Lst g -> text u (depth + 1) (place (Elem g)).v | _ -> None) l))
+    let items = List.map (function Lst g -> (place (Elem g)).v | _ -> none) l in
+    (match same (List.map (text u (depth + 1)) items) with
+     (* (lists of ints and of floats that one name has, `u = [1] * n` and then what a function makes of it: each is made as one of both) *)
+     | None when Types.numbers_kept && of_dynamic_code u && List.for_all (function Of x -> not (S.is_empty x) && S.for_all (fun a -> a = Int || a = Float) x | Top -> false) items ->
+       Some "list[int | float]"
+     | t -> Option.map (fun t -> "list[" ^ t ^ "]") t)
   | _ when all (function St g -> Some g | _ -> None) ->
     Option.map (fun t -> "set[" ^ t ^ "]") (same (List.map (function St g -> text u (depth + 1) (place (Elem g)).v | _ -> None) l))
   | _ when all (function Dct g -> Some g | _ -> None) ->

@@ -255,8 +255,8 @@ void comprehensions()
                     (list<std::pair<Int, Int>>) pairs, (dict<str, Int>) comp_4,
                     (py::shadow::ErasedWide) held, (str) k, (dict<str, Int>) dcomp,
                     (set<Int>) comp_5, (set<Int>) scomp, (list<Int>) comp_6,
-                    (py::shadow::ErasedWide) held_2, (list<list<Int>>) comp_7, (list<Int>) comp_8,
-                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_3, (list<Int>) r);
+                    (py::shadow::ErasedWide) held_2, (list<list<Int>>) comp_7, (Int) sum_of_comp,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) r);
     for (std::int64_t x = 0; x < 6; x++) {
         if (py::mod64(x, 2) == 0) {  SNK_GC();
             comp_2.append(py::small(x * x));
@@ -303,14 +303,8 @@ void comprehensions()
     for (std::int64_t x_5 = 0; x_5 < 3; ) {  SNK_GC_POLL(96);
         const std::int64_t x_end_1_2 = py::range_block_end(x_5, 3, 1);
         for (; x_5 < x_end_1_2; x_5++) {  SNK_GC();
-            list<Int> comp_8;  SNK_KEEP(comp_8);
-            for (std::int64_t y_3 = 0; y_3 < x_5; ) {  SNK_GC_POLL(96);
-                const std::int64_t y_end_1_2 = py::range_block_end(y_3, x_5, 1);
-                for (; y_3 < y_end_1_2; y_3++) {  SNK_GC();
-                    comp_8.append(py::small(y_3));
-                }
-            }
-            comp_7.append(comp_8);  SNK_DROP(comp_8);
+            list<Int> comp_8 = py::range_list(0, x_5, 1);
+            comp_7.append(comp_8);
         }
     }
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);

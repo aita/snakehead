@@ -1010,7 +1010,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Seen_dels.module_ ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Held_ranges.module_ (Syntax.Seen_dels.module_ ast) else ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
@@ -3234,6 +3234,27 @@ let whole_program ~(project : Project.t) st (root : unit_) reached =
                    | _ -> W.is_module_statement ~first:(s == List.hd root.ast.body) s) root.ast.body) in
   not (loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names)
 
+(* What the program's own modules have that no run of it comes to, by [find], in another form ([without]): in modules whose types are
+   looked for, of a program that is seen whole *)
+let simplify find without ~(project : Project.t) st =
+  let looked_for (u : unit_) = Hashtbl.mem Types.mixed_mods u.cname in
+  let own = List.filter (fun (u : unit_) -> not (Stdmods.in_dir u.path)) st.order in
+  if List.exists looked_for own && not (!Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None
+                                        || !Dynamic.late_names || !Context.test_names <> None || Hashtbl.mem st.units "importlib") then begin
+    let found = find (List.map (fun (u : unit_) -> (u.path, u.ast.body)) own) in
+    if Hashtbl.length found > 0 then begin
+      List.iter (fun (u : unit_) -> if looked_for u then begin
+          let was = u.ast.body in
+          u.ast <- { A.body = without found u.path was };
+          List.iter2 (fun (old : A.stmt) (s : A.stmt) -> match W.def_name s with Some n when s != old -> Hashtbl.replace u.defs n s | _ -> ()) was u.ast.body
+        end) own;
+      Anys.map_trees (fun path (m : A.module_) -> { A.body = without found path m.body })
+    end
+  end
+(* The tables that nothing reads: None in their place. The methods that every class below replaces: they raise *)
+let drop_tables ~project st = simplify Unreached.tables Unreached.without_tables ~project st
+let replace_methods ~project st = simplify Unreached.replaced Unreached.without_replaced ~project st
+
 let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   if not (whole_program ~project st root reached) then Hashtbl.create 1
   else Unreached.find (List.map (fun (u : unit_) ->
@@ -3783,6 +3804,7 @@ and load_program_once ~first ~again ~project source : program =
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
   check_register project.register st root;
+  drop_tables ~project st;
   let typed_functions = Hashtbl.length Syntax.Twins.wanted in
   let reached = match if !reach_of = typed_functions then !last_reach else None with
     | Some names when !Anys.trial -> fun (u : unit_) -> Option.value (Hashtbl.find_opt names u.pyname) ~default:[]
@@ -3805,6 +3827,8 @@ and load_program_once ~first ~again ~project source : program =
     let without = Unreached.without found in
     List.iter (fun (u : unit_) -> if looked_for u then u.ast <- without u.path u.ast) st.order;
     Anys.map_trees without
+    ;
+    replace_methods ~project st
   end;
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;

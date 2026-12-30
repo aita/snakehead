@@ -235,9 +235,47 @@ std::variant<double, Int> total(Any row)
 SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,
         std::variant<double, Int> by, Int times)
 {
-    SNK_DEF("scaled", 27, std::variant<double, Int>);
-    SNK_ROOTS(times, (std::variant<double, Int>) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_2 = py::dyn::quick_boxed(x);
+            const Any by_2 = py::dyn::quick_boxed(by);
+            std::int64_t times_2 = 0;
+            if (!py::quick_int(times, times_2))
+                break;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, by_2, left_1, right_1))
+                break;
+            const double real_6 = left_1 * right_1;
+            double real_7 = 0.0;
+            if (!py::dyn::quick_exact(times_2, real_7))
+                break;
+            const double real_8 = real_6 * real_7;
+            return py::dyn::quick_num(real_8);
+        }
+        while (true) {
+            const Any x_3 = py::dyn::quick_boxed(x);
+            const Any by_3 = py::dyn::quick_boxed(by);
+            std::int64_t times_3 = 0;
+            if (!py::quick_int(times, times_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, by_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(sum_1, py::box(Int(times_3)), sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::dyn::quick_num(sum_2);
+        }
+    }
+    static constexpr py::Function fn_{"scaled", snk_file_, 27};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS(times, (std::variant<double, Int>) tmp_1);
     // L28: return x * by * times
     std::variant<double, Int> tmp_1 = py::num::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     std::variant<double, Int> tmp_2 = py::num::mul(tmp_1, times);  SNK_CHECK(28);

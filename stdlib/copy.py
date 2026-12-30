@@ -62,6 +62,12 @@ copyreg and no weak references.
 
 from typing import Any
 
+from snakehead.pragma import cpp
+
+
+@cpp("snakehead::dyn::module_is", raises=False, allocates=None)
+def _module_is(cls: Any, name: str, /) -> bool: ...
+
 
 class Error(Exception):
     pass
@@ -167,10 +173,9 @@ def _deepcopy(x, memo):
 def _deepcopy_other(x, cls, memo):
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-    module = cls.__module__
-    if module == "builtins":   # a range, a function ...: itself
+    if _module_is(cls, "builtins"):   # a range, a function ...: itself
         return __clone__(x)
-    if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+    if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
         return _deepcopy_dict(x, memo)
     copier = getattr(x, "__deepcopy__", None)
     if copier is not None:
@@ -180,6 +185,8 @@ def _deepcopy_other(x, cls, memo):
         return _deepcopy_object(x, memo)
     if isinstance(rv, str):
         return x
+    if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+        return _reconstruct(x, memo, rv[0], rv[1], rv[2])
     return _reconstruct(x, memo, *rv)
 
 
@@ -241,6 +248,20 @@ def _deepcopy_object(x, memo):
     return y
 
 
+def _flat_attributes(x):
+    """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+    `x.__dict__`, so no other place has it, and the memo needs to know nothing of it.)"""
+    if getattr(x, "_snk_of", None) is None:
+        return None
+    held = x._snk_held()
+    for key in held:
+        a = held[key]
+        cls = type(a)
+        if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+            return None
+    return held
+
+
 def _keep_alive(x, memo):
     """Keeps a reference to the object x in the memo.
 
@@ -262,15 +283,19 @@ def _keep_alive(x, memo):
 def _reconstruct(x, memo, func, args,
                  state=None, listiter=None, dictiter=None):
     deep = memo is not None
-    if deep and args:
-        args = [_deepcopy(arg, memo) for arg in args]
-    y = func(*args)
+    if type(args) is tuple and len(args) == 0:
+        y = func()
+    else:
+        if deep and args:
+            args = [_deepcopy(arg, memo) for arg in args]
+        y = func(*args)
     if deep:
         memo[id(x)] = y
 
     if state is not None:
         if deep:
-            state = _deepcopy(state, memo)
+            flat = _flat_attributes(state)
+            state = flat if flat is not None else _deepcopy(state, memo)
         if hasattr(y, '__setstate__'):
             y.__setstate__(state)
         else:

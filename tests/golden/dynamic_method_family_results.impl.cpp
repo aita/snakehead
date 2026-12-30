@@ -159,11 +159,78 @@ std::variant<double, Int> total(list<Shape*> shapes)
     SNK_DEF("total", 39, std::variant<double, Int>);
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
-            SNK_ROOTS(shapes, t, (Shape*) s);
+            SNK_ROOTS(shapes, t, (Shape*) s, (std::variant<double, Int>) value_1);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(41);
-        // L42: t += s.area()
-        std::variant<double, Int> area_1 = s->area();  SNK_CHECK(42);
-        t = py::num::add(t, area_1);  SNK_KEEP(t); SNK_CHECK(42);
+        std::variant<double, Int> value_1 = py::unset<std::variant<double, Int>>();
+                SNK_KEEP(value_1);
+        bool quick_1 = false;
+        while (!quick_1) {
+            const Any t_7 = py::dyn::quick_boxed(t);
+            const py::Descriptor* type_4 = py::type_of(s);
+            if (type_4 == &Shape::descriptor) {
+                break;
+            }
+            if (type_4 == &Circle::descriptor) {
+                std::int64_t r_4 = 0;
+                if (!py::quick_int(static_cast<Circle*>(s)->r, r_4))
+                    break;
+                const double real_16 = static_cast<double>(r_4);
+                const double real_17 = 3.0 * real_16;
+                double real_18 = 0.0;
+                if (!py::dyn::quick_real(t_7, real_18))
+                    break;
+                const double real_19 = real_18 + real_17;
+                value_1 = py::dyn::quick_num(real_19);
+                quick_1 = true;
+                break;
+            }
+            break;
+        }
+        while (!quick_1) {
+            const Any t_9 = py::dyn::quick_boxed(t);
+            const py::Descriptor* type_6 = py::type_of(s);
+            if (type_6 == &Shape::descriptor) {
+                break;
+            }
+            if (type_6 == &Square::descriptor) {
+                std::int64_t s_9 = 0;
+                if (!py::quick_int(static_cast<Square*>(s)->s, s_9))
+                    break;
+                std::int64_t n_9 = 0;
+                if (!py::quick_mul(s_9, s_9, n_9))
+                    break;
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(t_9, py::box(Int(n_9)), sum_1))
+                    break;
+                if (!py::dyn::quick_number(sum_1))
+                    break;
+                value_1 = py::dyn::quick_num(sum_1);
+                quick_1 = true;
+                break;
+            }
+            if (type_6 == &Circle::descriptor) {
+                std::int64_t r_6 = 0;
+                if (!py::quick_int(static_cast<Circle*>(s)->r, r_6))
+                    break;
+                const double real_27 = static_cast<double>(r_6);
+                const double real_28 = 3.0 * real_27;
+                double real_29 = 0.0;
+                if (!py::dyn::quick_real(t_9, real_29))
+                    break;
+                const double real_30 = real_29 + real_28;
+                value_1 = py::dyn::quick_num(real_30);
+                quick_1 = true;
+                break;
+            }
+            break;
+        }
+                SNK_KEEP(value_1);
+        if (!quick_1) {
+            std::variant<double, Int> area_1 = s->area();  SNK_CHECK(42);
+            std::variant<double, Int> tmp_1 = py::num::add(t, area_1);  SNK_CHECK(42);
+            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+        }
+        t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
     }
     return t;
 }

@@ -54,13 +54,41 @@ SNK_SMALL Int Rng::randrange(Int k)
 // L18: def choice(self, xs):
 SNK_SMALL std::variant<double, Int> Rng::choice(list<std::variant<double, Int>> xs)
 {
-    SNK_DEF_LEAF("choice", 18, std::variant<double, Int>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const std::int64_t size_1 = py::dyn::quick_size(xs);
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(this->n, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_mul(n_1, 1103515245, n_2))
+            break;
+        std::int64_t n_3 = 0;
+        if (!py::quick_add(n_2, 12345, n_3))
+            break;
+        std::int64_t n_4 = 0;
+        if (!py::quick_mod(n_3, std::int64_t{2147483648}, n_4))
+            break;
+        std::int64_t n_5 = 0;
+        if (!py::quick_floordiv(n_4, 65536, n_5))
+            break;
+        std::int64_t n_6 = 0;
+        if (!py::quick_mod(n_5, size_1, n_6))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_6, py::dyn::quick_size(xs), at_1))
+            break;
+        const Any item_1 = py::dyn::quick_boxed(py::dyn::quick_item(xs, at_1));
+        py::quick_store<Int>(this, this->n, Int(n_4));
+        return py::dyn::quick_num(item_1);
+    }
+    static constexpr py::Function fn_{"choice", snk_file_, 18};
+    SNK_FRAME(std::variant<double, Int>);
     // L19: return xs[self.randrange(len(xs))]
     Int randrange_1 = randrange(py::len(xs));  SNK_CHECK(19);
-    std::variant<double, Int> item_1{};
-    SNK_REQUIRE(xs.item(randrange_1, item_1), 19);
-    return item_1;
+    std::variant<double, Int> item_2{};
+    SNK_REQUIRE(xs.item(randrange_1, item_2), 19);
+    return item_2;
 }
 
 // L23: def __init__(self, n):

@@ -174,11 +174,10 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
             std::variant<double, Int>>);
 
     std::variant<double, Int> total = std::variant<double, Int>{std::in_place_index<1>, 0};
-            SNK_ROOTS(i, k, total, (std::variant<double, Int>) tmp_2,
-                    (std::variant<double, Int>) tmp_3, (std::variant<double, Int>) tmp_4,
-                    (std::variant<double, Int>) tmp_5, (Any) snk_u, (Any) tmp_6,
-                    (std::variant<double, Int>) tmp_10, (Any) snk_u_1, (Any) tmp_11,
-                    (std::variant<double, Int>) tmp_12);
+            SNK_ROOTS(i, k, total, (std::variant<double, Int>) value_1,
+                    (std::variant<double, Int>) value_2, (std::variant<double, Int>) tmp_5,
+                    (std::variant<double, Int>) tmp_6, (Any) snk_u,
+                    (std::variant<double, Int>) tmp_12, (Any) snk_u_1);
     // L28: while total < 1000:
     //          n = 0
     //          while n < 4:
@@ -203,60 +202,193 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
         bool broke30_8 = false;
         while (n < 4) {  SNK_GC_POLL(30);
             n += 1;
-            // L32: total += i * k + n
-            std::variant<double, Int> tmp_2 = py::num::mul(i, k);  SNK_KEEP(tmp_2); SNK_CHECK(32);
-            std::variant<double, Int> tmp_3 = py::num::add(tmp_2, n);
-                    SNK_KEEP(tmp_3); SNK_CHECK(32);
-            total = py::num::add(total, tmp_3);  SNK_KEEP(total); SNK_CHECK(32);
-            // L33: i = (i * 3 + 1) % 17
-            std::variant<double, Int> tmp_4 = py::num::mul(i, 3);  SNK_KEEP(tmp_4); SNK_CHECK(33);
-            std::variant<double, Int> tmp_5 = py::num::add(tmp_4, 1);
-                    SNK_KEEP(tmp_5); SNK_CHECK(33);
-            Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_5);
-                    SNK_KEEP(snk_u);
-            Any tmp_6 = py::dyn::mod(snk_u, py::box(Int(17)));  SNK_KEEP(tmp_6); SNK_CHECK(33);
-            i = py::dyn::to_union<std::variant<double, Int>>(tmp_6, "float | int");
-                    SNK_KEEP(i); SNK_CHECK(33);
-            // L34: if total % 7 == 0:
-            //          break
-            Any tmp_7 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, total),
-                    py::box(Int(7)));
-                    SNK_DROP(snk_u, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(34);
-            std::variant<double, Int> tmp_8 =
-                    py::dyn::to_union<std::variant<double, Int>>(tmp_7, "float | int");
-                    SNK_CHECK(34);
-            bool tmp_9 = py::num::eq(tmp_8, 0);  SNK_CHECK(34);
-            if (tmp_9) {
+            std::variant<double, Int> value_1 = py::unset<std::variant<double, Int>>();
+                    SNK_KEEP(value_1);
+            bool quick_1 = false;
+            while (!quick_1) {
+                const Any total_5 = py::dyn::quick_boxed(total);
+                const Any i_11 = py::dyn::quick_boxed(i);
+                const Any k_5 = py::dyn::quick_boxed(k);
+                double left_7 = 0.0;
+                double right_1 = 0.0;
+                if (!py::dyn::quick_floats(i_11, k_5, left_7, right_1))
+                    break;
+                const double real_8 = left_7 * right_1;
+                double real_9 = 0.0;
+                if (!py::dyn::quick_exact(n, real_9))
+                    break;
+                const double real_10 = real_8 + real_9;
+                double real_11 = 0.0;
+                if (!py::dyn::quick_real(total_5, real_11))
+                    break;
+                const double real_12 = real_11 + real_10;
+                value_1 = py::dyn::quick_num(real_12);
+                quick_1 = true;
+                break;
+            }
+            while (!quick_1) {
+                const Any total_6 = py::dyn::quick_boxed(total);
+                const Any i_12 = py::dyn::quick_boxed(i);
+                const Any k_6 = py::dyn::quick_boxed(k);
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(i_12, k_6, sum_1))
+                    break;
+                if (!py::dyn::quick_number(sum_1))
+                    break;
+                Any sum_2 = {};
+                if (!py::dyn::quick_add(sum_1, py::box(Int(n)), sum_2))
+                    break;
+                if (!py::dyn::quick_number(sum_2))
+                    break;
+                Any sum_3 = {};
+                if (!py::dyn::quick_add(total_6, sum_2, sum_3))
+                    break;
+                if (!py::dyn::quick_number(sum_3))
+                    break;
+                value_1 = py::dyn::quick_num(sum_3);
+                quick_1 = true;
+                break;
+            }
+                    SNK_KEEP(value_1);
+            if (!quick_1) {
+                std::variant<double, Int> tmp_2 = py::num::mul(i, k);  SNK_CHECK(32);
+                std::variant<double, Int> tmp_3 = py::num::add(tmp_2, n);  SNK_CHECK(32);
+                std::variant<double, Int> tmp_4 = py::num::add(total, tmp_3);  SNK_CHECK(32);
+                value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(32);
+            }
+            total = value_1;  SNK_KEEP(total);
+            std::variant<double, Int> value_2 = py::unset<std::variant<double, Int>>();
+                    SNK_KEEP(value_2);
+            bool quick_2 = false;
+            while (!quick_2) {
+                const Any i_15 = py::dyn::quick_boxed(i);
+                Any sum_4 = {};
+                if (!py::dyn::quick_mul(i_15, py::box(Int(3)), sum_4))
+                    break;
+                if (!py::dyn::quick_number(sum_4))
+                    break;
+                Any sum_5 = {};
+                if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
+                    break;
+                if (!py::dyn::quick_number(sum_5))
+                    break;
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(sum_5, n_7))
+                    break;
+                std::int64_t n_8 = 0;
+                if (!py::quick_mod(n_7, 17, n_8))
+                    break;
+                value_2 = py::dyn::quick_num(Int(n_8));
+                quick_2 = true;
+                break;
+            }
+                    SNK_KEEP(value_2);
+            if (!quick_2) {
+                std::variant<double, Int> tmp_5 = py::num::mul(i, 3);
+                        SNK_KEEP(tmp_5); SNK_CHECK(33);
+                std::variant<double, Int> tmp_6 = py::num::add(tmp_5, 1);
+                        SNK_KEEP(tmp_6); SNK_CHECK(33);
+                Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_6);
+                        SNK_KEEP(snk_u); SNK_DROP(tmp_5, tmp_6);
+                Any tmp_7 = py::dyn::mod(snk_u, py::box(Int(17)));  SNK_DROP(snk_u); SNK_CHECK(33);
+                std::variant<double, Int> tmp_8 =
+                        py::dyn::to_union<std::variant<double, Int>>(tmp_7, "float | int");
+                        SNK_CHECK(33);
+                value_2 = tmp_8;  SNK_KEEP(value_2); SNK_CHECK(33);
+            }
+            i = value_2;  SNK_KEEP(i);
+            bool value_3;
+            bool quick_3 = false;
+            while (!quick_3) {
+                const Any total_7 = py::dyn::quick_boxed(total);
+                std::int64_t n_9 = 0;
+                if (!py::dyn::quick_small(total_7, n_9))
+                    break;
+                std::int64_t n_10 = 0;
+                if (!py::quick_mod(n_9, 7, n_10))
+                    break;
+                value_3 = n_10 == 0;
+                quick_3 = true;
+                break;
+            }
+            if (!quick_3) {
+                Any tmp_9 =
+                        py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, total),
+                        py::box(Int(7)));  SNK_CHECK(34);
+                std::variant<double, Int> tmp_10 =
+                        py::dyn::to_union<std::variant<double, Int>>(tmp_9, "float | int");
+                        SNK_CHECK(34);
+                bool tmp_11 = py::num::eq(tmp_10, 0);  SNK_CHECK(34);
+                value_3 = tmp_11;  SNK_CHECK(34);
+            }
+                    SNK_DROP(value_1, value_2);
+            if (value_3) {
                 broke30_8 = true;
                 break;
             }
         }
         if (!broke30_8) {
             total = py::num::add(total, 1);  SNK_KEEP(total); SNK_CHECK(37);
-            // L38: if (total + i) % 5 == 0:
-            //          break
-            std::variant<double, Int> tmp_10 = py::num::add(total, i);
-                    SNK_KEEP(tmp_10); SNK_CHECK(38);
-            Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, tmp_10);
-                    SNK_KEEP(snk_u_1);
-            Any tmp_11 = py::dyn::mod(snk_u_1, py::box(Int(5)));  SNK_KEEP(tmp_11); SNK_CHECK(38);
-            std::variant<double, Int> tmp_12 =
-                    py::dyn::to_union<std::variant<double, Int>>(tmp_11, "float | int");
-                    SNK_KEEP(tmp_12); SNK_CHECK(38);
-            bool tmp_13 = py::num::eq(tmp_12, 0);  SNK_CHECK(38);
-            if (tmp_13) {
+            bool value_4;
+            bool quick_4 = false;
+            while (!quick_4) {
+                const Any total_10 = py::dyn::quick_boxed(total);
+                const Any i_18 = py::dyn::quick_boxed(i);
+                Any sum_6 = {};
+                if (!py::dyn::quick_add(total_10, i_18, sum_6))
+                    break;
+                if (!py::dyn::quick_number(sum_6))
+                    break;
+                std::int64_t n_11 = 0;
+                if (!py::dyn::quick_small(sum_6, n_11))
+                    break;
+                std::int64_t n_12 = 0;
+                if (!py::quick_mod(n_11, 5, n_12))
+                    break;
+                value_4 = n_12 == 0;
+                quick_4 = true;
                 break;
             }
-            // L40: if i % 2 == 0:
-            //          k += 1
-            //          continue
-            Any tmp_14 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, i),
-                    py::box(Int(2)));  SNK_DROP(snk_u_1, tmp_10, tmp_11, tmp_12); SNK_CHECK(40);
-            std::variant<double, Int> tmp_15 =
-                    py::dyn::to_union<std::variant<double, Int>>(tmp_14, "float | int");
-                    SNK_CHECK(40);
-            bool tmp_16 = py::num::eq(tmp_15, 0);  SNK_CHECK(40);
-            if (tmp_16) {
+            if (!quick_4) {
+                std::variant<double, Int> tmp_12 = py::num::add(total, i);
+                        SNK_KEEP(tmp_12); SNK_CHECK(38);
+                Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, tmp_12);
+                        SNK_KEEP(snk_u_1); SNK_DROP(tmp_12);
+                Any tmp_13 = py::dyn::mod(snk_u_1, py::box(Int(5)));
+                        SNK_DROP(snk_u_1); SNK_CHECK(38);
+                std::variant<double, Int> tmp_14 =
+                        py::dyn::to_union<std::variant<double, Int>>(tmp_13, "float | int");
+                        SNK_CHECK(38);
+                bool tmp_15 = py::num::eq(tmp_14, 0);  SNK_CHECK(38);
+                value_4 = tmp_15;  SNK_CHECK(38);
+            }
+            if (value_4) {
+                break;
+            }
+            bool value_5;
+            bool quick_5 = false;
+            while (!quick_5) {
+                const Any i_19 = py::dyn::quick_boxed(i);
+                std::int64_t n_13 = 0;
+                if (!py::dyn::quick_small(i_19, n_13))
+                    break;
+                std::int64_t n_14 = 0;
+                if (!py::quick_mod(n_13, 2, n_14))
+                    break;
+                value_5 = n_14 == 0;
+                quick_5 = true;
+                break;
+            }
+            if (!quick_5) {
+                Any tmp_16 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, i),
+                        py::box(Int(2)));  SNK_CHECK(40);
+                std::variant<double, Int> tmp_17 =
+                        py::dyn::to_union<std::variant<double, Int>>(tmp_16, "float | int");
+                        SNK_CHECK(40);
+                bool tmp_18 = py::num::eq(tmp_17, 0);  SNK_CHECK(40);
+                value_5 = tmp_18;  SNK_CHECK(40);
+            }
+            if (value_5) {
                 k = py::num::add(k, 1);  SNK_KEEP(k); SNK_CHECK(41);
                 continue;
             }

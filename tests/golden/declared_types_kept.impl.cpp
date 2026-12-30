@@ -86,10 +86,8 @@ void Grid::reset(Int n)
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
                     (list<double>) comp_3, (Int) i_from_1_2, (Int) i_to_1_2,
                     (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) comp_4,
-                    (Int) i_from_1_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
-                    (Int) i_big_1_3, (list<set<Int>>) comp_5, (Int) ZuZu18_20_from_1,
-                    (Int) ZuZu18_20_to_1, (py::RangeLoop<true>) ZuZu18_20_range_1,
-                    (Int) ZuZu18_20_big_1);
+                    (list<set<Int>>) comp_5, (Int) ZuZu18_20_from_1, (Int) ZuZu18_20_to_1,
+                    (py::RangeLoop<true>) ZuZu18_20_range_1, (Int) ZuZu18_20_big_1);
     if (ZuZu14_20_cut_1) {
         py::RangeLoop<true> ZuZu14_20_range_1 =
                 py::RangeLoop<true>(ZuZu14_20_from_1, ZuZu14_20_to_1, 1);
@@ -169,32 +167,7 @@ void Grid::reset(Int n)
         }
     }
     this->fs = py::stored<list<double>>(this, comp_3);  SNK_DROP(comp_3);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
-    // L17: [i for i in range(n)]
-    Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
-    Int i_to_1_3 = n;  SNK_KEEP(i_to_1_3);
-    std::int64_t i_a_1_3 = 0;
-    std::int64_t i_b_1_3 = 0;
-    bool i_cut_1_3 = false;
-    py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
-            SNK_KEEP(i_from_1_3, i_to_1_3);
-    if (i_cut_1_3) {
-        py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                SNK_KEEP(i_range_1_3); SNK_GC();
-        Int i_big_1_3;  SNK_KEEP(i_big_1_3);
-        for (; i_range_1_3.next(i_big_1_3); ) {
-                    SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(17);
-            comp_4.append(i_big_1_3);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i_3 = i_a_1_3; i_3 < i_b_1_3; ) {  SNK_GC_POLL(17);
-            const std::int64_t i_end_1_3 = py::range_block_end(i_3, i_b_1_3, 1);
-            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-                comp_4.append(i_3);
-            }
-        }
-    }
+    list<Int> comp_4 = py::range_list(0, n, 1);  SNK_KEEP(comp_4); SNK_GC();
     this->opt = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, comp_4});
             SNK_DROP(comp_4);
     list<set<Int>> comp_5;  SNK_KEEP(comp_5);

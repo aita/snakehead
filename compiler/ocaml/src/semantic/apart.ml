@@ -319,11 +319,17 @@ let decide (units : unit_in list) =
           if not (List.for_all usable family) || List.exists (fun c -> Hashtbl.find of_class c < 0) family then raise Unsure;
           let kinds_of c = match param (Hashtbl.find of_class c) with Some k -> k | None -> raise Unsure in
           let any f cs = List.exists (fun c -> f (kinds_of c)) cs in
-          (* the kind of the def under the method's own name: that of the methods without the test, else a tuple *)
+          (* the kind of the def under the method's own name: that of the methods without the test (one that nothing calls says it by
+             taking its index apart, `(x, y) = i`), else a tuple *)
+          let unpacks c = match st.fns.(Hashtbl.find of_class c).body with
+            | Def { fargs = { args = _ :: p :: _; _ }; body; _ } -> List.exists (fun (s : A.stmt) -> match s.s with
+                | A.Assign ([ { desc = A.Tuple _ | A.List _; _ } ], { desc = A.Name n; _ }) -> n = p.name
+                | _ -> false) body
+            | _ -> false in
           let pair = match any fst plain_, any snd plain_ with
             | true, true -> raise Unsure
             | true, false -> true | false, true -> false
-            | false, false -> any fst tests in
+            | false, false -> any fst tests || List.exists unpacks plain_ in
           let copied c = let t, o = kinds_of c in if pair then o else t in
           let made = List.exists copied tests in
           (* (an object without an __iter__ is gone through by ints, which no place of an index says) *)

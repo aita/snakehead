@@ -37,9 +37,48 @@ SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 // L17: def dot(self, o: Any) -> Any:
 SNK_SMALL Any Vec::dot(Vec* o)
 {
-    SNK_DEF("dot", 17, Any);
-    SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_3 = this->x;
+            const Any x_4 = o->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_8 = left_1 * right_1;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            const Any y_4 = py::dyn::quick_boxed(o->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_9 = left_2 * right_2;
+            const double real_10 = real_8 + real_9;
+            return py::box(real_10);
+        }
+        while (true) {
+            const Any x_5 = this->x;
+            const Any x_6 = o->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_5, x_6, sum_1))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            const Any y_6 = py::dyn::quick_boxed(o->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(y_5, y_6, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            Any sum_3 = {};
+            if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
+                break;
+            return sum_3;
+        }
+    }
+    static constexpr py::Function fn_{"dot", snk_file_, 17};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
     // L18: return self.x * o.x + self.y * o.y
     Any tmp_1 = py::dyn::mul(this->x, o->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     std::variant<double, Int> tmp_2 = py::num::mul(this->y, o->y);  SNK_KEEP(tmp_2); SNK_CHECK(18);
@@ -52,7 +91,7 @@ SNK_SMALL Any Vec::dot(Vec* o)
 SNK_SMALL Vec* Vec::scaled(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t k_1 = 0;
             if (!py::quick_int(k, k_1))
@@ -69,7 +108,18 @@ SNK_SMALL Vec* Vec::scaled(Int k)
             if (k_3 == 0) {
                 return nullptr;
             }
-            break;
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, py::box(Int(k_3)), sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(y_3, py::box(Int(k_3)), sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y, &Vec::tag>(sum_1,
+                    py::dyn::quick_num(sum_2), Any());
         }
     }
     static constexpr py::Function fn_{"scaled", snk_file_, 20};
@@ -128,8 +178,8 @@ std::variant<double, Int> total(Any xs)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((Vec*) v, (Any) held42, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2, (Any) held42_3,
-            (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
+    SNK_ROOTS((Vec*) v, (Any) held42, (Any) value_1, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2,
+            (Any) held42_3, (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
             (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
             (std::variant<double, Int>) total_3, (Int) k);
 
@@ -137,10 +187,53 @@ void main()
             std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_CHECK_GC(41);
     // L42: print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
     Any held42 = v->dot(v);  SNK_KEEP(held42); SNK_CHECK(42);
-    Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(2)),
-            std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(vec_1); SNK_CHECK_GC(42);
-    Any held42_2 = v->dot(vec_1);  SNK_KEEP(held42_2); SNK_DROP(vec_1); SNK_CHECK(42);
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    if (py::quick_room(1)) {
+        while (!quick_1) {
+            const Any x_2 = v->x;
+            double real_6 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_6))
+                break;
+            const double real_7 = real_6 * static_cast<double>(2);
+            const Any y_2 = py::dyn::quick_boxed(v->y);
+            double real_8 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_8))
+                break;
+            const double real_9 = real_8 * static_cast<double>(0);
+            const double real_10 = real_7 + real_9;
+            value_1 = py::box(real_10);
+            quick_1 = true;
+            break;
+        }
+        while (!quick_1) {
+            const Any x_3 = v->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, py::box(Int(2)), sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(v->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(y_3, py::box(Int(0)), sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            Any sum_3 = {};
+            if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
+                break;
+            value_1 = sum_3;
+            quick_1 = true;
+            break;
+        }
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(2)),
+                std::variant<double, Int>{std::in_place_index<1>, 0});
+                SNK_KEEP(vec_1); SNK_CHECK_GC(42);
+        Any dot_1 = v->dot(vec_1);  SNK_DROP(vec_1); SNK_CHECK(42);
+        value_1 = dot_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+    }
+    Any held42_2 = value_1;  SNK_KEEP(held42_2); SNK_DROP(value_1);
     Vec* vec_2 = py::init(py::make<Vec>(), py::box(true),
             std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(vec_2); SNK_CHECK_GC(42);

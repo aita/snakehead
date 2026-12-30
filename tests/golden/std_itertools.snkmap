@@ -177,307 +177,307 @@ file itertools.cppm ../../stdlib/itertools.py
 2507 609 yield _as_tuple(x, y)
 2513 610 return
 2516 612 at = [0 for _ in range(n)]
-2521 613 result = [p[0] for p in pools]
-2536 614 while True:
-2538 615 yield _as_tuple(*result)
-2542 616 i = n - 1
-2543 617 while i >= 0:
-2544 618 pool = pools[i]
-2546 619 at[i] += 1
-2555 620 if at[i] < len(pool):
-2557 621 result[i] = pool[at[i]]
-2566 622 break
-2568 623 at[i] = 0
-2570 624 result[i] = pool[0]
-2579 625 i -= 1
-2581 626 if i < 0:
-2582 627 return
-2655 635 def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
-2699 636 for x in a:
-2704 637 for y in b:
-2710 638 yield (x, y)
-2761 645 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
-2815 646 for x in a:
-2820 647 for y in b:
-2825 648 for z in c:
-2831 649 yield (x, y, z)
-2890 656 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
-2950 657 for x in a:
-2955 658 for y in b:
-2960 659 for z in c:
-2965 660 for w in d:
-2971 661 yield (x, y, z, w)
-3038 679 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-3122 681 n = len(pool)
-3123 682 if r > n:
-3124 683 return
-3127 684 indices = [i for i in range(n)]
-3132 685 cycles = [n - i for i in range(r)]
-3148 686 result = [pool[k] for k in range(r)]
-3165 687 yield _as_tuple(*result)
-3169 688 while n:
-3170 689 found = False
-3171 690 for i in reversed(range(r)):
-3176 691 cycles[i] -= 1
-3185 692 if cycles[i] == 0:
-3187 693 moved = indices[i]
-3195 694 for k in range(i, n - 1):
-3203 695 indices[k] = indices[k + 1]
-3210 694 for k in range(i, n - 1):
-3211 696 indices[n - 1] = moved
-3215 697 cycles[i] = n - i
-3217 700 j = cycles[i]
-3219 701 swapped = indices[i]
-3226 702 indices[i] = indices[n - j]
-3232 703 indices[n - j] = swapped
-3235 704 for k in range(i, r):
-3243 705 result[k] = pool[indices[k]]
-3258 704 for k in range(i, r):
-3260 706 yield _as_tuple(*result)
-3265 707 found = True
-3266 708 break
-3269 709 if not found:
-3270 710 return
-3358 723 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-3425 724 n = len(pool)
-3426 725 if r > n:
-3427 726 return
-3430 727 indices = [i for i in range(r)]
-3446 728 result = [pool[i] for i in indices]
-3462 729 yield _as_tuple(*result)
-3466 730 while True:
-3467 731 found = -1
-3468 732 for i in reversed(range(r)):
-3475 733 if indices[i] != i + n - r:
-3481 734 found = i
-3482 735 break
-3485 736 if found < 0:
-3486 737 return
-3489 738 v = indices[found] + 1
-3494 739 for j in range(found, r):
-3501 740 indices[j] = v
-3506 741 result[j] = pool[v]
-3515 742 v += 1
-3517 739 for j in range(found, r):
-3519 743 yield _as_tuple(*result)
-3591 756 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-3664 757 n = len(pool)
-3665 758 if n == 0 and r > 0:
-3666 759 return
-3669 760 indices = [0 for _ in range(r)]
-3678 761 result = [pool[0] for _ in range(r)]
-3701 762 yield _as_tuple(*result)
-3705 763 while True:
-3706 764 found = -1
-3707 765 for i in reversed(range(r)):
-3714 766 if indices[i] != n - 1:
-3720 767 found = i
-3721 768 break
-3724 769 if found < 0:
-3725 770 return
-3728 771 v = indices[found] + 1
-3732 772 for j in range(found, r):
-3739 773 indices[j] = v
-3744 774 result[j] = pool[v]
-3754 772 for j in range(found, r):
-3756 775 yield _as_tuple(*result)
-3837 282 def grouper(self, id: int) -> Iterator[T]:
-3882 284 while self.id == id:
-3885 285 if not self.fresh and not self.advance():
-3891 286 return
-3894 287 if not self.same_key():
-3895 288 return
-3898 289 self.fresh = False
-3900 290 yield self.value[0]
-3952 267 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
-3993 268 while True:
-3994 269 self.id += 1
-3995 271 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
-3998 272 if not self.advance():
-4000 273 return
-4005 274 now = self.currkey[0]
-4011 275 if self.tgtkey:
-4012 276 self.tgtkey[0] = now
-4014 278 self.tgtkey.append(now)
-4016 279 self.same = True
-4018 280 yield (now, self.grouper(self.id))
-4067 331 def grouper(self, id: int) -> Iterator[T]:
-4114 333 while self.id == id:
-4117 334 if len(self.value) == 0 and not self.advance():
-4123 335 return
-4126 336 if not self.same_key():
-4127 337 return
-4131 338 v = self.value[0]
-4137 339 self.value = []
-4139 340 yield v
-4189 320 def groups(self) -> Iterator[tuple[K, Iterator[T]]]:
-4235 321 while True:
-4236 322 self.id += 1
-4237 324 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
-4240 325 if not self.advance():
-4242 326 return
-4247 327 self.tgtkey = [self.currkey[0]]
-4253 328 self.same = True
-4255 329 yield (self.currkey[0], self.grouper(self.id))
-4308 563 def reader(self) -> Iterator[T]:
-4348 564 i = 0
-4352 565 while self.fill(i):
-4357 566 yield self.values[i]
-4366 567 i += 1
-4411 234 def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
-4413 235 self.it = it
-4414 236 self.key = key
-4415 237 self.value: list[T] = []     # (of one item from the first element on, its place written again)
-4416 238 self.fresh = False           # value holds an element that no group handed out
-4417 239 self.currkey: list[T] = []
-4418 240 self.tgtkey: list[T] = []
-4419 243 self.same = False
-4420 244 self.id = 0
-4424 246 def advance(self) -> bool:
-4443 247 for v in self.it:
-4446 248 if self.value:
-4447 249 self.value[0] = v
-4449 251 self.value.append(v)
-4451 252 self.fresh = True
-4452 253 k = self.key
-4453 254 now = v if k is None else k(v)
-4454 255 if self.currkey:
-4455 256 self.currkey[0] = now
-4457 258 self.currkey.append(now)
-4459 259 self.same = False
-4460 260 return True
-4463 261 return False
-4468 263 def same_key(self) -> bool:
-4470 265 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
-4474 267 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
-4481 282 def grouper(self, id: int) -> Iterator[T]:
-4487 296 def __init__(self, it: Iterator[T], key: Callable[[T], K]) -> None:
-4489 297 self.it = it
-4490 298 self.key = key
-4491 299 self.value: list[T] = []
-4492 300 self.currkey: list[K] = []
-4493 301 self.tgtkey: list[K] = []
-4494 304 self.same = False
-4495 305 self.id = 0
-4499 307 def advance(self) -> bool:
-4503 308 got = _take(self.it)
-4504 309 if len(got) == 0:
-4505 310 return False
-4507 311 self.value = got
-4508 312 self.currkey = [self.key(got[0])]
-4509 313 self.same = False
-4510 314 return True
-4515 316 def same_key(self) -> bool:
-4517 318 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
-4521 320 def groups(self) -> Iterator[tuple[K, Iterator[T]]]:
-4528 331 def grouper(self, id: int) -> Iterator[T]:
-4534 542 def __init__(self, it: Iterator[T]) -> None:
-4536 543 self.it = it
-4537 544 self.values: list[T] = []
-4538 545 self.done = False
-4539 546 self.running = False
-4543 548 def fill(self, i: int) -> bool:
-4547 549 while len(self.values) <= i and not self.done:
-4548 550 if self.running:
-4550 551 raise RuntimeError("cannot re-enter the tee iterator")
-4553 552 self.running = True
-4555 553 try:
-4557 554 got = _take(self.it)
-l 4556 4559
-4560 556 self.running = False
-l 4560 4561
-4562 557 if len(got) == 0:
-4563 558 self.done = True
-4565 560 self.values.append(got[0])
-4569 561 return i < len(self.values)
-4573 563 def reader(self) -> Iterator[T]:
-4579 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-4581 44 return items
-4613 121 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-4619 139 if _size(n) < 1:
-4622 140 raise ValueError("n must be at least one")
-4624 141 return _batched(iter(iterable), n, strict)
-4637 208 def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
-4642 221 return _GroupBy(iter(iterable), key).groups()
-4648 224 def _snk_groupby_mixed[T, K: Ordered](iterable: Iterable[T], key: Callable[[T], K]) -> Iterator[tuple[K, Iterator[T]]]:
-4654 226 return _GroupByKey(iter(iterable), key).groups()
-4667 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-4671 392 count = len(args)
-4674 393 if count < 1:
-4676 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-4679 395 if count > 3:
-4681 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-4684 397 start: int | None = None if count == 1 else args[0]
-4685 398 stop: int | None = args[0] if count == 1 else args[1]
-4686 399 step: int | None = None if count < 3 else args[2]
-4687 400 if stop is not None and (stop < 0 or not _fits(stop)):
-4688 402 if stop == -1 or not _fits(stop):
-4691 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-4699 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-4704 405 first = 0 if start is None else start
-4705 406 by = 1 if step is None else step
-4706 407 if first < 0 or not _fits(first):
-4709 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-4714 409 if by < 1 or not _fits(by):
-4716 410 raise ValueError("Step for islice() must be a positive integer or None.")
-4720 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-4728 452 def _advance[T](it: Iterator[T]) -> bool:
-4735 453 for _ in it:
-4737 454 return True
-4740 455 return False
-4744 458 def _take[T](it: Iterator[T]) -> list[T]:
-4751 459 for x in it:
-4753 460 return [x]
-4756 461 return []
-4765 514 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-4772 516 if n < 0:
-4774 517 raise ValueError("n must be >= 0")
-4776 518 its: list[Iterator[T]] = []
-4777 519 if n > 0:
-4778 520 it = iter(iterable)
-4779 521 reader = _TeeData(it).reader()
-4781 523 copy = _copied(it, reader)
-4782 524 its.append(reader if copy is None else copy)
-4787 525 for _ in range(n - 1):
-4800 526 more = _copied(its[0], reader)
-4803 527 if more is not None:
-4804 528 its.append(more)
-4810 526 more = _copied(its[0], reader)
-4813 527 if more is not None:
-4814 528 its.append(more)
-4821 529 return _as_tuple(*its)
-4831 532 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-4833 535 return None
-4854 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-4860 588 if _size(repeat) < 0:
-4865 589 raise ValueError("repeat argument cannot be negative")
-4868 590 pools: list[list[T]] = []
-4869 591 for it in iterables:
-4871 592 pools.append([x for x in it])
-4880 593 return _product(pools, repeat)
-4885 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
-4891 632 return _product_2([x for x in a], [y for y in b])
-4912 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
-4919 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
-4948 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
-4955 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
-4994 664 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-5001 669 if r is not None:
-5002 670 _size(r)
-5004 671 pool = [x for x in iterable]
-5013 672 n = len(pool)
-5014 673 k = n if r is None else r
-5015 674 if k < 0:
-5017 675 raise ValueError("r must be non-negative")
-5019 676 return _permutations(pool, k)
-5026 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-5032 718 if _size(r) < 0:
-5037 719 raise ValueError("r must be non-negative")
-5040 720 return _combinations([x for x in iterable], r)
-5057 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-5064 751 if _size(r) < 0:
-5069 752 raise ValueError("r must be non-negative")
-5072 753 return _combinations_with_replacement([x for x in iterable], r)
+2518 613 result = [p[0] for p in pools]
+2533 614 while True:
+2535 615 yield _as_tuple(*result)
+2539 616 i = n - 1
+2540 617 while i >= 0:
+2541 618 pool = pools[i]
+2543 619 at[i] += 1
+2552 620 if at[i] < len(pool):
+2554 621 result[i] = pool[at[i]]
+2563 622 break
+2565 623 at[i] = 0
+2567 624 result[i] = pool[0]
+2576 625 i -= 1
+2578 626 if i < 0:
+2579 627 return
+2652 635 def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
+2696 636 for x in a:
+2701 637 for y in b:
+2707 638 yield (x, y)
+2758 645 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
+2812 646 for x in a:
+2817 647 for y in b:
+2822 648 for z in c:
+2828 649 yield (x, y, z)
+2887 656 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
+2947 657 for x in a:
+2952 658 for y in b:
+2957 659 for z in c:
+2962 660 for w in d:
+2968 661 yield (x, y, z, w)
+3035 679 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+3119 681 n = len(pool)
+3120 682 if r > n:
+3121 683 return
+3124 684 indices = [i for i in range(n)]
+3126 685 cycles = [n - i for i in range(r)]
+3142 686 result = [pool[k] for k in range(r)]
+3159 687 yield _as_tuple(*result)
+3163 688 while n:
+3164 689 found = False
+3165 690 for i in reversed(range(r)):
+3170 691 cycles[i] -= 1
+3179 692 if cycles[i] == 0:
+3181 693 moved = indices[i]
+3189 694 for k in range(i, n - 1):
+3197 695 indices[k] = indices[k + 1]
+3204 694 for k in range(i, n - 1):
+3205 696 indices[n - 1] = moved
+3209 697 cycles[i] = n - i
+3211 700 j = cycles[i]
+3213 701 swapped = indices[i]
+3220 702 indices[i] = indices[n - j]
+3226 703 indices[n - j] = swapped
+3229 704 for k in range(i, r):
+3237 705 result[k] = pool[indices[k]]
+3252 704 for k in range(i, r):
+3254 706 yield _as_tuple(*result)
+3259 707 found = True
+3260 708 break
+3263 709 if not found:
+3264 710 return
+3352 723 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+3414 724 n = len(pool)
+3415 725 if r > n:
+3416 726 return
+3419 727 indices = [i for i in range(r)]
+3421 728 result = [pool[i] for i in indices]
+3437 729 yield _as_tuple(*result)
+3441 730 while True:
+3442 731 found = -1
+3443 732 for i in reversed(range(r)):
+3450 733 if indices[i] != i + n - r:
+3456 734 found = i
+3457 735 break
+3460 736 if found < 0:
+3461 737 return
+3464 738 v = indices[found] + 1
+3469 739 for j in range(found, r):
+3476 740 indices[j] = v
+3481 741 result[j] = pool[v]
+3490 742 v += 1
+3492 739 for j in range(found, r):
+3494 743 yield _as_tuple(*result)
+3561 756 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+3631 757 n = len(pool)
+3632 758 if n == 0 and r > 0:
+3633 759 return
+3636 760 indices = [0 for _ in range(r)]
+3638 761 result = [pool[0] for _ in range(r)]
+3661 762 yield _as_tuple(*result)
+3665 763 while True:
+3666 764 found = -1
+3667 765 for i in reversed(range(r)):
+3674 766 if indices[i] != n - 1:
+3680 767 found = i
+3681 768 break
+3684 769 if found < 0:
+3685 770 return
+3688 771 v = indices[found] + 1
+3692 772 for j in range(found, r):
+3699 773 indices[j] = v
+3704 774 result[j] = pool[v]
+3714 772 for j in range(found, r):
+3716 775 yield _as_tuple(*result)
+3794 282 def grouper(self, id: int) -> Iterator[T]:
+3839 284 while self.id == id:
+3842 285 if not self.fresh and not self.advance():
+3848 286 return
+3851 287 if not self.same_key():
+3852 288 return
+3855 289 self.fresh = False
+3857 290 yield self.value[0]
+3909 267 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+3950 268 while True:
+3951 269 self.id += 1
+3952 271 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+3955 272 if not self.advance():
+3957 273 return
+3962 274 now = self.currkey[0]
+3968 275 if self.tgtkey:
+3969 276 self.tgtkey[0] = now
+3971 278 self.tgtkey.append(now)
+3973 279 self.same = True
+3975 280 yield (now, self.grouper(self.id))
+4024 331 def grouper(self, id: int) -> Iterator[T]:
+4071 333 while self.id == id:
+4074 334 if len(self.value) == 0 and not self.advance():
+4080 335 return
+4083 336 if not self.same_key():
+4084 337 return
+4088 338 v = self.value[0]
+4094 339 self.value = []
+4096 340 yield v
+4146 320 def groups(self) -> Iterator[tuple[K, Iterator[T]]]:
+4192 321 while True:
+4193 322 self.id += 1
+4194 324 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+4197 325 if not self.advance():
+4199 326 return
+4204 327 self.tgtkey = [self.currkey[0]]
+4210 328 self.same = True
+4212 329 yield (self.currkey[0], self.grouper(self.id))
+4265 563 def reader(self) -> Iterator[T]:
+4305 564 i = 0
+4309 565 while self.fill(i):
+4314 566 yield self.values[i]
+4323 567 i += 1
+4368 234 def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
+4370 235 self.it = it
+4371 236 self.key = key
+4372 237 self.value: list[T] = []     # (of one item from the first element on, its place written again)
+4373 238 self.fresh = False           # value holds an element that no group handed out
+4374 239 self.currkey: list[T] = []
+4375 240 self.tgtkey: list[T] = []
+4376 243 self.same = False
+4377 244 self.id = 0
+4381 246 def advance(self) -> bool:
+4400 247 for v in self.it:
+4403 248 if self.value:
+4404 249 self.value[0] = v
+4406 251 self.value.append(v)
+4408 252 self.fresh = True
+4409 253 k = self.key
+4410 254 now = v if k is None else k(v)
+4411 255 if self.currkey:
+4412 256 self.currkey[0] = now
+4414 258 self.currkey.append(now)
+4416 259 self.same = False
+4417 260 return True
+4420 261 return False
+4425 263 def same_key(self) -> bool:
+4427 265 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
+4431 267 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+4438 282 def grouper(self, id: int) -> Iterator[T]:
+4444 296 def __init__(self, it: Iterator[T], key: Callable[[T], K]) -> None:
+4446 297 self.it = it
+4447 298 self.key = key
+4448 299 self.value: list[T] = []
+4449 300 self.currkey: list[K] = []
+4450 301 self.tgtkey: list[K] = []
+4451 304 self.same = False
+4452 305 self.id = 0
+4456 307 def advance(self) -> bool:
+4460 308 got = _take(self.it)
+4461 309 if len(got) == 0:
+4462 310 return False
+4464 311 self.value = got
+4465 312 self.currkey = [self.key(got[0])]
+4466 313 self.same = False
+4467 314 return True
+4472 316 def same_key(self) -> bool:
+4474 318 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
+4478 320 def groups(self) -> Iterator[tuple[K, Iterator[T]]]:
+4485 331 def grouper(self, id: int) -> Iterator[T]:
+4491 542 def __init__(self, it: Iterator[T]) -> None:
+4493 543 self.it = it
+4494 544 self.values: list[T] = []
+4495 545 self.done = False
+4496 546 self.running = False
+4500 548 def fill(self, i: int) -> bool:
+4504 549 while len(self.values) <= i and not self.done:
+4505 550 if self.running:
+4507 551 raise RuntimeError("cannot re-enter the tee iterator")
+4510 552 self.running = True
+4512 553 try:
+4514 554 got = _take(self.it)
+l 4513 4516
+4517 556 self.running = False
+l 4517 4518
+4519 557 if len(got) == 0:
+4520 558 self.done = True
+4522 560 self.values.append(got[0])
+4526 561 return i < len(self.values)
+4530 563 def reader(self) -> Iterator[T]:
+4536 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+4538 44 return items
+4570 121 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+4576 139 if _size(n) < 1:
+4579 140 raise ValueError("n must be at least one")
+4581 141 return _batched(iter(iterable), n, strict)
+4594 208 def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
+4599 221 return _GroupBy(iter(iterable), key).groups()
+4605 224 def _snk_groupby_mixed[T, K: Ordered](iterable: Iterable[T], key: Callable[[T], K]) -> Iterator[tuple[K, Iterator[T]]]:
+4611 226 return _GroupByKey(iter(iterable), key).groups()
+4624 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+4628 392 count = len(args)
+4631 393 if count < 1:
+4633 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+4636 395 if count > 3:
+4638 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+4641 397 start: int | None = None if count == 1 else args[0]
+4642 398 stop: int | None = args[0] if count == 1 else args[1]
+4643 399 step: int | None = None if count < 3 else args[2]
+4644 400 if stop is not None and (stop < 0 or not _fits(stop)):
+4645 402 if stop == -1 or not _fits(stop):
+4648 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+4656 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+4661 405 first = 0 if start is None else start
+4662 406 by = 1 if step is None else step
+4663 407 if first < 0 or not _fits(first):
+4666 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+4671 409 if by < 1 or not _fits(by):
+4673 410 raise ValueError("Step for islice() must be a positive integer or None.")
+4677 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+4685 452 def _advance[T](it: Iterator[T]) -> bool:
+4692 453 for _ in it:
+4694 454 return True
+4697 455 return False
+4701 458 def _take[T](it: Iterator[T]) -> list[T]:
+4708 459 for x in it:
+4710 460 return [x]
+4713 461 return []
+4722 514 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+4729 516 if n < 0:
+4731 517 raise ValueError("n must be >= 0")
+4733 518 its: list[Iterator[T]] = []
+4734 519 if n > 0:
+4735 520 it = iter(iterable)
+4736 521 reader = _TeeData(it).reader()
+4738 523 copy = _copied(it, reader)
+4739 524 its.append(reader if copy is None else copy)
+4744 525 for _ in range(n - 1):
+4757 526 more = _copied(its[0], reader)
+4760 527 if more is not None:
+4761 528 its.append(more)
+4767 526 more = _copied(its[0], reader)
+4770 527 if more is not None:
+4771 528 its.append(more)
+4778 529 return _as_tuple(*its)
+4788 532 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+4790 535 return None
+4811 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+4817 588 if _size(repeat) < 0:
+4822 589 raise ValueError("repeat argument cannot be negative")
+4825 590 pools: list[list[T]] = []
+4826 591 for it in iterables:
+4828 592 pools.append([x for x in it])
+4837 593 return _product(pools, repeat)
+4842 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+4848 632 return _product_2([x for x in a], [y for y in b])
+4869 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
+4876 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
+4905 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+4912 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+4951 664 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+4958 669 if r is not None:
+4959 670 _size(r)
+4961 671 pool = [x for x in iterable]
+4970 672 n = len(pool)
+4971 673 k = n if r is None else r
+4972 674 if k < 0:
+4974 675 raise ValueError("r must be non-negative")
+4976 676 return _permutations(pool, k)
+4983 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+4989 718 if _size(r) < 0:
+4994 719 raise ValueError("r must be non-negative")
+4997 720 return _combinations([x for x in iterable], r)
+5014 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+5021 751 if _size(r) < 0:
+5026 752 raise ValueError("r must be non-negative")
+5029 753 return _combinations_with_replacement([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 67 71 n = start
 68 72 while True:
@@ -617,4 +617,4 @@ f 110 967 15 main
 972 73 return a if a > b else b
 976 76 def range_list(n: int) -> list[int]:
 980 77 return [i for i in range(n)]
-f 977 1005 76 range_list
+f 977 982 76 range_list

@@ -161,6 +161,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/infer_empty_for_optional.py::count": NARROWED_UNIONS,
     "tests/cases/infer_empty_for_optional.py::first": NARROWED_UNIONS,
     "tests/cases/infer_empty_for_optional.py::sizes": NARROWED_UNIONS,
+    "tests/cases/dynamic_same_items.py::typed": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.names": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.table": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_hints.py::Vec.__init__:self.tag": ANY_LOOKED_FOR,

@@ -159,9 +159,21 @@ Of dynamic code it rewrites two loops more:
   looked at once. It is lent one pair again and again, which reads the lists where they are (`dyn::loop_pairs`).
   *Precondition*: the loop's body is that statement alone, so nothing else sees the pair. Where the runtime is about to keep the key, or to run
   code of the program's (a key's `__eq__`, a `__missing__`), it makes the pair a tuple of its own and the slices copies first
-  (`before_own_code`); an argument that is no slice is read as it is at each step, as `zip` does. Tests: `tests/cases/dynamic_lent_pairs.py`.
+  (`before_own_code`); an argument that is no slice is read as it is at each step, as `zip` does.
+  Where the lists have a type (`list[int]`, `list[str]`, `list[bytes]`, `list[float]`) and the key is an `Any` made of the pair, they are lent as they
+  are too. Tests: `tests/cases/dynamic_lent_pairs.py`, `dynamic_lent_typed_pairs.py`.
 - **An item changed by a value.** `d[k] += v` is a read of the item, an addition and a store: they become one operation (`dyn::aug_item`), which looks
   the key up once. *Precondition*: `d` and `k` are locals or constants, the same in both, and reading `v` runs nothing.
+
+And of a class of the standard library's, a call that asks first whether it has anything to do:
+
+- **A call that may do nothing.** `log.debug("...", x)`, a statement, becomes `if log._snk_debug_on(): log.debug("...", x)`, so that a call that is to do nothing makes no
+  tuple of `*args` and no dict of `**kwargs`. *Precondition*: the method's whole body is an `if` of a method of `self` without parameters, the call makes
+  a tuple or a dict, and its arguments are locals, constants and displays of those, which run nothing. Not on the VM. Test: `tests/cases/std_logging.py`.
+
+Before the check, `Syntax.Held_ranges` takes a range out of its local in dynamic code: `times = range(n)`, read by nothing but one `for _ in times` of the
+same block, is the int `n` and `for _ in range(times)`, which counts on machine ints. What `range(n)` raises of an `n` that is no int is raised where
+it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 
 ### fuse (built)
 

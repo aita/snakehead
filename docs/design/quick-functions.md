@@ -38,7 +38,8 @@ Vec* Vec::normalized()
 ## How it is made
 
 An evaluator goes through the checked program (HIR) with values that say what is known of them: a machine int, a double, a bool, None, an object of a
-class, one of a family of classes, an object **made here**, a tuple made here, an `Any` not looked at yet. It is written in
+class, one of a family of classes, an object **made here**, a tuple made here, an `Any` not looked at yet. An `int | float` is taken as an `Any` that holds one of the two, an
+object of a union as one of a family of classes. It is written in
 continuation-passing style: at each `if` both ways are followed to the end of the function, and at a call the evaluation goes on in the callee's body. So
 
 - a call costs nothing, and the callee is compiled for what its arguments are at this place;
@@ -111,5 +112,8 @@ pyperformance, a Xeon at 2.6 GHz, clang 18, `--release`, the fastest call; "befo
 | scimark_monte_carlo, ms | 3.56 | 2 | 2.43 |
 | telco, ms | 21.8 | 8.45 | 10.7 |
 | richards, ms | 2.12 | 1.35 | 1.43 |
+
+Where the solver finds `int | float` for a name, the quick way is made too (`tests/cases/dynamic_number_unions_quick.py`). Programs that build their
+data from a mix of the two (2026-12-30, the fastest call, on another machine than the table's): raytrace 6.04 ms, PyPy 12.1; spectral_norm 2.87 ms, PyPy 6.14.
 
 Not all of it is the quick ways: raytrace has its lists with room, bpe_tokeniser its loop over pairs ([hir-opt.md](hir-opt.md)), telco its `Decimal`s of ints.

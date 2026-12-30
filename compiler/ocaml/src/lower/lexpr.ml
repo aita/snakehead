@@ -59,6 +59,7 @@ let rec fits_int (x : expr) =
 (* An item of a display that is a constant and no object of its own *)
 let rec constant_item (x : expr) = match x.e with
   | None_ | Int _ | Float _ | Bool _ -> true
+  | Neg { e = Int _ | Float _; _ } -> true
   | Widen y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
   | _ -> false
 
@@ -233,7 +234,9 @@ type ik =
 
 (* list(range(a, b, k)), checked as a comprehension whose loop appends its own variable: the body with one call of the
    runtime in the loop's place, snakehead::dyn::range_list where dynamic code tests first that a list can hold them
-   (Check.range_room: the bounds held, then the test) *)
+   (Check.range_room: the bounds held, then the test).
+   [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
+   the memory cannot hold ends the program. *)
 let listed_range (b : stmt list) (into : var) : stmt list option =
   let listed ~fails name a k z =
     (* (an int past 62 bits would be written as an Int) *)
@@ -245,13 +248,35 @@ let listed_range (b : stmt list) (into : var) : stmt list option =
     | Assign (c, { e = ListLit []; _ }), ForRange (v, a, z, k, [ { s = ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local c'; _ }; { e = Local v'; _ } ], _); _ }; _ } ])
       when c == into && c' == c && v' == v && c.vty = TList TInt && v.vty = TInt && not (c.boxed || v.boxed || wraps a) -> Some (a, z, k)
     | _ -> None in
+  let same (made : stmt) (s : stmt) = match made.s, s.s with
+    | Assign (c, { e = ListLit []; _ }), ForRange (v, { e = Int 0L; _ }, z, 1L, [ { s = ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local c'; _ }; x ], _); _ }; _ } ])
+      when c == into && c' == c && z.ty = TInt && constant_item x && not (c.boxed || v.boxed) ->
+      let name = cty into.vty ^ Shadow.same in
+      Some { made with s = Assign (into, Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "allocates a list") (CFunc name)) into.vty z.loc [ z; x ])) }
+    | _ -> None in
   match b with
+  | [ made; s ] when same made s <> None -> Option.map (fun s -> [ s ]) (same made s)
+  | [ made; ({ s = Assign _; _ } as p); ({ s = Assign _; _ } as q); ({ s = If _; _ } as room); s ] when same made s <> None ->
+    Option.map (fun s -> [ p; q; room; s ]) (same made s)
   | [ made; s ] ->
     Option.map (fun (a, z, k) -> [ { made with s = Assign (into, listed ~fails:false "snakehead::range_list" a k z) } ]) (loop made s)
   | [ made; { s = Assign (p, a); _ }; { s = Assign (q, z); _ }; { s = If _; _ }; s ] ->
     (match loop made s with
      | Some ({ e = Local p'; loc; _ }, { e = Local q'; _ }, k) when p' == p && q' == q && p.vname = Semantic.Context.Hidden.part "range_start" loc ->
        Some [ { made with s = Assign (into, listed ~fails:true "snakehead::dyn::range_list" a k z) } ]
+     | _ -> None)
+  | _ -> None
+
+(* ... of a comprehension whose statements stand before the one that takes its list (self.xs = [None for _ in range(n)]), at the start of a
+   block: what they become, and the rest of the block. A loop that the program wrote keeps its variable, which may be read after it. *)
+let listed_first (b : stmt list) : (stmt list * stmt list) option =
+  let loop (s : stmt) = match s.s with ForRange _ -> true | _ -> false in
+  match b with
+  | ({ s = Assign (into, { e = ListLit []; _ }); _ } as made) :: rest when Semantic.Context.Hidden.is_comp into.vname ->
+    let taken parts rest = Option.map (fun b -> (b, rest)) (listed_range (made :: parts) into) in
+    (match rest with
+     | s :: rest when loop s -> taken [ s ] rest
+     | p :: q :: room :: s :: rest when loop s -> taken [ p; q; room; s ] rest
      | _ -> None)
   | _ -> None
 

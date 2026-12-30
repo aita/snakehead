@@ -302,7 +302,7 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
             (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     bytes s = base64::_bytes_from_decode_data(data);  SNK_KEEP(s); SNK_CHECK(113);
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 32; i++) {
         // L116: rev[alphabet[i]] = i
@@ -926,7 +926,7 @@ bytes _85decode(bytes data, bytes alphabet, str name)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_2, (Int) k_to_2,
             (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) v, (str) value_2, (str) value_3);
 
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 85; i++) {
         // L337: rev[alphabet[i]] = i

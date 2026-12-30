@@ -1,69 +1,72 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-42 24 class DictBase:
+37 24 class _Nothing:
+51 31 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 g 35
-41 27 def __init__(self):
-46 28 self._snk_d = {}
-52 30 def _snk_held(self):
-57 31 return self._snk_d
-62 33 def __len__(self):
-76 34 return len(self._snk_d)
-85 36 def __iter__(self):
-90 37 return iter(self._snk_d)
-99 39 def __reversed__(self):
-104 40 return reversed(self._snk_d)
-113 42 def __contains__(self, key):
-127 43 return key in self._snk_d
-136 45 def __getitem__(self, key):
-163 46 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-186 48 def __missing__(self, key) -> object:   # (a subclass may give any value)
-191 49 raise KeyError(key)
-195 51 def __setitem__(self, key, value):
-200 52 self._snk_d[key] = value
-207 54 def __delitem__(self, key):
-212 55 del self._snk_d[key]
-219 57 def __eq__(self, other):
-242 58 if isinstance(other, DictBase):
-244 59 return self._snk_d == other._snk_held()
-254 60 if isinstance(other, dict):
-263 61 return self._snk_d == other
-270 62 return NotImplemented
-275 64 def keys(self):
-281 65 return self._snk_d.keys()
-290 67 def values(self):
-296 68 return self._snk_d.values()
-305 70 def items(self):
-311 71 return self._snk_d.items()
-320 73 def get(self, key, default=None):
-326 74 return self._snk_d.get(key, default)
-335 76 def setdefault(self, key, default=None):
-341 77 return self._snk_d.setdefault(key, default)
-350 79 def pop(self, key, *default):
-362 80 if default:
-365 81 return self._snk_d.pop(key, default[0])
-376 82 return self._snk_d.pop(key)
-384 84 def popitem(self):
-390 85 return self._snk_d.popitem()
-399 87 def clear(self):
-405 88 self._snk_d.clear()
-413 90 def update(self, /, *args, **kwds):
-421 91 self._snk_merge(self._snk_d, "update", args, kwds)
-427 93 def _snk_merge(self, d, what, args, kwds):
-431 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-438 95 if len(args) > 1:
-441 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-451 97 for other in args:
-454 98 _fill(d, other)
-460 99 for key in kwds:
-464 100 d[key] = kwds[key]
-476 103 def _fill(d, other):
-484 105 if isinstance(other, DictBase):
-486 106 d.update(other._snk_held())
-491 108 d.update(other)
-500 0 
-505 812 def update(self, other=(), /, **kwds):
-511 0 
+41 34 def __init__(self):
+46 35 self._snk_d = {}
+52 37 def _snk_held(self):
+57 38 return self._snk_d
+62 40 def __len__(self):
+76 41 return len(self._snk_d)
+85 43 def __iter__(self):
+90 44 return iter(self._snk_d)
+99 46 def __reversed__(self):
+104 47 return reversed(self._snk_d)
+113 49 def __contains__(self, key):
+127 50 return key in self._snk_d
+136 52 def __getitem__(self, key):
+141 53 value = self._snk_d.get(key, _nothing)
+149 54 return value if value is not _nothing else getattr(self, "__missing__")(key)
+164 56 def __missing__(self, key) -> object:   # (a subclass may give any value)
+169 57 raise KeyError(key)
+173 59 def __setitem__(self, key, value):
+178 60 self._snk_d[key] = value
+185 62 def __delitem__(self, key):
+190 63 del self._snk_d[key]
+197 65 def __eq__(self, other):
+220 66 if isinstance(other, DictBase):
+222 67 return self._snk_d == other._snk_held()
+232 68 if isinstance(other, dict):
+241 69 return self._snk_d == other
+248 70 return NotImplemented
+253 72 def keys(self):
+259 73 return self._snk_d.keys()
+268 75 def values(self):
+274 76 return self._snk_d.values()
+283 78 def items(self):
+289 79 return self._snk_d.items()
+298 81 def get(self, key, default=None):
+304 82 return self._snk_d.get(key, default)
+313 84 def setdefault(self, key, default=None):
+319 85 return self._snk_d.setdefault(key, default)
+328 87 def pop(self, key, *default):
+340 88 if default:
+343 89 return self._snk_d.pop(key, default[0])
+354 90 return self._snk_d.pop(key)
+362 92 def popitem(self):
+368 93 return self._snk_d.popitem()
+377 95 def clear(self):
+383 96 self._snk_d.clear()
+391 98 def update(self, /, *args, **kwds):
+399 99 self._snk_merge(self._snk_d, "update", args, kwds)
+405 101 def _snk_merge(self, d, what, args, kwds):
+409 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+416 103 if len(args) > 1:
+419 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+429 105 for other in args:
+432 106 _fill(d, other)
+438 107 for key in kwds:
+442 108 d[key] = kwds[key]
+454 111 def _fill(d, other):
+462 113 if isinstance(other, DictBase):
+464 114 d.update(other._snk_held())
+469 116 d.update(other)
+478 0 
+484 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+486 822 def update(self, other=(), /, **kwds):
+492 0 
 g 568
 g 571
 g 574

@@ -1380,8 +1380,47 @@ void copies()
 // L236: def until(n):
 Optional<Int> until(Int n)
 {
-    SNK_DEF("until", 236, Optional<Int>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            bool left_1 = false;
+            std::int64_t i_2 = 0;
+            while (true) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t i_3 = i_2;
+                bool left_2 = false;
+                for (std::int64_t i_4 = 0; i_4 < 3; i_4++) {
+                    if (py::quick_poll()) {
+                        left_2 = true;
+                        break;
+                    }
+                    const std::int64_t i_5 = i_4;
+                    if (i_5 == n_1) {
+                        return Optional<Int>{py::some, Int(n_1)};
+                    }
+                    continue;
+                }
+                if (left_2) {
+                    left_1 = true;
+                    break;
+                }
+                break;
+            }
+            if (left_1)
+                break;
+            const std::int64_t i_6 = i_2;
+            return Optional<Int>{py::nothing};
+        }
+    }
+    static constexpr py::Function fn_{"until", snk_file_, 236};
+    SNK_FRAME(Optional<Int>);
+    SNK_ENTER();
     while (true) {  SNK_POLL(237);
         for (std::int64_t i = 0; i < 3; i++) {
             if (py::small(i) == n) {

@@ -320,7 +320,8 @@ and lfor_any fx sx (s : stmt) (v : var) (over : expr) (b : stmt list) =
   let c = if over.ty = TAny then c else C.Call (C.Id "snakehead::box", [ c ]) in
   let pre, looped = match over.e with
     | Call (Builtin { bk = Dyn "builtin:loop_pairs"; _ }, xs, _) when List.length xs = 6 ->
-      let lowered = List.map (lexpr fx sx) xs in
+      (* (a list with a type is given as it is) *)
+      let lowered = List.map (fun (x : expr) -> lexpr fx sx (match x.e with Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> y | _ -> x)) xs in
       (List.concat_map fst lowered, C.Call (C.Id "snakehead::dyn::loop_pairs", List.map snd lowered))
     | _ -> (pre, C.Call (C.Id "snakehead::dyn::loop", [ c ])) in
   let loop = fresh fx "loop" in

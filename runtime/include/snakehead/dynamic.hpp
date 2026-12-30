@@ -2943,6 +2943,24 @@ SNK_NUM_COMPARE(ge, Ge, >=)
 #undef SNK_NUM_COMPARE
 #undef SNK_NUM_WORDS
 }  // namespace num
+
+// What the quick way through a function (compiler/ocaml/src/lower/twin.ml) has for an int | float: the Any of it, and back
+namespace dyn {
+SNAKEHEAD_INLINE Any quick_boxed(const Num& a) { return num::any(a); }
+SNAKEHEAD_INLINE Any quick_boxed(const num::MaybeNum& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : a.index() == 1 ? Any::of_int(*std::get_if<1>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<double>& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<Int>& a) { return a.index() == 0 ? Any::of_int(*std::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE bool quick_number(const Any& a) { return a.type() == &float_type || a.type() == &int_type; }
+SNAKEHEAD_INLINE Num quick_num(double a) { return Num(a); }
+SNAKEHEAD_INLINE Num quick_num(Int a) { return Num(a); }
+SNAKEHEAD_INLINE Num quick_num(const Any& a) { return num::of_any(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(double a) { return num::MaybeNum(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(Int a) { return num::MaybeNum(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(const Any& a)
+{
+    return a.is_none() ? num::MaybeNum(std::in_place_index<2>) : a.type() == &float_type ? num::MaybeNum(a.float_value()) : num::MaybeNum(a.int_value());
+}
+}  // namespace dyn
 }  // namespace snakehead
 
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
@@ -3066,6 +3084,15 @@ Any getslice(Any o, Any from, Any to, Any step);
 // o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
 void aug_item(Op op, Any o, Any key, Any v);
 void bump(Any d, Any key, Any v);
+// What stdlib/_dyn_vars.py asks: whether objects of x's class have a __dict__, as it found before (note_vars); whether a key of vars() is
+// one of the names that the library keeps for itself
+bool has_vars(Any x);
+void note_vars(Any x);
+bool own_names(Any d);
+Any known_vars(Any x);
+void note_ordered(Any x);
+bool module_is(Any cls, str name);
+bool set_vars(Any of, Any d);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
@@ -3102,7 +3129,8 @@ private:
     enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
-    friend Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
+    template <class A, class B>
+    friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
@@ -3127,10 +3155,20 @@ extern const Descriptor* const pairs_type;
 struct PairBounds {
     Any a_from, a_to, b_from, b_to;
 };
-Any pairs_over(Any a, Any b, const PairBounds& bounds);   // the lists by the pair, or zip()'s iterator; None: raised
-inline Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
+// One of the two: an Any, or a list that has a type
+struct PairSource {
+    Any any;
+    Object* of = nullptr;
+    const ListKind* kind = nullptr;
+};
+SNAKEHEAD_INLINE PairSource pair_source(const Any& a) { return {a}; }
+template <class T>
+SNAKEHEAD_INLINE PairSource pair_source(const list<T>& xs) { return {Any(), xs.object(), &list_kind<false, T>}; }
+Any pairs_over(const PairSource& a, const PairSource& b, const PairBounds& bounds);   // the lists by the pair, or zip()'s iterator; None: raised
+template <class A, class B>
+inline Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to)
 {
-    const Any over = pairs_over(a, b, PairBounds{a_from, a_to, b_from, b_to});
+    const Any over = pairs_over(pair_source(a), pair_source(b), PairBounds{a_from, a_to, b_from, b_to});
     Loop l;
     if (!over.is_none())
         l.of_ = over.type() == pairs_type ? Loop::Of::pairs : Loop::Of::iterator;

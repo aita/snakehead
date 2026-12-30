@@ -548,62 +548,83 @@ SNK_SMALL void Shape::init_(Vec* at, std::variant<double, Int> size)
 // L101: def hit(self, p):
 Any Disc::hit(Vec* p)
 {
-    SNK_DEF("hit", 101, Any);
-
-    Vec* value_1 = py::unset<Vec*>();
-    bool quick_1 = false;
-            SNK_ROOTS(this, p, value_1, (Any) tmp_1, (Vec*) d, (std::variant<double, Int>) tmp_3,
-                    (Any) snk_u, (Any) tmp_4);
-    if (!py::shadow::step_due()) {
-        while (!quick_1) {
-            const Any x_9 = p->x;
-            Vec* const at_5 = this->at;
-            const Any x_10 = at_5->x;
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const Any x_3 = p->x;
+            Vec* const at_2 = this->at;
+            const Any x_4 = at_2->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_13 = left_1 - right_1;
+            const Any y_3 = p->y;
+            const Any y_4 = at_2->y;
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_14 = left_2 - right_2;
+            const Any size_2 = py::dyn::quick_boxed(this->size);
             double left_3 = 0.0;
             double right_3 = 0.0;
-            if (!py::dyn::quick_floats(x_9, x_10, left_3, right_3))
+            if (!py::dyn::quick_floats(size_2, size_2, left_3, right_3))
                 break;
-            const double real_15 = left_3 - right_3;
-            const Any y_9 = p->y;
-            const Any y_10 = at_5->y;
-            double left_4 = 0.0;
-            double right_4 = 0.0;
-            if (!py::dyn::quick_floats(y_9, y_10, left_4, right_4))
-                break;
-            const double real_16 = left_4 - right_4;
-            value_1 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_15), py::box(real_16));
-            quick_1 = true;
-            break;
+            const double real_15 = left_3 * right_3;
+            const double real_16 = real_13 * real_13;
+            const double real_17 = real_14 * real_14;
+            const double real_18 = real_16 + real_17;
+            const double real_19 = real_15 - real_18;
+            return py::box(real_19);
         }
-        while (!quick_1) {
-            const Any x_11 = p->x;
-            Vec* const at_6 = this->at;
-            const Any x_12 = at_6->x;
+        while (true) {
+            const Any x_5 = p->x;
+            Vec* const at_3 = this->at;
+            const Any x_6 = at_3->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(x_5, x_6, sum_1))
+                break;
+            const Any y_5 = p->y;
+            const Any y_6 = at_3->y;
+            Any sum_2 = {};
+            if (!py::dyn::quick_sub(y_5, y_6, sum_2))
+                break;
+            const Any size_3 = py::dyn::quick_boxed(this->size);
             Any sum_3 = {};
-            if (!py::dyn::quick_sub(x_11, x_12, sum_3))
+            if (!py::dyn::quick_mul(size_3, size_3, sum_3))
                 break;
-            const Any y_11 = p->y;
-            const Any y_12 = at_6->y;
+            if (!py::dyn::quick_number(sum_3))
+                break;
             Any sum_4 = {};
-            if (!py::dyn::quick_sub(y_11, y_12, sum_4))
+            if (!py::dyn::quick_mul(sum_1, sum_1, sum_4))
                 break;
-            value_1 = py::quick_made<Vec, &Vec::x, &Vec::y>(sum_3, sum_4);
-            quick_1 = true;
-            break;
+            Any sum_5 = {};
+            if (!py::dyn::quick_mul(sum_2, sum_2, sum_5))
+                break;
+            Any sum_6 = {};
+            if (!py::dyn::quick_add(sum_4, sum_5, sum_6))
+                break;
+            Any sum_7 = {};
+            if (!py::dyn::quick_sub(sum_3, sum_6, sum_7))
+                break;
+            return sum_7;
         }
     }
-            SNK_KEEP(value_1); SNK_GC();
-    if (!quick_1) {
-        Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK(102);
-        Any tmp_2 = py::dyn::sub(p->y, this->at->y);  SNK_CHECK(102);
-        value_1 = py::init(py::make<Vec>(), tmp_1, tmp_2);  SNK_KEEP(value_1); SNK_DROP(tmp_1);
-    }
-    Vec* d = value_1;  SNK_KEEP(d);
+    static constexpr py::Function fn_{"hit", snk_file_, 101};
+    SNK_FRAME(Any);
+    SNK_ENTER();
+            SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (Vec*) d,
+                    (std::variant<double, Int>) tmp_3, (Any) snk_u, (Any) tmp_4);
+    // L102: d = Vec(p.x - self.at.x, p.y - self.at.y)
+    Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+    Any tmp_2 = py::dyn::sub(p->y, this->at->y);  SNK_KEEP(tmp_2); SNK_CHECK(102);
+    Vec* d = py::init(py::make<Vec>(), tmp_1, tmp_2);  SNK_KEEP(d);
     // L103: return self.size * self.size - d.dot(d)
     std::variant<double, Int> tmp_3 = py::num::mul(this->size, this->size);
             SNK_KEEP(tmp_3); SNK_CHECK(103);
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_3);
-            SNK_KEEP(snk_u); SNK_DROP(p, tmp_3, value_1); SNK_GC();
+            SNK_KEEP(snk_u); SNK_DROP(p, tmp_1, tmp_2, tmp_3); SNK_GC();
     Any tmp_4 = py::box(d);  SNK_KEEP(tmp_4); SNK_CHECK_GC(103);
     Any dot_1 = d->dot(tmp_4);  SNK_DROP(d, tmp_4); SNK_CHECK(103);
     Any tmp_5 = py::dyn::sub(snk_u, dot_1);  SNK_CHECK(103);
@@ -613,8 +634,72 @@ Any Disc::hit(Vec* p)
 // L107: def hit(self, p):
 Any Box::hit(Vec* p)
 {
-    SNK_DEF("hit", 107, Any);  SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (Any) snk_u);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_3 = p->x;
+            Vec* const at_2 = this->at;
+            const Any x_4 = at_2->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_4 = left_1 - right_1;
+            const double real_5 = std::fabs(real_4);
+            const Any size_1 = py::dyn::quick_boxed(this->size);
+            double real_6 = 0.0;
+            if (!py::dyn::quick_real(size_1, real_6))
+                break;
+            if (real_5 <= real_6) {
+                const Any y_1 = p->y;
+                const Any y_2 = at_2->y;
+                double left_2 = 0.0;
+                double right_2 = 0.0;
+                if (!py::dyn::quick_floats(y_1, y_2, left_2, right_2))
+                    break;
+                const double real_7 = left_2 - right_2;
+                const double real_8 = std::fabs(real_7);
+                const double real_9 = real_6 - real_8;
+                return py::box(real_9);
+            }
+            return Any();
+        }
+        while (true) {
+            const Any x_5 = p->x;
+            Vec* const at_3 = this->at;
+            const Any x_6 = at_3->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(x_5, x_6, sum_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(sum_1, n_1))
+                break;
+            const std::int64_t n_2 = n_1 < 0 ? 0 - n_1 : n_1;
+            const Any size_2 = py::dyn::quick_boxed(this->size);
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(n_2)), size_2, is_1))
+                break;
+            if (is_1) {
+                const Any y_3 = p->y;
+                const Any y_4 = at_3->y;
+                Any sum_2 = {};
+                if (!py::dyn::quick_sub(y_3, y_4, sum_2))
+                    break;
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(sum_2, n_3))
+                    break;
+                const std::int64_t n_4 = n_3 < 0 ? 0 - n_3 : n_3;
+                Any sum_3 = {};
+                if (!py::dyn::quick_sub(size_2, py::box(Int(n_4)), sum_3))
+                    break;
+                return sum_3;
+            }
+            return Any();
+        }
+    }
+    static constexpr py::Function fn_{"hit", snk_file_, 107};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (Any) snk_u);
     // L108: if abs(p.x - self.at.x) <= self.size:
     //           return self.size - abs(p.y - self.at.y)
     Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(108);
@@ -882,6 +967,67 @@ Any first(Any shapes, Any p)
                     const double real_6 = ratio_1 * real_1;
                     const double real_7 = ratio_1 * real_3;
                     const py::Descriptor* type_2 = s.type();
+                    if (type_2 == &Disc::descriptor) {
+                        Disc* const object_2 = py::dyn::as_a<Disc>(s);
+                        if (!py::dyn::quick_plain(object_2))
+                            break;
+                        Vec* const at_1 = object_2->at;
+                        const Any x_2 = at_1->x;
+                        double real_8 = 0.0;
+                        if (!py::dyn::quick_real(x_2, real_8))
+                            break;
+                        const double real_9 = real_6 - real_8;
+                        const Any y_2 = at_1->y;
+                        double real_10 = 0.0;
+                        if (!py::dyn::quick_real(y_2, real_10))
+                            break;
+                        const double real_11 = real_7 - real_10;
+                        const Any size_1 = py::dyn::quick_boxed(object_2->size);
+                        double real_12 = 0.0;
+                        if (!py::dyn::quick_real(size_1, real_12))
+                            break;
+                        const double real_13 = real_12 * real_12;
+                        if (!py::dyn::quick_product(real_13))
+                            break;
+                        const double real_14 = real_9 * real_9;
+                        const double real_15 = real_11 * real_11;
+                        const double real_16 = real_14 + real_15;
+                        const double real_17 = real_13 - real_16;
+                        value_1 = py::box(real_17);
+                        quick_1 = true;
+                        break;
+                    }
+                    if (type_2 == &Box::descriptor) {
+                        Box* const object_3 = py::dyn::as_a<Box>(s);
+                        if (!py::dyn::quick_plain(object_3))
+                            break;
+                        Vec* const at_2 = object_3->at;
+                        const Any x_3 = at_2->x;
+                        double real_18 = 0.0;
+                        if (!py::dyn::quick_real(x_3, real_18))
+                            break;
+                        const double real_19 = real_6 - real_18;
+                        const double real_20 = std::fabs(real_19);
+                        const Any size_2 = py::dyn::quick_boxed(object_3->size);
+                        double real_21 = 0.0;
+                        if (!py::dyn::quick_real(size_2, real_21))
+                            break;
+                        if (real_20 <= real_21) {
+                            const Any y_3 = at_2->y;
+                            double real_22 = 0.0;
+                            if (!py::dyn::quick_real(y_3, real_22))
+                                break;
+                            const double real_23 = real_7 - real_22;
+                            const double real_24 = std::fabs(real_23);
+                            const double real_25 = real_21 - real_24;
+                            value_1 = py::box(real_25);
+                            quick_1 = true;
+                            break;
+                        }
+                        value_1 = Any();
+                        quick_1 = true;
+                        break;
+                    }
                     if (type_2 == &Odd::descriptor) {
                         Odd* const object_4 = py::dyn::as_a<Odd>(s);
                         if (!py::dyn::quick_plain(object_4))
@@ -897,31 +1043,92 @@ Any first(Any shapes, Any p)
                     if (!py::dyn::quick_plain(object_5))
                         break;
                     const Any x_4 = object_5->x;
-                    double real_15 = 0.0;
-                    if (!py::dyn::quick_real(x_4, real_15))
+                    double real_26 = 0.0;
+                    if (!py::dyn::quick_real(x_4, real_26))
                         break;
-                    const double real_16 = real_15 * real_15;
-                    if (!py::dyn::quick_product(real_16))
+                    const double real_27 = real_26 * real_26;
+                    if (!py::dyn::quick_product(real_27))
                         break;
-                    const Any y_3 = object_5->y;
-                    double real_17 = 0.0;
-                    if (!py::dyn::quick_real(y_3, real_17))
+                    const Any y_4 = object_5->y;
+                    double real_28 = 0.0;
+                    if (!py::dyn::quick_real(y_4, real_28))
                         break;
-                    const double real_18 = real_17 * real_17;
-                    if (!py::dyn::quick_product(real_18))
+                    const double real_29 = real_28 * real_28;
+                    if (!py::dyn::quick_product(real_29))
                         break;
-                    const double real_19 = real_16 + real_18;
-                    if (!py::dyn::quick_sum(real_19))
+                    const double real_30 = real_27 + real_29;
+                    if (!py::dyn::quick_sum(real_30))
                         break;
-                    if (!(real_19 >= 0.0))
+                    if (!(real_30 >= 0.0))
                         break;
-                    const double root_2 = std::sqrt(real_19);
+                    const double root_2 = std::sqrt(real_30);
                     if (root_2 == 0.0)
                         break;
                     const double ratio_2 = 1.0 / root_2;
-                    const double real_20 = ratio_2 * real_15;
-                    const double real_21 = ratio_2 * real_17;
+                    const double real_31 = ratio_2 * real_26;
+                    const double real_32 = ratio_2 * real_28;
                     const py::Descriptor* type_3 = s.type();
+                    if (type_3 == &Disc::descriptor) {
+                        Disc* const object_6 = py::dyn::as_a<Disc>(s);
+                        if (!py::dyn::quick_plain(object_6))
+                            break;
+                        Vec* const at_3 = object_6->at;
+                        const Any x_5 = at_3->x;
+                        double real_33 = 0.0;
+                        if (!py::dyn::quick_real(x_5, real_33))
+                            break;
+                        const double real_34 = real_31 - real_33;
+                        const Any y_5 = at_3->y;
+                        double real_35 = 0.0;
+                        if (!py::dyn::quick_real(y_5, real_35))
+                            break;
+                        const double real_36 = real_32 - real_35;
+                        const Any size_3 = py::dyn::quick_boxed(object_6->size);
+                        double real_37 = 0.0;
+                        if (!py::dyn::quick_real(size_3, real_37))
+                            break;
+                        const double real_38 = real_37 * real_37;
+                        if (!py::dyn::quick_product(real_38))
+                            break;
+                        const double real_39 = real_34 * real_34;
+                        const double real_40 = real_36 * real_36;
+                        const double real_41 = real_39 + real_40;
+                        const double real_42 = real_38 - real_41;
+                        value_1 = py::box(real_42);
+                        quick_1 = true;
+                        break;
+                    }
+                    if (type_3 == &Box::descriptor) {
+                        Box* const object_7 = py::dyn::as_a<Box>(s);
+                        if (!py::dyn::quick_plain(object_7))
+                            break;
+                        Vec* const at_4 = object_7->at;
+                        const Any x_6 = at_4->x;
+                        double real_43 = 0.0;
+                        if (!py::dyn::quick_real(x_6, real_43))
+                            break;
+                        const double real_44 = real_31 - real_43;
+                        const double real_45 = std::fabs(real_44);
+                        const Any size_4 = py::dyn::quick_boxed(object_7->size);
+                        double real_46 = 0.0;
+                        if (!py::dyn::quick_real(size_4, real_46))
+                            break;
+                        if (real_45 <= real_46) {
+                            const Any y_6 = at_4->y;
+                            double real_47 = 0.0;
+                            if (!py::dyn::quick_real(y_6, real_47))
+                                break;
+                            const double real_48 = real_32 - real_47;
+                            const double real_49 = std::fabs(real_48);
+                            const double real_50 = real_46 - real_49;
+                            value_1 = py::box(real_50);
+                            quick_1 = true;
+                            break;
+                        }
+                        value_1 = Any();
+                        quick_1 = true;
+                        break;
+                    }
                     if (type_3 == &Odd::descriptor) {
                         Odd* const object_8 = py::dyn::as_a<Odd>(s);
                         if (!py::dyn::quick_plain(object_8))
@@ -944,31 +1151,94 @@ Any first(Any shapes, Any p)
                     Any sum_1 = {};
                     if (!py::dyn::quick_mul(x_13, x_13, sum_1))
                         break;
-                    const Any y_9 = object_17->y;
+                    const Any y_13 = object_17->y;
                     Any sum_2 = {};
-                    if (!py::dyn::quick_mul(y_9, y_9, sum_2))
+                    if (!py::dyn::quick_mul(y_13, y_13, sum_2))
                         break;
                     Any sum_3 = {};
                     if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
                         break;
-                    double real_57 = 0.0;
-                    if (!py::dyn::quick_real(sum_3, real_57))
+                    double real_99 = 0.0;
+                    if (!py::dyn::quick_real(sum_3, real_99))
                         break;
-                    if (!(real_57 >= 0.0))
+                    if (!(real_99 >= 0.0))
                         break;
-                    const double root_5 = std::sqrt(real_57);
+                    const double root_5 = std::sqrt(real_99);
                     if (root_5 == 0.0)
                         break;
                     const double ratio_5 = 1.0 / root_5;
-                    double real_58 = 0.0;
-                    if (!py::dyn::quick_real(x_13, real_58))
+                    double real_100 = 0.0;
+                    if (!py::dyn::quick_real(x_13, real_100))
                         break;
-                    const double real_59 = ratio_5 * real_58;
-                    double real_60 = 0.0;
-                    if (!py::dyn::quick_real(y_9, real_60))
+                    const double real_101 = ratio_5 * real_100;
+                    double real_102 = 0.0;
+                    if (!py::dyn::quick_real(y_13, real_102))
                         break;
-                    const double real_61 = ratio_5 * real_60;
+                    const double real_103 = ratio_5 * real_102;
                     const py::Descriptor* type_8 = s.type();
+                    if (type_8 == &Disc::descriptor) {
+                        Disc* const object_18 = py::dyn::as_a<Disc>(s);
+                        if (!py::dyn::quick_plain(object_18))
+                            break;
+                        Vec* const at_9 = object_18->at;
+                        const Any x_14 = at_9->x;
+                        double real_104 = 0.0;
+                        if (!py::dyn::quick_real(x_14, real_104))
+                            break;
+                        const double real_105 = real_101 - real_104;
+                        const Any y_14 = at_9->y;
+                        double real_106 = 0.0;
+                        if (!py::dyn::quick_real(y_14, real_106))
+                            break;
+                        const double real_107 = real_103 - real_106;
+                        const Any size_9 = py::dyn::quick_boxed(object_18->size);
+                        Any sum_4 = {};
+                        if (!py::dyn::quick_mul(size_9, size_9, sum_4))
+                            break;
+                        if (!py::dyn::quick_number(sum_4))
+                            break;
+                        const double real_108 = real_105 * real_105;
+                        const double real_109 = real_107 * real_107;
+                        const double real_110 = real_108 + real_109;
+                        double real_111 = 0.0;
+                        if (!py::dyn::quick_real(sum_4, real_111))
+                            break;
+                        const double real_112 = real_111 - real_110;
+                        value_1 = py::box(real_112);
+                        quick_1 = true;
+                        break;
+                    }
+                    if (type_8 == &Box::descriptor) {
+                        Box* const object_19 = py::dyn::as_a<Box>(s);
+                        if (!py::dyn::quick_plain(object_19))
+                            break;
+                        Vec* const at_10 = object_19->at;
+                        const Any x_15 = at_10->x;
+                        double real_113 = 0.0;
+                        if (!py::dyn::quick_real(x_15, real_113))
+                            break;
+                        const double real_114 = real_101 - real_113;
+                        const double real_115 = std::fabs(real_114);
+                        const Any size_10 = py::dyn::quick_boxed(object_19->size);
+                        double real_116 = 0.0;
+                        if (!py::dyn::quick_real(size_10, real_116))
+                            break;
+                        if (real_115 <= real_116) {
+                            const Any y_15 = at_10->y;
+                            double real_117 = 0.0;
+                            if (!py::dyn::quick_real(y_15, real_117))
+                                break;
+                            const double real_118 = real_103 - real_117;
+                            const double real_119 = std::fabs(real_118);
+                            const double real_120 = real_116 - real_119;
+                            value_1 = py::box(real_120);
+                            quick_1 = true;
+                            break;
+                        }
+                        value_1 = Any();
+                        quick_1 = true;
+                        break;
+                    }
                     if (type_8 == &Odd::descriptor) {
                         Odd* const object_20 = py::dyn::as_a<Odd>(s);
                         if (!py::dyn::quick_plain(object_20))
@@ -984,34 +1254,97 @@ Any first(Any shapes, Any p)
                     if (!py::dyn::quick_plain(object_21))
                         break;
                     const Any x_16 = object_21->x;
-                    Any sum_4 = {};
-                    if (!py::dyn::quick_mul(x_16, x_16, sum_4))
-                        break;
-                    const Any y_11 = object_21->y;
                     Any sum_5 = {};
-                    if (!py::dyn::quick_mul(y_11, y_11, sum_5))
+                    if (!py::dyn::quick_mul(x_16, x_16, sum_5))
                         break;
+                    const Any y_16 = object_21->y;
                     Any sum_6 = {};
-                    if (!py::dyn::quick_add(sum_4, sum_5, sum_6))
+                    if (!py::dyn::quick_mul(y_16, y_16, sum_6))
                         break;
-                    double real_69 = 0.0;
-                    if (!py::dyn::quick_real(sum_6, real_69))
+                    Any sum_7 = {};
+                    if (!py::dyn::quick_add(sum_5, sum_6, sum_7))
                         break;
-                    if (!(real_69 >= 0.0))
+                    double real_121 = 0.0;
+                    if (!py::dyn::quick_real(sum_7, real_121))
                         break;
-                    const double root_6 = std::sqrt(real_69);
+                    if (!(real_121 >= 0.0))
+                        break;
+                    const double root_6 = std::sqrt(real_121);
                     if (root_6 == 0.0)
                         break;
                     const double ratio_6 = 1.0 / root_6;
-                    double real_70 = 0.0;
-                    if (!py::dyn::quick_real(x_16, real_70))
+                    double real_122 = 0.0;
+                    if (!py::dyn::quick_real(x_16, real_122))
                         break;
-                    const double real_71 = ratio_6 * real_70;
-                    double real_72 = 0.0;
-                    if (!py::dyn::quick_real(y_11, real_72))
+                    const double real_123 = ratio_6 * real_122;
+                    double real_124 = 0.0;
+                    if (!py::dyn::quick_real(y_16, real_124))
                         break;
-                    const double real_73 = ratio_6 * real_72;
+                    const double real_125 = ratio_6 * real_124;
                     const py::Descriptor* type_9 = s.type();
+                    if (type_9 == &Disc::descriptor) {
+                        Disc* const object_22 = py::dyn::as_a<Disc>(s);
+                        if (!py::dyn::quick_plain(object_22))
+                            break;
+                        Vec* const at_11 = object_22->at;
+                        const Any x_17 = at_11->x;
+                        double real_126 = 0.0;
+                        if (!py::dyn::quick_real(x_17, real_126))
+                            break;
+                        const double real_127 = real_123 - real_126;
+                        const Any y_17 = at_11->y;
+                        double real_128 = 0.0;
+                        if (!py::dyn::quick_real(y_17, real_128))
+                            break;
+                        const double real_129 = real_125 - real_128;
+                        const Any size_11 = py::dyn::quick_boxed(object_22->size);
+                        Any sum_8 = {};
+                        if (!py::dyn::quick_mul(size_11, size_11, sum_8))
+                            break;
+                        if (!py::dyn::quick_number(sum_8))
+                            break;
+                        const double real_130 = real_127 * real_127;
+                        const double real_131 = real_129 * real_129;
+                        const double real_132 = real_130 + real_131;
+                        double real_133 = 0.0;
+                        if (!py::dyn::quick_real(sum_8, real_133))
+                            break;
+                        const double real_134 = real_133 - real_132;
+                        value_1 = py::box(real_134);
+                        quick_1 = true;
+                        break;
+                    }
+                    if (type_9 == &Box::descriptor) {
+                        Box* const object_23 = py::dyn::as_a<Box>(s);
+                        if (!py::dyn::quick_plain(object_23))
+                            break;
+                        Vec* const at_12 = object_23->at;
+                        const Any x_18 = at_12->x;
+                        double real_135 = 0.0;
+                        if (!py::dyn::quick_real(x_18, real_135))
+                            break;
+                        const double real_136 = real_123 - real_135;
+                        const double real_137 = std::fabs(real_136);
+                        const Any size_12 = py::dyn::quick_boxed(object_23->size);
+                        double real_138 = 0.0;
+                        if (!py::dyn::quick_real(size_12, real_138))
+                            break;
+                        if (real_137 <= real_138) {
+                            const Any y_18 = at_12->y;
+                            double real_139 = 0.0;
+                            if (!py::dyn::quick_real(y_18, real_139))
+                                break;
+                            const double real_140 = real_125 - real_139;
+                            const double real_141 = std::fabs(real_140);
+                            const double real_142 = real_138 - real_141;
+                            value_1 = py::box(real_142);
+                            quick_1 = true;
+                            break;
+                        }
+                        value_1 = Any();
+                        quick_1 = true;
+                        break;
+                    }
                     if (type_9 == &Odd::descriptor) {
                         Odd* const object_24 = py::dyn::as_a<Odd>(s);
                         if (!py::dyn::quick_plain(object_24))
