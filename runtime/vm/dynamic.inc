@@ -3873,8 +3873,19 @@ bool asked_getattr(Word v, std::string_view name, Word* out)
     return dunder(v, "__getattr__", &asked, 1, out);
 }
 
+bool range_attr(Word v, std::string_view name, Word* out)
+{
+    if (!is_range(v) || (name != "start" && name != "stop" && name != "step"))
+        return false;
+    const auto* const r = static_cast<const DynIter*>(v.p);
+    *out = box_int(name == "start" ? r->index : name == "stop" ? r->stop : r->step);
+    return true;
+}
+
 bool try_getattr(Word v, std::string_view name, Word* out)
 {
+    if (range_attr(v, name, out))
+        return true;
 #if SNAKEHEAD_VM_LOADING
     if (is_module(v))
         return module_getattr(v, name, out);
@@ -4147,10 +4158,8 @@ Word dyn_getattr(Word v, std::string_view name)
     }
     if (Word w; script_class(v) != nullptr && !exception_attr(v, name, &w) && asked_getattr(v, name, &w))
         return raised() ? Word() : w;
-    if (is_range(v) && (name == "start" || name == "stop" || name == "step")) {
-        const auto* r = static_cast<const DynIter*>(v.p);
-        return box_int(name == "start" ? r->index : name == "stop" ? r->stop : r->step);
-    }
+    if (Word w; range_attr(v, name, &w))
+        return w;
     if (Word w; exception_attr(v, name, &w) || function_attr(v, name, &w))
         return w;
     if (snakehead::Any r; snakehead::dyn::number_attr(to_any(v), name, r))

@@ -8008,7 +8008,7 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     if (type == "dict_keys" || type == "dict_items")
         return listed(" isdisjoint ");
     if (type == "range")
-        return listed(" count index start step stop ");
+        return listed(" count index ");
     if ((type == "function" || type == "method" || type == "builtin_function_or_method") && name == "__call__")
         return true;
     if (type == "generator" && listed(" close send throw "))
@@ -8157,8 +8157,17 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
 
 bool number_attr(const Any& x, std::string_view name, Any& out)
 {
-    if (is_array(x))
+    if (is_array(x) && name != "__hash__")
         return array_attribute(x, name, out);
+    if (is_range(x) && (name == "start" || name == "stop" || name == "step")) {
+        const RangeObj* const r = range_obj(x);
+        out = Any::of_int(name == "start" ? r->start : name == "stop" ? r->stop : r->step);
+        return true;
+    }
+    if (name == "__hash__")   // (None of a type whose objects cannot be hashed)
+        for (const std::string_view n : {"list", "dict", "set", "bytearray", "array", "dict_keys", "dict_items"})
+            if (type_name(x) == n)
+                return out = Any(), true;
     const bool whole = is_intlike(x);
     if (!whole && x.kind() != Kind::Float)
         return false;
@@ -9757,10 +9766,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return note_absent(x[0], name), raise_built(FaultKind::AttributeError, [&] {
                 return "type object '" + std::string(type_attr_name(x[0].type_value()).view()) + "' has no attribute '" + std::string(name) + "'";
             }), Any();
-        if (is_range(x[0]) && (name == "start" || name == "stop" || name == "step")) {
-            const RangeObj* rg = range_obj(x[0]);
-            return Any::of_int(name == "start" ? rg->start : name == "stop" ? rg->stop : rg->step);
-        }
+        if (is_range(x[0]) && (name == "start" || name == "stop" || name == "step"))
+            if (Any out; number_attr(x[0], name, out))
+                return out;
         if (is_bound(x[0]) && !name.starts_with("__"))
             return no_method_attribute(name), Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]) || (is_func(x[0]) && !name.starts_with("__")))

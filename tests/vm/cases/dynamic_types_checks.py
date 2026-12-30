@@ -40,3 +40,15 @@ for x in (1, None, [1], (1,), {1}):
     try: print(types.MappingProxyType(x))
     except TypeError as e: print(e)
 print(types.MappingProxyType({1: 2}), types.MappingProxyType("ab")[0])
+
+
+# (a range's three numbers are no methods, and what cannot be hashed has None for its __hash__)
+def ranges(r):
+    print(r.start, r.stop, r.step, type(r.start), callable(r.start), getattr(r, "stop"), hasattr(r, "step"), hasattr(r, "nothing"))
+    print(r.count(2), r.index(2), callable(getattr(r, "count")), type(r.count).__name__)
+
+
+ranges(range(3))
+ranges(range(2, 9, 3))
+for value in ([1], {1: 2}, {1}, bytearray(b"a"), {1: 2}.keys(), {1: 2}.items(), {1: 2}.values(), 1, "a", (1,), frozenset(), range(3)):
+    print(type(value).__name__, hasattr(value, "__hash__"), getattr(value, "__hash__") is None, value.__hash__ is None, callable(value.__hash__))
