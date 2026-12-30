@@ -1552,88 +1552,88 @@ f 118 164 6 loop
 f 168 202 12 walrus
 204 23 def g():
 209 24 return k
-f 205 218 23 g
-221 20 def closed(n):
-226 21 if n:
-231 22 k = 3.5
-234 23 def g():
-235 25 try:
-237 26 print(g())
-l 236 239
-241 28 print(type(e).__name__, e)
-l 240 243
-245 29 return g
-g 249
-250 29 return g
-f 222 252 20 closed
-255 32 def with_(b):
-260 33 import io
-274 34 if b:
-278 35 with io.StringIO() as f:
-283 36 w = 3
-l 281 285
-287 38 try:
-289 39 raise ValueError("x")
-l 288 290
-292 41 m = str(err)
-l 291 295
-297 42 try:
-299 43 print(w)
-l 298 308
-310 45 print(e)
-l 309 312
-313 46 try:
-315 47 print(m)
-l 314 324
-326 49 print(e)
-l 325 328
-f 256 329 32 with_
-332 52 def aug(n):
-337 53 if n > 1:
-342 54 t = 1
-345 55 t += 1
-354 56 return t
-f 333 362 52 aug
-365 59 def many(n):
-369 60 for a, (b, *c) in [(1, ("x", 2, 3.0))] * n:
-403 62 return a, b, c
-f 366 407 59 many
-410 72 def wh(n):
-414 73 while n:
-425 74 r = n
-426 75 n -= 1
-428 77 s = "e"
-430 78 return s, r
-f 411 432 72 wh
-435 0 
-462 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 468
-469 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 479
-480 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 491
-492 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 502
-503 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 513
-514 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 524
-525 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 536
-537 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 547
-548 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-580 82 for a in args:
-584 83 try:
-586 84 r = f(a)
-592 85 print(list(r) if f is gen else r if f is not closed else "g")
-g 604
-605 85 print(list(r) if f is gen else r if f is not closed else "g")
-g 623
-624 85 print(list(r) if f is gen else r if f is not closed else "g")
-l 585 638
-640 87 print(type(e).__name__, e)
-l 639 643
-650 88 print(loop(4) + 1, aug(5) + 1)
-f 436 653 1 <module>
-657 0 
+f 205 211 23 g
+214 20 def closed(n):
+219 21 if n:
+225 22 k = 3.5
+227 23 def g():
+228 25 try:
+230 26 print(g())
+l 229 232
+234 28 print(type(e).__name__, e)
+l 233 236
+238 29 return g
+g 241
+242 29 return g
+f 215 244 20 closed
+247 32 def with_(b):
+252 33 import io
+266 34 if b:
+270 35 with io.StringIO() as f:
+275 36 w = 3
+l 273 277
+279 38 try:
+281 39 raise ValueError("x")
+l 280 282
+284 41 m = str(err)
+l 283 287
+289 42 try:
+291 43 print(w)
+l 290 300
+302 45 print(e)
+l 301 304
+305 46 try:
+307 47 print(m)
+l 306 316
+318 49 print(e)
+l 317 320
+f 248 321 32 with_
+324 52 def aug(n):
+329 53 if n > 1:
+334 54 t = 1
+337 55 t += 1
+346 56 return t
+f 325 354 52 aug
+357 59 def many(n):
+361 60 for a, (b, *c) in [(1, ("x", 2, 3.0))] * n:
+395 62 return a, b, c
+f 358 399 59 many
+402 72 def wh(n):
+406 73 while n:
+416 74 r = n
+417 75 n -= 1
+419 77 s = "e"
+421 78 return s, r
+f 403 424 72 wh
+427 0 
+454 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 460
+461 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 471
+472 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 483
+484 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 494
+495 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 505
+506 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 516
+517 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 528
+529 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 539
+540 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+572 82 for a in args:
+576 83 try:
+578 84 r = f(a)
+584 85 print(list(r) if f is gen else r if f is not closed else "g")
+g 596
+597 85 print(list(r) if f is gen else r if f is not closed else "g")
+g 615
+616 85 print(list(r) if f is gen else r if f is not closed else "g")
+l 577 630
+632 87 print(type(e).__name__, e)
+l 631 635
+642 88 print(loop(4) + 1, aug(5) + 1)
+f 428 645 1 <module>
+649 0 

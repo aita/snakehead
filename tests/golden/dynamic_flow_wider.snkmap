@@ -496,38 +496,38 @@ f 1181 1231 222 copies
 1234 236 def until(n):
 1238 237 while True:
 1239 238 for i in range(3):
-1242 239 if i == n:
-1244 240 return n
-1247 242 break   # (it leaves the outer loop: the result may be None)
-1250 237 while True:
-f 1235 1251 236 until
-1254 245 def buffers():
-1261 246 b = bytearray(b"abc")
-1263 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
-1278 248 b += b"x"
-1280 249 show(until(1), until(5))
-1285 250 print(b, 98 in b, [q for q in b][-1], b.pop())
-f 1255 1293 245 buffers
-1296 0 
-1300 5 import copy
-1301 6 import functools
-1303 253 operators()
-1304 254 generators()
-1305 255 exceptions()
-1306 256 copies()
-1307 257 buffers()
-f 1297 1308 1 <module>
-1312 0 
-g 1497
-g 1500
-g 1503
-g 1506
-g 1509
-g 1512
-g 1527
-g 1544
-g 1547
-g 1564
-g 1567
-g 1570
-g 1618
+1240 239 if i == n:
+1241 240 return n
+1244 242 break   # (it leaves the outer loop: the result may be None)
+1246 237 while True:
+f 1235 1247 236 until
+1250 245 def buffers():
+1257 246 b = bytearray(b"abc")
+1259 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
+1274 248 b += b"x"
+1276 249 show(until(1), until(5))
+1281 250 print(b, 98 in b, [q for q in b][-1], b.pop())
+f 1251 1289 245 buffers
+1292 0 
+1296 5 import copy
+1297 6 import functools
+1299 253 operators()
+1300 254 generators()
+1301 255 exceptions()
+1302 256 copies()
+1303 257 buffers()
+f 1293 1304 1 <module>
+1308 0 
+g 1493
+g 1496
+g 1499
+g 1502
+g 1505
+g 1508
+g 1523
+g 1540
+g 1543
+g 1560
+g 1563
+g 1566
+g 1614

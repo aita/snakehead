@@ -42,9 +42,9 @@ class Part: heap
   field own: float | None
   def __init__(xs: Any) -> None: noalloc; escapes xs
 def copies() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-def until(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt; may allocate; escapes n
+def until(n: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
 def buffers() -> None: may raise IndexError, UnicodeDecodeError, MemoryError, ValueError, UnicodeEncodeError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, BaseException, KeyboardInterrupt; may allocate
 def Bag___iter__(self: Bag) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, BaseException, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface 68c71ce612d57bf00f52f42c4f798977
+cpp-interface 9ba8de7182e5c6b88818ef4ecb1c8fa5

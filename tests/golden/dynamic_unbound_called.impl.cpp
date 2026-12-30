@@ -23,13 +23,16 @@ constexpr const char* snk_file_ = "dynamic_unbound_called.py";
 // L5: def __repr__(self):
 str Shown::repr_()
 {
-    SNK_DEF_LEAF("__repr__", 5, str);
+    SNK_DEF("__repr__", 5, str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS((Any) tmp_1);
     // L6: return prefix + "shown"
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_called::snk_h_set_prefix, py::FaultKind::NameError,
-            "name 'prefix' is not defined"), 6);
-    return dynamic_unbound_called::prefix + "shown";
+            "name 'prefix' is not defined"), 6);  SNK_GC();
+    Any tmp_1 = py::dyn::add(dynamic_unbound_called::prefix, py::box(str("shown")));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(6);
+    return tmp_2;
 }
 
 // L8: def __lt__(self, other):
@@ -54,7 +57,7 @@ Any Shown::go()
     Any tmp_1 = py::box(dynamic_unbound_called::one);  SNK_KEEP(tmp_1);
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_called::snk_h_set_prefix, py::FaultKind::NameError,
             "name 'prefix' is not defined"), 12);  SNK_GC(); SNK_GC();
-    return py::box(list<Any>{tmp_1, py::box(dynamic_unbound_called::prefix)});
+    return py::box(list<Any>{tmp_1, dynamic_unbound_called::prefix});
 }
 
 // L15: def attempt(f, *a):
@@ -242,11 +245,13 @@ Any lambda_closure_9::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-            (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-            (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
 
+    dynamic_unbound_called::prefix = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unbound_called::snk_h_set_prefix = false;
+            SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
     // L26: things = {"s": Shown(), "f": keyed}
 
     Any snk_u = py::box(str("s"));  SNK_KEEP(snk_u); SNK_GC();
@@ -314,7 +319,7 @@ void snk_h_top()
     Any tmp_10 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("f")));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
     dynamic_unbound_called::attempt(tmp_10, tuple_of<Any>{py::box(Int(3))});  SNK_CHECK_GC(33);
-    dynamic_unbound_called::prefix = py::stored_global<str>("a ");
+    dynamic_unbound_called::prefix = py::stored_global<Any>(py::box(str("a ")));  SNK_GC();
     dynamic_unbound_called::snk_h_set_prefix = true;
     dynamic_unbound_called::factor = py::stored_global<Int>(-1);
     dynamic_unbound_called::snk_h_set_factor = true;

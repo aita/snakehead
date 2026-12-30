@@ -127,13 +127,15 @@ SNK_SMALL Any total(Any xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) held17, (Any) held17_2, (py::str) held17_3, (Any) tmp_9,
-            (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1, (Any) tmp_11,
-            (py::str) tmp_12, (Any) len_1, (Any) tmp_13, (Any) sum_1, (Any) len_2, (Any) tmp_14,
-            (Any) tmp_15, (Any) total_1, (Any) total_2, (Any) tmp_16, (Any) tmp_18, (Any) held42,
-            (Any) held42_2, (Any) str_1, (Any) held42_3);
 
+    dynamic_built_ins_rebound::input = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) held17, (Any) held17_2, (Any) held17_3,
+                    (Any) tmp_9, (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1,
+                    (Any) tmp_11, (py::str) tmp_12, (Any) len_1, (Any) tmp_13, (Any) sum_1,
+                    (Any) len_2, (Any) tmp_14, (Any) tmp_15, (Any) total_1, (Any) total_2,
+                    (Any) tmp_16, (Any) tmp_18, (Any) held42, (Any) held42_2, (Any) str_1,
+                    (Any) held42_3);
     // L0:
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,
@@ -208,14 +210,15 @@ void snk_h_top()
     dynamic_built_ins_rebound::tuple = py::stored_global<Any>(tmp_8);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_tuple = true;
     py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(5);
-    dynamic_built_ins_rebound::input = py::stored_global<py::str>("not read");
+    dynamic_built_ins_rebound::input = py::stored_global<Any>(py::box(py::str("not read")));
+            SNK_GC();
 
     // L17: print(kinds(1), conv(0), input)
     Any held17 = dynamic_built_ins_rebound::kinds(1);  SNK_KEEP(held17); SNK_CHECK(17);
 
     Any held17_2 = dynamic_built_ins_rebound::conv(0);  SNK_KEEP(held17_2); SNK_CHECK(17);
 
-    py::str held17_3 = dynamic_built_ins_rebound::input;  SNK_KEEP(held17_3);
+    Any held17_3 = dynamic_built_ins_rebound::input;  SNK_KEEP(held17_3);
 
     py::print_in_turn(held17, held17_2, held17_3);  SNK_CHECK_GC(17);
     // L18: max = min

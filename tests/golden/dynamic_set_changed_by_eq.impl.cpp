@@ -153,11 +153,12 @@ void main()
     static constinit const py::dyn::Site site_add_3{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
     big->value = py::stored<Any>(big, py::dyn::unbound());
+    Any act = py::dyn::unbound();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any acts = py::dyn::unbound();
     Any r = py::dyn::unbound();
-            SNK_ROOTS(big, s, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Any) snk_u,
+            SNK_ROOTS(big, s, act, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Any) snk_u,
                     (Int) tmp_3, (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (K*) x);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);
@@ -204,9 +205,10 @@ void main()
         return py::of_rows<list<str>>(snk_rows_);
     }();  SNK_KEEP(ops);
     for (str op : ops) {  SNK_KEEP(op); SNK_GC_POLL(29);
-        for (std::int64_t act = 0; act < 4; ) {  SNK_GC_POLL(30);
-            const std::int64_t act_end_1 = py::range_block_end(act, 4, 1);
-            for (; act < act_end_1; act++) {  SNK_GC();
+        for (std::int64_t _dyn_act_30_8 = 0; _dyn_act_30_8 < 4; ) {  SNK_GC_POLL(30);
+            const std::int64_t _dyn_act_30_8_end_1 = py::range_block_end(_dyn_act_30_8, 4, 1);
+            for (; _dyn_act_30_8 < _dyn_act_30_8_end_1; _dyn_act_30_8++) {  SNK_GC();
+                act = py::box(Int(_dyn_act_30_8));  SNK_KEEP(act);
                 Any comp_2 = py::dyn::empty_set();  SNK_KEEP(comp_2); SNK_CHECK(31);
                 for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(31);
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
@@ -255,8 +257,7 @@ void main()
                         });  SNK_KEEP(tmp_7); SNK_CHECK(33);
                 acts = py::box(list<Any>{tmp_4, tmp_5, tmp_6, tmp_7});  SNK_KEEP(acts);
                 // L34: ACT[:] = [acts[act]]
-                Any tmp_8 = py::dyn::getitem(acts, py::box(Int(act)));
-                        SNK_KEEP(tmp_8); SNK_CHECK(34);
+                Any tmp_8 = py::dyn::getitem(acts, act);  SNK_KEEP(tmp_8); SNK_CHECK(34);
                 Any snk_u_1 = py::box(list<Any>{tmp_8});  SNK_KEEP(snk_u_1);
                 py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(), snk_u_1);
                         SNK_CHECK(34);

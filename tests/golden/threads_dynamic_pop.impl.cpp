@@ -390,24 +390,30 @@ void main()
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_start_2{"start"};
     static constinit const py::dyn::Site site_join_2{"join"};
+    Any k = py::dyn::unbound();
     Any threads = py::dyn::unbound();
     Any t;
-            SNK_ROOTS(threads, t, (list<Any>) comp, (fn<void()>) _call1_1,
-                    (::snk::threading::Thread*) thread_1, (py::dyn::Loop) loop_1,
-                    (py::dyn::Loop) loop_2, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (list<Any>) comp_2, (fn<void()>) _call1_2, (::snk::threading::Thread*) thread_2,
-                    (py::dyn::Loop) loop_3, (py::dyn::Loop) loop_4, (list<Any>) comp_3,
-                    (py::shadow::ErasedWide) held, (Any) x, (Any) held79_2);
-    for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(67);
-        const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
-        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_ROOTS(k, threads, t, (list<Any>) comp, (fn<void(Any)>) function,
+                    (fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1,
+                    (py::dyn::Loop) loop_1, (py::dyn::Loop) loop_2, (Int) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (list<Any>) comp_2, (fn<void()>) _call1_2,
+                    (::snk::threading::Thread*) thread_2, (py::dyn::Loop) loop_3,
+                    (py::dyn::Loop) loop_4, (list<Any>) comp_3, (py::shadow::ErasedWide) held,
+                    (Any) x, (Any) held79_2);
+    for (std::int64_t _dyn_k_67_4 = 0; _dyn_k_67_4 < 5; ) {  SNK_GC_POLL(67);
+        const std::int64_t _dyn_k_67_4_end_1 = py::range_block_end(_dyn_k_67_4, 5, 1);
+        for (; _dyn_k_67_4 < _dyn_k_67_4_end_1; _dyn_k_67_4++) {  SNK_GC();
+            k = py::box(Int(_dyn_k_67_4));  SNK_KEEP(k);
             list<Any> comp;  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(68);
                 const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
                     // L68: [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
-                    fn<void()> _call1_1 = ::snk::threading::_call1<Any>(threads_dynamic_pop::work,
-                            py::box(k < 4 ? py::small(k) : py::small(i)));  SNK_KEEP(_call1_1);
+                    fn<void(Any)> function = threads_dynamic_pop::work;  SNK_KEEP(function);
+                    bool tmp_1 = py::dyn::lt(k, py::box(Int(4)));  SNK_CHECK(68);
+                    Any a = tmp_1 ? k : py::box(Int(i));
+                    fn<void()> _call1_1 = ::snk::threading::_call1<Any>(function, a);
+                            SNK_KEEP(_call1_1); SNK_DROP(function);
                     ::snk::threading::Thread* thread_1 =
                             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
                             Optional<str>{py::nothing}, "work");
@@ -431,23 +437,24 @@ void main()
             }
                     SNK_KEEP(t); SNK_CHECK(71);
             // L73: print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-            Int tmp_1 = py::dyn::len(py::load_global(threads_dynamic_pop::ITEMS));
-                    SNK_KEEP(tmp_1); SNK_CHECK(73);
-            Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            Int tmp_2 = py::dyn::len(py::load_global(threads_dynamic_pop::ITEMS));
+                    SNK_KEEP(tmp_2); SNK_CHECK(73);
+            Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_2); SNK_CHECK(73);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted/key",
-                    {py::load_global(threads_dynamic_pop::ITEMS), tmp_2});
-                    SNK_KEEP(tmp_3); SNK_DROP(loop_1, loop_2, comp, tmp_2); SNK_CHECK(73);
-            bool tmp_4 = py::dyn::eq(tmp_3, py::box(py::load_global(threads_dynamic_pop::ALL)));
-                    SNK_DROP(tmp_3); SNK_CHECK(73);
-            py::print(k, tmp_1, tmp_4);  SNK_CHECK(73);
+                     return f(a[0]); });  SNK_KEEP(tmp_3); SNK_CHECK(73);
+            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted/key",
+                    {py::load_global(threads_dynamic_pop::ITEMS), tmp_3});
+                    SNK_KEEP(tmp_4); SNK_DROP(loop_1, loop_2, comp, tmp_3); SNK_CHECK(73);
+            bool tmp_5 = py::dyn::eq(tmp_4, py::box(py::load_global(threads_dynamic_pop::ALL)));
+                    SNK_DROP(tmp_4); SNK_CHECK(73);
+            py::print(k, tmp_2, tmp_5);  SNK_CHECK(73);
         }
     }
+            SNK_DROP(k);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu74_14 = 0; ZuZu74_14 < 4; ) {  SNK_GC_POLL(74);
         const std::int64_t ZuZu74_14_end_1 = py::range_block_end(ZuZu74_14, 4, 1);
@@ -484,8 +491,8 @@ void main()
     {
         auto held = py::load_global(threads_dynamic_pop::EQUAL);  SNK_KEEP(held);
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(79);
-            bool tmp_5 = py::dyn::ne(x, py::box(str("other")));  SNK_CHECK(79);
-            if (tmp_5) {
+            bool tmp_6 = py::dyn::ne(x, py::box(str("other")));  SNK_CHECK(79);
+            if (tmp_6) {
                 comp_3.append(x);  SNK_CHECK(79);
             }
         }

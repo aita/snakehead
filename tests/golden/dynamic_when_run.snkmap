@@ -6,29 +6,29 @@ file dynamic_when_run.impl.cpp dynamic_when_run.py
 f 32 40 9 p
 43 13 def ip(x, e):
 47 14 x **= e
-49 15 return x
-f 44 51 13 ip
-54 18 def code(f):
-61 19 try:
-62 20 f()
-l 62 63
-65 22 return e.code
-l 64 68
-69 19 try:
-f 55 72 18 code
-75 25 def a():
-80 26 raise SystemExit((1, 2))
-f 76 82 25 a
-85 29 def b():
-90 30 raise SystemExit([3])
-f 86 91 29 b
-94 33 def c():
-99 34 sys.exit(4)
-f 95 100 33 c
-103 37 def d():
-108 38 raise SystemExit
-f 104 109 37 d
-112 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-151 42 print(code(a), code(b), code(c), code(d))
-f 113 157 1 <module>
-161 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+48 15 return x
+f 44 49 13 ip
+52 18 def code(f):
+59 19 try:
+60 20 f()
+l 60 61
+63 22 return e.code
+l 62 66
+67 19 try:
+f 53 70 18 code
+73 25 def a():
+78 26 raise SystemExit((1, 2))
+f 74 80 25 a
+83 29 def b():
+88 30 raise SystemExit([3])
+f 84 89 29 b
+92 33 def c():
+97 34 sys.exit(4)
+f 93 98 33 c
+101 37 def d():
+106 38 raise SystemExit
+f 102 107 37 d
+110 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+146 42 print(code(a), code(b), code(c), code(d))
+f 111 152 1 <module>
+156 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))

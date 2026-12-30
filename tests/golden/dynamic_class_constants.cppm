@@ -128,7 +128,7 @@ struct Itself : Object {
     Any dyn_attrs_{};
 
     // L85: def spend(self):
-    Int spend();
+    Any spend();
 
     void trace_fields(py::Tracer& t) const;
 };

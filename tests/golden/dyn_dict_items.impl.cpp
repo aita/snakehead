@@ -409,35 +409,50 @@ void grown()
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any d = py::dyn::unbound();
-            SNK_ROOTS(d, (Any) tmp_1, (Int) total, (Any) tmp_2, (Any) e, (Any) held116,
+    Any i = py::dyn::unbound();
+            SNK_ROOTS(d, i, (Any) snk_u, (str) tmp_1, (Any) tmp_2, (Any) tmp_4, (str) tmp_5,
+                    (Int) total, (Any) tmp_7, (Any) tmp_8, (str) tmp_9, (Any) e, (Any) held116,
                     (Int) held116_2, (Any) held116_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(104);
-    std::int64_t i;
-    for (std::int64_t i = 0; i < 240; i++) {  SNK_GC();
-        py::dyn::setitem(d, py::box(py::format("w", i)), py::box(list<Any>{py::box(Int(i))}));
-                SNK_CHECK(106);
-        if (py::mod64(i, 3) == 0) {
+    for (std::int64_t _dyn_i_105_4 = 0; _dyn_i_105_4 < 240; _dyn_i_105_4++) {  SNK_GC();
+        i = py::box(Int(_dyn_i_105_4));  SNK_KEEP(i);
+        // L106: d["w" + str(i)] = [i]
+        Any snk_u = py::box(list<Any>{i});  SNK_KEEP(snk_u);
+        str tmp_1 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_1); SNK_CHECK(106);
+        Any snk_u_1 = py::box("w" + tmp_1);  SNK_DROP(tmp_1);
+        py::dyn::setitem(d, snk_u_1, snk_u);  SNK_DROP(snk_u); SNK_CHECK(106);
+        // L107: if i % 3 == 0:
+        //           d[i] = d["w" + str(i // 2)]
+        Any tmp_2 = py::dyn::mod(i, py::box(Int(3)));  SNK_KEEP(tmp_2); SNK_CHECK(107);
+        bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK(107);
+        if (tmp_3) {
             // L108: d[i] = d["w" + str(i // 2)]
-            Any tmp_1 = py::dyn::getitem(d, py::box(py::format("w", py::floordiv64(i, 2))));
-                    SNK_KEEP(tmp_1); SNK_CHECK(108);
-            py::dyn::setitem(d, py::box(Int(i)), tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(108);
+            Any tmp_4 = py::dyn::floordiv(i, py::box(Int(2)));  SNK_KEEP(tmp_4); SNK_CHECK(108);
+            str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));
+                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(108);
+            Any tmp_6 = py::dyn::getitem(d, py::box("w" + tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(108);
+            py::dyn::setitem(d, i, tmp_6);  SNK_CHECK(108);
         }
     }
     Int total = 0;  SNK_KEEP(total);
-    for (std::int64_t i = 0; i < 240; i += 3) {  SNK_GC();
+    for (std::int64_t _dyn_i_110_4 = 0; _dyn_i_110_4 < 240; _dyn_i_110_4 += 3) {  SNK_GC();
+        i = py::box(Int(_dyn_i_110_4));  SNK_KEEP(i);
         // L111: d[i].append(1)
-        Any tmp_2 = py::dyn::getitem(d, py::box(Int(i)));  SNK_KEEP(tmp_2); SNK_CHECK(111);
-        py::dyn::callmethod(site_append_1, tmp_2, {py::box(Int(1))});
-                SNK_DROP(tmp_2); SNK_CHECK(111);
+        Any tmp_7 = py::dyn::getitem(d, i);  SNK_KEEP(tmp_7); SNK_CHECK(111);
+        py::dyn::callmethod(site_append_1, tmp_7, {py::box(Int(1))});
+                SNK_DROP(tmp_7); SNK_CHECK(111);
         // L112: total += len(d["w" + str(i // 2)])
-        Any tmp_3 = py::dyn::getitem(d, py::box(py::format("w", py::floordiv64(i, 2))));
-                SNK_CHECK(112);
-        Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(112);
-        total += tmp_4;  SNK_KEEP(total);
+        Any tmp_8 = py::dyn::floordiv(i, py::box(Int(2)));  SNK_KEEP(tmp_8); SNK_CHECK(112);
+        str tmp_9 = py::dyn::as_str(py::dyn::str_text(tmp_8));
+                SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(112);
+        Any tmp_10 = py::dyn::getitem(d, py::box("w" + tmp_9));  SNK_DROP(tmp_9); SNK_CHECK(112);
+        Int tmp_11 = py::dyn::len(tmp_10);  SNK_CHECK(112);
+        total += tmp_11;  SNK_KEEP(total);
     }
+            SNK_DROP(i);
     // L113: print(len(d), total)
-    Int tmp_5 = py::dyn::len(d);  SNK_CHECK(113);
-    py::print(tmp_5, total);  SNK_CHECK_GC(113);
+    Int tmp_12 = py::dyn::len(d);  SNK_CHECK(113);
+    py::print(tmp_12, total);  SNK_CHECK_GC(113);
     Any e = py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(e); SNK_CHECK(114);
     py::dyn::callmethod(site_clear_1, d, {});  SNK_CHECK(115);
     // L116: print(lookup(d, "w1"), len(e), e["w1"])

@@ -10,9 +10,9 @@ class Other: heap
   field v: Any
   def __init__(v: Any) -> None: noalloc; escapes v
 class N: heap
-  field v: int
+  field v: Any
   field nx: N | None
-  def __init__(v: int, nx: N | None) -> None: noalloc; escapes v, nx
+  def __init__(v: int, nx: N | None) -> None: may raise RecursionError; noalloc; escapes v, nx
   def __repr__() -> str: may raise RecursionError; may allocate
 class Sink: heap
   field text: Any
@@ -35,9 +35,9 @@ def words() -> str: noalloc
 def numbers() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
 def iterators() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def used(x: N | None) -> bool: noalloc
-def walrus() -> None: may raise AttributeError, UnicodeEncodeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def walrus() -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 99da0e730f6e9012057754d7072e2280
+cpp-interface 2350930de990f85d69d473fedd856a2b

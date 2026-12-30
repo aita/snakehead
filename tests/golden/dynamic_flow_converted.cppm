@@ -29,23 +29,27 @@ export namespace snk::dynamic_flow_converted {
 
 inline constexpr const char* snk_file_ = "dynamic_flow_converted.py";
 
+struct Leaf;
 struct Queue;
-template <class T> Queue* start(T state_, Any work);
-template <> inline Queue* start<Int>(Int state_, Any work);
-template <> inline Queue* start<bool>(bool state_, Any work);
+template <class T> Queue* start(T state_, Leaf* work);
+template <> inline Queue* start<Int>(Int state_, Leaf* work);
+template <> inline Queue* start<bool>(bool state_, Leaf* work);
 Any held_in(Any d);
 
 // L7: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any key{};
+    Int key{};
     Any value{};
-    Any next{};
+    py::member<Node> next{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L8: def __init__(self, key, value):
-    SNK_SMALL void init_(Any key, Any value);
+    SNK_SMALL void init_(Int key, Int value);
 
     // L7: class Node:
     SNK_SMALL str repr_();
@@ -68,13 +72,13 @@ struct Leaf : Node {
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any first{};
+    py::member<Node> first{};
     Any state_{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any first, Any state_);
+    SNK_SMALL void init_(Leaf* first, Any state_);
 
-    Any add(Node* node);
+    Node* add(Node* node);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -96,22 +100,22 @@ struct Even : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyndef_with_defaultZd_k{};
 inline Any NO_NODE{};
-inline Int snk_u_Zudyndef_with_defaultZd_k{};
 
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Int state_, Any work);
 
-template <class T> SNK_SMALL Queue* start(T state_, Any work);
+template <class T> SNK_SMALL Queue* start(T state_, Leaf* work);
 
-template <> inline Queue* start<Int>(Int state_, Any work)
+template <> inline Queue* start<Int>(Int state_, Leaf* work)
 {
     SNK_DEF("start", 53, Queue*);
 
     return py::init(py::make<Queue>(), work, py::box(state_));
 }
 
-template <> inline Queue* start<bool>(bool state_, Any work)
+template <> inline Queue* start<bool>(bool state_, Leaf* work)
 {
     SNK_DEF("start", 53, Queue*);
 
@@ -125,10 +129,10 @@ Any pick(Int n);
 SNK_SMALL Any scale(Any x);
 
 // L65: def chain(items):
-Any chain(list<Int> items);
+Node* chain(list<Int> items);
 
 // L74: def first_of(n):
-SNK_SMALL Any first_of(Any n);
+SNK_SMALL Node* first_of(Int n);
 
 // L78: def three():
 SNK_SMALL Int three();
@@ -148,8 +152,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, NO_NODE);
     py::trace(tracer, snk_u_Zudyndef_with_defaultZd_k);
+    py::trace(tracer, NO_NODE);
 }
 
 // dynamic_flow_converted.py's top, which the initialisation runs.
@@ -159,7 +163,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L19: NO_NODE = None class Queue:
+// L0: """Values that come out of dynamic code and go to names that were seen with one type: ints
+//         and bools and floats stay what they are, an object stays the same object, and None is
+//         None.""" class Node:
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_converted

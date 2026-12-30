@@ -47,7 +47,7 @@ struct Lid : Box {
 };
 
 // L16: def same(a, b):
-SNK_SMALL bool same(Any a, Any b);
+SNK_SMALL Any same(Any a, Any b);
 
 // L20: def other(a, b):
 SNK_SMALL bool other(Any a, Any b);

@@ -43,7 +43,9 @@ SNK_SMALL void Other::init_(Any v)
 // L28: def __init__(self, v, nx):
 SNK_SMALL void N::init_(Int v, N* nx)
 {
-    this->v = py::stored<Int>(this, v);
+    SNK_DEF("__init__", 28, void);
+
+    this->v = py::stored<Any>(this, py::box(v));
     this->nx = nx;
 }
 
@@ -389,26 +391,38 @@ void walrus()
 {
     SNK_DEF("walrus", 121, void);
 
-    N* x = py::init(py::make<N>(), 1, py::init(py::make<N>(), 0, nullptr));  SNK_ROOTS(x, (N*) y);
+    // L122: x = N(1, N(0, None))
+    N* n_1 = py::init(py::make<N>(), 0, nullptr);  SNK_CHECK(122);
+    N* x = py::init(py::make<N>(), 1, n_1);  SNK_CHECK(122);  SNK_ROOTS(x, (N*) y);
     // L123: if x is not None and ((x := x.nx) is None or x.v) and used(x):
     //           show(a_node(x))
     if (x != py::none) {
         SNK_REQUIRE(py::not_none_attr_ok(x, "nx"), 123);
         x = py::not_none(x)->nx;  SNK_KEEP(x);
-        if ((x == py::none || x->v != 0) && dynamic_flow_proofs::used(x)) {
+        bool or_1 = x == py::none;
+        if (!or_1) {
+            bool tmp_1 = py::dyn::truth(x->v);  SNK_CHECK_GC(123);
+            or_1 = tmp_1;
+        }
+        if (or_1 && dynamic_flow_proofs::used(x)) {
             dynamic_flow_proofs::show(py::box(dynamic_flow_proofs::a_node(x)));  SNK_CHECK_GC(124);
         }
     }
     dynamic_flow_proofs::show(py::box(
             py::type_attr_name(py::type_of(dynamic_flow_proofs::a_node(x)))));
             SNK_DROP(x); SNK_CHECK_GC(125);
-    N* y = py::init(py::make<N>(), 1, nullptr);  SNK_KEEP(y);
+    N* y = py::init(py::make<N>(), 1, nullptr);  SNK_KEEP(y); SNK_CHECK(126);
     // L127: if y is not None and ((y := y.nx) is None or y.v) and used(y):
     //           show(a_node(y))
     if (y != py::none) {
         SNK_REQUIRE(py::not_none_attr_ok(y, "nx"), 127);
         y = py::not_none(y)->nx;  SNK_KEEP(y);
-        if ((y == py::none || y->v != 0) && dynamic_flow_proofs::used(y)) {
+        bool or_2 = y == py::none;
+        if (!or_2) {
+            bool tmp_2 = py::dyn::truth(y->v);  SNK_CHECK(127);
+            or_2 = tmp_2;
+        }
+        if (or_2 && dynamic_flow_proofs::used(y)) {
             dynamic_flow_proofs::show(py::box(dynamic_flow_proofs::a_node(y)));  SNK_CHECK_GC(128);
         }
     }
@@ -563,11 +577,10 @@ void snk_h_top()
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_float(py::box(1.5)));  SNK_CHECK_GC(144);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(py::box(str("s"))));  SNK_CHECK_GC(145);
     // L146: show(a_node(N(3, None)).v)
-    N* value_1 = dynamic_flow_proofs::a_node(py::init(py::make<N>(), 3, nullptr));
-            SNK_KEEP(value_1);
+    N* n_1 = py::init(py::make<N>(), 3, nullptr);  SNK_CHECK(146);
+    N* value_1 = dynamic_flow_proofs::a_node(n_1);  SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_attr_ok(value_1, "v"), 146);
-    dynamic_flow_proofs::show(py::box(py::not_none(value_1)->v));
-            SNK_DROP(value_1); SNK_CHECK_GC(146);
+    dynamic_flow_proofs::show(py::not_none(value_1)->v);  SNK_DROP(value_1); SNK_CHECK(146);
     dynamic_flow_proofs::numbers();  SNK_CHECK(147);
     dynamic_flow_proofs::iterators();  SNK_CHECK(148);
     dynamic_flow_proofs::walrus();  SNK_CHECK(149);
@@ -766,9 +779,7 @@ static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Othe
 static const bool snk_dyn_Other_registered_ = py::dyn::register_class(&snk_dyn_Other_);
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_N_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<N*>(o)->v = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<N*>(o)->v; }),
     {"nx", [](Object* o) -> Any { return py::box(static_cast<N*>(static_cast<N*>(o)->nx)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_object<N>(v, true);
         if (py::raised()) return; static_cast<N*>(o)->nx = x; }},

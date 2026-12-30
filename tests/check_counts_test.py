@@ -32,14 +32,14 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (4, 68, 0),
     "tests/cases/dynamic_paths_files.py": (19, 1258, 130439),
-    "tests/cases/dynamic_csv_writer.py": (10, 379, 29397),
+    "tests/cases/dynamic_csv_writer.py": (8, 244, 21526),
     "tests/cases/dynamic_program_parser.py": (5, 521, 29183),
-    "tests/cases/dynamic_re_lexer.py": (9, 415, 45722),
+    "tests/cases/dynamic_re_lexer.py": (8, 373, 38444),
     "tests/cases/dynamic_sort_calls.py": (9, 2965, 12298),
-    "tests/cases/dynamic_list_of_tuples.py": (35, 3950, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (17, 2217, 0),
-    "tests/vm/cases/dynamic_cycles.py": (12, 1755, 0),
-    "tests/vm/cases/dynamic_library.py": (18, 8680, 3570),
+    "tests/cases/dynamic_list_of_tuples.py": (25, 2859, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (16, 2003, 0),
+    "tests/vm/cases/dynamic_cycles.py": (11, 1408, 0),
+    "tests/vm/cases/dynamic_library.py": (16, 7379, 3016),
     "compiler/python/print_checker_parts.py": (1, 10974, 2906),
 }
 

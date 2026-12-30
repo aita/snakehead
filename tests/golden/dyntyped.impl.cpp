@@ -129,10 +129,11 @@ void main()
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), false);  SNK_CHECK_GC(78);
-    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 2)), true);  SNK_CHECK_GC(79);
+    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(false));  SNK_CHECK_GC(78);
+    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 2)), py::box(true));  SNK_CHECK_GC(79);
     SNK_TRY {
-        ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), true);  SNK_CHECK_GC(81);
+        ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(true));
+                SNK_CHECK_GC(81);
     } SNK_EXCEPT(ValueError, e) {
         py::print("left", py::text_of_exception(e));  SNK_CHECK_GC(83);
     } SNK_END_TRY

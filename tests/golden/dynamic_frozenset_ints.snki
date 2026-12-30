@@ -5,8 +5,8 @@ class Dice: heap
   field seed: int
   def __init__(seed: int) -> None: noalloc; escapes seed
   def roll(n: int) -> Any: may raise ZeroDivisionError, RecursionError; may allocate
-def some(d: Dice, n: int, top: int) -> Any: may raise ZeroDivisionError, RecursionError, TypeError, KeyboardInterrupt; may allocate
+def some(d: Dice, n: Any, top: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes n
 def told(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
-def $init() -> None: may raise NameError, TypeError, AttributeError, KeyboardInterrupt, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise NameError, TypeError, AttributeError, KeyboardInterrupt, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface b245e550f2ca593c114ba2f0318e78f8
+def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface b4b0f5ace8eb5c142922a2b49c4fb9ac

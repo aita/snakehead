@@ -40,7 +40,6 @@ struct Dice : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
 inline Any top{};
 inline bool snk_h_set_top{};
 inline Any n{};
@@ -55,6 +54,7 @@ inline Any again{};
 inline bool snk_h_set_again{};
 inline Any s{};
 inline Any f{};
+inline Dice* d{};
 inline Int total{};
 inline Int _dyn_top_30_0{};
 inline bool snk_h_set_Zudyn_top_30_0{};
@@ -72,7 +72,7 @@ inline Any odd{};
 inline bool snk_h_set_odd{};
 
 // L15: def some(d, n, top):
-Any some(Dice* d, Int n, Int top);
+Any some(Dice* d, Any n, Any top);
 
 // L19: def told(a, b):
 Any told(Any a, Any b);
@@ -80,7 +80,6 @@ Any told(Any a, Any b);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, d);
     py::trace(tracer, top);
     py::trace(tracer, n);
     py::trace(tracer, a);
@@ -89,6 +88,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, again);
     py::trace(tracer, s);
     py::trace(tracer, f);
+    py::trace(tracer, d);
     py::trace(tracer, total);
     py::trace(tracer, _dyn_top_30_0);
     py::trace(tracer, _dyn_n_31_4);

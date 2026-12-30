@@ -59,7 +59,7 @@ inline Any m{};
 SNK_SMALL std::variant<double, Int> p(Int a, Int b);
 
 // L12: def ip(x, e):
-SNK_SMALL std::variant<double, Int> ip(Any x, Int e);
+SNK_SMALL Any ip(Any x, Int e);
 
 // L17: def code(f):
 Any code(fn<void()> f);

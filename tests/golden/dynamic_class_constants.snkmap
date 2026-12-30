@@ -18,70 +18,70 @@ f 43 52 55 get
 55 85 def spend(self):
 64 86 self.turns -= 1
 70 87 return self.turns
-f 56 73 85 spend
-76 97 def show(self):
-82 98 return self.mark
-f 77 84 97 show
-87 13 def __init__(self, seed):
-91 14 self.start(seed)
-f 88 92 13 __init__
-95 16 def start(self, seed):
-100 17 self.k = seed * 0.5
-f 96 103 16 start
-106 19 def step(self):
-111 20 k = self.k - 3
-113 21 if k < 0:
-114 22 k += self.top
-116 23 self.k = k
-117 24 return k * self.scale
-f 107 118 19 step
-121 26 def text(self):
-128 27 return self.label + str(self.big + 1)
-f 122 136 26 text
-139 70 def __init__(self):
-144 71 Counted.made += 1
-f 140 148 70 __init__
-151 73 def count(self):
-158 74 return self.made
-f 152 161 73 count
-164 0 
-198 7 BITS = 32
-201 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
-214 9 scale = 1.0 / float(top)
-220 10 label = "draw"
-222 11 big = 1 << 70
-229 30 d = Draw(3)
-232 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
-246 35 unit = 2
-248 42 unit = 2.5
-252 49 print(Below().twice(), Under().twice(), Plain().twice())
-261 53 rate = 3
-264 59 a = Own()
-265 60 b = Own()
-266 61 b.rate = 10
-269 62 print(a.get(), b.get())
-272 63 b.rate = -1
-275 64 print(b.get())
-277 68 made = 0
-280 77 Counted()
-282 78 c = Counted()
-286 79 print(c.count(), Counted().count(), c.count())
-292 83 turns = 5
-295 90 t = Itself()
-297 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
-303 95 mark = 7
-306 101 g = Given()
-307 102 setattr(g, "mark", "seven")
-313 103 print(g.show(), Given().show())
-f 165 316 1 <module>
-320 0 
-g 424
-g 428
-g 432
-g 435
-g 472
-g 511
-g 530
-g 533
-g 552
-g 572
+f 56 72 85 spend
+75 97 def show(self):
+81 98 return self.mark
+f 76 83 97 show
+86 13 def __init__(self, seed):
+90 14 self.start(seed)
+f 87 91 13 __init__
+94 16 def start(self, seed):
+99 17 self.k = seed * 0.5
+f 95 102 16 start
+105 19 def step(self):
+110 20 k = self.k - 3
+112 21 if k < 0:
+113 22 k += self.top
+115 23 self.k = k
+116 24 return k * self.scale
+f 106 117 19 step
+120 26 def text(self):
+127 27 return self.label + str(self.big + 1)
+f 121 135 26 text
+138 70 def __init__(self):
+143 71 Counted.made += 1
+f 139 147 70 __init__
+150 73 def count(self):
+157 74 return self.made
+f 151 160 73 count
+163 0 
+197 7 BITS = 32
+200 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
+213 9 scale = 1.0 / float(top)
+219 10 label = "draw"
+221 11 big = 1 << 70
+228 30 d = Draw(3)
+231 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
+245 35 unit = 2
+247 42 unit = 2.5
+251 49 print(Below().twice(), Under().twice(), Plain().twice())
+260 53 rate = 3
+263 59 a = Own()
+264 60 b = Own()
+265 61 b.rate = 10
+268 62 print(a.get(), b.get())
+271 63 b.rate = -1
+274 64 print(b.get())
+276 68 made = 0
+279 77 Counted()
+281 78 c = Counted()
+285 79 print(c.count(), Counted().count(), c.count())
+291 83 turns = 5
+294 90 t = Itself()
+296 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
+302 95 mark = 7
+305 101 g = Given()
+306 102 setattr(g, "mark", "seven")
+312 103 print(g.show(), Given().show())
+f 164 315 1 <module>
+319 0 
+g 423
+g 427
+g 431
+g 434
+g 471
+g 510
+g 529
+g 532
+g 551
+g 571

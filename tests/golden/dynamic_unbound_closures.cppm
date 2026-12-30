@@ -22,13 +22,15 @@ using py::Any, py::Int, py::list, py::str;
 
 export namespace snk::dynamic_unbound_closures {
 
+inline Any fn{};
+inline bool snk_h_set_fn{};
 inline Int n{};
 inline Int q{};
 inline bool snk_h_set_q{};
 inline Int a{};
 inline bool snk_h_set_a{};
-inline Any fn{};
-inline bool snk_h_set_fn{};
+inline Any _dyn_fn_113_4{};
+inline bool snk_h_set_Zudyn_fn_113_4{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
 
@@ -145,7 +147,7 @@ std::pair<Int, Int> loop(Any xs);
 struct show_closure_10 {
     Int t;
     bool snk_h_is_set_t;
-    Int operator()();
+    Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -162,10 +164,11 @@ SNK_SMALL Int redo(Int i);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, fn);
     py::trace(tracer, n);
     py::trace(tracer, q);
     py::trace(tracer, a);
-    py::trace(tracer, fn);
+    py::trace(tracer, _dyn_fn_113_4);
     py::trace(tracer, xs);
 }
 
@@ -176,7 +179,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L5: n = 7 def f():
+// L0: n = 7 def f():
 void snk_h_start();
 
 }  // namespace snk::dynamic_unbound_closures

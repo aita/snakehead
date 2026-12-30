@@ -21,7 +21,7 @@ namespace snk::dynamic_del_name {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Object, py::UnboundLocalError,
-        py::list, py::str;
+        py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_del_name
 
@@ -48,18 +48,16 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    Any n;
+    Int n;
     Any x;
     UnboundLocalError* e = nullptr;
-    bool tmp_1;
-    Any tmp_2;
-    str tmp_4;
-    Any tmp_3;
+    str tmp_2;
+    Any tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;
 
-    explicit numbers(Any n);
+    explicit numbers(Int n);
 
     // L110: try (except): the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -87,7 +85,7 @@ SNK_SMALL Any plain(Any xs);
 void read_after();
 
 // L26: def on_one_path(flag):
-Any on_one_path(Any flag);
+Any on_one_path(bool flag);
 
 // L36: def in_a_loop():
 Any in_a_loop();
@@ -196,7 +194,7 @@ void closed_over();
 void never_bound();
 
 // L91: def items():
-Any items();
+std::tuple<dict<str, Int>, list<Int>, str> items();
 
 // L126: def in_finally():
 void in_finally();

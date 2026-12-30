@@ -74,20 +74,18 @@ f 416 485 90 reached
 506 100 out.append(out[-1] + "b" if out else "a")
 517 101 return out
 f 489 518 97 texts
-521 104 for w in widgets(4):
-542 105 print(w.number, w.before, [p.number for p in w.parts])
-561 106 for x in nodes(3):
-566 107 print(type(x).__name__, x.name, x.seen)
-575 108 c = Counter()
-579 109 for _ in range(3):
-584 110 c.step()
-588 111 print(c.items, ints(4), numbers(3), halves(3))
-596 112 print(later(3), flags(3), reached(3), texts(3))
-f 522 602 1 <module>
-606 104 for w in widgets(4):
-g 731
-732 104 for w in widgets(4):
-g 767
-768 104 for w in widgets(4):
-g 770
-771 104 for w in widgets(4):
+521 0 
+540 104 for w in widgets(4):
+548 105 print(w.number, w.before, [p.number for p in w.parts])
+566 106 for x in nodes(3):
+574 107 print(type(x).__name__, x.name, x.seen)
+590 108 c = Counter()
+594 109 for _ in range(3):
+599 110 c.step()
+603 111 print(c.items, ints(4), numbers(3), halves(3))
+611 112 print(later(3), flags(3), reached(3), texts(3))
+f 522 617 1 <module>
+621 0 
+g 746
+g 782
+g 785

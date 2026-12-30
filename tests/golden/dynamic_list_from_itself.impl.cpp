@@ -521,13 +521,19 @@ list<str> texts(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Widget*>) widgets_1, (Widget*) w_item_1, (Int) held105, (list<Int>) held105_2,
-            (list<Any>) comp, (Widget*) w_3, (py::shadow::ErasedWide) held, (Widget*) p,
-            (Any) held105_3, (list<Node*>) nodes_1, (Node*) x_item_1, (Node*) x_1, (Node*) x_3,
-            (Counter*) counter_1, (list<Int>) snk_u_2, (list<Int>) ints_1,
-            (list<std::variant<double, Int>>) numbers_1, (Any) held112, (Any) held112_2,
-            (Any) held112_3, (list<str>) held112_4);
 
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_seen_1{"seen"};
+    dynamic_list_from_itself::x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_list_from_itself::snk_h_set_x = false;
+            SNK_ROOTS((list<Widget*>) widgets_1, (Widget*) w_item_1, (Int) held105,
+                    (list<Int>) held105_2, (list<Any>) comp, (Widget*) w_3,
+                    (py::shadow::ErasedWide) held, (Widget*) p, (Any) held105_3,
+                    (list<Node*>) nodes_1, (Node*) _dyn_x_106_0_item_1, (Node*) _dyn_x_106_0_1,
+                    (Any) x_1, (str) held107, (Any) x_2, (Any) held107_2, (Any) x_3,
+                    (Any) held107_3, (Counter*) counter_1, (list<Int>) snk_u, (list<Int>) ints_1,
+                    (list<std::variant<double, Int>>) numbers_1, (Any) held112, (Any) held112_2,
+                    (Any) held112_3, (list<str>) held112_4);
     // L104: for w in widgets(4):
     //           print(w.number, w.before, [p.number for p in w.parts])
 
@@ -555,22 +561,31 @@ void snk_h_top()
         py::print_in_turn(held105, held105_2, held105_3);
                 SNK_DROP(held105_2, held105_3); SNK_CHECK(105);
     }
-            SNK_DROP(widgets_1);
     // L106: for x in nodes(3):
     //           print(type(x).__name__, x.name, x.seen)
     list<Node*> nodes_1 = dynamic_list_from_itself::nodes(3);  SNK_KEEP(nodes_1); SNK_CHECK(106);
-    for (Node* x_item_1 : nodes_1) {  SNK_KEEP(x_item_1); SNK_GC();
-        dynamic_list_from_itself::x = x_item_1;  SNK_POLL(106);
+    for (Node* _dyn_x_106_0_item_1 : nodes_1) {  SNK_KEEP(_dyn_x_106_0_item_1); SNK_GC();
+        dynamic_list_from_itself::_dyn_x_106_0 = _dyn_x_106_0_item_1;  SNK_POLL(106);
+        dynamic_list_from_itself::snk_h_set_Zudyn_x_106_0 = true;
+        Node* _dyn_x_106_0_1 = dynamic_list_from_itself::_dyn_x_106_0;  SNK_KEEP(_dyn_x_106_0_1);
+        dynamic_list_from_itself::x = py::stored_global<Any>(py::box(_dyn_x_106_0_1));
         dynamic_list_from_itself::snk_h_set_x = true;
         // L107: print(type(x).__name__, x.name, x.seen)
-        Node* x_1 = dynamic_list_from_itself::x;  SNK_KEEP(x_1);
-        str snk_u = py::type_attr_name(py::type_of(x_1));  SNK_DROP(x_1);
-        Node* x_2 = dynamic_list_from_itself::x;
-        Int snk_u_1 = x_2->name;
-        Node* x_3 = dynamic_list_from_itself::x;  SNK_KEEP(x_3);
-        py::print(snk_u, snk_u_1, x_3->seen);  SNK_DROP(x_3); SNK_CHECK(107);
+        Any x_1 = dynamic_list_from_itself::x;  SNK_KEEP(x_1);
+        str held107 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x_1}));
+                SNK_KEEP(held107); SNK_DROP(_dyn_x_106_0_1, x_1); SNK_CHECK(107);
+        Any x_2 = dynamic_list_from_itself::x;  SNK_KEEP(x_2);
+        Any held107_2 = py::dyn::is_a<Node>(x_2) ? py::box(py::dyn::as_a<Node>(x_2)->name)
+                : py::dyn::getattr(site_name_1, x_2);
+                SNK_KEEP(held107_2); SNK_DROP(x_2); SNK_CHECK(107);
+        Any x_3 = dynamic_list_from_itself::x;  SNK_KEEP(x_3);
+        Any held107_3 = py::dyn::is_a<Node>(x_3) ? py::dyn::as_a<Node>(x_3)->seen
+                : py::dyn::getattr(site_seen_1, x_3);
+                SNK_KEEP(held107_3); SNK_DROP(x_3); SNK_CHECK(107);
+        py::print_in_turn(held107, held107_2, held107_3);
+                SNK_DROP(held107, held107_2, held107_3); SNK_CHECK(107);
     }
-            SNK_DROP(nodes_1);
+            SNK_DROP(nodes_1, widgets_1);
     // L108: c = Counter()
     Counter* counter_1 = py::init_rooted(py::make<Counter>());
             SNK_KEEP(counter_1); SNK_CHECK_GC(108);
@@ -585,13 +600,13 @@ void snk_h_top()
         }
     }
     // L111: print(c.items, ints(4), numbers(3), halves(3))
-    list<Int> snk_u_2 = dynamic_list_from_itself::c->items;  SNK_KEEP(snk_u_2);
+    list<Int> snk_u = dynamic_list_from_itself::c->items;  SNK_KEEP(snk_u);
     list<Int> ints_1 = dynamic_list_from_itself::ints(4);  SNK_KEEP(ints_1); SNK_CHECK(111);
     list<std::variant<double, Int>> numbers_1 = dynamic_list_from_itself::numbers(3);
             SNK_KEEP(numbers_1); SNK_CHECK(111);
     list<std::variant<double, Int>> halves_1 = dynamic_list_from_itself::halves(3);  SNK_CHECK(111);
-    py::print(snk_u_2, ints_1, numbers_1, halves_1);
-            SNK_DROP(ints_1, numbers_1, snk_u_2); SNK_CHECK_GC(111);
+    py::print(snk_u, ints_1, numbers_1, halves_1);
+            SNK_DROP(ints_1, numbers_1, snk_u); SNK_CHECK_GC(111);
     // L112: print(later(3), flags(3), reached(3), texts(3))
     Any held112 = dynamic_list_from_itself::later(3);  SNK_KEEP(held112); SNK_CHECK(112);
     Any held112_2 = dynamic_list_from_itself::flags(3);  SNK_KEEP(held112_2); SNK_CHECK(112);
@@ -621,12 +636,12 @@ void snk_h_init()
     }
 }
 
-// L104: for w in widgets(4):
+// L0: from dataclasses import dataclass @dataclass class Widget:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_list_from_itself::snk_h_init();  SNK_CHECK(104);
+    dynamic_list_from_itself::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

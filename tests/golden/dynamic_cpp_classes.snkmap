@@ -72,142 +72,139 @@ f 271 279 74 __call__
 282 79 def __bool__(self):
 284 80 return False
 288 87 def __init__(self, size):
-292 88 self.size = size
-f 289 293 87 __init__
-296 90 def describe(self):
-305 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
-f 297 321 90 describe
-324 93 def area(self):
-328 94 return 0
-f 325 329 93 area
-332 96 def __repr__(self):
-338 97 return type(self).__name__ + "(" + str(self.size) + ")"
-f 333 341 96 __repr__
-344 104 def area(self):
-349 105 return self.size * self.size
-f 345 351 104 area
-354 108 def money():
-362 109 a = Money(150)
-374 110 b = Money(275, "EUR")
-376 111 print(a + b, a + 5, 5 + a, b - a, -a)
-385 112 print(repr(a + b), [a, b], str(a), f"{a}")
-395 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
-412 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-424 115 seen = {a: "a", b: "b"}
-428 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
-441 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-450 118 try:
-451 119 a.scaled()
+290 88 self.size = size
+294 90 def describe(self):
+303 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
+f 295 319 90 describe
+322 93 def area(self):
+324 94 return 0
+328 96 def __repr__(self):
+334 97 return type(self).__name__ + "(" + str(self.size) + ")"
+f 329 337 96 __repr__
+340 104 def area(self):
+342 105 return self.size * self.size
+346 108 def money():
+354 109 a = Money(150)
+366 110 b = Money(275, "EUR")
+368 111 print(a + b, a + 5, 5 + a, b - a, -a)
+377 112 print(repr(a + b), [a, b], str(a), f"{a}")
+387 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
+404 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
+416 115 seen = {a: "a", b: "b"}
+420 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
+433 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
+442 118 try:
+443 119 a.scaled()
+l 443 444
+445 121 print("TE", e)
+l 445 446
+447 122 try:
+448 123 a.scaled(1, 2)
+l 448 450
+451 125 print("TE", e)
 l 451 452
-453 121 print("TE", e)
-l 453 454
-455 122 try:
-456 123 a.scaled(1, 2)
-l 456 458
-459 125 print("TE", e)
-l 459 460
-461 126 try:
-462 127 a.scaled(1, mode="x")
-l 462 464
-465 129 print("TE", e)
-l 465 466
-467 130 try:
-468 131 a.scaled(1, k=2)
-l 468 470
-471 133 print("TE", e)
-l 471 472
-478 134 try:
-480 135 print(a < 3)
-l 479 482
-483 137 print("AE", e)
-l 483 484
-f 355 485 108 money
-488 140 def bags():
-498 141 g = Bag()
-500 142 g.add("x").add("y", times=2).add("z", 1)
-503 143 h = Bag()
-505 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
-523 145 g[1] = "w"
-524 146 del g[0]
-526 147 print(g.items, len(g))
-530 148 e = Empty()
-531 149 if e:
-532 150 print("empty is true")
-534 152 print("empty is false")
-537 153 print(not e, not g)
-f 489 541 140 bags
-544 156 def shapes():
-562 157 for s in [Shape(1), Square(3)]:
-578 158 print(s.describe(), s.area(), s.sides, s.name)
-589 159 sq = Square(2)
-591 160 m = sq.area
-593 161 print(m(), m)
-595 162 sq.size = 5
-600 163 print(m(), sq.describe())
-605 164 sq.color = "red"
-607 165 sq.size = sq.size + 1
-616 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
-630 167 setattr(sq, "weight", 9)
-633 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-642 169 try:
-644 170 print(Shape(1).color)
-l 643 648
-649 172 print("AE", e)
+453 126 try:
+454 127 a.scaled(1, mode="x")
+l 454 456
+457 129 print("TE", e)
+l 457 458
+459 130 try:
+460 131 a.scaled(1, k=2)
+l 460 462
+463 133 print("TE", e)
+l 463 464
+470 134 try:
+472 135 print(a < 3)
+l 471 474
+475 137 print("AE", e)
+l 475 476
+f 347 477 108 money
+480 140 def bags():
+490 141 g = Bag()
+492 142 g.add("x").add("y", times=2).add("z", 1)
+495 143 h = Bag()
+497 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
+515 145 g[1] = "w"
+516 146 del g[0]
+518 147 print(g.items, len(g))
+522 148 e = Empty()
+523 149 if e:
+524 150 print("empty is true")
+526 152 print("empty is false")
+529 153 print(not e, not g)
+f 481 533 140 bags
+536 156 def shapes():
+554 157 for s in [Shape(1), Square(3)]:
+566 158 print(s.describe(), s.area(), s.sides, s.name)
+576 159 sq = Square(2)
+577 160 m = sq.area
+579 161 print(m(), m)
+581 162 sq.size = 5
+586 163 print(m(), sq.describe())
+591 164 sq.color = "red"
+593 165 sq.size = sq.size + 1
+599 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
+613 167 setattr(sq, "weight", 9)
+616 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
+625 169 try:
+627 170 print(Shape(1).color)
+l 626 630
+631 172 print("AE", e)
+l 631 632
+633 173 try:
+634 174 sq.missing()
+l 634 635
+636 176 print("AE", e)
+l 636 637
+638 177 try:
+639 178 sq.area(1)
+l 639 640
+641 180 print("TE", e)
+l 641 642
+643 181 try:
+644 182 sq()
+l 644 645
+646 184 print("TE", e)
+l 646 647
+648 185 try:
+649 186 len(sq)
 l 649 650
-651 173 try:
-652 174 sq.missing()
-l 652 653
-654 176 print("AE", e)
-l 654 655
-656 177 try:
-657 178 sq.area(1)
-l 657 658
-659 180 print("TE", e)
-l 659 660
-661 181 try:
-662 182 sq()
-l 662 663
-664 184 print("TE", e)
-l 664 665
-666 185 try:
-667 186 len(sq)
-l 667 668
-669 188 print("TE", e)
-l 669 670
-f 545 671 156 shapes
-674 0 
-683 9 rate = 1
-685 84 sides = 0
-687 85 name = "shape"
-689 101 sides = 4
-691 102 name = "square"
-693 192 money()
-694 193 bags()
-695 194 shapes()
-f 675 696 1 <module>
-700 0 
-g 789
+651 188 print("TE", e)
+l 651 652
+f 537 653 156 shapes
+656 0 
+665 9 rate = 1
+667 84 sides = 0
+669 85 name = "shape"
+671 101 sides = 4
+673 102 name = "square"
+675 192 money()
+676 193 bags()
+677 194 shapes()
+f 657 678 1 <module>
+682 0 
+g 771
+g 776
+g 779
+g 782
+g 785
+g 788
+g 791
 g 794
 g 797
 g 800
 g 803
-g 806
-g 809
-g 812
-g 815
-g 818
-g 821
-g 856
-g 859
-g 864
-g 867
-g 870
-g 873
-g 876
-g 879
-g 892
-g 909
-g 913
-g 916
-g 919
-g 944
+g 838
+g 841
+g 846
+g 849
+g 852
+g 855
+g 858
+g 861
+g 874
+g 893
+g 897
+g 900
+g 903
+g 928

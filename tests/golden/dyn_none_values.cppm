@@ -5,10 +5,7 @@
 // does not read like the Python.
 module;
 
-#include <string>
 #include <tuple>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_none_values;
@@ -18,37 +15,13 @@ import snakehead;
 namespace snk::dyn_none_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dyn_none_values
 
 export namespace snk::dyn_none_values {
 
-void show(Optional<Int> x);
+void show(Any x);
 
 // L4: class B:
 struct B : Object {
@@ -105,7 +78,7 @@ struct U : T {
 };
 
 // L37: def show(x):
-SNK_SMALL void show(Optional<Int> x);
+SNK_SMALL void show(Any x);
 
 // dyn_none_values.py's top, which the initialisation runs.
 void snk_h_top();

@@ -73,7 +73,7 @@ struct Rows : Flat {
 struct Early : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> log{};
+    Any log{};
     Any cells{};
     Any dyn_attrs_{};
 
@@ -167,16 +167,18 @@ struct Late : Flat {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any r{};
+inline Any e{};
+inline bool snk_h_set_e{};
 inline list<str> said = list<str>::of_object(nullptr);
-inline Rows* r{};
 inline Flat* f{};
 inline Int y{};
 inline bool snk_h_set_y{};
 inline Int x{};
 inline bool snk_h_set_x{};
 inline Any top{};
-inline Early* e{};
-inline bool snk_h_set_e{};
+inline Early* _dyn_e_212_0{};
+inline bool snk_h_set_Zudyn_e_212_0{};
 inline Gone* g{};
 inline Named* n{};
 inline Late* late{};
@@ -185,25 +187,25 @@ inline Late* late{};
 SNK_SMALL Any say(Any x, str what);
 
 // L137: def swap(m, i, j):
-SNK_SMALL void swap(Rows* m, Any i, Any j);
+void swap(Any m, Int i, Int j);
 
 // L141: def order(m):
-void order(Rows* m);
+void order(Any m);
 
 // L147: def total(m, w, h):
-Any total(Flat* m, Int w, Int h);
+Any total(Any m, Int w, Int h);
 
 // L155: def rows(m, h):
-Any rows(Rows* m, Int h);
+Any rows(Any m, Int h);
 
 // L159: def change(m):
-Int change(Rows* m);
+Int change(Any m);
 
 // L167: def either(u, flag):
 SNK_SMALL Int either(Unsure* u, bool flag);
 
 // L172: def maybe(e, there):
-Any maybe(Early* e, bool there);
+Any maybe(Any e, bool there);
 
 // L180: def fails(f, *args):
 void fails(Any f, tuple_of<Any> _dyn_args);
@@ -220,13 +222,14 @@ SNK_SMALL void bad_seven(Any e);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, said);
     py::trace(tracer, r);
+    py::trace(tracer, e);
+    py::trace(tracer, said);
     py::trace(tracer, f);
     py::trace(tracer, y);
     py::trace(tracer, x);
     py::trace(tracer, top);
-    py::trace(tracer, e);
+    py::trace(tracer, _dyn_e_212_0);
     py::trace(tracer, g);
     py::trace(tracer, n);
     py::trace(tracer, late);

@@ -10,9 +10,9 @@ class S(B): heap
   def bench() -> None: may raise RecursionError; noalloc
 class T(S): heap
   def go(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes xs
-def show(x: int | None) -> None: may raise ValueError, RecursionError; may allocate
+def show(x: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 class U(T): heap
   def many(k: Any) -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes k
 def $init() -> None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 6a1245c24a325b077ac2687146fc545d
+cpp-interface 983a3a05fc7fc95ec668116171f272c5

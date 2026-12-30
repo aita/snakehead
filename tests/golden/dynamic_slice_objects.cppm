@@ -109,7 +109,7 @@ struct Log : Object {
 struct Text : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any s{};
+    str s{};
     Any dyn_attrs_{};
 
     // L75: def __init__(self, s):

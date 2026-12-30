@@ -84,34 +84,41 @@ void main()
 {
     SNK_DEF("main", 18, void);
     SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Vec>) vec_obj_2,
-            (py::stack<Vec>) vec_obj_3, (Vec*) a, (Vec*) b, (Vec*) c, (Vec*) d, (Int) tmp_1,
-            (Int) tmp_2, (Any) snk_u, (Any) snk_u_1, (Int) grow_1, (Int) grow_2, (Int) grow_3,
-            (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5,
-            (Any) held24_6, (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (list<Any>) fs, (Any) tmp_5,
-            (Any) tmp_6, (Int) held26, (Any) tmp_7, (Any) tmp_8, (Int) held26_2, (Any) held26_3,
-            (Any) held26_4);
+            (Any) d, (Vec*) a, (Vec*) b, (Vec*) c, (Vec*) vec_1, (Int) held23, (Int) held23_2,
+            (Any) held23_3, (Any) held23_4, (Int) held23_5, (Int) held23_6, (Int) held23_7,
+            (Any) held23_8, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held24_4,
+            (Any) held24_5, (Any) held24_6, (Any) held24_7, (Any) tmp_1, (Any) tmp_2,
+            (list<Any>) fs, (Any) tmp_3, (Any) tmp_4, (Int) held26, (Any) tmp_5, (Any) tmp_6,
+            (Int) held26_2, (Any) held26_3, (Any) held26_4);
 
     py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
     py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
     py::stack<Vec> vec_obj_2;  SNK_KEEP(vec_obj_2);
-    py::stack<Vec> vec_obj_3;  SNK_KEEP(vec_obj_3);
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
+    static constinit const py::dyn::Site site_items_3{"items"};
+    Any d = py::dyn::unbound();  SNK_KEEP(d);
     Vec* a = py::init_rooted(vec_obj.make(), 0, Any());  SNK_KEEP(a); SNK_CHECK_GC(19);
     Vec* b = py::init_rooted(vec_obj_1.make(), 2, Any());  SNK_KEEP(b); SNK_CHECK_GC(20);
     Vec* c = py::init_rooted(vec_obj_2.make(), 3, py::box(str("x")));
             SNK_KEEP(c); SNK_CHECK_GC(21);
-    Vec* d = py::init_rooted(vec_obj_3.make(), 0, py::box(Int(1)));  SNK_KEEP(d); SNK_CHECK_GC(22);
+    // L22: d = Vec(fill=1)
+    Vec* vec_1 = py::init_rooted(py::make<Vec>(), 0, py::box(Int(1)));
+            SNK_KEEP(vec_1); SNK_CHECK_GC(22);
+    d = py::box(vec_1);  SNK_KEEP(d); SNK_GC();
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),
     //         c.items)
-    Int tmp_1 = py::dyn::len(a->items);  SNK_KEEP(tmp_1); SNK_CHECK(23);
-    Int tmp_2 = py::dyn::len(b->items);  SNK_KEEP(tmp_2); SNK_CHECK(23);
-    Any snk_u = c->items;  SNK_KEEP(snk_u);
-    Any snk_u_1 = d->items;  SNK_KEEP(snk_u_1);
-    Int grow_1 = a->grow(2, Optional<str>{py::nothing});  SNK_KEEP(grow_1); SNK_CHECK(23);
-    Int grow_2 = b->grow(1, Optional<str>{py::nothing});  SNK_KEEP(grow_2); SNK_CHECK(23);
-    Int grow_3 = c->grow(1, Optional<str>{py::some, "y"});  SNK_KEEP(grow_3); SNK_CHECK(23);
-    py::print(tmp_1, tmp_2, snk_u, snk_u_1, grow_1, grow_2, grow_3, c->items);  SNK_CHECK_GC(23);
+    Int held23 = py::dyn::len(a->items);  SNK_KEEP(held23); SNK_CHECK(23);
+    Int held23_2 = py::dyn::len(b->items);  SNK_KEEP(held23_2); SNK_CHECK(23);
+    Any held23_3 = c->items;  SNK_KEEP(held23_3);
+    Any held23_4 = py::dyn::is_exactly<Vec>(d) ? py::dyn::as_a<Vec>(d)->items
+            : py::dyn::getattr(site_items_1, d);  SNK_KEEP(held23_4); SNK_CHECK(23);
+    Int held23_5 = a->grow(2, Optional<str>{py::nothing});  SNK_KEEP(held23_5); SNK_CHECK(23);
+    Int held23_6 = b->grow(1, Optional<str>{py::nothing});  SNK_KEEP(held23_6); SNK_CHECK(23);
+    Int held23_7 = c->grow(1, Optional<str>{py::some, "y"});  SNK_KEEP(held23_7); SNK_CHECK(23);
+    Any held23_8 = c->items;  SNK_KEEP(held23_8);
+    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5, held23_6, held23_7, held23_8);
+            SNK_CHECK_GC(23);
     // L24: print(make(), make(1), make(None), make(label=None), make(2, "w", 0), make(flag=False),
     //         make(other=None))
     Any held24 = dynamic_defaults_left_out::make(py::box(Int(3)), py::box(str("v")), Any(),
@@ -131,8 +138,8 @@ void main()
     py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6, held24_7);
             SNK_CHECK_GC(24);
     // L25: fs = [Vec, make]
-    Any tmp_3 = py::box(&Vec::descriptor);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 =
+    Any tmp_1 = py::box(&Vec::descriptor);  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_defaults_left_out::make>,
             fn<Any(Any, Any, Any, Any)>>(dynamic_defaults_left_out::make,
             []() -> const py::dyn::FuncInfo* {
@@ -146,24 +153,24 @@ void main()
             const auto a3_ = (py::dyn::missing(a[3])
             ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[3]);
             if (py::raised()) return Any(); return f(a0_, a1_, a2_, a3_); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
-    list<Any> fs{tmp_3, tmp_4};  SNK_KEEP(fs);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+    list<Any> fs{tmp_1, tmp_2};  SNK_KEEP(fs);
     // L26: print(len(fs[0]().items), len(fs[0](4).items), fs[1](), fs[1](7, flag=1))
-    Any tmp_5 = py::dyn::call(fs.unchecked(0), {});  SNK_KEEP(tmp_5); SNK_CHECK(26);
+    Any tmp_3 = py::dyn::call(fs.unchecked(0), {});  SNK_KEEP(tmp_3); SNK_CHECK(26);
+    Any tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->items
+            : py::dyn::getattr(site_items_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(26);
+    Int held26 = py::dyn::len(tmp_4);  SNK_KEEP(held26); SNK_CHECK(26);
+    Any tmp_5 = py::dyn::call(fs.unchecked(0), {py::box(Int(4))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
     Any tmp_6 = py::dyn::is_exactly<Vec>(tmp_5) ? py::dyn::as_a<Vec>(tmp_5)->items
-            : py::dyn::getattr(site_items_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(26);
-    Int held26 = py::dyn::len(tmp_6);  SNK_KEEP(held26); SNK_CHECK(26);
-    Any tmp_7 = py::dyn::call(fs.unchecked(0), {py::box(Int(4))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
-    Any tmp_8 = py::dyn::is_exactly<Vec>(tmp_7) ? py::dyn::as_a<Vec>(tmp_7)->items
-            : py::dyn::getattr(site_items_2, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(26);
-    Int held26_2 = py::dyn::len(tmp_8);  SNK_KEEP(held26_2); SNK_CHECK(26);
+            : py::dyn::getattr(site_items_3, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(26);
+    Int held26_2 = py::dyn::len(tmp_6);  SNK_KEEP(held26_2); SNK_CHECK(26);
     Any held26_3 = py::dyn::call(fs.unchecked(1), {});  SNK_KEEP(held26_3); SNK_CHECK(26);
     Any held26_4 = py::dyn::run(py::dyn::Op(37), "/flag",
             {fs.unchecked(1), py::box(Int(7)), py::box(Int(1))});
-            SNK_KEEP(held26_4); SNK_DROP(a, b, c, d, fs, held24, held24_2, held24_3);
-            SNK_DROP(held24_4, held24_5, held24_6, held24_7, snk_u, snk_u_1, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
+            SNK_KEEP(held26_4); SNK_DROP(a, b, c, d, fs, held23_3, held23_4, held23_8);
+            SNK_DROP(held24, held24_2, held24_3, held24_4, held24_5, held24_6, held24_7, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, vec_1); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4);
             SNK_DROP(held26_3, held26_4); SNK_CHECK_GC(26);
 }

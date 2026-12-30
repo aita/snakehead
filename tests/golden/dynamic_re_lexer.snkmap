@@ -4060,12 +4060,13 @@ f 30 46 7 __init__
 110 21 return out
 f 50 111 13 run
 114 3 import re
-123 5 from collections import deque
-125 22 l = Lexer("ab 12 c")
-129 23 print(l.run(), l.m.group(0), l.m.span())
-f 115 136 1 <module>
-140 3 import re
-g 197
-198 3 import re
-g 202
-203 3 import re
+126 5 from collections import deque
+127 0 
+129 22 l = Lexer("ab 12 c")
+133 23 print(l.run(), l.m.group(0), l.m.span())
+f 115 148 1 <module>
+152 3 import re
+g 207
+208 3 import re
+g 211
+212 3 import re

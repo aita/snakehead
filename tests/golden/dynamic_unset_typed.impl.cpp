@@ -73,8 +73,8 @@ bool gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_read69_10_32 = q;
-        out = py::box(Int(snk_h_read69_10_32));  SNK_KEEP(out); SNK_GC();
+        snk_h_read69_10_18 = q;
+        out = py::box(Int(snk_h_read69_10_18));  SNK_KEEP(out); SNK_GC();
         state = 2;
         return true;
     case 2:;
@@ -201,20 +201,13 @@ Any walrus(Any xs)
     return py::box(read17);
 }
 
-double g_closure_0::operator()()
+Any g_closure_0::operator()()
 {
-    SNK_DEF("g", 23, double);
+    SNK_DEF_LEAF("g", 23, Any);
 
     // L24: return k
-    if (!snk_h_is_set_k) {
-        SNK_RAISE(py::exception_with<NameError>(
-                py::box(
-                str(
-                "cannot access free variable 'k' where it is not associated with a value in enclosing scope"))),
-                24);
-    }
-    double read24 = k;
-    return read24;
+    Any tmp_1 = py::dyn::free(k->value, "k");  SNK_CHECK(24);
+    return tmp_1;
 }
 
 // L20: def closed(n):
@@ -222,32 +215,31 @@ Any closed(Any n)
 {
     SNK_DEF("closed", 20, Any);
 
-    double k;
-    bool is_set_k = false;  SNK_ROOTS(n, (fn<double()>) g, (str) print_arg0, (Any) tmp_2);
+    py::Cell<Any>* k = py::make<py::Cell<Any>>();
+    k->value = py::stored<Any>(k, py::dyn::unbound());
+            SNK_ROOTS(n, k, (fn<Any()>) g, (Any) result_1, (str) print_arg0, (Any) tmp_2);
     // L21: if n:
     //          k = 3.5
     bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(21);
     if (tmp_1) {
-        k = 3.5;
-        is_set_k = true;
+        k->value = py::stored<Any>(k, py::box(3.5));  SNK_GC();
     }
-    fn<double()> g = g_closure_0{k, is_set_k};  SNK_KEEP(g);
+    fn<Any()> g = g_closure_0{k};  SNK_KEEP(g);
     SNK_TRY {
         // L26: print(g())
-        double result_1 = g();  SNK_CHECK_GC(26);
-        py::print(result_1);  SNK_GC();
+        Any result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(26);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(26);
     } SNK_EXCEPT(NameError, e) {
         // L28: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(28);
     } SNK_END_TRY
     // L29: return g
-    Any tmp_2 = py::dyn::function(fn<double()>(g),
+    Any tmp_2 = py::dyn::function(fn<Any()>(g),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"closed.<locals>.g", nullptr, 0}; return &info;
-            }(),
-            [](const fn<double()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f());
-            });  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
+            }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
     return tmp_2;
 }
 
@@ -256,10 +248,10 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
-    str m;
-    bool is_set_m = false;
     std::int64_t w;
     bool is_set_w = false;
+    str m;
+    bool is_set_m = false;
     ::snk::io::snk_h_init();
             SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) f,
                     (str) tmp_2, (str) tmp_3, (str) tmp_4);
@@ -411,8 +403,7 @@ Any wh(Any n)
 {
     SNK_DEF("wh", 72, Any);
 
-    Any r = py::dyn::unbound();
-    Any s = py::dyn::unbound();  SNK_ROOTS(n, r, s, (Any) tmp_2);
+    Any r = py::dyn::unbound();  SNK_ROOTS(n, r, (Any) tmp_2, (Any) tmp_3);
     // L73: while n:
     //          r = n
     //          n -= 1
@@ -425,10 +416,11 @@ Any wh(Any n)
         r = n;  SNK_KEEP(r);
         n = py::dyn::isub(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(75);
     }
-    s = py::box(str("e"));  SNK_KEEP(s); SNK_GC();
+    str s = "e";
     // L78: return s, r
-    Any tmp_2 = py::dyn::bound(r, "r");  SNK_KEEP(tmp_2); SNK_CHECK(78);
-    return py::box(std::pair<Any, Any>{s, tmp_2});
+    Any tmp_2 = py::box(s);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::bound(r, "r");  SNK_KEEP(tmp_3); SNK_CHECK(78);
+    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
 }
 
 // dynamic_unset_typed.py's top, which the initialisation runs.
@@ -688,7 +680,7 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->q);
     py::trace(t, this->snk_h_is_set_q);
-    py::trace(t, this->snk_h_read69_10_32);
+    py::trace(t, this->snk_h_read69_10_18);
     py::trace(t, this->tmp_1);
 }
 
@@ -697,7 +689,6 @@ SNK_GENERATOR_TABLES(gen, "gen");
 void g_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
-    py::trace(t, this->snk_h_is_set_k);
 }
 
 }  // namespace snk::dynamic_unset_typed

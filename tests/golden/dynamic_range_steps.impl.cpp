@@ -637,11 +637,12 @@ Any anything(Any a, Optional<Int> b, Any step)
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(a, b, step, out_, (Any) i, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3,
-                    (str) tmp_4, (str) tmp_5);
+    Any i = py::dyn::unbound();
+            SNK_ROOTS(a, b, step, out_, i, (Any) _dyn_i_81_8, (Any) tmp_1, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (str) tmp_4, (str) tmp_5);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
-        Any i;  SNK_KEEP(i);
+        Any _dyn_i_81_8;  SNK_KEEP(_dyn_i_81_8);
         // L81: for i in range(a, b, step):
         //          out.append(i)
         //          if len(out) > 4:
@@ -652,7 +653,8 @@ Any anything(Any a, Optional<Int> b, Any step)
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
-        while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(81);
+        while (loop_1.next(_dyn_i_81_8)) {  SNK_KEEP(_dyn_i_81_8); SNK_GC_POLL(81);
+            i = _dyn_i_81_8;  SNK_KEEP(i);
             py::dyn::callmethod(site_append_1, out_, {i});  SNK_CHECK(82);
             // L83: if len(out) > 4:
             //          break
@@ -661,7 +663,7 @@ Any anything(Any a, Optional<Int> b, Any step)
                 break;
             }
         }
-                SNK_DROP(i, loop_1); SNK_CHECK_GC(81);
+                SNK_DROP(_dyn_i_81_8, loop_1); SNK_CHECK_GC(81);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         // L86: out.append(f"{type(e).__name__}: {e}")
         Any tmp_3 = py::dyn::method_there(site_append_2, out_);  SNK_KEEP(tmp_3); SNK_CHECK(86);

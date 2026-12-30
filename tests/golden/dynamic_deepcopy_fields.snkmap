@@ -199,24 +199,24 @@ file dynamic_deepcopy_fields.impl.cpp dynamic_deepcopy_fields.py
 66 20 self.plain = [1, 2]
 f 32 68 13 __init__
 71 23 def main(how):
-87 24 a = T()
-89 25 b = how(a)
-92 26 b.lists["a"].append("s")
-95 27 b.objects["a"].a = 2.5
-100 28 b.ints["c"] = None
-102 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
-117 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-132 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-f 72 140 23 main
-143 4 import copy
-152 34 mixed = [1, "a", None]
-156 35 main(copy.deepcopy)
-g 162
-163 35 main(copy.deepcopy)
-168 36 print(copy.deepcopy(T()).objects["a"].a)
-f 144 180 1 <module>
-184 4 import copy
-g 240
-241 4 import copy
-g 263
-264 4 import copy
+94 24 a = T()
+103 25 b = how(a)
+105 26 b.lists["a"].append("s")
+110 27 b.objects["a"].a = 2.5
+118 28 b.ints["c"] = None
+123 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
+138 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
+162 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
+f 72 178 23 main
+181 4 import copy
+190 34 mixed = [1, "a", None]
+194 35 main(copy.deepcopy)
+g 200
+201 35 main(copy.deepcopy)
+206 36 print(copy.deepcopy(T()).objects["a"].a)
+f 182 218 1 <module>
+222 4 import copy
+g 278
+279 4 import copy
+g 301
+302 4 import copy

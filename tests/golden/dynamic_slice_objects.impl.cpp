@@ -189,27 +189,31 @@ SNK_SMALL void Log::snk_u_ZuZudelitem_Zu(Any i)
 // L75: def __init__(self, s):
 SNK_SMALL void Text::init_(str s)
 {
-    SNK_DEF("__init__", 75, void);
-
-    this->s = py::stored<Any>(this, py::box(s));
+    this->s = py::stored<str>(this, s);
 }
 
 // L76: def __getitem__(self, i):
 Any Text::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 76, Any);  SNK_ROOTS(this, i, (Any) snk_u, (Any) tmp_3);
+    SNK_DEF("__getitem__", 76, Any);
+    SNK_ROOTS(this, i, (Any) snk_u, (Any) part_sliced, (str) tmp_2, (Int) tmp_3);
 
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L78: return "sl " + self.s[i]
         Any snk_u = py::box(str("sl "));  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_1 = py::dyn::getitem(this->s, i);  SNK_CHECK(78);
-        Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(78);
-        return tmp_2;
+        Any part_sliced = py::box(this->s);  SNK_KEEP(part_sliced); SNK_GC();
+        Any part_sliced_result = py::dyn::getitem(part_sliced, i);
+                SNK_DROP(part_sliced); SNK_CHECK(78);
+        Any tmp_1 = py::dyn::add(snk_u, part_sliced_result);  SNK_DROP(snk_u); SNK_CHECK(78);
+        return tmp_1;
     } else {
         if (py::any_is_int(i)) {
             // L79: return self.s[i]
-            Any tmp_3 = py::dyn::getitem(this->s, i);  SNK_KEEP(tmp_3); SNK_CHECK_GC(79);
-            return tmp_3;
+            str tmp_2 = this->s;  SNK_KEEP(tmp_2);
+            Int tmp_3 = py::unbox_int(i, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(79);
+            str item_1{};
+            SNK_REQUIRE(tmp_2.item(tmp_3, item_1), 79);  SNK_DROP(tmp_2);
+            return py::box(item_1);
         }
                 SNK_GC();
     }
@@ -490,10 +494,10 @@ void snk_h_top()
                     (Any) tmp_43, (Any) print_arg5, (str) print_text1,
                     (::snk::_dyn_slice::slice*) slice_30, (::snk::_dyn_slice::slice*) slice_31,
                     (::snk::_dyn_slice::slice*) slice_32, (::snk::_dyn_slice::slice*) slice_33,
-                    (Any) held71_3, (Text*) text_1, (Any) held82, (Any) held82_2, (Any) held82_3,
-                    (Any) held84, (Any) held84_2, (Any) held84_3, (py::shadow::ErasedWide) held_2,
-                    (Any) w_item_1, (Any) w_1, (Int) n_1, (Any) tmp_46, (Any) held99, (Any) tmp_47,
-                    (Any) held99_2, (Any) tmp_48, (Any) held99_3));
+                    (Any) held71_3, (Any) held82, (Any) held82_2, (Any) held82_3, (Any) held84,
+                    (Any) held84_2, (Any) held84_3, (py::shadow::ErasedWide) held_2, (Any) w_item_1,
+                    (Any) w_1, (Int) n_1, (Any) tmp_46, (Any) held99, (Any) tmp_47, (Any) held99_2,
+                    (Any) tmp_48, (Any) held99_3));
     py::stack<::snk::_dyn_slice::slice> slice_obj;  SNK_KEEP(slice_obj);
     static constinit const py::dyn::Site site_log_1{"log"};
     py::stack<::snk::_dyn_slice::slice> slice_obj_1;  SNK_KEEP(slice_obj_1);
@@ -940,9 +944,8 @@ void snk_h_top()
     bool held71_2 = ne_1;
     Any held71_3 = dynamic_slice_objects::s;  SNK_KEEP(held71_3);
     py::print_in_turn(held71, held71_2, held71_3);  SNK_CHECK_GC(71);
-    // L81: t = Text("hello")
-    Text* text_1 = py::init(py::make<Text>(), "hello");  SNK_KEEP(text_1); SNK_CHECK(81);
-    dynamic_slice_objects::t = py::stored_global<Any>(py::box(text_1));  SNK_GC();
+    dynamic_slice_objects::t = py::stored_global<Any>(py::box(py::init(py::make<Text>(), "hello")));
+            SNK_GC();
     // L82: print(t[1:3], t[0], t.cut(2, None))
     Any held82 = py::dyn::run(py::dyn::Op(49), "getslice",
             {dynamic_slice_objects::t, py::box(Int(1)), py::box(Int(3)), Any(),
@@ -1018,14 +1021,14 @@ void snk_h_top()
             SNK_DROP(held84_3, held84, part_sliced, part_sliced_2, part_sliced_3);
             SNK_DROP(part_sliced_result, part_sliced_result_2, part_sliced_result_3, print_arg0);
             SNK_DROP(print_arg0_3, print_arg1_2, print_arg2, print_arg5, print_text1, snk_u_1);
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, text_1, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_4, tmp_42, tmp_43, tmp_46, tmp_47, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, v, v_1, v_2, v_3);
-            SNK_DROP(v_4, v_5, v_6, v_7, v_8, vec_1, xs_1, xs_2);
-            SNK_DROP(xs_3, xs_4, xs_5, xs_6, xs_7, xs_8); SNK_CHECK_GC(99);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
+            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
+            SNK_DROP(tmp_33, tmp_4, tmp_42, tmp_43, tmp_46, tmp_47, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9, v, v_1, v_2, v_3, v_4);
+            SNK_DROP(v_5, v_6, v_7, v_8, vec_1, xs_1, xs_2, xs_3);
+            SNK_DROP(xs_4, xs_5, xs_6, xs_7, xs_8); SNK_CHECK_GC(99);
     Any held99_3 = dynamic_slice_objects::turned(tmp_48);
             SNK_KEEP(held99_3); SNK_DROP(tmp_48); SNK_CHECK(99);
 
@@ -1252,7 +1255,9 @@ static const py::dyn::ClassTable snk_dyn_Log_{&Log::descriptor, snk_dyn_Log_fiel
 static const bool snk_dyn_Log_registered_ = py::dyn::register_class(&snk_dyn_Log_);
 // the names of class Text for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Text_fields_[] = {
-    py::dyn::any_field("s", [](Object* o) -> Any* { return &static_cast<Text*>(o)->s; }),
+    {"s", [](Object* o) -> Any { return py::box(static_cast<Text*>(o)->s); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Text*>(o)->s = py::stored<str>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Text_params0_[] = {{"s", 0, false}};
 static const py::dyn::Param snk_dyn_Text_params1_[] = {{"i", 0, false}};

@@ -151,17 +151,17 @@ struct Scaled : Object {
 struct Circle : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<double, Int> r{};
+    Any r{};
     Any dyn_attrs_{};
 
     // L78: def __init__(self, r):
     SNK_SMALL void init_(std::variant<double, Int> r);
 
     // L81: def area(self):
-    SNK_SMALL std::variant<double, Int> area();
+    std::variant<double, Int> area();
 
     // L84: def hit(self, d):
-    SNK_SMALL std::variant<double, Int, std::monostate> hit(std::variant<double, Int> d);
+    std::variant<double, Int, std::monostate> hit(std::variant<double, Int> d);
 
     void trace_fields(py::Tracer& t) const;
 };

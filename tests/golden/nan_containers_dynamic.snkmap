@@ -145,29 +145,29 @@ f 130 146 53 sets
 263 80 print(n == n, n != n, Box(n) == Box(n))
 f 150 270 66 lists
 273 83 def main() -> None:
-279 84 n = float("nan")
-286 85 dicts(n)
-289 86 sets(n)
-291 87 lists(n)
-293 88 half(n)
-297 89 half(n)
-301 90 pair(n, 1)
-305 91 pair(n, 1)
-309 92 pair(n, 2)
-313 93 print(calls, half.cache_info(), pair.cache_info())
-324 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 274 335 83 main
-338 5 from functools import cache, lru_cache
-343 0 
-346 9 class Vec(NamedTuple):
-350 19 calls: list[str] = []
-353 22 @lru_cache(maxsize=2)
-g 362
-363 22 @lru_cache(maxsize=2)
-370 28 @cache
-g 376
-377 28 @cache
-f 339 383 1 <module>
-387 5 from functools import cache, lru_cache
-406 83 def main() -> None:
-411 98 main()
+280 84 n = float("nan")
+281 85 dicts(n)
+282 86 sets(n)
+283 87 lists(n)
+285 88 half(n)
+289 89 half(n)
+293 90 pair(n, 1)
+297 91 pair(n, 1)
+301 92 pair(n, 2)
+305 93 print(calls, half.cache_info(), pair.cache_info())
+316 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 274 319 83 main
+322 5 from functools import cache, lru_cache
+327 0 
+330 9 class Vec(NamedTuple):
+334 19 calls: list[str] = []
+337 22 @lru_cache(maxsize=2)
+g 346
+347 22 @lru_cache(maxsize=2)
+354 28 @cache
+g 360
+361 28 @cache
+f 323 367 1 <module>
+371 5 from functools import cache, lru_cache
+390 83 def main() -> None:
+395 98 main()

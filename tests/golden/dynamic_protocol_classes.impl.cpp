@@ -41,40 +41,47 @@ SNK_SMALL Int Square::area()
 Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // L23: def total(shapes):
-Int total(list<Square*> shapes)
+Any total(list<Square*> shapes)
 {
-    SNK_DEF("total", 23, Int);
+    SNK_DEF("total", 23, Any);
 
     // L24: return sum([s.area() for s in shapes])
     Int sum_of_comp = 0;
     for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
         sum_of_comp += s->area();
     }
-    return sum_of_comp;
+    return py::box(sum_of_comp);
 }
 
 // L27: def either(x):
-SNK_SMALL std::pair<bool, bool> either(Any x)
+SNK_SMALL Any either(Any x)
 {
-    return {x.is_none(), !x.is_none()};
+    SNK_DEF("either", 27, Any);  SNK_ROOTS(x);
+
+    return py::box(std::pair<Any, Any>{py::box(x.is_none()), py::box(!x.is_none())});
 }
 
 // dynamic_protocol_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) total_1);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) total_1, (Any) either_1, (Any) either_2, (Any) either_3);
 
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("")),
             py::box(false)});  SNK_CHECK_GC(7);
 
     // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
-    Int total_1 = dynamic_protocol_classes::total(
+    Any total_1 = dynamic_protocol_classes::total(
             list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
             SNK_KEEP(total_1); SNK_CHECK(31);
-    py::print(total_1, dynamic_protocol_classes::either(py::box(Int(1))),
-            dynamic_protocol_classes::either(py::box(str("a"))),
-            dynamic_protocol_classes::either(Any()));  SNK_CHECK_GC(31);
+    Any either_1 = dynamic_protocol_classes::either(py::box(Int(1)));
+            SNK_KEEP(either_1); SNK_CHECK_GC(31);
+    Any either_2 = dynamic_protocol_classes::either(py::box(str("a")));
+            SNK_KEEP(either_2); SNK_CHECK_GC(31);
+    Any either_3 = dynamic_protocol_classes::either(Any());  SNK_KEEP(either_3); SNK_CHECK_GC(31);
+    py::print(total_1, either_1, either_2, either_3);
+            SNK_DROP(either_1, either_2, either_3, total_1); SNK_CHECK_GC(31);
     dynamic_protocol_classes::m = py::stored_global<Movie*>(
             py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979));
     py::print(dynamic_protocol_classes::m->year, dynamic_protocol_classes::m->title);

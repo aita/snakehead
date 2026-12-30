@@ -7,7 +7,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_unbound_globals;
@@ -17,12 +16,14 @@ import snakehead;
 namespace snk::dynamic_unbound_globals {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any;
 
 }  // namespace snk::dynamic_unbound_globals
 
 export namespace snk::dynamic_unbound_globals {
 
+inline Any count{};
+inline bool snk_h_set_count{};
 inline Any made{};
 inline bool snk_h_set_made{};
 inline Any total{};
@@ -37,8 +38,6 @@ inline Any it{};
 inline bool snk_h_set_it{};
 inline Any config{};
 inline bool snk_h_set_config{};
-inline std::variant<double, Int> count{};
-inline bool snk_h_set_count{};
 inline Any _dyn_k_63_0{};
 inline Any _dyn_total_63_0{};
 inline bool snk_h_set_Zudyn_k_63_0{};
@@ -69,6 +68,7 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, count);
     py::trace(tracer, made);
     py::trace(tracer, total);
     py::trace(tracer, f);
@@ -76,7 +76,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, n);
     py::trace(tracer, it);
     py::trace(tracer, config);
-    py::trace(tracer, count);
     py::trace(tracer, _dyn_k_63_0);
     py::trace(tracer, _dyn_total_63_0);
 }

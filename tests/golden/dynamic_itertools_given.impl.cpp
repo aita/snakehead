@@ -25,17 +25,19 @@ using py::Any, py::Generator, py::IndexError, py::Int, py::Iterator, py::Object,
 constexpr const char* snk_file_ = "dynamic_itertools_given.py";
 
 // L6: def __init__(self, xs):
-SNK_SMALL void Bag::init_(list<Int> xs)
+SNK_SMALL void Bag::init_(Any xs)
 {
-    this->xs = py::stored<list<Int>>(this, xs);
+    this->xs = py::stored<Any>(this, xs);
 }
 
 // L9: def __iter__(self):
-SNK_SMALL Iterator<Int>* Bag::snk_u_ZuZuiter_Zu()
+SNK_SMALL Any Bag::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 9, Iterator<Int>*);  SNK_ROOTS(this);
+    SNK_DEF("__iter__", 9, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
-    return py::iter_list(this->xs);
+    // L10: return iter(self.xs)
+    Any tmp_1 = py::dyn::iterator_of(this->xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    return tmp_1;
 }
 
 // L14: def __getitem__(self, i):
@@ -249,7 +251,8 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-                py::box(py::init(py::make<Bag>(), list<Int>{7, 8})), py::box(py::make<Row>()),
+                py::box(py::init(py::make<Bag>(),
+                py::box(list<Any>{py::box(Int(7)), py::box(Int(8))}))), py::box(py::make<Row>()),
                 py::box(Int(5)), Any(), py::box(1.5)};  SNK_KEEP(held); SNK_GC();
 
         for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
@@ -328,35 +331,23 @@ void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Bag_fields_[] = {
-    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Bag*>(o)->xs, "list[int]");
-        },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<Bag*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<Bag*>(o)->xs, set, fill); }},
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Bag*>(o)->xs; }),
 };
 static const py::dyn::Param snk_dyn_Bag_params0_[] = {{"xs", 0, false}};
 static const py::dyn::Method snk_dyn_Bag_methods_[] = {
     {"__init__", snk_dyn_Bag_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return Any(); static_cast<Bag*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bag*>(o)->init_(a[0]);
+        return Any(); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
+         return static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu(); }},
 };
 static const py::dyn::Param snk_dyn_Bag_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
         snk_dyn_Bag_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>(), a0_))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>(), a[0]))); },
         "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};
 static const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)

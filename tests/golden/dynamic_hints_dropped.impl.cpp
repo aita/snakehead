@@ -22,7 +22,7 @@ namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::RuntimeError,
-        py::StopIteration, py::bytes, py::list, py::str, py::tuple_of;
+        py::StopIteration, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_hints_dropped.py";
 
@@ -159,7 +159,7 @@ SNK_SMALL double kept(double x, Int n)
 }
 
 // L38: def grouped(xs):
-Any grouped(list<Int> xs)
+Any grouped(Any xs)
 {
     SNK_DEF("grouped", 38, Any);
 
@@ -169,13 +169,18 @@ Any grouped(list<Int> xs)
     Any more = py::dyn::unbound();
     Any ys = py::dyn::unbound();
     list<Any> comp;
-            SNK_ROOTS(xs, out_, more, ys, comp, (Int) x, (bytes) tmp_1, (Any) _dyn_ys_42_8,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (Int) item_1);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
+    Any x;
+            SNK_ROOTS(xs, out_, more, ys, comp, x, (py::dyn::Loop) loop_1, (Any) tmp_1,
+                    (Any) _dyn_ys_42_8, (py::dyn::Loop) loop_2, (Any) tmp_4, (Any) tmp_5);
+    // L39: [[bytes([x])] for x in xs]
+    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(39);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(39);
         // L39: [[bytes([x])] for x in xs]
-        bytes tmp_1 = bytes::of_ints(list<Int>{x});  SNK_KEEP(tmp_1); SNK_CHECK(39);
-        comp.append(py::box(list<Any>{py::box(tmp_1)}));  SNK_DROP(tmp_1); SNK_CHECK(39);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{x})});
+                SNK_KEEP(tmp_1); SNK_CHECK(39);
+        comp.append(py::box(list<Any>{tmp_1}));  SNK_DROP(tmp_1); SNK_CHECK(39);
     }
+            SNK_DROP(loop_1, x); SNK_CHECK_GC(39);
     out_ = py::box(comp);  SNK_KEEP(out_); SNK_DROP(comp); SNK_GC();
     // L40: while len(out) > 2:
     //          more = []
@@ -191,17 +196,17 @@ Any grouped(list<Int> xs)
         // L42: for ys in out[1:]:
         //          more.append(ys + [xs[0]])
         Any tmp_3 = py::dyn::getslice(out_, py::box(Int(1)), Any(), Any());  SNK_CHECK(42);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(42);
-        while (loop_1.next(_dyn_ys_42_8)) {  SNK_KEEP(_dyn_ys_42_8); SNK_GC_POLL(42);
+        py::dyn::Loop loop_2 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_2); SNK_CHECK(42);
+        while (loop_2.next(_dyn_ys_42_8)) {  SNK_KEEP(_dyn_ys_42_8); SNK_GC_POLL(42);
             ys = _dyn_ys_42_8;  SNK_KEEP(ys);
             // L43: more.append(ys + [xs[0]])
             Any tmp_4 = py::dyn::method_there(site_append_1, more);  SNK_KEEP(tmp_4); SNK_CHECK(43);
-            Int item_1{};
-            SNK_REQUIRE(xs.item(0, item_1), 43);  SNK_KEEP(item_1);
-            Any tmp_5 = py::dyn::add(ys, py::box(list<Any>{py::box(item_1)}));  SNK_CHECK(43);
-            py::dyn::callmethod(site_append_2, tmp_4, {tmp_5});  SNK_DROP(tmp_4); SNK_CHECK(43);
+            Any tmp_5 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK(43);
+            Any tmp_6 = py::dyn::add(ys, py::box(list<Any>{tmp_5}));
+                    SNK_DROP(tmp_5); SNK_CHECK(43);
+            py::dyn::callmethod(site_append_2, tmp_4, {tmp_6});  SNK_DROP(tmp_4); SNK_CHECK(43);
         }
-                SNK_DROP(_dyn_ys_42_8, loop_1); SNK_CHECK(42);
+                SNK_DROP(_dyn_ys_42_8, loop_2); SNK_CHECK(42);
         out_ = more;  SNK_KEEP(out_);
     }
     return out_;
@@ -237,11 +242,13 @@ void snk_h_top()
                     (Any) again_2);
     // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 
-    Any held48 = dynamic_hints_dropped::grouped(list<Int>{1, 2});
+    Any held48 = dynamic_hints_dropped::grouped(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(held48); SNK_CHECK_GC(48);
 
-    Any held48_2 = dynamic_hints_dropped::grouped(list<Int>{1, 2, 3, 4});
-            SNK_KEEP(held48_2); SNK_CHECK(48);
+    Any held48_2 = dynamic_hints_dropped::grouped(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}));
+            SNK_KEEP(held48_2); SNK_CHECK_GC(48);
 
     py::print_in_turn(held48, held48_2);  SNK_CHECK_GC(48);
     // L49: print(half(range(10)))

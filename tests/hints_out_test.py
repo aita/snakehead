@@ -36,6 +36,7 @@ GENERATOR = "send(), throw() or close() of a generator by dynamic code is a Type
 # (in both back ends)
 GAPS = {
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
+    "cases/exit_super": "a with on an object of unknown type gives __exit__ None for the traceback (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",

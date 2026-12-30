@@ -207,9 +207,9 @@ struct Own : Exception {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any box{};
 inline Any mixed{};
 inline dict<str, list<Any>> held = dict<str, list<Any>>::of_object(nullptr);
-inline Box* box{};
 inline Dropper* d{};
 
 // L83: def show(x):
@@ -218,9 +218,9 @@ SNK_SMALL void show(Any x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, box);
     py::trace(tracer, mixed);
     py::trace(tracer, held);
-    py::trace(tracer, box);
     py::trace(tracer, d);
 }
 

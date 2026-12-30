@@ -66,7 +66,7 @@ Any through(Any xs);
 Any mixed(bool k);
 
 // L59: def later(code):
-SNK_SMALL Any later(Any code);
+SNK_SMALL Any later(str code);
 
 // L64: lambda code, xs:
 struct lambda_closure_0 {

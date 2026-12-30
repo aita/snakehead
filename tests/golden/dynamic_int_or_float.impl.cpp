@@ -103,7 +103,7 @@ SNK_SMALL str Vec::repr_()
 }
 
 // L28: def tried(f, a, b):
-Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b)
+Any tried(Any f, Any a, Any b)
 {
     SNK_DEF("tried", 28, Any);
 
@@ -114,10 +114,7 @@ Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b)
                     (str) tmp_4, (str) text, (str) tmp_5, (str) tmp_6);
     SNK_TRY {
         // L30: return f(a, b)
-        Any tmp_1 =
-                py::dyn::call(f, {std::visit([](const auto& v) { return py::box(v); }, a),
-                std::visit([](const auto& v) { return py::box(v); }, b)});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+        Any tmp_1 = py::dyn::call(f, {a, b});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
         result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
         returning = true;
     } SNK_EXCEPT(OverflowError, e) {
@@ -223,17 +220,18 @@ SNK_SMALL Any mod(std::variant<double, Int> a, std::variant<double, Int> b)
 }
 
 // L63: def compared(a, b):
-std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int> a,
-        std::variant<double, Int> b)
+SNK_SMALL std::tuple<bool, bool, bool, bool, bool, bool> compared(Any a, Any b)
 {
     SNK_DEF("compared", 63, std::tuple<bool, bool, bool, bool, bool, bool>);  SNK_ROOTS(a, b);
 
     // L64: return (a < b, a <= b, a == b, a != b, a > b, a >= b)
-    bool tmp_1 = py::num::lt(a, b);  SNK_CHECK_GC(64);
-    bool tmp_2 = py::num::le(a, b);  SNK_CHECK(64);
-    bool tmp_3 = py::num::gt(a, b);  SNK_CHECK(64);
-    bool tmp_4 = py::num::ge(a, b);  SNK_CHECK(64);
-    return {tmp_1, tmp_2, py::py_eq(a, b), !py::py_eq(a, b), tmp_3, tmp_4};
+    bool tmp_1 = py::dyn::lt(a, b);  SNK_CHECK_GC(64);
+    bool tmp_2 = py::dyn::le(a, b);  SNK_CHECK(64);
+    bool tmp_3 = py::dyn::eq(a, b);  SNK_CHECK(64);
+    bool tmp_4 = py::dyn::ne(a, b);  SNK_CHECK(64);
+    bool tmp_5 = py::dyn::gt(a, b);  SNK_CHECK(64);
+    bool tmp_6 = py::dyn::ge(a, b);  SNK_CHECK(64);
+    return {tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
 }
 
 // L67: def with_constants(a, b):
@@ -528,26 +526,28 @@ void main()
 {
     SNK_DEF("main", 111, void);
 
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
     auto held = std::pair<Vec*, Vec*>{
             py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 2}),
             py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<0>, 0.5},
             std::variant<double, Int>{std::in_place_index<1>, 0})};
     auto& [a, b] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Vec*) print_arg0, (Vec*) print_arg1,
+            SNK_ROOTS(x, y, (py::shadow::ErasedWide) held, (Vec*) print_arg0, (Vec*) print_arg1,
                     (Vec*) print_arg2, (Vec*) print_arg3, (Vec*) print_arg4,
                     (std::variant<double, Int>) print_arg5, (std::variant<double, Int>) print_arg6,
                     (std::variant<double, Int>) print_arg7, (str) print_text4,
                     (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
                     (std::variant<double, Int>) tmp_4, (py::shadow::ErasedWide) held_2,
-                    (std::variant<double, Int>) x, (py::shadow::ErasedWide) held_3,
-                    (std::variant<double, Int>) y, (list<Any>) comp, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (py::shadow::ErasedWide) held_4, (Any) f_2, (Any) held121,
-                    (std::tuple<bool, bool, bool, bool, bool, bool>) held121_2, (Any) tmp_11,
-                    (Any) held122, (Any) held122_2, (std::variant<double, Int>) total_1,
-                    (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
-                    (std::variant<double, Int>) total_4,
+                    (std::variant<double, Int>) _dyn_x_119_4, (py::shadow::ErasedWide) held_3,
+                    (std::variant<double, Int>) _dyn_y_120_8, (Any) held121, (Any) held121_2,
+                    (list<Any>) comp, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_4, (Any) f_2,
+                    (Any) held121_3, (std::tuple<bool, bool, bool, bool, bool, bool>) held121_4,
+                    (Any) tmp_11, (Any) held122, (Any) held122_2,
+                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+                    (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4,
                     (list<std::pair<std::variant<double, Int>, Int>>) comp_2, (Any) held126,
                     (Any) held126_2, (Any) held126_3);
             SNK_KEEP(held);
@@ -585,12 +585,19 @@ void main()
     py::print(py::text_of(a), py::text_of(b));  SNK_CHECK_GC(118);
     {
         auto&& held_2 = dynamic_int_or_float::VALUES;  SNK_KEEP(held_2);
-        for (std::variant<double, Int> x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(119);
+        for (std::variant<double, Int> _dyn_x_119_4 : held_2) {
+                    SNK_KEEP(_dyn_x_119_4); SNK_GC_POLL(119);
+            x = std::visit([](const auto& v) { return py::box(v); }, _dyn_x_119_4);  SNK_KEEP(x);
             {
                 auto&& held_3 = dynamic_int_or_float::VALUES;  SNK_KEEP(held_3);
-                for (std::variant<double, Int> y : held_3) {  SNK_KEEP(y); SNK_GC_POLL(120);
+                for (std::variant<double, Int> _dyn_y_120_8 : held_3) {
+                            SNK_KEEP(_dyn_y_120_8); SNK_GC_POLL(120);
+                    y = std::visit([](const auto& v) { return py::box(v); }, _dyn_y_120_8);
+                            SNK_KEEP(y);
                     // L121: print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv,
                     //         mod)], compared(x, y))
+                    Any held121 = x;  SNK_KEEP(held121);
+                    Any held121_2 = y;  SNK_KEEP(held121_2);
                     list<Any> comp;  SNK_KEEP(comp);
                     Any tmp_5 =
                             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::add>,
@@ -702,13 +709,12 @@ void main()
                             comp.append(tried_1);  SNK_CHECK(121);
                         }
                     }
-                    Any held121 = py::box(comp);  SNK_KEEP(held121); SNK_DROP(comp);
-                    std::tuple<bool, bool, bool, bool, bool, bool> held121_2 =
+                    Any held121_3 = py::box(comp);  SNK_KEEP(held121_3); SNK_DROP(comp);
+                    std::tuple<bool, bool, bool, bool, bool, bool> held121_4 =
                             dynamic_int_or_float::compared(x, y);
-                            SNK_KEEP(held121_2); SNK_CHECK(121);
-                    py::print_with(" ", " ", dynamic_int_or_float::union_text_(x),
-                            dynamic_int_or_float::union_text_(y));  SNK_CHECK(121);
-                    py::print(held121, held121_2);  SNK_DROP(held121, held121_2); SNK_CHECK(121);
+                            SNK_KEEP(held121_4); SNK_CHECK(121);
+                    py::print_in_turn(held121, held121_2, held121_3, held121_4);
+                            SNK_DROP(held121, held121_2, held121_3, held121_4); SNK_CHECK(121);
                 }
             }
             // L122: print(tried(with_constants, x, 3), tried(alone, x, x))
@@ -732,8 +738,7 @@ void main()
                     py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                     SNK_KEEP(tmp_11); SNK_CHECK(122);
-            Any held122 = dynamic_int_or_float::tried(tmp_11, x,
-                    std::variant<double, Int>{std::in_place_index<1>, 3});
+            Any held122 = dynamic_int_or_float::tried(tmp_11, x, py::box(Int(3)));
                     SNK_KEEP(held122); SNK_CHECK(122);
             Any tmp_12 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::alone>,
@@ -762,7 +767,7 @@ void main()
         }
     }
             SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
-            SNK_DROP(print_arg6, print_arg7, print_text4, tmp_1, tmp_2, tmp_4);
+            SNK_DROP(print_arg6, print_arg7, print_text4, tmp_1, tmp_2, tmp_4, x, y);
     // L123: print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
     std::variant<double, Int> total_1 =
             dynamic_int_or_float::total(5, std::variant<double, Int>{std::in_place_index<1>, 2});

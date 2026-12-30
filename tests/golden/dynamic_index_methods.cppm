@@ -42,7 +42,7 @@ struct Seen : Object {
     SNK_SMALL void init_();
 
     // L12: def __getitem__(self, at):
-    Any snk_u_ZuZugetitem_Zu(Int at);
+    Int snk_u_ZuZugetitem_Zu(Int at);
 
     // L18: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, Int v);
@@ -57,7 +57,7 @@ struct ByInt : Object {
     Any dyn_attrs_{};
 
     // L23: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -69,7 +69,7 @@ struct ByStr : Object {
     Any dyn_attrs_{};
 
     // L28: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(str at);
+    SNK_SMALL double snk_u_ZuZugetitem_Zu(str at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,10 +81,10 @@ struct ByBoth : Object {
     Any dyn_attrs_{};
 
     // L33: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at);
 
     // L33: def __getitem__(self, at):
-    SNK_SMALL Any snk_h_ov240_ZuZugetitem_Zu(Int at);
+    SNK_SMALL str snk_h_ov240_ZuZugetitem_Zu(Int at);
 
     // L38: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
@@ -107,7 +107,7 @@ struct Asked : Object {
     Any dyn_attrs_{};
 
     // L48: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -131,7 +131,7 @@ struct Unpacked : Object {
     Any dyn_attrs_{};
 
     // L58: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,7 +145,7 @@ struct Hidden : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L63: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL str snk_u_ZuZugetitem_Zu(Any at);
 
     // L66: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, double v);
@@ -209,7 +209,7 @@ struct Added : Object {
     SNK_SMALL void init_();
 
     // L99: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL std::variant<double, Int> snk_u_ZuZugetitem_Zu(Any at);
 
     // L102: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, std::variant<double, Int> v);

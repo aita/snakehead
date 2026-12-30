@@ -52,10 +52,9 @@ SNK_SMALL Optional<str> f(Int n)
 {
     SNK_DEF("f", 20, Optional<str>);
 
-    Any p = py::dyn::unbound();
-    Any x = py::dyn::unbound();  SNK_ROOTS(n, p, x, (str) tmp_1);
-    p = py::box(py::init(py::make<C>(), n));  SNK_KEEP(p); SNK_GC();
-    x = n != 0 ? p : Any();  SNK_KEEP(x); SNK_DROP(n, p); SNK_GC();
+    Any x = py::dyn::unbound();
+    C* p = py::init(py::make<C>(), n);  SNK_ROOTS(n, x, p, (str) tmp_1);
+    x = n != 0 ? py::box(p) : Any();  SNK_KEEP(x); SNK_DROP(n, p); SNK_GC();
     // L23: return f"{x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK(23);
@@ -96,9 +95,11 @@ void g(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Optional<str>) f_1, (Optional<str>) f_2, (Any) tmp_1, (Any) tmp_2,
-            (py::shadow::ErasedWide) held, (Any) h_item_1, (Any) h_1);
 
+    dynamic_optional_text_raises::h = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_optional_text_raises::snk_h_set_h = false;
+            SNK_ROOTS((Optional<str>) f_1, (Optional<str>) f_2, (Any) tmp_1, (Any) tmp_2,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_h_39_0_item_1, (Any) h_1);
     // L26: print(f(1), f(0))
 
     Optional<str> f_1 = dynamic_optional_text_raises::f(1);  SNK_KEEP(f_1); SNK_CHECK_GC(26);
@@ -133,8 +134,11 @@ void snk_h_top()
             return Any(); });  SNK_KEEP(tmp_2); SNK_DROP(f_1, f_2); SNK_CHECK_GC(39);
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (Any h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
-            dynamic_optional_text_raises::h = h_item_1;  SNK_POLL(39);
+        for (Any _dyn_h_39_0_item_1 : held) {  SNK_KEEP(_dyn_h_39_0_item_1); SNK_GC();
+            dynamic_optional_text_raises::_dyn_h_39_0 = _dyn_h_39_0_item_1;  SNK_POLL(39);
+            dynamic_optional_text_raises::snk_h_set_Zudyn_h_39_0 = true;
+            Any _dyn_h_39_0_1 = dynamic_optional_text_raises::_dyn_h_39_0;
+            dynamic_optional_text_raises::h = py::stored_global<Any>(_dyn_h_39_0_1);
             dynamic_optional_text_raises::snk_h_set_h = true;
             SNK_TRY {
                 // L41: h(7)
@@ -167,12 +171,13 @@ void snk_h_init()
     }
 }
 
-// L26: print(f(1), f(0)) def g(n):
+// L0: """The text of an object that may be None, or beside a str, where its __repr__ raises an
+//         exception of the program's.""" class Bad(Exception):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_optional_text_raises::snk_h_init();  SNK_CHECK(26);
+    dynamic_optional_text_raises::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

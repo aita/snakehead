@@ -28,7 +28,7 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any i{};
+    Int i{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self, n):
@@ -47,7 +47,7 @@ struct A : Object {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    Any n{};
     Any dyn_attrs_{};
 
     // L25: def __init__(self, n):

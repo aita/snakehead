@@ -353,7 +353,7 @@ void exceptions();
 void copies();
 
 // L236: def until(n):
-Any until(Any n);
+Any until(Int n);
 
 // L245: def buffers():
 void buffers();

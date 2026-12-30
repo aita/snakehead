@@ -108,18 +108,17 @@ SNK_SMALL std::pair<Int, Int> of(P* o)
 }
 
 // L34: def store(o):
-SNK_SMALL Int store(Set* o)
+SNK_SMALL Any store(Set* o)
 {
-    SNK_DEF("store", 34, Int);
+    SNK_DEF("store", 34, Any);
 
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o, (Any) tmp_1);
     py::dyn::setattr(site_a_1, py::box(o), py::box(Int(7)));  SNK_CHECK_GC(34);
     // L34: return o.a
     Any tmp_1 = py::dyn::getattr(site_a_2, py::box(o));
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(34);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
-    return tmp_2;
+    return tmp_1;
 }
 
 Any lambda_closure_0::operator()(Any self)
@@ -287,7 +286,7 @@ void snk_h_top()
                     (list<std::pair<Int, Int>>) comp, (py::shadow::ErasedWide) held, (P*) o,
                     (Any) held19, (Any) held19_2, (Any) tmp_1, (Any) held32, (Any) held32_2,
                     (Any) held32_3, (Any) b_1, (Any) b_2, (Any) held33, (Any) held33_2,
-                    (Int) store_1, (Int) store_2, (Int) store_3, (Any) tmp_2, (Any) tmp_3,
+                    (Any) held35, (Any) held35_2, (Any) held35_3, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (std::pair<Any, Any>) values_1,
                     (str) tmp_13, (str) _str_1, (str) held55_2, (Any) a_1, (Any) b_3, (Any) a_2,
@@ -301,6 +300,8 @@ void snk_h_top()
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     dynamic_class_attributes_over::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_h_set_b = false;
+    dynamic_class_attributes_over::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_a = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_u_Zudyncls_QZd_a =
@@ -389,13 +390,13 @@ void snk_h_top()
             SNK_KEEP(held33_2); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2);  SNK_CHECK_GC(33);
     // L35: print(store(Plain()), store(Body()), store(Set()))
-    Int store_1 = dynamic_class_attributes_over::store(py::make<Plain>());
-            SNK_KEEP(store_1); SNK_CHECK(35);
-    Int store_2 = dynamic_class_attributes_over::store(py::make<Body>());
-            SNK_KEEP(store_2); SNK_CHECK(35);
-    Int store_3 = dynamic_class_attributes_over::store(py::make<Set>());
-            SNK_KEEP(store_3); SNK_CHECK(35);
-    py::print(store_1, store_2, store_3);  SNK_CHECK_GC(35);
+    Any held35 = dynamic_class_attributes_over::store(py::make<Plain>());
+            SNK_KEEP(held35); SNK_CHECK(35);
+    Any held35_2 = dynamic_class_attributes_over::store(py::make<Body>());
+            SNK_KEEP(held35_2); SNK_CHECK(35);
+    Any held35_3 = dynamic_class_attributes_over::store(py::make<Set>());
+            SNK_KEEP(held35_3); SNK_CHECK(35);
+    py::print_in_turn(held35, held35_2, held35_3);  SNK_CHECK_GC(35);
     if (::snk::snakehead_sys::_sys_platform == "aix") {
         // L43: Shown.__repr__ = lambda self: "x"
         Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
@@ -581,8 +582,9 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_DROP(_str_1, a_1, a_2, a_3, a_4, a_5, b_1, b_2);
             SNK_DROP(b_3, b_4, b_5, s_1, s_2, comp, held15_2, held15_3);
             SNK_DROP(held15_4, held15_5, held15_6, held15_7, held15_8, held15_9, held15, held15_10);
-            SNK_DROP(held19_2, held19, held32, held32_2, held32_3, held33, held33_2, held55_8);
-            SNK_DROP(held55_2, tmp_1, tmp_13, tmp_14, tmp_20, values_1); SNK_CHECK_GC(65);
+            SNK_DROP(held19_2, held19, held32, held32_2, held32_3, held33, held33_2, held35_2);
+            SNK_DROP(held35_3, held35, held55_8, held55_2, tmp_1, tmp_13, tmp_14, tmp_20);
+            SNK_DROP(values_1); SNK_CHECK_GC(65);
     py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(65);
 }
 

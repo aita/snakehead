@@ -6,10 +6,7 @@
 module;
 
 #include <cstdint>
-#include <string>
 #include <tuple>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_none_values;
@@ -20,7 +17,7 @@ import _dyn_builtins;
 namespace snk::dyn_none_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_none_values.py";
 
@@ -205,8 +202,8 @@ Any U::many(Any k)
             SNK_ROOTS(this, k, a, b, (Any) part_none, (Any) part_none_2, (Any) part_none_3,
                     (Any) part_none_4, (list<Any>) comp, (Int) i_from_1, (Any) tmp_3, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
-                    (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Optional<Int>) tmp_9,
-                    (Any) shorter_value_4, (Any) part_none_8, (Any) shorter_value_5);
+                    (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Any) shorter_value_4,
+                    (Any) part_none_8, (Any) shorter_value_5);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     a = part_none;  SNK_KEEP(a); SNK_DROP(part_none);
     // L44: b = super().bench()
@@ -263,12 +260,9 @@ Any U::many(Any k)
         bool tmp_5 = py::dyn::truth(k);  SNK_CHECK(47);
         bool and_1 = tmp_5;
         if (and_1) {
-            Optional<Int> tmp_6 = py::dyn::to_union<Optional<Int>>(k, "int | None");  SNK_CHECK(47);
-            dyn_none_values::show(tmp_6);  SNK_CHECK(47);
+            dyn_none_values::show(k);  SNK_CHECK(47);
             Any shorter_value = Any();
-            Optional<Int> tmp_7 = py::dyn::to_union<Optional<Int>>(shorter_value, "int | None");
-                    SNK_CHECK(47);
-            dyn_none_values::show(tmp_7);  SNK_CHECK(47);
+            dyn_none_values::show(shorter_value);  SNK_CHECK(47);
             Any shorter_value_2 = Any();
             S::verify(shorter_value_2);  SNK_CHECK(47);
             Any part_none_6 = Any();  SNK_KEEP(part_none_6);
@@ -283,17 +277,15 @@ Any U::many(Any k)
     S::bench();  SNK_CHECK(49);
     Any part_none_7 = Any();  SNK_KEEP(part_none_7); SNK_GC();
     Any boolop = part_none_7;  SNK_KEEP(boolop); SNK_DROP(part_none_7);
-    bool tmp_8 = py::dyn::truth(boolop);  SNK_CHECK(49);
-    if (!tmp_8) {
-        dyn_none_values::show(Optional<Int>{py::some, 1});  SNK_CHECK(49);
+    bool tmp_6 = py::dyn::truth(boolop);  SNK_CHECK(49);
+    if (!tmp_6) {
+        dyn_none_values::show(py::box(Int(1)));  SNK_CHECK_GC(49);
         Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
-        Optional<Int> tmp_9 = py::dyn::to_union<Optional<Int>>(shorter_value_3, "int | None");
-                SNK_KEEP(tmp_9); SNK_DROP(shorter_value_3); SNK_CHECK_GC(49);
-        dyn_none_values::show(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(49);
+        dyn_none_values::show(shorter_value_3);  SNK_DROP(shorter_value_3); SNK_CHECK(49);
         Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4); SNK_GC();
         boolop = shorter_value_4;  SNK_KEEP(boolop); SNK_DROP(shorter_value_4);
-        bool tmp_10 = py::dyn::truth(boolop);  SNK_CHECK(49);
-        if (!tmp_10) {
+        bool tmp_7 = py::dyn::truth(boolop);  SNK_CHECK(49);
+        if (!tmp_7) {
             S::bench();  SNK_CHECK(49);
             Any part_none_8 = Any();  SNK_KEEP(part_none_8); SNK_GC();
             verify(part_none_8);  SNK_DROP(part_none_8); SNK_CHECK(49);
@@ -305,11 +297,11 @@ Any U::many(Any k)
 }
 
 // L37: def show(x):
-SNK_SMALL void show(Optional<Int> x)
+SNK_SMALL void show(Any x)
 {
-    SNK_DEF("show", 37, void);  SNK_ROOTS(x);
+    SNK_DEF("show", 37, void);
 
-    py::print("s", dyn_none_values::union_text_(x));  SNK_DROP(x); SNK_CHECK_GC(38);
+    py::print("s", x);  SNK_CHECK_GC(38);
 }
 
 // dyn_none_values.py's top, which the initialisation runs.

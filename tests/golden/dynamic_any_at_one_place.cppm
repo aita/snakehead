@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_any_at_one_place {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
 
 }  // namespace snk::dynamic_any_at_one_place
 
@@ -48,14 +48,14 @@ struct Ix : Object {
 struct Buf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    bytearray b{};
+    Any b{};
     Any xs{};
     str t{};
     bytes raw{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    void init_(Int n);
 
     // L30: def at(self, i):
     SNK_SMALL Int at(Any i);
@@ -70,10 +70,10 @@ struct Buf : Object {
     SNK_SMALL Int by(Any i);
 
     // L42: def put(self, i, v):
-    SNK_SMALL bytearray put(Any i, Any v);
+    SNK_SMALL Any put(Any i, Any v);
 
     // L46: def put1(self, v):
-    SNK_SMALL bytearray put1(Any v);
+    SNK_SMALL Any put1(Any v);
 
     // L50: def cut(self, lo, hi):
     Any cut(Any lo, Any hi);
@@ -82,13 +82,13 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL bytearray fill(Int lo, Int hi, Any v);
+    SNK_SMALL Any fill(Int lo, Int hi, Any v);
 
     // L60: def add(self, i, v):
-    bytearray add(Any i, Any v);
+    SNK_SMALL Any add(Any i, Any v);
 
     // L64: def add1(self, v):
-    bytearray add1(Any v);
+    SNK_SMALL Any add1(Any v);
 
     // L68: def has(self, v):
     SNK_SMALL std::tuple<bool, bool, bool> has(Any v);

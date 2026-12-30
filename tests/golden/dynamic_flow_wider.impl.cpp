@@ -1231,22 +1231,18 @@ void copies()
 }
 
 // L236: def until(n):
-Any until(Any n)
+Any until(Int n)
 {
-    SNK_DEF("until", 236, Any);  SNK_ROOTS(n);
+    SNK_DEF("until", 236, Any);
 
-    while (true) {  SNK_GC_POLL(237);
-        for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
-            // L239: if i == n:
-            //           return n
-            bool tmp_1 = py::dyn::eq(py::box(Int(i)), n);  SNK_CHECK(239);
-            if (tmp_1) {
-                return n;
+    while (true) {  SNK_POLL(237);
+        for (std::int64_t i = 0; i < 3; i++) {
+            if (py::small(i) == n) {
+                return py::box(n);
             }
         }
         break;
     }
-            SNK_DROP(n);
     return Any();
 }
 
@@ -1277,8 +1273,8 @@ void buffers()
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(247);
     b += py::bytes_literal<"x">();  SNK_KEEP(b); SNK_GC();
     // L249: show(until(1), until(5))
-    Any until_1 = dynamic_flow_wider::until(py::box(Int(1)));  SNK_KEEP(until_1); SNK_CHECK_GC(249);
-    Any until_2 = dynamic_flow_wider::until(py::box(Int(5)));  SNK_KEEP(until_2); SNK_CHECK_GC(249);
+    Any until_1 = dynamic_flow_wider::until(1);  SNK_KEEP(until_1); SNK_CHECK(249);
+    Any until_2 = dynamic_flow_wider::until(5);  SNK_KEEP(until_2); SNK_CHECK(249);
     dynamic_flow_wider::show(tuple_of<Any>{until_1, until_2});
             SNK_DROP(until_1, until_2); SNK_CHECK(249);
     // L250: print(b, 98 in b, [q for q in b][-1], b.pop())

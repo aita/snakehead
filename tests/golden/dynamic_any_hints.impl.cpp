@@ -88,10 +88,9 @@ SNK_SMALL Any anything(Any x)
 }
 
 // L30: def total(xs: Any) -> Any:
-std::variant<double, Int> total(Any xs)
+Any total(Any xs)
 {
-    SNK_DEF("total", 30, std::variant<double, Int>);
-    SNK_ROOTS(xs, (Any) t, (Any) x, (py::dyn::Loop) loop_1);
+    SNK_DEF("total", 30, Any);  SNK_ROOTS(xs, (Any) t, (Any) x, (py::dyn::Loop) loop_1);
 
     Any t = py::box(Int(0));  SNK_KEEP(t); SNK_GC();
     Any x;  SNK_KEEP(x);
@@ -102,9 +101,7 @@ std::variant<double, Int> total(Any xs)
         t = py::dyn::iadd(t, x);  SNK_KEEP(t); SNK_CHECK(33);
     }
             SNK_DROP(loop_1, x); SNK_CHECK_GC(32);
-    // L34: return t
-    std::variant<double, Int> tmp_1 = py::num::read(t);  SNK_CHECK(34);
-    return tmp_1;
+    return t;
 }
 
 // L40: def main() -> None:
@@ -112,9 +109,8 @@ void main()
 {
     SNK_DEF("main", 40, void);
     SNK_ROOTS((Vec*) v, (Any) held42, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2, (Any) held42_3,
-            (Vec*) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
-            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (Int) k);
+            (Vec*) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6, (Any) held46,
+            (Any) held46_2, (Any) held46_3, (Int) k);
 
     Vec* v = py::init(py::make<Vec>(), py::box(Int(1)),
             std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_CHECK_GC(41);
@@ -144,25 +140,23 @@ void main()
             dynamic_any_hints::anything(py::box(list<Any>{py::box(Int(1)), py::box(2.5)})));
             SNK_DROP(v); SNK_CHECK_GC(45);
     // L46: print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-    std::variant<double, Int> total_1 =
-            dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(total_1); SNK_CHECK_GC(46);
-    std::variant<double, Int> total_2 =
-            dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(0.5)}));
-            SNK_KEEP(total_2); SNK_CHECK_GC(46);
-    std::variant<double, Int> total_3 =
-            dynamic_any_hints::total(py::box(
+    Any held46 = dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
+            SNK_KEEP(held46); SNK_CHECK_GC(46);
+    Any held46_2 = dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(0.5)}));
+            SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    Any held46_3 = dynamic_any_hints::total(
+            py::box(
             std::pair<Any, Any>{
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())), py::box(Int(1))}));
-            SNK_KEEP(total_3); SNK_CHECK_GC(46);
+            SNK_KEEP(held46_3); SNK_CHECK_GC(46);
     double value_1{};
     SNK_REQUIRE(py::to_float(dynamic_any_hints::LIMIT, value_1), 46);
-    py::print(dynamic_any_hints::union_text_(total_1), dynamic_any_hints::union_text_(total_2),
-            dynamic_any_hints::union_text_(total_3), value_1 + 0.5);
-            SNK_DROP(total_1, total_2, total_3); SNK_CHECK_GC(46);
+    double held46_4 = value_1 + 0.5;
+    py::print_in_turn(held46, held46_2, held46_3, held46_4);
+            SNK_DROP(held46, held46_2, held46_3); SNK_CHECK_GC(46);
     Int k = 1;  SNK_KEEP(k);
     k = k + 1;  SNK_KEEP(k);
     py::print(k, py::type_attr_name(&py::int_type));  SNK_CHECK_GC(49);

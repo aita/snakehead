@@ -23,44 +23,44 @@ f 70 93 23 __eq__
 f 97 105 31 show
 108 36 def main():
 121 37 a = {1: 2, "x": 3}
-140 38 b = {3: 4, 1: 5}
-144 39 print(a | b, b | a, a, b, a | a)
-149 40 try:
-151 41 print(a | 3)
-l 150 153
-155 43 print(err)
-l 154 157
-159 44 d = {K(1): 1, K(5): 5, K(2): 2}
-170 45 e = {K(5): 6, K(7): 7}
-177 46 show("made", d)
-179 47 show("|", d | e)
-182 48 show("pop", d.pop(K(5)))
-188 49 show("pop default", d.pop(K(9), None))
-194 50 show("setdefault", d.setdefault(K(6), 0))
-200 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-213 52 d.update(e)
-214 53 show("update", d)
-216 54 del d[K(7)]
-219 55 show("del", d)
-221 56 show("popitem", d.popitem())
-223 57 try:
-225 58 del {}[K(3)]
-l 224 231
-233 60 show("del of an empty dict", repr(err))
-l 232 236
-238 61 s = {K(1), K(5), K(9)}
-247 62 t = {K(9), K(2), K(1)}
-262 63 show("isdisjoint", s.isdisjoint(t))
-265 64 show("s == s", s == s)
-268 65 show("s != s", s != s)
-271 66 print({P(i, i) for i in range(9)})
-f 109 281 36 main
-284 0 
-290 28 LOG = []
-292 69 main()
-f 285 293 1 <module>
-297 0 
-g 371
-g 375
-g 378
-g 381
+142 38 b = {3: 4, 1: 5}
+146 39 print(a | b, b | a, a, b, a | a)
+151 40 try:
+153 41 print(a | 3)
+l 152 155
+157 43 print(err)
+l 156 159
+161 44 d = {K(1): 1, K(5): 5, K(2): 2}
+172 45 e = {K(5): 6, K(7): 7}
+179 46 show("made", d)
+181 47 show("|", d | e)
+185 48 show("pop", d.pop(K(5)))
+192 49 show("pop default", d.pop(K(9), None))
+199 50 show("setdefault", d.setdefault(K(6), 0))
+206 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+221 52 d.update(e)
+222 53 show("update", d)
+224 54 del d[K(7)]
+227 55 show("del", d)
+229 56 show("popitem", d.popitem())
+232 57 try:
+234 58 del {}[K(3)]
+l 233 240
+242 60 show("del of an empty dict", repr(err))
+l 241 245
+247 61 s = {K(1), K(5), K(9)}
+256 62 t = {K(9), K(2), K(1)}
+272 63 show("isdisjoint", s.isdisjoint(t))
+276 64 show("s == s", s == s)
+281 65 show("s != s", s != s)
+286 66 print({P(i, i) for i in range(9)})
+f 109 296 36 main
+299 0 
+305 28 LOG = []
+307 69 main()
+f 300 308 1 <module>
+312 0 
+g 386
+g 390
+g 393
+g 396

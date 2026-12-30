@@ -21,8 +21,8 @@ Empty.__bool__: noraise; noalloc
 Shape.__init__: noraise; noalloc
 Shape.describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 91 runs a dynamic operation, which may do anything
 Shape.area: noraise; noalloc
-Shape.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 97 allocates a str
-Square.area: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 105 runs a dynamic operation, which may do anything
+Shape.__repr__: noraise; may allocate: line 97 allocates a str
+Square.area: noraise; may allocate: line 105 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
 money: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 allocates a Money object (it escapes: passed to a built-in at line 111)
 bags: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 141 allocates a Bag object (it escapes: passed to Bag.add, which keeps it at line 142)
 shapes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 157 allocates a Shape object (it escapes: stored in a literal at line 157)

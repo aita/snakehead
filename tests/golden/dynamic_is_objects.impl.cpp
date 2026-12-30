@@ -31,13 +31,13 @@ SNK_SMALL void Box::init_(Int v)
 }
 
 // L16: def same(a, b):
-SNK_SMALL bool same(Any a, Any b)
+SNK_SMALL Any same(Any a, Any b)
 {
-    SNK_DEF("same", 16, bool);
+    SNK_DEF("same", 16, Any);
 
     // L17: return a is b
     bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(17);
-    return tmp_1;
+    return py::box(tmp_1);
 }
 
 // L20: def other(a, b):
@@ -124,9 +124,10 @@ void main()
     Lid* z = py::init(py::make<Lid>(), 1);
             SNK_ROOTS(xs, x, y, z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (list<Any>) things, (Any) a, (str) row, (Any) b, (Any) a_1, (Any) b_1,
-                    (Any) a_2, (Any) b_2, (Int) find_1, (Int) find_2, (Int) find_3, (Int) find_4,
-                    (Box*) w);
+                    (list<Any>) things, (Any) a, (str) row, (Any) b, (Any) same_2, (Any) held51,
+                    (Any) held51_2, (Any) held51_4, (Any) a_1, (Any) b_1, (Any) held51_5, (Any) a_2,
+                    (Any) b_2, (Any) held51_6, (Any) held51_7, (Any) held51_8, (Int) find_1,
+                    (Int) find_2, (Int) find_3, (Int) find_4, (Box*) w, (Any) held55);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     // L44: things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
     Any tmp_1 = py::box(x);  SNK_KEEP(tmp_1); SNK_GC();
@@ -156,12 +157,14 @@ void main()
         str row = "";  SNK_KEEP(row);
         for (Any b : things) {  SNK_KEEP(b); SNK_GC_POLL(47);
             // L48: row += "1" if same(a, b) else "0"
-            bool same_1 = dynamic_is_objects::same(a, b);  SNK_CHECK(48);
-            row = py::own::append(row, row_room, same_1 ? str("1") : str("0"));  SNK_KEEP(row);
+            Any same_1 = dynamic_is_objects::same(a, b);  SNK_CHECK(48);
+            bool tmp_11 = py::dyn::truth(same_1);  SNK_CHECK(48);
+            row = py::own::append(row, row_room, tmp_11 ? str("1") : str("0"));  SNK_KEEP(row);
             // L49: assert same(a, b) != other(a, b)
-            bool same_2 = dynamic_is_objects::same(a, b);  SNK_CHECK(49);
+            Any same_2 = dynamic_is_objects::same(a, b);  SNK_KEEP(same_2); SNK_CHECK(49);
             bool other_1 = dynamic_is_objects::other(a, b);  SNK_CHECK(49);
-            if (!(same_2 != other_1)) {
+            bool tmp_12 = py::dyn::ne(same_2, py::box(other_1));  SNK_DROP(same_2); SNK_CHECK(49);
+            if (!tmp_12) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(49);
             }
         }
@@ -169,10 +172,12 @@ void main()
     }
     // L51: print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g),
     //         same(x, None), same(None, x))
-    bool same_3 = dynamic_is_objects::same(py::box(x), py::box(x));  SNK_CHECK_GC(51);
-    bool same_4 = dynamic_is_objects::same(py::box(x), py::box(y));  SNK_CHECK_GC(51);
-    bool other_2 = dynamic_is_objects::other(py::box(x), py::box(y));  SNK_CHECK_GC(51);
-    bool same_5 = dynamic_is_objects::same(Any(), Any());  SNK_CHECK_GC(51);
+    Any held51 = dynamic_is_objects::same(py::box(x), py::box(x));
+            SNK_KEEP(held51); SNK_CHECK_GC(51);
+    Any held51_2 = dynamic_is_objects::same(py::box(x), py::box(y));
+            SNK_KEEP(held51_2); SNK_CHECK_GC(51);
+    bool held51_3 = dynamic_is_objects::other(py::box(x), py::box(y));  SNK_CHECK_GC(51);
+    Any held51_4 = dynamic_is_objects::same(Any(), Any());  SNK_KEEP(held51_4); SNK_CHECK_GC(51);
     Any a_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::f>, fn<Int()>>(
             dynamic_is_objects::f,
             []() -> const py::dyn::FuncInfo* {
@@ -185,7 +190,7 @@ void main()
              static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(b_1); SNK_GC();
-    bool same_6 = dynamic_is_objects::same(a_1, b_1);  SNK_CHECK(51);
+    Any held51_5 = dynamic_is_objects::same(a_1, b_1);  SNK_KEEP(held51_5); SNK_CHECK(51);
     Any a_2 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::f>, fn<Int()>>(
             dynamic_is_objects::f,
             []() -> const py::dyn::FuncInfo* {
@@ -199,10 +204,15 @@ void main()
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(b_2); SNK_DROP(a_1, b_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, z); SNK_GC();
-    bool same_7 = dynamic_is_objects::same(a_2, b_2);  SNK_DROP(a_2, b_2); SNK_CHECK(51);
-    bool same_8 = dynamic_is_objects::same(py::box(x), Any());  SNK_CHECK_GC(51);
-    bool same_9 = dynamic_is_objects::same(Any(), py::box(x));  SNK_CHECK_GC(51);
-    py::print(same_3, same_4, other_2, same_5, same_6, same_7, same_8, same_9);  SNK_GC();
+    Any held51_6 = dynamic_is_objects::same(a_2, b_2);
+            SNK_KEEP(held51_6); SNK_DROP(a_2, b_2); SNK_CHECK(51);
+    Any held51_7 = dynamic_is_objects::same(py::box(x), Any());
+            SNK_KEEP(held51_7); SNK_CHECK_GC(51);
+    Any held51_8 = dynamic_is_objects::same(Any(), py::box(x));
+            SNK_KEEP(held51_8); SNK_CHECK_GC(51);
+    py::print_in_turn(held51, held51_2, held51_3, held51_4, held51_5, held51_6, held51_7, held51_8);
+            SNK_DROP(held51_8, held51, held51_2, held51_4, held51_5, held51_6, held51_7);
+            SNK_CHECK_GC(51);
     // L52: print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
     Int find_1 = dynamic_is_objects::find(py::box(things), py::box(y));
             SNK_KEEP(find_1); SNK_DROP(y); SNK_CHECK_GC(52);
@@ -216,8 +226,10 @@ void main()
     Box* w = x;  SNK_KEEP(w);
     w->v = 7;
     // L55: print(same(w, x), x.v)
-    bool same_10 = dynamic_is_objects::same(py::box(w), py::box(x));  SNK_DROP(w); SNK_CHECK_GC(55);
-    py::print(same_10, x->v);  SNK_DROP(x); SNK_CHECK_GC(55);
+    Any held55 = dynamic_is_objects::same(py::box(w), py::box(x));
+            SNK_KEEP(held55); SNK_DROP(w); SNK_CHECK_GC(55);
+    Int held55_2 = x->v;  SNK_DROP(x);
+    py::print(held55, held55_2);  SNK_DROP(held55); SNK_CHECK_GC(55);
 }
 
 // dynamic_is_objects.py's top, which the initialisation runs.

@@ -154,7 +154,7 @@ void show(fn<Any()> f);
 Any match(Any v);
 
 // L56: def swap(v):
-void swap(L* v);
+void swap(Any v);
 
 // L19: lambda:
 struct lambda_closure_0 {
