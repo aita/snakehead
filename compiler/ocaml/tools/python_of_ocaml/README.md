@@ -102,7 +102,7 @@ of programs of `tests/cases` and `tests/rejects`, where the answer and the warni
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
 time; those are counted, not compared. The whole checker also compiles by Snakehead: without optimisation, it gave the OCaml's
 answer for 768 programs of `tests/cases` and `tests/rejects`, and 11 more were not done in 60 s. The test does not build it,
-for its C++ is 140 MB (`check.ml`'s alone 41 MB) and takes most of an hour and 6 GB.
+for that takes a quarter of an hour on four processors: eight minutes to 110 MB of C++, seven to compile it.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:

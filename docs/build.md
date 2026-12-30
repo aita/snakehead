@@ -357,6 +357,10 @@ module form instead, and snakehead.build `build(modules=True)` makes that a proj
 Each Python module becomes an ordinary header and source. `Cppgen.Split` makes the two files
 from the module's C++ tree:
 
+A module whose C++ is long (some 2.5 million characters, a Python module of about 5,000 to 10,000 lines) is several
+sources, `m.cpp`, `m.2.cpp` and so on, each compiled by itself: a compiler holds a whole source in memory. There a union of
+more than 8 classes of other modules also has a name, `snk_union_1`, in place of its members at every use.
+
 - **`m.hpp`** (`#pragma once`): the standard headers, `snakehead/snakehead.hpp`, the host headers and
   the headers of the program's modules it imports or names, then `namespace m` with the
   classes (their member functions declared, as in the module form's interface unit; a

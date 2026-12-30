@@ -114,6 +114,51 @@ let optionals text =
     Buffer.contents buf
   end
 
+(* -- names for long unions ------------------------------------------------------------------- *)
+
+(* The unions of many members have names in a large module's namespace (Split.parts): std::variant<...> written out is most of
+   its text, a union of 30 classes at each of ten thousand places. By their text in full; empty for another module. *)
+let unions : (string, string) Hashtbl.t = Hashtbl.create 16
+let many = 8
+
+(* The end of the type that starts at [i] with std::variant<, and how many commas are between its members *)
+let union_end text i =
+  let n = String.length text in
+  let rec go i depth commas =
+    if i >= n then None
+    else match text.[i] with
+      | '<' | '(' | '[' | '{' -> go (i + 1) (depth + 1) commas
+      | '>' when text.[i - 1] = '-' -> go (i + 1) depth commas
+      | '>' when depth = 0 -> Some (i + 1, commas)
+      | '>' | ')' | ']' | '}' -> go (i + 1) (depth - 1) commas
+      | ',' when depth = 0 -> go (i + 1) depth (commas + 1)
+      | _ -> go (i + 1) depth commas in
+  go (i + String.length optional_open) 0 0
+
+(* f start stop of each union of many members, the outer ones first; what it says true to is not looked into *)
+let unions_in f text =
+  let n = String.length text and k = String.length optional_open in
+  let rec go i =
+    if i + k <= n then
+      if text.[i] = 's' && String.sub text i k = optional_open then
+        match union_end text i with
+        | Some (stop, commas) when commas >= many && f i stop -> go stop
+        | _ -> go (i + k)
+      else go (i + 1) in
+  go 0
+
+let with_unions text =
+  if Hashtbl.length unions = 0 then text
+  else begin
+    let buf = Buffer.create (String.length text) and last = ref 0 in
+    unions_in (fun i stop -> match Hashtbl.find_opt unions (String.sub text i (stop - i)) with
+        | Some name ->
+          Buffer.add_string buf (String.sub text !last (i - !last)); Buffer.add_string buf name; last := stop; true
+        | None -> false) text;
+    if !last = 0 then text
+    else (Buffer.add_string buf (String.sub text !last (String.length text - !last)); Buffer.contents buf)
+  end
+
 (* -- the short names --------------------------------------------------------------------- *)
 
 (* What is in force: the names of the namespace being printed, and the new names of the locals of the function. *)
@@ -123,7 +168,7 @@ let locals : (string, string) Hashtbl.t = Hashtbl.create 16
 let local name = Option.value (Hashtbl.find_opt locals name) ~default:name
 
 let respell_part text =
-  let text = optionals text in
+  let text = optionals (if !names = None then text else with_unions text) in
   if !names = None && Hashtbl.length locals = 0 then text
   else begin
     let n = String.length text in
@@ -225,6 +270,32 @@ let rec decl_texts ~bodies f mark d =
         | MBlank -> ()) ms
   | DFunc fn -> func fn
   | DNamespace (_, _, ds) -> List.iter (decl_texts ~bodies f mark) ds
+
+(* About how many characters the declaration is, its names in full *)
+let text_size d =
+  let n = ref 0 in
+  decl_texts ~bodies:true (fun t -> n := !n + String.length t) ignore d;
+  !n
+
+(* The unions of many members that these declarations write, of the classes of other modules alone, and their definitions: they
+   stand before the module's own classes *)
+let name_unions (files : file list) : decl list =
+  Hashtbl.reset unions;
+  let found = ref [] in
+  let own text = let own = ref false in
+    words (fun i e kind -> if kind = Free && not (List.mem (String.sub text i (e - i)) [ "std"; "const"; "void"; "bool"; "double" ]) then own := true) text; !own in
+  let rec note text =
+    unions_in (fun i stop ->
+        let u = String.sub text i (stop - i) in
+        if not (Hashtbl.mem unions u) && not (own u) then begin
+          let name = Printf.sprintf "snk_union_%d" (Hashtbl.length unions + 1) in
+          Hashtbl.replace unions u name;
+          found := DText (Printf.sprintf "using %s = %c%s%c;" name full_from u full_to) :: !found;
+          note (String.sub u 1 (String.length u - 1))
+        end;
+        Hashtbl.mem unions u) text in
+  List.iter (fun (f : file) -> List.iter (decl_texts ~bodies:true note ignore) f.decls) files;
+  List.rev !found
 
 type found = {
   mutable free : Name_set.t;  (** the names it looks up where they stand, those it declares among them *)
