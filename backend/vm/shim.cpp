@@ -3,7 +3,6 @@
 // a runtime of its own become one object that shows nothing but these functions (build.py). Every call has to be made on one thread.
 #include "mir_lib.hpp"
 
-#include <cstdio>
 #include <cstring>
 
 namespace py = snakehead;
@@ -38,8 +37,6 @@ extern "C" [[gnu::visibility("default")]] long snkmir_open(const unsigned char* 
         if (!snakehead::raised())
             n = static_cast<long>(r.value());
     });
-    if (raised)
-        std::fprintf(stderr, "mir: the compiler could not start or read the image: %s\n", snakehead::fault_name());
     return raised ? -1 : n;
 }
 

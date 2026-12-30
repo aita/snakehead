@@ -56,6 +56,8 @@ long mir_image(const Image* im)
     const long number = im->bytes == nullptr ? -1 : snkmir_open(im->bytes, im->nbytes);
     mir.opened += mir_now() - t0;
     mir.images.emplace_back(im, number);
+    if (mir.why && number < 0)
+        snakehead::write_line(snakehead::Stream::err, "mir: an image that the compiler cannot read");
     return number;
 }
 

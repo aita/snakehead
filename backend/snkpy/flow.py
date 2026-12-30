@@ -202,6 +202,8 @@ class Flow(Code):
     def joined(self, a: list[int], b: list[int]) -> list[int]:
         if a == b:
             return a
+        if a == UNKNOWN or b == UNKNOWN:
+            return UNKNOWN
         if a[0] == b[0] and a[0] in [im.LIST, im.DICT]:
             # one that was just made, and one whose type is known
             return a if -1 in b[1:] else b if -1 in a[1:] else REFERENCE

@@ -20,7 +20,7 @@ from snkbe.shape import T_I8, T_I64, T_PTR
 from snkbe.table import core_table
 from snkbe.tidy import reduce_params, tidy
 from snkpy import image as im
-from snkpy.flow import UNKNOWN, Flow
+from snkpy.flow import Flow
 from snkpy.front import D_EQ, D_GE, D_LEN, VERSIONS, Front, Refused
 from snkpy.image import Func, read_image
 from snkpy.kinds import *
@@ -40,6 +40,7 @@ for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count"]
 INTERRUPT, TO_STEP, FAILS, COUNT = range(4)
+MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
 
 
@@ -144,7 +145,7 @@ class Unit(Front):
                 raise Refused("a dynamic operation on what is no number")
         if op == UNBOX and (self.get(b) == K_ANY or self.regs[a] != self.get(b) and not (self.regs[a] <= K_INT and self.get(b) <= K_INT)):
             raise Refused("an Any as another type")
-        if op == BOX and self.get(b) > K_BOOL and self.mir(self.get(b)) != self.k.ref:
+        if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
 
     def types(self) -> None:
@@ -399,7 +400,9 @@ class Unit(Front):
             self.core("store word", [x, at])
         elif to == K_ANY:
             self.core("store word", [self.convert(x, t, to), at])
-        elif to == UNSET or to == K_CLASH or self.k.mir[to] != self.k.mir[t]:
+        elif to == UNSET or to == K_CLASH:
+            return  # (nothing can read it)
+        elif self.k.mir[to] != self.k.mir[t]:
             raise Refused("a register whose type is not known where the loop is left")
         elif t == K_FLOAT:
             self.core("store float", [x, at])
@@ -457,7 +460,7 @@ class Session:
                 regs = [UNSET] * func.nregs
                 for r in flow.regs:
                     t = flow.regs[r]
-                    regs[r] = K_CLASH if t == UNKNOWN else kinds.of(t)
+                    regs[r] = kinds.of(t)
                 out[pc] = regs
                 flow.step(pc)
                 w = func.code[pc]
@@ -469,6 +472,9 @@ class Session:
     def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool) -> Flat | None:
         kinds = self.images[number]
         func = kinds.image.functions[name]
+        if func.nregs > MOST:
+            self.said = "many registers"
+            return None
         known = self.types(number, func)
         self.said = ""
         if not known[head]:

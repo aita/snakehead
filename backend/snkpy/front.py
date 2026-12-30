@@ -68,7 +68,7 @@ PLAIN: dict[int, tuple[str, str]] = {
 
 
 # which registers an instruction reads: none, or by its fields
-R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC, R_CHECK = range(12)
+R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC, R_CHECK, R_ANY = range(13)
 READS = [R_BC] * 256
 for code in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
     READS[code] = R_NONE
@@ -88,6 +88,11 @@ for code in [DDEL, *range(JFEQI, JFGEF + 1), *range(LAPPENDI, LAPPENDR + 1)]:
     READS[code] = R_AB
 for code in [FORLT, FORGT, DSET, *range(LSETI, LSETR + 1)]:
     READS[code] = R_ABC
+# (what is not translated, and may read more than its fields say: any register, for all that is known here)
+for code in [CALLV, CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LSET, LAPPEND, LFIND, SETFS, GETFC, DYNTO, QDYN]:
+    READS[code] = R_ANY
+for code in [LGETV, LSETV, LAPPENDV, HALT]:
+    READS[code] = R_ANY
 READS[SETF], READS[NEWEXC], READS[CHECK] = R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
 for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE]:
@@ -166,6 +171,8 @@ class Front(Code):
         how = READS[op]
         if how == R_NONE:
             return 0
+        if how == R_ANY:
+            return (1 << self.f.nregs) - 1
         if how == R_A:
             return 1 << a
         if how == R_B:
@@ -298,7 +305,8 @@ class Front(Code):
             if given == K_OBJECT:
                 self.set(a, given)
             else:
-                self.regs[a] = given if given != K_SMALL or op == LGETI else self.int
+                # (an item may be a large int)
+                self.regs[a] = given if given != K_SMALL else K_INT if op == LGETI else self.int
         elif op == MOV:
             if self.regs[b] == UNSET:
                 self.regs[a] = UNSET
@@ -333,6 +341,8 @@ class Front(Code):
             self.set(a, self.k.at(d[2]))
         elif op == BOX:
             t = self.get(b)
+            if self.type_in(pc) == im.ENUM:  # (its word is an int, and the Any an object)
+                raise Refused("a member of an Enum made an Any")
             self.regs[a] = t if self.guarded and t <= K_BOOL else K_ANY
         elif op == UNBOX:
             self.refine(pc, 0, b)
@@ -356,6 +366,10 @@ class Front(Code):
             self.set(a, self.given(pc))
         else:
             raise Refused(f"the instruction {op}")
+
+    def type_in(self, pc: int) -> int:
+        """The tag of the type that the word behind an instruction names."""
+        return self.k.all[self.k.at(self.f.code[pc + 1])][0]
 
     def given(self, pc: int) -> int:
         """The type of a result that does not depend on the form."""
