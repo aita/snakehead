@@ -62,6 +62,7 @@ let table =
     valued Machine "shvm" (Text "a VM");
     valued Machine "device" (Text "a command");
     valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu=...";
+    flag Machine "pgo" ~cpp:true;
     valued Machine "native-bits" (One [ "32"; "64" ]);
     valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack=...";
     flag Machine "shipping" ~cpp:true;
