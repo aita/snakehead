@@ -541,7 +541,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
     let general = f "aug_item" [ C.Id (Printf.sprintf "snakehead::dyn::Op(%s)" op); o; k; v ] in
     ((if List.assoc "iadd" Semantic.Dynamic.ops = int_of_string op then Known_classes.bump o k v general else general), TNone)
   | "builtin", "zip", [ _; _ ] -> (f "zip_of" xs, TAny)
-  | "builtin", "zip_lent", [ _; _ ] -> (f "zip_lent" xs, TAny)
+  | "builtin", "loop_pairs", [ _; _; _; _; _; _ ] -> (f "loop_pairs" xs, TAny)
   | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
     (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)

@@ -84,6 +84,17 @@ let body cx (b : stmt list) =
       let n = List.assoc op Semantic.Dynamic.ops in
       candidate cx ~at:s.sloc ~what:"an item changed by a value" ~keep:(s :: s2 :: s3 :: items rest) (fun () ->
           { s with s = ExprStmt (Semantic.Builtin_facts.call (Dyn (Printf.sprintf "builtin:aug_item+%d" n)) TNone s.sloc [ o; k; v ]) } :: items rest)
+    (* ... of an object whose type is known, of a class of the library that has a method for it: Counter *)
+    | ({ s = Assign (item, { e = Call (Method m, [ ({ e = Local _; ty = TClass c; _ } as o); k ], _); _ }); _ } as s)
+      :: ({ s = Assign (item', { e = Call (Builtin { bk = Dyn "iadd"; _ }, [ { e = Local i1; _ }; v ], _); _ }); _ } as s2)
+      :: ({ s = ExprStmt { e = Call (Method m', [ o'; k'; { e = Local i2; _ } ], _); _ }; _ } as s3) :: rest
+      when m.mname = "__getitem__" && m'.mname = "__setitem__" && find_method c "_snk_bump" <> None
+           && item.vid = item'.vid && item.vid = i1.vid && item.vid = i2.vid && Semantic.Names.is_hidden item.vname && plain item
+           && same_place o o' && same_place k k' && there v
+           && not (List.exists (exists_stmt (fun s -> mentions item [ s ] > 0)) rest) ->
+      candidate cx ~at:s.sloc ~what:"an item changed by a value" ~keep:(s :: s2 :: s3 :: items rest) (fun () ->
+          let spec = Printf.sprintf "builtin:aug_item+%d" (List.assoc "iadd" Semantic.Dynamic.ops) in
+          { s with s = ExprStmt (Semantic.Builtin_facts.call (Dyn spec) TNone s.sloc [ Semantic.Builtin_facts.call AnyBox TAny o.loc [ o ]; k; v ]) } :: items rest)
     | s :: rest -> s :: items rest
     | [] -> []
   (* the same local or constant, which nothing between two reads changes; a value that is there: reading it runs nothing *)
@@ -191,16 +202,36 @@ let unread cx (b : stmt list) =
     fst (block ~write:true ~out:Vars.empty ~again:Vars.empty b Vars.empty)
   end
 
-(* `for pair in zip(a, b): d[pair] op= v` of dynamic code, where the pair is read for its items or as the key of a changed item alone:
-   the loop is lent one pair again and again, and the change copies the key that it keeps (snakehead::dyn::zip_lent, kept_key).
-   Lemma: no other place has the pair, so nobody sees its items change. *)
+(* `for pair in zip(a[:-1], a[1:]): d[pair] op= v` of dynamic code, where the pair is read for its items or as the key of a changed item
+   alone, and the loop does nothing more: it is lent one pair again and again, and reads the lists where they are (snakehead::dyn::loop_pairs).
+   Lemma: no other place has the pair, so nobody sees its items change; and code of the program's runs in the loop only within the change of an
+   item, which copies the key and what is left of the lists before it (before_own_code). *)
 let lent_pairs cx (b : stmt list) =
-  let rec lent (x : expr) = match x.e with
-    | Call (Builtin { bk = Dyn "builtin:zip"; _ }, ([ _; _ ] as args), _) -> Some (Semantic.Builtin_facts.call (Dyn "builtin:zip_lent") x.ty x.loc args)
-    | Call (Builtin { bk = IterOp "borrow" | Dyn "iter"; _ } as c, [ y ], order) -> Option.map (fun y -> { x with e = Call (c, [ y ], order) }) (lent y)
+  let rec there (x : expr) = match x.e with
+    | Local v -> plain v
+    | Int _ | Float _ | Str _ | Bool _ | None_ -> true
+    | Neg y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there y
+    | _ -> false in
+  let none loc = Semantic.Builtin_facts.call AnyBox TAny loc [ { e = None_; ty = TNone; loc } ] in
+  let part (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "getslice"; _ }, [ o; lo; hi; step ], _) when there o && there lo && there hi
+                                                                         && (match step.e with Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) -> true | _ -> false) -> Some [ o; lo; hi ]
+    | _ when there x -> Some [ x; none x.loc; none x.loc ]
     | _ -> None in
+  let rec lent (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "builtin:zip"; _ }, [ x1; x2 ], _) ->
+      (match part x1, part x2 with
+       | Some a, Some b -> Some (Semantic.Builtin_facts.call (Dyn "builtin:loop_pairs") x.ty x.loc (a @ b))
+       | _ -> None)
+    | Call ((Builtin { bk = IterOp "borrow" | Dyn "iter"; _ } as c), [ y ], order) -> Option.map (fun y -> { x with e = Call (c, [ y ], order) }) (lent y)
+    | _ -> None in
+  let only (body : stmt list) = List.for_all (fun (s : stmt) -> match s.s with
+      | ExprStmt { e = Call (Builtin { bk = Dyn op; _ }, args, _); _ } ->
+        String.starts_with ~prefix:"builtin:aug_item+" op
+        && List.for_all (fun (x : expr) -> there x || (match x.e with Local v -> v.boxed && v.vglobal = None && not v.vmaybe && v.vforward = None | _ -> false)) args
+      | _ -> false) body in
   let pairs (s : stmt) = match s.s with
-    | ForIter (v, x, body) when plain v -> Option.map (fun x -> (v, x, body)) (lent x)
+    | ForIter (v, x, body) when plain v && only body -> Option.map (fun x -> (v, x, body)) (lent x)
     | _ -> None in
   if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt (fun s -> pairs s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
   else

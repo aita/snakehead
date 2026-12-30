@@ -2728,8 +2728,6 @@ Any id_of(Any a);
 // (a, b) == c, and zip(a, b)
 bool eq_pair(Any a, Any b, Any c);
 Any zip_of(Any a, Any b);
-// ... for a loop that looks at each pair and gives it to aug_item() alone, which copies what it keeps
-Any zip_lent(Any a, Any b);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);
@@ -2820,8 +2818,9 @@ public:
     SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
     friend Loop loop(Any v);
+    friend Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
     bool step(Any& out);
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
@@ -2829,6 +2828,9 @@ private:
     Of of_ = Of::nothing;
 };
 Loop loop(Any v);
+// for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out), of a loop that looks at each pair and gives it to aug_item()
+// alone: the pair is one again and again, and lists are read where they are, until code of the program's is about to run (before_own_code)
+Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
 SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
 
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another

@@ -31,8 +31,36 @@ struct BytesObject : Object {
     static const Descriptor descriptor;
     std::size_t size = 0;
     BytesObject() = default;
+#if UINTPTR_MAX > 0xFFFFFFFF
+    // its hash, once something asked for it (0: not known); a literal's object, which is in read-only memory, keeps none
+    static constexpr std::int64_t keeps_none = INT64_MIN;
+    std::int64_t hash_ = 0;
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const
+    {
+        const std::int64_t h = detail::word_ref(const_cast<std::int64_t&>(hash_)).load(std::memory_order_relaxed);
+        return h == keeps_none ? 0 : h;
+    }
+    inline void keep_hash(std::int64_t h)
+    {
+        if (detail::word_ref(hash_).load(std::memory_order_relaxed) == 0)
+            detail::word_ref(hash_).store(h, std::memory_order_relaxed);
+    }
+#else
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const { return hash_ == keeps_none ? 0 : hash_; }
+    inline void keep_hash(std::int64_t h)
+    {
+        if (hash_ == 0)
+            hash_ = h;
+    }
+#endif
     // one in static storage (a literal's, below)
+    inline constexpr BytesObject(const GcType* type, std::size_t n) noexcept : Object(type), size(n), hash_(keeps_none) {}
+#else
+    inline std::int64_t kept_hash() const { return 0; }
+    inline void keep_hash(std::int64_t) {}
     inline constexpr BytesObject(const GcType* type, std::size_t n) noexcept : Object(type), size(n) {}
+#endif
     inline const unsigned char* data() const { return reinterpret_cast<const unsigned char*>(this + 1); }
     inline unsigned char* data() { return reinterpret_cast<unsigned char*>(this + 1); }
 };

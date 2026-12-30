@@ -1686,14 +1686,10 @@ struct ZipIter final : DynIterator {
     // zip(a, b) of lists or tuples: the two (None once one ended), and the place in both, with no iterators
     Any a, b;
     std::int64_t at = 0;
-    // The pair given last, given again with other items (zip_lent): of a loop that the compiler sees keep none
-    Any pair;
-    bool lends = false;
     bool next(Any& out) override;
     bool next_pair(Any& out);
-    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); trace(t, pair); }
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); }
 };
-constinit thread_local const Object* lent_pair = nullptr;   // (only compared)
 const GcType ZipIter::gc_type = heap_type<ZipIter>();
 const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
 
@@ -3427,6 +3423,8 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
         return true;
     }
     if (a.type() == &BytesObject::descriptor) {
+        if (const auto* const o = static_cast<const BytesObject*>(a.object_unchecked()); o != nullptr && o->kept_hash() != 0) [[likely]]
+            return h = detail::hash_seen_word(o->kept_hash()), true;
         h = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
         return true;
     }
@@ -4409,19 +4407,7 @@ bool ZipIter::next_pair(Any& out)
         return false;
     }
     store(at, i + 1);
-    if (lends && !pair.is_none()) {
-        auto& items = static_cast<ListObject<Any>*>(pair.object())->items;
-        items.in_place(0) = stored(pair.object(), *v);
-        items.in_place(1) = stored(pair.object(), *w);
-        out = pair;
-        lent_pair = pair.object();
-        return true;
-    }
     out = tuple_any(list<Any>{*v, *w});
-    if (lends) {
-        pair = stored(this, out);
-        lent_pair = pair.object();
-    }
     return true;
 }
 bool ZipIter::next(Any& out)
@@ -9180,6 +9166,111 @@ list<Int> range_list(Int from, Int to, std::int64_t step)
     return snakehead::range_list(from, to, step);
 }
 
+// What a loop over pairs is at (loop_pairs): the two lists or tuples, read from a place on, and the pair that it lends
+struct PairView : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any a, b, pair;
+    std::int64_t at = 0, size = 0, a_from = 0, b_from = 0;
+    bool views = true;   // the program's own lists, not copies
+    void trace_fields(Tracer& t) const { trace(t, a); trace(t, b); trace(t, pair); }
+};
+const GcType PairView::gc_type = heap_type<PairView>();
+const Descriptor PairView::descriptor = detail::runtime_descriptor<PairView>("pairs");
+// one that no loop has now, for the next, and the one of the loop that gave its pair last
+constinit thread_local PairView* spare_view = nullptr;
+constinit thread_local PairView* lending_view = nullptr;
+[[maybe_unused]] const bool spare_rooted = (add_root_tracer([](Tracer& t, void*) noexcept {
+    t.edge(spare_view);
+    t.edge(lending_view);
+}, nullptr), true);
+const Any& view_item(const Any& s, std::int64_t i) { return static_cast<const ListObject<Any>*>(s.object_unchecked())->items.begin()[i]; }
+
+// Before code of the program's runs in such a loop, which may change its lists or keep the key: the key a pair of its own, and copies
+Any before_own_code(const Any& key)
+{
+    PairView* const v = lending_view;
+    if (v == nullptr || key.type() != &tuple_type || key.object_unchecked() != v->pair.object_unchecked()) [[likely]]
+        return key;
+    if (v->views) {
+        const auto part = [&](const Any& s, std::int64_t from) { return list_any(list_of(s).slice(Bound(Int(from)), Bound(Int(from + v->size)), Int(1))); };
+        v->a = stored(v, part(v->a, v->a_from));
+        v->b = stored(v, part(v->b, v->b_from));
+        v->a_from = v->b_from = 0;
+        v->views = false;
+    }
+    return tuple_any(list<Any>{view_item(key, 0), view_item(key, 1)});
+}
+bool step_pair(PairView* v, Any& out)
+{
+    if (v->at >= v->size) {
+        v->a = v->b = Any();
+        auto& items = static_cast<ListObject<Any>*>(v->pair.object_unchecked())->items;
+        items.in_place(0) = items.in_place(1) = Any();
+        spare_view = v;
+        lending_view = nullptr;
+        return false;
+    }
+    if (v->views && quick_poll()) [[unlikely]] {   // (a host that is asked at each safe point: it may do anything)
+        lending_view = v;
+        (void)before_own_code(v->pair);
+    }
+    auto& items = static_cast<ListObject<Any>*>(v->pair.object_unchecked())->items;
+    items.in_place(0) = stored(v->pair.object_unchecked(), view_item(v->a, v->a_from + v->at));
+    items.in_place(1) = stored(v->pair.object_unchecked(), view_item(v->b, v->b_from + v->at));
+    v->at++;
+    lending_view = v;
+    out = v->pair;
+    return true;
+}
+Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
+{
+    const auto plain = [](const Any& x) { return x.type() == &tuple_type || (x.type() == list_desc() && !is_lent(x.object_unchecked()) && !watching_lists); };
+    const auto bound = [](const Any& x) { return x.is_none() || two_small(x, x); };
+    if (plain(a) && plain(b) && bound(a_from) && bound(a_to) && bound(b_from) && bound(b_to) && !quick_poll()) [[likely]] {
+        const auto part = [](const Any& s, const Any& from, const Any& to, std::int64_t& at) {
+            const auto n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(s.object_unchecked())->items.size());
+            const auto place = [n](const Any& x, std::int64_t none) {
+                if (x.is_none())
+                    return none;
+                const std::int64_t i = x.int_value().value();
+                return i < 0 ? std::max<std::int64_t>(i + n, 0) : std::min(i, n);
+            };
+            at = place(from, 0);
+            return std::max<std::int64_t>(place(to, n) - at, 0);
+        };
+        PairView* v = std::exchange(spare_view, nullptr);
+        if (v == nullptr) {
+            v = make<PairView>();
+            v->pair = stored_new(v, tuple_any(list<Any>{Any(), Any()}));
+        }
+        v->a = stored(v, a);
+        v->b = stored(v, b);
+        v->at = 0;
+        v->views = true;
+        const std::int64_t n = part(a, a_from, a_to, v->a_from);
+        v->size = std::min(n, part(b, b_from, b_to, v->b_from));
+        Loop l;
+        l.of_ = Loop::Of::pairs;
+        l.over_ = Any::of_object(&PairView::descriptor, v);
+        return l;
+    }
+    // (as written: each slice, zip() and its iterator)
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<1>(roots, b);
+    const Any x = a_from.is_none() && a_to.is_none() ? a : getslice(a, a_from, a_to, Any());
+    if (raised())
+        return Loop();
+    shadow::root<0>(roots, x);
+    const Any y = b_from.is_none() && b_to.is_none() ? b : getslice(b, b_from, b_to, Any());
+    if (raised())
+        return Loop();
+    shadow::root<1>(roots, y);
+    const Any z = zip_of(x, y);
+    return raised() ? Loop() : loop(z);
+}
 Loop loop(Any v)
 {
     Loop l;
@@ -9205,6 +9296,8 @@ bool Loop::step(Any& out)
 {
     if (of_ == Of::iterator)
         return dyn_iter(over_)->next(out);
+    if (of_ == Of::pairs)
+        return step_pair(static_cast<PairView*>(over_.object_unchecked()), out);
     if (of_ == Of::range) {
         if (at_ < size_) [[likely]] {
             const RangeObj* const r = range_obj(over_);
@@ -10662,14 +10755,6 @@ bool eq_pair(Any a, Any b, Any c)
     }
     return eq(box(std::pair<Any, Any>{a, b}), c);
 }
-Any zip_lent(Any a, Any b)
-{
-    const Any z = zip_of(a, b);
-    if (!raised() && z.type() == &ZipIter::descriptor)
-        if (auto* const it = static_cast<ZipIter*>(static_cast<DynIterator*>(z.object())); it->its.is_none())
-            it->lends = true;
-    return z;
-}
 Any zip_of(Any a, Any b)
 {
     const auto plain = [](const Any& x) { return x.type() == list_desc() || x.type() == &tuple_type; };
@@ -10680,13 +10765,13 @@ Any zip_of(Any a, Any b)
     z->b = stored_new(z, b);
     return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
 }
-// A key that is to be kept: a pair that a loop lends (zip_lent), copied
-static Any kept_key(const Any& key)
+// a key that is to be kept: a pair that a loop lends, copied
+static Any key_kept(const Any& key)
 {
-    if (key.type() != &tuple_type || key.object_unchecked() != lent_pair) [[likely]]
+    const PairView* const v = lending_view;
+    if (v == nullptr || key.type() != &tuple_type || key.object_unchecked() != v->pair.object_unchecked()) [[likely]]
         return key;
-    const auto& items = static_cast<const ListObject<Any>*>(key.object_unchecked())->items;
-    return tuple_any(list<Any>{items[0], items[1]});
+    return tuple_any(list<Any>{view_item(key, 0), view_item(key, 1)});
 }
 // d[key] op= v for the dict d in one look, where the value there and v are small ints, or (`counts`) none is there and v is
 // one: false is any other case, with nothing done
@@ -10699,7 +10784,7 @@ static bool add_in_place(const Any& d, const Any& key, const Any& v, bool counts
     if (p.at == AnyTable::ask || (p.at < 0 && !counts))
         return false;
     if (p.at < 0)
-        return put_at(*t, p, kept_key(key), v), true;
+        return put_at(*t, p, key_kept(key), v), true;
     const Any was = t->entries[static_cast<std::size_t>(p.at)].value;
     if (!two_small(was, v))
         return false;
@@ -10714,7 +10799,7 @@ void aug_item(Op op, Any o, Any key, Any v)
     const shadow::Unlink unlink{c, roots.prev};
     shadow::root<0>(roots, o);
     shadow::root<1>(roots, v);
-    key = kept_key(key);
+    key = before_own_code(key);
     shadow::root<2>(roots, key);
     Any item = getitem(o, key);
     if (raised())
@@ -10732,7 +10817,7 @@ void bump(Any d, Any key, Any v)
     const shadow::Unlink unlink{c, roots.prev};
     shadow::root<0>(roots, d);
     shadow::root<1>(roots, v);
-    key = kept_key(key);
+    key = before_own_code(key);
     shadow::root<2>(roots, key);
     const std::optional<Any> was = dict_find(d, key);
     if (raised())
