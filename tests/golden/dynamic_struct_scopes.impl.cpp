@@ -432,7 +432,7 @@ void snk_h_top()
     py::stack<R> r_obj;  SNK_KEEP(r_obj);
     py::stack<R> r_obj_1;  SNK_KEEP(r_obj_1);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_scopes::snk_h_set_Zudyncls_CZd_F = false;
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::dyn::unbound());

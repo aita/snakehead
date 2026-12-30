@@ -6,8 +6,9 @@
 // does not read like the Python.
 //
 // pickle of plain values, whose stream is written and read at once: its bytes at the sizes where an
-//         opcode, a batch or a
-// frame changes, values met again, values that hold themselves, and streams with a fault.
+//         opcode changes
+// (a batch or a frame: dynamic_pickle_plain_sizes), values met again, values that hold themselves,
+//         and streams with a fault.
 module;
 
 #include <string_view>

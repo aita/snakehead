@@ -3987,9 +3987,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
 
-    std_struct_dynamic::t0();  SNK_CHECK_GC(633);
+    std_struct_dynamic::t0();  SNK_CHECK(633);
     std_struct_dynamic::t1();  SNK_CHECK(634);
     std_struct_dynamic::t2();  SNK_CHECK(635);
     std_struct_dynamic::t3();  SNK_CHECK(636);

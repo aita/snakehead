@@ -3277,13 +3277,14 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1797 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1804 19 from io import open as fdopen
 file struct_.cppm ../../stdlib/struct.py
-59 52 class error(Exception):
+61 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
-55 115 _AS_INT = 0  # its __index__()
-58 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-59 117 _AS_BOOL = 2  # bool() of it, and of any value
-60 118 _TYPE_NAME = 3  # the name of any value's type
-65 115 _AS_INT = 0  # its __index__()
+57 115 _AS_INT = 0  # its __index__()
+60 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+61 117 _AS_BOOL = 2  # bool() of it, and of any value
+62 118 _TYPE_NAME = 3  # the name of any value's type
+64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 37 59 def time() -> float:
@@ -4101,7 +4102,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 37 17 SET = 3       # [seq]
 38 18 NOT = 4       # [!seq]
 39 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-41 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+41 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 46 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py

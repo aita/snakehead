@@ -539,11 +539,11 @@ void main()
 // std_struct_array.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
 
-    ::snk::struct_::snk_h_init();  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
+    ::snk::struct_::snk_h_init();  SNK_GC();
+
     // L6: HEADER = struct.Struct("<4sHI")
-
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<4sHI"});

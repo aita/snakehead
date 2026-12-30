@@ -9,12 +9,14 @@ import time
 from interrupter import send_sigint
 
 
-def long(ended: list[int]) -> None:
+def long(begun: threading.Event, ended: list[int]) -> None:
+    begun.set()
     ended.append((3 ** 16_000_000) & 7)
 
 
-def later() -> None:
-    time.sleep(0.4)
+def later(begun: threading.Event) -> None:
+    begun.wait()
+    time.sleep(0.8)
     send_sigint()
 
 
@@ -22,9 +24,11 @@ def main() -> None:
     m = mmap.mmap(-1, 4096)
     v = memoryview(m)
     ended: list[int] = []
-    threads = [threading.Thread(target=long, args=(ended,)), threading.Thread(target=later)]
+    begun = threading.Event()   # (on a machine with much to do a thread starts late)
+    threads = [threading.Thread(target=long, args=(begun, ended)), threading.Thread(target=later, args=(begun,))]
     for t in threads:
         t.start()
+    begun.wait()
     time.sleep(0.2)
     v.release()
     caught = False

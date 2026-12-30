@@ -458,7 +458,6 @@ SUITES: dict[str, Suite] = {
         "CompressTestCase.test_keywords": "a call that is an error when compiling",
         **{f"{t}": "an object with __index__ as an int" for t in (
             "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
-        "CompressObjectTestCase.test_flushes": "a module as a value",
         **{f"{t}": PICKLE for t in (
             "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
         "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
@@ -1466,9 +1465,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PurePosixPathTest.test_{t}": "compares classes with `is`" for t in (
             "concrete_class"
         ).split()},
-        **{f"PurePosixPathTest.test_{t}": "a module as a value" for t in (
-            "concrete_parser different_parsers_unequal different_parsers_unordered"
-        ).split()},
+        "PurePosixPathTest.test_concrete_parser": "a module as a value",
         **{f"PurePosixPathTest.test_{t}": "reads what is private to CPython's module" for t in (
             "parse_path_common repr_roundtrips parse_path_posix"
         ).split()},
@@ -1504,9 +1501,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PureWindowsPathTest.test_{t}": "compares classes with `is`" for t in (
             "concrete_class"
         ).split()},
-        **{f"PureWindowsPathTest.test_{t}": "a module as a value" for t in (
-            "concrete_parser different_parsers_unequal different_parsers_unordered"
-        ).split()},
+        "PureWindowsPathTest.test_concrete_parser": "a module as a value",
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
         ).split()},
@@ -1569,8 +1564,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"PathTest.test_{t}": "a module as a value" for t in (
             "copy_error_handling complex_symlinks_absolute complex_symlinks_relative "
-            "complex_symlinks_relative_dot_dot resolve_common resolve_dot samefile glob_dotdot concrete_parser different_parsers_unequal "
-            "different_parsers_unordered"
+            "complex_symlinks_relative_dot_dot concrete_parser"
         ).split()},
         **{f"PathTest.test_{t}": "needs a function Snakehead's module does not have" for t in (
             "copy_file_preserve_metadata_xattrs copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"

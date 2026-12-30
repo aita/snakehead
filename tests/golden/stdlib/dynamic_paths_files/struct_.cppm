@@ -40,6 +40,8 @@
 // Changes: written in the Snakehead subset.
 module;
 
+#include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module struct_;
@@ -49,7 +51,7 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Int;
+using py::Int, py::dict, py::list, py::str;
 
 }  // namespace snk::struct_
 
@@ -59,6 +61,8 @@ inline Int AS_INT_{};
 inline Int AS_FLOAT_{};
 inline Int AS_BOOL_{};
 inline Int TYPE_NAME_{};
+inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
+        dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -67,6 +71,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, AS_FLOAT_);
     py::trace(tracer, AS_BOOL_);
     py::trace(tracer, TYPE_NAME_);
+    py::trace(tracer, _known);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
