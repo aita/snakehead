@@ -305,9 +305,16 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L130: lambda n:
+struct lambda_closure_10 {
+    Any operator()(Any n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L128: def given(xs):
 // typed values that go to an Any after all
-void given(Any xs);
+void given(list<Int> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

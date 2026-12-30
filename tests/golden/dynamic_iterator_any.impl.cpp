@@ -41,39 +41,6 @@ SNK_SMALL Any Reader::line()
     return tmp_1;
 }
 
-// L93: def __init__(self, n):
-SNK_SMALL void Up::init_(Int n)
-{
-    SNK_DEF("__init__", 93, void);
-
-    this->n = py::stored<Any>(this, py::box(n));
-}
-
-// L96: def __iter__(self):
-SNK_SMALL Up* Up::snk_u_ZuZuiter_Zu()
-{
-    return this;
-}
-
-// L99: def __next__(self):
-SNK_SMALL Any Up::snk_u_ZuZunext_Zu()
-{
-    SNK_DEF("__next__", 99, Any);  SNK_ROOTS(this, (Any) aug_item102_8);
-
-    // L100: if self.n > 4:
-    //           raise StopIteration
-    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(4)));  SNK_CHECK_GC(100);
-    if (tmp_1) {
-        // L101: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 101);
-    }
-    Any aug_item102_8 = this->n;  SNK_KEEP(aug_item102_8);
-    aug_item102_8 = py::dyn::iadd(aug_item102_8, py::box(Int(1)));
-            SNK_KEEP(aug_item102_8); SNK_CHECK_GC(102);
-    this->n = py::stored<Any>(this, aug_item102_8);
-    return this->n;
-}
-
 gen::gen() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
@@ -238,6 +205,80 @@ SNK_ALWAYS_INLINE bool bad::snk_h_next(Int& out)
 
 // The next value into `out`, or false when the generator is finished.
 bool bad::next(Int& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+Up_Zusnk_iterate::Up_Zusnk_iterate(Up* self) : self(self) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool Up_Zusnk_iterate::snk_h_step(Any& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
+            SNK_TRY {
+                {
+                    // L99: def __next__(self):
+                    //          if self.n > 4:
+                    //              raise StopIteration
+                    //          self.n += 1
+                    //          return self.n
+                    Any _next_1 = self->snk_u_ZuZunext_Zu();
+                    if (py::raised())
+                        return;
+                    _snk_value = _next_1;
+                }
+            } SNK_EXCEPT(StopIteration) {
+                returning = true;
+            } SNK_END_GUARD  SNK_LEAVE_PASS();
+            if (returning) {
+                state = -1;
+                return false;
+            }
+
+            // L99: def __next__(self):
+            //          if self.n > 4:
+            //              raise StopIteration
+            //          self.n += 1
+            //          return self.n
+            out = _snk_value;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Up_Zusnk_iterate::snk_h_next(Any& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Up_Zusnk_iterate::next(Any& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -3489,6 +3530,47 @@ void _genexpr_125_16_gen::snk_h_release()
 
 namespace snk::dynamic_iterator_any {
 
+// L93: def __init__(self, n):
+void Up::init_(Int n)
+{
+    SNK_DEF("__init__", 93, void);
+
+    this->n = py::stored<Any>(this, py::box(n));
+}
+
+// L96: def __iter__(self):
+Up* Up::snk_u_ZuZuiter_Zu()
+{
+    return this;
+}
+
+// L99: def __next__(self):
+Any Up::snk_u_ZuZunext_Zu()
+{
+    SNK_DEF("__next__", 99, Any);  SNK_ROOTS(this, (Any) aug_item102_8);
+
+    // L100: if self.n > 4:
+    //           raise StopIteration
+    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(4)));  SNK_CHECK_GC(100);
+    if (tmp_1) {
+        // L101: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 101);
+    }
+    Any aug_item102_8 = this->n;  SNK_KEEP(aug_item102_8);
+    aug_item102_8 = py::dyn::iadd(aug_item102_8, py::box(Int(1)));
+            SNK_KEEP(aug_item102_8); SNK_CHECK_GC(102);
+    this->n = py::stored<Any>(this, aug_item102_8);
+    return this->n;
+}
+
+// L99: ef __next__(self):
+Iterator<Any>* Up::_snk_iterate()
+{
+    SNK_DEF("_snk_iterate", 99, Iterator<Any>*);
+
+    return py::make<dynamic_iterator_any::Up_Zusnk_iterate>(this);
+}
+
 // L7: def total(it: Iterator[Any]) -> int:
 Int total(Iterator<Any>* it)
 {
@@ -4832,6 +4914,16 @@ void bad::trace_fields(py::Tracer& t) const
 
 SNK_GENERATOR_TABLES(bad, "bad");
 
+void Up_Zusnk_iterate::trace_fields(py::Tracer& t) const
+{
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->_snk_value);
+    py::trace(t, this->returning);
+}
+
+SNK_GENERATOR_TABLES(Up_Zusnk_iterate, "Up__snk_iterate");
+
 void _genexpr_23_12_gen::trace_fields(py::Tracer& t) const
 {
     Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
@@ -5508,10 +5600,13 @@ static const py::dyn::Method snk_dyn_Up_methods_[] = {
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Up*>(o)->snk_u_ZuZunext_Zu(); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Up*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::Param snk_dyn_Up_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Up_{&Up::descriptor, snk_dyn_Up_fields_, 1,
-        snk_dyn_Up_methods_, 3, nullptr, 0,
+        snk_dyn_Up_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Up*>(o)->dyn_attrs_; }, snk_dyn_Up_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();

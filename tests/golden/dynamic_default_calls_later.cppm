@@ -8,7 +8,10 @@
 // A function with a default held in a variable, whose body calls one that is defined after it.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_default_calls_later;
@@ -18,14 +21,38 @@ import snakehead;
 namespace snk::dynamic_default_calls_later {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_default_calls_later
 
 export namespace snk::dynamic_default_calls_later {
 
-Any inner(Any o, Any f);
-Any helper(Any s);
+std::variant<Int, str> inner(std::variant<Int, str> o, Any f);
+Int helper(Any s);
 Any deep(Any o, Any f);
 
 // L7: class C:
@@ -34,25 +61,26 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Any m(Any x, Any seen = Any::of_type(&py::dyn::omitted));
+    SNK_SMALL Int m(std::variant<Int, str> x, Any seen = Any::of_type(&py::dyn::omitted));
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_Zudyndef_aZd_f{};
 inline Any snk_u_Zudyndef_CZd_mZd_seen{};
-inline Any c{};
+inline C* c{};
 inline Any snk_u_Zudyndef_gZd_f{};
 inline bool snk_h_set_Zudyndef_gZd_f{};
 
 // L3: def a(x, f=[]):
-SNK_SMALL Any a(Any x, Any f = Any::of_type(&py::dyn::omitted));
+SNK_SMALL std::variant<Int, str> a(std::variant<Int, str> x,
+        Any f = Any::of_type(&py::dyn::omitted));
 
 // L5: def inner(o, f):
-SNK_SMALL Any inner(Any o, Any f);
+SNK_SMALL std::variant<Int, str> inner(std::variant<Int, str> o, Any f);
 
 // L10: def helper(s):
-SNK_SMALL Any helper(Any s);
+SNK_SMALL Int helper(Any s);
 
 // L12: def g(x, *, f=dict):
 Any g(Any x, Any f = Any::of_type(&py::dyn::omitted));

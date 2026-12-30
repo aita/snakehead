@@ -26,20 +26,20 @@ g 178
 f 145 202 14 objects
 205 20 def main():
 210 21 held = objects()
-224 22 ids = [id(x) for x in held]
-237 23 print([id(x) for x in held] == ids, all([isinstance(i, int) and i > 0 for i in ids]), len(set(ids)) == len(held) - 1)
-270 24 print(id(held[13]) == id(held[14]) == id(Plain), id(None) == id(None), id(True) == id(True), id(True) == id(False))
-294 25 by_id = {id(x): n for n, x in enumerate(held)}
-311 26 print([by_id[id(x)] for x in held])
-324 27 held[2].append(5)
-327 28 held[4]["k"] = 1
-331 29 print(id(held[2]) == ids[2], id(held[4]) == ids[4], held[2] is held[3])
-345 30 f = id
-347 31 print(f(held[0]) == ids[0], list(map(id, held[:3])) == ids[:3])
-g 358
-359 31 print(f(held[0]) == ids[0], list(map(id, held[:3])) == ids[:3])
-f 206 374 20 main
-377 0 
-381 34 main()
-f 378 382 1 <module>
-386 0 
+225 22 ids = [id(x) for x in held]
+239 23 print([id(x) for x in held] == ids, all([isinstance(i, int) and i > 0 for i in ids]), len(set(ids)) == len(held) - 1)
+267 24 print(id(held[13]) == id(held[14]) == id(Plain), id(None) == id(None), id(True) == id(True), id(True) == id(False))
+291 25 by_id = {id(x): n for n, x in enumerate(held)}
+308 26 print([by_id[id(x)] for x in held])
+321 27 held[2].append(5)
+324 28 held[4]["k"] = 1
+328 29 print(id(held[2]) == ids[2], id(held[4]) == ids[4], held[2] is held[3])
+342 30 f = id
+344 31 print(f(held[0]) == ids[0], list(map(id, held[:3])) == ids[:3])
+g 355
+356 31 print(f(held[0]) == ids[0], list(map(id, held[:3])) == ids[:3])
+f 206 372 20 main
+375 0 
+379 34 main()
+f 376 380 1 <module>
+384 0 

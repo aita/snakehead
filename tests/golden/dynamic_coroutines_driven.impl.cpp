@@ -181,9 +181,10 @@ bool _dyn_co_ask::snk_h_step(Any& out)
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             value_1 = py::format(name, i);  SNK_LEAVE_CHECK(26);
-            wait_1 = py::init(py::make<Wait>(),
-                    std::variant<Int, str>{std::in_place_index<1>, value_1});  SNK_LEAVE_CHECK(26);
-            awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_LEAVE_CHECK(26);
+            awaited_1 = ::snk::_dyn_coroutines::awaited(
+                    py::box(py::init(py::make<Wait>(),
+                    std::variant<Int, str>{std::in_place_index<1>, value_1})));
+                    SNK_LEAVE_CHECK(26);
             tmp_1 = py::dyn::iterator_of(awaited_1);  SNK_LEAVE_CHECK(26);
             snk_h_from_it = tmp_1;
             tmp_2 = py::dyn::delegates(snk_h_from_it);  SNK_LEAVE_CHECK(26);
@@ -262,16 +263,11 @@ bool _dyn_co_careful::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            operand_1 = py::box(tmp_3);
+            operand_1 = tmp_3;
             // L73: await Wait("second")
-            wait_2 = py::init(py::make<Wait>(),
-                    std::variant<Int, str>{std::in_place_index<1>, "second"});
-            if (py::raised()) {
-                py::tb_here(&fn_, 73);
-                tstate_1 = 0;
-                return false;
-            }
-            awaited_2 = ::snk::_dyn_coroutines::awaited(py::box(wait_2));
+            awaited_2 = ::snk::_dyn_coroutines::awaited(
+                    py::box(py::init(py::make<Wait>(),
+                    std::variant<Int, str>{std::in_place_index<1>, "second"})));
             if (py::raised()) {
                 py::tb_here(&fn_, 73);
                 tstate_1 = 0;
@@ -312,7 +308,7 @@ bool _dyn_co_careful::body_1(Any& out)
             returned_1 = inner_2->returned;
             // L73: return "caught", str(e), await Wait("second")
             returned =
-                    py::box(std::tuple<Any, Any, Any>{py::box(str("caught")), operand_1,
+                    py::box(std::tuple<Any, Any, Any>{py::box(str("caught")), py::box(operand_1),
                     returned_1});
             returning = true;
             tstate_1 = 0;
@@ -335,14 +331,9 @@ bool _dyn_co_careful::body_2(Any& out)
     switch (tstate_2) {
     case 0:
         // L71: await Wait("first")
-        wait_1 = py::init(py::make<Wait>(),
-                std::variant<Int, str>{std::in_place_index<1>, "first"});
-        if (py::raised()) {
-            py::tb_here(&fn_, 71);
-            tstate_2 = 0;
-            return false;
-        }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(),
+                std::variant<Int, str>{std::in_place_index<1>, "first"})));
         if (py::raised()) {
             py::tb_here(&fn_, 71);
             tstate_2 = 0;
@@ -396,8 +387,6 @@ bool _dyn_co_careful::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-
-        operand_1 = py::dyn::unbound();
 
         if (false) {
             // L69: async def careful():
@@ -747,9 +736,9 @@ bool Wait_ZuZuawait_Zu::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        got = py::dyn::unbound();
         // L12: got = yield self.what
-        out = self->what;  SNK_KEEP(out);
+        out = std::visit([](const auto& v) { return py::box(v); }, self->what);
+                SNK_KEEP(out); SNK_GC();
         state = 1;
         return true;
     case 1:;
@@ -825,14 +814,9 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        wait_1 = py::init(py::make<Wait>(),
-                std::variant<Int, str>{std::in_place_index<1>, "rate of " + item});  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 35);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_GC();
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(),
+                std::variant<Int, str>{std::in_place_index<1>, "rate of " + item})));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
@@ -871,7 +855,7 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
         }
         rate = inner_1->returned;
         // L36: return self.base * rate
-        tmp_3 = py::dyn::mul(self->base, rate);  SNK_GC();
+        tmp_3 = py::dyn::mul(py::box(self->base), rate);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 36);  SNK_GC();
             state = -1;
@@ -996,13 +980,9 @@ bool Service_Zudyn_co_Service_named::snk_h_step(Any& out)
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
         operand_1 = py::type_attr_name(py::type_of(snk_h_class_object));  SNK_GC();
-        wait_1 = py::init(py::make<Wait>(), std::variant<Int, str>{std::in_place_index<1>, "cls"});
-        if (py::raised()) {
-            py::tb_here(&fn_, 44);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_GC();
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(),
+                std::variant<Int, str>{std::in_place_index<1>, "cls"})));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
@@ -1218,13 +1198,9 @@ bool _dyn_co_inner_gen::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        wait_1 = py::init(py::make<Wait>(), std::variant<Int, str>{std::in_place_index<0>, k});
-        if (py::raised()) {
-            py::tb_here(&fn_, 115);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_GC();
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(),
+                std::variant<Int, str>{std::in_place_index<0>, k})));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 115);  SNK_GC();
             state = -1;
@@ -1308,9 +1284,7 @@ namespace snk::dynamic_coroutines_driven {
 // L8: def __init__(self, what):
 void Wait::init_(std::variant<Int, str> what)
 {
-    SNK_DEF("__init__", 8, void);
-
-    this->what = py::stored<Any>(this, std::visit([](const auto& v) { return py::box(v); }, what));
+    this->what = py::stored<std::variant<Int, str>>(this, what);
 }
 
 // L11: def __await__(self):
@@ -1324,9 +1298,7 @@ Generator<Any, Any, Any>* Wait::snk_u_ZuZuawait_Zu()
 // L31: def __init__(self, base):
 void Service::init_(Int base)
 {
-    SNK_DEF("__init__", 31, void);
-
-    this->base = py::stored<Any>(this, py::box(base));
+    this->base = py::stored<Int>(this, base);
 }
 
 // L34: async def price(self, item):
@@ -1474,16 +1446,18 @@ Any drive(Any coro, Any answers)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
     bool returning = false;
-    Any value = py::dyn::unbound();
-    list<Any> asked;  SNK_ROOTS(coro, answers, result, value, asked);
-    value = Any();  SNK_KEEP(value); SNK_GC();
+    list<Any> asked;
+    std::variant<Int, str, std::monostate> value =
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>};
+            SNK_ROOTS(coro, answers, result, asked, value);
     while (true) {  SNK_GC_POLL(55);
         SNK_TRY {
             // L57: asked.append(coro.send(value))
             Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(coro)
-                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(value)
-                    : py::dyn::callmethod(site_send_1, coro, {value});
-                    SNK_KEEP(value); SNK_CHECK(57);
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(
+                    std::visit([](const auto& v) { return py::box(v); }, value))
+                    : py::dyn::callmethod(site_send_1, coro,
+                    {std::visit([](const auto& v) { return py::box(v); }, value)});  SNK_CHECK(57);
             asked.append(tmp_1);  SNK_CHECK(57);
         } SNK_EXCEPT(StopIteration, e) {
             result = py::box(std::pair<Any, Any>{py::exception_value(e), py::box(asked)});
@@ -1492,8 +1466,10 @@ Any drive(Any coro, Any answers)
         } SNK_END_TRY
         if (returning)
             return result;
-        value = py::dyn::callmethod(site_pop_1, answers, {py::box(Int(0))});
-                SNK_KEEP(value); SNK_CHECK(60);
+        // L60: value = answers.pop(0)
+        Any tmp_2 = py::dyn::callmethod(site_pop_1, answers, {py::box(Int(0))});  SNK_CHECK(60);
+        value = py::dyn::to_union<std::variant<Int, str, std::monostate>>(tmp_2,
+                "int | str | None");  SNK_KEEP(value); SNK_CHECK(60);
     }
             SNK_DROP(answers, asked, coro, result, value);
     return Any();
@@ -1673,12 +1649,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-            SNK_ROOTS((Any) fibonacci_1, (Any) drive_1, (Any) ask_1, (Any) drive_2,
-                    (Service*) service_1, (Any) price_1, (Any) held65, (Dearer*) dearer_1,
-                    (Any) price_2, (Any) held65_2, (Any) none_1, (Any) held66, (Any) named_1,
-                    (Any) held66_2, (Any) careful_1, (Any) held79, (Any) tmp_1, (Any) held79_2,
-                    (Any) careful_2, (Any) held87, (Any) held87_2, (str) held87_3, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+            SNK_ROOTS((Any) fibonacci_1, (Any) drive_1, (Any) ask_1, (Any) drive_2, (Any) price_1,
+                    (Any) held65, (Any) price_2, (Any) held65_2, (Any) none_1, (Any) held66,
+                    (Any) named_1, (Any) held66_2, (Any) careful_1, (Any) held79, (Any) tmp_1,
+                    (Any) held79_2, (Any) careful_2, (Any) held87, (Any) held87_2, (str) held87_3,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (py::shadow::ErasedWide) held, (Any) run_item_1, (str) print_arg0,
                     (Any) outer_1, (Any) drive_3);
     // L63: print(drive(fibonacci(12), []))
@@ -1696,12 +1671,10 @@ void snk_h_top()
             SNK_KEEP(drive_2); SNK_CHECK_GC(64);
     py::print(drive_2);  SNK_CHECK_GC(64);
     // L65: print(drive(Service(3).price("tea"), [5]), drive(Dearer(3).price("tea"), [5]))
-    Service* service_1 = py::init(py::make<Service>(), 3);  SNK_KEEP(service_1); SNK_CHECK(65);
-    Any price_1 = service_1->price("tea");  SNK_KEEP(price_1); SNK_CHECK(65);
+    Any price_1 = py::init(py::make<Service>(), 3)->price("tea");  SNK_KEEP(price_1); SNK_CHECK(65);
     Any held65 = dynamic_coroutines_driven::drive(price_1, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65); SNK_CHECK_GC(65);
-    Dearer* dearer_1 = py::init(py::make<Dearer>(), 3);  SNK_KEEP(dearer_1); SNK_CHECK(65);
-    Any price_2 = dearer_1->price("tea");  SNK_KEEP(price_2); SNK_CHECK(65);
+    Any price_2 = py::init(py::make<Dearer>(), 3)->price("tea");  SNK_KEEP(price_2); SNK_CHECK(65);
     Any held65_2 = dynamic_coroutines_driven::drive(price_2, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65_2); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2);  SNK_CHECK_GC(65);
@@ -1816,9 +1789,9 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7);
-            SNK_DROP(ask_1, careful_1, careful_2, dearer_1, drive_1, drive_2, fibonacci_1, named_1);
-            SNK_DROP(none_1, price_1, price_2, service_1, held65_2, held65, held66_2, held66);
-            SNK_DROP(held79_2, held79, held87_2, held87_3, held87, tmp_1); SNK_CHECK_GC(99);
+            SNK_DROP(ask_1, careful_1, careful_2, drive_1, drive_2, fibonacci_1, named_1, none_1);
+            SNK_DROP(price_1, price_2, held65_2, held65, held66_2, held66, held79_2, held79);
+            SNK_DROP(held87_2, held87_3, held87, tmp_1); SNK_CHECK_GC(99);
     {
         auto&& held = list<Any>{tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7};  SNK_KEEP(held);
 
@@ -1934,7 +1907,6 @@ void _dyn_co_ask::trace_fields(py::Tracer& t) const
     py::trace(t, this->i_to_1);
     py::trace(t, this->i_range_1);
     py::trace(t, this->value_1);
-    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -1950,16 +1922,14 @@ const py::Descriptor _dyn_co_ask::descriptor{"_dyn_co_ask", nullptr, &_dyn_co_as
 void _dyn_co_careful::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->operand_1);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->e);
+    py::trace(t, this->operand_1);
     py::trace(t, this->returned_1);
     py::trace(t, this->tmp_3);
-    py::trace(t, this->wait_2);
     py::trace(t, this->awaited_2);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -2041,7 +2011,6 @@ void Service_Zudyn_co_Service_price::trace_fields(py::Tracer& t) const
     py::trace(t, this->item);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->rate);
-    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -2071,7 +2040,6 @@ void Service_Zudyn_co_Service_named::trace_fields(py::Tracer& t) const
     py::trace(t, this->operand_1);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->returned_1);
-    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -2116,7 +2084,6 @@ void _dyn_co_inner_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->k);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->returned_1);
-    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -2155,7 +2122,10 @@ void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 // the names of class Wait for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Wait_fields_[] = {
-    py::dyn::any_field("what", [](Object* o) -> Any* { return &static_cast<Wait*>(o)->what; }),
+    {"what", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Wait*>(o)->what); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<Wait*>(o)->what = py::stored<std::variant<Int, str>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Wait_params0_[] = {{"what", 0, false}};
 static const py::dyn::Method snk_dyn_Wait_methods_[] = {
@@ -2179,7 +2149,9 @@ static const py::dyn::ClassTable snk_dyn_Wait_{&Wait::descriptor, snk_dyn_Wait_f
 static const bool snk_dyn_Wait_registered_ = py::dyn::register_class(&snk_dyn_Wait_);
 // the names of class Service for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Service_fields_[] = {
-    py::dyn::any_field("base", [](Object* o) -> Any* { return &static_cast<Service*>(o)->base; }),
+    {"base", [](Object* o) -> Any { return py::box(static_cast<Service*>(o)->base); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Service*>(o)->base = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Service_params0_[] = {{"base", 0, false}};
 static const py::dyn::Param snk_dyn_Service_params1_[] = {{"item", 0, false}};

@@ -1,0 +1,36 @@
+snakehead-interface 1
+module dynamic_infer_late_sets (dynamic_infer_late_sets.py)
+imports statistics _dyn_statistics
+def text_f(s: str) -> str: may raise TypeError, ValueError, RecursionError; may allocate
+def text_k(w: str) -> str: may raise RecursionError; may allocate
+def text_g(w: str) -> tuple[list[str], list[str], list[str]]: may raise ValueError, RecursionError; may allocate
+def text_h(ws: list[str]) -> tuple[list[str], list[str], list[str]]: may raise Exception, RecursionError; may allocate; escapes ws
+def keys_f(c: dict[str, int]) -> str: may raise TypeError, RecursionError, KeyError, ValueError; may allocate; escapes c
+def keys_g(c: dict[str, int]) -> tuple[str, str]: may raise TypeError, RecursionError, KeyError, ValueError; may allocate; escapes c
+def keys_h(c: dict[str, int]) -> tuple[str, tuple[str, int], int]: may raise TypeError, RecursionError, KeyError, ValueError; may allocate; escapes c
+def keys_i(s: str) -> tuple[str, str, str, str]: may raise ValueError, TypeError, RecursionError, KeyError, Exception; may allocate; escapes s
+def keys_j(c: dict[str, int]) -> tuple[str, str, list[str]]: may raise TypeError, RecursionError, KeyError, ValueError; may allocate; escapes c
+class KeysA: heap
+  field w: int
+  def __init__(w: int) -> None: noalloc; escapes w
+  def score(x: int) -> int: may allocate
+  def best(xs: list[int]) -> tuple[list[int], int]: may raise ValueError, RecursionError; may allocate; escapes self, xs
+def keys_m(ws: list[str]) -> list[str]: may raise KeyboardInterrupt, TypeError, RecursionError, KeyError, ValueError; may allocate
+def late_f(xs: list[float]) -> float: may raise ValueError, OverflowError, statistics.StatisticsError, ZeroDivisionError, RecursionError; may allocate; escapes xs
+def late_g(seen: set[str] | None) -> int: may raise RecursionError; may allocate
+def late_d(cache: dict[str, int] | None) -> int: may raise KeyError, RecursionError; may allocate; escapes cache
+class LateA: heap
+  field s: set[int] | None
+  def __init__() -> None: noalloc
+  def put(x: int) -> int: may raise TypeError, RecursionError; may allocate; escapes x
+def late_h() -> set[int] | None: may raise RecursionError; may allocate
+def power_f(n: int) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError; may allocate; escapes n
+def power_g(ds: list[int]) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+class PowerA: heap
+  field n: float | int
+  def __init__() -> None: noalloc
+  def up(k: int) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError; may allocate; escapes k
+def by_get(d: dict[str, int]) -> tuple[str, list[str]]: may raise TypeError, RecursionError, KeyError, ValueError; may allocate; escapes d
+def $init() -> None: may raise ValueError, OverflowError, UnicodeEncodeError, TypeError, RecursionError, Exception, KeyboardInterrupt, statistics.StatisticsError, KeyError, AttributeError, IndexError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, UnicodeEncodeError, TypeError, RecursionError, Exception, KeyboardInterrupt, statistics.StatisticsError, KeyError, AttributeError, IndexError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface f6098d00f972c2865bbd5bba579bc9e5

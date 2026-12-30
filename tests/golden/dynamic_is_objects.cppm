@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_is_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_is_objects
 
@@ -59,7 +59,7 @@ SNK_SMALL Int f();
 SNK_SMALL Int g();
 
 // L32: def find(items, wanted):
-Int find(Any items, Any wanted);
+Int find(list<Any> items, Any wanted);
 
 // L39: def main():
 void main();

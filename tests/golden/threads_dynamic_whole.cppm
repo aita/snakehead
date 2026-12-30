@@ -20,14 +20,14 @@ import snakehead;
 namespace snk::threads_dynamic_whole {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::list;
 
 }  // namespace snk::threads_dynamic_whole
 
 export namespace snk::threads_dynamic_whole {
 
-inline Any ONES{};
 inline Any TABLE{};
+inline list<Int> ONES = list<Int>::of_object(nullptr);
 
 // L6: def add(start, ba, xs):
 void add(Any start, Any ba, Any xs);
@@ -71,8 +71,8 @@ void whole();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, ONES);
     py::trace(tracer, TABLE);
+    py::trace(tracer, ONES);
 }
 
 // threads_dynamic_whole.py's top, which the initialisation runs.

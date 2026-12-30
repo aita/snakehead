@@ -266,296 +266,296 @@ f 250 257 100 <lambda>
 f 260 269 100 <lambda>
 f 272 279 100 <lambda>
 282 94 def main():
-302 95 shop = Shop()
-322 96 both("tags", shop.tags, {"t"}, SET)
-328 97 both("nums", shop.nums, {5, 1, 9, 33}, SET)
-335 98 both("pairs", shop.pairs, {(1, 2), (3, 4)}, SET)
-343 99 both("none", shop.none, set(), SET)
-349 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-g 360
-361 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-g 368
-369 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-375 101 for op, f in NUMS:
-380 102 shop, own = Shop(), {5, 1, 9, 33}
-388 103 held = shop.nums
-391 104 one = result(f, held) + " " + repr(held)
-396 105 two = result(f, own) + " " + repr(own)
-402 106 print("changed", op, one if one == two else "differs: " + one + " and " + two, repr(held) in shop.seen(), shop.nums is held)
-419 107 s, places = shop.nums, shop.places
-425 108 shop.grow()
-430 109 print(100 in s, places[(5, 5)], len(places), (0, 1) in places, list(places), {**places} == places, places.pop((0, 1)), shop.seen())
-450 110 places[(7, 7)] = "n"
-453 111 print(shop.places is places, shop.seen(), corner({(0, 0): "o"}))
-464 112 s = {33, 1, 9, 17, 65}
-468 113 print(order(s) == str(s), order(s))
-480 114 s.discard(9)
-482 115 grow(s, 3)
-488 116 print(sorted(s), len(s), 14 in s, order(s) == str(s))
-f 283 505 94 main
-507 73 ("len", lambda s: len(s)), ("bool", lambda s: bool(s)), ("repr", lambda s: repr(s)), ("str", lambda s: f"{s}"), ("in 1", lambda s: 1 in s), ("in 5.0", lambda s: 5.0 in s),
-f 508 514 73 <lambda>
-f 517 523 73 <lambda>
-f 526 533 73 <lambda>
-f 536 543 73 <lambda>
-f 546 552 73 <lambda>
-f 555 561 73 <lambda>
-563 74 ("in str", lambda s: "t" in s), ("in tuple", lambda s: (1, 2) in s), ("in list", lambda s: [] in s), ("sorted", lambda s: sorted(s)), ("list", lambda s: list(s)), ("loop", loop),
-f 564 570 74 <lambda>
-f 573 580 74 <lambda>
-f 583 589 74 <lambda>
-f 592 599 74 <lambda>
-f 602 609 74 <lambda>
-611 75 ("sum", lambda s: sum(s)), ("max", lambda s: max(s)), ("tuple", lambda s: tuple(s)), ("set", lambda s: set(s)), ("frozenset", lambda s: frozenset(s)), ("copy", lambda s: s.copy()),
-f 612 619 75 <lambda>
-f 622 629 75 <lambda>
-f 632 639 75 <lambda>
-f 642 649 75 <lambda>
-f 652 659 75 <lambda>
-f 662 669 75 <lambda>
-671 76 ("or", lambda s: s | {7}), ("or right", lambda s: {7} | s), ("and", lambda s: s & {1, 5}), ("and right", lambda s: {1, 5} & s), ("sub", lambda s: s - {1}), ("sub right", lambda s: {1, 7} - s),
-f 672 680 76 <lambda>
-f 683 691 76 <lambda>
-f 694 702 76 <lambda>
-f 705 713 76 <lambda>
-f 716 724 76 <lambda>
-f 727 735 76 <lambda>
-737 77 ("xor", lambda s: s ^ {1, 7}), ("xor right", lambda s: {1, 7} ^ s), ("union", lambda s: s.union([7], {8})), ("intersection", lambda s: s.intersection([1, 5])),
-f 738 746 77 <lambda>
-f 749 757 77 <lambda>
-f 760 773 77 <lambda>
-f 776 786 77 <lambda>
-788 78 ("difference", lambda s: s.difference([1])), ("symmetric", lambda s: s.symmetric_difference([1, 7])), ("isdisjoint", lambda s: s.isdisjoint([7])), ("isdisjoint set", lambda s: s.isdisjoint({1})),
-f 789 798 78 <lambda>
-f 801 811 78 <lambda>
-f 814 823 78 <lambda>
-f 826 838 78 <lambda>
-840 79 ("issubset", lambda s: s.issubset({1, 5, 9, 33, 2})), ("issuperset", lambda s: s.issuperset({1})), ("le", lambda s: s <= s), ("lt", lambda s: s < {1, 5, 9, 33, 2}), ("ge", lambda s: s >= {1}), ("gt", lambda s: s > set()),
-f 841 854 79 <lambda>
-f 857 869 79 <lambda>
-f 872 878 79 <lambda>
-f 881 890 79 <lambda>
-f 893 901 79 <lambda>
-f 904 911 79 <lambda>
-913 80 ("eq", lambda s: s == set(s)), ("eq right", lambda s: set(s) == s), ("ne", lambda s: s != {1}), ("eq list", lambda s: s == []), ("eq self", lambda s: s == s), ("within", lambda s: [s] == [set(s)]),
-f 914 921 80 <lambda>
-f 924 931 80 <lambda>
-f 934 942 80 <lambda>
-f 945 951 80 <lambda>
-f 954 960 80 <lambda>
-f 963 973 80 <lambda>
-975 81 ("isinstance", lambda s: isinstance(s, (set, frozenset))), ("type", lambda s: type(s).__name__), ("is", lambda s: s is s), ("call", lambda s: s()), ("add", lambda s: s + s), ("item", lambda s: s[0]),
-f 976 992 81 <lambda>
-f 995 1002 81 <lambda>
-f 1005 1011 81 <lambda>
-f 1014 1020 81 <lambda>
-f 1023 1029 81 <lambda>
-f 1032 1039 81 <lambda>
-1041 82 ("union of", lambda s: set().union(s)), ("comprehension", lambda s: {x for x in s}), ("display", lambda s: {*s}), ("enumerate", lambda s: list(enumerate(s))), ("deepcopy", lambda s: copy.deepcopy(s)),
-f 1042 1050 82 <lambda>
-f 1053 1066 82 <lambda>
-f 1069 1076 82 <lambda>
-f 1079 1087 82 <lambda>
-f 1090 1097 82 <lambda>
-1099 83 ("nothing", lambda s: s.nothing), ("reversed", lambda s: reversed(s)), ("fromkeys", lambda s: dict.fromkeys(s)), ("unpacked", unpacked), ("any", lambda s: any(s)),
-f 1100 1107 83 <lambda>
-f 1110 1117 83 <lambda>
-f 1120 1128 83 <lambda>
-f 1131 1139 83 <lambda>
-1141 86 ("add", lambda s: s.add(7)), ("add there", lambda s: s.add(5)), ("add 5.0", lambda s: s.add(5.0)), ("add list", lambda s: s.add([])), ("many", lambda s: [s.add(i * 5) for i in range(30)]),
-f 1142 1150 86 <lambda>
-f 1153 1161 86 <lambda>
-f 1164 1172 86 <lambda>
-f 1175 1183 86 <lambda>
-f 1186 1194 86 <lambda>
-f 1197 1213 86 <lambda>
-1215 87 ("remove", lambda s: s.remove(9)), ("remove none", lambda s: s.remove(8)), ("remove list", lambda s: s.remove([])), ("discard", lambda s: s.discard(9)), ("discard none", lambda s: s.discard("x")),
-f 1216 1224 87 <lambda>
-f 1227 1235 87 <lambda>
-f 1238 1246 87 <lambda>
-f 1249 1257 87 <lambda>
-f 1260 1268 87 <lambda>
-1270 88 ("discard 1.0", lambda s: s.discard(1.0)), ("clear", lambda s: s.clear()), ("update", lambda s: s.update([1, 2], {40, 50})), ("update range", lambda s: s.update(range(3))), ("or", lambda s: merge(s, {2, 65})),
-f 1271 1279 88 <lambda>
-f 1282 1289 88 <lambda>
-f 1292 1305 88 <lambda>
-f 1308 1320 88 <lambda>
-f 1323 1331 88 <lambda>
-1333 89 ("and update", lambda s: s.intersection_update({1, 5, 6})), ("sub update", lambda s: s.difference_update({1, 5, 6})), ("xor update", lambda s: s.symmetric_difference_update({1, 5, 6})),
-f 1334 1348 89 <lambda>
-f 1351 1365 89 <lambda>
-f 1368 1384 89 <lambda>
-1386 90 ("remove, add", lambda s: (s.remove(1), s.remove(33), s.add(65), s.add(1))),
-f 1387 1405 90 <lambda>
-1408 7 import copy
-1465 0 
-1500 72 SET = [
-g 1505
-1506 72 SET = [
-g 1513
-1514 72 SET = [
-g 1521
-1522 72 SET = [
-g 1529
-1530 72 SET = [
-g 1537
-1538 72 SET = [
-g 1545
-1546 72 SET = [
-g 1553
-1554 72 SET = [
-g 1561
-1562 72 SET = [
-g 1569
-1570 72 SET = [
-g 1577
-1578 72 SET = [
-g 1585
-1586 72 SET = [
-g 1595
-1596 72 SET = [
-g 1603
-1604 72 SET = [
-g 1611
-1612 72 SET = [
-g 1619
-1620 72 SET = [
-g 1627
-1628 72 SET = [
-g 1635
-1636 72 SET = [
-g 1643
-1644 72 SET = [
-g 1651
-1652 72 SET = [
-g 1659
-1660 72 SET = [
-g 1667
-1668 72 SET = [
-g 1675
-1676 72 SET = [
-g 1683
-1684 72 SET = [
-g 1691
-1692 72 SET = [
-g 1699
-1700 72 SET = [
-g 1707
-1708 72 SET = [
-g 1715
-1716 72 SET = [
-g 1723
-1724 72 SET = [
-g 1731
-1732 72 SET = [
-g 1739
-1740 72 SET = [
-g 1747
-1748 72 SET = [
-g 1755
-1756 72 SET = [
-g 1763
-1764 72 SET = [
-g 1771
-1772 72 SET = [
-g 1779
-1780 72 SET = [
-g 1787
-1788 72 SET = [
-g 1795
-1796 72 SET = [
-g 1803
-1804 72 SET = [
-g 1811
-1812 72 SET = [
-g 1819
-1820 72 SET = [
-g 1827
-1828 72 SET = [
-g 1835
-1836 72 SET = [
-g 1843
-1844 72 SET = [
-g 1851
-1852 72 SET = [
-g 1859
-1860 72 SET = [
-g 1867
-1868 72 SET = [
-g 1875
-1876 72 SET = [
-g 1883
-1884 72 SET = [
-g 1891
-1892 72 SET = [
-g 1899
-1900 72 SET = [
-g 1907
-1908 72 SET = [
-g 1915
-1916 72 SET = [
-g 1923
-1924 72 SET = [
-g 1931
-1932 72 SET = [
-g 1939
-1940 72 SET = [
-g 1947
-1948 72 SET = [
-g 1955
-1956 72 SET = [
-g 1963
-1964 72 SET = [
-g 1973
-1974 72 SET = [
-g 1981
-1982 72 SET = [
-2007 85 NUMS = [
-g 2012
-2013 85 NUMS = [
-g 2020
-2021 85 NUMS = [
-g 2028
-2029 85 NUMS = [
-g 2036
-2037 85 NUMS = [
-g 2044
-2045 85 NUMS = [
-g 2052
-2053 85 NUMS = [
-g 2060
-2061 85 NUMS = [
-g 2068
-2069 85 NUMS = [
-g 2076
-2077 85 NUMS = [
-g 2084
-2085 85 NUMS = [
-g 2092
-2093 85 NUMS = [
-g 2100
-2101 85 NUMS = [
-g 2108
-2109 85 NUMS = [
-g 2116
-2117 85 NUMS = [
-g 2124
-2125 85 NUMS = [
-g 2132
-2133 85 NUMS = [
-g 2140
-2141 85 NUMS = [
-g 2148
-2149 85 NUMS = [
-g 2156
-2157 85 NUMS = [
-f 1409 2191 1 <module>
-2195 7 import copy
-2214 94 def main():
-2219 120 main()
-g 2446
-2447 120 main()
-g 2449
-2450 120 main()
-g 2452
-2453 120 main()
+298 95 shop = Shop()
+302 96 both("tags", shop.tags, {"t"}, SET)
+307 97 both("nums", shop.nums, {5, 1, 9, 33}, SET)
+313 98 both("pairs", shop.pairs, {(1, 2), (3, 4)}, SET)
+320 99 both("none", shop.none, set(), SET)
+325 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+g 335
+336 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+g 343
+344 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+350 101 for op, f in NUMS:
+355 102 shop, own = Shop(), {5, 1, 9, 33}
+366 103 held = shop.nums
+368 104 one = result(f, held) + " " + repr(held)
+374 105 two = result(f, own) + " " + repr(own)
+381 106 print("changed", op, one if one == two else "differs: " + one + " and " + two, repr(held) in shop.seen(), shop.nums is held)
+397 107 s, places = shop.nums, shop.places
+400 108 shop.grow()
+403 109 print(100 in s, places[(5, 5)], len(places), (0, 1) in places, list(places), {**places} == places, places.pop((0, 1)), shop.seen())
+415 110 places[(7, 7)] = "n"
+417 111 print(shop.places is places, shop.seen(), corner({(0, 0): "o"}))
+422 112 s = {33, 1, 9, 17, 65}
+424 113 print(order(s) == str(s), order(s))
+428 114 s.discard(9)
+429 115 grow(s, 3)
+431 116 print(sorted(s), len(s), 14 in s, order(s) == str(s))
+f 283 438 94 main
+440 73 ("len", lambda s: len(s)), ("bool", lambda s: bool(s)), ("repr", lambda s: repr(s)), ("str", lambda s: f"{s}"), ("in 1", lambda s: 1 in s), ("in 5.0", lambda s: 5.0 in s),
+f 441 447 73 <lambda>
+f 450 456 73 <lambda>
+f 459 466 73 <lambda>
+f 469 476 73 <lambda>
+f 479 485 73 <lambda>
+f 488 494 73 <lambda>
+496 74 ("in str", lambda s: "t" in s), ("in tuple", lambda s: (1, 2) in s), ("in list", lambda s: [] in s), ("sorted", lambda s: sorted(s)), ("list", lambda s: list(s)), ("loop", loop),
+f 497 503 74 <lambda>
+f 506 513 74 <lambda>
+f 516 522 74 <lambda>
+f 525 532 74 <lambda>
+f 535 542 74 <lambda>
+544 75 ("sum", lambda s: sum(s)), ("max", lambda s: max(s)), ("tuple", lambda s: tuple(s)), ("set", lambda s: set(s)), ("frozenset", lambda s: frozenset(s)), ("copy", lambda s: s.copy()),
+f 545 552 75 <lambda>
+f 555 562 75 <lambda>
+f 565 572 75 <lambda>
+f 575 582 75 <lambda>
+f 585 592 75 <lambda>
+f 595 602 75 <lambda>
+604 76 ("or", lambda s: s | {7}), ("or right", lambda s: {7} | s), ("and", lambda s: s & {1, 5}), ("and right", lambda s: {1, 5} & s), ("sub", lambda s: s - {1}), ("sub right", lambda s: {1, 7} - s),
+f 605 613 76 <lambda>
+f 616 624 76 <lambda>
+f 627 635 76 <lambda>
+f 638 646 76 <lambda>
+f 649 657 76 <lambda>
+f 660 668 76 <lambda>
+670 77 ("xor", lambda s: s ^ {1, 7}), ("xor right", lambda s: {1, 7} ^ s), ("union", lambda s: s.union([7], {8})), ("intersection", lambda s: s.intersection([1, 5])),
+f 671 679 77 <lambda>
+f 682 690 77 <lambda>
+f 693 706 77 <lambda>
+f 709 719 77 <lambda>
+721 78 ("difference", lambda s: s.difference([1])), ("symmetric", lambda s: s.symmetric_difference([1, 7])), ("isdisjoint", lambda s: s.isdisjoint([7])), ("isdisjoint set", lambda s: s.isdisjoint({1})),
+f 722 731 78 <lambda>
+f 734 744 78 <lambda>
+f 747 756 78 <lambda>
+f 759 771 78 <lambda>
+773 79 ("issubset", lambda s: s.issubset({1, 5, 9, 33, 2})), ("issuperset", lambda s: s.issuperset({1})), ("le", lambda s: s <= s), ("lt", lambda s: s < {1, 5, 9, 33, 2}), ("ge", lambda s: s >= {1}), ("gt", lambda s: s > set()),
+f 774 787 79 <lambda>
+f 790 802 79 <lambda>
+f 805 811 79 <lambda>
+f 814 823 79 <lambda>
+f 826 834 79 <lambda>
+f 837 844 79 <lambda>
+846 80 ("eq", lambda s: s == set(s)), ("eq right", lambda s: set(s) == s), ("ne", lambda s: s != {1}), ("eq list", lambda s: s == []), ("eq self", lambda s: s == s), ("within", lambda s: [s] == [set(s)]),
+f 847 854 80 <lambda>
+f 857 864 80 <lambda>
+f 867 875 80 <lambda>
+f 878 884 80 <lambda>
+f 887 893 80 <lambda>
+f 896 906 80 <lambda>
+908 81 ("isinstance", lambda s: isinstance(s, (set, frozenset))), ("type", lambda s: type(s).__name__), ("is", lambda s: s is s), ("call", lambda s: s()), ("add", lambda s: s + s), ("item", lambda s: s[0]),
+f 909 925 81 <lambda>
+f 928 935 81 <lambda>
+f 938 944 81 <lambda>
+f 947 953 81 <lambda>
+f 956 962 81 <lambda>
+f 965 972 81 <lambda>
+974 82 ("union of", lambda s: set().union(s)), ("comprehension", lambda s: {x for x in s}), ("display", lambda s: {*s}), ("enumerate", lambda s: list(enumerate(s))), ("deepcopy", lambda s: copy.deepcopy(s)),
+f 975 983 82 <lambda>
+f 986 999 82 <lambda>
+f 1002 1009 82 <lambda>
+f 1012 1020 82 <lambda>
+f 1023 1030 82 <lambda>
+1032 83 ("nothing", lambda s: s.nothing), ("reversed", lambda s: reversed(s)), ("fromkeys", lambda s: dict.fromkeys(s)), ("unpacked", unpacked), ("any", lambda s: any(s)),
+f 1033 1040 83 <lambda>
+f 1043 1050 83 <lambda>
+f 1053 1061 83 <lambda>
+f 1064 1072 83 <lambda>
+1074 86 ("add", lambda s: s.add(7)), ("add there", lambda s: s.add(5)), ("add 5.0", lambda s: s.add(5.0)), ("add list", lambda s: s.add([])), ("many", lambda s: [s.add(i * 5) for i in range(30)]),
+f 1075 1083 86 <lambda>
+f 1086 1094 86 <lambda>
+f 1097 1105 86 <lambda>
+f 1108 1116 86 <lambda>
+f 1119 1127 86 <lambda>
+f 1130 1146 86 <lambda>
+1148 87 ("remove", lambda s: s.remove(9)), ("remove none", lambda s: s.remove(8)), ("remove list", lambda s: s.remove([])), ("discard", lambda s: s.discard(9)), ("discard none", lambda s: s.discard("x")),
+f 1149 1157 87 <lambda>
+f 1160 1168 87 <lambda>
+f 1171 1179 87 <lambda>
+f 1182 1190 87 <lambda>
+f 1193 1201 87 <lambda>
+1203 88 ("discard 1.0", lambda s: s.discard(1.0)), ("clear", lambda s: s.clear()), ("update", lambda s: s.update([1, 2], {40, 50})), ("update range", lambda s: s.update(range(3))), ("or", lambda s: merge(s, {2, 65})),
+f 1204 1212 88 <lambda>
+f 1215 1222 88 <lambda>
+f 1225 1238 88 <lambda>
+f 1241 1253 88 <lambda>
+f 1256 1264 88 <lambda>
+1266 89 ("and update", lambda s: s.intersection_update({1, 5, 6})), ("sub update", lambda s: s.difference_update({1, 5, 6})), ("xor update", lambda s: s.symmetric_difference_update({1, 5, 6})),
+f 1267 1281 89 <lambda>
+f 1284 1298 89 <lambda>
+f 1301 1317 89 <lambda>
+1319 90 ("remove, add", lambda s: (s.remove(1), s.remove(33), s.add(65), s.add(1))),
+f 1320 1338 90 <lambda>
+1341 7 import copy
+1398 0 
+1433 72 SET = [
+g 1438
+1439 72 SET = [
+g 1446
+1447 72 SET = [
+g 1454
+1455 72 SET = [
+g 1462
+1463 72 SET = [
+g 1470
+1471 72 SET = [
+g 1478
+1479 72 SET = [
+g 1486
+1487 72 SET = [
+g 1494
+1495 72 SET = [
+g 1502
+1503 72 SET = [
+g 1510
+1511 72 SET = [
+g 1518
+1519 72 SET = [
+g 1528
+1529 72 SET = [
+g 1536
+1537 72 SET = [
+g 1544
+1545 72 SET = [
+g 1552
+1553 72 SET = [
+g 1560
+1561 72 SET = [
+g 1568
+1569 72 SET = [
+g 1576
+1577 72 SET = [
+g 1584
+1585 72 SET = [
+g 1592
+1593 72 SET = [
+g 1600
+1601 72 SET = [
+g 1608
+1609 72 SET = [
+g 1616
+1617 72 SET = [
+g 1624
+1625 72 SET = [
+g 1632
+1633 72 SET = [
+g 1640
+1641 72 SET = [
+g 1648
+1649 72 SET = [
+g 1656
+1657 72 SET = [
+g 1664
+1665 72 SET = [
+g 1672
+1673 72 SET = [
+g 1680
+1681 72 SET = [
+g 1688
+1689 72 SET = [
+g 1696
+1697 72 SET = [
+g 1704
+1705 72 SET = [
+g 1712
+1713 72 SET = [
+g 1720
+1721 72 SET = [
+g 1728
+1729 72 SET = [
+g 1736
+1737 72 SET = [
+g 1744
+1745 72 SET = [
+g 1752
+1753 72 SET = [
+g 1760
+1761 72 SET = [
+g 1768
+1769 72 SET = [
+g 1776
+1777 72 SET = [
+g 1784
+1785 72 SET = [
+g 1792
+1793 72 SET = [
+g 1800
+1801 72 SET = [
+g 1808
+1809 72 SET = [
+g 1816
+1817 72 SET = [
+g 1824
+1825 72 SET = [
+g 1832
+1833 72 SET = [
+g 1840
+1841 72 SET = [
+g 1848
+1849 72 SET = [
+g 1856
+1857 72 SET = [
+g 1864
+1865 72 SET = [
+g 1872
+1873 72 SET = [
+g 1880
+1881 72 SET = [
+g 1888
+1889 72 SET = [
+g 1896
+1897 72 SET = [
+g 1906
+1907 72 SET = [
+g 1914
+1915 72 SET = [
+1940 85 NUMS = [
+g 1945
+1946 85 NUMS = [
+g 1953
+1954 85 NUMS = [
+g 1961
+1962 85 NUMS = [
+g 1969
+1970 85 NUMS = [
+g 1977
+1978 85 NUMS = [
+g 1985
+1986 85 NUMS = [
+g 1993
+1994 85 NUMS = [
+g 2001
+2002 85 NUMS = [
+g 2009
+2010 85 NUMS = [
+g 2017
+2018 85 NUMS = [
+g 2025
+2026 85 NUMS = [
+g 2033
+2034 85 NUMS = [
+g 2041
+2042 85 NUMS = [
+g 2049
+2050 85 NUMS = [
+g 2057
+2058 85 NUMS = [
+g 2065
+2066 85 NUMS = [
+g 2073
+2074 85 NUMS = [
+g 2081
+2082 85 NUMS = [
+g 2089
+2090 85 NUMS = [
+f 1342 2124 1 <module>
+2128 7 import copy
+2147 94 def main():
+2152 120 main()
+g 2379
+2380 120 main()
+g 2382
+2383 120 main()
+g 2385
+2386 120 main()

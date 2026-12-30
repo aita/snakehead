@@ -70,7 +70,7 @@ _genexpr_188_24_gen::_genexpr_188_24_gen(Any _gen_iter) : _gen_iter(_gen_iter) {
 // L188: for: the body, to its next yield (false when it ends)
 bool _genexpr_188_24_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_188_24_gen", 188);
+    SNK_PART_OF("<genexpr>", 188);
 
     switch (tstate_1) {
     case 0:
@@ -103,7 +103,7 @@ bool _genexpr_188_24_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_188_24_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_188_24_gen", 188);
+    SNK_PART_OF("<genexpr>", 188);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -171,7 +171,7 @@ g_gen::g_gen() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("g_gen", 238);
+    SNK_PART_OF("g", 238);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -469,7 +469,7 @@ Optional<std::pair<Any, KeyError*>> partial()
     return Optional<std::pair<Any, KeyError*>>{py::nothing};
 }
 
-Any g_closure_0::operator()()
+Any snk_u_gZd1_closure_0::operator()()
 {
     SNK_DEF("g", 34, Any);
 
@@ -938,7 +938,7 @@ Any lambda_closure_33::operator()()
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
-Any g_closure_34::operator()()
+Any snk_u_gZd2_closure_34::operator()()
 {
     SNK_DEF("g", 146, Any);
 
@@ -1306,7 +1306,7 @@ Any lambda_closure_61::operator()()
 
 Iterator<Any>* _genexpr_188_24_closure_62::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_188_24", 188, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 188, Iterator<Any>*);
 
     return py::make<dynamic_array_ops::_genexpr_188_24_gen>(_gen_iter);
 }
@@ -1543,19 +1543,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) c_value,
-                    (py::shadow::ErasedWide) held_2, (Any) v_value, (str) c_1, (Any) v_1,
-                    (str) tmp_1, (Any) v_2, (Any) value_1, (str) tmp_2, (str) label,
-                    (fn<Any()>) g_1, (Any) A_1, (py::shadow::ErasedWide) held_3, (Any) k_value,
-                    (Any) k_1, (Any) value_2, (Any) kk_1, (str) tmp_4, (str) label_1, (Any) tmp_5,
-                    (Any) kk_2, (str) tmp_6, (str) label_2, (Any) tmp_7, (Any) kk_3, (str) tmp_8,
-                    (str) label_3, (fn<Any()>) d_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) A_2, (Any) A_3,
-                    (Any) A_4, (Any) tmp_17, (py::shadow::ErasedWide) held_4, (Any) o_value,
-                    (Any) o_1, (Any) value_3, (Any) n_1, (str) tmp_18, (str) label_4, (Any) tmp_19,
-                    (Any) n_2, (str) tmp_20, (str) label_5, (Any) tmp_21, (Any) n_3, (str) tmp_22,
+                    (py::shadow::ErasedWide) held_2, (Any) v_value, (fn<Any()>) g1_1, (Any) tmp_1,
+                    (str) c_1, (Any) v_1, (str) tmp_2, (Any) value_1, (Any) A_1,
+                    (py::shadow::ErasedWide) held_3, (Any) k_value, (Any) k_1, (Any) value_2,
+                    (Any) kk_1, (str) tmp_4, (str) label_1, (Any) tmp_5, (Any) kk_2, (str) tmp_6,
+                    (str) label_2, (Any) tmp_7, (Any) kk_3, (str) tmp_8, (str) label_3,
+                    (fn<Any()>) d_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) A_2, (Any) A_3, (Any) A_4,
+                    (Any) tmp_17, (py::shadow::ErasedWide) held_4, (Any) o_value, (Any) o_1,
+                    (Any) value_3, (Any) n_1, (str) tmp_18, (str) label_4, (Any) tmp_19, (Any) n_2,
+                    (str) tmp_20, (str) label_5, (Any) tmp_21, (Any) n_3, (str) tmp_22,
                     (str) label_6, (Any) tmp_23, (Any) n_4, (str) tmp_24, (str) label_7,
-                    (Any) tmp_25, (Any) n_5, (str) tmp_26, (str) label_8, (fn<Any()>) ia_1),
-                    ((Any) tmp_27, (Any) n_6, (str) tmp_28, (str) label_9, (fn<Any()>) im_1,
+                    (Any) tmp_25, (Any) n_5, (str) tmp_26, (str) label_8, (fn<Any()>) ia_1,
+                    (Any) tmp_27, (Any) n_6), ((str) tmp_28, (str) label_9, (fn<Any()>) im_1,
                     (Any) tmp_29, (Any) n_7, (str) tmp_30, (str) label_10, (Any) tmp_31, (Any) n_8,
                     (str) tmp_32, (str) label_11, (Any) tmp_33, (Any) n_9, (str) tmp_34,
                     (str) label_12, (Any) tmp_35, (Any) n_10, (str) tmp_36, (str) label_13,
@@ -1567,22 +1567,23 @@ void snk_h_top()
                     (str) label_19, (Any) tmp_49, (Any) n_17, (str) tmp_50, (str) label_20,
                     (Any) tmp_51, (Any) n_18, (str) tmp_52, (str) label_21, (Any) tmp_54,
                     (Any) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59,
-                    (Any) tmp_60, (Any) tmp_61, (Any) tmp_62),
-                    ((Any) tmp_63, (Any) tmp_64, (Any) tmp_65, (py::shadow::ErasedWide) held_5,
-                    (Any) item106_4, (py::shadow::ErasedWide) held_6, (Any) m_1, (str) tmp_66,
-                    (Any) args_1, (str) tmp_67, (str) label_22, (fn<Any()>) g_2, (Any) tmp_69,
-                    (Any) tmp_70, (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
-                    (Any) tmp_75, (Any) tmp_76, (Any) tmp_77, (Any) tmp_78, (Any) tmp_79,
-                    (Any) tmp_80, (Any) tmp_81, (Any) tmp_82, (Any) tmp_83, (Any) tmp_84,
-                    (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88, (Any) tmp_89,
-                    (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
-                    (Any) tmp_95, (Any) shorter_value, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98,
-                    (Any) tmp_99, (Any) tmp_100, (Any) tmp_101, (Any) tmp_102, (Any) tmp_103,
-                    (Any) tmp_104, (Any) tmp_105, (Any) tmp_106, (Any) m_2, (Any) a_2,
-                    (Any) held276));
+                    (Any) tmp_60, (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
+                    ((Any) tmp_65, (py::shadow::ErasedWide) held_5, (Any) item106_4,
+                    (py::shadow::ErasedWide) held_6, (fn<Any()>) g2_1, (Any) m_1, (str) tmp_67,
+                    (Any) args_1, (Any) tmp_69, (Any) tmp_70, (Any) tmp_71, (Any) tmp_72,
+                    (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76, (Any) tmp_77,
+                    (Any) tmp_78, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81, (Any) tmp_82,
+                    (Any) tmp_83, (Any) tmp_84, (Any) tmp_85, (Any) tmp_86, (Any) tmp_87,
+                    (Any) tmp_88, (Any) tmp_89, (Any) tmp_90, (Any) tmp_91, (Any) tmp_92,
+                    (Any) tmp_93, (Any) tmp_94, (Any) tmp_95, (Any) shorter_value, (Any) tmp_96,
+                    (Any) tmp_97, (Any) tmp_98, (Any) tmp_99, (Any) tmp_100, (Any) tmp_101,
+                    (Any) tmp_102, (Any) tmp_103, (Any) tmp_104, (Any) tmp_105, (Any) tmp_106,
+                    (Any) m_2, (Any) a_2, (Any) held276));
     ::snk::copy::snk_h_init();  SNK_GC();
     ::snk::json::snk_h_init();  SNK_CHECK(6);
     ::snk::_dyn_vars::snk_h_init();
+    dynamic_array_ops::g = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_array_ops::snk_h_set_g = false;
     dynamic_array_ops::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_array_ops::snk_h_set_a = false;
 
@@ -1609,16 +1610,27 @@ void snk_h_top()
                     dynamic_array_ops::v = py::stored_global<Any>(v_value);
                     dynamic_array_ops::snk_h_set_v = true;
 
-                    dynamic_array_ops::g = py::stored_global<fn<Any()>>(g_closure_0{});
+                    dynamic_array_ops::snk_u_gZd1 =
+                            py::stored_global<fn<Any()>>(snk_u_gZd1_closure_0{});
 
+                    dynamic_array_ops::snk_h_set_gZd1 = true;
+                    // L37: a
+                    fn<Any()> g1_1 = dynamic_array_ops::snk_u_gZd1;  SNK_KEEP(g1_1);
+                    Any tmp_1 = py::dyn::function(fn<Any()>(g1_1),
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info;
+                            }(),
+                            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any {
+                             return f(); });  SNK_KEEP(tmp_1); SNK_CHECK(37);
+                    dynamic_array_ops::g = py::stored_global<Any>(tmp_1);  SNK_CHECK(37);
                     dynamic_array_ops::snk_h_set_g = true;
 
                     // L39: t(f"{c} {type(v).__name__} {v if not isinstance(v, (I, F)) else ''}", g)
                     str c_1 = dynamic_array_ops::c;  SNK_KEEP(c_1);
                     Any v_1 = dynamic_array_ops::v;  SNK_KEEP(v_1);
-                    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v_1}));
-                            SNK_KEEP(tmp_1); SNK_CHECK(39);
-                    Any v_2 = dynamic_array_ops::v;  SNK_KEEP(v_2);
+                    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v_1}));
+                            SNK_KEEP(tmp_2); SNK_DROP(g1_1, tmp_1, v_1); SNK_CHECK(39);
+                    Any v_2 = dynamic_array_ops::v;
                     bool or_1 = py::any_is_object<I>(v_2);
                     if (!or_1) {
                         Any v_3 = dynamic_array_ops::v;
@@ -1631,18 +1643,11 @@ void snk_h_top()
                     } else {
                         value_1 = py::box(str(""));  SNK_KEEP(value_1);
                     }
-                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(value_1));
-                            SNK_KEEP(tmp_2); SNK_CHECK(39);
-                    str label = py::format(c_1, " ", tmp_1, " ", tmp_2);  SNK_KEEP(label);
-                    fn<Any()> g_1 = dynamic_array_ops::g;  SNK_KEEP(g_1);
-                    Any tmp_3 = py::dyn::function(fn<Any()>(g_1),
-                            []() -> const py::dyn::FuncInfo* {
-                             static constexpr py::dyn::FuncInfo info{"function", nullptr, 0};
-                            return &info; }(),
-                            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any {
-                             return f(); });
-                            SNK_DROP(c_1, g_1, tmp_1, tmp_2, v_1, v_2, value_1); SNK_CHECK(39);
-                    dynamic_array_ops::t(label, tmp_3);  SNK_DROP(label); SNK_CHECK(39);
+                    str tmp_3 = py::dyn::as_str(py::dyn::plain_text(value_1));
+                            SNK_DROP(value_1); SNK_CHECK(39);
+                    str label = py::format(c_1, " ", tmp_2, " ", tmp_3);  SNK_DROP(c_1, tmp_2);
+                    Any g_1 = dynamic_array_ops::g;
+                    dynamic_array_ops::t(label, g_1);  SNK_CHECK(39);
                 }
             }
         }
@@ -2155,25 +2160,29 @@ void snk_h_top()
             dynamic_array_ops::args = py::stored_global<Any>(args_value);
             dynamic_array_ops::snk_h_set_args = true;
 
-            dynamic_array_ops::g = py::stored_global<fn<Any()>>(g_closure_34{});
+            dynamic_array_ops::snk_u_gZd2 = py::stored_global<fn<Any()>>(snk_u_gZd2_closure_34{});
 
+            dynamic_array_ops::snk_h_set_gZd2 = true;
+            // L149: b
+            fn<Any()> g2_1 = dynamic_array_ops::snk_u_gZd2;  SNK_KEEP(g2_1);
+            Any tmp_66 = py::dyn::function(fn<Any()>(g2_1),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
+                    [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+                    SNK_DROP(g2_1); SNK_CHECK(149);
+            dynamic_array_ops::g = py::stored_global<Any>(tmp_66);  SNK_CHECK(149);
             dynamic_array_ops::snk_h_set_g = true;
 
             // L151: t(f"{m}{args}", g)
             Any m_1 = dynamic_array_ops::m;  SNK_KEEP(m_1);
-            str tmp_66 = py::dyn::as_str(py::dyn::plain_text(m_1));
-                    SNK_KEEP(tmp_66); SNK_CHECK(151);
+            str tmp_67 = py::dyn::as_str(py::dyn::plain_text(m_1));
+                    SNK_KEEP(tmp_67); SNK_DROP(m_1); SNK_CHECK(151);
             Any args_1 = dynamic_array_ops::args;  SNK_KEEP(args_1);
-            str tmp_67 = py::dyn::as_str(py::dyn::plain_text(args_1));
-                    SNK_KEEP(tmp_67); SNK_CHECK(151);
-            str label_22 = py::format(tmp_66, tmp_67);  SNK_KEEP(label_22);
-            fn<Any()> g_2 = dynamic_array_ops::g;  SNK_KEEP(g_2);
-            Any tmp_68 = py::dyn::function(fn<Any()>(g_2),
-                    []() -> const py::dyn::FuncInfo* {
-                     static constexpr py::dyn::FuncInfo info{"function", nullptr, 0}; return &info;
-                    }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
-                    });  SNK_DROP(args_1, g_2, m_1, tmp_66, tmp_67); SNK_CHECK(151);
-            dynamic_array_ops::t(label_22, tmp_68);  SNK_DROP(label_22); SNK_CHECK(151);
+            str tmp_68 = py::dyn::as_str(py::dyn::plain_text(args_1));
+                    SNK_DROP(args_1); SNK_CHECK(151);
+            str label_22 = py::format(tmp_67, tmp_68);  SNK_DROP(tmp_67);
+            Any g_2 = dynamic_array_ops::g;
+            dynamic_array_ops::t(label_22, g_2);  SNK_CHECK(151);
         }
     }
     // L152: t("append kw", lambda: a.append(x=1))
@@ -2595,7 +2604,7 @@ SNK_GENERATOR_TABLES(g_gen, "g_gen");
 
 void g_closure_71::trace_fields(py::Tracer&) const {}
 
-void g_closure_0::trace_fields(py::Tracer&) const {}
+void snk_u_gZd1_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
@@ -2663,7 +2672,7 @@ void lambda_closure_32::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_33::trace_fields(py::Tracer&) const {}
 
-void g_closure_34::trace_fields(py::Tracer&) const {}
+void snk_u_gZd2_closure_34::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_35::trace_fields(py::Tracer&) const {}
 

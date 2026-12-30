@@ -104,64 +104,64 @@ g 809
 g 815
 g 818
 file dynamic_index_texts.cppm dynamic_index_texts.py
-26 8 class Key:
-38 13 class Counted:
-54 22 class Named(Key):
-65 27 class Later:
-77 32 class Shown:
+27 8 class Key:
+39 13 class Counted:
+55 22 class Named(Key):
+66 27 class Later:
+78 32 class Shown:
 file dynamic_index_texts.impl.cpp dynamic_index_texts.py
-26 9 def __getitem__(self, i):
-28 10 return i
-32 14 def __init__(self):
-34 15 self.asked = 0
-38 17 def __getitem__(self, i):
-42 18 self.asked += 1
-43 19 return [i, self.asked]
-f 39 44 17 __getitem__
-47 23 def keys(self):
-51 24 return ["a"]
-f 48 52 23 keys
-55 28 def __getitem__(self, i):
-57 29 return i
-g 61
-67 33 def __getitem__(self, i):
-72 34 return i + 1
-f 68 74 33 __getitem__
-77 36 def __repr__(self):
-79 37 return "Shown"
-83 40 def put(text, o):
-88 41 return text % o
-f 84 91 40 put
-94 5 import string
-105 0 
-107 44 k = Key()
-109 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
-114 46 c = Counted()
-115 47 text = "<%(k)s>"
-117 48 text %= c
-121 49 print(c[1], text, c.asked)
-126 50 n = Named()
-128 51 print(n[2] + 1, string.Template("$a").substitute(n))
-136 52 late = Later()
-138 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
-147 54 s = Shown()
-149 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
-155 56 made = "{0[a]}".format
-159 57 print(k[5] + 1, made({"a": "of a dict"}))
-170 58 print(k[6] + 1, made(k))
-f 95 175 1 <module>
-179 5 import string
-g 253
-254 5 import string
-g 270
-271 5 import string
-g 273
-274 5 import string
-g 286
-287 5 import string
-g 299
-300 5 import string
-g 313
-314 5 import string
-g 316
-317 5 import string
+27 9 def __getitem__(self, i):
+29 10 return i
+33 14 def __init__(self):
+35 15 self.asked = 0
+39 17 def __getitem__(self, i):
+43 18 self.asked += 1
+44 19 return [i, self.asked]
+f 40 45 17 __getitem__
+48 23 def keys(self):
+52 24 return ["a"]
+f 49 53 23 keys
+56 28 def __getitem__(self, i):
+58 29 return i
+g 62
+68 33 def __getitem__(self, i):
+73 34 return i + 1
+f 69 75 33 __getitem__
+78 36 def __repr__(self):
+80 37 return "Shown"
+84 40 def put(text, o):
+89 41 return text % o
+f 85 93 40 put
+96 5 import string
+107 0 
+109 44 k = Key()
+111 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
+116 46 c = Counted()
+117 47 text = "<%(k)s>"
+119 48 text %= c
+123 49 print(c[1], text, c.asked)
+128 50 n = Named()
+130 51 print(n[2] + 1, string.Template("$a").substitute(n))
+138 52 late = Later()
+140 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
+152 54 s = Shown()
+154 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
+160 56 made = "{0[a]}".format
+164 57 print(k[5] + 1, made({"a": "of a dict"}))
+175 58 print(k[6] + 1, made(k))
+f 97 180 1 <module>
+184 5 import string
+g 258
+259 5 import string
+g 275
+276 5 import string
+g 278
+279 5 import string
+g 291
+292 5 import string
+g 304
+305 5 import string
+g 318
+319 5 import string
+g 321
+322 5 import string

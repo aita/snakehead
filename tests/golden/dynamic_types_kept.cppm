@@ -86,8 +86,6 @@ struct Box : Object {
 inline Any PAIR{};
 inline Any snk_h_default_sameZd_t{};
 inline Any squares{};
-inline Any names{};
-inline Any also{};
 inline Any v{};
 inline bool snk_h_set_v{};
 inline Any one{};
@@ -107,6 +105,8 @@ inline list<Int> row = list<Int>::of_object(nullptr);
 inline bool snk_h_set_row{};
 inline Int i{};
 inline bool snk_h_set_i{};
+inline list<str> names = list<str>::of_object(nullptr);
+inline list<str> also = list<str>::of_object(nullptr);
 inline list<Any> held = list<Any>::of_object(nullptr);
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
@@ -345,8 +345,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, PAIR);
     py::trace(tracer, snk_h_default_sameZd_t);
     py::trace(tracer, squares);
-    py::trace(tracer, names);
-    py::trace(tracer, also);
     py::trace(tracer, v);
     py::trace(tracer, one);
     py::trace(tracer, COUNT);
@@ -361,6 +359,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, grid);
     py::trace(tracer, row);
     py::trace(tracer, i);
+    py::trace(tracer, names);
+    py::trace(tracer, also);
     py::trace(tracer, held);
     py::trace(tracer, _dyn_v_84_0);
     py::trace(tracer, _dyn_v_86_0);

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_isinstance_unions {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_isinstance_unions
 
@@ -50,7 +50,7 @@ SNK_SMALL Any f(Any v);
 std::tuple<bool, bool, bool, Int> g();
 
 // L34: def h(x):
-Any h(Any x);
+list<bool> h(Any x);
 
 // L46: def k(x):
 Any k(Any x);

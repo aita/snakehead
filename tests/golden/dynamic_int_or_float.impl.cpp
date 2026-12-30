@@ -370,81 +370,50 @@ std::variant<double, Int> total(Int n, std::variant<double, Int> step)
 }
 
 // L85: def grows(k):
-Any grows(Int k)
+list<std::variant<double, Int>> grows(Int k)
 {
-    SNK_DEF("grows", 85, Any);
+    SNK_DEF("grows", 85, list<std::variant<double, Int>>);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    Any a = py::dyn::unbound();
-            SNK_ROOTS(k, a, (std::pair<Any, Any>) values_1, (Any) out_, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) value_1,
-                    (Any) value_2, (Any) tmp_7);
-    // L86: a, out = 1, []
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(
-            py::dyn::unpacked(py::box(std::pair<Int, list<Any>>{1, list<Any>()}), 2));
-            SNK_KEEP(values_1); SNK_CHECK_GC(86);
-    a = values_1.first;  SNK_KEEP(a);
-    Any out_ = values_1.second;  SNK_KEEP(out_); SNK_DROP(values_1);
+    std::variant<double, Int> a = std::variant<double, Int>{std::in_place_index<1>, 1};
+    list<std::variant<double, Int>> out_;
     // L87: for i in range(k):
     //          a = a * 1000003 if i % 40 else a * 1.5
     //          a = 3 if a > 1e30 else a
     //          out.append(a)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = k;  SNK_KEEP(i_to_1); SNK_DROP(k);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
+            SNK_ROOTS(a, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (std::variant<double, Int>) value_1);
+    {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
             // L88: a = a * 1000003 if i % 40 else a * 1.5
-            Any value_1;  SNK_KEEP(value_1);
+            std::variant<double, Int> value_1;  SNK_KEEP(value_1);
             if (i_big_1 % 40 != 0) {
-                Any tmp_1 = py::dyn::mul(a, py::box(Int(1000003)));  SNK_CHECK(88);
+                std::variant<double, Int> tmp_1 = py::num::mul(a, 1000003);  SNK_CHECK(88);
                 value_1 = tmp_1;  SNK_KEEP(value_1);
             } else {
-                Any tmp_2 = py::dyn::mul(a, py::box(1.5));  SNK_CHECK(88);
-                value_1 = tmp_2;  SNK_KEEP(value_1);
+                double tmp_2 = py::num::to_float(a);  SNK_CHECK(88);
+                value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_2 * 1.5};
+                        SNK_KEEP(value_1);
             }
             a = value_1;  SNK_KEEP(a); SNK_DROP(value_1);
             // L89: a = 3 if a > 1e30 else a
-            bool tmp_3 = py::dyn::gt(a, py::box(1e30));  SNK_CHECK(89);
-            a = tmp_3 ? py::box(Int(3)) : a;  SNK_KEEP(a);
-            py::dyn::callmethod(site_append_2, out_, {a});  SNK_CHECK(90);
+            bool tmp_3 = py::num::gt(a, 1e30);  SNK_CHECK(89);
+            a = tmp_3 ? std::variant<double, Int>{std::in_place_index<1>, 3} : a;  SNK_KEEP(a);
+            out_.append(a);
         }
                 SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(87);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L88: a = a * 1000003 if i % 40 else a * 1.5
-                Any value_2;  SNK_KEEP(value_2);
-                if (Int(i) % 40 != 0) {
-                    Any tmp_4 = py::dyn::mul(a, py::box(Int(1000003)));  SNK_CHECK(88);
-                    value_2 = tmp_4;  SNK_KEEP(value_2);
-                } else {
-                    Any tmp_5 = py::dyn::mul(a, py::box(1.5));  SNK_CHECK(88);
-                    value_2 = tmp_5;  SNK_KEEP(value_2);
-                }
-                a = value_2;  SNK_KEEP(a); SNK_DROP(value_2);
-                // L89: a = 3 if a > 1e30 else a
-                bool tmp_6 = py::dyn::gt(a, py::box(1e30));  SNK_CHECK(89);
-                a = tmp_6 ? py::box(Int(3)) : a;  SNK_KEEP(a);
-                py::dyn::callmethod(site_append_1, out_, {a});  SNK_CHECK(90);
-            }
-        }
     }
             SNK_DROP(a);
-    // L91: return out[-3:]
-    Any tmp_7 = py::dyn::getslice(out_, py::box(Int(-3)), Any(), Any());
-            SNK_KEEP(tmp_7); SNK_DROP(out_); SNK_CHECK_GC(91);
-    return tmp_7;
+    return out_.slice(-3, py::int_constant<std::int64_t{9223372036854775807}>());
 }
 
 // L94: def big_kept(n):
@@ -785,7 +754,7 @@ void main()
             dynamic_int_or_float::union_text_(total_4));
             SNK_DROP(total_1, total_2, total_3, total_4); SNK_CHECK_GC(123);
     // L124: print(grows(100))
-    Any grows_1 = dynamic_int_or_float::grows(100);  SNK_CHECK(124);
+    list<std::variant<double, Int>> grows_1 = dynamic_int_or_float::grows(100);  SNK_CHECK(124);
     py::print(grows_1);  SNK_CHECK_GC(124);
     // L125: print([big_kept(n) for n in range(4)])
     list<std::pair<std::variant<double, Int>, Int>> comp_2;  SNK_KEEP(comp_2);

@@ -237,6 +237,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_3{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_name_4{"__name__"};
+    dynamic_decorated_qualnames::area = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_qualnames::same = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_qualnames::size = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) told_1, (Any) held13, (Any) held13_2, (Any) outer_1,
                     (Any) held22, (Any) held22_2, (list<Any>) comp, (py::shadow::ErasedWide) held,
                     (Any) f_2, (Any) held22_3, (Any) tmp_3, (Any) tmp_4, (Any) held43,
@@ -339,12 +342,13 @@ void snk_h_init()
     }
 }
 
-// L10: told def area(w, h):
+// L0: """A decorated function's __name__, __qualname__ and repr() without hints: its own.""" def
+//         told(fn):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_decorated_qualnames::snk_h_init();  SNK_CHECK(10);
+    dynamic_decorated_qualnames::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_slice_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_slice_objects
 
@@ -155,7 +155,7 @@ inline Any w{};
 inline bool snk_h_set_w{};
 
 // L46: def get(o, i):
-SNK_SMALL Any get(Any o, Any i);
+Any get(list<Int> o, Any i);
 
 // L56: def f(n):
 SNK_SMALL Int f(Int n);

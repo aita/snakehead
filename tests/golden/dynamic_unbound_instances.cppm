@@ -34,7 +34,7 @@ struct Box : Object {
     Any dyn_attrs_{};
 
     // L24: def pick(self, x, bind):
-    Any pick(Any x, bool bind);
+    Any pick(std::variant<Int, str> x, bool bind);
 
     void trace_fields(py::Tracer& t) const;
 };

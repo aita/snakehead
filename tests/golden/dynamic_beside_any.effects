@@ -266,3 +266,4 @@ lambda (line 103): noraise; may allocate: line 103 makes an int that has no rang
 lambda (line 106): noraise; may allocate: line 106 allocates a list
 lambda (line 107): noraise; may allocate: line 107 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 130): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 130 runs a dynamic operation, which may do anything
+lambda (line 130): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 130 runs a dynamic operation, which may do anything

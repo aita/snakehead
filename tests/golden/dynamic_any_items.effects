@@ -1,0 +1,10 @@
+Bag.__init__: noraise; may allocate: line 9 allocates a list
+Bag.get: noraise; noalloc
+Bag.names: noraise; noalloc
+fill: may raise TypeError; may allocate: line 21 appends to a list, which can allocate
+mixed: may raise TypeError; may allocate: line 26 appends to a list, which can allocate
+maybe: may raise TypeError; may allocate: line 32 allocates a list
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+never: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 allocates a Bag object (it escapes: stored in a module variable at line 48)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a Bag object (it escapes: stored in a module variable at line 48) (line 48)

@@ -800,6 +800,7 @@ void snk_h_top()
     dynamic_shadowed_builtins::snk_u_Zudecorated_namedZd_2 =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_shadowed_builtins::snk_h_set_Zudecorated_namedZd_2 = false;
+    dynamic_shadowed_builtins::named = py::stored_global<Any>(py::dyn::unbound());
     dynamic_shadowed_builtins::snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_shadowed_builtins::snk_u_Zudyncls_OuterZd_P =

@@ -23,28 +23,41 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::UnboundLocalError, py::list, py::str;
 
 // L24: def pick(self, x, bind):
-Any Box::pick(Any x, bool bind)
+Any Box::pick(std::variant<Int, str> x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
+    list<std::variant<Int, str>> y = py::unset<list<std::variant<Int, str>>>();
+    bool is_set_y = false;
     if (bind) {
-        y = py::box(list<Any>{x});  SNK_KEEP(y); SNK_GC();
+        y = list<std::variant<Int, str>>{x};
+        is_set_y = true;
     }
+            SNK_ROOTS(this, x, result, y, (list<std::variant<Int, str>>) read28, (Any) tmp_1);
     SNK_TRY {
         // L28: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_1;  SNK_KEEP(result);
+        if (!is_set_y) {
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'y' where it is not associated with a value"))),
+                    28);
+        }
+        list<std::variant<Int, str>> read28 = y;  SNK_KEEP(read28);
+        Any tmp_1 = py::dyn::box_list(read28, "list[int | str]");
+                SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
+        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = x;  SNK_KEEP(result);
+        result = std::visit([](const auto& v) { return py::box(v); }, x);
+                SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); py::expect_none_left();
+    } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
     if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
+        return result;  SNK_DROP(result);
     return Any();
 }
 
@@ -167,13 +180,14 @@ void snk_h_top()
             SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45);
     // L46: print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
     //         True))
-    Any held46 = box_obj.make()->pick(py::box(Int(1)), false);  SNK_KEEP(held46); SNK_CHECK_GC(46);
-    Any held46_2 = box_obj_1.make()->pick(py::box(str("a")), false);
-            SNK_KEEP(held46_2); SNK_CHECK_GC(46);
-    Any held46_3 = box_obj_2.make()->pick(py::box(Int(1)), true);
+    Any held46 = box_obj.make()->pick(std::variant<Int, str>{std::in_place_index<0>, 1}, false);
+            SNK_KEEP(held46); SNK_CHECK_GC(46);
+    Any held46_2 = box_obj_1.make()->pick(std::variant<Int, str>{std::in_place_index<1>, "a"},
+            false);  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    Any held46_3 = box_obj_2.make()->pick(std::variant<Int, str>{std::in_place_index<0>, 1}, true);
             SNK_KEEP(held46_3); SNK_CHECK_GC(46);
-    Any held46_4 = box_obj_3.make()->pick(py::box(str("a")), true);
-            SNK_KEEP(held46_4); SNK_CHECK_GC(46);
+    Any held46_4 = box_obj_3.make()->pick(std::variant<Int, str>{std::in_place_index<1>, "a"},
+            true);  SNK_KEEP(held46_4); SNK_CHECK_GC(46);
     py::print_in_turn(held46, held46_2, held46_3, held46_4);
             SNK_DROP(held46_2, held46_3, held46, held46_4); SNK_CHECK_GC(46);
 }
@@ -217,8 +231,9 @@ static const py::dyn::Param snk_dyn_Box_params0_[] = {{"x", 0, false}, {"bind", 
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"pick", snk_dyn_Box_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return static_cast<Box*>(o)->pick(a[0], a1_); }},
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return static_cast<Box*>(o)->pick(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, snk_dyn_Box_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,

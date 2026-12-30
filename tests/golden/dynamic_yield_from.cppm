@@ -234,8 +234,8 @@ struct two final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any a;
-    Any b;
     Any snk_h_from_it;
+    Any b;
     Any tmp_1;
     bool tmp_2;
     dynamic_yield_from::flat* inner_1 = nullptr;
@@ -258,7 +258,7 @@ struct two final : Generator<Any, Any, Any> {
 
 // L101: def three(x):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct three final : Generator<Any, py::NoneType, py::NoneType> {
+struct three final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

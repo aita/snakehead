@@ -84,7 +84,7 @@ bool plain::next(Any& out)
 values::values() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool values::snk_h_step(Any& out)
+bool values::snk_h_step(Int& out)
 {
     SNK_PART_OF("values", 60);
 
@@ -94,9 +94,8 @@ bool values::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        sent_1 = py::dyn::unbound();
         // L61: yield 1
-        out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
+        out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -113,7 +112,7 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         // L62: yield 2
-        out = py::box(Int(2));  SNK_KEEP(out); SNK_GC();
+        out = 2;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
@@ -124,7 +123,7 @@ bool values::snk_h_step(Any& out)
         }
         sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L63: yield 3
-        out = py::box(Int(3));  SNK_KEEP(out); SNK_GC();
+        out = 3;  SNK_KEEP(out);
         state = 3;
         return true;
     case 3:;
@@ -140,7 +139,7 @@ bool values::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool values::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool values::snk_h_next(Int& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -153,7 +152,7 @@ SNK_ALWAYS_INLINE bool values::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool values::next(Any& out)
+bool values::next(Int& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -649,7 +648,7 @@ void snk_h_top()
             SNK_DROP(held49_2, held49_3, held49_4, held49); SNK_CHECK_GC(49);
 
     dynamic_generator_attributes::bound(
-            py::dyn::from_generator(py::make<dynamic_generator_attributes::values>()));
+            py::dyn::from_iterator(py::make<dynamic_generator_attributes::values>()));
             SNK_CHECK_GC(66);
 }
 
@@ -695,7 +694,7 @@ SNK_GENERATOR_TABLES(plain, "plain");
 
 void values::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Int, Any, py::NoneType>::trace_fields(t);
     py::trace(t, this->sent_1);
 }
 

@@ -355,6 +355,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_register_2{"register"};
     static constinit const py::dyn::Site site_up_1{"up"};
     dynamic_import_names::snk_u_Zudyncls_OutZd_In = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_names::show = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_names::_ = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_names::show2 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_names::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_names::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = false;

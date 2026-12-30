@@ -68,6 +68,9 @@ struct Num : Object {
     // (object.__str__: its __repr__)
     str str_();
 
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Num* snk_h_other) const;
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -95,6 +98,9 @@ struct Neg : Object {
     // (object.__str__: its __repr__)
     str str_();
 
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Neg* snk_h_other) const;
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -103,7 +109,7 @@ inline Neg* g{};
 inline Neg* a{};
 
 // L23: def look(x):
-void look(Any x);
+void look(Neg* x);
 
 // L39: def put(x, v):
 SNK_SMALL void put(Any x, Any v);

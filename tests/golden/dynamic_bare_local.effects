@@ -6,7 +6,7 @@ $init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, K
 $start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 4 calls $init, which calls never, which makes the text it prints, which allocates (line 15)
 lambda (line 28): noraise; noalloc
 lambda (line 28): noraise; noalloc
+lambda (line 28): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
 lambda (line 28): may raise NameError; noalloc
 lambda (line 28): may raise NameError; noalloc
-lambda (line 28): may raise NameError; noalloc
-lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything

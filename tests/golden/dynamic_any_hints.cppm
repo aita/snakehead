@@ -58,9 +58,6 @@ struct Vec : Object {
     Any tag{};
     Any dyn_attrs_{};
 
-    // (object.__str__: its __repr__)
-    str str_();
-
     // L12: def __init__(self, x: Any, y: Any = 0) -> None:
     SNK_SMALL void init_(Any x, std::variant<double, Int> y =
             std::variant<double, Int>{std::in_place_index<1>, 0});

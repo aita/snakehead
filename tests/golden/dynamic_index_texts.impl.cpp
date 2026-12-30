@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_index_texts;
@@ -80,14 +81,15 @@ SNK_SMALL str Shown::repr_()
 }
 
 // L40: def put(text, o):
-SNK_SMALL Any put(str text, Any o)
+SNK_SMALL Any put(str text, std::variant<Later*, Int, list<Int>> o)
 {
-    SNK_DEF("put", 40, Any);  SNK_ROOTS(text, o, (Any) tmp_1);
+    SNK_DEF("put", 40, Any);  SNK_ROOTS(text, o, (Any) snk_u, (Any) tmp_1);
 
     // L41: return text % o
-    Any tmp_1 = py::dyn::mod(py::box(text), o);
-            SNK_KEEP(tmp_1); SNK_DROP(o, text); SNK_CHECK_GC(41);
-    return tmp_1;
+    Any snk_u = py::box(text);  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::boxed(o);  SNK_KEEP(tmp_1); SNK_DROP(o, text); SNK_CHECK_GC(41);
+    Any tmp_2 = py::dyn::mod(snk_u, tmp_1);  SNK_CHECK(41);
+    return tmp_2;
 }
 
 // dynamic_index_texts.py's top, which the initialisation runs.
@@ -137,12 +139,15 @@ void snk_h_top()
     // L53: print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
     Any held53 = py::dyn::add(dynamic_index_texts::late->snk_u_ZuZugetitem_Zu(py::box(Int(3))),
             py::box(Int(1)));  SNK_KEEP(held53); SNK_CHECK_GC(53);
-    Any held53_2 = dynamic_index_texts::put("%(key)s", py::box(dynamic_index_texts::late));
-            SNK_KEEP(held53_2); SNK_CHECK_GC(53);
-    Any held53_3 = dynamic_index_texts::put("%d", py::box(Int(3)));
-            SNK_KEEP(held53_3); SNK_CHECK_GC(53);
-    Any held53_4 = dynamic_index_texts::put("%s", py::box(list<Any>{py::box(Int(1))}));
-            SNK_KEEP(held53_4); SNK_CHECK_GC(53);
+    Any held53_2 = dynamic_index_texts::put("%(key)s",
+            std::variant<Later*, Int, list<Int>>{std::in_place_index<0>,
+            dynamic_index_texts::late});  SNK_KEEP(held53_2); SNK_CHECK_GC(53);
+    Any held53_3 = dynamic_index_texts::put("%d",
+            std::variant<Later*, Int, list<Int>>{std::in_place_index<1>, 3});
+            SNK_KEEP(held53_3); SNK_CHECK(53);
+    Any held53_4 = dynamic_index_texts::put("%s",
+            std::variant<Later*, Int, list<Int>>{std::in_place_index<2>, list<Int>{1}});
+            SNK_KEEP(held53_4); SNK_CHECK(53);
     py::print_in_turn(held53, held53_2, held53_3, held53_4);  SNK_CHECK_GC(53);
     dynamic_index_texts::s = py::stored_global<Shown*>(py::make<Shown>());
     // L55: print(s[4] + 1, "%s" % s, "%r!" % (s,))

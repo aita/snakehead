@@ -24,6 +24,8 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Obje
 
 export namespace snk::dynamic_iterator_any {
 
+struct Up;
+
 // L40: class Reader:
 struct Reader : Object {
     static const py::GcType gc_type;
@@ -47,14 +49,13 @@ struct Up : Object {
     Any n{};
     Any dyn_attrs_{};
 
-    // L93: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
-    // L96: def __iter__(self):
     SNK_SMALL Up* snk_u_ZuZuiter_Zu();
 
-    // L99: def __next__(self):
     SNK_SMALL Any snk_u_ZuZunext_Zu();
+
+    SNK_SMALL Iterator<Any>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -137,6 +138,32 @@ struct bad final : Generator<Int, py::NoneType, py::NoneType> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Int& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L99: ef __next__(self):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct Up_Zusnk_iterate final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Up* self = nullptr;
+    Any _snk_value;
+    bool returning = false;
+
+    explicit Up_Zusnk_iterate(Up* self);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };

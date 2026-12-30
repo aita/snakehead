@@ -330,14 +330,14 @@ SNK_SMALL Any register_(Any f)
 namespace snk::dynamic_early_calls {
 
 // L37: @register def reg():
-SNK_SMALL Any _decorated_reg()
+SNK_SMALL Int _decorated_reg()
 {
-    SNK_DEF("reg", 37, Any);
+    SNK_DEF_LEAF("reg", 37, Int);
 
     // L39: return V2
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V2, py::FaultKind::NameError,
             "name 'V2' is not defined"), 39);
-    return py::box(dynamic_early_calls::V2);
+    return dynamic_early_calls::V2;
 }
 
 }  // namespace snk::dynamic_early_calls
@@ -433,6 +433,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    dynamic_early_calls::reg = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::V8 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::snk_h_set_V8 = false;
     dynamic_early_calls::V9 = py::stored_global<Any>(py::dyn::unbound());
@@ -450,10 +451,10 @@ void snk_h_top()
     // L37: register
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_calls::_decorated_reg>,
-            fn<Any()>>(dynamic_early_calls::_decorated_reg,
+            fn<Int()>>(dynamic_early_calls::_decorated_reg,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"reg", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     Any register_1 = dynamic_early_calls::register_(tmp_1);  SNK_KEEP(register_1); SNK_CHECK(37);
     dynamic_early_calls::reg = py::stored_global<Any>(register_1);  SNK_CHECK(37);

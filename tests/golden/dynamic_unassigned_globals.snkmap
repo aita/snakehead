@@ -9,107 +9,104 @@ file dynamic_unassigned_globals.impl.cpp dynamic_unassigned_globals.py
 24 69 def go(self): return tag
 f 25 32 69 go
 35 70 def __str__(self): return "A" + tag
-f 36 47 70 __str__
-50 7 def early():
-55 8 return late
-f 51 58 7 early
-61 11 def later():
-66 12 return cfg
-f 62 69 11 later
-72 15 def bump():
-77 17 count += 1
-f 73 83 15 bump
-86 20 def tried(f):
-92 21 try:
-94 22 return f()
-l 93 97
-100 24 return str(e)
-l 98 103
-104 21 try:
-f 87 107 20 tried
-110 71 def t(f):
-116 72 try: return f()
-l 117 121
-123 73 except NameError as e: return e
-l 122 125
-126 72 try: return f()
-f 111 129 71 t
-131 59 print(n, [n for _ in range(2)], (lambda: n)())
-136 65 print(zz, tried(lambda: zz))
-141 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-f 142 150 78 <lambda>
-152 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-f 153 161 81 <lambda>
-164 0 
-204 27 print(tried(early))
-g 209
-210 27 print(tried(early))
-213 28 late = 3
-216 29 print(tried(early))
-g 221
-222 29 print(tried(early))
-225 30 if len(sys.argv) > 9:
-227 31 cfg = {}
-234 32 print(tried(later))
-g 239
-240 32 print(tried(later))
-243 33 for item in []:
-254 35 try:
-256 36 print(item)
-l 255 260
-262 38 print(e)
-l 261 264
-265 39 try:
-267 40 text = unicode2
-l 266 272
-274 42 unicode2 = str
-l 273 279
-281 43 print(unicode2(5))
-286 44 try:
-288 45 w = int("x")
-l 287 291
-l 292 292
-293 48 try:
-295 49 print(w + 1)
-l 294 301
-303 51 print(e)
-l 302 305
-307 52 print(tried(bump))
-g 312
-313 52 print(tried(bump))
-316 53 count = 1
-318 54 bump()
-320 55 print(count)
-322 56 while True:
-323 57 n = 1
-324 58 break
-327 59 print(n, [n for _ in range(2)], (lambda: n)())
-335 60 try:
-337 61 print([zz for _ in range(1)])
-l 336 343
-345 63 print(e)
-l 344 347
-348 64 zz = None
-350 65 print(zz, tried(lambda: zz))
-g 354
-355 65 print(zz, tried(lambda: zz))
-358 74 a = A()
-360 75 print(t(a.go), t(a.__str__))
-367 76 try: print(a)
-l 368 369
-371 77 except NameError as e: print(e)
-l 370 373
-374 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-g 382
-383 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-l 375 387
-389 79 except NameError as e: print(e)
-l 388 391
-392 80 tag = "!"; sign = -1
-397 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-g 408
-409 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-f 165 418 1 <module>
-422 0 
-g 468
-g 470
+f 36 44 70 __str__
+47 7 def early():
+52 8 return late
+f 48 55 7 early
+58 11 def later():
+63 12 return cfg
+f 59 66 11 later
+69 15 def bump():
+74 17 count += 1
+f 70 78 15 bump
+81 20 def tried(f):
+87 21 try:
+89 22 return f()
+l 88 92
+95 24 return str(e)
+l 93 98
+99 21 try:
+f 82 102 20 tried
+105 71 def t(f):
+111 72 try: return f()
+l 112 116
+118 73 except NameError as e: return e
+l 117 120
+121 72 try: return f()
+f 106 124 71 t
+126 59 print(n, [n for _ in range(2)], (lambda: n)())
+f 127 131 59 <lambda>
+133 65 print(zz, tried(lambda: zz))
+138 78 try: print(sorted([3, 1], key=lambda x: x * sign))
+f 139 146 78 <lambda>
+148 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
+f 149 156 81 <lambda>
+159 0 
+189 27 print(tried(early))
+g 194
+195 27 print(tried(early))
+198 28 late = 3
+201 29 print(tried(early))
+g 206
+207 29 print(tried(early))
+210 30 if len(sys.argv) > 9:
+212 31 cfg = {}
+219 32 print(tried(later))
+g 224
+225 32 print(tried(later))
+228 33 for item in []:
+239 35 try:
+241 36 print(item)
+l 240 245
+247 38 print(e)
+l 246 249
+250 39 try:
+252 40 text = unicode2
+l 251 257
+259 42 unicode2 = str
+l 258 264
+266 43 print(unicode2(5))
+271 44 try:
+273 45 w = int("x")
+l 272 276
+l 277 277
+278 48 try:
+280 49 print(w + 1)
+l 279 286
+288 51 print(e)
+l 287 290
+292 52 print(tried(bump))
+g 297
+298 52 print(tried(bump))
+301 53 count = 1
+303 54 bump()
+305 55 print(count)
+307 56 while True:
+308 57 n = 1
+309 58 break
+312 59 print(n, [n for _ in range(2)], (lambda: n)())
+320 60 try:
+322 61 print([zz for _ in range(1)])
+l 321 328
+330 63 print(e)
+l 329 332
+333 64 zz = None
+335 65 print(zz, tried(lambda: zz))
+g 339
+340 65 print(zz, tried(lambda: zz))
+347 74 a = A()
+349 75 print(t(a.go), t(a.__str__))
+354 76 try: print(a)
+l 355 356
+358 77 except NameError as e: print(e)
+l 357 360
+361 78 try: print(sorted([3, 1], key=lambda x: x * sign))
+l 362 368
+370 79 except NameError as e: print(e)
+l 369 372
+373 80 tag = "!"; sign = -1
+378 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
+f 160 388 1 <module>
+392 0 
+g 438
+g 441

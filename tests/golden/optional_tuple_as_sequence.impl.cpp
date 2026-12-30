@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module optional_tuple_as_sequence;
@@ -22,15 +21,16 @@ import snakehead;
 namespace snk::optional_tuple_as_sequence {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "optional_tuple_as_sequence.py";
 
 // L8: def __init__(self) -> None:
 SNK_SMALL void Row::init_()
 {
-    this->names = py::stored<Optional<tuple_of<Any>>>(this, Optional<tuple_of<Any>>{py::nothing});
+    SNK_DEF("__init__", 8, void);
+
+    this->names = py::stored<Any>(this, Any());
 }
 
 // L11: def fill(self, n):
@@ -47,7 +47,7 @@ Row* Row::fill(Int n)
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_ROOTS(this, n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_1, (Any) tmp_2, (Optional<tuple_of<Any>>) tmp_3);
+                    (Int) i_big_1, (Any) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -66,13 +66,8 @@ Row* Row::fill(Int n)
         }
     }
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("tuple[Any, ...] | None")), py::box(&py::tuple_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_DROP(n, comp, tmp_1); SNK_CHECK_GC(12);
-    Optional<tuple_of<Any>> tmp_3 = py::dyn::to_union<Optional<tuple_of<Any>>>(tmp_2,
-            "tuple[Any, ...] | None");  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
-    this->names = py::stored<Optional<tuple_of<Any>>>(this, tmp_3);
+            SNK_KEEP(tmp_1); SNK_DROP(n, comp); SNK_CHECK_GC(12);
+    this->names = py::stored<Any>(this, tmp_1);
     return this;
 }
 
@@ -87,216 +82,135 @@ Any lambda_closure_0::operator()(Any t)
     return tmp_2;
 }
 
-Any lambda_closure_1::operator()(Any t)
-{
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(t, (Any) tmp_1);
-
-    // L24: -t[0]
-    Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(t); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(24);
-    return tmp_2;
-}
-
 // optional_tuple_as_sequence.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Row*) fill_1, (Any) held18, (list<Any>) comp, (py::shadow::ErasedWide) held,
-            (Any) item18_28, (py::shadow::ErasedWide) held_2, (Any) held18_2, (Any) item_1,
-            (Any) held18_3, (Any) item_2, (Any) snk_u, (Any) snk_u_1,
-            (py::shadow::ErasedWide) held_3, (Any) counted20_12, (Any) held22,
-            (Optional<tuple_of<Any>>) part_none_left2, (std::tuple<Int>) part_none_right2,
-            (Any) part_none_right2_result, (Any) part_none_left2_result, (Any) held22_2,
-            (Any) held22_3, (Any) tmp_3, (Any) held22_4, (Any) tmp_4, (Any) held22_5,
-            (tuple_of<Any>) unpacked23_0, (Any) item_3, (Any) item_4, (Any) item_5, (Any) held24,
-            (Any) held24_2, (Any) held24_3, (Any) snk_u_2, (Any) tmp_5, (Any) held24_4,
-            (py::shadow::ErasedWide) held_4, (Any) elt, (Any) tmp_7, (Any) held24_6, (str) tmp_8);
 
     // L16: r = Row().fill(3)
-
-    Row* fill_1 = py::init(py::make<Row>())->fill(3);  SNK_KEEP(fill_1); SNK_CHECK_GC(16);
+    Row* row_1 = py::init(py::make<Row>());  SNK_CHECK(16);
+            SNK_ROOTS(row_1, (Row*) fill_1, (Int) tmp_1, (Any) held18, (list<Any>) comp,
+                    (Any) item18_28, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) held18_2, (Any) held18_3, (Any) held18_4, (Any) held18_5,
+                    (Int) count20_12, (Any) counted20_12, (py::dyn::Loop) loop_2, (Any) held22,
+                    (Any) held22_2, (Any) held22_3, (Any) tmp_4, (Any) held22_4, (Any) tmp_5,
+                    (Any) held22_5, (std::tuple<Any, Any, Any>) values_2, (Any) held24,
+                    (Any) held24_2, (Any) held24_3, (Any) snk_u, (Any) tmp_6, (Any) held24_4,
+                    (Any) tmp_7, (Any) tmp_8, (Any) held24_6, (str) tmp_10);
+    Row* fill_1 = row_1->fill(3);  SNK_KEEP(fill_1); SNK_CHECK_GC(16);
     optional_tuple_as_sequence::r = py::stored_global<Row*>(fill_1);  SNK_CHECK(16);
     // L17: print(len(r.names))
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "object of type 'NoneType' has no len()"), 17);  SNK_GC();
-    py::print(py::len(py::not_none(optional_tuple_as_sequence::r->names)));  SNK_GC();
+    Int tmp_1 = py::dyn::len(optional_tuple_as_sequence::r->names);  SNK_KEEP(tmp_1); SNK_CHECK(17);
+    py::print(tmp_1);  SNK_CHECK_GC(17);
     // L18: print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 18);  SNK_GC();
-    Any held18 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::box(py::not_none(optional_tuple_as_sequence::r->names))});
+    Any held18 = py::dyn::run(py::dyn::Op(49), "list", {optional_tuple_as_sequence::r->names});
             SNK_KEEP(held18); SNK_CHECK_GC(18);
     list<Any> comp;  SNK_KEEP(comp);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 18);  SNK_GC();
-    {
-        auto&& held = py::not_none(optional_tuple_as_sequence::r->names);  SNK_KEEP(held);
-        for (Any item18_28 : held) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
-            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item18_28, 2));  SNK_KEEP(held_2);
-            auto& [x, ZuZu18_21] = held_2;  SNK_CHECK(18);
-            comp.append(x);  SNK_CHECK(18);
-        }
+    Any item18_28;  SNK_KEEP(item18_28);
+    py::dyn::Loop loop_1 = py::dyn::loop(optional_tuple_as_sequence::r->names);
+            SNK_KEEP(loop_1); SNK_CHECK_GC(18);
+    while (loop_1.next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item18_28, 2));  SNK_KEEP(held);
+        auto& [x, ZuZu18_21] = held;  SNK_CHECK(18);
+        comp.append(x);  SNK_CHECK(18);
     }
+            SNK_KEEP(item18_28); SNK_CHECK_GC(18);
     Any held18_2 = py::box(comp);  SNK_KEEP(held18_2); SNK_GC();
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not subscriptable"), 18);  SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(py::not_none(optional_tuple_as_sequence::r->names).item(1, item_1), 18);
-            SNK_KEEP(item_1);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not subscriptable"), 18);  SNK_GC();
-    Any held18_3 =
-            py::box(py::not_none(optional_tuple_as_sequence::r->names).slice(1,
-            py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(held18_3); SNK_GC();
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not subscriptable"), 18);  SNK_GC();
-    Any item_2{};
-    SNK_REQUIRE(py::not_none(optional_tuple_as_sequence::r->names).item(-1, item_2), 18);
-            SNK_KEEP(item_2);
-    py::print_in_turn(held18, held18_2, item_1, held18_3, item_2);  SNK_CHECK_GC(18);
+    Any held18_3 = py::dyn::getitem(optional_tuple_as_sequence::r->names, py::box(Int(1)));
+            SNK_KEEP(held18_3); SNK_CHECK_GC(18);
+    Any held18_4 = py::dyn::getslice(optional_tuple_as_sequence::r->names, py::box(Int(1)), Any(),
+            Any());  SNK_KEEP(held18_4); SNK_CHECK_GC(18);
+    Any held18_5 = py::dyn::getitem(optional_tuple_as_sequence::r->names, py::box(Int(-1)));
+            SNK_KEEP(held18_5); SNK_CHECK_GC(18);
+    py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5);  SNK_CHECK_GC(18);
     // L19: print((0, None) in r.names, (5, None) in r.names)
-    Any snk_u = py::box(std::pair<Any, Any>{py::box(Int(0)), Any()});  SNK_KEEP(snk_u);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "argument of type 'NoneType' is not a container or iterable"), 19);  SNK_GC(); SNK_GC();
-    bool tmp_1 = py::dyn::is_in(snk_u, py::box(py::not_none(optional_tuple_as_sequence::r->names)));
-            SNK_CHECK_GC(19);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(5)), Any()});  SNK_KEEP(snk_u_1);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "argument of type 'NoneType' is not a container or iterable"), 19);  SNK_GC(); SNK_GC();
-    bool tmp_2 = py::dyn::is_in(snk_u_1,
-            py::box(py::not_none(optional_tuple_as_sequence::r->names)));  SNK_CHECK_GC(19);
-    py::print(tmp_1, tmp_2);  SNK_GC();
-    std::int64_t count20_12 = 0;
+    bool tmp_2 = py::dyn::is_in(py::box(std::pair<Any, Any>{py::box(Int(0)), Any()}),
+            optional_tuple_as_sequence::r->names);  SNK_CHECK_GC(19);
+    bool tmp_3 = py::dyn::is_in(py::box(std::pair<Any, Any>{py::box(Int(5)), Any()}),
+            optional_tuple_as_sequence::r->names);  SNK_CHECK_GC(19);
+    py::print(tmp_2, tmp_3);  SNK_GC();
+    Int count20_12 = 0;  SNK_KEEP(count20_12);
+    Any counted20_12;  SNK_KEEP(counted20_12);
     // L20: for i, b in enumerate(r.names):
     //          print(i, b)
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 20);  SNK_GC();
-    {
-        auto&& held_3 = py::not_none(optional_tuple_as_sequence::r->names);  SNK_KEEP(held_3);
-        for (Any counted20_12 : held_3) {  SNK_KEEP(counted20_12); SNK_GC_POLL(20);
-            // L20: for i, b in enumerate(r.names):
-            std::pair<Int, Any> values_1 = std::pair<Int, Any>{count20_12, counted20_12};
-            optional_tuple_as_sequence::i = py::stored_global<Int>(values_1.first);
-            optional_tuple_as_sequence::b = py::stored_global<Any>(values_1.second);
-            optional_tuple_as_sequence::snk_h_set_i = true;
-            optional_tuple_as_sequence::snk_h_set_b = true;
-            count20_12 += 1;
-            // L21: print(i, b)
-            Int i_1 = optional_tuple_as_sequence::i;
-            Any b_1 = optional_tuple_as_sequence::b;
-            py::print(i_1, b_1);  SNK_CHECK(21);
-        }
+    py::dyn::Loop loop_2 = py::dyn::loop(optional_tuple_as_sequence::r->names);
+            SNK_KEEP(loop_2); SNK_CHECK_GC(20);
+    while (loop_2.next(counted20_12)) {  SNK_KEEP(counted20_12); SNK_GC_POLL(20);
+        // L20: for i, b in enumerate(r.names):
+        std::pair<Int, Any> values_1 = std::pair<Int, Any>{count20_12, counted20_12};
+        optional_tuple_as_sequence::i = py::stored_global<Int>(values_1.first);
+        optional_tuple_as_sequence::b = py::stored_global<Any>(values_1.second);
+        optional_tuple_as_sequence::snk_h_set_i = true;
+        optional_tuple_as_sequence::snk_h_set_b = true;
+        count20_12 += 1;  SNK_KEEP(count20_12);
+        // L21: print(i, b)
+        Int i_1 = optional_tuple_as_sequence::i;
+        Any b_1 = optional_tuple_as_sequence::b;
+        py::print(i_1, b_1);  SNK_CHECK(21);
     }
+            SNK_KEEP(counted20_12); SNK_CHECK_GC(20);
     // L22: print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")),
     //         list(reversed(r.names)))
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 22);  SNK_GC();
-    Any held22 = py::box(py::not_none(optional_tuple_as_sequence::r->names));
-            SNK_KEEP(held22); SNK_GC();
-    Optional<tuple_of<Any>> part_none_left2 = optional_tuple_as_sequence::r->names;
-            SNK_KEEP(part_none_left2);
-    std::tuple<Int> part_none_right2 = std::tuple<Int>{9};  SNK_KEEP(part_none_right2);
-    SNK_REQUIRE(py::not_none_or(part_none_left2,
-            "unsupported operand type(s) for +: 'NoneType' and 'tuple'"), 22);  SNK_GC();
-    Any part_none_right2_result = py::dyn::add(py::box(py::not_none(part_none_left2)),
-            py::box(part_none_right2));  SNK_KEEP(part_none_right2_result); SNK_CHECK_GC(22);
-    Any part_none_left2_result = part_none_right2_result;  SNK_KEEP(part_none_left2_result);
-    Any held22_2 = part_none_left2_result;  SNK_KEEP(held22_2);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "unsupported operand type(s) for *: 'NoneType' and 'int'"), 22);  SNK_GC();
-    Any held22_3 = py::box(py::not_none(optional_tuple_as_sequence::r->names) * 2);
-            SNK_KEEP(held22_3); SNK_GC();
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 22);  SNK_GC();
-    Any tmp_3 = py::dyn::zip_of(py::box(py::not_none(optional_tuple_as_sequence::r->names)),
-            py::box(str("abc")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
-    Any held22_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
-            SNK_KEEP(held22_4); SNK_CHECK_GC(22);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not reversible"), 22);  SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "reversed",
-            {py::box(py::not_none(optional_tuple_as_sequence::r->names))});
+    Any held22 = py::dyn::run(py::dyn::Op(49), "tuple", {optional_tuple_as_sequence::r->names});
+            SNK_KEEP(held22); SNK_CHECK_GC(22);
+    Any held22_2 = py::dyn::add(optional_tuple_as_sequence::r->names,
+            py::box(std::tuple<Any>{py::box(Int(9))}));  SNK_KEEP(held22_2); SNK_CHECK_GC(22);
+    Any held22_3 = py::dyn::mul(optional_tuple_as_sequence::r->names, py::box(Int(2)));
+            SNK_KEEP(held22_3); SNK_CHECK_GC(22);
+    Any tmp_4 = py::dyn::zip_of(optional_tuple_as_sequence::r->names, py::box(str("abc")));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-    Any held22_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
+    Any held22_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
+            SNK_KEEP(held22_4); SNK_CHECK_GC(22);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "reversed", {optional_tuple_as_sequence::r->names});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
+    Any held22_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
             SNK_KEEP(held22_5); SNK_CHECK_GC(22);
     py::print_in_turn(held22, held22_2, held22_3, held22_4, held22_5);  SNK_CHECK_GC(22);
     // L23: p, q, s = r.names
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "cannot unpack non-iterable NoneType object"), 23);  SNK_GC();
-    tuple_of<Any> unpacked23_0 = py::not_none(optional_tuple_as_sequence::r->names);
-            SNK_KEEP(unpacked23_0);
-    if (py::len(unpacked23_0) < 3) {
-        // L23: p, q, s = r.names
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("not enough values to unpack (expected 3, got ",
-                py::len(unpacked23_0), ")"))), 23);
-    }
-    if (py::len(unpacked23_0) > 3) {
-        // L23: p, q, s = r.names
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("too many values to unpack (expected 3, got ",
-                py::len(unpacked23_0), ")"))), 23);
-    }
-    // L23: p, q, s = r.names
-    Any item_3{};
-    SNK_REQUIRE(unpacked23_0.item(0, item_3), 23);  SNK_KEEP(item_3);
-    optional_tuple_as_sequence::p = py::stored_global<Any>(item_3);
-    // L23: p, q, s = r.names
-    Any item_4{};
-    SNK_REQUIRE(unpacked23_0.item(1, item_4), 23);  SNK_KEEP(item_4);
-    optional_tuple_as_sequence::q = py::stored_global<Any>(item_4);
-    // L23: p, q, s = r.names
-    Any item_5{};
-    SNK_REQUIRE(unpacked23_0.item(2, item_5), 23);  SNK_KEEP(item_5);
-    optional_tuple_as_sequence::s = py::stored_global<Any>(item_5);
+    std::tuple<Any, Any, Any> values_2 =
+            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2)};
+            }(py::dyn::unpacked(optional_tuple_as_sequence::r->names, 3));
+            SNK_KEEP(values_2); SNK_CHECK_GC(23);
+    optional_tuple_as_sequence::p = py::stored_global<Any>(std::get<0>(values_2));  SNK_GC();
+    optional_tuple_as_sequence::q = py::stored_global<Any>(std::get<1>(values_2));  SNK_GC();
+    optional_tuple_as_sequence::s = py::stored_global<Any>(std::get<2>(values_2));  SNK_GC();
     // L24: print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
     Any held24 = optional_tuple_as_sequence::p;  SNK_KEEP(held24);
     Any held24_2 = optional_tuple_as_sequence::q;  SNK_KEEP(held24_2);
     Any held24_3 = optional_tuple_as_sequence::s;  SNK_KEEP(held24_3);
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 24);  SNK_GC();
-    Any snk_u_2 = py::box(py::not_none(optional_tuple_as_sequence::r->names));
-            SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any snk_u = optional_tuple_as_sequence::r->names;  SNK_KEEP(snk_u);
+    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(24);
-    Any held24_4 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_2, tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
+    Any held24_4 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_6});
             SNK_KEEP(held24_4); SNK_CHECK_GC(24);
-    bool comp_2 = false;
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 24);  SNK_GC();
-    {
-        auto&& held_4 = py::not_none(optional_tuple_as_sequence::r->names);  SNK_KEEP(held_4);
-        for (Any elt : held_4) {  SNK_KEEP(elt); SNK_GC_POLL(24);
-            bool tmp_6 = py::dyn::truth(elt);  SNK_CHECK(24);
-            if (tmp_6) {
-                comp_2 = true;
-                break;
-            }
-        }
-    }
-    bool held24_5 = comp_2;
-    SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
-            "'NoneType' object is not iterable"), 24);  SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "max",
-            {py::box(py::not_none(optional_tuple_as_sequence::r->names))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "any", {optional_tuple_as_sequence::r->names});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
-    Any held24_6 = py::dyn::getitem(tmp_7, py::box(Int(0)));  SNK_KEEP(held24_6); SNK_CHECK_GC(24);
-    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6);  SNK_CHECK_GC(24);
-    optional_tuple_as_sequence::empty = py::stored_global<Row*>(py::init(py::make<Row>()));
+    bool held24_5 = py::dyn::to_bool(tmp_7);  SNK_CHECK(24);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "max", {optional_tuple_as_sequence::r->names});
+            SNK_KEEP(tmp_8);
+            SNK_DROP(fill_1, loop_1, loop_2, row_1, comp, counted20_12, held18_2, held18_3);
+            SNK_DROP(held18_4, held18, held18_5, held22_2, held22_3, held22_4, held22, held22_5);
+            SNK_DROP(item18_28, snk_u, tmp_4, tmp_5, tmp_6, tmp_7, values_2); SNK_CHECK_GC(24);
+    Any held24_6 = py::dyn::getitem(tmp_8, py::box(Int(0)));
+            SNK_KEEP(held24_6); SNK_DROP(tmp_8); SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6);
+            SNK_DROP(held24_3, held24_4, held24_6, held24, held24_2); SNK_CHECK_GC(24);
+    // L25: empty = Row()
+    Row* row_2 = py::init(py::make<Row>());  SNK_CHECK(25);
+    optional_tuple_as_sequence::empty = py::stored_global<Row*>(row_2);  SNK_CHECK(25);
     SNK_TRY {
         // L27: print(len(empty.names))
-        SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::empty->names,
-                "object of type 'NoneType' has no len()"), 27);  SNK_GC();
-        py::print(py::len(py::not_none(optional_tuple_as_sequence::empty->names)));  SNK_GC();
+        Int tmp_9 = py::dyn::len(optional_tuple_as_sequence::empty->names);  SNK_CHECK(27);
+        py::print(tmp_9);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(TypeError, e) {
         // L29: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(29);
+        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(29);
+        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 
@@ -342,15 +256,9 @@ SNK_CLASS_TABLES(Row, "Row", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
-
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Row_fields_[] = {
-    {"names", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->names); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<tuple_of<Any>>>(v, "tuple[Any, ...] | None");
-        if (py::raised()) return; static_cast<Row*>(o)->names =
-        py::stored<Optional<tuple_of<Any>>>(o, x); }},
+    py::dyn::any_field("names", [](Object* o) -> Any* { return &static_cast<Row*>(o)->names; }),
 };
 static const py::dyn::Param snk_dyn_Row_params1_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_Row_methods_[] = {

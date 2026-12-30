@@ -47,27 +47,28 @@ void f(Any x, Any m)
 }
 
 // L8: def made():
-SNK_SMALL Any made()
+SNK_SMALL list<Int> made()
 {
-    SNK_DEF("made", 8, Any);
+    SNK_DEF("made", 8, list<Int>);
 
     py::print("made");  SNK_GC();
-    return py::box(list<Any>{py::box(Int(1))});
+    return list<Int>{1};
 }
 
 // L9: def g(x):
-void g(Any x)
+void g(Int x)
 {
     SNK_DEF("g", 9, void);
 
-    static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(x, (Any) tmp_2);
+    static constinit const py::dyn::Site site_args_1{"args"};
+            SNK_ROOTS(x, (list<Int>) made_1, (Any) tmp_1, (Any) tmp_2);
     SNK_TRY {
-        // L10: assert x, made()
-        bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(10);
-        if (!tmp_1) {
+        if (!(x != 0)) {
             // L10: assert x, made()
-            Any made_1 = dynamic_assert_message::made();  SNK_CHECK(10);
-            SNK_RAISE(py::exception_with<AssertionError>(made_1), 10);
+            list<Int> made_1 = dynamic_assert_message::made();  SNK_KEEP(made_1); SNK_CHECK_GC(10);
+            Any tmp_1 = py::dyn::box_list(made_1, "list[int]");
+                    SNK_KEEP(tmp_1); SNK_DROP(made_1); SNK_CHECK_GC(10);
+            SNK_RAISE(py::exception_with<AssertionError>(tmp_1), 10);
         }
     } SNK_EXCEPT(AssertionError, e) {
         // L11: print(e.args)
@@ -91,8 +92,8 @@ void snk_h_top()
     Any x = py::box(Int(0));  SNK_KEEP(x); SNK_GC();
     Any m = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_KEEP(m); SNK_GC();
     dynamic_assert_message::f(x, m);  SNK_DROP(m, x); SNK_CHECK(7);
-    dynamic_assert_message::g(py::box(Int(1)));  SNK_CHECK_GC(12);
-    dynamic_assert_message::g(py::box(Int(0)));  SNK_CHECK_GC(12);
+    dynamic_assert_message::g(1);  SNK_CHECK(12);
+    dynamic_assert_message::g(0);  SNK_CHECK(12);
 }
 
 // The module's initialisation (dynamic_assert_message.py's top): it runs once, at the first import

@@ -465,7 +465,7 @@ Any heapreplace_max(Any heap, Any item)
     SNK_LIB_FRAME(Any);
 
     Any returnitem = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), heap, item, returnitem, (Any) _no_list_1, (list<Any>) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), heap, item, returnitem, (Any) _no_list_1);
     if (!py::any_is_list(heap)) {
         // L260: raise _no_list("heapreplace_max() argument 1", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heapreplace_max() argument 1")), heap);
@@ -477,20 +477,13 @@ Any heapreplace_max(Any heap, Any item)
     }
     // L261: if not heap:
     //           raise IndexError("index out of range")
-    list<Any> tmp_3 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(261);
-    if (py::len(tmp_3) == 0) {
+    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(261);
+    if (!tmp_3) {
         // L262: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 262);
     }
-            SNK_DROP(tmp_3);
-    // L263: returnitem = heap[0]    # raises appropriate IndexError if heap is empty
-    list<Any> tmp_4 = py::unbox_list(heap, nullptr);  SNK_CHECK(263);
-    Any item_1{};
-    SNK_REQUIRE(tmp_4.item(0, item_1), 263);
-    returnitem = item_1;  SNK_KEEP(returnitem);
-    // L264: heap[0] = item
-    list<Any> tmp_5 = py::unbox_list(heap, nullptr);  SNK_CHECK(264);
-    SNK_REQUIRE(tmp_5.put(0, item), 264);  SNK_DROP(item); SNK_CHECK(0);
+    returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(263);
+    py::dyn::setitem(heap, py::box(Int(0)), item);  SNK_DROP(item); SNK_CHECK(264);
     _dyn_heapq::_siftup_max(heap, py::box(Int(0)));  SNK_CHECK(265);
     return returnitem;
 }
@@ -502,8 +495,8 @@ void heapify_max(Any x)
 
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, n, i, (Any) _no_list_1, (list<Any>) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (py::RangeLoop<false>) _dyn_i_294_4_range_1, (Int) _dyn_i_294_4);
+            SNK_ROOTS_IN(py::ctx(), x, n, i, (Any) _no_list_1, (Any) tmp_4, (Any) tmp_5,
+                    (py::RangeLoop<false>) _dyn_i_294_4_range_1, (Int) _dyn_i_294_4);
     if (!py::any_is_list(x)) {
         // L292: raise _no_list("heapify_max() argument", x)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heapify_max() argument")), x);
@@ -514,8 +507,8 @@ void heapify_max(Any x)
         SNK_RAISE(tmp_2, 292);
     }
     // L293: n = len(x)
-    list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(293);
-    n = py::box(py::len(tmp_3));  SNK_KEEP(n); SNK_DROP(tmp_3);
+    Int tmp_3 = py::dyn::len(x);  SNK_CHECK(293);
+    n = py::box(tmp_3);  SNK_KEEP(n);
     Any tmp_4 = py::dyn::floordiv(n, py::box(Int(2)));
             SNK_KEEP(tmp_4); SNK_DROP(n); SNK_CHECK(294);
     Any tmp_5 = py::dyn::sub(tmp_4, py::box(Int(1)));

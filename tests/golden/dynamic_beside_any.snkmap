@@ -666,73 +666,73 @@ g 1979
 1980 57 import math as _math
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
-35 12 def _no_list(what, x):
-41 13 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
-60 16 def heappush(heap, item, /):
+34 12 def _no_list(what, x):
+40 13 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
+59 16 def heappush(heap, item, /):
 65 18 if not isinstance(heap, list):
 67 19 raise _no_list("heappush() argument 1", heap)
-75 20 heap.append(item)
-78 21 _siftdown(heap, 0, len(heap)-1)
-84 24 def heappop(heap, /):
+74 20 heap.append(item)
+76 21 _siftdown(heap, 0, len(heap)-1)
+83 24 def heappop(heap, /):
 88 25 """Pop the smallest item off the heap, maintaining the heap invariant."""
-92 26 if not isinstance(heap, list):
-94 27 raise _no_list("heappop() argument", heap)
-103 28 if not heap:
-106 29 raise IndexError("index out of range")
-110 30 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-117 31 if heap:
-120 32 returnitem = heap[0]
-125 33 heap[0] = lastelt
-127 34 _siftup(heap, 0)
-128 35 return returnitem
-130 36 return lastelt
-134 72 def heapify(x, /):
-138 73 """Transform list into a heap, in-place, in O(len(x)) time."""
-142 74 if not isinstance(x, list):
-144 75 raise _no_list("heapify() argument", x)
-152 76 n = len(x)
-154 82 for i in range(n // 2 - 1, -1, -1):
-169 83 _siftup(x, i)
-179 90 def _siftdown(heap, startpos, pos):
-183 91 size = len(heap)
-193 92 if pos >= size:
-196 93 raise IndexError("index out of range")
-207 94 while pos > startpos:
-212 95 parentpos = (pos - 1) >> 1
-216 96 before = heap[pos] < heap[parentpos]
-222 97 if len(heap) != size:
-226 98 raise RuntimeError("list changed size during iteration")
-231 99 if not before:
-233 100 break
-236 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-242 102 pos = parentpos
-247 105 def _siftup(heap, pos):
-251 106 endpos = len(heap)
-261 107 startpos = pos
-264 108 if pos >= endpos:
-267 109 raise IndexError("index out of range")
-269 110 while pos < endpos >> 1:
-284 112 childpos = 2 * pos + 1
-285 113 if childpos + 1 < endpos:
-288 114 if not heap[childpos] < heap[childpos + 1]:
-294 115 childpos += 1
-298 116 if len(heap) != endpos:
-301 117 raise RuntimeError("list changed size during iteration")
-306 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-313 119 pos = childpos
-315 110 while pos < endpos >> 1:
-336 112 childpos = 2 * pos + 1
-344 113 if childpos + 1 < endpos:
-349 114 if not heap[childpos] < heap[childpos + 1]:
-354 115 childpos += 1
-359 116 if len(heap) != endpos:
-363 117 raise RuntimeError("list changed size during iteration")
-368 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-374 119 pos = childpos
-378 120 _siftdown(heap, startpos, pos)
-386 0 
-393 331 _done = object()
-399 0 
+91 26 if not isinstance(heap, list):
+93 27 raise _no_list("heappop() argument", heap)
+102 28 if not heap:
+105 29 raise IndexError("index out of range")
+107 30 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+113 31 if heap:
+115 32 returnitem = heap[0]
+116 33 heap[0] = lastelt
+117 34 _siftup(heap, 0)
+118 35 return returnitem
+120 36 return lastelt
+124 72 def heapify(x, /):
+128 73 """Transform list into a heap, in-place, in O(len(x)) time."""
+132 74 if not isinstance(x, list):
+134 75 raise _no_list("heapify() argument", x)
+142 76 n = len(x)
+144 82 for i in range(n // 2 - 1, -1, -1):
+159 83 _siftup(x, i)
+169 90 def _siftdown(heap, startpos, pos):
+173 91 size = len(heap)
+183 92 if pos >= size:
+186 93 raise IndexError("index out of range")
+197 94 while pos > startpos:
+202 95 parentpos = (pos - 1) >> 1
+206 96 before = heap[pos] < heap[parentpos]
+212 97 if len(heap) != size:
+216 98 raise RuntimeError("list changed size during iteration")
+221 99 if not before:
+223 100 break
+226 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+232 102 pos = parentpos
+237 105 def _siftup(heap, pos):
+241 106 endpos = len(heap)
+251 107 startpos = pos
+254 108 if pos >= endpos:
+257 109 raise IndexError("index out of range")
+259 110 while pos < endpos >> 1:
+274 112 childpos = 2 * pos + 1
+275 113 if childpos + 1 < endpos:
+278 114 if not heap[childpos] < heap[childpos + 1]:
+284 115 childpos += 1
+288 116 if len(heap) != endpos:
+291 117 raise RuntimeError("list changed size during iteration")
+296 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+303 119 pos = childpos
+305 110 while pos < endpos >> 1:
+326 112 childpos = 2 * pos + 1
+334 113 if childpos + 1 < endpos:
+339 114 if not heap[childpos] < heap[childpos + 1]:
+344 115 childpos += 1
+349 116 if len(heap) != endpos:
+353 117 raise RuntimeError("list changed size during iteration")
+358 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+364 119 pos = childpos
+368 120 _siftdown(heap, startpos, pos)
+376 0 
+383 331 _done = object()
+389 0 
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 file _dyn_random.cppm ../../stdlib/_dyn_random.py
@@ -1364,104 +1364,105 @@ f 206 213 10 noise
 216 38 def colours():
 223 39 total = 0
 233 40 for c in Colour:
-241 41 total += c.value
-246 42 c = Colour["BLUE"]
-251 43 print(total, c, c.name, c.value + 1, c.twice(), Colour(1) is Colour.RED, {Colour.RED: 5}[Colour.RED])
-277 44 print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
-f 217 304 38 colours
-307 66 def less(a, b):
-312 67 try:
-314 68 return a < b
-l 313 316
-318 70 return str(e)
-l 317 320
-321 67 try:
-f 308 322 66 less
-324 75 heapq.heapify(jobs)
-f 325 332 75 <lambda>
-334 76 heapq.heappush(jobs, Job(0))
-f 335 342 76 <lambda>
-344 77 first = heapq.heappop(jobs)
-f 345 352 77 <lambda>
-354 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
-f 355 362 78 <lambda>
-f 365 372 78 <lambda>
-f 375 382 78 <lambda>
-385 73 def ordered():
-389 74 jobs = [Job(3), Job(1), Job(2)]
-394 75 heapq.heapify(jobs)
-396 76 heapq.heappush(jobs, Job(0))
-399 77 first = heapq.heappop(jobs)
-402 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
-421 79 print(less(Maybe(1), Maybe(2)), less(Maybe(1), None))
-f 386 429 73 ordered
-432 93 def apply(g, x):
-436 94 return g(x)
-f 433 437 93 apply
-439 103 add = lambda n: n + 1
-444 106 f = lambda: sum(v for e in [a, b] for v in e)
-f 445 459 106 <lambda>
-461 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
-467 97 def loops(a, b):
-471 98 total = 0
-472 99 for i, (x, y) in enumerate(zip(a, b)):
-492 100 total += i * x * y
-495 101 for x in Countdown(4):
-499 102 total += x
-502 103 add = lambda n: n + 1
-503 104 a[1:2] = [7, 8]
-505 105 v = 10
-506 106 f = lambda: sum(v for e in [a, b] for v in e)
-508 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
-f 468 514 97 loops
-517 120 def hashes():
-521 121 for h in [Base(), NoHash()]:
-524 122 try:
-526 123 print(hash(h))
-l 525 528
-530 125 print(e)
-l 529 532
-f 518 535 120 hashes
-537 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-f 538 544 130 <lambda>
-548 128 def given(xs):
-556 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-g 562
-563 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-565 131 kept[0].append(9)
-567 132 print(kept[0], kept[2](5))
-571 133 d = {(1, 2): [(3, "x")]}
-575 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
-f 549 581 128 given
-584 0 
-599 5 import heapq
-600 6 import random
-601 0 
-619 17 class Colour(Enum):
-625 18 RED = 1
-637 19 BLUE = 2
-652 25 class Mixed(Enum):
-658 26 ONE = 1
-670 27 TWO = "two"
-688 30 class Pair(Enum):
-693 31 A = (1, 2)
-710 137 random.seed(1)
-711 138 colours()
-712 139 ordered()
-714 140 print(loops([1, 2, 3], [4, 5, 6]))
-717 141 hashes()
-718 142 given([3, 1, 2])
-721 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
-f 585 737 1 <module>
-741 0 
-g 887
-g 962
-g 999
-g 1003
+239 41 total += c.value
+244 42 c = Colour["BLUE"]
+249 43 print(total, c, c.name, c.value + 1, c.twice(), Colour(1) is Colour.RED, {Colour.RED: 5}[Colour.RED])
+275 44 print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
+f 217 302 38 colours
+305 66 def less(a, b):
+310 67 try:
+312 68 return a < b
+l 311 314
+316 70 return str(e)
+l 315 318
+319 67 try:
+f 306 320 66 less
+322 75 heapq.heapify(jobs)
+f 323 330 75 <lambda>
+332 76 heapq.heappush(jobs, Job(0))
+f 333 340 76 <lambda>
+342 77 first = heapq.heappop(jobs)
+f 343 350 77 <lambda>
+352 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+f 353 360 78 <lambda>
+f 363 370 78 <lambda>
+f 373 380 78 <lambda>
+383 73 def ordered():
+387 74 jobs = [Job(3), Job(1), Job(2)]
+392 75 heapq.heapify(jobs)
+394 76 heapq.heappush(jobs, Job(0))
+397 77 first = heapq.heappop(jobs)
+400 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+419 79 print(less(Maybe(1), Maybe(2)), less(Maybe(1), None))
+f 384 427 73 ordered
+430 93 def apply(g, x):
+434 94 return g(x)
+f 431 435 93 apply
+437 103 add = lambda n: n + 1
+442 106 f = lambda: sum(v for e in [a, b] for v in e)
+f 443 457 106 <lambda>
+459 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+465 97 def loops(a, b):
+469 98 total = 0
+470 99 for i, (x, y) in enumerate(zip(a, b)):
+490 100 total += i * x * y
+493 101 for x in Countdown(4):
+497 102 total += x
+500 103 add = lambda n: n + 1
+501 104 a[1:2] = [7, 8]
+503 105 v = 10
+504 106 f = lambda: sum(v for e in [a, b] for v in e)
+506 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+f 466 512 97 loops
+515 120 def hashes():
+519 121 for h in [Base(), NoHash()]:
+522 122 try:
+524 123 print(hash(h))
+l 523 526
+528 125 print(e)
+l 527 530
+f 516 533 120 hashes
+535 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+f 536 542 130 <lambda>
+f 545 551 130 <lambda>
+555 128 def given(xs):
+564 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+g 572
+573 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+575 131 kept[0].append(9)
+577 132 print(kept[0], kept[2](5))
+581 133 d = {(1, 2): [(3, "x")]}
+585 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
+f 556 591 128 given
+594 0 
+609 5 import heapq
+610 6 import random
+611 0 
+629 17 class Colour(Enum):
+635 18 RED = 1
+647 19 BLUE = 2
+662 25 class Mixed(Enum):
+668 26 ONE = 1
+680 27 TWO = "two"
+698 30 class Pair(Enum):
+703 31 A = (1, 2)
+720 137 random.seed(1)
+721 138 colours()
+722 139 ordered()
+724 140 print(loops([1, 2, 3], [4, 5, 6]))
+727 141 hashes()
+728 142 given([3, 1, 2])
+730 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
+f 595 746 1 <module>
+750 0 
+g 898
+g 969
 g 1006
-g 1028
-g 1032
-g 1053
-g 1057
-g 1073
-g 1087
+g 1010
+g 1013
+g 1035
+g 1039
+g 1060
+g 1064
+g 1080
+g 1094

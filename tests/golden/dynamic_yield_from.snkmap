@@ -81,84 +81,84 @@ c 416 449 87 flat
 479 89 for y in x:
 499 92 yield x
 c 453 513 87 flat
-559 96 a = yield from flat(x)
-578 97 b = yield from x
-613 98 return a, b
-c 550 619 95 two
-658 102 print((yield from two(x)))
-c 649 682 101 three
-718 111 yield from x
-c 712 753 109 catches
-768 110 try:
-778 113 yield "caught", str(e), repr(e.__context__)
-c 757 809 109 catches
-857 117 yield 1
-866 118 try:
-867 119 int("z")
-l 867 872
-874 121 raise ValueError("mine")
-l 873 876
-c 847 880 116 bad
-918 49 def __next__(self):
-l 922 933
-l 934 935
-981 43 def __init__(self):
-983 44 self.n = 0
-987 46 def __iter__(self):
-989 47 return self
-993 49 def __next__(self):
-997 50 self.n += 1
-998 51 if self.n > 3:
-1000 52 raise StopIteration("res", 1)
-1002 53 return self.n
-f 994 1003 49 __next__
-1006 49 def __next__(self):
-f 1007 1011 49 _snk_iterate
-1014 29 def use(g, *vs):
-1034 30 out = []
-1036 31 try:
-1038 32 out.append(next(g))
-1044 33 for v in vs:
-1047 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-l 1037 1062
-1064 36 out.append(type(e).__name__)
-1068 37 out.append(repr(e.__context__))
-l 1063 1073
-1074 38 g.close()
-1077 39 return out
-f 1015 1078 29 use
-1081 0 
-1119 67 for f in (outer, drop):
-g 1126
-1127 67 for f in (outer, drop):
-g 1135
-1136 67 for f in (outer, drop):
-1151 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
-1163 69 print(use(f(gen()), "a", ValueError("k"), 3))
-1174 70 print(use(f([1, 2, 3]), None, "x"))
-1181 71 print(use(f([1, 2, 3]), None, IndexError(1)))
-1191 72 print(use(f([1, 2]), None, None, None))
-1198 73 print(use(f({"a": 1}), None))
-1206 74 print(use(f(5)))
-1212 75 g = f(gen())
-1219 76 next(g)
-1222 77 print(g.close())
-1228 78 print(list(g))
-1238 79 for c in (It, It2):
-1251 80 print(use(outer(c()), None, None, None))
-1259 81 print(use(outer(c()), 1, KeyError(2)))
-1269 82 g = drop(c())
-1275 83 next(g)
-1278 84 g.close()
-1289 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-1299 106 print(list(three([1, [2]])))
-1307 124 print(list(catches(bad())))
-f 1082 1313 1 <module>
-1317 0 
-g 1515
-g 1518
-g 1521
-g 1524
-g 1539
-g 1542
-g 1545
+560 96 a = yield from flat(x)
+576 97 b = yield from x
+611 98 return a, b
+c 550 617 95 two
+657 102 print((yield from two(x)))
+c 647 681 101 three
+717 111 yield from x
+c 711 752 109 catches
+767 110 try:
+777 113 yield "caught", str(e), repr(e.__context__)
+c 756 808 109 catches
+856 117 yield 1
+865 118 try:
+866 119 int("z")
+l 866 871
+873 121 raise ValueError("mine")
+l 872 875
+c 846 879 116 bad
+917 49 def __next__(self):
+l 921 932
+l 933 934
+980 43 def __init__(self):
+982 44 self.n = 0
+986 46 def __iter__(self):
+988 47 return self
+992 49 def __next__(self):
+996 50 self.n += 1
+997 51 if self.n > 3:
+999 52 raise StopIteration("res", 1)
+1001 53 return self.n
+f 993 1002 49 __next__
+1005 49 def __next__(self):
+f 1006 1010 49 _snk_iterate
+1013 29 def use(g, *vs):
+1033 30 out = []
+1035 31 try:
+1037 32 out.append(next(g))
+1043 33 for v in vs:
+1046 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
+l 1036 1061
+1063 36 out.append(type(e).__name__)
+1067 37 out.append(repr(e.__context__))
+l 1062 1072
+1073 38 g.close()
+1076 39 return out
+f 1014 1077 29 use
+1080 0 
+1118 67 for f in (outer, drop):
+g 1125
+1126 67 for f in (outer, drop):
+g 1134
+1135 67 for f in (outer, drop):
+1150 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
+1162 69 print(use(f(gen()), "a", ValueError("k"), 3))
+1173 70 print(use(f([1, 2, 3]), None, "x"))
+1180 71 print(use(f([1, 2, 3]), None, IndexError(1)))
+1190 72 print(use(f([1, 2]), None, None, None))
+1197 73 print(use(f({"a": 1}), None))
+1205 74 print(use(f(5)))
+1211 75 g = f(gen())
+1218 76 next(g)
+1221 77 print(g.close())
+1227 78 print(list(g))
+1237 79 for c in (It, It2):
+1250 80 print(use(outer(c()), None, None, None))
+1258 81 print(use(outer(c()), 1, KeyError(2)))
+1268 82 g = drop(c())
+1274 83 next(g)
+1277 84 g.close()
+1288 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1298 106 print(list(three([1, [2]])))
+1306 124 print(list(catches(bad())))
+f 1081 1312 1 <module>
+1316 0 
+g 1514
+g 1517
+g 1520
+g 1523
+g 1538
+g 1541
+g 1544

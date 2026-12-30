@@ -123,6 +123,7 @@ void snk_h_top()
                     (Any) tmp_3, (Any) held18_3, (list<Any>) comp, (Any) tmp_4, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) c, (Any) held18_4);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
+    dynamic_wraps_names_read::one = py::stored_global<Any>(py::dyn::unbound());
     // L16: pr
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_wraps_names_read::_decorated_one>,

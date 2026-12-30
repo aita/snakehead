@@ -239,14 +239,18 @@ SNK_SMALL Any Echo::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L46: def get(o, i):
-SNK_SMALL Any get(Any o, Any i)
+Any get(list<Int> o, Any i)
 {
-    SNK_DEF("get", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("get", 46, Any);  SNK_ROOTS(o, i, (Any) part_sliced);
 
     // L46: return o[i]
 
-    Any tmp_1 = py::dyn::getitem(o, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-    return tmp_1;
+    Any part_sliced = py::dyn::box_list(o, "list[int]");
+            SNK_KEEP(part_sliced); SNK_DROP(o); SNK_CHECK_GC(46);
+
+    Any part_sliced_result = py::dyn::getitem(part_sliced, i);  SNK_CHECK(46);
+
+    return part_sliced_result;
 }
 
 // L56: def f(n):
@@ -462,8 +466,8 @@ void snk_h_top()
                     (Any) held31_3, (Any) held31_4, (Any) xs_3, (::snk::_dyn_slice::slice*) slice_9,
                     (Any) tmp_14, (Any) held32, (Any) xs_4, (::snk::_dyn_slice::slice*) slice_10,
                     (Any) tmp_15, (Any) held32_2, (Grid*) grid_1, (Any) held43, (Any) held43_2,
-                    (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_16, (Any) held43_3, (Any) o,
-                    (::snk::_dyn_slice::slice*) slice_12, (Any) tmp_17, (Any) get_1,
+                    (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_16, (Any) held43_3,
+                    (list<Int>) o, (::snk::_dyn_slice::slice*) slice_12, (Any) tmp_17, (Any) get_1,
                     (::snk::_dyn_slice::slice*) slice_13, (Log*) log_1, (Int) f_1, (Any) snk_u_1,
                     (Int) f_2, (Any) snk_u_2, (Int) f_3, (Any) snk_u_3,
                     (::snk::_dyn_slice::slice*) slice_14, (Any) tmp_18, (Any) snk_u_4,
@@ -684,8 +688,7 @@ void snk_h_top()
     py::print_in_turn(held43, held43_2, held43_3);  SNK_CHECK_GC(43);
     // L47: print(get([1, 2, 3], slice(1, None)), isinstance(slice(1), slice), isinstance(3, (slice,
     //         int)))
-    Any o = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(o); SNK_GC();
+    list<Int> o = list<Int>{1, 2, 3};  SNK_KEEP(o);
     ::snk::_dyn_slice::slice* slice_12 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
             tuple_of<Any>{py::box(Int(1)), Any()});  SNK_KEEP(slice_12); SNK_CHECK_GC(47);

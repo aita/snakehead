@@ -69,7 +69,7 @@ struct plain final : Generator<Any, Any, Any> {
 
 // L60: def values():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct values final : Generator<Any, Any, Any> {
+struct values final : Generator<Int, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -79,14 +79,14 @@ struct values final : Generator<Any, Any, Any> {
     values();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };

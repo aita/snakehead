@@ -63,7 +63,7 @@ SNK_SMALL Int g()
 }
 
 // L32: def find(items, wanted):
-Int find(Any items, Any wanted)
+Int find(list<Any> items, Any wanted)
 {
     SNK_DEF("find", 32, Int);
 
@@ -71,15 +71,13 @@ Int find(Any items, Any wanted)
     //          if items[i] is wanted:
     //              return i
     Int i_from_1 = Int(0);
-            SNK_ROOTS(items, wanted, i_from_1, (Int) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    Int tmp_1 = py::dyn::len(items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
+    Int i_to_1 = py::len(items);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+            SNK_ROOTS(items, wanted, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -88,9 +86,10 @@ Int find(Any items, Any wanted)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(33);
             // L34: if items[i] is wanted:
             //          return i
-            Any tmp_2 = py::dyn::getitem(items, py::box(i_big_1));  SNK_CHECK(34);
-            bool tmp_3 = py::dyn::is_same(tmp_2, wanted);  SNK_CHECK(34);
-            if (tmp_3) {
+            Any item_1{};
+            SNK_REQUIRE(items.item(i_big_1, item_1), 34);
+            bool tmp_1 = py::dyn::is_same(item_1, wanted);  SNK_CHECK(34);
+            if (tmp_1) {
                 return i_big_1;
             }
         }
@@ -101,10 +100,11 @@ Int find(Any items, Any wanted)
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L34: if items[i] is wanted:
                 //          return i
-                Any tmp_4 = py::dyn::getitem(items, py::box(Int(i)));  SNK_CHECK(34);
-                bool tmp_5 = py::dyn::is_same(tmp_4, wanted);  SNK_CHECK(34);
-                if (tmp_5) {
-                    return i;
+                Any item_2{};
+                SNK_REQUIRE(items.item(i, item_2), 34);
+                bool tmp_2 = py::dyn::is_same(item_2, wanted);  SNK_CHECK(34);
+                if (tmp_2) {
+                    return py::small(i);
                 }
             }
         }
@@ -118,38 +118,38 @@ void main()
     SNK_DEF("main", 39, void);
 
     std::uint64_t row_room = 0;
-    Any xs = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any z = py::dyn::unbound();
     Box* x = py::init(py::make<Box>(), 1);
-    Box* y = py::init(py::make<Box>(), 1);
-    Lid* z = py::init(py::make<Lid>(), 1);
-            SNK_ROOTS(xs, x, y, z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+            SNK_ROOTS(y, z, x, (list<Int>) xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (list<Any>) things, (Any) a, (str) row, (Any) b, (Any) a_1, (Any) b_1,
-                    (Any) a_2, (Any) b_2, (Int) find_1, (Int) find_2, (Int) find_3, (Int) find_4,
-                    (Box*) w);
-    xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
+                    (Any) a_2, (Any) b_2, (Int) find_1, (Any) tmp_10, (Int) find_2, (Int) find_3,
+                    (Int) find_4, (Box*) w);
+    y = py::box(py::init(py::make<Box>(), 1));  SNK_KEEP(y); SNK_GC();
+    z = py::box(py::init(py::make<Lid>(), 1));  SNK_KEEP(z); SNK_GC();
+    list<Int> xs{1};  SNK_KEEP(xs);
     // L44: things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
     Any tmp_1 = py::box(x);  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(y);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(z);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = Any();  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(true);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::box(false);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(str("a"));  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_8); SNK_GC();
-    Any tmp_9 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::f>, fn<Int()>>(
+    Any tmp_2 = Any();  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::box(true);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(false);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::box(str("a"));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_6); SNK_CHECK_GC(44);
+    Any tmp_7 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::f>, fn<Int()>>(
             dynamic_is_objects::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
-            SNK_KEEP(tmp_9); SNK_GC();
-    Any tmp_10 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::g>, fn<Int()>>(
+            SNK_KEEP(tmp_8); SNK_GC();
+    Any tmp_9 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::g>, fn<Int()>>(
             dynamic_is_objects::g,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
-            SNK_KEEP(tmp_10); SNK_GC();
-    list<Any> things{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, xs, tmp_8, tmp_9, tmp_10,
+            SNK_KEEP(tmp_9); SNK_GC();
+    list<Any> things{tmp_1, y, z, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
             py::box(&Box::descriptor), py::box(&Lid::descriptor)};  SNK_KEEP(things); SNK_GC();
     for (Any a : things) {  SNK_KEEP(a); SNK_GC_POLL(45);
         row_room = 0;
@@ -170,8 +170,8 @@ void main()
     // L51: print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g),
     //         same(x, None), same(None, x))
     bool same_3 = dynamic_is_objects::same(py::box(x), py::box(x));  SNK_CHECK_GC(51);
-    bool same_4 = dynamic_is_objects::same(py::box(x), py::box(y));  SNK_CHECK_GC(51);
-    bool other_2 = dynamic_is_objects::other(py::box(x), py::box(y));  SNK_CHECK_GC(51);
+    bool same_4 = dynamic_is_objects::same(py::box(x), y);  SNK_CHECK_GC(51);
+    bool other_2 = dynamic_is_objects::other(py::box(x), y);  SNK_CHECK_GC(51);
     bool same_5 = dynamic_is_objects::same(Any(), Any());  SNK_CHECK_GC(51);
     Any a_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_is_objects::f>, fn<Int()>>(
             dynamic_is_objects::f,
@@ -197,20 +197,21 @@ void main()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
-            SNK_KEEP(b_2); SNK_DROP(a_1, b_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, z); SNK_GC();
-    bool same_7 = dynamic_is_objects::same(a_2, b_2);  SNK_DROP(a_2, b_2); SNK_CHECK(51);
+            SNK_KEEP(b_2); SNK_GC();
+    bool same_7 = dynamic_is_objects::same(a_2, b_2);  SNK_CHECK(51);
     bool same_8 = dynamic_is_objects::same(py::box(x), Any());  SNK_CHECK_GC(51);
     bool same_9 = dynamic_is_objects::same(Any(), py::box(x));  SNK_CHECK_GC(51);
     py::print(same_3, same_4, other_2, same_5, same_6, same_7, same_8, same_9);  SNK_GC();
     // L52: print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
-    Int find_1 = dynamic_is_objects::find(py::box(things), py::box(y));
-            SNK_KEEP(find_1); SNK_DROP(y); SNK_CHECK_GC(52);
-    Int find_2 = dynamic_is_objects::find(py::box(things), xs);
-            SNK_KEEP(find_2); SNK_DROP(xs); SNK_CHECK_GC(52);
-    Int find_3 = dynamic_is_objects::find(py::box(things), py::box(&Lid::descriptor));
+    Int find_1 = dynamic_is_objects::find(things, y);  SNK_KEEP(find_1); SNK_CHECK(52);
+    Any tmp_10 = py::dyn::box_list(xs, "list[int]");
+            SNK_KEEP(tmp_10); SNK_DROP(a_1, a_2, b_1, b_2, tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, xs, y, z); SNK_CHECK_GC(52);
+    Int find_2 = dynamic_is_objects::find(things, tmp_10);
+            SNK_KEEP(find_2); SNK_DROP(tmp_10); SNK_CHECK(52);
+    Int find_3 = dynamic_is_objects::find(things, py::box(&Lid::descriptor));
             SNK_KEEP(find_3); SNK_CHECK_GC(52);
-    Int find_4 = dynamic_is_objects::find(py::box(things), py::box(py::init(py::make<Box>(), 1)));
+    Int find_4 = dynamic_is_objects::find(things, py::box(py::init(py::make<Box>(), 1)));
             SNK_KEEP(find_4); SNK_DROP(things); SNK_CHECK_GC(52);
     py::print(find_1, find_2, find_3, find_4);  SNK_CHECK_GC(52);
     Box* w = x;  SNK_KEEP(w);

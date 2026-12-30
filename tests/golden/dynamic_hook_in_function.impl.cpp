@@ -46,17 +46,17 @@ SNK_SMALL const py::Descriptor* H::m(str t)
 }
 
 // L5: def __init_subclass__(cls, tag=0, **k):
-void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> _dyn_k)
+void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> k)
 {
     SNK_DEF("__init_subclass__", 5, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, tag, _dyn_k, (Any) k, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+            SNK_ROOTS(this, tag, k, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
     // L6: super().__init_subclass__(**k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {py::box(k)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(6);
     if (tmp_2) {
         // L6: super().__init_subclass__(**k)
@@ -64,7 +64,7 @@ void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any>
                 py::box(py::type_attr_name(py::type_of(this)) +
                 ".__init_subclass__() takes no keyword arguments")), 6);
     }
-            SNK_DROP(_dyn_k, k, tmp_1);
+            SNK_DROP(k, tmp_1);
     // L7: P.seen.append((cls.__name__, tag))
     Any tmp_3 = py::dyn::method_there(site_append_1,
             dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_KEEP(tmp_3); SNK_CHECK(7);
@@ -324,7 +324,7 @@ SNK_CLASS_TABLES(H, "H", "__main__");
 void inner_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"tag", 0, true}, {"_dyn_k", 4, true}};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"tag", 0, true}, {"k", 4, true}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"_snk_init_subclass_dynamic_hook_in_function_of_P", snk_dyn_P_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

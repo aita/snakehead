@@ -376,7 +376,7 @@ struct _genexpr_17_9_closure_4 {
 };
 
 // L16: def f(xs, k):
-Optional<Int> f(Any xs, Int k);
+Optional<Int> f(list<Int> xs, Int k);
 
 // L8: (i for i, x in enumerate(t.xs) if x == 2.5)
 struct _genexpr_8_63_closure_0 {

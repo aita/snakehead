@@ -94,9 +94,6 @@ struct Point : Object {
     std::variant<double, Int> y{};
     Any dyn_attrs_{};
 
-    // (object.__str__: its __repr__)
-    str str_();
-
     // L42: def __init__(self, x, y):
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
 

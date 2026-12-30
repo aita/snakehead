@@ -6,7 +6,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -18,7 +17,7 @@ import snakehead;
 namespace snk::dyn_dict_items {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dyn_dict_items
 
@@ -62,7 +61,7 @@ inline bool key_equal(Bad* a, Bad* b) { return py::py_eq(a, b); }
 inline Any snk_u_Zudyncls_KeyZd_calls{};
 
 // L30: def lookup(d, k):
-Any lookup(Any d, Any k);
+Any lookup(Any d, std::variant<double, Int, list<Int>, str, std::monostate> k);
 
 // L39: def numbers():
 void numbers();

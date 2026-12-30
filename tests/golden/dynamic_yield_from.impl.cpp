@@ -556,8 +556,6 @@ bool two::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        a = py::dyn::unbound();
-        b = py::dyn::unbound();
         // L96: a = yield from flat(x)
         inner_1 = py::make<dynamic_yield_from::flat>(x);
     case 1:;
@@ -655,10 +653,11 @@ bool three::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        returned_1 = py::dyn::unbound();
         // L102: yield from two(x)
         inner_1 = py::make<dynamic_yield_from::two>(x);
     case 1:;
+        inner_1->sent = sent;
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
@@ -1298,7 +1297,7 @@ void snk_h_top()
     // L106: print(list(three([1, [2]])))
     Any tmp_30 = py::dyn::run(py::dyn::Op(49), "list",
             {
-            py::dyn::from_iterator(py::make<dynamic_yield_from::three>(
+            py::dyn::from_generator(py::make<dynamic_yield_from::three>(
             py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})})))});
             SNK_KEEP(tmp_30); SNK_CHECK_GC(106);
     py::print(tmp_30);  SNK_CHECK_GC(106);
@@ -1441,8 +1440,8 @@ void two::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->a);
-    py::trace(t, this->b);
     py::trace(t, this->snk_h_from_it);
+    py::trace(t, this->b);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->inner_1);
@@ -1456,7 +1455,7 @@ const py::Descriptor two::descriptor{"two", nullptr, &two::gc_type, nullptr, 0, 
 
 void three::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->returned_1);
     py::trace(t, this->inner_1);

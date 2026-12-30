@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_cpp {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 }  // namespace snk::dynamic_cpp
 
@@ -28,7 +28,7 @@ SNK_SMALL double area(Int w, double h);
 SNK_SMALL str describe(std::variant<Int, str, std::monostate> v);
 
 // L19: def total(xs):
-Any total(Any xs);
+Int total(list<Int> xs);
 
 // L26: def words(text):
 Any words(str text);

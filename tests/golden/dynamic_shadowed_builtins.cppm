@@ -189,6 +189,7 @@ struct E2 : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudecorated_namedZd_2{};
 inline bool snk_h_set_Zudecorated_namedZd_2{};
+inline Any named{};
 inline Any snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZd_P{};
 inline bool snk_h_set_Zudyncls_OuterZd_P{};
@@ -197,7 +198,6 @@ inline Any snk_u_Zudyncls_MZd_ZuZumatch_args_Zu{};
 inline Any snk_u_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline ::snk::io::StringIO* buf{};
-inline Any named{};
 inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
 inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
 inline Generator<Any, Any, Any>* tw{};
@@ -294,13 +294,13 @@ struct lambda_closure_1 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudecorated_namedZd_2);
+    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_P);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_E);
     py::trace(tracer, snk_u_Zudyncls_MZd_ZuZumatch_args_Zu);
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ZuZumembers_Zu);
     py::trace(tracer, buf);
-    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, tw);
     py::trace(tracer, c);

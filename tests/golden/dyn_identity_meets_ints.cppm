@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dyn_identity_meets_ints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dyn_identity_meets_ints
 
@@ -51,18 +51,18 @@ struct Same : Node {
 inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }
 
-inline Any nodes{};
 inline Any d{};
 inline Any s{};
-inline Any x{};
+inline list<Node*> nodes = list<Node*>::of_object(nullptr);
+inline Node* x{};
 inline bool snk_h_set_x{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, nodes);
     py::trace(tracer, d);
     py::trace(tracer, s);
+    py::trace(tracer, nodes);
     py::trace(tracer, x);
 }
 

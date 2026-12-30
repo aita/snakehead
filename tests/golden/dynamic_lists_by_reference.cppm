@@ -9,7 +9,6 @@
 // reaches the one list.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -28,17 +27,12 @@ using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 export namespace snk::dynamic_lists_by_reference {
 
-inline constexpr const char* snk_file_ = "dynamic_lists_by_reference.py";
-
 // L7: class C:
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
     Any dyn_attrs_{};
-
-    // (object.__str__: its __repr__)
-    str str_();
 
     // L8: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -74,10 +68,10 @@ struct Q : Object {
     Any dyn_attrs_{};
 
     // L124: def __init__(self, a):
-    void init_(Int a);
+    void init_(Any a);
 
     // L127: def add(self, x):
-    SNK_SMALL void add(Int x);
+    SNK_SMALL void add(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -91,117 +85,8 @@ inline bool snk_h_set_q{};
 // L24: def grow(l, v):
 SNK_SMALL Any grow(Any l, Any v);
 
-template <class U> SNK_SMALL void all_ways(list<U> l, U v);
-
-template <> inline void all_ways<Int>(list<Int> l, Int v)
-{
-    SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (Int) snk_u, (Int) item_1, (Int) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
-
-    py::dyn::own_list(l);  SNK_CHECK(30);
-    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
-    l.insert(1, v);  SNK_GC();
-    l.extend(list<Int>{v, v});  SNK_GC();
-    l += list<Int>{v};  SNK_KEEP(l); SNK_GC();
-    l.set_slice(1, 2, list<Int>{v, v});  SNK_CHECK_GC(34);
-    l.erase(0);  SNK_CHECK_GC(35);
-    l.pop();  SNK_CHECK_GC(36);
-    l.pop(0);  SNK_CHECK_GC(37);
-    l.reverse();  SNK_GC();
-    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
-    Int item_1{};
-    SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
-    Int snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
-    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
-    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
-    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
-            SNK_DROP(l); SNK_CHECK_GC(39);
-}
-
-template <> inline void all_ways<double>(list<double> l, double v)
-{
-    SNK_DEF("all_ways", 29, void);  SNK_ROOTS(l, (Int) snk_u, (Int) snk_u_3, (Int) tmp_1);
-
-    py::dyn::own_list(l);  SNK_CHECK(30);
-    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
-    l.insert(1, v);  SNK_GC();
-    l.extend(list<double>{v, v});  SNK_GC();
-    l += list<double>{v};  SNK_KEEP(l); SNK_GC();
-    l.set_slice(1, 2, list<double>{v, v});  SNK_CHECK_GC(34);
-    l.erase(0);  SNK_CHECK_GC(35);
-    l.pop();  SNK_CHECK_GC(36);
-    l.pop(0);  SNK_CHECK_GC(37);
-    l.reverse();  SNK_GC();
-    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
-    double item_1{};
-    SNK_REQUIRE(l.item(0, item_1), 39);
-    double snk_u_1 = l[-1];
-    bool snk_u_2 = l.contains(v);  SNK_GC();
-    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
-    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
-            SNK_DROP(l); SNK_CHECK_GC(39);
-}
-
-template <> inline void all_ways<str>(list<str> l, str v)
-{
-    SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (Int) snk_u, (str) item_1, (str) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
-
-    py::dyn::own_list(l);  SNK_CHECK(30);
-    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
-    l.insert(1, v);  SNK_GC();
-    l.extend(list<str>{v, v});  SNK_GC();
-    l += list<str>{v};  SNK_KEEP(l); SNK_GC();
-    l.set_slice(1, 2, list<str>{v, v});  SNK_CHECK_GC(34);
-    l.erase(0);  SNK_CHECK_GC(35);
-    l.pop();  SNK_CHECK_GC(36);
-    l.pop(0);  SNK_CHECK_GC(37);
-    l.reverse();  SNK_GC();
-    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
-    str item_1{};
-    SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
-    str snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
-    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
-    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
-    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
-            SNK_DROP(item_1, l, snk_u_1); SNK_CHECK_GC(39);
-}
-
-template <> inline void all_ways<C*>(list<C*> l, C* v)
-{
-    SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (C*) print_arg1, (C*) print_arg2, (Int) print_arg4, (Int) print_arg5);
-
-    py::dyn::own_list(l);  SNK_CHECK(30);
-    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
-    l.insert(1, v);  SNK_GC();
-    l.extend(list<C*>{v, v});  SNK_GC();
-    l += list<C*>{v};  SNK_KEEP(l); SNK_GC();
-    l.set_slice(1, 2, list<C*>{v, v});  SNK_CHECK_GC(34);
-    l.erase(0);  SNK_CHECK_GC(35);
-    l.pop();  SNK_CHECK_GC(36);
-    l.pop(0);  SNK_CHECK_GC(37);
-    l.reverse();  SNK_GC();
-    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-    std::int64_t print_arg0 = py::len(l).value();
-    C* item_1 = nullptr;
-    SNK_REQUIRE(l.item(0, item_1), 39);
-    C* print_arg1 = item_1;  SNK_KEEP(print_arg1);
-    C* print_arg2 = l[-1];  SNK_KEEP(print_arg2);
-    bool print_arg3 = l.contains(v);  SNK_GC();
-    Int print_arg4 = l.count(v);  SNK_KEEP(print_arg4); SNK_GC();
-    Int print_arg5 = l.index(v);  SNK_KEEP(print_arg5); SNK_DROP(v); SNK_CHECK_GC(39);
-    bool print_arg6 = py::py_eq(l, l.copy());  SNK_GC();
-    py::print_in_turn(print_arg0, py::text_of(print_arg1), py::text_of(print_arg2), print_arg3,
-            print_arg4, print_arg5, print_arg6, l);
-            SNK_DROP(l, print_arg1, print_arg2); SNK_CHECK_GC(39);
-}
+// L29: def all_ways(l, v):
+void all_ways(Any l, Any v);
 
 // L72: lambda v:
 struct lambda_closure_0 {

@@ -1,0 +1,73 @@
+snakehead-sourcemap 1
+file dynamic_seen_dels.cppm dynamic_seen_dels.py
+file dynamic_seen_dels.impl.cpp dynamic_seen_dels.py
+27 4 def f(n):
+29 5 x = n + 1
+30 7 x = n * 2
+31 8 return x
+35 11 def last(n):
+40 12 big = [0] * n
+42 13 t = len(big)
+43 15 return t
+f 36 44 11 last
+47 18 def rounds(n):
+51 19 t = 0
+56 20 for i in range(n):
+70 21 part = [i] * 2
+71 22 t += sum(part)
+78 21 part = [i] * 2
+79 22 t += sum(part)
+83 24 return t
+f 48 84 18 rounds
+87 27 def branch(n):
+89 28 y = n
+90 29 if n > 1:
+91 30 y = 5
+92 32 y = 6
+94 33 return y
+98 36 def read_after(n):
+104 37 x = n
+107 38 del x
+108 39 try:
+110 40 return x
+l 109 113
+116 42 return str(e)
+l 114 119
+120 39 try:
+f 99 123 36 read_after
+126 45 def maybe(n):
+132 46 if n:
+137 47 x = 1
+139 48 try:
+141 49 del x
+l 140 143
+145 51 return str(e)
+l 144 148
+149 48 try:
+151 52 return "gone"
+f 127 152 45 maybe
+155 55 def again(n):
+162 56 out = []
+175 57 for i in range(n):
+190 58 if i:
+191 59 try:
+193 60 out.append(x)
+l 192 195
+197 62 out.append(str(e))
+l 196 202
+204 63 x = i
+206 64 del x
+210 65 return out
+f 156 211 55 again
+214 68 def twice(n):
+220 69 x = n
+223 70 del x
+224 71 try:
+226 72 del x
+l 225 228
+230 74 return str(e)
+l 229 233
+234 71 try:
+f 215 237 68 twice
+240 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
+f 241 274 1 <module>

@@ -52,94 +52,79 @@ SNK_SMALL Optional<str> f(Int n)
 {
     SNK_DEF("f", 20, Optional<str>);
 
-    Any p = py::dyn::unbound();
-    Any x = py::dyn::unbound();  SNK_ROOTS(n, p, x, (str) tmp_1);
-    p = py::box(py::init(py::make<C>(), n));  SNK_KEEP(p); SNK_GC();
-    x = n != 0 ? p : Any();  SNK_KEEP(x); SNK_DROP(n, p); SNK_GC();
+    C* p = py::init(py::make<C>(), n);
+    C* x = n != 0 ? p : nullptr;  SNK_ROOTS(x, (str) tmp_1);
     // L23: return f"{x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK(23);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(py::box(x)));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(23);
     return Optional<str>{py::some, py::format(tmp_1)};
 }
 
 // L29: def g(n):
-void g(Int n)
+Optional<str> g(Int n)
 {
-    SNK_DEF("g", 29, void);
+    SNK_DEF("g", 29, Optional<str>);
 
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, x, (str) held32, (str) held32_2, (Any) held32_3, (str) held32_4, (Any) y,
-                    (str) held34, (Any) held34_2, (str) held34_3);
+            SNK_ROOTS(n, x, (str) held32, (str) held32_2, (Any) held32_3, (str) tmp_1,
+                    (str) held32_4, (std::variant<C*, str>) y, (str) tmp_2, (str) held34,
+                    (Any) held34_2, (str) held34_3);
     x = n != 0 ? py::box(py::init(py::make<C>(), n)) : Any();  SNK_KEEP(x); SNK_GC();
     py::print(x);  SNK_CHECK_GC(31);
     // L32: print(str(x), repr(x), "%s" % x, "{}".format(x))
     str held32 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(held32); SNK_CHECK(32);
     str held32_2 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(held32_2); SNK_CHECK(32);
     Any held32_3 = py::dyn::mod(py::box(str("%s")), x);  SNK_KEEP(held32_3); SNK_CHECK_GC(32);
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));  SNK_DROP(x); SNK_CHECK(32);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(32);
     str held32_4 = py::format(tmp_1);  SNK_KEEP(held32_4); SNK_GC();
-    py::print_in_turn(held32, held32_2, held32_3, held32_4);
-            SNK_DROP(held32, held32_2, held32_3, held32_4); SNK_CHECK_GC(32);
-    Any y = n != 0 ? py::box(py::init(py::make<C>(), n)) : py::box(str("no"));
-            SNK_KEEP(y); SNK_DROP(n); SNK_GC();
+    py::print_in_turn(held32, held32_2, held32_3, held32_4);  SNK_CHECK_GC(32);
+    std::variant<C*, str> y = n != 0
+            ? std::variant<C*, str>{std::in_place_index<0>, py::init(py::make<C>(), n)}
+            : std::variant<C*, str>{std::in_place_index<1>, "no"};  SNK_KEEP(y);
     // L34: print(f"{y}", y, str(y))
-    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(y));  SNK_CHECK(34);
+    str tmp_2 =
+            py::dyn::as_str(py::dyn::plain_text(
+            std::visit([](const auto& v) { return py::box(v); }, y)));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
     str held34 = py::format(tmp_2);  SNK_KEEP(held34); SNK_GC();
-    Any held34_2 = y;  SNK_KEEP(held34_2);
-    str held34_3 = py::dyn::as_str(py::dyn::str_text(y));
-            SNK_KEEP(held34_3); SNK_DROP(y); SNK_CHECK(34);
+    Any held34_2 = std::visit([](const auto& v) { return py::box(v); }, y);
+            SNK_KEEP(held34_2); SNK_GC();
+    str held34_3 =
+            py::dyn::as_str(py::dyn::str_text(
+            std::visit([](const auto& v) { return py::box(v); }, y)));
+            SNK_KEEP(held34_3); SNK_DROP(n, held32, held32_2, held32_3, held32_4, tmp_1, tmp_2, x);
+            SNK_DROP(y); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2, held34_3);
             SNK_DROP(held34, held34_2, held34_3); SNK_CHECK_GC(34);
+    return Optional<str>{py::nothing};
 }
 
 // dynamic_optional_text_raises.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Optional<str>) f_1, (Optional<str>) f_2, (Any) tmp_1, (Any) tmp_2,
-            (py::shadow::ErasedWide) held, (Any) h_item_1, (Any) h_1);
+    SNK_ROOTS((Optional<str>) f_1, (Optional<str>) f_2, (py::shadow::ErasedWide) held,
+            (fn<Optional<str>(Int)>) h_item_1, (fn<Optional<str>(Int)>) h_1);
 
     // L26: print(f(1), f(0))
 
     Optional<str> f_1 = dynamic_optional_text_raises::f(1);  SNK_KEEP(f_1); SNK_CHECK_GC(26);
     Optional<str> f_2 = dynamic_optional_text_raises::f(0);  SNK_KEEP(f_2); SNK_CHECK(26);
     py::print(dynamic_optional_text_raises::union_text_(f_1),
-            dynamic_optional_text_raises::union_text_(f_2));  SNK_CHECK_GC(26);
+            dynamic_optional_text_raises::union_text_(f_2));  SNK_DROP(f_1, f_2); SNK_CHECK_GC(26);
 
     dynamic_optional_text_raises::g(1);  SNK_CHECK(37);
     dynamic_optional_text_raises::g(0);  SNK_CHECK(38);
-    // L39: for h in (f, g):
-    //          try:
-    //              h(7)
-    //          except Bad as e:
-    //              print("Bad", e)
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_optional_text_raises::f>,
-            fn<Optional<str>(Int)>>(dynamic_optional_text_raises::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Optional<str>(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::dyn::boxed(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    Any tmp_2 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_optional_text_raises::g>,
-            fn<void(Int)>>(dynamic_optional_text_raises::g,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"g", ps, 1}; return &info; }(),
-            [](const fn<void(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any(); f(a0_);
-            return Any(); });  SNK_KEEP(tmp_2); SNK_DROP(f_1, f_2); SNK_CHECK_GC(39);
     {
-        auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (Any h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+        auto&& held = list<fn<Optional<str>(Int)>>{dynamic_optional_text_raises::f,
+                dynamic_optional_text_raises::g};  SNK_KEEP(held);
+        for (fn<Optional<str>(Int)> h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
             dynamic_optional_text_raises::h = h_item_1;  SNK_POLL(39);
             dynamic_optional_text_raises::snk_h_set_h = true;
             SNK_TRY {
                 // L41: h(7)
-                Any h_1 = dynamic_optional_text_raises::h;  SNK_KEEP(h_1);
-                py::dyn::call(h_1, {py::box(Int(7))});  SNK_DROP(h_1); SNK_CHECK(41);
+                fn<Optional<str>(Int)> h_1 = dynamic_optional_text_raises::h;  SNK_KEEP(h_1);
+                h_1(Int(7));  SNK_DROP(h_1); SNK_CHECK(41);
             } SNK_EXCEPT(Bad, e) {
                 py::print("Bad", py::text_of_exception(e));  SNK_CHECK(43);
             } SNK_END_TRY

@@ -695,19 +695,19 @@ f 454 493 154 through_an_else
 601 167 show(none.v)
 f 497 603 1 <module>
 607 6 from enum import IntEnum, StrEnum
-g 749
-750 6 from enum import IntEnum, StrEnum
-g 771
-772 6 from enum import IntEnum, StrEnum
-g 799
-800 6 from enum import IntEnum, StrEnum
-g 803
-804 6 from enum import IntEnum, StrEnum
-g 824
-825 6 from enum import IntEnum, StrEnum
-g 827
-828 6 from enum import IntEnum, StrEnum
-g 831
-832 6 from enum import IntEnum, StrEnum
-g 847
-848 6 from enum import IntEnum, StrEnum
+g 747
+748 6 from enum import IntEnum, StrEnum
+g 769
+770 6 from enum import IntEnum, StrEnum
+g 797
+798 6 from enum import IntEnum, StrEnum
+g 801
+802 6 from enum import IntEnum, StrEnum
+g 822
+823 6 from enum import IntEnum, StrEnum
+g 825
+826 6 from enum import IntEnum, StrEnum
+g 829
+830 6 from enum import IntEnum, StrEnum
+g 845
+846 6 from enum import IntEnum, StrEnum

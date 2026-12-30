@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_unassigned_globals {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_unassigned_globals
 
@@ -27,15 +27,13 @@ struct A : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Any go();
+    SNK_SMALL str go();
 
     SNK_SMALL str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any late{};
-inline bool snk_h_set_late{};
 inline Any cfg{};
 inline bool snk_h_set_cfg{};
 inline Any item{};
@@ -46,20 +44,22 @@ inline Any unicode2{};
 inline bool snk_h_set_unicode2{};
 inline Any w{};
 inline bool snk_h_set_w{};
-inline Any count{};
-inline bool snk_h_set_count{};
-inline Any n{};
 inline Any zz{};
 inline Any a{};
-inline Any tag{};
-inline bool snk_h_set_tag{};
-inline Any sign{};
-inline bool snk_h_set_sign{};
+inline Int late{};
+inline bool snk_h_set_late{};
 inline Any _dyn_item_33_0{};
 inline bool snk_h_set_Zudyn_item_33_0{};
+inline Int count{};
+inline bool snk_h_set_count{};
+inline Int n{};
+inline str tag{};
+inline bool snk_h_set_tag{};
+inline Int sign{};
+inline bool snk_h_set_sign{};
 
 // L7: def early():
-SNK_SMALL Any early();
+SNK_SMALL Int early();
 
 // L11: def later():
 SNK_SMALL Any later();
@@ -89,14 +89,14 @@ struct lambda_closure_1 {
 
 // L78: lambda x:
 struct lambda_closure_2 {
-    Any operator()(Any x);
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L81: lambda x:
 struct lambda_closure_3 {
-    Any operator()(Any x);
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -104,19 +104,19 @@ struct lambda_closure_3 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, late);
     py::trace(tracer, cfg);
     py::trace(tracer, item);
     py::trace(tracer, text);
     py::trace(tracer, unicode2);
     py::trace(tracer, w);
-    py::trace(tracer, count);
-    py::trace(tracer, n);
     py::trace(tracer, zz);
     py::trace(tracer, a);
+    py::trace(tracer, late);
+    py::trace(tracer, _dyn_item_33_0);
+    py::trace(tracer, count);
+    py::trace(tracer, n);
     py::trace(tracer, tag);
     py::trace(tracer, sign);
-    py::trace(tracer, _dyn_item_33_0);
 }
 
 // dynamic_unassigned_globals.py's top, which the initialisation runs.

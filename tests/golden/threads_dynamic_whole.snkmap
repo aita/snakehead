@@ -353,54 +353,54 @@ f 51 60 12 repeat
 119 29 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
 f 64 129 18 main
 132 36 def change(done):
-141 37 more = [1] * 64
-143 38 for k in range(1500):
-146 39 ONES.extend(more)
-148 40 for i in range(64):
-149 41 TABLE[i + k] = 1
-152 42 if k % 5 == 4:
-153 43 ONES.reverse()
-155 44 ONES.clear()
-157 45 TABLE.clear()
-163 46 done.set()
-f 133 164 36 change
-166 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-f 167 174 54 <lambda>
-f 177 184 54 <lambda>
-f 187 197 54 <lambda>
-200 49 def look(done, torn):
-207 50 while not done.is_set():
-231 51 sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES), ONES.count(1), len([*ONES]), len(sorted(ONES))]
-263 52 if any([n % 64 for n in sizes]):
-280 53 torn.append(sizes)
-285 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 295
-296 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+138 37 more = [1] * 64
+139 38 for k in range(1500):
+142 39 ONES.extend(more)
+143 40 for i in range(64):
+144 41 TABLE[i + k] = 1
+147 42 if k % 5 == 4:
+148 43 ONES.reverse()
+149 44 ONES.clear()
+150 45 TABLE.clear()
+156 46 done.set()
+f 133 157 36 change
+159 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+f 160 167 54 <lambda>
+f 170 177 54 <lambda>
+f 180 190 54 <lambda>
+193 49 def look(done, torn):
+199 50 while not done.is_set():
+221 51 sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES), ONES.count(1), len([*ONES]), len(sorted(ONES))]
+248 52 if any([n % 64 for n in sizes]):
+265 53 torn.append(sizes)
+270 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 280
+281 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 291
+292 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 299
+300 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
 g 306
 307 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 314
-315 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 321
-322 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 328
-329 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-338 55 read(TABLE)
-f 201 344 49 look
-347 58 def whole():
-356 59 done = Event()
-358 60 torn = []
-361 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-382 62 for t in ts:
-384 63 t.start()
-386 64 for t in ts:
-388 65 t.join()
-391 66 print(torn)
-f 348 392 58 whole
-395 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
-400 0 
-403 32 ONES = []
-406 33 TABLE = {}
-410 69 main()
-411 70 whole()
-f 396 412 1 <module>
-416 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+g 313
+314 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+321 55 read(TABLE)
+f 194 327 49 look
+330 58 def whole():
+339 59 done = Event()
+341 60 torn = []
+344 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+365 62 for t in ts:
+367 63 t.start()
+369 64 for t in ts:
+371 65 t.join()
+374 66 print(torn)
+f 331 375 58 whole
+378 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+383 0 
+385 32 ONES = []
+388 33 TABLE = {}
+392 69 main()
+393 70 whole()
+f 379 394 1 <module>
+398 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the

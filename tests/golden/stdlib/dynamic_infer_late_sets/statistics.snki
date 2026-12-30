@@ -1,0 +1,23 @@
+snakehead-interface 1
+module statistics (../../stdlib/statistics.py)
+imports math random
+class StatisticsError(ValueError): heap
+class _Sum: heap
+  field total: int
+  field exponent: int
+  field special: float
+  field nonfinite: bool
+  def __init__() -> None: noalloc
+  def add(x: float) -> None: may raise ValueError, OverflowError; may allocate; escapes x
+  def add_product(x: float, y: float) -> None: may raise ValueError, OverflowError; may allocate
+  def add_scaled(value: int, exponent: int) -> None: may allocate; escapes value, exponent
+  def over(count: int) -> float: may raise ZeroDivisionError, OverflowError; may allocate
+def _ratio(numerator: int, exponent: int, denominator: int) -> float: may raise OverflowError, ZeroDivisionError; may allocate
+def mean(data: Iterator[float]) -> float: may raise ValueError, OverflowError, statistics.StatisticsError, ZeroDivisionError; may allocate
+def median(data: Iterator[float]) -> float: may raise ValueError, statistics.StatisticsError; may allocate
+def _squares(data: Iterator[float], center: float | None) -> tuple[int, int, int, float, int]: may raise ValueError, OverflowError; may allocate
+def stdev(data: Iterator[float], xbar: float | None) -> float: may raise ValueError, OverflowError, statistics.StatisticsError, ZeroDivisionError; may allocate
+def _sqrt_of_ratio(numerator: int, exponent: int, m: int) -> float: may raise OverflowError, ZeroDivisionError, ValueError; may allocate; escapes numerator, exponent, m
+def _isqrt_rto(n: int, m: int) -> int: may raise ZeroDivisionError, ValueError; may allocate
+def $init() -> None: may raise ValueError, IndexError, OverflowError; may allocate
+cpp-interface c656c75324f0c47e8e52280f21e8ed12

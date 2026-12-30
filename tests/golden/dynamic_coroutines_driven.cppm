@@ -38,7 +38,7 @@ Any fibonacci(Int n);
 struct Wait : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any what{};
+    std::variant<Int, str> what{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(std::variant<Int, str> what);
@@ -52,7 +52,7 @@ struct Wait : Object {
 struct Service : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any base{};
+    Int base{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int base);
@@ -141,7 +141,6 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
     str value_1;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -170,16 +169,14 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    Any operand_1;
     Any snk_h_from_it;
     ValueError* e = nullptr;
+    str operand_1;
     Any returned_1;
     str tmp_3;
-    Wait* wait_2 = nullptr;
     Any awaited_2;
     Any tmp_4;
     bool tmp_5;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -326,7 +323,6 @@ struct Service_Zudyn_co_Service_price final : Generator<Any, Any, Any> {
     str item;
     Any snk_h_from_it;
     Any rate;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -383,7 +379,6 @@ struct Service_Zudyn_co_Service_named final : Generator<Any, Any, Any> {
     str operand_1;
     Any snk_h_from_it;
     Any returned_1;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -454,7 +449,6 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     Int k;
     Any snk_h_from_it;
     Any returned_1;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;

@@ -196,8 +196,6 @@ SNK_SMALL Any plain(Any xs)
     total = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(total); SNK_CHECK_GC(6);
     // L7: del xs
     xs = py::dyn::unbound();  SNK_DROP(xs);
-    // L8: del total
-    total = py::dyn::unbound();  SNK_KEEP(total);
     total = py::box(str("again"));  SNK_KEEP(total); SNK_GC();
     return total;
 }

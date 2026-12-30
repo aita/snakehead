@@ -37,9 +37,11 @@ void f(Any o, Int k)
     Any y = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any a = py::dyn::unbound();
-            SNK_ROOTS(o, k, x, y, d, a, (Any) chained6_4, (Any) chained10_4, (Any) tmp_2,
+    Any b = py::dyn::unbound();
+    Any z = py::dyn::unbound();
+            SNK_ROOTS(o, k, x, y, d, a, b, z, (Any) chained6_4, (Any) chained10_4, (Any) tmp_2,
                     (Any) tmp_3, (Any) chained13_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
-                    (Any) chained17_4, (Any) b, (Any) z);
+                    (Any) chained17_4);
     Any chained6_4 = py::box(std::pair<Any, Any>{py::box(k), py::box(Int(2))});
             SNK_KEEP(chained6_4); SNK_GC();
     x = chained6_4;  SNK_KEEP(x);
@@ -79,8 +81,8 @@ void f(Any o, Int k)
     py::print(tmp_9, tmp_10);  SNK_GC();
     Any chained17_4 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(chained17_4); SNK_GC();
     a = chained17_4;  SNK_KEEP(a);
-    Any b = chained17_4;  SNK_KEEP(b);
-    Any z = chained17_4;  SNK_KEEP(z);
+    b = chained17_4;  SNK_KEEP(b);
+    z = chained17_4;  SNK_KEEP(z);
     py::dyn::setattr(site_p_3, o, chained17_4);  SNK_DROP(chained17_4); SNK_CHECK(17);
     // L18: print(a is b, z is b, o.p is a)
     bool tmp_11 = py::dyn::is_same(a, b);  SNK_CHECK_GC(18);

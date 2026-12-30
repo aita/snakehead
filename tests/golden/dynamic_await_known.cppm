@@ -38,7 +38,7 @@ Any tells(Int n);
 struct Wait : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any what{};
+    str what{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(str what);
@@ -67,7 +67,6 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     str what;
     Any snk_h_from_it;
     Any snk_h_result_16_11;
-    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -120,12 +119,12 @@ struct _dyn_co_given final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any a;
-    Any b;
+    Int a;
+    Int b;
     Any more;
-    Any key;
+    Int key;
 
-    _dyn_co_given(Any a, Any b, Any more, Any key);
+    _dyn_co_given(Int a, Int b, Any more, Int key);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -172,9 +171,9 @@ struct _dyn_co_replaced final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
+    Int n;
 
-    explicit _dyn_co_replaced(Any n);
+    explicit _dyn_co_replaced(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -196,9 +195,9 @@ struct _dyn_co_tells final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
+    Int n;
 
-    explicit _dyn_co_tells(Any n);
+    explicit _dyn_co_tells(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -495,7 +494,7 @@ struct Wait_ZuZuawait_Zu final : Generator<Any, Any, Any> {
 SNK_SMALL Any plain(Int a, Int b);
 
 // L23: async def given(a, b=2, *more, key=3):
-Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key = 3);
+SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key = 3);
 
 // L27: async def later(a, b=5):
 SNK_SMALL Any later(Int a, Int b = 5);

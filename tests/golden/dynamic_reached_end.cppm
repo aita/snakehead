@@ -70,9 +70,6 @@ struct Node : Object {
     py::member<Node> next{};
     Any dyn_attrs_{};
 
-    // (object.__str__: its __repr__)
-    str str_();
-
     // L26: def __init__(self, key, next):
     SNK_SMALL void init_(Int key, Node* next);
 

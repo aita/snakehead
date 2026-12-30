@@ -60,9 +60,9 @@ SNK_SMALL void Buf::init_(Int n)
 }
 
 // L30: def at(self, i):
-SNK_SMALL Int Buf::at(Any i)
+SNK_SMALL Any Buf::at(Any i)
 {
-    SNK_DEF("at", 30, Int);
+    SNK_DEF("at", 30, Any);
 
     // L31: return self.b[i]
     bytearray tmp_1 = this->b;
@@ -78,8 +78,8 @@ SNK_SMALL Int Buf::at(Any i)
     }
             SNK_DROP(i); SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 31);
-    return item_1;
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 31);  SNK_DROP(tmp_1);
+    return py::box(item_1);
 }
 
 // L33: def item(self, i):
@@ -93,9 +93,9 @@ SNK_SMALL Any Buf::item(Any i)
 }
 
 // L36: def ch(self, i):
-SNK_SMALL str Buf::ch(Any i)
+SNK_SMALL Any Buf::ch(Any i)
 {
-    SNK_DEF("ch", 36, str);
+    SNK_DEF("ch", 36, Any);
 
     // L37: return self.t[i]
     str tmp_1 = this->t;
@@ -111,14 +111,14 @@ SNK_SMALL str Buf::ch(Any i)
     }
             SNK_DROP(i); SNK_GC();
     str item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 37);
-    return item_1;
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 37);  SNK_DROP(tmp_1);
+    return py::box(item_1);
 }
 
 // L39: def by(self, i):
-SNK_SMALL Int Buf::by(Any i)
+SNK_SMALL Any Buf::by(Any i)
 {
-    SNK_DEF("by", 39, Int);
+    SNK_DEF("by", 39, Any);
 
     // L40: return self.raw[i]
     bytes tmp_1 = this->raw;
@@ -134,23 +134,23 @@ SNK_SMALL Int Buf::by(Any i)
     }
             SNK_DROP(i); SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 40);
-    return item_1;
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 40);  SNK_DROP(tmp_1);
+    return py::box(item_1);
 }
 
 // L42: def put(self, i, v):
-SNK_SMALL bytearray Buf::put(Any i, Any v)
+SNK_SMALL Any Buf::put(Any i, Any v)
 {
-    SNK_DEF("put", 42, bytearray);  SNK_ROOTS(this, i, v);
+    SNK_DEF("put", 42, Any);  SNK_ROOTS(this, i, v);
 
     py::dyn::setitem(py::box(this->b), i, v);  SNK_DROP(i, v); SNK_CHECK_GC(43);
-    return this->b;
+    return py::box(this->b);
 }
 
 // L46: def put1(self, v):
-SNK_SMALL bytearray Buf::put1(Any v)
+SNK_SMALL Any Buf::put1(Any v)
 {
-    SNK_DEF("put1", 46, bytearray);
+    SNK_DEF("put1", 46, Any);
 
     // L47: self.b[1] = v
     Int value_1;  SNK_ROOTS(this, v, value_1, (Any) tmp_2);
@@ -164,7 +164,7 @@ SNK_SMALL bytearray Buf::put1(Any v)
     }
             SNK_DROP(v);
     SNK_REQUIRE(this->b.put(1, value_1), 47);  SNK_GC();
-    return this->b;
+    return py::box(this->b);
 }
 
 // L50: def cut(self, lo, hi):
@@ -298,19 +298,18 @@ Any Buf::cut3(Any lo, Any hi, Any st)
 }
 
 // L56: def fill(self, lo, hi, v):
-SNK_SMALL bytearray Buf::fill(Int lo, Int hi, Any v)
+SNK_SMALL Any Buf::fill(Any lo, Any hi, Any v)
 {
-    SNK_DEF("fill", 56, bytearray);  SNK_ROOTS(this, lo, hi, v);
+    SNK_DEF("fill", 56, Any);  SNK_ROOTS(this, lo, hi, v);
 
-    py::dyn::setslice(py::box(this->b), py::box(lo), py::box(hi), Any(), v);
-            SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
-    return this->b;
+    py::dyn::setslice(py::box(this->b), lo, hi, Any(), v);  SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
+    return py::box(this->b);
 }
 
 // L60: def add(self, i, v):
-bytearray Buf::add(Any i, Any v)
+Any Buf::add(Any i, Any v)
 {
-    SNK_DEF("add", 60, bytearray);
+    SNK_DEF("add", 60, Any);
 
     bytearray object61_8 = this->b;
     // L61: self.b[i] += v
@@ -333,13 +332,13 @@ bytearray Buf::add(Any i, Any v)
             SNK_KEEP(tmp_4); SNK_DROP(v); SNK_CHECK_GC(61);
     py::dyn::setitem(py::box(object61_8), i, tmp_4);
             SNK_DROP(i, object61_8, tmp_4); SNK_CHECK_GC(61);
-    return this->b;
+    return py::box(this->b);
 }
 
 // L64: def add1(self, v):
-bytearray Buf::add1(Any v)
+Any Buf::add1(Any v)
 {
-    SNK_DEF("add1", 64, bytearray);
+    SNK_DEF("add1", 64, Any);
 
     bytearray object65_8 = this->b;
     // L65: self.b[1] += v
@@ -362,8 +361,8 @@ bytearray Buf::add1(Any v)
     }
             SNK_DROP(part_byte); SNK_GC();
     Int part_byte_result = value_1;
-    SNK_REQUIRE(object65_8.put(1, part_byte_result), 65);
-    return this->b;
+    SNK_REQUIRE(object65_8.put(1, part_byte_result), 65);  SNK_DROP(object65_8);
+    return py::box(this->b);
 }
 
 // L68: def has(self, v):
@@ -399,95 +398,95 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 78, Any);
+    SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L78: c.at(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 78);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(78);
-    Int at_1 = dynamic_any_at_one_place::c->at(tmp_1);  SNK_CHECK(78);
-    return py::box(at_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Any at_1 = dynamic_any_at_one_place::c->at(tmp_1);  SNK_CHECK(78);
+    return at_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 79, Any);
+    SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L79: c.item(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 79);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(79);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
     Any item_1 = dynamic_any_at_one_place::c->item(tmp_1);  SNK_CHECK(79);
     return item_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 80, Any);
+    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L80: c.ch(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 80);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(80);
-    str ch_1 = dynamic_any_at_one_place::c->ch(tmp_1);  SNK_CHECK(80);
-    return py::box(ch_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+    Any ch_1 = dynamic_any_at_one_place::c->ch(tmp_1);  SNK_CHECK(80);
+    return ch_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 81, Any);
+    SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L81: c.by(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 81);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(81);
-    Int by_1 = dynamic_any_at_one_place::c->by(tmp_1);  SNK_CHECK(81);
-    return py::box(by_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+    Any by_1 = dynamic_any_at_one_place::c->by(tmp_1);  SNK_CHECK(81);
+    return by_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS((Any) i);
+    SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS((Any) i, (Any) tmp_1);
 
     // L82: c.put(1, d[k])
     Any i = py::box(Int(1));  SNK_KEEP(i);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 82);  SNK_GC(); SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(82);
-    bytearray put_1 = dynamic_any_at_one_place::c->put(i, tmp_1);  SNK_DROP(i); SNK_CHECK(82);
-    return py::box(put_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+    Any put_1 = dynamic_any_at_one_place::c->put(i, tmp_1);  SNK_CHECK(82);
+    return put_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 83, Any);
+    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L83: c.put1(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 83);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(83);
-    bytearray put1_1 = dynamic_any_at_one_place::c->put1(tmp_1);  SNK_CHECK(83);
-    return py::box(put1_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any put1_1 = dynamic_any_at_one_place::c->put1(tmp_1);  SNK_CHECK(83);
+    return put1_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 84, Any);  SNK_ROOTS((Any) tmp_1, (bytearray) put_1);
+    SNK_DEF("<lambda>", 84, Any);  SNK_ROOTS((Any) tmp_1, (Any) put_1);
 
     // L84: c.put(d[k], 5)
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 84);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(84);
-    bytearray put_1 = dynamic_any_at_one_place::c->put(tmp_1, py::box(Int(5)));
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+    Any put_1 = dynamic_any_at_one_place::c->put(tmp_1, py::box(Int(5)));
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(84);
-    return py::box(put_1);
+    return put_1;
 }
 
 Any lambda_closure_7::operator()()
@@ -497,13 +496,12 @@ Any lambda_closure_7::operator()()
     // L85: c.put(d[k], d["f"])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 85);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(85);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("f")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    bytearray put_1 = dynamic_any_at_one_place::c->put(tmp_1, tmp_2);
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(85);
-    return py::box(put_1);
+    Any put_1 = dynamic_any_at_one_place::c->put(tmp_1, tmp_2);  SNK_CHECK(85);
+    return put_1;
 }
 
 Any lambda_closure_8::operator()()
@@ -513,13 +511,12 @@ Any lambda_closure_8::operator()()
     // L86: c.put(d[k], d["iy"])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 86);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(86);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
     Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("iy")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-    bytearray put_1 = dynamic_any_at_one_place::c->put(tmp_1, tmp_2);
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(86);
-    return py::box(put_1);
+    Any put_1 = dynamic_any_at_one_place::c->put(tmp_1, tmp_2);  SNK_CHECK(86);
+    return put_1;
 }
 
 Any lambda_closure_9::operator()()
@@ -529,8 +526,8 @@ Any lambda_closure_9::operator()()
     // L87: c.cut(d[k], None)
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 87);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(87);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     Any cut_1 = dynamic_any_at_one_place::c->cut(tmp_1, Any());
             SNK_KEEP(cut_1); SNK_DROP(tmp_1); SNK_CHECK_GC(87);
     return cut_1;
@@ -538,29 +535,29 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) lo);
+    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) lo, (Any) tmp_1);
 
     // L88: c.cut(1, d[k])
     Any lo = py::box(Int(1));  SNK_KEEP(lo);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 88);  SNK_GC(); SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(88);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
     Any cut_1 = dynamic_any_at_one_place::c->cut(lo, tmp_1);  SNK_CHECK(88);
     return cut_1;
 }
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 89, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 89, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L89: c.cut(d["iy"], d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("iy")));
             SNK_KEEP(tmp_1); SNK_CHECK(89);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 89);  SNK_GC(); SNK_GC();
-    Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(89);
+    Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(89);
     Any cut_1 = dynamic_any_at_one_place::c->cut(tmp_1, tmp_2);  SNK_CHECK(89);
     return cut_1;
 }
@@ -572,8 +569,8 @@ Any lambda_closure_12::operator()()
     // L90: c.cut3(d[k], None, 2)
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 90);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(90);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
     Any cut3_1 = dynamic_any_at_one_place::c->cut3(tmp_1, Any(), py::box(Int(2)));
             SNK_KEEP(cut3_1); SNK_DROP(tmp_1); SNK_CHECK_GC(90);
     return cut3_1;
@@ -581,114 +578,114 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 91, Any);  SNK_ROOTS((Any) lo, (Any) hi);
+    SNK_DEF("<lambda>", 91, Any);  SNK_ROOTS((Any) lo, (Any) hi, (Any) tmp_1);
 
     // L91: c.cut3(None, None, d[k])
     Any lo = Any();  SNK_KEEP(lo); SNK_GC();
     Any hi = Any();  SNK_KEEP(hi);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 91);  SNK_GC(); SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(91);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
     Any cut3_1 = dynamic_any_at_one_place::c->cut3(lo, hi, tmp_1);  SNK_CHECK(91);
     return cut3_1;
 }
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) value_1);
+    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) lo, (Any) hi, (Any) value_1, (Any) tmp_1);
 
     // L92: c.fill(1, 2, d[k] if k != "ix" else None)
+    Any lo = py::box(Int(1));  SNK_KEEP(lo); SNK_GC();
+    Any hi = py::box(Int(2));  SNK_KEEP(hi);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
-            "name 'k' is not defined"), 92);  SNK_GC();
-    bool tmp_1 = py::dyn::ne(dynamic_any_at_one_place::k, py::box(str("ix")));  SNK_CHECK_GC(92);
+            "name 'k' is not defined"), 92);  SNK_GC(); SNK_GC();
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
+    if (dynamic_any_at_one_place::k != "ix") {
         SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
                 "name 'k' is not defined"), 92);  SNK_GC();
-        Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-                SNK_CHECK(92);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d,
+                py::box(dynamic_any_at_one_place::k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2, value_1);
-            SNK_DROP(value_1); SNK_CHECK(92);
-    return py::box(fill_1);
+    Any fill_1 = dynamic_any_at_one_place::c->fill(lo, hi, value_1);  SNK_CHECK(92);
+    return fill_1;
 }
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 93, Any);  SNK_ROOTS((Any) i);
+    SNK_DEF("<lambda>", 93, Any);  SNK_ROOTS((Any) i, (Any) tmp_1);
 
     // L93: c.add(1, d[k])
     Any i = py::box(Int(1));  SNK_KEEP(i);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 93);  SNK_GC(); SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(93);
-    bytearray add_1 = dynamic_any_at_one_place::c->add(i, tmp_1);  SNK_DROP(i); SNK_CHECK(93);
-    return py::box(add_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+    Any add_1 = dynamic_any_at_one_place::c->add(i, tmp_1);  SNK_CHECK(93);
+    return add_1;
 }
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);
+    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L94: c.add1(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 94);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(94);
-    bytearray add1_1 = dynamic_any_at_one_place::c->add1(tmp_1);  SNK_CHECK(94);
-    return py::box(add1_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+    Any add1_1 = dynamic_any_at_one_place::c->add1(tmp_1);  SNK_CHECK(94);
+    return add1_1;
 }
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 95, Any);  SNK_ROOTS((Any) tmp_1, (bytearray) add_1);
+    SNK_DEF("<lambda>", 95, Any);  SNK_ROOTS((Any) tmp_1, (Any) add_1);
 
     // L95: c.add(d[k], 1)
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 95);  SNK_GC();
-    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_KEEP(tmp_1); SNK_CHECK(95);
-    bytearray add_1 = dynamic_any_at_one_place::c->add(tmp_1, py::box(Int(1)));
+    Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
+    Any add_1 = dynamic_any_at_one_place::c->add(tmp_1, py::box(Int(1)));
             SNK_KEEP(add_1); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
-    return py::box(add_1);
+    return add_1;
 }
 
 Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((bytearray) fill_1);
+    SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((Any) fill_1);
 
     // L97: c.fill(1, 2, [1, 2, 3])
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(97);
-    return py::box(fill_1);
+    return fill_1;
 }
 
 Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((bytearray) fill_1);
+    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((Any) fill_1);
 
     // L98: c.fill(1, 2, (4, 5))
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(98);
-    return py::box(fill_1);
+    return fill_1;
 }
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((bytearray) fill_1);
+    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Any) fill_1);
 
     // L99: c.fill(1, 2, [1, 300])
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(99);
-    return py::box(fill_1);
+    return fill_1;
 }
 
 Any lambda_closure_21::operator()()
@@ -719,13 +716,10 @@ Any lambda_closure_22::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) loads_1, (Buf*) buf_1, (py::shadow::ErasedWide) held, (str) _dyn_k_76_0_item_1,
-            (str) _dyn_k_76_0_1);
+    SNK_ROOTS((Any) loads_1, (Buf*) buf_1, (py::shadow::ErasedWide) held, (str) k_value);
 
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_any_at_one_place::d = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_any_at_one_place::k = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_any_at_one_place::snk_h_set_k = false;
 
     // L72: d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big":
     //         1180591620717411303424, "m": -1, "o": 99, "x": 300}')
@@ -758,16 +752,11 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str _dyn_k_76_0_item_1 : held) {  SNK_KEEP(_dyn_k_76_0_item_1); SNK_GC();
-            dynamic_any_at_one_place::_dyn_k_76_0 = _dyn_k_76_0_item_1;  SNK_POLL(76);
-            dynamic_any_at_one_place::snk_h_set_Zudyn_k_76_0 = true;
-            // L76: k
-            str _dyn_k_76_0_1 = dynamic_any_at_one_place::_dyn_k_76_0;  SNK_KEEP(_dyn_k_76_0_1);
-            dynamic_any_at_one_place::k = py::stored_global<Any>(py::box(_dyn_k_76_0_1));
-                    SNK_DROP(_dyn_k_76_0_1);
+        for (str k_value : held) {  SNK_KEEP(k_value); SNK_GC_POLL(76);
+            dynamic_any_at_one_place::k = py::stored_global<str>(k_value);
             dynamic_any_at_one_place::snk_h_set_k = true;
             // L77: print(k)
-            Any k_1 = dynamic_any_at_one_place::k;
+            str k_1 = dynamic_any_at_one_place::k;
             py::print(k_1);  SNK_CHECK(77);
             dynamic_any_at_one_place::show(lambda_closure_0{});  SNK_CHECK(78);
             dynamic_any_at_one_place::show(lambda_closure_1{});  SNK_CHECK(79);
@@ -954,23 +943,23 @@ static const py::dyn::Method snk_dyn_Buf_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Buf*>(o)->init_(a0_); return Any(); }},
     {"at", snk_dyn_Buf_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->at(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->at(a[0]);
+        }},
     {"item", snk_dyn_Buf_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->item(a[0]); }},
     {"ch", snk_dyn_Buf_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->ch(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->ch(a[0]);
+        }},
     {"by", snk_dyn_Buf_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->by(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->by(a[0]);
+        }},
     {"put", snk_dyn_Buf_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->put(a[0], a[1])); }},
+         return static_cast<Buf*>(o)->put(a[0], a[1]); }},
     {"put1", snk_dyn_Buf_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->put1(a[0])); }},
+         return static_cast<Buf*>(o)->put1(a[0]); }},
     {"cut", snk_dyn_Buf_params7_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->cut(a[0], a[1]); }},
@@ -979,15 +968,13 @@ static const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
     {"fill", snk_dyn_Buf_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Buf*>(o)->fill(a0_, a1_, a[2]));
-        }},
+         return static_cast<Buf*>(o)->fill(a[0], a[1], a[2]); }},
     {"add", snk_dyn_Buf_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->add(a[0], a[1])); }},
+         return static_cast<Buf*>(o)->add(a[0], a[1]); }},
     {"add1", snk_dyn_Buf_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->add1(a[0])); }},
+         return static_cast<Buf*>(o)->add1(a[0]); }},
     {"has", snk_dyn_Buf_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Buf*>(o)->has(a[0])); }},

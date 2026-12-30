@@ -580,5 +580,5 @@ f 36 41 13 f
 121 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
 f 57 138 1 <module>
 142 11 class S(abc.ABC):
-g 304
-305 11 class S(abc.ABC):
+g 302
+303 11 class S(abc.ABC):

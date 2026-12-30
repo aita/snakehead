@@ -26,12 +26,6 @@ using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError,
         py::str;
 using py::operator*;
 
-// (object.__str__: its __repr__)
-str Node::str_()
-{
-    return repr_();
-}
-
 // L26: def __init__(self, key, next):
 SNK_SMALL void Node::init_(Int key, Node* next)
 {
@@ -187,11 +181,12 @@ void snk_h_top()
     Node* find_1 = dynamic_reached_end::n->find(2);  SNK_KEEP(find_1); SNK_CHECK(66);
     dynamic_reached_end::m = py::stored_global<Node*>(find_1);  SNK_CHECK(66);
     if (dynamic_reached_end::m != none) {
-        py::print(dynamic_reached_end::m->key, dynamic_reached_end::m->next);  SNK_CHECK_GC(68);
+        py::print(dynamic_reached_end::m->key, py::box(dynamic_reached_end::m->next));
+                SNK_CHECK_GC(68);
     }
     // L69: print(n.find(3))
     Node* find_2 = dynamic_reached_end::n->find(3);  SNK_KEEP(find_2); SNK_CHECK(69);
-    py::print(find_2);  SNK_CHECK_GC(69);
+    py::print(py::box(find_2));  SNK_CHECK_GC(69);
     // L70: print(Reader("12").number(), Reader("x").number())
     Optional<Int> number_1 = py::init(reader_obj.make(), "12")->number();
             SNK_KEEP(number_1); SNK_CHECK_GC(70);

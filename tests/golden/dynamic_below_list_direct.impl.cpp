@@ -512,9 +512,9 @@ void only(Int n)
             Any attribute_of_4 = py::dyn::getattr(site_append_3, tmp_1);
                     SNK_KEEP(attribute_of_4); SNK_CHECK(101);
             Any attribute_value_4 = py::dyn::call(attribute_of_4,
-                    {static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0
-                    ? py::box(py::init(py::make<Sub>(), py::box(i_big_1)))
-                    : py::box(py::init(py::make<Sub2>(), py::box(i_big_1)))});
+                    {py::box(static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0
+                    ? static_cast<Node*>(py::init(py::make<Sub>(), py::box(i_big_1)))
+                    : static_cast<Node*>(py::init(py::make<Sub2>(), py::box(i_big_1))))});
                     SNK_DROP(attribute_of_4); SNK_CHECK(101);
             // L102: r.append("s")
             Any tmp_2 = py::box(r);  SNK_KEEP(tmp_2); SNK_CHECK(102);
@@ -532,9 +532,9 @@ void only(Int n)
                 Any attribute_of_4 = py::dyn::getattr(site_append_1, tmp_3);
                         SNK_KEEP(attribute_of_4); SNK_CHECK(101);
                 Any attribute_value_4 = py::dyn::call(attribute_of_4,
-                        {static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) != 0
-                        ? py::box(py::init(py::make<Sub>(), py::box(Int(i))))
-                        : py::box(py::init(py::make<Sub2>(), py::box(Int(i))))});
+                        {py::box(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) !=
+                        0 ? static_cast<Node*>(py::init(py::make<Sub>(), py::box(Int(i))))
+                        : static_cast<Node*>(py::init(py::make<Sub2>(), py::box(Int(i)))))});
                         SNK_DROP(attribute_of_4); SNK_CHECK(101);
                 // L102: r.append("s")
                 Any tmp_4 = py::box(r);  SNK_KEEP(tmp_4); SNK_CHECK(102);

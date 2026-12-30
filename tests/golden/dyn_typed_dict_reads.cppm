@@ -109,7 +109,7 @@ struct lambda_closure_91 {
 
 // L143: lambda:
 struct lambda_closure_92 {
-    py::Cell<Any>* shop;
+    Shop* shop;
     Any each;
     py::Cell<Any>* s;
     Any operator()();

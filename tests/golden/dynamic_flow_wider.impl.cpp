@@ -920,12 +920,11 @@ void generators()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any g = py::dyn::unbound();
-    Any sent = py::dyn::unbound();
     Any q = py::dyn::unbound();
     Any held = py::dyn::unbound();
     Any last = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(g, sent, q, held, last, x, (Any) first, (Any) tmp_1, (Any) tmp_2,
+            SNK_ROOTS(g, q, held, last, x, (Any) first, (Any) sent, (Any) tmp_1, (Any) tmp_2,
                     (Any) _dyn_q_134_4, (dynamic_flow_wider::lists*) lists_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) _dyn_q_138_4, (Any) tmp_5, (py::dyn::Loop) loop_1,
                     (Any) tmp_6, (Any) _dyn_q_141_4, (py::dyn::Loop) loop_2, (Any) tmp_7,
@@ -939,7 +938,7 @@ void generators()
                     (Any) item_2);
     g = py::dyn::from_generator(py::make<dynamic_flow_wider::numbers>(3));  SNK_KEEP(g); SNK_GC();
     Any first = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(first); SNK_CHECK_GC(130);
-    sent = py::dyn::callmethod(site_send_1, g, {py::box(str("sent"))});
+    Any sent = py::dyn::callmethod(site_send_1, g, {py::box(str("sent"))});
             SNK_KEEP(sent); SNK_CHECK_GC(131);
     // L132: show(first, sent, next(g))
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);

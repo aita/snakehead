@@ -1,6 +1,6 @@
 maybe: noraise; may allocate: line 11 allocates a str
 last: noraise; noalloc
-Box.pick: noraise; may allocate: line 26 allocates a list
+Box.pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 allocates a list
 alone: noraise; noalloc
-$init: noraise; may allocate: line 43 makes the text it prints, which allocates
-$start: noraise; may allocate: line 43 calls $init, which makes the text it prints, which allocates (line 43)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 makes the text it prints, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 calls $init, which makes the text it prints, which allocates (line 43)

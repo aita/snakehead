@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_frozenset_ints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_frozenset_ints
 
@@ -35,16 +35,11 @@ struct Dice : Object {
     SNK_SMALL void init_(Int seed);
 
     // L10: def roll(self, n):
-    SNK_SMALL Any roll(Int n);
+    SNK_SMALL Int roll(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
-inline Any top{};
-inline bool snk_h_set_top{};
-inline Any n{};
-inline bool snk_h_set_n{};
 inline Any a{};
 inline bool snk_h_set_a{};
 inline Any b{};
@@ -55,11 +50,12 @@ inline Any again{};
 inline bool snk_h_set_again{};
 inline Any s{};
 inline Any f{};
+inline Dice* d{};
 inline Int total{};
-inline Int _dyn_top_30_0{};
-inline bool snk_h_set_Zudyn_top_30_0{};
-inline Int _dyn_n_31_4{};
-inline bool snk_h_set_Zudyn_n_31_4{};
+inline Int top{};
+inline bool snk_h_set_top{};
+inline Int n{};
+inline bool snk_h_set_n{};
 inline str text{};
 inline bool snk_h_set_text{};
 inline str ch{};
@@ -72,7 +68,7 @@ inline Any odd{};
 inline bool snk_h_set_odd{};
 
 // L15: def some(d, n, top):
-Any some(Dice* d, Int n, Int top);
+list<Int> some(Dice* d, Int n, Int top);
 
 // L19: def told(a, b):
 Any told(Any a, Any b);
@@ -80,18 +76,16 @@ Any told(Any a, Any b);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, d);
-    py::trace(tracer, top);
-    py::trace(tracer, n);
     py::trace(tracer, a);
     py::trace(tracer, b);
     py::trace(tracer, first);
     py::trace(tracer, again);
     py::trace(tracer, s);
     py::trace(tracer, f);
+    py::trace(tracer, d);
     py::trace(tracer, total);
-    py::trace(tracer, _dyn_top_30_0);
-    py::trace(tracer, _dyn_n_31_4);
+    py::trace(tracer, top);
+    py::trace(tracer, n);
     py::trace(tracer, text);
     py::trace(tracer, ch);
     py::trace(tracer, whole);

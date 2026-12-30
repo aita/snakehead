@@ -57,7 +57,7 @@ export namespace snk::dynamic_when_run {
 SNK_SMALL std::variant<double, Int> p(Int a, Int b);
 
 // L13: def ip(x, e):
-SNK_SMALL std::variant<double, Int> ip(Any x, Int e);
+SNK_SMALL std::variant<double, Int> ip(std::variant<double, Int> x, Int e);
 
 // L18: def code(f):
 Any code(fn<void()> f);

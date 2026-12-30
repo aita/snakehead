@@ -206,14 +206,12 @@ static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
 static const bool snk_dyn_Never_registered_ = py::dyn::register_class(&snk_dyn_Never_);
 // the names of class H for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_H_fields_[] = {
-    {"a", [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'a' of a 'H'"),
-        Any(); },
+    {"a", [](Object* o) -> Any { return py::dyn::boxed(static_cast<H*>(o)->a); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<std::variant<Never*, double, Int, str>>(v, "Never | float | int | str");
         if (py::raised()) return; static_cast<H*>(o)->a =
         py::stored<std::variant<Never*, double, Int, str>>(o, x); }},
-    {"b", [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'b' of a 'H'"),
-        Any(); },
+    {"b", [](Object* o) -> Any { return py::dyn::boxed(static_cast<H*>(o)->b); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<std::variant<Never*, double, str>>(v, "Never | float | str");
         if (py::raised()) return; static_cast<H*>(o)->b =

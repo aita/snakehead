@@ -1,0 +1,30 @@
+text_f: may raise TypeError, ValueError; may allocate: line 7 allocates a dict
+text_k: noraise; may allocate: line 11 allocates a list
+text_g: may raise ValueError; may allocate: line 15 allocates a list
+text_h: may raise Exception; may allocate: line 19 allocates a set
+keys_f: may raise KeyError, TypeError, ValueError; may allocate: line 29 allocates a list
+keys_g: may raise KeyError, TypeError, ValueError; may allocate: line 33 allocates a list
+keys_h: may raise KeyError, TypeError, ValueError; may allocate: line 37 allocates a list
+keys_i: may raise ValueError, KeyError, TypeError, Exception; may allocate: line 41 allocates a list
+keys_j: may raise KeyError, TypeError, ValueError; may allocate: line 45 allocates a list
+KeysA.__init__: noraise; noalloc
+KeysA.score: noraise; may allocate: line 57 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+KeysA.best: may raise ValueError; may allocate: line 60 makes a function value, which allocates
+keys_m: may raise KeyError, TypeError, ValueError; may allocate: line 68 allocates a dict
+$init: may raise TypeError, ValueError, Exception, KeyError; may allocate: line 23 calls text_f, which allocates a dict (line 7)
+$start: may raise TypeError, ValueError, Exception, KeyError; may allocate: line 23 calls $init, which calls text_f, which allocates a dict (line 7)
+lambda (line 64): noraise; may allocate: line 64 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 57)
+lambda (line 15): noraise; may allocate: line 15 allocates a str
+lambda (line 15): noraise; may allocate: line 15 allocates a str
+lambda (line 29): may raise KeyError; noalloc
+lambda (line 33): may raise KeyError; noalloc
+lambda (line 33): may raise KeyError; noalloc
+lambda (line 37): may raise KeyError; noalloc
+lambda (line 37): noraise; noalloc
+lambda (line 41): may raise TypeError; noalloc
+lambda (line 41): noraise; noalloc
+lambda (line 45): may raise KeyError; noalloc
+lambda (line 45): may raise KeyError; noalloc
+lambda (line 71): may raise KeyError; noalloc
+lambda (line 60): noraise; may allocate: line 60 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 57)
+lambda (line 60): noraise; may allocate: line 60 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 57)

@@ -541,25 +541,37 @@ Any lambda_closure_9::operator()(Any n)
     return tmp_1;
 }
 
+Any lambda_closure_10::operator()(Any n)
+{
+    SNK_DEF("<lambda>", 130, Any);  SNK_ROOTS(n, (Any) tmp_1);
+
+    // L130: n - 1
+    Any tmp_1 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(130);
+    return tmp_1;
+}
+
 // L128: def given(xs):
 // typed values that go to an Any after all
-void given(Any xs)
+void given(list<Int> xs)
 {
     SNK_DEF("given", 128, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) kept, (Any) held132,
-                    (Any) held132_2, (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) d);
+            SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (list<Any>) kept,
+                    (Any) held132, (Any) held132_2,
+                    (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) d);
     // L130: kept = [sorted(xs), 1.5, lambda n: n - 1]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(130);
-    Any tmp_2 = py::box(1.5);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_9{}),
+    Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(130);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(130);
+    Any tmp_3 = py::box(1.5);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"given.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_3); SNK_DROP(xs); SNK_CHECK_GC(130);
-    list<Any> kept{tmp_1, tmp_2, tmp_3};  SNK_KEEP(kept); SNK_DROP(tmp_1, tmp_2, tmp_3);
+            });  SNK_KEEP(tmp_4); SNK_DROP(tmp_1, xs); SNK_CHECK_GC(130);
+    list<Any> kept{tmp_2, tmp_3, tmp_4};  SNK_KEEP(kept); SNK_DROP(tmp_2, tmp_3, tmp_4);
     py::dyn::callmethod(site_append_1, kept.unchecked(0), {py::box(Int(9))});  SNK_CHECK_GC(131);
     // L132: print(kept[0], kept[2](5))
     Any held132 = kept.unchecked(0);  SNK_KEEP(held132);
@@ -713,8 +725,7 @@ void snk_h_top()
             SNK_KEEP(loops_1); SNK_CHECK(140);
     py::print(loops_1);  SNK_CHECK_GC(140);
     dynamic_beside_any::hashes();  SNK_CHECK(141);
-    dynamic_beside_any::given(py::box(
-            list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(142);
+    dynamic_beside_any::given(list<Int>{3, 1, 2});  SNK_CHECK(142);
     // L143: print(random.choice([5]), random.choice(range(7, 8)), noise())
     Int held143 = ::snk::random::choice<Int>(list<Int>{5});  SNK_KEEP(held143); SNK_CHECK(143);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(7)), py::box(Int(8))});
@@ -878,6 +889,8 @@ void lambda_closure_7::trace_fields(py::Tracer& t) const
 void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_9::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
 // the names of class Colour for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Colour_methods_[] = {

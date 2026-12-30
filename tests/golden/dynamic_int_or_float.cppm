@@ -124,7 +124,7 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
 std::variant<double, Int> total(Int n, std::variant<double, Int> step);
 
 // L85: def grows(k):
-Any grows(Int k);
+list<std::variant<double, Int>> grows(Int k);
 
 // L94: def big_kept(n):
 std::pair<std::variant<double, Int>, Int> big_kept(Int n);

@@ -19,53 +19,53 @@ f 35 60 5 find
 63 6 def first(self): return next(x * 2 for x in self.xs)
 f 64 86 6 first
 89 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-f 90 94 5 _genexpr_5_43
+f 90 94 5 <genexpr>
 98 6 def first(self): return next(x * 2 for x in self.xs)
-f 99 103 6 _genexpr_6_32
+f 99 103 6 <genexpr>
 119 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-c 113 158 8 _genexpr_8_63_gen
-c 162 193 8 _genexpr_8_63_gen
+c 113 158 8 <genexpr>
+c 162 193 8 <genexpr>
 236 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-c 230 280 11 _genexpr_11_12_gen
-c 284 315 11 _genexpr_11_12_gen
+c 230 280 11 <genexpr>
+c 284 315 11 <genexpr>
 358 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-c 352 398 13 _genexpr_13_11_gen
-c 402 433 13 _genexpr_13_11_gen
-c 470 508 13 _genexpr_13_62_gen
-c 512 543 13 _genexpr_13_62_gen
+c 352 398 13 <genexpr>
+c 402 433 13 <genexpr>
+c 470 508 13 <genexpr>
+c 512 543 13 <genexpr>
 586 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-c 580 618 5 _genexpr_5_43_gen
-c 622 653 5 _genexpr_5_43_gen
+c 580 618 5 <genexpr>
+c 622 653 5 <genexpr>
 696 6 def first(self): return next(x * 2 for x in self.xs)
-c 690 725 6 _genexpr_6_32_gen
-c 729 760 6 _genexpr_6_32_gen
+c 690 725 6 <genexpr>
+c 729 760 6 <genexpr>
 803 17 it = (x for x in xs if x > k)
-c 797 835 17 _genexpr_17_9_gen
-c 839 870 17 _genexpr_17_9_gen
-f 908 912 17 _genexpr_17_9
+c 797 835 17 <genexpr>
+c 839 870 17 <genexpr>
+f 908 912 17 <genexpr>
 915 16 def f(xs, k):
 920 17 it = (x for x in xs if x > k)
-929 18 return next(it, None)
-f 916 935 16 f
-937 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-f 938 942 8 _genexpr_8_63
-944 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-f 945 949 11 _genexpr_11_12
-951 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-f 952 956 13 _genexpr_13_11
-f 959 963 13 _genexpr_13_62
-966 0 
-987 7 t = T([3, "a", 2.5])
-992 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-1015 9 try: T([]).first()
-l 1016 1017
-1019 10 except StopIteration as e: print("stop", repr(e))
-l 1018 1021
-1024 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-1042 12 d = {"a": 1, "b": 2}
-1049 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-1090 19 print(f([1, 2, 3], 1), f([], 1))
-f 967 1097 1 <module>
+930 18 return next(it, None)
+f 916 937 16 f
+939 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+f 940 944 8 <genexpr>
+946 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+f 947 951 11 <genexpr>
+953 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+f 954 958 13 <genexpr>
+f 961 965 13 <genexpr>
+968 0 
+989 7 t = T([3, "a", 2.5])
+994 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+1017 9 try: T([]).first()
+l 1018 1019
+1021 10 except StopIteration as e: print("stop", repr(e))
+l 1020 1023
+1026 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+1044 12 d = {"a": 1, "b": 2}
+1051 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+1092 19 print(f([1, 2, 3], 1), f([], 1))
+f 969 1097 1 <module>
 1101 0 
 g 1305
 g 1309
