@@ -273,8 +273,6 @@ Word hand_word(Word x, Int levels)
 Word item_for(const FieldListW* f, Word x)
 {
     const std::uint32_t e = f->im->types[f->t].a;
-    if (f->im->types[e].tag == T_TUPLE || f->im->types[e].tag == T_TUPOF)
-        return snakehead::dyn::refuse_field_list("a change"), Word();
     if (!snakehead::dyn::changing_typed(f->of))
         return Word();
     Word out;

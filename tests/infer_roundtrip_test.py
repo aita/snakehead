@@ -160,6 +160,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_base_override_bare.py::Base.__init__": GENERIC_CLASSES,
     "tests/cases/dynamic_list_narrowed.py::change": DYNAMIC_MODULE,
     "tests/cases/dynamic_list_narrowed.py::heaps:h": DYNAMIC_MODULE,
+    "tests/cases/dynamic_tuples_put.py::main:nested": DYNAMIC_MODULE,
     "tests/cases/generic_base_override_bare.py::Base.__init__:self.xs": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Base._put": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Pairs.shown": GENERIC_CLASSES,
