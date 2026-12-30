@@ -33,13 +33,16 @@ let build_file = function
   | _ -> None
 
 (* Whether [path] is in the directory of the standard modules. *)
-let in_dir path =
-  match Lazy.force dir with
-  | None -> false
-  | Some d ->
-    let norm p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then '/' else c) p) in
-    let d = norm d ^ "/" and p = norm path in
-    String.length p > String.length d && String.sub p 0 (String.length d) = d
+let in_dir =
+  let same c = if c = '\\' then '/' else Char.lowercase_ascii c in
+  let start = lazy (Option.map (fun d -> String.map same d ^ "/") (Lazy.force dir)) in
+  fun path ->   (* (asked for every statement, so it makes no string) *)
+    match Lazy.force start with
+    | None -> false
+    | Some d ->
+      let n = String.length d in
+      let rec from i = i = n || (same path.[i] = d.[i] && from (i + 1)) in
+      String.length path > n && from 0
 
 (* Whether the name [m] is a module's of the standard library, imported or not *)
 let has m =

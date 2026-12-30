@@ -3321,7 +3321,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
-  forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
+  forget_sources (); Unchanged.reset (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
@@ -3881,6 +3881,11 @@ and load_program_once ~first ~again ~project source : program =
     let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
+    (* (what a run of the inference need not check again: Unchanged) *)
+    Unchanged.start_check ();
+    let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;
+                  !Types.typed_rules; !Syntax.Threads.on; !Implicit.join_any; !Dynamic.late_names; !Anys.upgrading; !Anys.flow_first; !loads ] in
+    let dynamic (u : unit_) = List.exists (fun t -> Hashtbl.mem t u.cname) [ Types.mixed_mods; Types.dynamic_mods; Types.marked_mods ] in
     List.iter (fun (u : unit_) ->
         match List.find_opt (List.memq u) cycles with
         | None ->
@@ -3892,6 +3897,9 @@ and load_program_once ~first ~again ~project source : program =
                 | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
                 | None -> acc)
               | Mod _ -> acc) u.names [] in
+          if !Implicit.active then
+            Unchanged.note ~path:u.path ~cname:u.cname ~tree:u.ast ~deps:(List.map cname_of u.deps) ~state
+              (if dynamic u then None else Some (fun () -> Infer.is_settled u.ast));
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.ast in
           Hashtbl.replace mod_private u.cname m.private_names;

@@ -17614,6 +17614,67 @@ let one_name (cls : cls) =
         error m.mloc "the %s %s of %s has the name of a field of its base class %s%s: not supported yet (%s)" what m.mname cls.cname o.cname line
           (if what = "property" then Printf.sprintf "make it a property of %s too" o.cname else "give one of them another name")) cls.methods
 
+(* What the check of a body must leave as it was, for a later run of the inference to be without it (Unchanged): besides what an
+   instance must (reuse_mark), what is told, noted and asked for. (Not what is kept by an id or a site's number, exception_sites and the
+   like: no other body reads it, and the check that counts starts them again.) *)
+let quiet_mark () =
+  ( reuse_mark (),
+    (!Implicit.order, !Implicit.hints, !Implicit.postponed, !Implicit.unseen, !Syntax.Diag.warnings, !Anys.failures, !Anys.new_, !reflect_checks),
+    (!Types.protocol_instances, !Decl.protocol_calls, !Decl.named_protocols, !all_classes, !Implicit.passing),
+    (* (what is made once and then used by all) *)
+    (!Cdata_check.classes, !ne_defaults, !bridges, !Decl.default_trampolines, !Decl.made_of_named, !generic_field_sites, !field_defaults, !same_name),
+    [| Bool.to_int !Types.identity_asked; Bool.to_int !Types.tuples_made; Bool.to_int !Types.typed_takes; Bool.to_int !Anys.imports_asked;
+       Bool.to_int !Class_consts.slices; Bool.to_int !Hold.any_text; Bool.to_int !Hold.any_spread; Hashtbl.length Stdmods.externs;
+       Hashtbl.length read_called; Hashtbl.length used_up; Hashtbl.length Decl.type_is; Hashtbl.length Decl.makers; Hashtbl.length Stubs.unusable;
+       Hashtbl.length Whose.given; Hashtbl.length Whose.proofs; Hashtbl.length Dynamic.gives_more; Hashtbl.length Syntax.Twins.wanted;
+       Hashtbl.length read_failed; Hashtbl.length Anys.added; Hashtbl.length Anys.reached; Hashtbl.length Implicit.placeholders;
+       Hashtbl.length Implicit.called; Hashtbl.length Implicit.partial_res; Hashtbl.length Implicit.ret_guess; !Implicit.left_out;
+       Hashtbl.length read_only |] )
+
+let same_quiet (m, (a1, a2, a3, a4, a5, a6, a7, a8), (b1, b2, b3, b4, b5), (c1, c2, c3, c4, c5, c6, c7, c8), x)
+    (m', (a1', a2', a3', a4', a5', a6', a7', a8'), (b1', b2', b3', b4', b5'), (c1', c2', c3', c4', c5', c6', c7', c8'), x') =
+  same_mark m m' && a1 == a1' && a2 == a2' && a3 == a3' && a4 == a4' && a5 == a5' && a6 == a6' && a7 == a7' && a8 == a8'
+  && b1 == b1' && b2 == b2' && b3 == b3' && b4 == b4' && b5 == b5'
+  && c1 == c1' && c2 == c2' && c3 == c3' && c4 == c4' && c5 == c5' && c6 == c6' && c7 == c7' && c8 == c8' && x = x'
+
+(* Whether the classes of C types that there were when a body passed, which a load makes when it first comes to each, have been made in this one *)
+let made_again =
+  let last = ref ([], [], true) in
+  fun (then_ : (string * cls * Cdata_check.data) list) ->
+    let now = !Cdata_check.classes in
+    let a, b, r = !last in
+    if a == then_ && b == now then r
+    else begin
+      let r = then_ == now || List.for_all (fun (k, _, _) -> List.exists (fun (k', _, _) -> k = k') now) then_ in
+      last := (then_, now, r); r
+    end
+
+(* [check ()], which checks the body of the function or method [name] of the module [md], defined at [loc]: not where the inference
+   runs and one of its runs before found that it leaves nothing behind but numbers (Unchanged), which are counted as if it were *)
+let checked_once md name loc check =
+  match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
+  | None -> check ()
+  | Some stamp ->
+    let from = reuse_counters () in
+    let watched () =
+      let mark = quiet_mark () in
+      let fr = Implicit.push_frame () in
+      Fun.protect ~finally:(fun () -> Implicit.pop_frame fr) check;
+      if same_quiet mark (quiet_mark ()) && Hashtbl.length fr.reads = 0 && fr.fcalled = [] && fr.ffields = [] && fr.fdone = [] then
+        Some { Unchanged.counted = Array.map2 ( - ) (reuse_counters ()) from; made = !Cdata_check.classes }
+      else None in
+    match Option.bind (Hashtbl.find_opt Unchanged.passed (stamp, name, loc)) (fun p -> if made_again p.Unchanged.made then Some p.counted else None) with
+    | Some counted when Lazy.force Unchanged.verified ->
+      if Option.map (fun p -> p.Unchanged.counted) (watched ()) <> Some counted then
+        prerr_endline (Printf.sprintf "%s:%d: internal error: the check of %s.%s is not as it was in the run before" !Syntax.Diag.file loc.line md name)
+    | Some counted ->
+      set_counters (Array.map2 ( + ) from counted);
+      Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
+          let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
+          check ();
+          set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures)
+    | None -> Option.iter (Hashtbl.replace Unchanged.passed (stamp, name, loc)) (watched ())
+
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
@@ -17659,7 +17720,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
             (* (one that overrides another's, or is overridden, is never left out: the other would run for it) *)
             let rec below (k : cls) = List.exists (fun (d : cls) -> List.exists (fun (o : meth) -> o.mname = m.mname) d.methods || below d) (generic_of k).subclasses in
             let alone = Option.bind cls.base (fun b -> find_method b m.mname) = None && not (below cls) in
-            root @@ fun () ->
+            checked_once cls.cmod (cls.cname ^ "." ^ m.mname) m.mloc @@ fun () -> root @@ fun () ->
             match if m.mname = Eq_object.name then Eq_object.checked cls m (fun body -> check_method menv cls { m with mast = { m.mast with body } }) else if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
             | Some b -> m.mbody <- b
             | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
@@ -17677,14 +17738,18 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
       let cls_enum = List.assq_opt fn class_methods in
       let saved_cls = Hashtbl.find_opt menv.globals "cls" in
       Option.iter (fun en -> Hashtbl.replace menv.globals "cls" (GEnum en)) cls_enum;
-      let body = Fun.protect ~finally:(fun () ->
+      let () = Fun.protect ~finally:(fun () ->
           if cls_enum <> None then
             match saved_cls with Some g -> Hashtbl.replace menv.globals "cls" g | None -> Hashtbl.remove menv.globals "cls")
           (fun () ->
-             let body = ref [] in
-             if not (implicit_func fn) then root (fun () -> body := Option.value (read_alternative fn.fmod fn.name fn.floc_ (fun () -> check_function menv fn)) ~default:[]);
-             !body) in
-      fn.body <- body;
+             if implicit_func fn then fn.body <- []
+             else begin
+               let check () =
+                 fn.body <- [];
+                 root (fun () -> fn.body <- Option.value (read_alternative fn.fmod fn.name fn.floc_ (fun () -> check_function menv fn)) ~default:[]) in
+               (* (`cls` is another name in another function) *)
+               if cls_enum = None then checked_once fn.fmod fn.name fn.floc_ check else check ()
+             end) in
       closures := !closures @ List.map (fun c -> (c, fn)) mctx.closures;
       mctx.closures <- []) funcs;
   (* an inference run's roots: the implicit templates whose parameters are all written (main,
@@ -18190,12 +18255,14 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         if (match init with Some i -> f != i | None -> true) && first_visit (func_key f) then begin
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
+          Unchanged.ask f.fmod f.name f.floc_;
           follow who f.fmod f.body
         end
       and meth (m : meth) =
         if first_visit (meth_key m) then begin
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
+          Unchanged.ask m.mcls.cmod (m.mcls.cname ^ "." ^ m.mname) m.mloc;
           follow who m.mcls.cmod m.mbody;
           (* a dataclass's generated __init__ runs its __post_init__ *)
           if is_dinit m then Option.iter meth (find_method m.mcls "__post_init__");

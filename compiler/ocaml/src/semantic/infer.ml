@@ -155,6 +155,11 @@ let has_gaps (units : unit_in list) =
         | _ -> List.exists body (W.blocks s)) b in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
 
+(* Whether what the module [m] declares waits for no record (Unchanged) *)
+let is_settled (m : A.module_) =
+  not (Unchanged.declares_gaps ~constrained:constrained_fields
+         ~empty:(fun v -> is_empty_value v || (match v.desc with A.Constant A.None_ | A.Lambda _ -> true | _ -> false)) m)
+
 (* -- the functions of the program ---------------------------------------------------------- *)
 
 type fn_info = { ikey : string; iu : unit_in; istmt : A.stmt; idef : A.funcdef; iqual : string; imethod : bool; icls : string option }

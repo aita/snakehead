@@ -1116,6 +1116,13 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
   `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
   hint-stripped corpus and `tests/cases`, and generated programs.
+- **Bodies left out of a run**. What a run makes of a function whose types are written is thrown away: the check that counts comes after
+  the last run. So a body is checked in one run and in none after it, of this load of the program or of a later one, where its module and
+  those it imports leave no hint out and are no dynamic modules, and where that check left nothing behind but numbers: no warning,
+  no record read, no instance of a generic class (`Check.checked_once`, `Unchanged`). In practice those are the standard library's.
+  The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then. The check that
+  counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
+  checked program (`snakehead hir`); `=verify` checks them too and tells of one that was not as before.
 - **Records settled within a run**. A record that a run settles was read before, when it was not
   known: by the function whose local it is, or by those that read the field. A run knows who read each
   (`Implicit.readers`) and who called whom (`inst.callers`), so it does not start over: what read

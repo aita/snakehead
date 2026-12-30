@@ -142,6 +142,8 @@ JOBS = [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
             "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+        # (a part of them: the rest every night)
+        py("tests/check_again_test.py", "--shard", "1/20"),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -153,6 +155,7 @@ JOBS = [
     Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
+        py("tests/check_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
