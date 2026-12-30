@@ -193,6 +193,8 @@ UNTYPED = {
     ("tests/cases/flow_function_fields.py", "Task.run"): "what its function takes",
     ("tests/cases/dynamic_bool_in_union.py", "many"): "vs, a *vs that no call is seen to give",
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
+    **{("tests/cases/generic_base_override_bare.py", f): "the hints of a generic class's method, with the base's arguments given" for f in ("Numbers._put", "Own.shown", "Texts._put")},
+    ("tests/cases/std_sqlite3_many.py", "$init"): "tuples of narrower items than the type they go to",
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
     ("tests/cases/std_json.py", "main"): "no local",
@@ -277,6 +279,9 @@ UNTYPED = {
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
+            ("dynamic_unicode_errors.py", "lambda"), ("dynamic_unicode_errors.py", "lambda (value)"),
+            # (called through a name that another function has too, which gives None)
+            ("dynamic_optional_text_raises.py", "f"), ("dynamic_optional_text_raises.py", "f (value)"),
             ("dynamic_hints_dropped.py", "$init"), ("dynamic_log_enums.py", "same[Any]"), ("dynamic_object_identity.py", "f"),
             ("dynamic_array_ops.py", "lambda (value)"), ("dynamic_decorated_attributes.py", "lambda (value)"), ("dynamic_unbound_called.py", "lambda (value)"),
             ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
