@@ -61,6 +61,11 @@
 #include "message.hpp"
 
 namespace snakehead {
+#if defined(SNAKEHEAD_WHOLE_PAIRS)
+namespace detail {
+bool whole_pairs = (__builtin_cpu_init(), __builtin_cpu_supports("avx") != 0);
+}
+#endif
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
 namespace {

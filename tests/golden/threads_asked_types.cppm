@@ -104,7 +104,7 @@ struct World : Object {
     py::member<SmallBag> small{};
     py::member<Link> link{};
     list<std::pair<Int, Link*>> pairs{};
-    Any any{};
+    SNK_FIELD(Any) any{};
     Int ready{};
 
     // L45: def __init__(self) -> None:

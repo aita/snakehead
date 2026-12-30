@@ -4003,7 +4003,6 @@ and load_program_once ~first ~again ~project source : program =
     let shown = List.filter (fun m -> m.[0] <> '_') (List.sort_uniq compare dynamic) in
     if V.setting () = Some "off" then Some "SNAKEHEAD_VALUE_CLASSES=off"
     else if Project.has_host project || project.register <> Project.Reg_none then Some "the program has a host"
-    else if !Syntax.Threads.on then Some "the program has threads"
     else if dynamic <> [] then Some ("the program has dynamic code (" ^ String.concat ", " shown ^ ")")
     else None in
   let seen_whole = !V.enabled && (not !Anys.trial) && unseen = None in

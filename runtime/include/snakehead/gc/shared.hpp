@@ -668,6 +668,19 @@ inline constexpr LockWord lock_lent = 3;
     !defined(SNAKEHEAD_THREADS_RACY) && !defined(SNAKEHEAD_THREADS_ALONE)
 #define SNAKEHEAD_LENDS_LOCKS 1
 #endif
+/* Two words that the processor reads and writes whole (core.hpp, load_pair) */
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(__x86_64__) && defined(__GNUC__)
+#if defined(__SANITIZE_THREAD__)
+#define SNAKEHEAD_NO_WHOLE_PAIRS 1   /* (it does not look into an asm: the other way is tested then) */
+#elif defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define SNAKEHEAD_NO_WHOLE_PAIRS 1
+#endif
+#endif
+#if !defined(SNAKEHEAD_NO_WHOLE_PAIRS)
+#define SNAKEHEAD_WHOLE_PAIRS 1
+#endif
+#endif
 inline constexpr LockWord note_returns = 15;
 SNAKEHEAD_GC_INLINE std::atomic<LockWord> &lock_note(std::atomic<LockWord> &own) noexcept
 {

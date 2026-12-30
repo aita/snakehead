@@ -255,7 +255,7 @@ struct Match : Object {
     AnyStr string{};
     Int pos{};
     Int endpos{};
-    Optional<Int> lastindex{};
+    SNK_FIELD(Optional<Int>) lastindex{};
     std::int64_t _begin{};
     std::int64_t _start{};
     std::int64_t _end{};

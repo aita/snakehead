@@ -26,6 +26,7 @@ module;
 
 #include <tuple>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module functools;
 

@@ -89,7 +89,7 @@ struct Random : Object {
     static const py::Descriptor descriptor;
     list<std::uint32_t> _state{};
     Int _index{};
-    Any gauss_next{};
+    SNK_FIELD(Any) gauss_next{};
 
     SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
 

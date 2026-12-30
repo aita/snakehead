@@ -1005,3 +1005,34 @@ With nothing shared the times are the same. `tiles` gains little: five of its se
 **Tested:** `tests/cases/threads_noted.py` changes a list under a loop that reads it: by a call, through another name, by another thread, alone and beside others, and with collections in between. Without either
 count of this thread's own changes it fails, and without the first look at the stamp. Without the second it does not: a slot is written once in an operation, so what is read too early is there at its end;
 the look stays, as for every read of section 10.
+
+## 16. A field of several words
+
+**The question.** A tuple, a union or a class held by value in a field of a shared object was read and written under the object's lock, two atomic read-modify-writes each time. `churn` with
+its `Vec` as a frozen dataclass took 335 us a frame for the 82 of an object, though without threads it takes 13 for 26.
+
+**Built** (`core.hpp`, "a field of several words"):
+
+- *Two words side by side* at an address that 16 divides are read and written whole by one `movaps` on x86-64 with AVX, as Intel's and AMD's manuals promise. Such a field takes no lock, and nobody asks whether the
+  object is shared. `field_align` puts it at such an address, in the classes whose objects may be shared. While a cycle marks, a store takes the lock as before, to shade what goes out, and
+  writes with the same instruction, as readers take no lock.
+- *Any other number of words*, and two where the processor or the compiler has no such instruction: written under the lock, word by word, and read as in section 10, by the count beside the lock.
+- *Module variables and closures' cells* of several words, and elements of containers, are as they were.
+
+*What a program may see.* As before, never a part of one store and a part of another. In what order two threads see each other's stores to different fields is now that of a field of one word (release and
+acquire); the lock's operations gave more on x86-64. In CPython these values are references, and so fields of one word.
+
+**Classes held by value in a program with threads** (value-classes.md) were none. Now those are whose objects are nowhere but in locals and parameters, and of the others those of one word, or of two that are held
+by fields, locals, parameters and results alone: not by a container, a module variable or a cell, nor as one of several types.
+
+**Measured.** `churn` as a program of its own, all its data shared and a second thread alive, microseconds a frame, in the middle and on average (clang 18, `--release`):
+
+| | one thread | shared, a second thread |
+|---|---|---|
+| `Vec` an object | 21.6, 33 | 59.5, 93 |
+| `Vec` a value | 10.2, 12.5 | 29.5, 42 |
+
+(A program with a host, as those of `bench/host_frames`, has no ordinary class held by value; there a frozen dataclass takes 38 us.)
+
+**Tested:** `tests/cases/threads_values.py`: two threads that write fields of two, three and four words, at odd and even places, and two that read them. With the pair written in two stores, or without the second look at the
+count, each run fails. ThreadSanitizer does not look into the instruction, so under it a pair goes the other way.

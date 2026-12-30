@@ -274,7 +274,7 @@ struct State : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Program> program{};
-    Any text{};
+    SNK_FIELD(Any) text{};
     std::int64_t begin{};
     std::int64_t start{};
     std::int64_t end{};

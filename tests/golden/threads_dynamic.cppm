@@ -29,7 +29,7 @@ export namespace snk::threads_dynamic {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any value{};
+    SNK_FIELD(Any) value{};
     list<Any> items{};
     dict<str, Any> table{};
     str name{};

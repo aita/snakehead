@@ -403,7 +403,8 @@ namespace detail {
 // which holds only while no class of T is more aligned than Object: what the assertion keeps.
 template <class T>
 inline constexpr std::size_t object_offset = [] {
-    static_assert(alignof(T) == alignof(Object),
+    // (16: field_align, on 64-bit targets, where a cell is 16-aligned and the header after a vtable pointer at 8 all the same)
+    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == snakehead::gc::alignment),
                   "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
     return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
 }();
@@ -1348,27 +1349,115 @@ SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
 }
 }  // namespace detail
 namespace detail {
-// A field of several words of an object that another thread may reach: under its lock. (Apart: in place, the lock's two
-// ends at each access keep the C++ compiler from inlining the function around them.)
+// -- a field of several words of an object that another thread may reach (docs/design/threads-gc.md section 16)
+//
+// Two words side by side at an address that 16 divides are read and written whole by one instruction, on x86-64 with AVX (Intel's and
+// AMD's manuals promise it): such a field needs no lock and no question whether it is shared. Another is written under the object's
+// lock, word by word, and read without it: the count beside the lock says whether the words are of one moment (section 10).
+template <class T>
+inline constexpr bool in_words = sizeof(void*) == 8 && sizeof(T) % 8 == 0 && alignof(T) >= 8 && !one_word<T> && std::is_trivially_copy_constructible_v<T>;
+#if defined(SNAKEHEAD_WHOLE_PAIRS)
+template <class T>
+inline constexpr bool is_pair = in_words<T> && sizeof(T) == 16;
+extern bool whole_pairs;   // core.cpp: whether the processor has AVX (set before main, so before any second thread)
+using PairWord [[gnu::vector_size(16), gnu::may_alias]] = long long;
+template <class T>
+SNAKEHEAD_INLINE bool whole_pair(const T& f) noexcept
+{
+    return whole_pairs && reinterpret_cast<std::uintptr_t>(&f) % 16 == 0;
+}
+template <class T>
+SNAKEHEAD_INLINE T load_pair(const T& f) noexcept
+{
+    PairWord w;
+    __asm__ __volatile__("movaps %1, %0" : "=x"(w) : "m"(reinterpret_cast<const PairWord&>(f)));
+    std::atomic_signal_fence(std::memory_order_acquire);   // (the processor keeps a load before those after it)
+    alignas(T) unsigned char bytes[sizeof(T)];
+    std::memcpy(bytes, &w, sizeof(T));
+    return *std::launder(reinterpret_cast<const T*>(bytes));
+}
+template <class T>
+SNAKEHEAD_INLINE void store_pair(T& f, const T& v) noexcept
+{
+    PairWord w;
+    std::memcpy(&w, static_cast<const void*>(&v), sizeof(T));
+    std::atomic_signal_fence(std::memory_order_release);
+    __asm__ __volatile__("movaps %1, %0" : "=m"(reinterpret_cast<PairWord&>(f)) : "x"(w));
+}
+#else
+template <class T>
+inline constexpr bool is_pair = false;
+#endif
+// A value written where others may read it without the lock, which is held
+template <class T>
+SNAKEHEAD_INLINE void write_field(T& f, T v) noexcept
+{
+#if defined(SNAKEHEAD_WHOLE_PAIRS)
+    if constexpr (is_pair<T>)
+        if (whole_pair(f)) {
+            store_pair(f, v);
+            return;
+        }
+#endif
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (in_words<T>) {
+        std::uint64_t words[sizeof(T) / 8];
+        std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
+        for (std::size_t k = 0; k < sizeof(T) / 8; ++k)
+            word_ref(reinterpret_cast<std::uint64_t*>(&f)[k]).store(words[k], std::memory_order_release);
+        return;
+    }
+#endif
+    f = std::move(v);
+}
+// (Apart: in place, the lock's two ends at each access keep the C++ compiler from inlining the function around them.)
 template <class T>
 SNAKEHEAD_NOINLINE T load_apart(const T& f) noexcept
 {
-    const Locked hold(&f);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (in_words<T>) {
+        if (snakehead::gc::one_thread_left())
+            return f;
+        if (const std::atomic<LockWord>* const lock = lock_of(&f)) {
+            alignas(T) std::uint64_t words[sizeof(T) / 8];
+            for (int tries = 0; tries < 12; ++tries) {
+                if (tries > 0) [[unlikely]]
+                    read_again_after(tries);
+                const LockWord before = lock->load(std::memory_order_acquire);
+                if ((before & lock_state) != lock_free)
+                    continue;
+                for (std::size_t k = 0; k < sizeof(T) / 8; ++k)
+                    words[k] = word_ref(const_cast<std::uint64_t&>(reinterpret_cast<const std::uint64_t*>(&f)[k])).load(std::memory_order_acquire);
+                if (lock->load(std::memory_order_relaxed) == before)
+                    return *std::launder(reinterpret_cast<const T*>(words));
+            }
+        }
+    }
+#endif
+    const LockedRead hold(&f);
     return f;
 }
 template <class T>
 SNAKEHEAD_NOINLINE void store_apart(T& f, T v) noexcept
 {
     const LockedWrite hold(&f);
-    f = std::move(v);
+    write_field(f, std::move(v));
 }
 }  // namespace detail
+// The alignment of a field of type T in a class whose objects threads may share
+template <class T>
+inline constexpr std::size_t field_align = detail::is_pair<T> ? 16 : alignof(T);
 template <class T>
 SNAKEHEAD_INLINE T load(const T& f) noexcept
 {
     if constexpr (detail::one_word<T>) {
         return detail::load_word(f);
     } else {
+#if defined(SNAKEHEAD_WHOLE_PAIRS)
+        if constexpr (detail::is_pair<T>)
+            if (detail::whole_pair(f)) [[likely]]
+                return detail::load_pair(f);
+#endif
         if (detail::shared_now(&f)) [[unlikely]]
             return detail::load_apart(f);
         return f;
@@ -1387,6 +1476,14 @@ SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
+#if defined(SNAKEHEAD_WHOLE_PAIRS)
+        // (while a cycle marks what goes out has to be shaded, with the tracers kept out: below)
+        if constexpr (detail::is_pair<T>)
+            if (detail::whole_pair(f) && !snakehead::gc::shared_mark_under_way()) [[likely]] {
+                detail::store_pair(f, v);
+                return;
+            }
+#endif
         if (detail::shared_now(&f)) [[unlikely]]
             detail::store_apart(f, std::move(v));
         else

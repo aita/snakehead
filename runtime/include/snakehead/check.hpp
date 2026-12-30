@@ -44,6 +44,8 @@
 #else
 #define SNK_SMALL
 #endif
+// A field of several words in a class whose objects threads may share (snakehead::field_align): its type
+#define SNK_FIELD(...) alignas(snakehead::field_align<__VA_ARGS__>) __VA_ARGS__
 
 // The traceback entry of this frame, at a Python line: none in a library frame (snk_fn_ null),
 // decided per function at compile time (snk_named_, and not snk_fn_ != nullptr: GCC finds that no

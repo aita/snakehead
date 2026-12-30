@@ -1337,6 +1337,14 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | _ when c.value -> C.NoInit
         | _ -> C.Brace [] in
       let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
+      (* (two words side by side, which some processors read and write whole: snakehead::field_align) *)
+      let ty = match base_ty f.fty with
+        | (TTuple _ | TUnion _ | TOptional _ | TMaybe _ | TAny | TClass { value = true; _ })
+          when Syntax.Threads.atomic () && Syntax.Threads.atomic_fields () && not c.value
+               && not (Semantic.Thread_types.own_field (TClass c) f) && not (String.ends_with ~suffix:"*" ty) && not (String.starts_with ~prefix:"snakehead::member<" ty) ->
+          uses_tests := true;
+          Printf.sprintf "SNK_FIELD(%s)" ty
+        | _ -> ty in
       C.MField (ty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in

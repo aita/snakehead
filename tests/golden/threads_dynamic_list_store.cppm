@@ -30,7 +30,7 @@ export namespace snk::threads_dynamic_list_store {
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    SNK_FIELD(Any) n{};
     list<Any> pad{};
     Any dyn_attrs_{};
 

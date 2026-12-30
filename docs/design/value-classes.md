@@ -42,7 +42,7 @@ be checked again and again).
 
 | Asked of the class | Because |
 |---|---|
-| of a module of the program itself, in a program that the compiler sees whole: a main program, no host API, no `register`, not `@export`ed, no dynamic module, no threads, not the REPL, not an image for the VM | a host, `Any` or an unseen module may store a field, compare by identity or derive a class. `stdlib/`'s objects are in a cache that programs share |
+| of a module of the program itself, in a program that the compiler sees whole: a main program, no host API, no `register`, not `@export`ed, no dynamic module, not the REPL, not an image for the VM | a host, `Any` or an unseen module may store a field, compare by identity or derive a class. `stdlib/`'s objects are in a cache that programs share |
 | no base, no subclass, no decorator, no keyword, no type parameters | virtual calls, and an object that is more than its static type says |
 | nothing in its body but methods, a docstring and bare annotations | class attributes are objects of the class's own |
 | none of `__new__`, `__del__`, `__setattr__`, `__delattr__`, `__getattr__`, `__getattribute__`, `__init_subclass__`, `__slots__`, `__dict__`, `__weakref__`, `__post_init__`, `__match_args__` | each sees the object, or its end |
@@ -101,6 +101,9 @@ a recursion they are within 15% of each other.
 So: **up to 32 bytes** a class is a value. **From 33 to 64 bytes** only if its objects are nowhere but in locals and parameters: no container,
 field, module variable or result has its type (`Ray` and `Plane`, 48 bytes, are such). **Above**, never. The loss that is accepted: a function that
 only gives back objects it was given takes 1.6 to 1.8 times as long.
+
+**In a program with threads** a value of several words in a place that threads share takes more care than a reference (threads-gc.md section 16). There a class past 8 bytes is a value if its objects are
+in locals and parameters alone, or if it has 16 bytes and they are in fields and results besides; not where a container, a module variable or a closure's cell holds them.
 
 **On whole programs**, each program of the corpus and of `bench/` that has such a class, 60 of them, built with `--release` with and
 without this, instructions with cachegrind (starting takes 2.05M of each): none takes more than 300 instructions more. The largest gains are

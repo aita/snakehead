@@ -237,6 +237,12 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
     (* the classes that something else than a local or a parameter holds: too much to copy past 32 bytes *)
     let held : (string * string, string * A.loc) Hashtbl.t = Hashtbl.create 8 in
     let holds loc t = List.iter (fun c -> if not (Hashtbl.mem held (key c)) then Hashtbl.replace held (key c) (!cur_mod, loc)) (List.filter is_live (named t)) in
+    (* in a program with threads: those in a container, in a module variable, in a cell that functions share, or as one of a field's
+       several types. Such a place may be another thread's as well, and a value of several words there is read and written with
+       more care than a reference (snakehead::load) *)
+    let loose : (string * string, string * A.loc) Hashtbl.t = Hashtbl.create 8 in
+    let loosely loc t = List.iter (fun c -> if not (Hashtbl.mem loose (key c)) then Hashtbl.replace loose (key c) (!cur_mod, loc)) (List.filter is_live (named t)) in
+    let holds loc t = (match t with TClass _ -> () | t -> loosely loc t); holds loc t in
     let holds_items loc t = match t with TClass _ | TOptional (TClass _) -> () | t -> holds loc t in
 
     let rec expr (x : expr) =
@@ -318,7 +324,9 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
       List.iter expr (stmt_exprs s);
       List.iter block (stmt_blocks s)
 
-    and var l (v : var) = if v.vglobal <> None then holds l v.vty else holds_items l v.vty in
+    and var l (v : var) =
+      if v.vglobal <> None || v.boxed then loosely l v.vty;
+      if v.vglobal <> None then holds l v.vty else holds_items l v.vty in
 
     let signature l (g : signature) =
       holds l g.ret;
@@ -377,7 +385,13 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
             else if size > 32 then
               match Hashtbl.find_opt held k with
               | Some at -> drop (Some at) (Printf.sprintf "it has %d bytes, more than 32, and is held by more than locals and parameters" size) c
-              | None -> ()) (all ());
+              | None -> ()
+            else if !Syntax.Threads.on && size > 8 then
+              match (Hashtbl.find_opt loose k, Hashtbl.find_opt held k) with
+              | Some at, _ -> drop (Some at) (Printf.sprintf "the program has threads, and a container or a variable that they may share holds it, of %d bytes" size) c
+              | None, Some at when size <> 16 ->
+                drop (Some at) (Printf.sprintf "the program has threads, it has %d bytes, not 16, and is held by more than locals and parameters" size) c
+              | _ -> ()) (all ());
       (* a frozen dataclass that must stay an object, and would be a value by its fields alone *)
       List.iter (fun (c : cls) ->
           if not (is_live c) && List.for_all (fun (f : field) -> value_field f.fty) c.fields then

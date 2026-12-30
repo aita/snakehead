@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-44 26 class CacheInfo(NamedTuple):
+45 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:

@@ -28,8 +28,8 @@ export namespace snk::threads_setattr_names {
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
-    Any b{};
+    SNK_FIELD(Any) a{};
+    SNK_FIELD(Any) b{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self):

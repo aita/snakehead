@@ -245,7 +245,7 @@ struct CapturedLater : Object {
 struct Later : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    fn<Int()> then{};
+    SNK_FIELD(fn<Int()>) then{};
 
     // L103: def __init__(self) -> None:
     SNK_SMALL void init_();

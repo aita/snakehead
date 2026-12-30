@@ -549,11 +549,11 @@ struct SubprocessError : Exception {
 struct TimeoutExpired : SubprocessError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<list<str>, str> cmd{};
+    SNK_FIELD(std::variant<list<str>, str>) cmd{};
     double timeout{};
-    std::variant<double, Int> _seconds{};
-    std::variant<bytes, str, std::monostate> output{};
-    std::variant<bytes, str, std::monostate> stderr_{};
+    SNK_FIELD(std::variant<double, Int>) _seconds{};
+    SNK_FIELD(std::variant<bytes, str, std::monostate>) output{};
+    SNK_FIELD(std::variant<bytes, str, std::monostate>) stderr_{};
 
     // L129: def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr:
     //         _Output = None) -> None:
@@ -680,9 +680,9 @@ template <class T>
 struct Popen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<list<str>, str> args{};
+    SNK_FIELD(std::variant<list<str>, str>) args{};
     Int pid{};
-    Optional<Int> returncode{};
+    SNK_FIELD(Optional<Int>) returncode{};
     str encoding{};
     str errors{};
     double _sigint_wait_secs{};

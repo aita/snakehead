@@ -28,9 +28,9 @@ export namespace snk::threads_dynamic_places {
 struct snk_h_type_A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any pad{};
-    Any n{};
-    Any k{};
+    SNK_FIELD(Any) pad{};
+    SNK_FIELD(Any) n{};
+    SNK_FIELD(Any) k{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self, n):
@@ -52,8 +52,8 @@ struct snk_h_type_A : Object {
 struct snk_h_type_B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any k{};
-    Any n{};
+    SNK_FIELD(Any) k{};
+    SNK_FIELD(Any) n{};
     Any dyn_attrs_{};
 
     // L25: def __init__(self, n):
@@ -78,7 +78,7 @@ struct snk_h_type_C : Object {
     std::int64_t one{};
     std::int64_t two{};
     std::int64_t three{};
-    Any n{};
+    SNK_FIELD(Any) n{};
     Any dyn_attrs_{};
 
     // L42: def __init__(self, n):
