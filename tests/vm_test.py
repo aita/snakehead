@@ -24,6 +24,7 @@ import argparse
 import ast
 import os
 import re
+import signal
 import statistics
 import subprocess
 import sys
@@ -68,6 +69,7 @@ def last_line(text: str) -> str:
 CORPUS_KNOWN: set[str] = {
     "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
     "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
+    "dyntyped_refusals",   # a tuple put into a list[tuple[int, int]]: a TypeError that says it is not supported yet (docs/differences.md)
 }
 
 
@@ -205,6 +207,35 @@ def main(n):
 
 main(COUNT)
 """
+
+
+SLEEPER = """import time
+
+print("ready", flush=True)
+try:
+    time.sleep(20)
+except KeyboardInterrupt:
+    print("woken")
+"""
+
+
+def interrupted_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """Ctrl+C is a KeyboardInterrupt where the program is."""
+    if os.name == "nt":
+        return 0
+    (out / "sleeper.py").write_text(SLEEPER, encoding="utf-8")
+    subprocess.run([str(snakehead), "vm", "sleeper.py"], cwd=out, check=True, capture_output=True, timeout=120)
+    p = subprocess.Popen([str(shvm), str(out / "sleeper.shbc")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    assert p.stdout is not None
+    p.stdout.readline()
+    time.sleep(0.2)
+    p.send_signal(signal.SIGINT)
+    said, err = p.communicate(timeout=60)
+    if (p.returncode, said, err) != (0, "woken\n", ""):
+        print(f"FAIL Ctrl+C during time.sleep(): exit status {p.returncode}, {said!r} {err!r}")
+        return 1
+    print("ok   Ctrl+C during time.sleep()")
+    return 0
 
 
 def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -646,6 +677,8 @@ def main() -> int:
         if not args.device:
             failures += one_program_check(args.snakehead.resolve(), out)
         failures += raising_check(args.snakehead.resolve(), shvm, out)
+        if not args.device:
+            failures += interrupted_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 

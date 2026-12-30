@@ -94,7 +94,7 @@ bump: noraise; may allocate: line 73 makes an int that has no range (`i` is a mo
 swap: may raise RuntimeError, IndexError, ValueError; may allocate: line 78 allocates a Counter object (it escapes: stored in a field at line 78)
 replace: noraise; may allocate: line 83 allocates a list
 drop: noraise; noalloc
-truth: may raise ValueError; may allocate: line 96 allocates a str
+truth: may raise ValueError, OverflowError; may allocate: line 96 allocates a str
 get: noraise; noalloc
 once: may raise ValueError, RuntimeError, IndexError; may allocate: line 109 calls Holder.__init__, which allocates a V object (it escapes: stored in a field at line 45) (line 45)
 plain: may raise ValueError, RuntimeError, KeyError, OverflowError, IndexError; may allocate: line 126 calls V.__add__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 13)

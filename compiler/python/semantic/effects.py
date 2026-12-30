@@ -840,8 +840,8 @@ class Effects:
                 return self.err("AttributeError")
             case "snakehead::int_text":  # past 4300 digits it leaves at once
                 return []
-            case "snakehead::len_result":  # a negative __len__
-                return self.err("ValueError")
+            case "snakehead::len_result":  # a negative __len__, one past 64 bits
+                return self.err("ValueError", "OverflowError")
             case "snakehead::delitem_u64" | "popitem" | "snakehead::key_check" | "snakehead::del_key":
                 return self.err("KeyError")
             case "snakehead::free_var":

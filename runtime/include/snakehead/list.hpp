@@ -2221,11 +2221,14 @@ SNAKEHEAD_INLINE tuple_of<T> to_tuple(const list<T>& xs)
 // row 6)
 double list_fsum(const list<double>& xs, double start);
 
-// len(o) of an object: what its __len__ gave, which CPython refuses below 0.
+// len(o) of an object: what its __len__ gave, which CPython refuses below 0 and past 64 bits.
 SNAKEHEAD_INLINE Int len_result(Int n)
 {
+    std::int64_t fits;
     if (n < Int(0)) [[unlikely]]
         raise_kind(FaultKind::ValueError, "__len__() should return >= 0");
+    else
+        (void)detail::count_fits(n, fits);
     return n;
 }
 

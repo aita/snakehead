@@ -529,7 +529,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::dyn::own_list" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
-  | "snakehead::len_result" -> [ value_error ]   (* a negative __len__ *)
+  | "snakehead::len_result" -> [ value_error; overflow ]   (* a negative __len__, one past 64 bits *)
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
