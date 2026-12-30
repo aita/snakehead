@@ -26,3 +26,5 @@ def main():
     attempt("words", lambda: api.total(api.words()))
     attempt("words, as objects", lambda: api.texts(api.words()))
     attempt("a list", lambda: api.total([1, 2]))
+    attempt("map", lambda: api.mapped([1, 2], lambda x: f"<{x}>"))
+    attempt("filter", lambda: api.kept([1, 2], lambda x: x == 1))

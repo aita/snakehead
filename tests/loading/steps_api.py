@@ -1,7 +1,7 @@
 """Typed functions that take iterators."""
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 
 class Shape:
@@ -27,6 +27,14 @@ def corners(shapes: Iterator[Shape]) -> int:
 
 def texts(xs: Iterator[object]) -> str:
     return ",".join(x if isinstance(x, str) else "?" for x in xs)
+
+
+def mapped(xs: list[int], f: Callable[[int], str]) -> list[str]:
+    return list(map(f, xs))
+
+
+def kept(xs: list[int], f: Callable[[int], bool]) -> list[int]:
+    return list(filter(f, xs))
 
 
 def numbers(n: int) -> Iterator[int]:

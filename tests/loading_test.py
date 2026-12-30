@@ -90,6 +90,8 @@ floats TypeError expected Iterator[int], got generator
 words TypeError expected Iterator[int], got generator
 words, as objects TypeError expected Iterator[Any], got generator
 a list TypeError expected Iterator[int], got list
+map TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
+filter TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
     "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_bool_in_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",

@@ -135,7 +135,7 @@ CPython runs the same files, from `greet.py`.
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
   - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
+  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)` or `map()`.
 - **An iterator given to the program's typed code** on the VM has to yield what the hint says: `Iterator[int]` takes a generator of the program's own, and
   one written in dynamic code, whose values can be of any type, is a `TypeError` (give a `list[int]`, whose items are converted).
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
