@@ -166,43 +166,43 @@ file dynamic_below_dict_raw.cppm dynamic_below_dict_raw.py
 61 9 class G(dict):
 75 22 class Low(D):
 file dynamic_below_dict_raw.impl.cpp dynamic_below_dict_raw.py
-29 5 def __getitem__(self, k): return "own"
-f 30 34 5 __getitem__
-37 4 class D(dict):
-49 7 def __getitem__(self, k): return "own"
-f 50 54 7 __getitem__
-57 8 def keys(self): return ["q"]
-f 58 62 8 keys
-65 6 class Ks(dict):
-78 10 def get(self, k, default=None): return "got"
-f 79 83 10 get
-86 9 class G(dict):
-98 22 class Low(D):
-110 11 def f(**kw): return kw
-f 111 116 11 f
-119 12 def m(v):
-125 13 match v:
-130 14 case {"a": x, **rest}: return x, rest
-166 15 return None
-f 120 167 12 m
-170 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-189 0 
-193 16 for c in (D, Ks, G):
-200 17 d = c(a=1, b=2)
-206 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-g 218
-219 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-237 19 e = {}; e.update(d); out.append(e)
-247 20 n = c(); n.update(d); out.append(sorted(n.items()))
-265 21 print(c.__name__, out)
-273 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
-f 171 296 1 <module>
-300 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 376
-377 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 392
-393 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 395
-396 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 411
-412 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+30 5 def __getitem__(self, k): return "own"
+f 31 35 5 __getitem__
+38 4 class D(dict):
+50 7 def __getitem__(self, k): return "own"
+f 51 55 7 __getitem__
+58 8 def keys(self): return ["q"]
+f 59 63 8 keys
+66 6 class Ks(dict):
+79 10 def get(self, k, default=None): return "got"
+f 80 84 10 get
+87 9 class G(dict):
+99 22 class Low(D):
+111 11 def f(**kw): return kw
+f 112 117 11 f
+120 12 def m(v):
+126 13 match v:
+131 14 case {"a": x, **rest}: return x, rest
+216 15 return None
+f 121 217 12 m
+220 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+239 0 
+243 16 for c in (D, Ks, G):
+250 17 d = c(a=1, b=2)
+256 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+g 268
+269 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+287 19 e = {}; e.update(d); out.append(e)
+297 20 n = c(); n.update(d); out.append(sorted(n.items()))
+315 21 print(c.__name__, out)
+323 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
+f 221 346 1 <module>
+350 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 426
+427 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 442
+443 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 445
+446 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 461
+462 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""

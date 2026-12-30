@@ -35,39 +35,39 @@ f 178 185 31 poke
 226 41 items.append(Special(i))
 232 42 poke(items[0], "n" if n else "m")
 236 43 return [x.step(1) for x in items]
-f 189 243 35 base_first
-246 46 def base_last(n):
-250 47 items = []
-251 48 items.append(Special(n))
-252 49 items.append(Item(n))
-253 50 poke(items[0], "n" if n else "m")
-255 51 return [x.step(1) for x in items]
-f 247 262 46 base_last
-265 54 def siblings(n):
-269 55 items = []
-270 56 items.append(Special(n))
-271 57 items.append(Other(n))
-272 58 poke(items[1], "n" if n else "m")
-274 59 return [x.step(1) for x in items]
-f 266 281 54 siblings
-284 62 def unrelated(n):
-293 63 items = []
-298 64 items.append(Special(n))
-302 65 items.append(Apart(n))
-306 66 poke(items[1], "n" if n else "m")
-310 67 return [x.step(1) for x in items]
-f 285 325 62 unrelated
-328 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-f 329 352 1 <module>
-g 424
-425 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 427
-428 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 442
-443 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 456
-457 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 474
-475 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 477
-478 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 189 405 35 base_first
+408 46 def base_last(n):
+412 47 items = []
+413 48 items.append(Special(n))
+414 49 items.append(Item(n))
+415 50 poke(items[0], "n" if n else "m")
+417 51 return [x.step(1) for x in items]
+f 409 586 46 base_last
+589 54 def siblings(n):
+593 55 items = []
+594 56 items.append(Special(n))
+595 57 items.append(Other(n))
+596 58 poke(items[1], "n" if n else "m")
+598 59 return [x.step(1) for x in items]
+f 590 767 54 siblings
+770 62 def unrelated(n):
+779 63 items = []
+784 64 items.append(Special(n))
+788 65 items.append(Apart(n))
+792 66 poke(items[1], "n" if n else "m")
+796 67 return [x.step(1) for x in items]
+f 771 1074 62 unrelated
+1077 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 1078 1101 1 <module>
+g 1173
+1174 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 1176
+1177 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 1191
+1192 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 1205
+1206 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 1223
+1224 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 1226
+1227 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))

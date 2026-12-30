@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -864,6 +865,57 @@ Any ev(Any n, Any env)
                                         SNK_CHECK(36);
                                 py::dyn::Loop loop_2 = py::dyn::loop(tmp_40);
                                         SNK_KEEP(loop_2); SNK_CHECK_GC(36);
+                                std::int64_t at_1 = 0;
+                                while (at_1 < loop_2.quick_size()) {  SNK_GC_POLL(36);
+                                    bool more_1 = false;
+                                    while (!more_1) {
+                                        const std::int64_t end_2 =
+                                                py::range_block_end(at_1, loop_2.quick_size(), 1);
+                                        Any item36 = {};
+                                        std::int64_t i_2 = at_1;
+                                        for (; i_2 < end_2; i_2++) {
+                                            const Any item36_2 = loop_2.quick_item(i_2);
+                                            std::int64_t size_3 = 0;
+                                            if (!py::dyn::quick_length(item36_2, size_3))
+                                                break;
+                                            if (size_3 != 2)
+                                                break;
+                                            const Any part_3 = py::dyn::quick_part(item36_2, 0);
+                                            const Any part_4 = py::dyn::quick_part(item36_2, 1);
+                                            bool is_2 = false;
+                                            if (!py::dyn::quick_eq(part_3, py::box(str("op")),
+                                                    is_2))
+                                                break;
+                                            if (is_2) {
+                                                item36 = item36_2;
+                                                continue;
+                                            }
+                                            std::int64_t n_2 = 0;
+                                            if (!py::dyn::quick_small(part_3, n_2))
+                                                break;
+                                            if (!py::dyn::quick_changing(comp_2))
+                                                break;
+                                            const std::int64_t size_4 =
+                                                    py::dyn::quick_length_of(comp_2);
+                                            std::int64_t at_3 = 0;
+                                            if (!py::quick_index(n_2, size_4, at_3))
+                                                break;
+                                            py::dyn::quick_put(comp_2, at_3, part_4);
+                                            item36 = item36_2;
+                                            continue;
+                                        }
+                                        if (i_2 != at_1) {
+                                            item36_13 = item36;
+                                        }
+                                        at_1 = i_2;
+                                        more_1 = i_2 == end_2;
+                                        break;
+                                    }
+                                    item36_13 = Any(item36_13);  SNK_KEEP(item36_13);
+                                    if (!more_1)
+                                        break;
+                                }
+                                loop_2.quick_to(at_1);
                                 while (loop_2.next(item36_13)) {
                                             SNK_KEEP(item36_13); SNK_GC_POLL(36);
                                     auto held = py::dyn::as_pair(py::dyn::unpacked(item36_13, 2));

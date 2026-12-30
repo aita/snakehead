@@ -36,6 +36,179 @@ Any Quiet::total()
     //         t += x.n
     py::dyn::Loop loop_1 = py::dyn::loop(py::box(this->_snk_held()));
             SNK_KEEP(loop_1); SNK_CHECK_GC(9);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(9);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            std::int64_t t_5 = 0;
+            if (!py::dyn::quick_small(t, t_5))
+                break;
+            Any x_5 = {};
+            std::int64_t i_3 = at_1;
+            for (; i_3 < end_3; i_3++) {
+                const std::int64_t t_6 = t_5;
+                const Any x_6 = loop_1.quick_item(i_3);
+                const py::Descriptor* type_3 = x_6.type();
+                if (type_3 == &Node::descriptor) {
+                    Node* const object_7 = py::dyn::as_a<Node>(x_6);
+                    const Any n_7 = object_7->n;
+                    std::int64_t n_8 = 0;
+                    if (!py::dyn::quick_small(n_7, n_8))
+                        break;
+                    std::int64_t n_9 = 0;
+                    if (!py::quick_add(t_6, n_8, n_9))
+                        break;
+                    t_5 = n_9;
+                    x_5 = x_6;
+                    continue;
+                }
+                if (type_3 == &Sub::descriptor) {
+                    Sub* const object_8 = py::dyn::as_a<Sub>(x_6);
+                    const Any n_10 = object_8->n;
+                    std::int64_t n_11 = 0;
+                    if (!py::dyn::quick_small(n_10, n_11))
+                        break;
+                    std::int64_t n_12 = 0;
+                    if (!py::quick_add(t_6, n_11, n_12))
+                        break;
+                    t_5 = n_12;
+                    x_5 = x_6;
+                    continue;
+                }
+                if (type_3 == &Sub2::descriptor) {
+                    Sub2* const object_9 = py::dyn::as_a<Sub2>(x_6);
+                    const Any n_13 = object_9->n;
+                    std::int64_t n_14 = 0;
+                    if (!py::dyn::quick_small(n_13, n_14))
+                        break;
+                    std::int64_t n_15 = 0;
+                    if (!py::quick_add(t_6, n_14, n_15))
+                        break;
+                    t_5 = n_15;
+                    x_5 = x_6;
+                    continue;
+                }
+                break;
+            }
+            t = py::box(Int(t_5));
+            if (i_3 != at_1) {
+                x = x_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any t_1 = t;
+            Any x_1 = {};
+            std::int64_t i_1 = at_1;
+            for (; i_1 < end_1; i_1++) {
+                const Any t_2 = t_1;
+                const Any x_2 = loop_1.quick_item(i_1);
+                const py::Descriptor* type_1 = x_2.type();
+                if (type_1 == &Node::descriptor) {
+                    Node* const object_1 = py::dyn::as_a<Node>(x_2);
+                    const Any n_1 = object_1->n;
+                    double left_1 = 0.0;
+                    double right_1 = 0.0;
+                    if (!py::dyn::quick_floats(t_2, n_1, left_1, right_1))
+                        break;
+                    const double real_1 = left_1 + right_1;
+                    t_1 = py::box(real_1);
+                    x_1 = x_2;
+                    continue;
+                }
+                if (type_1 == &Sub::descriptor) {
+                    Sub* const object_2 = py::dyn::as_a<Sub>(x_2);
+                    const Any n_2 = object_2->n;
+                    double left_2 = 0.0;
+                    double right_2 = 0.0;
+                    if (!py::dyn::quick_floats(t_2, n_2, left_2, right_2))
+                        break;
+                    const double real_2 = left_2 + right_2;
+                    t_1 = py::box(real_2);
+                    x_1 = x_2;
+                    continue;
+                }
+                if (type_1 == &Sub2::descriptor) {
+                    Sub2* const object_3 = py::dyn::as_a<Sub2>(x_2);
+                    const Any n_3 = object_3->n;
+                    double left_3 = 0.0;
+                    double right_3 = 0.0;
+                    if (!py::dyn::quick_floats(t_2, n_3, left_3, right_3))
+                        break;
+                    const double real_3 = left_3 + right_3;
+                    t_1 = py::box(real_3);
+                    x_1 = x_2;
+                    continue;
+                }
+                break;
+            }
+            t = t_1;
+            if (i_1 != at_1) {
+                x = x_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any t_3 = t;
+            Any x_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any t_4 = t_3;
+                const Any x_4 = loop_1.quick_item(i_2);
+                const py::Descriptor* type_2 = x_4.type();
+                if (type_2 == &Node::descriptor) {
+                    Node* const object_4 = py::dyn::as_a<Node>(x_4);
+                    const Any n_4 = object_4->n;
+                    Any sum_1 = {};
+                    if (!py::dyn::quick_add(t_4, n_4, sum_1))
+                        break;
+                    t_3 = sum_1;
+                    x_3 = x_4;
+                    continue;
+                }
+                if (type_2 == &Sub::descriptor) {
+                    Sub* const object_5 = py::dyn::as_a<Sub>(x_4);
+                    const Any n_5 = object_5->n;
+                    Any sum_2 = {};
+                    if (!py::dyn::quick_add(t_4, n_5, sum_2))
+                        break;
+                    t_3 = sum_2;
+                    x_3 = x_4;
+                    continue;
+                }
+                if (type_2 == &Sub2::descriptor) {
+                    Sub2* const object_6 = py::dyn::as_a<Sub2>(x_4);
+                    const Any n_6 = object_6->n;
+                    Any sum_3 = {};
+                    if (!py::dyn::quick_add(t_4, n_6, sum_3))
+                        break;
+                    t_3 = sum_3;
+                    x_3 = x_4;
+                    continue;
+                }
+                break;
+            }
+            t = t_3;
+            if (i_2 != at_1) {
+                x = x_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        t = Any(t);  SNK_KEEP(t);
+        x = Any(x);  SNK_KEEP(x);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(9);
         // L10: t += x.n
         Any tmp_1 = py::dyn::is_a<Node>(x) ? py::dyn::as_a<Node>(x)->n
@@ -431,6 +604,69 @@ void growing()
     //              q.append(Node(x.n - 1))
     py::dyn::Loop loop_1 = py::dyn::loop(py::box(q->_snk_held()));
             SNK_KEEP(loop_1); SNK_CHECK_GC(81);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(81);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any x_2 = {};
+            Any _dyn_x_81_4_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any _dyn_x_81_4_4 = loop_1.quick_item(i_2);
+                const py::Descriptor* type_2 = _dyn_x_81_4_4.type();
+                if (type_2 == &Node::descriptor) {
+                    Node* const object_4 = py::dyn::as_a<Node>(_dyn_x_81_4_4);
+                    const Any n_4 = object_4->n;
+                    bool is_4 = false;
+                    if (!py::dyn::quick_truth(n_4, is_4))
+                        break;
+                    if (is_4)
+                        break;
+                    x_2 = _dyn_x_81_4_4;
+                    _dyn_x_81_4_3 = _dyn_x_81_4_4;
+                    continue;
+                }
+                if (type_2 == &Sub::descriptor) {
+                    Sub* const object_5 = py::dyn::as_a<Sub>(_dyn_x_81_4_4);
+                    const Any n_5 = object_5->n;
+                    bool is_5 = false;
+                    if (!py::dyn::quick_truth(n_5, is_5))
+                        break;
+                    if (is_5)
+                        break;
+                    x_2 = _dyn_x_81_4_4;
+                    _dyn_x_81_4_3 = _dyn_x_81_4_4;
+                    continue;
+                }
+                if (type_2 == &Sub2::descriptor) {
+                    Sub2* const object_6 = py::dyn::as_a<Sub2>(_dyn_x_81_4_4);
+                    const Any n_6 = object_6->n;
+                    bool is_6 = false;
+                    if (!py::dyn::quick_truth(n_6, is_6))
+                        break;
+                    if (is_6)
+                        break;
+                    x_2 = _dyn_x_81_4_4;
+                    _dyn_x_81_4_3 = _dyn_x_81_4_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_2 != at_1) {
+                x = x_2;
+                _dyn_x_81_4 = _dyn_x_81_4_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        x = Any(x);  SNK_KEEP(x);
+        _dyn_x_81_4 = Any(_dyn_x_81_4);  SNK_KEEP(_dyn_x_81_4);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(_dyn_x_81_4)) {  SNK_KEEP(_dyn_x_81_4); SNK_GC_POLL(81);
         x = _dyn_x_81_4;  SNK_KEEP(x);
         // L82: if x.n:
@@ -488,6 +724,34 @@ void growing()
     //          pass
     py::dyn::Loop loop_2 = py::dyn::loop(py::box(q->_snk_held()));
             SNK_KEEP(loop_2); SNK_DROP(q); SNK_CHECK_GC(89);
+    std::int64_t at_2 = 0;
+    while (at_2 < loop_2.quick_size()) {  SNK_GC_POLL(89);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, loop_2.quick_size(), 1);
+            Any y_2 = {};
+            Any _dyn_y_89_4_3 = {};
+            std::int64_t i_4 = at_2;
+            for (; i_4 < end_4; i_4++) {
+                const Any _dyn_y_89_4_4 = loop_2.quick_item(i_4);
+                y_2 = _dyn_y_89_4_4;
+                _dyn_y_89_4_3 = _dyn_y_89_4_4;
+                continue;
+            }
+            if (i_4 != at_2) {
+                y = y_2;
+                _dyn_y_89_4 = _dyn_y_89_4_3;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        y = Any(y);  SNK_KEEP(y);
+        _dyn_y_89_4 = Any(_dyn_y_89_4);  SNK_KEEP(_dyn_y_89_4);
+        if (!more_2)
+            break;
+    }
+    loop_2.quick_to(at_2);
     while (loop_2.next(_dyn_y_89_4)) {  SNK_KEEP(_dyn_y_89_4); SNK_GC_POLL(89);
         y = _dyn_y_89_4;  SNK_KEEP(y);
     }

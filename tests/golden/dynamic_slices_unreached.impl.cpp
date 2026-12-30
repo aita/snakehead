@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -49,6 +50,40 @@ void H::clear(Any name)
     Any kv;  SNK_ROOTS(this, name, comp, kv, (py::dyn::Loop) loop_1);
     // L12: [kv for kv in self.h if kv != name]
     py::dyn::Loop loop_1 = py::dyn::loop(this->h);  SNK_KEEP(loop_1); SNK_CHECK_GC(12);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(12);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any kv_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any kv_4 = loop_1.quick_item(i_2);
+                bool is_2 = false;
+                if (!py::dyn::quick_eq(kv_4, name, is_2))
+                    break;
+                if (is_2) {
+                    kv_3 = kv_4;
+                    continue;
+                }
+                if (!py::dyn::quick_changing(comp))
+                    break;
+                py::dyn::quick_append(comp, kv_4);
+                kv_3 = kv_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                kv = kv_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        kv = Any(kv);  SNK_KEEP(kv);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(kv)) {  SNK_KEEP(kv); SNK_GC_POLL(12);
         // L12: [kv for kv in self.h if kv != name]
         bool tmp_1 = py::dyn::ne(kv, name);  SNK_CHECK(12);

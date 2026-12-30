@@ -58,6 +58,7 @@ The same evaluator makes a quick way
   its value, or, where it left, computes it as ever;
 - for a **loop** in either. What a round changes is in locals of one kind each. What each round would find anew, though no round changes it, is
   computed once before the loop (`before_rounds`): a ray's direction is normalised once, not for each object of the scene.
+- before an innermost **loop** of a body that has none itself, for as many rounds as go that way: [any-lists.md](any-lists.md), "The quick rounds of a loop".
 
 ## Why it is right
 

@@ -403,8 +403,8 @@ void f()
                     (Int) count100_13, (Any) counted100_13, (py::dyn::Loop) loop_6, (Any) name_20,
                     (Any) tmp_43, (Any) _dyn_x_104_4, (fn<Iterator<Any>*(Any)>) _genexpr_104_13,
                     (Any) tmp_44, (Iterator<Any>*) result_1, (Any) genexpr_104_13,
-                    (py::dyn::Loop) loop_7, (Any) name_21, (Any) tmp_45, (Any) name_22, (Any) x_2,
-                    (py::dyn::Loop) loop_8, (Any) got_2, (Any) name_23, (Any) x_3,
+                    (py::dyn::Loop) loop_7, (Any) name_21, (Any) tmp_45, (Any) name_22, (Any) x_3,
+                    (py::dyn::Loop) loop_8, (Any) got_2, (Any) name_23, (Any) x_4,
                     (py::dyn::Loop) loop_9), ((Any) got_3, (Any) name_24, (Any) got_4, (Any) tmp_49,
                     (std::pair<Any, Any>) values_1, (Generator<Any, Any, Any>*) iterable,
                     (Iterator<Any>*) islice_4, (Any) held123, (Any) tmp_50, (Any) held123_2,
@@ -782,6 +782,34 @@ void f()
     Any tmp_36 = py::dyn::zip_of(h, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_36); SNK_CHECK_GC(88);
     py::dyn::Loop loop_3 = py::dyn::loop(tmp_36);  SNK_KEEP(loop_3); SNK_CHECK_GC(88);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_3.quick_size()) {  SNK_GC_POLL(88);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_3.quick_size(), 1);
+            Any x_2 = {};
+            Any _dyn_x_88_4_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any _dyn_x_88_4_4 = loop_3.quick_item(i_2);
+                x_2 = _dyn_x_88_4_4;
+                _dyn_x_88_4_3 = _dyn_x_88_4_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                x = x_2;
+                _dyn_x_88_4 = _dyn_x_88_4_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        x = Any(x);  SNK_KEEP(x);
+        _dyn_x_88_4 = Any(_dyn_x_88_4);  SNK_KEEP(_dyn_x_88_4);
+        if (!more_1)
+            break;
+    }
+    loop_3.quick_to(at_1);
     while (loop_3.next(_dyn_x_88_4)) {  SNK_KEEP(_dyn_x_88_4); SNK_GC_POLL(88);
         x = _dyn_x_88_4;  SNK_KEEP(x);
     }
@@ -871,17 +899,53 @@ void f()
     bool comp = false;
     bool part_running = false;
     SNK_TRY {
-        Any x_2;  SNK_KEEP(x_2);
+        Any x_3;  SNK_KEEP(x_3);
         py::dyn::Loop loop_8 = py::dyn::loop(h);  SNK_KEEP(loop_8); SNK_CHECK_GC(108);
-        while (loop_8.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(108);
+        std::int64_t at_2 = 0;
+        while (at_2 < loop_8.quick_size()) {  SNK_GC_POLL(108);
+            bool more_2 = false;
+            while (!more_2) {
+                const std::int64_t end_4 = py::range_block_end(at_2, loop_8.quick_size(), 1);
+                bool part_running_108 = false;
+                bool comp_108 = comp;
+                Any x_5 = {};
+                std::int64_t i_4 = at_2;
+                for (; i_4 < end_4; i_4++) {
+                    const bool comp_108_2 = comp_108;
+                    const Any x_6 = loop_8.quick_item(i_4);
+                    bool is_2 = false;
+                    if (!py::dyn::quick_eq(x_6, py::box(Int(2)), is_2))
+                        break;
+                    if (is_2) {
+                        break;
+                    }
+                    part_running_108 = true;
+                    x_5 = x_6;
+                    continue;
+                }
+                comp = comp_108;
+                if (i_4 != at_2) {
+                    part_running = part_running_108;
+                    x_3 = x_5;
+                }
+                at_2 = i_4;
+                more_2 = i_4 == end_4;
+                break;
+            }
+            x_3 = Any(x_3);  SNK_KEEP(x_3);
+            if (!more_2)
+                break;
+        }
+        loop_8.quick_to(at_2);
+        while (loop_8.next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(108);
             part_running = true;
-            bool tmp_46 = py::dyn::eq(x_2, py::box(Int(2)));  SNK_CHECK(108);
+            bool tmp_46 = py::dyn::eq(x_3, py::box(Int(2)));  SNK_CHECK(108);
             if (tmp_46) {
                 comp = true;
                 break;
             }
         }
-                SNK_DROP(loop_8, x_2); SNK_CHECK_GC(108);
+                SNK_DROP(loop_8, x_3); SNK_CHECK_GC(108);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -899,17 +963,53 @@ void f()
     bool comp_2 = true;
     bool part_running_2 = false;
     SNK_TRY {
-        Any x_3;  SNK_KEEP(x_3);
+        Any x_4;  SNK_KEEP(x_4);
         py::dyn::Loop loop_9 = py::dyn::loop(h);  SNK_KEEP(loop_9); SNK_CHECK_GC(110);
-        while (loop_9.next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(110);
+        std::int64_t at_3 = 0;
+        while (at_3 < loop_9.quick_size()) {  SNK_GC_POLL(110);
+            bool more_3 = false;
+            while (!more_3) {
+                const std::int64_t end_6 = py::range_block_end(at_3, loop_9.quick_size(), 1);
+                bool part_running_110 = false;
+                bool comp_110 = comp_2;
+                Any x_9 = {};
+                std::int64_t i_6 = at_3;
+                for (; i_6 < end_6; i_6++) {
+                    const bool comp_110_2 = comp_110;
+                    const Any x_10 = loop_9.quick_item(i_6);
+                    bool is_4 = false;
+                    if (!py::dyn::quick_lt(x_10, py::box(Int(2)), is_4))
+                        break;
+                    if (is_4) {
+                        part_running_110 = true;
+                        x_9 = x_10;
+                        continue;
+                    }
+                    break;
+                }
+                comp_2 = comp_110;
+                if (i_6 != at_3) {
+                    part_running_2 = part_running_110;
+                    x_4 = x_9;
+                }
+                at_3 = i_6;
+                more_3 = i_6 == end_6;
+                break;
+            }
+            x_4 = Any(x_4);  SNK_KEEP(x_4);
+            if (!more_3)
+                break;
+        }
+        loop_9.quick_to(at_3);
+        while (loop_9.next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(110);
             part_running_2 = true;
-            bool tmp_47 = py::dyn::lt(x_3, py::box(Int(2)));  SNK_CHECK(110);
+            bool tmp_47 = py::dyn::lt(x_4, py::box(Int(2)));  SNK_CHECK(110);
             if (!tmp_47) {
                 comp_2 = false;
                 break;
             }
         }
-                SNK_DROP(loop_9, x_3); SNK_CHECK_GC(110);
+                SNK_DROP(loop_9, x_4); SNK_CHECK_GC(110);
     } SNK_EXCEPT(StopIteration, part_stop_2) {
         if (!part_running_2) {
             py::raise(part_stop_2);  SNK_PASS(); SNK_GC();

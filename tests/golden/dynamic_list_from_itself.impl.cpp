@@ -108,21 +108,51 @@ list<Node*> nodes(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(n, made, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<Any>) comp, (Node*) x);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, made, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, made, i_range_1, i_big_1); SNK_POLL(34);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(34);
             // L35: made.append(Node(i, [x.name for x in made]))
-            list<Any> comp = list<Any>::with_room(py::room_of(made));
-            for (Node* x : made) {  SNK_GC_WITH(n, made, i_range_1, i_big_1, comp, x); SNK_POLL(35);
-                comp.append(py::box(x->name));  SNK_CHECK(35);
+            list<Any> comp = list<Any>::with_room(py::room_of(made));  SNK_KEEP(comp);
+            std::int64_t at_1 = 0;
+            while (at_1 < py::dyn::quick_size(made)) {  SNK_GC_POLL(35);
+                bool more_1 = false;
+                while (!more_1) {
+                    const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(made),
+                            1);
+                    std::int64_t i_2 = at_1;
+                    if (!py::dyn::quick_changing(comp)) {
+                        break;
+                    }
+                    for (; i_2 < end_2; i_2++) {
+                        Node* const x_2 = py::dyn::quick_item(made, i_2);
+                        std::int64_t name_2 = 0;
+                        if (!py::quick_int(x_2->name, name_2))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(name_2)));
+                        continue;
+                    }
+                    at_1 = i_2;
+                    more_1 = i_2 == end_2;
+                    break;
+                }
+                if (!more_1)
+                    break;
             }
-            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));
+            for (; at_1 < py::dyn::quick_size(made); at_1++) {  SNK_GC();
+                Node* x = py::dyn::quick_item(made, at_1);  SNK_KEEP(x); SNK_POLL(35);
+                comp.append(py::box(x->name));  SNK_DROP(x); SNK_CHECK(35);
+            }
+            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));  SNK_DROP(comp);
         }
-                SNK_GC_WITH(n, made);
+                SNK_GC();
     }
-    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>::to_fill())));  SNK_GC_WITH(made);
+    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>::to_fill())));
+            SNK_DROP(n); SNK_GC();
     return made;
 }
 
@@ -280,13 +310,146 @@ Any later(Int n)
     static constinit const py::dyn::Site site_append_6{"append"};
     Any xs = py::dyn::unbound();
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) value_2, (Any) tmp_7);
+                    (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_8,
+                    (Any) value_2, (Any) tmp_10);
     xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L75: for _ in range(n):
     //          xs.append(xs[-1] - 1 if xs else 0)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
     Int _to_1 = n;  SNK_KEEP(_to_1); SNK_DROP(n);
+    std::int64_t _quick_1 = 0;
+    std::int64_t _stop_1 = 0;
+    if (py::quick_int(_from_1, _quick_1) && py::quick_int(_to_1, _stop_1)) {
+                SNK_KEEP(_from_1, _to_1);
+        while (_quick_1 < _stop_1) {  SNK_GC_POLL(75);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(_quick_1, _stop_1, 1);
+                if (_quick_1 < 0)
+                    break;
+                std::int64_t i_3 = _quick_1;
+                bool is_6 = false;
+                if (!py::dyn::quick_truth(xs, is_6)) {
+                    break;
+                }
+                for (; i_3 < end_3; i_3++) {
+                    const std::int64_t tmp_7 = i_3;
+                    if (is_6) {
+                        std::int64_t n_9 = 0;
+                        if (!py::quick_sub(0, 1, n_9))
+                            break;
+                        std::int64_t size_6 = 0;
+                        if (!py::dyn::quick_length(xs, size_6))
+                            break;
+                        std::int64_t at_6 = 0;
+                        if (!py::quick_index(n_9, size_6, at_6))
+                            break;
+                        const Any item_6 = py::dyn::quick_part(xs, at_6);
+                        std::int64_t n_10 = 0;
+                        if (!py::dyn::quick_small(item_6, n_10))
+                            break;
+                        std::int64_t n_11 = 0;
+                        if (!py::quick_sub(n_10, 1, n_11))
+                            break;
+                        if (!py::dyn::quick_changing(xs))
+                            break;
+                        py::dyn::quick_append(xs, py::box(Int(n_11)));
+                        continue;
+                    }
+                    if (!py::dyn::quick_changing(xs))
+                        break;
+                    py::dyn::quick_append(xs, py::box(Int(0)));
+                    continue;
+                }
+                _quick_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(_quick_1, _stop_1, 1);
+                if (_quick_1 < 0)
+                    break;
+                std::int64_t i_1 = _quick_1;
+                bool is_4 = false;
+                if (!py::dyn::quick_truth(xs, is_4)) {
+                    break;
+                }
+                for (; i_1 < end_1; i_1++) {
+                    const std::int64_t tmp_5 = i_1;
+                    if (is_4) {
+                        std::int64_t n_7 = 0;
+                        if (!py::quick_sub(0, 1, n_7))
+                            break;
+                        std::int64_t size_4 = 0;
+                        if (!py::dyn::quick_length(xs, size_4))
+                            break;
+                        std::int64_t at_4 = 0;
+                        if (!py::quick_index(n_7, size_4, at_4))
+                            break;
+                        const Any item_4 = py::dyn::quick_part(xs, at_4);
+                        double real_5 = 0.0;
+                        if (!py::dyn::quick_float(item_4, real_5))
+                            break;
+                        const double real_6 = real_5 - static_cast<double>(1);
+                        if (!py::dyn::quick_changing(xs))
+                            break;
+                        py::dyn::quick_append(xs, py::box(real_6));
+                        continue;
+                    }
+                    if (!py::dyn::quick_changing(xs))
+                        break;
+                    py::dyn::quick_append(xs, py::box(Int(0)));
+                    continue;
+                }
+                _quick_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(_quick_1, _stop_1, 1);
+                if (_quick_1 < 0)
+                    break;
+                std::int64_t i_2 = _quick_1;
+                bool is_5 = false;
+                if (!py::dyn::quick_truth(xs, is_5)) {
+                    break;
+                }
+                for (; i_2 < end_2; i_2++) {
+                    const std::int64_t tmp_6 = i_2;
+                    if (is_5) {
+                        std::int64_t n_8 = 0;
+                        if (!py::quick_sub(0, 1, n_8))
+                            break;
+                        std::int64_t size_5 = 0;
+                        if (!py::dyn::quick_length(xs, size_5))
+                            break;
+                        std::int64_t at_5 = 0;
+                        if (!py::quick_index(n_8, size_5, at_5))
+                            break;
+                        const Any item_5 = py::dyn::quick_part(xs, at_5);
+                        Any sum_2 = {};
+                        if (!py::dyn::quick_sub(item_5, py::box(Int(1)), sum_2))
+                            break;
+                        if (!py::dyn::quick_changing(xs))
+                            break;
+                        py::dyn::quick_append(xs, sum_2);
+                        continue;
+                    }
+                    if (!py::dyn::quick_changing(xs))
+                        break;
+                    py::dyn::quick_append(xs, py::box(Int(0)));
+                    continue;
+                }
+                _quick_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            if (!more_1)
+                break;
+        }
+        _from_1 = Int(_quick_1);  SNK_KEEP(_from_1);
+    } else {  SNK_KEEP(_from_1, _to_1);
+    }
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -317,21 +480,21 @@ Any later(Int n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L76: xs.append(xs[-1] - 1 if xs else 0)
-                Any tmp_5 = py::dyn::method_there(site_append_1, xs);
-                        SNK_KEEP(tmp_5); SNK_CHECK(76);
-                bool tmp_6 = py::dyn::truth(xs);  SNK_CHECK(76);
+                Any tmp_8 = py::dyn::method_there(site_append_1, xs);
+                        SNK_KEEP(tmp_8); SNK_CHECK(76);
+                bool tmp_9 = py::dyn::truth(xs);  SNK_CHECK(76);
                 Any value_2;  SNK_KEEP(value_2);
-                if (tmp_6) {
-                    Any tmp_7 = py::dyn::getitem(xs, py::box(Int(-1)));
-                            SNK_KEEP(tmp_7); SNK_CHECK(76);
-                    Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));
-                            SNK_DROP(tmp_7); SNK_CHECK(76);
-                    value_2 = tmp_8;  SNK_KEEP(value_2);
+                if (tmp_9) {
+                    Any tmp_10 = py::dyn::getitem(xs, py::box(Int(-1)));
+                            SNK_KEEP(tmp_10); SNK_CHECK(76);
+                    Any tmp_11 = py::dyn::sub(tmp_10, py::box(Int(1)));
+                            SNK_DROP(tmp_10); SNK_CHECK(76);
+                    value_2 = tmp_11;  SNK_KEEP(value_2);
                 } else {
                     value_2 = py::box(Int(0));  SNK_KEEP(value_2);
                 }
-                py::dyn::callmethod(site_append_2, tmp_5, {value_2});
-                        SNK_DROP(tmp_5, value_2); SNK_CHECK(76);
+                py::dyn::callmethod(site_append_2, tmp_8, {value_2});
+                        SNK_DROP(tmp_8, value_2); SNK_CHECK(76);
             }
         }
     }
@@ -352,12 +515,69 @@ Any flags(Int n)
     static constinit const py::dyn::Site site_append_5{"append"};
     Any xs = py::dyn::unbound();
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_1, (Any) tmp_5);
+                    (Int) _big_1, (Any) tmp_1, (Any) tmp_7);
     xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L84: for _ in range(n):
     //          xs.append(not xs[-1] if xs else True)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
     Int _to_1 = n;  SNK_KEEP(_to_1); SNK_DROP(n);
+    std::int64_t _quick_1 = 0;
+    std::int64_t _stop_1 = 0;
+    if (py::quick_int(_from_1, _quick_1) && py::quick_int(_to_1, _stop_1)) {
+                SNK_KEEP(_from_1, _to_1);
+        while (_quick_1 < _stop_1) {  SNK_GC_POLL(84);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(_quick_1, _stop_1, 1);
+                if (_quick_1 < 0)
+                    break;
+                std::int64_t i_2 = _quick_1;
+                bool is_9 = false;
+                if (!py::dyn::quick_truth(xs, is_9)) {
+                    break;
+                }
+                for (; i_2 < end_2; i_2++) {
+                    const std::int64_t tmp_6 = i_2;
+                    if (is_9) {
+                        std::int64_t n_8 = 0;
+                        if (!py::quick_sub(0, 1, n_8))
+                            break;
+                        std::int64_t size_5 = 0;
+                        if (!py::dyn::quick_length(xs, size_5))
+                            break;
+                        std::int64_t at_5 = 0;
+                        if (!py::quick_index(n_8, size_5, at_5))
+                            break;
+                        const Any item_5 = py::dyn::quick_part(xs, at_5);
+                        bool is_10 = false;
+                        if (!py::dyn::quick_truth(item_5, is_10))
+                            break;
+                        if (is_10) {
+                            if (!py::dyn::quick_changing(xs))
+                                break;
+                            py::dyn::quick_append(xs, py::box(false));
+                            continue;
+                        }
+                        if (!py::dyn::quick_changing(xs))
+                            break;
+                        py::dyn::quick_append(xs, py::box(true));
+                        continue;
+                    }
+                    if (!py::dyn::quick_changing(xs))
+                        break;
+                    py::dyn::quick_append(xs, py::box(true));
+                    continue;
+                }
+                _quick_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            if (!more_1)
+                break;
+        }
+        _from_1 = Int(_quick_1);  SNK_KEEP(_from_1);
+    } else {  SNK_KEEP(_from_1, _to_1);
+    }
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -388,19 +608,19 @@ Any flags(Int n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L85: xs.append(not xs[-1] if xs else True)
-                Any tmp_5 = py::dyn::method_there(site_append_1, xs);
-                        SNK_KEEP(tmp_5); SNK_CHECK(85);
-                bool tmp_6 = py::dyn::truth(xs);  SNK_CHECK(85);
+                Any tmp_7 = py::dyn::method_there(site_append_1, xs);
+                        SNK_KEEP(tmp_7); SNK_CHECK(85);
+                bool tmp_8 = py::dyn::truth(xs);  SNK_CHECK(85);
                 bool value_2;
-                if (tmp_6) {
-                    Any tmp_7 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_CHECK(85);
-                    bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(85);
-                    value_2 = !tmp_8;
+                if (tmp_8) {
+                    Any tmp_9 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_CHECK(85);
+                    bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(85);
+                    value_2 = !tmp_10;
                 } else {
                     value_2 = true;
                 }
-                py::dyn::callmethod(site_append_2, tmp_5, {py::box(value_2)});
-                        SNK_DROP(tmp_5); SNK_CHECK(85);
+                py::dyn::callmethod(site_append_2, tmp_7, {py::box(value_2)});
+                        SNK_DROP(tmp_7); SNK_CHECK(85);
             }
         }
     }

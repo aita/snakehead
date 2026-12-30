@@ -226,6 +226,303 @@ Int total(Any items)
     //          n += it.area()
     py::dyn::Loop loop_1 = py::dyn::loop(items);
             SNK_KEEP(loop_1); SNK_DROP(items); SNK_CHECK_GC(64);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(64);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            std::int64_t n_17 = 0;
+            if (!py::dyn::quick_small(n, n_17))
+                break;
+            Any it_5 = {};
+            std::int64_t i_3 = at_1;
+            for (; i_3 < end_3; i_3++) {
+                const std::int64_t n_18 = n_17;
+                const Any it_6 = loop_1.quick_item(i_3);
+                const py::Descriptor* type_3 = it_6.type();
+                if (type_3 == &Square::descriptor) {
+                    Square* const object_9 = py::dyn::as_a<Square>(it_6);
+                    if (!py::dyn::quick_plain(object_9))
+                        break;
+                    std::int64_t side_3 = 0;
+                    if (!py::quick_int(object_9->side, side_3))
+                        break;
+                    std::int64_t n_19 = 0;
+                    if (!py::quick_mul(side_3, side_3, n_19))
+                        break;
+                    std::int64_t n_20 = 0;
+                    if (!py::quick_add(n_18, n_19, n_20))
+                        break;
+                    n_17 = n_20;
+                    it_5 = it_6;
+                    continue;
+                }
+                if (type_3 == &Circle::descriptor) {
+                    Circle* const object_10 = py::dyn::as_a<Circle>(it_6);
+                    if (!py::dyn::quick_plain(object_10))
+                        break;
+                    std::int64_t r_5 = 0;
+                    if (!py::quick_int(object_10->r, r_5))
+                        break;
+                    std::int64_t n_21 = 0;
+                    if (!py::quick_mul(3, r_5, n_21))
+                        break;
+                    std::int64_t n_22 = 0;
+                    if (!py::quick_mul(n_21, r_5, n_22))
+                        break;
+                    std::int64_t n_23 = 0;
+                    if (!py::quick_add(n_18, n_22, n_23))
+                        break;
+                    n_17 = n_23;
+                    it_5 = it_6;
+                    continue;
+                }
+                if (type_3 == &Dot::descriptor) {
+                    Dot* const object_11 = py::dyn::as_a<Dot>(it_6);
+                    if (!py::dyn::quick_plain(object_11))
+                        break;
+                    std::int64_t r_6 = 0;
+                    if (!py::quick_int(object_11->r, r_6))
+                        break;
+                    std::int64_t n_24 = 0;
+                    if (!py::quick_mul(3, r_6, n_24))
+                        break;
+                    std::int64_t n_25 = 0;
+                    if (!py::quick_mul(n_24, r_6, n_25))
+                        break;
+                    std::int64_t n_26 = 0;
+                    if (!py::quick_add(n_18, n_25, n_26))
+                        break;
+                    n_17 = n_26;
+                    it_5 = it_6;
+                    continue;
+                }
+                if (type_3 == &Other::descriptor) {
+                    Other* const object_12 = py::dyn::as_a<Other>(it_6);
+                    if (!py::dyn::quick_plain(object_12))
+                        break;
+                    std::int64_t n_27 = 0;
+                    if (!py::quick_sub(0, 1, n_27))
+                        break;
+                    std::int64_t n_28 = 0;
+                    if (!py::quick_add(n_18, n_27, n_28))
+                        break;
+                    n_17 = n_28;
+                    it_5 = it_6;
+                    continue;
+                }
+                break;
+            }
+            n = py::box(Int(n_17));
+            if (i_3 != at_1) {
+                it = it_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any n_1 = n;
+            Any it_1 = {};
+            std::int64_t i_1 = at_1;
+            for (; i_1 < end_1; i_1++) {
+                const Any n_2 = n_1;
+                const Any it_2 = loop_1.quick_item(i_1);
+                const py::Descriptor* type_1 = it_2.type();
+                if (type_1 == &Square::descriptor) {
+                    Square* const object_1 = py::dyn::as_a<Square>(it_2);
+                    if (!py::dyn::quick_plain(object_1))
+                        break;
+                    std::int64_t side_1 = 0;
+                    if (!py::quick_int(object_1->side, side_1))
+                        break;
+                    std::int64_t n_3 = 0;
+                    if (!py::quick_mul(side_1, side_1, n_3))
+                        break;
+                    double real_1 = 0.0;
+                    if (!py::dyn::quick_float(n_2, real_1))
+                        break;
+                    double real_2 = 0.0;
+                    if (!py::dyn::quick_exact(n_3, real_2))
+                        break;
+                    const double real_3 = real_1 + real_2;
+                    n_1 = py::box(real_3);
+                    it_1 = it_2;
+                    continue;
+                }
+                if (type_1 == &Circle::descriptor) {
+                    Circle* const object_2 = py::dyn::as_a<Circle>(it_2);
+                    if (!py::dyn::quick_plain(object_2))
+                        break;
+                    std::int64_t r_1 = 0;
+                    if (!py::quick_int(object_2->r, r_1))
+                        break;
+                    std::int64_t n_4 = 0;
+                    if (!py::quick_mul(3, r_1, n_4))
+                        break;
+                    std::int64_t n_5 = 0;
+                    if (!py::quick_mul(n_4, r_1, n_5))
+                        break;
+                    double real_4 = 0.0;
+                    if (!py::dyn::quick_float(n_2, real_4))
+                        break;
+                    double real_5 = 0.0;
+                    if (!py::dyn::quick_exact(n_5, real_5))
+                        break;
+                    const double real_6 = real_4 + real_5;
+                    n_1 = py::box(real_6);
+                    it_1 = it_2;
+                    continue;
+                }
+                if (type_1 == &Dot::descriptor) {
+                    Dot* const object_3 = py::dyn::as_a<Dot>(it_2);
+                    if (!py::dyn::quick_plain(object_3))
+                        break;
+                    std::int64_t r_2 = 0;
+                    if (!py::quick_int(object_3->r, r_2))
+                        break;
+                    std::int64_t n_6 = 0;
+                    if (!py::quick_mul(3, r_2, n_6))
+                        break;
+                    std::int64_t n_7 = 0;
+                    if (!py::quick_mul(n_6, r_2, n_7))
+                        break;
+                    double real_7 = 0.0;
+                    if (!py::dyn::quick_float(n_2, real_7))
+                        break;
+                    double real_8 = 0.0;
+                    if (!py::dyn::quick_exact(n_7, real_8))
+                        break;
+                    const double real_9 = real_7 + real_8;
+                    n_1 = py::box(real_9);
+                    it_1 = it_2;
+                    continue;
+                }
+                if (type_1 == &Other::descriptor) {
+                    Other* const object_4 = py::dyn::as_a<Other>(it_2);
+                    if (!py::dyn::quick_plain(object_4))
+                        break;
+                    std::int64_t n_8 = 0;
+                    if (!py::quick_sub(0, 1, n_8))
+                        break;
+                    double real_10 = 0.0;
+                    if (!py::dyn::quick_float(n_2, real_10))
+                        break;
+                    double real_11 = 0.0;
+                    if (!py::dyn::quick_exact(n_8, real_11))
+                        break;
+                    const double real_12 = real_10 + real_11;
+                    n_1 = py::box(real_12);
+                    it_1 = it_2;
+                    continue;
+                }
+                break;
+            }
+            n = n_1;
+            if (i_1 != at_1) {
+                it = it_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any n_9 = n;
+            Any it_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any n_10 = n_9;
+                const Any it_4 = loop_1.quick_item(i_2);
+                const py::Descriptor* type_2 = it_4.type();
+                if (type_2 == &Square::descriptor) {
+                    Square* const object_5 = py::dyn::as_a<Square>(it_4);
+                    if (!py::dyn::quick_plain(object_5))
+                        break;
+                    std::int64_t side_2 = 0;
+                    if (!py::quick_int(object_5->side, side_2))
+                        break;
+                    std::int64_t n_11 = 0;
+                    if (!py::quick_mul(side_2, side_2, n_11))
+                        break;
+                    Any sum_1 = {};
+                    if (!py::dyn::quick_add(n_10, py::box(Int(n_11)), sum_1))
+                        break;
+                    n_9 = sum_1;
+                    it_3 = it_4;
+                    continue;
+                }
+                if (type_2 == &Circle::descriptor) {
+                    Circle* const object_6 = py::dyn::as_a<Circle>(it_4);
+                    if (!py::dyn::quick_plain(object_6))
+                        break;
+                    std::int64_t r_3 = 0;
+                    if (!py::quick_int(object_6->r, r_3))
+                        break;
+                    std::int64_t n_12 = 0;
+                    if (!py::quick_mul(3, r_3, n_12))
+                        break;
+                    std::int64_t n_13 = 0;
+                    if (!py::quick_mul(n_12, r_3, n_13))
+                        break;
+                    Any sum_2 = {};
+                    if (!py::dyn::quick_add(n_10, py::box(Int(n_13)), sum_2))
+                        break;
+                    n_9 = sum_2;
+                    it_3 = it_4;
+                    continue;
+                }
+                if (type_2 == &Dot::descriptor) {
+                    Dot* const object_7 = py::dyn::as_a<Dot>(it_4);
+                    if (!py::dyn::quick_plain(object_7))
+                        break;
+                    std::int64_t r_4 = 0;
+                    if (!py::quick_int(object_7->r, r_4))
+                        break;
+                    std::int64_t n_14 = 0;
+                    if (!py::quick_mul(3, r_4, n_14))
+                        break;
+                    std::int64_t n_15 = 0;
+                    if (!py::quick_mul(n_14, r_4, n_15))
+                        break;
+                    Any sum_3 = {};
+                    if (!py::dyn::quick_add(n_10, py::box(Int(n_15)), sum_3))
+                        break;
+                    n_9 = sum_3;
+                    it_3 = it_4;
+                    continue;
+                }
+                if (type_2 == &Other::descriptor) {
+                    Other* const object_8 = py::dyn::as_a<Other>(it_4);
+                    if (!py::dyn::quick_plain(object_8))
+                        break;
+                    std::int64_t n_16 = 0;
+                    if (!py::quick_sub(0, 1, n_16))
+                        break;
+                    Any sum_4 = {};
+                    if (!py::dyn::quick_add(n_10, py::box(Int(n_16)), sum_4))
+                        break;
+                    n_9 = sum_4;
+                    it_3 = it_4;
+                    continue;
+                }
+                break;
+            }
+            n = n_9;
+            if (i_2 != at_1) {
+                it = it_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        n = Any(n);  SNK_KEEP(n);
+        it = Any(it);  SNK_KEEP(it);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(it)) {  SNK_KEEP(it); SNK_GC_POLL(64);
         // L65: n += it.area()
         Any tmp_1 = py::dyn::is_exactly_plainly<Other>(it)

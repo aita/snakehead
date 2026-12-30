@@ -32,12 +32,12 @@ f 79 84 40 store
 f 88 93 44 by_name
 96 48 def row(n: int) -> Any:
 101 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
-f 97 138 48 row
-141 52 def other(n: int) -> Any:
-145 53 return [n] if n else None
-f 142 146 52 other
-g 188
-189 53 return [n] if n else None
+f 97 176 48 row
+179 52 def other(n: int) -> Any:
+183 53 return [n] if n else None
+f 180 184 52 other
+g 226
+227 53 return [n] if n else None
 file dynprop.cppm dynprop.py
 0 86 main()
 68 71 b.anything = lambda x: x

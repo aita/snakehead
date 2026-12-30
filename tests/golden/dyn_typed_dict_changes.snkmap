@@ -55,168 +55,168 @@ f 130 134 45 add
 f 138 157 49 merge
 160 54 def while_walked(d, k, v):
 167 55 for x in d:
-169 56 d[k] = v
-f 161 172 54 while_walked
-175 59 def twice(d):
-183 60 return d.setdefault("new", 5), d.setdefault("new", 6)
-f 176 188 59 twice
-191 75 def both(name, get, plain, ops):
-195 76 for op, f in ops:
-218 77 shop, own = Shop(), plain()
-223 78 held = get(shop)
-225 79 one = result(f, held) + " " + repr(held)
-230 80 two = result(f, own) + " " + repr(own)
-236 81 print(name, op, one if one == two else "differs: " + one + " and " + two, repr(get(shop)) in shop.seen(), get(shop) is held)
-f 192 249 75 both
-251 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-f 252 260 85 <lambda>
-f 263 271 85 <lambda>
-273 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-f 274 282 86 <lambda>
-f 285 293 86 <lambda>
-296 84 def main():
-307 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-g 311
-312 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-g 317
-318 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-322 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-g 326
-327 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-g 332
-333 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-336 87 shop = Shop()
-337 88 shop.costs["c"] = 3.5
-338 89 shop.lists["c"] = [4]
-340 90 shop.lists["a"].append(3)
-345 91 shop.places[(2, 2)] = "r"
-347 92 shop.nested["a"]["z"] = 5
-350 93 shop.nested["n"] = {"q": 1}
-352 94 shop.nested["n"]["r"] = 2
-355 95 shop.items["j"] = Item(2)
-356 96 shop.tags |= {"u", "v"}
-358 97 print(shop.costs, shop.seen(), sorted(shop.tags), shop.items["j"].n)
-365 98 given = {"s": 1}
-366 99 shop.nested["given"] = given
-367 100 given["t"] = 2
-369 101 shop.nested["given"]["u"] = 3
-373 102 print(given, shop.nested["given"], shop.nested["given"] is given)
-379 104 words, nums = {"w": 1}, {1, 2}
-382 105 shop.words, shop.nums = words, nums
-386 106 words["x"] = 2
-387 107 nums.add(3)
-389 108 print(shop.seen(), shop.words is words, shop.nums is nums)
-f 297 392 84 main
-394 64 ("put", lambda d: put(d, "z", 9)), ("put there", lambda d: put(d, "a", 9)), ("add", lambda d: add(d, "a", 4)), ("add none", lambda d: add(d, "q", 4)),
-f 395 403 64 <lambda>
-f 406 414 64 <lambda>
-f 417 425 64 <lambda>
-f 428 436 64 <lambda>
-438 65 ("del", lambda d: take(d, "b")), ("del none", lambda d: take(d, "q")), ("del list", lambda d: take(d, [])), ("del int", lambda d: take(d, 1)),
-f 439 446 65 <lambda>
-f 449 456 65 <lambda>
-f 459 466 65 <lambda>
-f 469 476 65 <lambda>
-478 66 ("pop", lambda d: d.pop("a")), ("pop none", lambda d: d.pop("q")), ("pop default", lambda d: d.pop("q", None)), ("pop list", lambda d: d.pop([], 1)),
-f 479 487 66 <lambda>
-f 490 498 66 <lambda>
-f 501 509 66 <lambda>
-f 512 521 66 <lambda>
-523 67 ("popitem", lambda d: d.popitem()), ("clear", lambda d: d.clear()), ("setdefault", lambda d: d.setdefault("a", 9)), ("setdefault new", twice),
-f 524 531 67 <lambda>
-f 534 541 67 <lambda>
-f 544 553 67 <lambda>
-555 68 ("update", lambda d: d.update({"a": 7, "n": 8})), ("update pairs", lambda d: d.update([("p", 1)])), ("update names", lambda d: d.update(k=4)), ("update bad", lambda d: d.update([(1, 2, 3)])),
-f 556 569 68 <lambda>
-f 572 581 68 <lambda>
-f 584 591 68 <lambda>
-f 594 606 68 <lambda>
-608 69 ("merge", lambda d: merge(d, {"m": 1})), ("merge pairs", lambda d: merge(d, [("m", 1)])), ("while walked", lambda d: while_walked(d, "w", 1)), ("walked same", lambda d: while_walked(d, "a", 1)),
-f 609 617 69 <lambda>
-f 620 628 69 <lambda>
-f 631 639 69 <lambda>
-f 642 650 69 <lambda>
-652 70 ("put list", lambda d: put(d, [], 1)), ("put, del, put", lambda d: (put(d, "z", 1), take(d, "a"), put(d, "a", 5))),
-f 653 661 70 <lambda>
-f 664 677 70 <lambda>
-679 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-f 680 688 72 <lambda>
-f 691 698 72 <lambda>
-f 701 708 72 <lambda>
-f 711 719 72 <lambda>
-f 722 729 72 <lambda>
-732 0 
-776 63 WORDS = [
-g 781
-782 63 WORDS = [
-g 789
-790 63 WORDS = [
-g 797
-798 63 WORDS = [
-g 805
-806 63 WORDS = [
-g 813
-814 63 WORDS = [
-g 821
-822 63 WORDS = [
-g 829
-830 63 WORDS = [
-g 837
-838 63 WORDS = [
-g 845
-846 63 WORDS = [
-g 853
-854 63 WORDS = [
-g 861
-862 63 WORDS = [
-g 869
-870 63 WORDS = [
-g 877
-878 63 WORDS = [
-g 885
-886 63 WORDS = [
-g 893
-894 63 WORDS = [
-g 903
-904 63 WORDS = [
-g 911
-912 63 WORDS = [
-g 919
-920 63 WORDS = [
-g 927
-928 63 WORDS = [
-g 935
-936 63 WORDS = [
-g 943
-944 63 WORDS = [
-g 951
-952 63 WORDS = [
-g 959
-960 63 WORDS = [
-g 967
-968 63 WORDS = [
-g 975
-976 63 WORDS = [
-g 983
-984 63 WORDS = [
-993 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-g 998
-999 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-g 1006
-1007 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-g 1014
-1015 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-g 1022
-1023 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-g 1030
-1031 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
-f 733 1048 1 <module>
-1052 0 
-1071 84 def main():
-1076 112 main()
-g 1182
-1183 112 main()
-g 1260
-1261 112 main()
-g 1263
-1264 112 main()
+206 56 d[k] = v
+f 161 209 54 while_walked
+212 59 def twice(d):
+220 60 return d.setdefault("new", 5), d.setdefault("new", 6)
+f 213 225 59 twice
+228 75 def both(name, get, plain, ops):
+232 76 for op, f in ops:
+255 77 shop, own = Shop(), plain()
+260 78 held = get(shop)
+262 79 one = result(f, held) + " " + repr(held)
+267 80 two = result(f, own) + " " + repr(own)
+273 81 print(name, op, one if one == two else "differs: " + one + " and " + two, repr(get(shop)) in shop.seen(), get(shop) is held)
+f 229 286 75 both
+288 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
+f 289 297 85 <lambda>
+f 300 308 85 <lambda>
+310 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
+f 311 319 86 <lambda>
+f 322 330 86 <lambda>
+333 84 def main():
+344 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
+g 348
+349 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
+g 354
+355 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
+359 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
+g 363
+364 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
+g 369
+370 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
+373 87 shop = Shop()
+374 88 shop.costs["c"] = 3.5
+375 89 shop.lists["c"] = [4]
+377 90 shop.lists["a"].append(3)
+382 91 shop.places[(2, 2)] = "r"
+384 92 shop.nested["a"]["z"] = 5
+387 93 shop.nested["n"] = {"q": 1}
+389 94 shop.nested["n"]["r"] = 2
+392 95 shop.items["j"] = Item(2)
+393 96 shop.tags |= {"u", "v"}
+395 97 print(shop.costs, shop.seen(), sorted(shop.tags), shop.items["j"].n)
+402 98 given = {"s": 1}
+403 99 shop.nested["given"] = given
+404 100 given["t"] = 2
+406 101 shop.nested["given"]["u"] = 3
+410 102 print(given, shop.nested["given"], shop.nested["given"] is given)
+416 104 words, nums = {"w": 1}, {1, 2}
+419 105 shop.words, shop.nums = words, nums
+423 106 words["x"] = 2
+424 107 nums.add(3)
+426 108 print(shop.seen(), shop.words is words, shop.nums is nums)
+f 334 429 84 main
+431 64 ("put", lambda d: put(d, "z", 9)), ("put there", lambda d: put(d, "a", 9)), ("add", lambda d: add(d, "a", 4)), ("add none", lambda d: add(d, "q", 4)),
+f 432 440 64 <lambda>
+f 443 451 64 <lambda>
+f 454 462 64 <lambda>
+f 465 473 64 <lambda>
+475 65 ("del", lambda d: take(d, "b")), ("del none", lambda d: take(d, "q")), ("del list", lambda d: take(d, [])), ("del int", lambda d: take(d, 1)),
+f 476 483 65 <lambda>
+f 486 493 65 <lambda>
+f 496 503 65 <lambda>
+f 506 513 65 <lambda>
+515 66 ("pop", lambda d: d.pop("a")), ("pop none", lambda d: d.pop("q")), ("pop default", lambda d: d.pop("q", None)), ("pop list", lambda d: d.pop([], 1)),
+f 516 524 66 <lambda>
+f 527 535 66 <lambda>
+f 538 546 66 <lambda>
+f 549 558 66 <lambda>
+560 67 ("popitem", lambda d: d.popitem()), ("clear", lambda d: d.clear()), ("setdefault", lambda d: d.setdefault("a", 9)), ("setdefault new", twice),
+f 561 568 67 <lambda>
+f 571 578 67 <lambda>
+f 581 590 67 <lambda>
+592 68 ("update", lambda d: d.update({"a": 7, "n": 8})), ("update pairs", lambda d: d.update([("p", 1)])), ("update names", lambda d: d.update(k=4)), ("update bad", lambda d: d.update([(1, 2, 3)])),
+f 593 606 68 <lambda>
+f 609 618 68 <lambda>
+f 621 628 68 <lambda>
+f 631 643 68 <lambda>
+645 69 ("merge", lambda d: merge(d, {"m": 1})), ("merge pairs", lambda d: merge(d, [("m", 1)])), ("while walked", lambda d: while_walked(d, "w", 1)), ("walked same", lambda d: while_walked(d, "a", 1)),
+f 646 654 69 <lambda>
+f 657 665 69 <lambda>
+f 668 676 69 <lambda>
+f 679 687 69 <lambda>
+689 70 ("put list", lambda d: put(d, [], 1)), ("put, del, put", lambda d: (put(d, "z", 1), take(d, "a"), put(d, "a", 5))),
+f 690 698 70 <lambda>
+f 701 714 70 <lambda>
+716 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+f 717 725 72 <lambda>
+f 728 735 72 <lambda>
+f 738 745 72 <lambda>
+f 748 756 72 <lambda>
+f 759 766 72 <lambda>
+769 0 
+813 63 WORDS = [
+g 818
+819 63 WORDS = [
+g 826
+827 63 WORDS = [
+g 834
+835 63 WORDS = [
+g 842
+843 63 WORDS = [
+g 850
+851 63 WORDS = [
+g 858
+859 63 WORDS = [
+g 866
+867 63 WORDS = [
+g 874
+875 63 WORDS = [
+g 882
+883 63 WORDS = [
+g 890
+891 63 WORDS = [
+g 898
+899 63 WORDS = [
+g 906
+907 63 WORDS = [
+g 914
+915 63 WORDS = [
+g 922
+923 63 WORDS = [
+g 930
+931 63 WORDS = [
+g 940
+941 63 WORDS = [
+g 948
+949 63 WORDS = [
+g 956
+957 63 WORDS = [
+g 964
+965 63 WORDS = [
+g 972
+973 63 WORDS = [
+g 980
+981 63 WORDS = [
+g 988
+989 63 WORDS = [
+g 996
+997 63 WORDS = [
+g 1004
+1005 63 WORDS = [
+g 1012
+1013 63 WORDS = [
+g 1020
+1021 63 WORDS = [
+1030 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+g 1035
+1036 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+g 1043
+1044 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+g 1051
+1052 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+g 1059
+1060 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+g 1067
+1068 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+f 770 1085 1 <module>
+1089 0 
+1108 84 def main():
+1113 112 main()
+g 1219
+1220 112 main()
+g 1297
+1298 112 main()
+g 1300
+1301 112 main()

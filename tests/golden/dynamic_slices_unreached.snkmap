@@ -3604,28 +3604,28 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 file dynamic_slices_unreached.cppm dynamic_slices_unreached.py
 28 5 class H:
 file dynamic_slices_unreached.impl.cpp dynamic_slices_unreached.py
-27 6 def __init__(self, items=None):
-31 7 self.h = []
-f 28 32 6 __init__
-35 9 def __setitem__(self, name, val):
-40 10 self.last = name
-f 36 41 9 __setitem__
-44 11 def clear(self, name):
-48 12 self.h[:] = [kv for kv in self.h if kv != name]
-f 45 64 11 clear
-67 13 def add(self, _name, **_params):
-75 14 self.h.append((_name, sorted(_params.items())))
-f 68 81 13 add
-84 3 import re
-94 4 R = re.compile("[a]")
-100 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
-f 85 118 1 <module>
-122 3 import re
-g 167
-168 3 import re
-g 171
-172 3 import re
-g 174
-175 3 import re
-g 177
-178 3 import re
+28 6 def __init__(self, items=None):
+32 7 self.h = []
+f 29 33 6 __init__
+36 9 def __setitem__(self, name, val):
+41 10 self.last = name
+f 37 42 9 __setitem__
+45 11 def clear(self, name):
+49 12 self.h[:] = [kv for kv in self.h if kv != name]
+f 46 99 11 clear
+102 13 def add(self, _name, **_params):
+110 14 self.h.append((_name, sorted(_params.items())))
+f 103 116 13 add
+119 3 import re
+129 4 R = re.compile("[a]")
+135 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
+f 120 153 1 <module>
+157 3 import re
+g 202
+203 3 import re
+g 206
+207 3 import re
+g 209
+210 3 import re
+g 212
+213 3 import re

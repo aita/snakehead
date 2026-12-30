@@ -1094,6 +1094,38 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             // L294: for item in listiter:
             //           y.append(item)
             py::dyn::Loop loop_5 = py::dyn::loop(listiter);  SNK_KEEP(loop_5); SNK_CHECK_GC(294);
+            std::int64_t at_1 = 0;
+            while (at_1 < loop_5.quick_size()) {  SNK_GC_POLL(294);
+                bool more_1 = false;
+                while (!more_1) {
+                    const std::int64_t end_2 = py::range_block_end(at_1, loop_5.quick_size(), 1);
+                    Any item_2 = {};
+                    Any _dyn_item_294_12_3 = {};
+                    std::int64_t i_2 = at_1;
+                    if (!py::dyn::quick_changing(y)) {
+                        break;
+                    }
+                    for (; i_2 < end_2; i_2++) {
+                        const Any _dyn_item_294_12_4 = loop_5.quick_item(i_2);
+                        py::dyn::quick_append(y, _dyn_item_294_12_4);
+                        item_2 = _dyn_item_294_12_4;
+                        _dyn_item_294_12_3 = _dyn_item_294_12_4;
+                        continue;
+                    }
+                    if (i_2 != at_1) {
+                        item = item_2;
+                        _dyn_item_294_12 = _dyn_item_294_12_3;
+                    }
+                    at_1 = i_2;
+                    more_1 = i_2 == end_2;
+                    break;
+                }
+                item = Any(item);  SNK_KEEP(item);
+                _dyn_item_294_12 = Any(_dyn_item_294_12);  SNK_KEEP(_dyn_item_294_12);
+                if (!more_1)
+                    break;
+            }
+            loop_5.quick_to(at_1);
             while (loop_5.next(_dyn_item_294_12)) {  SNK_KEEP(_dyn_item_294_12); SNK_GC_POLL(294);
                 item = _dyn_item_294_12;  SNK_KEEP(item);
                 py::dyn::callmethod(site_append_2, y, {item});  SNK_CHECK(295);
@@ -1134,6 +1166,56 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             // L303: for key, value in dictiter:
             //           y[key] = value
             py::dyn::Loop loop_7 = py::dyn::loop(dictiter);  SNK_KEEP(loop_7); SNK_CHECK_GC(303);
+            std::int64_t at_2 = 0;
+            while (at_2 < loop_7.quick_size()) {  SNK_GC_POLL(303);
+                bool more_2 = false;
+                while (!more_2) {
+                    const std::int64_t end_4 = py::range_block_end(at_2, loop_7.quick_size(), 1);
+                    Any key_2 = {};
+                    Any value_2 = {};
+                    Any item303 = {};
+                    std::int64_t i_4 = at_2;
+                    if (!py::dyn::quick_changing(y)) {
+                        break;
+                    }
+                    const std::int64_t size_4 = py::dyn::quick_length_of(y);
+                    for (; i_4 < end_4; i_4++) {
+                        const Any item303_2 = loop_7.quick_item(i_4);
+                        std::int64_t size_3 = 0;
+                        if (!py::dyn::quick_length(item303_2, size_3))
+                            break;
+                        if (size_3 != 2)
+                            break;
+                        const Any part_3 = py::dyn::quick_part(item303_2, 0);
+                        const Any part_4 = py::dyn::quick_part(item303_2, 1);
+                        std::int64_t n_2 = 0;
+                        if (!py::dyn::quick_small(part_3, n_2))
+                            break;
+                        std::int64_t at_4 = 0;
+                        if (!py::quick_index(n_2, size_4, at_4))
+                            break;
+                        py::dyn::quick_put(y, at_4, part_4);
+                        key_2 = part_3;
+                        value_2 = part_4;
+                        item303 = item303_2;
+                        continue;
+                    }
+                    if (i_4 != at_2) {
+                        key = key_2;
+                        value = value_2;
+                        item303_16 = item303;
+                    }
+                    at_2 = i_4;
+                    more_2 = i_4 == end_4;
+                    break;
+                }
+                key = Any(key);  SNK_KEEP(key);
+                value = Any(value);  SNK_KEEP(value);
+                item303_16 = Any(item303_16);  SNK_KEEP(item303_16);
+                if (!more_2)
+                    break;
+            }
+            loop_7.quick_to(at_2);
             while (loop_7.next(item303_16)) {  SNK_KEEP(item303_16); SNK_GC_POLL(303);
                 auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item303_16, 2));  SNK_KEEP(held_4);
                 auto& [_dyn_key_303_12, _dyn_value_303_12] = held_4;  SNK_CHECK(303);

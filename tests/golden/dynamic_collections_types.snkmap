@@ -966,27 +966,27 @@ f 197 316 29 groups
 332 50 o.move_to_end("a")
 334 51 k, v = o.popitem()
 338 52 print(k + "-", v + 1, list(o), [n * 2 for n in o.values()])
-f 320 355 47 order
-358 55 def queue():
-368 56 q = deque([1, 2, 3], maxlen=4)
-379 57 q.appendleft(0)
-383 58 q.extend([4])
-388 59 q.extendleft([9])
-393 60 q.rotate(1)
-397 61 x = q.popleft()
-402 62 y = q.pop()
-407 63 print(x + y, list(q), len(q), isinstance(q, list), q[0] + 1)
-454 64 if isinstance(q, list):
-455 65 n = "list"
-457 67 n = q
-460 68 print(n)
-f 359 461 55 queue
-464 4 import collections
-472 75 c = count(["a", "b", "a"])
-479 76 print(noise(c)["a"], noise("s"))
-486 77 print(pairs([b"a", b"b", b"a", b"b"]))
-491 78 groups(["a", "bb", "a", "cc"])
-492 79 order()
-493 80 queue()
-f 465 494 1 <module>
-498 4 import collections
+f 320 436 47 order
+439 55 def queue():
+449 56 q = deque([1, 2, 3], maxlen=4)
+460 57 q.appendleft(0)
+464 58 q.extend([4])
+469 59 q.extendleft([9])
+474 60 q.rotate(1)
+478 61 x = q.popleft()
+483 62 y = q.pop()
+488 63 print(x + y, list(q), len(q), isinstance(q, list), q[0] + 1)
+535 64 if isinstance(q, list):
+536 65 n = "list"
+538 67 n = q
+541 68 print(n)
+f 440 542 55 queue
+545 4 import collections
+553 75 c = count(["a", "b", "a"])
+560 76 print(noise(c)["a"], noise("s"))
+567 77 print(pairs([b"a", b"b", b"a", b"b"]))
+572 78 groups(["a", "bb", "a", "cc"])
+573 79 order()
+574 80 queue()
+f 546 575 1 <module>
+579 4 import collections

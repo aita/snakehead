@@ -33,38 +33,38 @@ f 117 160 32 grow
 180 44 out.append(x)
 184 45 first, *rest = xs
 192 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
-f 164 215 41 through
-218 49 def mixed(k):
-222 50 a = array("d", [1, 2])
-231 51 b = array("i", [1, 2])
-234 52 c = a if k else b
-235 53 d = [a, b][k]
-236 54 c[0] = 5
-237 55 c *= 2
-239 56 return c, d, c[0], d[0], c == d
-f 219 276 49 mixed
-279 59 def later(code):
-284 60 return array(code, [1, 2])[0]
-f 280 290 59 later
-292 64 array = lambda code, xs: ["not", "one"]
-f 293 297 64 <lambda>
-300 63 def shadowed():
-304 64 array = lambda code, xs: ["not", "one"]
-307 65 return array("d", [1])[0]
-f 301 312 63 shadowed
-315 0 
-329 10 KIND = "d"
-331 11 WIDE = 4
-334 12 HALF = WIDE // 2
-339 13 PART = 1.0 / float(WIDE)
-347 68 row = Row(3)
-349 69 row.items[1] = 2
-351 70 row.items[0] += 1
-357 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-375 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-389 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 316 404 1 <module>
-408 0 
-g 466
-g 470
-g 474
+f 164 243 41 through
+246 49 def mixed(k):
+250 50 a = array("d", [1, 2])
+259 51 b = array("i", [1, 2])
+262 52 c = a if k else b
+263 53 d = [a, b][k]
+264 54 c[0] = 5
+265 55 c *= 2
+267 56 return c, d, c[0], d[0], c == d
+f 247 304 49 mixed
+307 59 def later(code):
+312 60 return array(code, [1, 2])[0]
+f 308 318 59 later
+320 64 array = lambda code, xs: ["not", "one"]
+f 321 325 64 <lambda>
+328 63 def shadowed():
+332 64 array = lambda code, xs: ["not", "one"]
+335 65 return array("d", [1])[0]
+f 329 340 63 shadowed
+343 0 
+357 10 KIND = "d"
+359 11 WIDE = 4
+362 12 HALF = WIDE // 2
+367 13 PART = 1.0 / float(WIDE)
+375 68 row = Row(3)
+377 69 row.items[1] = 2
+379 70 row.items[0] += 1
+385 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+403 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+417 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 344 432 1 <module>
+436 0 
+g 494
+g 498
+g 502

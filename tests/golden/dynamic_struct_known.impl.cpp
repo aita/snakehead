@@ -10,6 +10,7 @@
 // field's; and methods with a format among their parameters, called in every way.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -530,10 +531,10 @@ std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
     SNK_DEF("counts", 31, std::pair<Int, tuple_of<Int>>);
     SNK_ROOTS(d, n, (str) value_1, (str) fmt, (Any) tmp_1, (Any) tmp_2,
             (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) part_settled3, (list<Int>) comp,
-            (Any) elt, (tuple_of<Int>) part_settled3_result, (Int) tmp_5, (str) tmp_6,
+            (tuple_of<Int>) part_settled3_result, (Int) tmp_5, (str) tmp_6,
             (std::variant<bytes, str>) format, (Any) tmp_7, (Any) tmp_8,
             (std::variant<bytearray, bytes>) tmp_9, (tuple_of<Any>) part_settled,
-            (list<Int>) comp_2, (Any) elt_2, (tuple_of<Int>) part_settled_result);
+            (list<Int>) comp_2, (tuple_of<Int>) part_settled_result);
 
     // L32: fmt = f"{E1}{n}H"
     str value_1 = py::format(dynamic_struct_known::E1, n, "H");
@@ -555,7 +556,30 @@ std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
             std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_3);
             SNK_KEEP(part_settled3); SNK_CHECK(34);
     list<Int> comp = list<Int>::with_room(py::room_of(part_settled3));  SNK_KEEP(comp);
-    for (Any elt : part_settled3) {  SNK_KEEP(elt); SNK_GC_POLL(34);
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(part_settled3)) {  SNK_GC_POLL(34);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(part_settled3),
+                    1);
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any elt_2 = py::dyn::quick_item(part_settled3, i_2);
+                std::int64_t n_5 = 0;
+                if (!py::dyn::quick_small(elt_2, n_5))
+                    break;
+                py::dyn::quick_append(comp, Int(n_5));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(part_settled3); at_1++) {  SNK_GC();
+        Any elt = py::dyn::quick_item(part_settled3, at_1);  SNK_POLL(34);
         Int tmp_4 = py::dyn::to_int(elt);  SNK_CHECK(34);
         comp.append(tmp_4);
     }
@@ -580,8 +604,31 @@ std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
     tuple_of<Any> part_settled = ::snk::struct_::unpack(format, tmp_9);
             SNK_KEEP(part_settled); SNK_DROP(format, tmp_9); SNK_CHECK(35);
     list<Int> comp_2 = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp_2);
-    for (Any elt_2 : part_settled) {  SNK_KEEP(elt_2); SNK_GC_POLL(35);
-        Int tmp_10 = py::dyn::to_int(elt_2);  SNK_CHECK(35);
+    std::int64_t at_2 = 0;
+    while (at_2 < py::dyn::quick_size(part_settled)) {  SNK_GC_POLL(35);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, py::dyn::quick_size(part_settled),
+                    1);
+            std::int64_t i_4 = at_2;
+            for (; i_4 < end_4; i_4++) {
+                const Any elt_4 = py::dyn::quick_item(part_settled, i_4);
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(elt_4, n_7))
+                    break;
+                py::dyn::quick_append(comp_2, Int(n_7));
+                continue;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        if (!more_2)
+            break;
+    }
+    for (; at_2 < py::dyn::quick_size(part_settled); at_2++) {  SNK_GC();
+        Any elt_3 = py::dyn::quick_item(part_settled, at_2);  SNK_POLL(35);
+        Int tmp_10 = py::dyn::to_int(elt_3);  SNK_CHECK(35);
         comp_2.append(tmp_10);
     }
             SNK_DROP(part_settled);

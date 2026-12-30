@@ -54,28 +54,80 @@ list<Int> some(Dice* d, Int n, Int top)
     // L16: [d.roll(top) for _ in range(n)]
     Int ZuZu16_11_from_1 = Int(0);
     Int ZuZu16_11_to_1 = n;
+    std::int64_t ZuZu16_11_quick_1 = 0;
+    std::int64_t ZuZu16_11_stop_1 = 0;
+            SNK_ROOTS(d, top, comp, ZuZu16_11_from_1, ZuZu16_11_to_1,
+                    (py::RangeLoop<true>) ZuZu16_11_range_1, (Int) ZuZu16_11_big_1);
+    if (py::quick_int(ZuZu16_11_from_1, ZuZu16_11_quick_1) &&
+            py::quick_int(ZuZu16_11_to_1, ZuZu16_11_stop_1)) {
+                SNK_KEEP(ZuZu16_11_from_1, ZuZu16_11_to_1);
+        while (ZuZu16_11_quick_1 < ZuZu16_11_stop_1) {  SNK_GC_POLL(16);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(ZuZu16_11_quick_1, ZuZu16_11_stop_1,
+                        1);
+                if (ZuZu16_11_quick_1 < 0)
+                    break;
+                std::int64_t i_2 = ZuZu16_11_quick_1;
+                for (; i_2 < end_2; i_2++) {
+                    const std::int64_t tmp_2 = i_2;
+                    std::int64_t top_5 = 0;
+                    if (!py::quick_int(top, top_5))
+                        break;
+                    std::int64_t seed_2 = 0;
+                    if (!py::quick_int(d->seed, seed_2))
+                        break;
+                    std::int64_t n_9 = 0;
+                    if (!py::quick_mul(seed_2, 1103515245, n_9))
+                        break;
+                    std::int64_t n_10 = 0;
+                    if (!py::quick_add(n_9, 12345, n_10))
+                        break;
+                    std::int64_t n_11 = 0;
+                    if (!py::quick_mod(n_10, std::int64_t{2147483648}, n_11))
+                        break;
+                    std::int64_t n_12 = 0;
+                    if (!py::quick_floordiv(n_11, 65536, n_12))
+                        break;
+                    std::int64_t n_13 = 0;
+                    if (!py::quick_mod(n_12, top_5, n_13))
+                        break;
+                    py::quick_store<Int>(d, d->seed, Int(n_11));
+                    py::dyn::quick_append(comp, Int(n_13));
+                    continue;
+                }
+                ZuZu16_11_quick_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            if (!more_1)
+                break;
+        }
+        ZuZu16_11_from_1 = Int(ZuZu16_11_quick_1);  SNK_KEEP(ZuZu16_11_from_1);
+    } else {  SNK_KEEP(ZuZu16_11_from_1, ZuZu16_11_to_1);
+    }
     std::int64_t ZuZu16_11_a_1 = 0;
     std::int64_t ZuZu16_11_b_1 = 0;
     bool ZuZu16_11_cut_1 = false;
     py::range_bounds(ZuZu16_11_from_1, ZuZu16_11_to_1, 1, ZuZu16_11_a_1, ZuZu16_11_b_1, nullptr,
-            &ZuZu16_11_cut_1);
+            &ZuZu16_11_cut_1);  SNK_KEEP(ZuZu16_11_from_1, ZuZu16_11_to_1);
     if (ZuZu16_11_cut_1) {
         py::RangeLoop<true> ZuZu16_11_range_1 =
                 py::RangeLoop<true>(ZuZu16_11_from_1, ZuZu16_11_to_1, 1);
-                SNK_GC_WITH(d, top, comp, ZuZu16_11_range_1);
-        Int ZuZu16_11_big_1;
+                SNK_KEEP(ZuZu16_11_range_1); SNK_GC();
+        Int ZuZu16_11_big_1;  SNK_KEEP(ZuZu16_11_big_1);
         for (; ZuZu16_11_range_1.next(ZuZu16_11_big_1); ) {
-                    SNK_GC_WITH(d, top, comp, ZuZu16_11_range_1, ZuZu16_11_big_1); SNK_POLL(16);
+                    SNK_KEEP(ZuZu16_11_big_1); SNK_KEEP_MOVED(ZuZu16_11_range_1); SNK_GC_POLL(16);
             // L16: [d.roll(top) for _ in range(n)]
             Int roll_1 = d->roll(top);  SNK_CHECK(16);
             comp.append(roll_1);
         }
-                SNK_GC_WITH(comp);
+                SNK_GC();
     } else {
         for (std::int64_t ZuZu16_11 = ZuZu16_11_a_1; ZuZu16_11 < ZuZu16_11_b_1; ) {
-                    SNK_GC_WITH(d, top, comp); SNK_POLL(16);
+                    SNK_GC_POLL(16);
             const std::int64_t ZuZu16_11_end_1 = py::range_block_end(ZuZu16_11, ZuZu16_11_b_1, 1);
-            for (; ZuZu16_11 < ZuZu16_11_end_1; ZuZu16_11++) {  SNK_GC_WITH(d, top, comp);
+            for (; ZuZu16_11 < ZuZu16_11_end_1; ZuZu16_11++) {  SNK_GC();
                 // L16: [d.roll(top) for _ in range(n)]
                 Int roll_2 = d->roll(top);  SNK_CHECK(16);
                 comp.append(roll_2);

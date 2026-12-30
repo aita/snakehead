@@ -163,26 +163,26 @@ g 553
 1091 291 item = _deepcopy(item, memo)
 1092 292 y.append(item)
 1099 294 for item in listiter:
-1102 295 y.append(item)
-1108 296 if dictiter is not None:
-1117 297 if deep:
-1124 298 for key, value in dictiter:
-1130 299 key = _deepcopy(key, memo)
-1131 300 value = _deepcopy(value, memo)
-1132 301 y[key] = value
-1139 303 for key, value in dictiter:
-1145 304 y[key] = value
-1151 305 return y
-1159 308 def replace(obj: Any, /, **changes: Any) -> Any:
-1163 309 """Return a new object replacing specified fields with new values.
-1165 314 func = getattr(obj, '__replace__', None)
-1167 315 if func is None:
-1169 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1175 317 return func(**changes)
-1183 0 
-1189 68 error = Error   # backward compatibility
-1191 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1196 0 
+1134 295 y.append(item)
+1140 296 if dictiter is not None:
+1149 297 if deep:
+1156 298 for key, value in dictiter:
+1162 299 key = _deepcopy(key, memo)
+1163 300 value = _deepcopy(value, memo)
+1164 301 y[key] = value
+1171 303 for key, value in dictiter:
+1227 304 y[key] = value
+1233 305 return y
+1241 308 def replace(obj: Any, /, **changes: Any) -> Any:
+1245 309 """Return a new object replacing specified fields with new values.
+1247 314 func = getattr(obj, '__replace__', None)
+1249 315 if func is None:
+1251 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1257 317 return func(**changes)
+1265 0 
+1271 68 error = Error   # backward compatibility
+1273 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1278 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 51 89 class ScanError(Exception):
 85 109 class Scanner:

@@ -249,6 +249,156 @@ Any twice(Any words)
         Any tmp_2 = py::dyn::getslice(w, py::box(Int(1)), Any(), Any());  SNK_CHECK(20);
         Any tmp_3 = py::dyn::zip_of(w, tmp_2);  SNK_CHECK(20);
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_2); SNK_CHECK(20);
+        std::int64_t at_1 = 0;
+        while (at_1 < loop_2.quick_size()) {  SNK_GC_POLL(20);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+                Any p_5 = {};
+                std::int64_t i_3 = at_1;
+                if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                    break;
+                }
+                const Any _snk_d_3 = d->_snk_d;
+                for (; i_3 < end_3; i_3++) {
+                    const Any p_6 = loop_2.quick_item(i_3);
+                    bool in_3 = false;
+                    if (!py::dyn::quick_contains(p_6, _snk_d_3, in_3))
+                        break;
+                    if (in_3) {
+                        std::int64_t n_3 = 0;
+                        if (!py::dyn::quick_small(p_6, n_3))
+                            break;
+                        std::int64_t size_5 = 0;
+                        if (!py::dyn::quick_length(_snk_d_3, size_5))
+                            break;
+                        std::int64_t at_6 = 0;
+                        if (!py::quick_index(n_3, size_5, at_6))
+                            break;
+                        const Any item_3 = py::dyn::quick_part(_snk_d_3, at_6);
+                        std::int64_t n_4 = 0;
+                        if (!py::dyn::quick_small(item_3, n_4))
+                            break;
+                        std::int64_t n_5 = 0;
+                        if (!py::quick_add(n_4, 2, n_5))
+                            break;
+                        if (!py::dyn::quick_changing(_snk_d_3))
+                            break;
+                        const std::int64_t size_6 = py::dyn::quick_length_of(_snk_d_3);
+                        std::int64_t at_7 = 0;
+                        if (!py::quick_index(n_3, size_6, at_7))
+                            break;
+                        py::dyn::quick_put(_snk_d_3, at_7, py::box(Int(n_5)));
+                        p_5 = p_6;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_3 != at_1) {
+                    p = p_5;
+                }
+                at_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+                Any p_1 = {};
+                std::int64_t i_1 = at_1;
+                if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                    break;
+                }
+                const Any _snk_d_1 = d->_snk_d;
+                for (; i_1 < end_1; i_1++) {
+                    const Any p_2 = loop_2.quick_item(i_1);
+                    bool in_1 = false;
+                    if (!py::dyn::quick_contains(p_2, _snk_d_1, in_1))
+                        break;
+                    if (in_1) {
+                        std::int64_t n_1 = 0;
+                        if (!py::dyn::quick_small(p_2, n_1))
+                            break;
+                        std::int64_t size_1 = 0;
+                        if (!py::dyn::quick_length(_snk_d_1, size_1))
+                            break;
+                        std::int64_t at_2 = 0;
+                        if (!py::quick_index(n_1, size_1, at_2))
+                            break;
+                        const Any item_1 = py::dyn::quick_part(_snk_d_1, at_2);
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(item_1, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(2);
+                        if (!py::dyn::quick_changing(_snk_d_1))
+                            break;
+                        const std::int64_t size_2 = py::dyn::quick_length_of(_snk_d_1);
+                        std::int64_t at_3 = 0;
+                        if (!py::quick_index(n_1, size_2, at_3))
+                            break;
+                        py::dyn::quick_put(_snk_d_1, at_3, py::box(real_2));
+                        p_1 = p_2;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_1 != at_1) {
+                    p = p_1;
+                }
+                at_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+                Any p_3 = {};
+                std::int64_t i_2 = at_1;
+                if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                    break;
+                }
+                const Any _snk_d_2 = d->_snk_d;
+                for (; i_2 < end_2; i_2++) {
+                    const Any p_4 = loop_2.quick_item(i_2);
+                    bool in_2 = false;
+                    if (!py::dyn::quick_contains(p_4, _snk_d_2, in_2))
+                        break;
+                    if (in_2) {
+                        std::int64_t n_2 = 0;
+                        if (!py::dyn::quick_small(p_4, n_2))
+                            break;
+                        std::int64_t size_3 = 0;
+                        if (!py::dyn::quick_length(_snk_d_2, size_3))
+                            break;
+                        std::int64_t at_4 = 0;
+                        if (!py::quick_index(n_2, size_3, at_4))
+                            break;
+                        const Any item_2 = py::dyn::quick_part(_snk_d_2, at_4);
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(item_2, py::box(Int(2)), sum_1))
+                            break;
+                        if (!py::dyn::quick_changing(_snk_d_2))
+                            break;
+                        const std::int64_t size_4 = py::dyn::quick_length_of(_snk_d_2);
+                        std::int64_t at_5 = 0;
+                        if (!py::quick_index(n_2, size_4, at_5))
+                            break;
+                        py::dyn::quick_put(_snk_d_2, at_5, sum_1);
+                        p_3 = p_4;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_2 != at_1) {
+                    p = p_3;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            p = Any(p);  SNK_KEEP(p);
+            if (!more_1)
+                break;
+        }
+        loop_2.quick_to(at_1);
         while (loop_2.next(p)) {  SNK_KEEP(p); SNK_GC_POLL(20);
             Any aug_item21_12 = d->snk_u_ZuZugetitem_Zu(p);  SNK_KEEP(aug_item21_12); SNK_CHECK(21);
             aug_item21_12 = py::dyn::iadd(aug_item21_12, py::box(Int(2)));
@@ -262,6 +412,61 @@ Any twice(Any words)
         Any tmp_4 = py::dyn::getslice(w, py::box(Int(-3)), Any(), Any());  SNK_CHECK(22);
         Any tmp_5 = py::dyn::zip_of(tmp_4, w);  SNK_CHECK(22);
         py::dyn::Loop loop_3 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_3); SNK_CHECK(22);
+        std::int64_t at_8 = 0;
+        while (at_8 < loop_3.quick_size()) {  SNK_GC_POLL(22);
+            bool more_2 = false;
+            while (!more_2) {
+                const std::int64_t end_5 = py::range_block_end(at_8, loop_3.quick_size(), 1);
+                Any q_3 = {};
+                std::int64_t i_5 = at_8;
+                if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                    break;
+                }
+                const Any _snk_d_5 = d->_snk_d;
+                for (; i_5 < end_5; i_5++) {
+                    const Any q_4 = loop_3.quick_item(i_5);
+                    bool in_5 = false;
+                    if (!py::dyn::quick_contains(q_4, _snk_d_5, in_5))
+                        break;
+                    if (in_5) {
+                        std::int64_t n_7 = 0;
+                        if (!py::dyn::quick_small(q_4, n_7))
+                            break;
+                        std::int64_t size_9 = 0;
+                        if (!py::dyn::quick_length(_snk_d_5, size_9))
+                            break;
+                        std::int64_t at_11 = 0;
+                        if (!py::quick_index(n_7, size_9, at_11))
+                            break;
+                        const Any item_5 = py::dyn::quick_part(_snk_d_5, at_11);
+                        double real_5 = 0.0;
+                        if (!py::dyn::quick_real(item_5, real_5))
+                            break;
+                        const double real_6 = real_5 - 0.5;
+                        if (!py::dyn::quick_changing(_snk_d_5))
+                            break;
+                        const std::int64_t size_10 = py::dyn::quick_length_of(_snk_d_5);
+                        std::int64_t at_12 = 0;
+                        if (!py::quick_index(n_7, size_10, at_12))
+                            break;
+                        py::dyn::quick_put(_snk_d_5, at_12, py::box(real_6));
+                        q_3 = q_4;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_5 != at_8) {
+                    q = q_3;
+                }
+                at_8 = i_5;
+                more_2 = i_5 == end_5;
+                break;
+            }
+            q = Any(q);  SNK_KEEP(q);
+            if (!more_2)
+                break;
+        }
+        loop_3.quick_to(at_8);
         while (loop_3.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(22);
             Any aug_item23_12 = d->snk_u_ZuZugetitem_Zu(q);  SNK_KEEP(aug_item23_12); SNK_CHECK(23);
             aug_item23_12 = py::dyn::isub(aug_item23_12, py::box(0.5));
@@ -296,6 +501,165 @@ Any odd(Any items)
             SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
     Any tmp_3 = py::dyn::zip_of(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(60);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(60);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_5 = {};
+            std::int64_t i_3 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_3 = d->_snk_d;
+            for (; i_3 < end_3; i_3++) {
+                const Any pair_6 = loop_1.quick_item(i_3);
+                bool in_3 = false;
+                if (!py::dyn::quick_contains(pair_6, _snk_d_3, in_3))
+                    break;
+                if (in_3) {
+                    std::int64_t n_3 = 0;
+                    if (!py::dyn::quick_small(pair_6, n_3))
+                        break;
+                    std::int64_t size_5 = 0;
+                    if (!py::dyn::quick_length(_snk_d_3, size_5))
+                        break;
+                    std::int64_t at_6 = 0;
+                    if (!py::quick_index(n_3, size_5, at_6))
+                        break;
+                    const Any item_3 = py::dyn::quick_part(_snk_d_3, at_6);
+                    std::int64_t n_4 = 0;
+                    if (!py::dyn::quick_small(item_3, n_4))
+                        break;
+                    std::int64_t n_5 = 0;
+                    if (!py::quick_add(n_4, 1, n_5))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_3))
+                        break;
+                    const std::int64_t size_6 = py::dyn::quick_length_of(_snk_d_3);
+                    std::int64_t at_7 = 0;
+                    if (!py::quick_index(n_3, size_6, at_7))
+                        break;
+                    py::dyn::quick_put(_snk_d_3, at_7, py::box(Int(n_5)));
+                    pair_5 = pair_6;
+                    continue;
+                }
+                break;
+            }
+            if (i_3 != at_1) {
+                pair = pair_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_1 = {};
+            std::int64_t i_1 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_1 = d->_snk_d;
+            for (; i_1 < end_1; i_1++) {
+                const Any pair_2 = loop_1.quick_item(i_1);
+                bool in_1 = false;
+                if (!py::dyn::quick_contains(pair_2, _snk_d_1, in_1))
+                    break;
+                if (in_1) {
+                    std::int64_t n_1 = 0;
+                    if (!py::dyn::quick_small(pair_2, n_1))
+                        break;
+                    std::int64_t size_1 = 0;
+                    if (!py::dyn::quick_length(_snk_d_1, size_1))
+                        break;
+                    std::int64_t at_2 = 0;
+                    if (!py::quick_index(n_1, size_1, at_2))
+                        break;
+                    const Any item_1 = py::dyn::quick_part(_snk_d_1, at_2);
+                    double real_1 = 0.0;
+                    if (!py::dyn::quick_float(item_1, real_1))
+                        break;
+                    const double real_2 = real_1 + static_cast<double>(1);
+                    if (!py::dyn::quick_changing(_snk_d_1))
+                        break;
+                    const std::int64_t size_2 = py::dyn::quick_length_of(_snk_d_1);
+                    std::int64_t at_3 = 0;
+                    if (!py::quick_index(n_1, size_2, at_3))
+                        break;
+                    py::dyn::quick_put(_snk_d_1, at_3, py::box(real_2));
+                    pair_1 = pair_2;
+                    continue;
+                }
+                break;
+            }
+            if (i_1 != at_1) {
+                pair = pair_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_3 = {};
+            std::int64_t i_2 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_2 = d->_snk_d;
+            for (; i_2 < end_2; i_2++) {
+                const Any pair_4 = loop_1.quick_item(i_2);
+                bool in_2 = false;
+                if (!py::dyn::quick_contains(pair_4, _snk_d_2, in_2))
+                    break;
+                if (in_2) {
+                    std::int64_t n_2 = 0;
+                    if (!py::dyn::quick_small(pair_4, n_2))
+                        break;
+                    std::int64_t size_3 = 0;
+                    if (!py::dyn::quick_length(_snk_d_2, size_3))
+                        break;
+                    std::int64_t at_4 = 0;
+                    if (!py::quick_index(n_2, size_3, at_4))
+                        break;
+                    const Any item_2 = py::dyn::quick_part(_snk_d_2, at_4);
+                    Any sum_1 = {};
+                    if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_2))
+                        break;
+                    const std::int64_t size_4 = py::dyn::quick_length_of(_snk_d_2);
+                    std::int64_t at_5 = 0;
+                    if (!py::quick_index(n_2, size_4, at_5))
+                        break;
+                    py::dyn::quick_put(_snk_d_2, at_5, sum_1);
+                    pair_3 = pair_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_2 != at_1) {
+                pair = pair_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        pair = Any(pair);  SNK_KEEP(pair);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(60);
         // L61: d[pair] += 1
         SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 61);
@@ -356,6 +720,111 @@ Any same(Any items)
     //          d[pair] += 1
     py::dyn::Loop loop_1 = py::dyn::loop_pairs(items, Any(), Any(), items, py::box(Int(1)), Any());
             SNK_KEEP(loop_1); SNK_CHECK_GC(69);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(69);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_5 = {};
+            std::int64_t i_3 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_3 = py::dyn::quick_length_of(d);
+            for (; i_3 < end_3; i_3++) {
+                const Any pair_6 = loop_1.quick_item(i_3);
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(pair_6, n_3))
+                    break;
+                std::int64_t at_4 = 0;
+                if (!py::quick_index(n_3, size_3, at_4))
+                    break;
+                const Any item_3 = py::dyn::quick_item_of(d, at_4);
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(item_3, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_add(n_4, 1, n_5))
+                    break;
+                py::dyn::quick_put(d, at_4, py::box(Int(n_5)));
+                pair_5 = pair_6;
+                continue;
+            }
+            if (i_3 != at_1) {
+                pair = pair_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_1 = {};
+            std::int64_t i_1 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_1 = py::dyn::quick_length_of(d);
+            for (; i_1 < end_1; i_1++) {
+                const Any pair_2 = loop_1.quick_item(i_1);
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(pair_2, n_1))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_1, size_1, at_2))
+                    break;
+                const Any item_1 = py::dyn::quick_item_of(d, at_2);
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(item_1, real_1))
+                    break;
+                const double real_2 = real_1 + static_cast<double>(1);
+                py::dyn::quick_put(d, at_2, py::box(real_2));
+                pair_1 = pair_2;
+                continue;
+            }
+            if (i_1 != at_1) {
+                pair = pair_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_2 = py::dyn::quick_length_of(d);
+            for (; i_2 < end_2; i_2++) {
+                const Any pair_4 = loop_1.quick_item(i_2);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(pair_4, n_2))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_2, size_2, at_3))
+                    break;
+                const Any item_2 = py::dyn::quick_item_of(d, at_3);
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                    break;
+                py::dyn::quick_put(d, at_3, sum_1);
+                pair_3 = pair_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                pair = pair_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        pair = Any(pair);  SNK_KEEP(pair);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(69);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
                 ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(pair,
@@ -380,6 +849,111 @@ Any live(Any items, Any d)
     Any tmp_1 = py::dyn::getslice(items, Any(), Any(), Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     Any tmp_2 = py::dyn::zip_of(items, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(75);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(75);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(75);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_5 = {};
+            std::int64_t i_3 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_3 = py::dyn::quick_length_of(d);
+            for (; i_3 < end_3; i_3++) {
+                const Any pair_6 = loop_1.quick_item(i_3);
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(pair_6, n_3))
+                    break;
+                std::int64_t at_4 = 0;
+                if (!py::quick_index(n_3, size_3, at_4))
+                    break;
+                const Any item_3 = py::dyn::quick_item_of(d, at_4);
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(item_3, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_add(n_4, 1, n_5))
+                    break;
+                py::dyn::quick_put(d, at_4, py::box(Int(n_5)));
+                pair_5 = pair_6;
+                continue;
+            }
+            if (i_3 != at_1) {
+                pair = pair_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_1 = {};
+            std::int64_t i_1 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_1 = py::dyn::quick_length_of(d);
+            for (; i_1 < end_1; i_1++) {
+                const Any pair_2 = loop_1.quick_item(i_1);
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(pair_2, n_1))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_1, size_1, at_2))
+                    break;
+                const Any item_1 = py::dyn::quick_item_of(d, at_2);
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(item_1, real_1))
+                    break;
+                const double real_2 = real_1 + static_cast<double>(1);
+                py::dyn::quick_put(d, at_2, py::box(real_2));
+                pair_1 = pair_2;
+                continue;
+            }
+            if (i_1 != at_1) {
+                pair = pair_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_2 = py::dyn::quick_length_of(d);
+            for (; i_2 < end_2; i_2++) {
+                const Any pair_4 = loop_1.quick_item(i_2);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(pair_4, n_2))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_2, size_2, at_3))
+                    break;
+                const Any item_2 = py::dyn::quick_item_of(d, at_3);
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                    break;
+                py::dyn::quick_put(d, at_3, sum_1);
+                pair_3 = pair_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                pair = pair_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        pair = Any(pair);  SNK_KEEP(pair);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(75);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
                 ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(pair,
@@ -392,6 +966,111 @@ Any live(Any items, Any d)
     //          d[other] += 1
     py::dyn::Loop loop_2 = py::dyn::loop_pairs(items, Any(), Any(), items, Any(), Any());
             SNK_KEEP(loop_2); SNK_CHECK_GC(77);
+    std::int64_t at_5 = 0;
+    while (at_5 < loop_2.quick_size()) {  SNK_GC_POLL(77);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_6 = py::range_block_end(at_5, loop_2.quick_size(), 1);
+            Any other_5 = {};
+            std::int64_t i_6 = at_5;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_6 = py::dyn::quick_length_of(d);
+            for (; i_6 < end_6; i_6++) {
+                const Any other_6 = loop_2.quick_item(i_6);
+                std::int64_t n_8 = 0;
+                if (!py::dyn::quick_small(other_6, n_8))
+                    break;
+                std::int64_t at_8 = 0;
+                if (!py::quick_index(n_8, size_6, at_8))
+                    break;
+                const Any item_6 = py::dyn::quick_item_of(d, at_8);
+                std::int64_t n_9 = 0;
+                if (!py::dyn::quick_small(item_6, n_9))
+                    break;
+                std::int64_t n_10 = 0;
+                if (!py::quick_add(n_9, 1, n_10))
+                    break;
+                py::dyn::quick_put(d, at_8, py::box(Int(n_10)));
+                other_5 = other_6;
+                continue;
+            }
+            if (i_6 != at_5) {
+                other = other_5;
+            }
+            at_5 = i_6;
+            more_2 = i_6 == end_6;
+            break;
+        }
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_5, loop_2.quick_size(), 1);
+            Any other_1 = {};
+            std::int64_t i_4 = at_5;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_4 = py::dyn::quick_length_of(d);
+            for (; i_4 < end_4; i_4++) {
+                const Any other_2 = loop_2.quick_item(i_4);
+                std::int64_t n_6 = 0;
+                if (!py::dyn::quick_small(other_2, n_6))
+                    break;
+                std::int64_t at_6 = 0;
+                if (!py::quick_index(n_6, size_4, at_6))
+                    break;
+                const Any item_4 = py::dyn::quick_item_of(d, at_6);
+                double real_3 = 0.0;
+                if (!py::dyn::quick_float(item_4, real_3))
+                    break;
+                const double real_4 = real_3 + static_cast<double>(1);
+                py::dyn::quick_put(d, at_6, py::box(real_4));
+                other_1 = other_2;
+                continue;
+            }
+            if (i_4 != at_5) {
+                other = other_1;
+            }
+            at_5 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        while (!more_2) {
+            const std::int64_t end_5 = py::range_block_end(at_5, loop_2.quick_size(), 1);
+            Any other_3 = {};
+            std::int64_t i_5 = at_5;
+            if (!py::dyn::quick_changing(d)) {
+                break;
+            }
+            const std::int64_t size_5 = py::dyn::quick_length_of(d);
+            for (; i_5 < end_5; i_5++) {
+                const Any other_4 = loop_2.quick_item(i_5);
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(other_4, n_7))
+                    break;
+                std::int64_t at_7 = 0;
+                if (!py::quick_index(n_7, size_5, at_7))
+                    break;
+                const Any item_5 = py::dyn::quick_item_of(d, at_7);
+                Any sum_2 = {};
+                if (!py::dyn::quick_add(item_5, py::box(Int(1)), sum_2))
+                    break;
+                py::dyn::quick_put(d, at_7, sum_2);
+                other_3 = other_4;
+                continue;
+            }
+            if (i_5 != at_5) {
+                other = other_3;
+            }
+            at_5 = i_5;
+            more_2 = i_5 == end_5;
+            break;
+        }
+        other = Any(other);  SNK_KEEP(other);
+        if (!more_2)
+            break;
+    }
+    loop_2.quick_to(at_5);
     while (loop_2.next(other)) {  SNK_KEEP(other); SNK_GC_POLL(77);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
                 ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(other,
@@ -425,6 +1104,165 @@ Any growing(Any items)
     //          d[pair] += 1
     Any tmp_2 = py::dyn::zip_of(items, items);  SNK_KEEP(tmp_2); SNK_CHECK(92);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(92);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(92);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_5 = {};
+            std::int64_t i_3 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_3 = d->_snk_d;
+            for (; i_3 < end_3; i_3++) {
+                const Any pair_6 = loop_1.quick_item(i_3);
+                bool in_3 = false;
+                if (!py::dyn::quick_contains(pair_6, _snk_d_3, in_3))
+                    break;
+                if (in_3) {
+                    std::int64_t n_3 = 0;
+                    if (!py::dyn::quick_small(pair_6, n_3))
+                        break;
+                    std::int64_t size_5 = 0;
+                    if (!py::dyn::quick_length(_snk_d_3, size_5))
+                        break;
+                    std::int64_t at_6 = 0;
+                    if (!py::quick_index(n_3, size_5, at_6))
+                        break;
+                    const Any item_3 = py::dyn::quick_part(_snk_d_3, at_6);
+                    std::int64_t n_4 = 0;
+                    if (!py::dyn::quick_small(item_3, n_4))
+                        break;
+                    std::int64_t n_5 = 0;
+                    if (!py::quick_add(n_4, 1, n_5))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_3))
+                        break;
+                    const std::int64_t size_6 = py::dyn::quick_length_of(_snk_d_3);
+                    std::int64_t at_7 = 0;
+                    if (!py::quick_index(n_3, size_6, at_7))
+                        break;
+                    py::dyn::quick_put(_snk_d_3, at_7, py::box(Int(n_5)));
+                    pair_5 = pair_6;
+                    continue;
+                }
+                break;
+            }
+            if (i_3 != at_1) {
+                pair = pair_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_1 = {};
+            std::int64_t i_1 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_1 = d->_snk_d;
+            for (; i_1 < end_1; i_1++) {
+                const Any pair_2 = loop_1.quick_item(i_1);
+                bool in_1 = false;
+                if (!py::dyn::quick_contains(pair_2, _snk_d_1, in_1))
+                    break;
+                if (in_1) {
+                    std::int64_t n_1 = 0;
+                    if (!py::dyn::quick_small(pair_2, n_1))
+                        break;
+                    std::int64_t size_1 = 0;
+                    if (!py::dyn::quick_length(_snk_d_1, size_1))
+                        break;
+                    std::int64_t at_2 = 0;
+                    if (!py::quick_index(n_1, size_1, at_2))
+                        break;
+                    const Any item_1 = py::dyn::quick_part(_snk_d_1, at_2);
+                    double real_1 = 0.0;
+                    if (!py::dyn::quick_float(item_1, real_1))
+                        break;
+                    const double real_2 = real_1 + static_cast<double>(1);
+                    if (!py::dyn::quick_changing(_snk_d_1))
+                        break;
+                    const std::int64_t size_2 = py::dyn::quick_length_of(_snk_d_1);
+                    std::int64_t at_3 = 0;
+                    if (!py::quick_index(n_1, size_2, at_3))
+                        break;
+                    py::dyn::quick_put(_snk_d_1, at_3, py::box(real_2));
+                    pair_1 = pair_2;
+                    continue;
+                }
+                break;
+            }
+            if (i_1 != at_1) {
+                pair = pair_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any pair_3 = {};
+            std::int64_t i_2 = at_1;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_2 = d->_snk_d;
+            for (; i_2 < end_2; i_2++) {
+                const Any pair_4 = loop_1.quick_item(i_2);
+                bool in_2 = false;
+                if (!py::dyn::quick_contains(pair_4, _snk_d_2, in_2))
+                    break;
+                if (in_2) {
+                    std::int64_t n_2 = 0;
+                    if (!py::dyn::quick_small(pair_4, n_2))
+                        break;
+                    std::int64_t size_3 = 0;
+                    if (!py::dyn::quick_length(_snk_d_2, size_3))
+                        break;
+                    std::int64_t at_4 = 0;
+                    if (!py::quick_index(n_2, size_3, at_4))
+                        break;
+                    const Any item_2 = py::dyn::quick_part(_snk_d_2, at_4);
+                    Any sum_1 = {};
+                    if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_2))
+                        break;
+                    const std::int64_t size_4 = py::dyn::quick_length_of(_snk_d_2);
+                    std::int64_t at_5 = 0;
+                    if (!py::quick_index(n_2, size_4, at_5))
+                        break;
+                    py::dyn::quick_put(_snk_d_2, at_5, sum_1);
+                    pair_3 = pair_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_2 != at_1) {
+                pair = pair_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        pair = Any(pair);  SNK_KEEP(pair);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(92);
         // L93: d[pair] += 1
         SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 93);
@@ -448,6 +1286,165 @@ Any growing(Any items)
             SNK_KEEP(tmp_4); SNK_CHECK_GC(95);
     Any tmp_5 = py::dyn::zip_of(tmp_4, items);  SNK_KEEP(tmp_5); SNK_CHECK(95);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK_GC(95);
+    std::int64_t at_8 = 0;
+    while (at_8 < loop_2.quick_size()) {  SNK_GC_POLL(95);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_6 = py::range_block_end(at_8, loop_2.quick_size(), 1);
+            Any other_5 = {};
+            std::int64_t i_6 = at_8;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_6 = d->_snk_d;
+            for (; i_6 < end_6; i_6++) {
+                const Any other_6 = loop_2.quick_item(i_6);
+                bool in_6 = false;
+                if (!py::dyn::quick_contains(other_6, _snk_d_6, in_6))
+                    break;
+                if (in_6) {
+                    std::int64_t n_8 = 0;
+                    if (!py::dyn::quick_small(other_6, n_8))
+                        break;
+                    std::int64_t size_11 = 0;
+                    if (!py::dyn::quick_length(_snk_d_6, size_11))
+                        break;
+                    std::int64_t at_13 = 0;
+                    if (!py::quick_index(n_8, size_11, at_13))
+                        break;
+                    const Any item_6 = py::dyn::quick_part(_snk_d_6, at_13);
+                    std::int64_t n_9 = 0;
+                    if (!py::dyn::quick_small(item_6, n_9))
+                        break;
+                    std::int64_t n_10 = 0;
+                    if (!py::quick_add(n_9, 1, n_10))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_6))
+                        break;
+                    const std::int64_t size_12 = py::dyn::quick_length_of(_snk_d_6);
+                    std::int64_t at_14 = 0;
+                    if (!py::quick_index(n_8, size_12, at_14))
+                        break;
+                    py::dyn::quick_put(_snk_d_6, at_14, py::box(Int(n_10)));
+                    other_5 = other_6;
+                    continue;
+                }
+                break;
+            }
+            if (i_6 != at_8) {
+                other = other_5;
+            }
+            at_8 = i_6;
+            more_2 = i_6 == end_6;
+            break;
+        }
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_8, loop_2.quick_size(), 1);
+            Any other_1 = {};
+            std::int64_t i_4 = at_8;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_4 = d->_snk_d;
+            for (; i_4 < end_4; i_4++) {
+                const Any other_2 = loop_2.quick_item(i_4);
+                bool in_4 = false;
+                if (!py::dyn::quick_contains(other_2, _snk_d_4, in_4))
+                    break;
+                if (in_4) {
+                    std::int64_t n_6 = 0;
+                    if (!py::dyn::quick_small(other_2, n_6))
+                        break;
+                    std::int64_t size_7 = 0;
+                    if (!py::dyn::quick_length(_snk_d_4, size_7))
+                        break;
+                    std::int64_t at_9 = 0;
+                    if (!py::quick_index(n_6, size_7, at_9))
+                        break;
+                    const Any item_4 = py::dyn::quick_part(_snk_d_4, at_9);
+                    double real_3 = 0.0;
+                    if (!py::dyn::quick_float(item_4, real_3))
+                        break;
+                    const double real_4 = real_3 + static_cast<double>(1);
+                    if (!py::dyn::quick_changing(_snk_d_4))
+                        break;
+                    const std::int64_t size_8 = py::dyn::quick_length_of(_snk_d_4);
+                    std::int64_t at_10 = 0;
+                    if (!py::quick_index(n_6, size_8, at_10))
+                        break;
+                    py::dyn::quick_put(_snk_d_4, at_10, py::box(real_4));
+                    other_1 = other_2;
+                    continue;
+                }
+                break;
+            }
+            if (i_4 != at_8) {
+                other = other_1;
+            }
+            at_8 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        while (!more_2) {
+            const std::int64_t end_5 = py::range_block_end(at_8, loop_2.quick_size(), 1);
+            Any other_3 = {};
+            std::int64_t i_5 = at_8;
+            if (d == nullptr) {
+                break;
+            }
+            if (!py::field_is_set(d, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_5 = d->_snk_d;
+            for (; i_5 < end_5; i_5++) {
+                const Any other_4 = loop_2.quick_item(i_5);
+                bool in_5 = false;
+                if (!py::dyn::quick_contains(other_4, _snk_d_5, in_5))
+                    break;
+                if (in_5) {
+                    std::int64_t n_7 = 0;
+                    if (!py::dyn::quick_small(other_4, n_7))
+                        break;
+                    std::int64_t size_9 = 0;
+                    if (!py::dyn::quick_length(_snk_d_5, size_9))
+                        break;
+                    std::int64_t at_11 = 0;
+                    if (!py::quick_index(n_7, size_9, at_11))
+                        break;
+                    const Any item_5 = py::dyn::quick_part(_snk_d_5, at_11);
+                    Any sum_2 = {};
+                    if (!py::dyn::quick_add(item_5, py::box(Int(1)), sum_2))
+                        break;
+                    if (!py::dyn::quick_changing(_snk_d_5))
+                        break;
+                    const std::int64_t size_10 = py::dyn::quick_length_of(_snk_d_5);
+                    std::int64_t at_12 = 0;
+                    if (!py::quick_index(n_7, size_10, at_12))
+                        break;
+                    py::dyn::quick_put(_snk_d_5, at_12, sum_2);
+                    other_3 = other_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_5 != at_8) {
+                other = other_3;
+            }
+            at_8 = i_5;
+            more_2 = i_5 == end_5;
+            break;
+        }
+        other = Any(other);  SNK_KEEP(other);
+        if (!more_2)
+            break;
+    }
+    loop_2.quick_to(at_8);
     while (loop_2.next(other)) {  SNK_KEEP(other); SNK_GC_POLL(95);
         // L96: d[other] += 1
         SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 96);
@@ -501,6 +1498,111 @@ Any known(Any a, Any b, Any c)
     //           n[q] += 1
     py::dyn::Loop loop_3 = py::dyn::loop_pairs(a, py::box(Int(1)), Any(), b, Any(),
             py::box(Int(-1)));  SNK_KEEP(loop_3); SNK_CHECK_GC(105);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_3.quick_size()) {  SNK_GC_POLL(105);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_3.quick_size(), 1);
+            Any q_5 = {};
+            std::int64_t i_3 = at_1;
+            if (!py::dyn::quick_changing(n)) {
+                break;
+            }
+            const std::int64_t size_3 = py::dyn::quick_length_of(n);
+            for (; i_3 < end_3; i_3++) {
+                const Any q_6 = loop_3.quick_item(i_3);
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(q_6, n_3))
+                    break;
+                std::int64_t at_4 = 0;
+                if (!py::quick_index(n_3, size_3, at_4))
+                    break;
+                const Any item_3 = py::dyn::quick_item_of(n, at_4);
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(item_3, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_add(n_4, 1, n_5))
+                    break;
+                py::dyn::quick_put(n, at_4, py::box(Int(n_5)));
+                q_5 = q_6;
+                continue;
+            }
+            if (i_3 != at_1) {
+                q = q_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_3.quick_size(), 1);
+            Any q_1 = {};
+            std::int64_t i_1 = at_1;
+            if (!py::dyn::quick_changing(n)) {
+                break;
+            }
+            const std::int64_t size_1 = py::dyn::quick_length_of(n);
+            for (; i_1 < end_1; i_1++) {
+                const Any q_2 = loop_3.quick_item(i_1);
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(q_2, n_1))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_1, size_1, at_2))
+                    break;
+                const Any item_1 = py::dyn::quick_item_of(n, at_2);
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(item_1, real_1))
+                    break;
+                const double real_2 = real_1 + static_cast<double>(1);
+                py::dyn::quick_put(n, at_2, py::box(real_2));
+                q_1 = q_2;
+                continue;
+            }
+            if (i_1 != at_1) {
+                q = q_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_3.quick_size(), 1);
+            Any q_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(n)) {
+                break;
+            }
+            const std::int64_t size_2 = py::dyn::quick_length_of(n);
+            for (; i_2 < end_2; i_2++) {
+                const Any q_4 = loop_3.quick_item(i_2);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(q_4, n_2))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_2, size_2, at_3))
+                    break;
+                const Any item_2 = py::dyn::quick_item_of(n, at_3);
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                    break;
+                py::dyn::quick_put(n, at_3, sum_1);
+                q_3 = q_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                q = q_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        q = Any(q);  SNK_KEEP(q);
+        if (!more_1)
+            break;
+    }
+    loop_3.quick_to(at_1);
     while (loop_3.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(105);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(n)
                 ? py::dyn::as_a<::snk::_dyn_collections::Counter>(n)->_snk_bump(q, py::box(Int(1)))
@@ -513,6 +1615,46 @@ Any known(Any a, Any b, Any c)
     //           n[s] -= 0.5
     py::dyn::Loop loop_4 = py::dyn::loop_pairs(a, py::box(Int(-2)), Any(), b, c, Any());
             SNK_KEEP(loop_4); SNK_CHECK_GC(107);
+    std::int64_t at_5 = 0;
+    while (at_5 < loop_4.quick_size()) {  SNK_GC_POLL(107);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_5 = py::range_block_end(at_5, loop_4.quick_size(), 1);
+            Any s_3 = {};
+            std::int64_t i_5 = at_5;
+            if (!py::dyn::quick_changing(n)) {
+                break;
+            }
+            const std::int64_t size_5 = py::dyn::quick_length_of(n);
+            for (; i_5 < end_5; i_5++) {
+                const Any s_4 = loop_4.quick_item(i_5);
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(s_4, n_7))
+                    break;
+                std::int64_t at_7 = 0;
+                if (!py::quick_index(n_7, size_5, at_7))
+                    break;
+                const Any item_5 = py::dyn::quick_item_of(n, at_7);
+                double real_5 = 0.0;
+                if (!py::dyn::quick_real(item_5, real_5))
+                    break;
+                const double real_6 = real_5 - 0.5;
+                py::dyn::quick_put(n, at_7, py::box(real_6));
+                s_3 = s_4;
+                continue;
+            }
+            if (i_5 != at_5) {
+                s = s_3;
+            }
+            at_5 = i_5;
+            more_2 = i_5 == end_5;
+            break;
+        }
+        s = Any(s);  SNK_KEEP(s);
+        if (!more_2)
+            break;
+    }
+    loop_4.quick_to(at_5);
     while (loop_4.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(107);
         py::dyn::aug_item(py::dyn::Op(51), n, s, py::box(0.5));  SNK_CHECK(108);
     }
@@ -542,6 +1684,111 @@ Any nested(Any a)
             //           d[pair] += 1
             py::dyn::Loop loop_1 = py::dyn::loop_pairs(a, Any(), Any(), a, py::box(Int(1)), Any());
                     SNK_KEEP(loop_1); SNK_CHECK(115);
+            std::int64_t at_1 = 0;
+            while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(115);
+                bool more_1 = false;
+                while (!more_1) {
+                    const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any pair_5 = {};
+                    std::int64_t i_3 = at_1;
+                    if (!py::dyn::quick_changing(d)) {
+                        break;
+                    }
+                    const std::int64_t size_3 = py::dyn::quick_length_of(d);
+                    for (; i_3 < end_3; i_3++) {
+                        const Any pair_6 = loop_1.quick_item(i_3);
+                        std::int64_t n_3 = 0;
+                        if (!py::dyn::quick_small(pair_6, n_3))
+                            break;
+                        std::int64_t at_4 = 0;
+                        if (!py::quick_index(n_3, size_3, at_4))
+                            break;
+                        const Any item_3 = py::dyn::quick_item_of(d, at_4);
+                        std::int64_t n_4 = 0;
+                        if (!py::dyn::quick_small(item_3, n_4))
+                            break;
+                        std::int64_t n_5 = 0;
+                        if (!py::quick_add(n_4, 1, n_5))
+                            break;
+                        py::dyn::quick_put(d, at_4, py::box(Int(n_5)));
+                        pair_5 = pair_6;
+                        continue;
+                    }
+                    if (i_3 != at_1) {
+                        pair = pair_5;
+                    }
+                    at_1 = i_3;
+                    more_1 = i_3 == end_3;
+                    break;
+                }
+                while (!more_1) {
+                    const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any pair_1 = {};
+                    std::int64_t i_1 = at_1;
+                    if (!py::dyn::quick_changing(d)) {
+                        break;
+                    }
+                    const std::int64_t size_1 = py::dyn::quick_length_of(d);
+                    for (; i_1 < end_1; i_1++) {
+                        const Any pair_2 = loop_1.quick_item(i_1);
+                        std::int64_t n_1 = 0;
+                        if (!py::dyn::quick_small(pair_2, n_1))
+                            break;
+                        std::int64_t at_2 = 0;
+                        if (!py::quick_index(n_1, size_1, at_2))
+                            break;
+                        const Any item_1 = py::dyn::quick_item_of(d, at_2);
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(item_1, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(1);
+                        py::dyn::quick_put(d, at_2, py::box(real_2));
+                        pair_1 = pair_2;
+                        continue;
+                    }
+                    if (i_1 != at_1) {
+                        pair = pair_1;
+                    }
+                    at_1 = i_1;
+                    more_1 = i_1 == end_1;
+                    break;
+                }
+                while (!more_1) {
+                    const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any pair_3 = {};
+                    std::int64_t i_2 = at_1;
+                    if (!py::dyn::quick_changing(d)) {
+                        break;
+                    }
+                    const std::int64_t size_2 = py::dyn::quick_length_of(d);
+                    for (; i_2 < end_2; i_2++) {
+                        const Any pair_4 = loop_1.quick_item(i_2);
+                        std::int64_t n_2 = 0;
+                        if (!py::dyn::quick_small(pair_4, n_2))
+                            break;
+                        std::int64_t at_3 = 0;
+                        if (!py::quick_index(n_2, size_2, at_3))
+                            break;
+                        const Any item_2 = py::dyn::quick_item_of(d, at_3);
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(item_2, py::box(Int(1)), sum_1))
+                            break;
+                        py::dyn::quick_put(d, at_3, sum_1);
+                        pair_3 = pair_4;
+                        continue;
+                    }
+                    if (i_2 != at_1) {
+                        pair = pair_3;
+                    }
+                    at_1 = i_2;
+                    more_1 = i_2 == end_2;
+                    break;
+                }
+                pair = Any(pair);  SNK_KEEP(pair);
+                if (!more_1)
+                    break;
+            }
+            loop_1.quick_to(at_1);
             while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(115);
                 static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
                         ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(pair,

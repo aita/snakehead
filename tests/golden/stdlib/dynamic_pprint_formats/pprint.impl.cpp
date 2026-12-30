@@ -1874,8 +1874,9 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         while (!quick_1) {
             const std::int64_t size_1 = py::dyn::quick_size(out_);
             if (size_1 == 1) {
+                const std::int64_t size_2 = py::dyn::quick_size(out_);
                 std::int64_t at_1 = 0;
-                if (!py::quick_index(0, py::dyn::quick_size(out_), at_1))
+                if (!py::quick_index(0, size_2, at_1))
                     break;
                 const str item_1 = py::dyn::quick_item(out_, at_1);
                 std::int64_t n_1 = 0;

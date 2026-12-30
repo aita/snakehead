@@ -2212,8 +2212,9 @@ Any Element::snk_u_ZuZugetitem_Zu(Any index)
             std::int64_t n_1 = 0;
             if (!py::dyn::quick_small(index, n_1))
                 break;
+            const std::int64_t size_1 = py::dyn::quick_size(_snk_children_1);
             std::int64_t at_1 = 0;
-            if (!py::quick_index(n_1, py::dyn::quick_size(_snk_children_1), at_1))
+            if (!py::quick_index(n_1, size_1, at_1))
                 break;
             const Any item_1 = py::dyn::quick_item(_snk_children_1, at_1);
             return item_1;

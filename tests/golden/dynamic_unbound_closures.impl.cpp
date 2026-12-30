@@ -321,6 +321,58 @@ std::pair<Int, Int> loop(Any xs)
     //          if t > 4:
     //              u: int = t
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(83);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            std::int64_t t_2 = 0;
+            bool is_set_t_2 = false;
+            std::int64_t u_3 = 0;
+            if (!py::quick_int(u, u_3))
+                break;
+            bool is_set_u_3 = is_set_u;
+            Any v_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const std::int64_t u_4 = u_3;
+                const bool is_set_u_4 = is_set_u_3;
+                const Any v_4 = loop_1.quick_item(i_2);
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(v_4, py::box(Int(2)), sum_1))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(sum_1, n_1))
+                    break;
+                if (n_1 > 4) {
+                    t_2 = n_1;
+                    is_set_t_2 = true;
+                    u_3 = n_1;
+                    is_set_u_3 = true;
+                    v_3 = v_4;
+                    continue;
+                }
+                t_2 = n_1;
+                is_set_t_2 = true;
+                v_3 = v_4;
+                continue;
+            }
+            u = Int(u_3);
+            is_set_u = is_set_u_3;
+            if (i_2 != at_1) {
+                t = Int(t_2);
+                is_set_t = is_set_t_2;
+                v = v_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        v = Any(v);  SNK_KEEP(v);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(83);
         // L84: t: int = v * 2
         Any tmp_1 = py::dyn::mul(v, py::box(Int(2)));  SNK_CHECK(84);

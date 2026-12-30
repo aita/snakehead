@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -263,6 +264,33 @@ Optional<double> first_time(Any ts)
     //          if t is not None:
     //              return t
     py::dyn::Loop loop_1 = py::dyn::loop(ts);  SNK_KEEP(loop_1); SNK_CHECK_GC(81);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(81);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any t_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any t_4 = loop_1.quick_item(i_2);
+                if (t_4.is_none()) {
+                    t_3 = t_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_2 != at_1) {
+                t = t_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        t = Any(t);  SNK_KEEP(t);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(81);
         if (!t.is_none()) {
             // L83: return t

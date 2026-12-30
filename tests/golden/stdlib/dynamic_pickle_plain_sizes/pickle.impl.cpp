@@ -6565,6 +6565,46 @@ Any Reader_::plan(Any value, Any held)
                     Any counted1017_65;  SNK_KEEP(counted1017_65);
                     py::dyn::Loop loop_2 = py::dyn::loop(value);
                             SNK_KEEP(loop_2); SNK_CHECK_GC(1017);
+                    std::int64_t at_2 = 0;
+                    while (at_2 < loop_2.quick_size()) {  SNK_GC_POLL(1017);
+                        bool more_1 = false;
+                        while (!more_1) {
+                            const std::int64_t end_2 =
+                                    py::range_block_end(at_2, loop_2.quick_size(), 1);
+                            std::int64_t count1017 = 0;
+                            if (!py::quick_int(count1017_65, count1017))
+                                break;
+                            Any counted1017 = {};
+                            std::int64_t i_2 = at_2;
+                            std::int64_t size_3 = 0;
+                            if (!py::dyn::quick_length(items, size_3)) {
+                                break;
+                            }
+                            for (; i_2 < end_2; i_2++) {
+                                const std::int64_t count1017_2 = count1017;
+                                const Any counted1017_2 = loop_2.quick_item(i_2);
+                                std::int64_t n_2 = 0;
+                                if (!py::quick_add(count1017_2, 1, n_2))
+                                    break;
+                                if (count1017_2 < size_3)
+                                    break;
+                                count1017 = n_2;
+                                counted1017 = counted1017_2;
+                                continue;
+                            }
+                            count1017_65 = Int(count1017);
+                            if (i_2 != at_2) {
+                                counted1017_65 = counted1017;
+                            }
+                            at_2 = i_2;
+                            more_1 = i_2 == end_2;
+                            break;
+                        }
+                        counted1017_65 = Any(counted1017_65);  SNK_KEEP(counted1017_65);
+                        if (!more_1)
+                            break;
+                    }
+                    loop_2.quick_to(at_2);
                     while (loop_2.next(counted1017_65)) {
                                 SNK_KEEP(counted1017_65); SNK_GC_POLL(1017);
                         auto held_3 = std::pair<Any, Any>{py::box(count1017_65), counted1017_65};
@@ -6600,7 +6640,7 @@ Any Reader_::plan(Any value, Any held)
                                 SNK_KEEP(counted1019_62); SNK_GC_POLL(1019);
                         auto held_4 = std::pair<Any, Any>{py::box(count1019_62), counted1019_62};
                                 SNK_KEEP(held_4);
-                        auto& [i_2, v_3] = held_4;
+                        auto& [i_3, v_3] = held_4;
                         count1019_62 += 1;  SNK_KEEP(count1019_62);
                         Any tmp_15 = py::dyn::type_of(v_3);  SNK_KEEP(tmp_15); SNK_CHECK(1019);
                         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
@@ -6609,7 +6649,7 @@ Any Reader_::plan(Any value, Any held)
                                 SNK_DROP(tmp_15); SNK_CHECK(1019);
                         if (tmp_16) {
                             Any plan_3 = plan(v_3, items);  SNK_KEEP(plan_3); SNK_CHECK(1019);
-                            comp_3.append(py::box(std::pair<Any, Any>{i_2, plan_3}));
+                            comp_3.append(py::box(std::pair<Any, Any>{i_3, plan_3}));
                                     SNK_DROP(plan_3); SNK_CHECK(1019);
                         }
                     }
@@ -6622,6 +6662,44 @@ Any Reader_::plan(Any value, Any held)
             Any part;  SNK_KEEP(part);
             // L1020: [part for part in parts if part[1] is not None]
             py::dyn::Loop loop_4 = py::dyn::loop(parts);  SNK_KEEP(loop_4); SNK_CHECK_GC(1020);
+            std::int64_t at_3 = 0;
+            while (at_3 < loop_4.quick_size()) {  SNK_GC_POLL(1020);
+                bool more_2 = false;
+                while (!more_2) {
+                    const std::int64_t end_4 = py::range_block_end(at_3, loop_4.quick_size(), 1);
+                    Any part_3 = {};
+                    std::int64_t i_4 = at_3;
+                    for (; i_4 < end_4; i_4++) {
+                        const Any part_4 = loop_4.quick_item(i_4);
+                        std::int64_t size_5 = 0;
+                        if (!py::dyn::quick_length(part_4, size_5))
+                            break;
+                        std::int64_t at_5 = 0;
+                        if (!py::quick_index(1, size_5, at_5))
+                            break;
+                        const Any item_3 = py::dyn::quick_part(part_4, at_5);
+                        if (item_3.is_none()) {
+                            part_3 = part_4;
+                            continue;
+                        }
+                        if (!py::dyn::quick_changing(comp_4))
+                            break;
+                        py::dyn::quick_append(comp_4, part_4);
+                        part_3 = part_4;
+                        continue;
+                    }
+                    if (i_4 != at_3) {
+                        part = part_3;
+                    }
+                    at_3 = i_4;
+                    more_2 = i_4 == end_4;
+                    break;
+                }
+                part = Any(part);  SNK_KEEP(part);
+                if (!more_2)
+                    break;
+            }
+            loop_4.quick_to(at_3);
             while (loop_4.next(part)) {  SNK_KEEP(part); SNK_GC_POLL(1020);
                 // L1020: [part for part in parts if part[1] is not None]
                 Any tmp_17 = py::dyn::getitem(part, py::box(Int(1)));

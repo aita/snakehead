@@ -10,6 +10,7 @@
 // update() in a class below defaultdict.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -363,6 +364,49 @@ Any matched(Any x)
                         ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(x)->items()
                         : py::dyn::callmethod(site_items_1, x, {});  SNK_CHECK(32);
                 py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+                std::int64_t at_1 = 0;
+                while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(32);
+                    bool more_1 = false;
+                    while (!more_1) {
+                        const std::int64_t end_2 =
+                                py::range_block_end(at_1, loop_1.quick_size(), 1);
+                        Any item32 = {};
+                        std::int64_t i_2 = at_1;
+                        if (!py::dyn::quick_changing(comp)) {
+                            break;
+                        }
+                        const std::int64_t size_4 = py::dyn::quick_length_of(comp);
+                        for (; i_2 < end_2; i_2++) {
+                            const Any item32_2 = loop_1.quick_item(i_2);
+                            std::int64_t size_3 = 0;
+                            if (!py::dyn::quick_length(item32_2, size_3))
+                                break;
+                            if (size_3 != 2)
+                                break;
+                            const Any part_3 = py::dyn::quick_part(item32_2, 0);
+                            const Any part_4 = py::dyn::quick_part(item32_2, 1);
+                            std::int64_t n_2 = 0;
+                            if (!py::dyn::quick_small(part_3, n_2))
+                                break;
+                            std::int64_t at_3 = 0;
+                            if (!py::quick_index(n_2, size_4, at_3))
+                                break;
+                            py::dyn::quick_put(comp, at_3, part_4);
+                            item32 = item32_2;
+                            continue;
+                        }
+                        if (i_2 != at_1) {
+                            item32_13 = item32;
+                        }
+                        at_1 = i_2;
+                        more_1 = i_2 == end_2;
+                        break;
+                    }
+                    item32_13 = Any(item32_13);  SNK_KEEP(item32_13);
+                    if (!more_1)
+                        break;
+                }
+                loop_1.quick_to(at_1);
                 while (loop_1.next(item32_13)) {  SNK_KEEP(item32_13); SNK_GC_POLL(32);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item32_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(32);

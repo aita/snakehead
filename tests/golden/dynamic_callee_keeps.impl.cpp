@@ -145,6 +145,38 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
     py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(42);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any r_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any r_4 = loop_1.quick_item(i_2);
+                if (!py::dyn::is_exactly<Node>(r_4))
+                    break;
+                Node* const object_2 = py::dyn::as_a<Node>(r_4);
+                const str name_2 = object_2->name;
+                py::dyn::quick_append(comp, py::box(name_2));
+                r_3 = r_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                r = r_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        r = Any(r);  SNK_KEEP(r);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(42);
         Any tmp_3 = py::dyn::is_exactly<Node>(r) ? py::box(py::dyn::as_a<Node>(r)->name)
                 : py::dyn::getattr(site_name_2, r);  SNK_CHECK(42);
@@ -160,6 +192,48 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
             SNK_CHECK_GC(42);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);
             SNK_KEEP(loop_2); SNK_DROP(tmp_6); SNK_CHECK_GC(42);
+    std::int64_t at_2 = 0;
+    while (at_2 < loop_2.quick_size()) {  SNK_GC_POLL(42);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, loop_2.quick_size(), 1);
+            Any k_3 = {};
+            std::int64_t i_4 = at_2;
+            if (!py::dyn::quick_changing(comp_2)) {
+                break;
+            }
+            for (; i_4 < end_4; i_4++) {
+                const Any k_4 = loop_2.quick_item(i_4);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(k_4, n_2))
+                    break;
+                std::int64_t size_2 = 0;
+                if (!py::dyn::quick_length(more, size_2))
+                    break;
+                std::int64_t at_4 = 0;
+                if (!py::quick_index(n_2, size_2, at_4))
+                    break;
+                const Any item_2 = py::dyn::quick_part(more, at_4);
+                if (!py::dyn::is_exactly<Node>(item_2))
+                    break;
+                Node* const object_4 = py::dyn::as_a<Node>(item_2);
+                const str name_4 = object_4->name;
+                py::dyn::quick_append(comp_2, py::box(name_4));
+                k_3 = k_4;
+                continue;
+            }
+            if (i_4 != at_2) {
+                k = k_3;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        k = Any(k);  SNK_KEEP(k);
+        if (!more_2)
+            break;
+    }
+    loop_2.quick_to(at_2);
     while (loop_2.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(42);
         Any tmp_7 = py::dyn::getitem(more, k);  SNK_KEEP(tmp_7); SNK_CHECK(42);
         Any tmp_8 = py::dyn::is_exactly<Node>(tmp_7) ? py::box(py::dyn::as_a<Node>(tmp_7)->name)

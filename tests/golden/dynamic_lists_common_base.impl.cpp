@@ -234,9 +234,171 @@ list<Any> base_first(Int n)
     dynamic_lists_common_base::poke(py::box(item_1), n != 0 ? str("n") : str("m"));
             SNK_DROP(item_1, n); SNK_CHECK_GC(42);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
-    for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(43);
+    // L43: [x.step(1) for x in items]
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(items)) {  SNK_GC_POLL(43);
+        bool more_1 = false;
+        if (py::quick_room(1)) {
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_3 = at_1;
+                for (; i_3 < end_3; i_3++) {
+                    Item* const x_3 = py::dyn::quick_item(items, i_3);
+                    const py::Descriptor* type_3 = py::type_of(x_3);
+                    if (type_3 == &Item::descriptor) {
+                        const Any n_10 = x_3->n;
+                        std::int64_t n_11 = 0;
+                        if (!py::dyn::quick_small(n_10, n_11))
+                            break;
+                        std::int64_t n_12 = 0;
+                        if (!py::quick_add(n_11, 1, n_12))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_12)));
+                        continue;
+                    }
+                    if (type_3 == &Special::descriptor) {
+                        const Any n_13 = static_cast<Special*>(x_3)->n;
+                        std::int64_t n_14 = 0;
+                        if (!py::dyn::quick_small(n_13, n_14))
+                            break;
+                        std::int64_t n_15 = 0;
+                        if (!py::quick_mul(n_14, 2, n_15))
+                            break;
+                        std::int64_t n_16 = 0;
+                        if (!py::quick_add(n_15, 1, n_16))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_16)));
+                        continue;
+                    }
+                    if (type_3 == &Other::descriptor) {
+                        const Any n_17 = static_cast<Other*>(x_3)->n;
+                        std::int64_t n_18 = 0;
+                        if (!py::dyn::quick_small(n_17, n_18))
+                            break;
+                        std::int64_t n_19 = 0;
+                        if (!py::quick_mul(n_18, 3, n_19))
+                            break;
+                        std::int64_t n_20 = 0;
+                        if (!py::quick_add(n_19, 1, n_20))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_20)));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_1 = at_1;
+                for (; i_1 < end_1; i_1++) {
+                    Item* const x_1 = py::dyn::quick_item(items, i_1);
+                    const py::Descriptor* type_1 = py::type_of(x_1);
+                    if (type_1 == &Item::descriptor) {
+                        const Any n_4 = x_1->n;
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(n_4, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_2));
+                        continue;
+                    }
+                    if (type_1 == &Special::descriptor) {
+                        const Any n_5 = static_cast<Special*>(x_1)->n;
+                        double real_3 = 0.0;
+                        if (!py::dyn::quick_float(n_5, real_3))
+                            break;
+                        const double real_4 = real_3 * static_cast<double>(2);
+                        const double real_5 = real_4 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_5));
+                        continue;
+                    }
+                    if (type_1 == &Other::descriptor) {
+                        const Any n_6 = static_cast<Other*>(x_1)->n;
+                        double real_6 = 0.0;
+                        if (!py::dyn::quick_float(n_6, real_6))
+                            break;
+                        const double real_7 = real_6 * static_cast<double>(3);
+                        const double real_8 = real_7 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_8));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    Item* const x_2 = py::dyn::quick_item(items, i_2);
+                    const py::Descriptor* type_2 = py::type_of(x_2);
+                    if (type_2 == &Item::descriptor) {
+                        const Any n_7 = x_2->n;
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(n_7, py::box(Int(1)), sum_1))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_1);
+                        continue;
+                    }
+                    if (type_2 == &Special::descriptor) {
+                        const Any n_8 = static_cast<Special*>(x_2)->n;
+                        Any sum_2 = {};
+                        if (!py::dyn::quick_mul(n_8, py::box(Int(2)), sum_2))
+                            break;
+                        Any sum_3 = {};
+                        if (!py::dyn::quick_add(sum_2, py::box(Int(1)), sum_3))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_3);
+                        continue;
+                    }
+                    if (type_2 == &Other::descriptor) {
+                        const Any n_9 = static_cast<Other*>(x_2)->n;
+                        Any sum_4 = {};
+                        if (!py::dyn::quick_mul(n_9, py::box(Int(3)), sum_4))
+                            break;
+                        Any sum_5 = {};
+                        if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_5);
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(items); at_1++) {  SNK_GC();
+        Item* x = py::dyn::quick_item(items, at_1);  SNK_KEEP(x); SNK_POLL(43);
         // L43: [x.step(1) for x in items]
-        Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(43);
+        Any step_1 = x->step(py::box(Int(1)));  SNK_DROP(x); SNK_CHECK(43);
         comp.append(step_1);  SNK_CHECK(43);
     }
     return comp;
@@ -253,9 +415,171 @@ list<Any> base_last(Int n)
     dynamic_lists_common_base::poke(py::box(items.unchecked(0)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(50);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
-    for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(51);
+    // L51: [x.step(1) for x in items]
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(items)) {  SNK_GC_POLL(51);
+        bool more_1 = false;
+        if (py::quick_room(1)) {
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_3 = at_1;
+                for (; i_3 < end_3; i_3++) {
+                    Item* const x_3 = py::dyn::quick_item(items, i_3);
+                    const py::Descriptor* type_3 = py::type_of(x_3);
+                    if (type_3 == &Item::descriptor) {
+                        const Any n_10 = x_3->n;
+                        std::int64_t n_11 = 0;
+                        if (!py::dyn::quick_small(n_10, n_11))
+                            break;
+                        std::int64_t n_12 = 0;
+                        if (!py::quick_add(n_11, 1, n_12))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_12)));
+                        continue;
+                    }
+                    if (type_3 == &Special::descriptor) {
+                        const Any n_13 = static_cast<Special*>(x_3)->n;
+                        std::int64_t n_14 = 0;
+                        if (!py::dyn::quick_small(n_13, n_14))
+                            break;
+                        std::int64_t n_15 = 0;
+                        if (!py::quick_mul(n_14, 2, n_15))
+                            break;
+                        std::int64_t n_16 = 0;
+                        if (!py::quick_add(n_15, 1, n_16))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_16)));
+                        continue;
+                    }
+                    if (type_3 == &Other::descriptor) {
+                        const Any n_17 = static_cast<Other*>(x_3)->n;
+                        std::int64_t n_18 = 0;
+                        if (!py::dyn::quick_small(n_17, n_18))
+                            break;
+                        std::int64_t n_19 = 0;
+                        if (!py::quick_mul(n_18, 3, n_19))
+                            break;
+                        std::int64_t n_20 = 0;
+                        if (!py::quick_add(n_19, 1, n_20))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_20)));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_1 = at_1;
+                for (; i_1 < end_1; i_1++) {
+                    Item* const x_1 = py::dyn::quick_item(items, i_1);
+                    const py::Descriptor* type_1 = py::type_of(x_1);
+                    if (type_1 == &Item::descriptor) {
+                        const Any n_4 = x_1->n;
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(n_4, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_2));
+                        continue;
+                    }
+                    if (type_1 == &Special::descriptor) {
+                        const Any n_5 = static_cast<Special*>(x_1)->n;
+                        double real_3 = 0.0;
+                        if (!py::dyn::quick_float(n_5, real_3))
+                            break;
+                        const double real_4 = real_3 * static_cast<double>(2);
+                        const double real_5 = real_4 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_5));
+                        continue;
+                    }
+                    if (type_1 == &Other::descriptor) {
+                        const Any n_6 = static_cast<Other*>(x_1)->n;
+                        double real_6 = 0.0;
+                        if (!py::dyn::quick_float(n_6, real_6))
+                            break;
+                        const double real_7 = real_6 * static_cast<double>(3);
+                        const double real_8 = real_7 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_8));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    Item* const x_2 = py::dyn::quick_item(items, i_2);
+                    const py::Descriptor* type_2 = py::type_of(x_2);
+                    if (type_2 == &Item::descriptor) {
+                        const Any n_7 = x_2->n;
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(n_7, py::box(Int(1)), sum_1))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_1);
+                        continue;
+                    }
+                    if (type_2 == &Special::descriptor) {
+                        const Any n_8 = static_cast<Special*>(x_2)->n;
+                        Any sum_2 = {};
+                        if (!py::dyn::quick_mul(n_8, py::box(Int(2)), sum_2))
+                            break;
+                        Any sum_3 = {};
+                        if (!py::dyn::quick_add(sum_2, py::box(Int(1)), sum_3))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_3);
+                        continue;
+                    }
+                    if (type_2 == &Other::descriptor) {
+                        const Any n_9 = static_cast<Other*>(x_2)->n;
+                        Any sum_4 = {};
+                        if (!py::dyn::quick_mul(n_9, py::box(Int(3)), sum_4))
+                            break;
+                        Any sum_5 = {};
+                        if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_5);
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(items); at_1++) {  SNK_GC();
+        Item* x = py::dyn::quick_item(items, at_1);  SNK_KEEP(x); SNK_POLL(51);
         // L51: [x.step(1) for x in items]
-        Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(51);
+        Any step_1 = x->step(py::box(Int(1)));  SNK_DROP(x); SNK_CHECK(51);
         comp.append(step_1);  SNK_CHECK(51);
     }
     return comp;
@@ -272,9 +596,171 @@ list<Any> siblings(Int n)
     dynamic_lists_common_base::poke(py::box(items.unchecked(1)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(58);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
-    for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(59);
+    // L59: [x.step(1) for x in items]
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(items)) {  SNK_GC_POLL(59);
+        bool more_1 = false;
+        if (py::quick_room(1)) {
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_3 = at_1;
+                for (; i_3 < end_3; i_3++) {
+                    Item* const x_3 = py::dyn::quick_item(items, i_3);
+                    const py::Descriptor* type_3 = py::type_of(x_3);
+                    if (type_3 == &Item::descriptor) {
+                        const Any n_10 = x_3->n;
+                        std::int64_t n_11 = 0;
+                        if (!py::dyn::quick_small(n_10, n_11))
+                            break;
+                        std::int64_t n_12 = 0;
+                        if (!py::quick_add(n_11, 1, n_12))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_12)));
+                        continue;
+                    }
+                    if (type_3 == &Special::descriptor) {
+                        const Any n_13 = static_cast<Special*>(x_3)->n;
+                        std::int64_t n_14 = 0;
+                        if (!py::dyn::quick_small(n_13, n_14))
+                            break;
+                        std::int64_t n_15 = 0;
+                        if (!py::quick_mul(n_14, 2, n_15))
+                            break;
+                        std::int64_t n_16 = 0;
+                        if (!py::quick_add(n_15, 1, n_16))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_16)));
+                        continue;
+                    }
+                    if (type_3 == &Other::descriptor) {
+                        const Any n_17 = static_cast<Other*>(x_3)->n;
+                        std::int64_t n_18 = 0;
+                        if (!py::dyn::quick_small(n_17, n_18))
+                            break;
+                        std::int64_t n_19 = 0;
+                        if (!py::quick_mul(n_18, 3, n_19))
+                            break;
+                        std::int64_t n_20 = 0;
+                        if (!py::quick_add(n_19, 1, n_20))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_20)));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_1 = at_1;
+                for (; i_1 < end_1; i_1++) {
+                    Item* const x_1 = py::dyn::quick_item(items, i_1);
+                    const py::Descriptor* type_1 = py::type_of(x_1);
+                    if (type_1 == &Item::descriptor) {
+                        const Any n_4 = x_1->n;
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(n_4, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_2));
+                        continue;
+                    }
+                    if (type_1 == &Special::descriptor) {
+                        const Any n_5 = static_cast<Special*>(x_1)->n;
+                        double real_3 = 0.0;
+                        if (!py::dyn::quick_float(n_5, real_3))
+                            break;
+                        const double real_4 = real_3 * static_cast<double>(2);
+                        const double real_5 = real_4 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_5));
+                        continue;
+                    }
+                    if (type_1 == &Other::descriptor) {
+                        const Any n_6 = static_cast<Other*>(x_1)->n;
+                        double real_6 = 0.0;
+                        if (!py::dyn::quick_float(n_6, real_6))
+                            break;
+                        const double real_7 = real_6 * static_cast<double>(3);
+                        const double real_8 = real_7 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_8));
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(items), 1);
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    Item* const x_2 = py::dyn::quick_item(items, i_2);
+                    const py::Descriptor* type_2 = py::type_of(x_2);
+                    if (type_2 == &Item::descriptor) {
+                        const Any n_7 = x_2->n;
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(n_7, py::box(Int(1)), sum_1))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_1);
+                        continue;
+                    }
+                    if (type_2 == &Special::descriptor) {
+                        const Any n_8 = static_cast<Special*>(x_2)->n;
+                        Any sum_2 = {};
+                        if (!py::dyn::quick_mul(n_8, py::box(Int(2)), sum_2))
+                            break;
+                        Any sum_3 = {};
+                        if (!py::dyn::quick_add(sum_2, py::box(Int(1)), sum_3))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_3);
+                        continue;
+                    }
+                    if (type_2 == &Other::descriptor) {
+                        const Any n_9 = static_cast<Other*>(x_2)->n;
+                        Any sum_4 = {};
+                        if (!py::dyn::quick_mul(n_9, py::box(Int(3)), sum_4))
+                            break;
+                        Any sum_5 = {};
+                        if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_5);
+                        continue;
+                    }
+                    break;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(items); at_1++) {  SNK_GC();
+        Item* x = py::dyn::quick_item(items, at_1);  SNK_KEEP(x); SNK_POLL(59);
         // L59: [x.step(1) for x in items]
-        Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(59);
+        Any step_1 = x->step(py::box(Int(1)));  SNK_DROP(x); SNK_CHECK(59);
         comp.append(step_1);  SNK_CHECK(59);
     }
     return comp;
@@ -312,6 +798,269 @@ list<Any> unrelated(Any n)
     // L67: [x.step(1) for x in items]
     py::dyn::Loop loop_1 = py::dyn::loop(items);
             SNK_KEEP(loop_1); SNK_DROP(items); SNK_CHECK_GC(67);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(67);
+        bool more_1 = false;
+        if (py::quick_room(1)) {
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                Any x_5 = {};
+                std::int64_t i_3 = at_1;
+                for (; i_3 < end_3; i_3++) {
+                    const Any x_6 = loop_1.quick_item(i_3);
+                    const py::Descriptor* type_3 = x_6.type();
+                    if (type_3 == &Item::descriptor) {
+                        Item* const object_9 = py::dyn::as_a<Item>(x_6);
+                        if (!py::dyn::quick_plain(object_9))
+                            break;
+                        const Any n_9 = object_9->n;
+                        std::int64_t n_10 = 0;
+                        if (!py::dyn::quick_small(n_9, n_10))
+                            break;
+                        std::int64_t n_11 = 0;
+                        if (!py::quick_add(n_10, 1, n_11))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_11)));
+                        x_5 = x_6;
+                        continue;
+                    }
+                    if (type_3 == &Special::descriptor) {
+                        Special* const object_10 = py::dyn::as_a<Special>(x_6);
+                        if (!py::dyn::quick_plain(object_10))
+                            break;
+                        const Any n_12 = object_10->n;
+                        std::int64_t n_13 = 0;
+                        if (!py::dyn::quick_small(n_12, n_13))
+                            break;
+                        std::int64_t n_14 = 0;
+                        if (!py::quick_mul(n_13, 2, n_14))
+                            break;
+                        std::int64_t n_15 = 0;
+                        if (!py::quick_add(n_14, 1, n_15))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_15)));
+                        x_5 = x_6;
+                        continue;
+                    }
+                    if (type_3 == &Other::descriptor) {
+                        Other* const object_11 = py::dyn::as_a<Other>(x_6);
+                        if (!py::dyn::quick_plain(object_11))
+                            break;
+                        const Any n_16 = object_11->n;
+                        std::int64_t n_17 = 0;
+                        if (!py::dyn::quick_small(n_16, n_17))
+                            break;
+                        std::int64_t n_18 = 0;
+                        if (!py::quick_mul(n_17, 3, n_18))
+                            break;
+                        std::int64_t n_19 = 0;
+                        if (!py::quick_add(n_18, 1, n_19))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_19)));
+                        x_5 = x_6;
+                        continue;
+                    }
+                    if (type_3 == &Apart::descriptor) {
+                        Apart* const object_12 = py::dyn::as_a<Apart>(x_6);
+                        if (!py::dyn::quick_plain(object_12))
+                            break;
+                        const Any n_20 = object_12->n;
+                        std::int64_t n_21 = 0;
+                        if (!py::dyn::quick_small(n_20, n_21))
+                            break;
+                        std::int64_t n_22 = 0;
+                        if (!py::quick_mul(n_21, 5, n_22))
+                            break;
+                        std::int64_t n_23 = 0;
+                        if (!py::quick_add(n_22, 1, n_23))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_23)));
+                        x_5 = x_6;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_3 != at_1) {
+                    x = x_5;
+                }
+                at_1 = i_3;
+                more_1 = i_3 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                Any x_1 = {};
+                std::int64_t i_1 = at_1;
+                for (; i_1 < end_1; i_1++) {
+                    const Any x_2 = loop_1.quick_item(i_1);
+                    const py::Descriptor* type_1 = x_2.type();
+                    if (type_1 == &Item::descriptor) {
+                        Item* const object_1 = py::dyn::as_a<Item>(x_2);
+                        if (!py::dyn::quick_plain(object_1))
+                            break;
+                        const Any n_1 = object_1->n;
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(n_1, real_1))
+                            break;
+                        const double real_2 = real_1 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_2));
+                        x_1 = x_2;
+                        continue;
+                    }
+                    if (type_1 == &Special::descriptor) {
+                        Special* const object_2 = py::dyn::as_a<Special>(x_2);
+                        if (!py::dyn::quick_plain(object_2))
+                            break;
+                        const Any n_2 = object_2->n;
+                        double real_3 = 0.0;
+                        if (!py::dyn::quick_float(n_2, real_3))
+                            break;
+                        const double real_4 = real_3 * static_cast<double>(2);
+                        const double real_5 = real_4 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_5));
+                        x_1 = x_2;
+                        continue;
+                    }
+                    if (type_1 == &Other::descriptor) {
+                        Other* const object_3 = py::dyn::as_a<Other>(x_2);
+                        if (!py::dyn::quick_plain(object_3))
+                            break;
+                        const Any n_3 = object_3->n;
+                        double real_6 = 0.0;
+                        if (!py::dyn::quick_float(n_3, real_6))
+                            break;
+                        const double real_7 = real_6 * static_cast<double>(3);
+                        const double real_8 = real_7 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_8));
+                        x_1 = x_2;
+                        continue;
+                    }
+                    if (type_1 == &Apart::descriptor) {
+                        Apart* const object_4 = py::dyn::as_a<Apart>(x_2);
+                        if (!py::dyn::quick_plain(object_4))
+                            break;
+                        const Any n_4 = object_4->n;
+                        double real_9 = 0.0;
+                        if (!py::dyn::quick_float(n_4, real_9))
+                            break;
+                        const double real_10 = real_9 * static_cast<double>(5);
+                        const double real_11 = real_10 + static_cast<double>(1);
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(real_11));
+                        x_1 = x_2;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_1 != at_1) {
+                    x = x_1;
+                }
+                at_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                Any x_3 = {};
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    const Any x_4 = loop_1.quick_item(i_2);
+                    const py::Descriptor* type_2 = x_4.type();
+                    if (type_2 == &Item::descriptor) {
+                        Item* const object_5 = py::dyn::as_a<Item>(x_4);
+                        if (!py::dyn::quick_plain(object_5))
+                            break;
+                        const Any n_5 = object_5->n;
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_add(n_5, py::box(Int(1)), sum_1))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_1);
+                        x_3 = x_4;
+                        continue;
+                    }
+                    if (type_2 == &Special::descriptor) {
+                        Special* const object_6 = py::dyn::as_a<Special>(x_4);
+                        if (!py::dyn::quick_plain(object_6))
+                            break;
+                        const Any n_6 = object_6->n;
+                        Any sum_2 = {};
+                        if (!py::dyn::quick_mul(n_6, py::box(Int(2)), sum_2))
+                            break;
+                        Any sum_3 = {};
+                        if (!py::dyn::quick_add(sum_2, py::box(Int(1)), sum_3))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_3);
+                        x_3 = x_4;
+                        continue;
+                    }
+                    if (type_2 == &Other::descriptor) {
+                        Other* const object_7 = py::dyn::as_a<Other>(x_4);
+                        if (!py::dyn::quick_plain(object_7))
+                            break;
+                        const Any n_7 = object_7->n;
+                        Any sum_4 = {};
+                        if (!py::dyn::quick_mul(n_7, py::box(Int(3)), sum_4))
+                            break;
+                        Any sum_5 = {};
+                        if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_5);
+                        x_3 = x_4;
+                        continue;
+                    }
+                    if (type_2 == &Apart::descriptor) {
+                        Apart* const object_8 = py::dyn::as_a<Apart>(x_4);
+                        if (!py::dyn::quick_plain(object_8))
+                            break;
+                        const Any n_8 = object_8->n;
+                        Any sum_6 = {};
+                        if (!py::dyn::quick_mul(n_8, py::box(Int(5)), sum_6))
+                            break;
+                        Any sum_7 = {};
+                        if (!py::dyn::quick_add(sum_6, py::box(Int(1)), sum_7))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, sum_7);
+                        x_3 = x_4;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_2 != at_1) {
+                    x = x_3;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+        }
+        x = Any(x);  SNK_KEEP(x);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(67);
         // L67: [x.step(1) for x in items]
         Any tmp_5 = py::dyn::is_exactly_plainly<Apart>(x)

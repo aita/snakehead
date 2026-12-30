@@ -217,34 +217,34 @@ f 233 238 35 ii
 255 29 def nn():
 256 32 def dd():
 257 35 def ii():
-264 38 a = struct.unpack_from(fmt, d)
-270 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-293 40 nn()
-294 41 return r, fmt
-f 247 295 23 h
-298 44 def acc(d, fmt, got=[]):
-313 45 got.append(struct.unpack_from(fmt, d)[0])
-322 46 return got
-f 299 323 44 acc
-326 48 def t():
-330 49 print("t")
-331 50 return 5
-f 327 332 48 t
-335 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-f 336 353 51 kk
-356 4 import struct
-367 0 
-372 5 D = b"\x01\x00\xfe\xff"
-375 16 print(f(D, "<h"), f(D, "<b"))
-381 22 print(e(D, "<h"))
-385 42 print(h(D, "<h"), h(D, "<b"))
-391 44 def acc(d, fmt, got=[]):
-394 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
-411 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-415 52 print(kk(D, "<h"), kk(D, "<b"))
-421 54 def acc2(self, d, fmt, *, got={}):
-426 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
-f 357 431 1 <module>
-435 4 import struct
-g 496
-497 4 import struct
+263 38 a = struct.unpack_from(fmt, d)
+269 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+313 40 nn()
+314 41 return r, fmt
+f 247 315 23 h
+318 44 def acc(d, fmt, got=[]):
+333 45 got.append(struct.unpack_from(fmt, d)[0])
+342 46 return got
+f 319 343 44 acc
+346 48 def t():
+350 49 print("t")
+351 50 return 5
+f 347 352 48 t
+355 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+f 356 373 51 kk
+376 4 import struct
+387 0 
+392 5 D = b"\x01\x00\xfe\xff"
+395 16 print(f(D, "<h"), f(D, "<b"))
+401 22 print(e(D, "<h"))
+405 42 print(h(D, "<h"), h(D, "<b"))
+411 44 def acc(d, fmt, got=[]):
+414 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
+431 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+435 52 print(kk(D, "<h"), kk(D, "<b"))
+441 54 def acc2(self, d, fmt, *, got={}):
+446 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
+f 377 451 1 <module>
+455 4 import struct
+g 516
+517 4 import struct

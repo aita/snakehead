@@ -229,8 +229,9 @@ SNK_SMALL str take_l(list<Animal*> d)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
+        const std::int64_t size_1 = py::dyn::quick_size(d);
         std::int64_t at_1 = 0;
-        if (!py::quick_index(0, py::dyn::quick_size(d), at_1))
+        if (!py::quick_index(0, size_1, at_1))
             break;
         Animal* const item_1 = py::dyn::quick_item(d, at_1);
         const str n_1 = item_1->n;
@@ -249,8 +250,9 @@ SNK_SMALL str keep_l(Zoo* z, list<Animal*> d)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
+        const std::int64_t size_1 = py::dyn::quick_size(d);
         std::int64_t at_1 = 0;
-        if (!py::quick_index(0, py::dyn::quick_size(d), at_1))
+        if (!py::quick_index(0, size_1, at_1))
             break;
         Animal* const item_1 = py::dyn::quick_item(d, at_1);
         const str n_1 = item_1->n;

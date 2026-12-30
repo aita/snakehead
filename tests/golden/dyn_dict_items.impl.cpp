@@ -324,6 +324,253 @@ void mixed(Int n)
     //              del d[k]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    std::int64_t i_quick_1 = 0;
+    std::int64_t i_stop_1 = 0;
+    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+                SNK_KEEP(i_from_1, i_to_1);
+        while (i_quick_1 < i_stop_1) {  SNK_GC_POLL(73);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_3 = py::range_block_end(i_quick_1, i_stop_1, 1);
+                if (i_quick_1 < 0)
+                    break;
+                std::int64_t seed_5 = seed;
+                Any k_3 = {};
+                std::int64_t seen_5 = 0;
+                if (!py::dyn::quick_small(seen, seen_5))
+                    break;
+                std::int64_t i_5 = i_quick_1;
+                for (; i_5 < end_3; i_5++) {
+                    const std::int64_t seed_6 = seed_5;
+                    const std::int64_t seen_6 = seen_5;
+                    const std::int64_t i_6 = i_5;
+                    std::int64_t n_30 = 0;
+                    if (!py::quick_mul(seed_6, 1103515245, n_30))
+                        break;
+                    std::int64_t n_31 = 0;
+                    if (!py::quick_add(n_30, 12345, n_31))
+                        break;
+                    std::int64_t n_32 = 0;
+                    if (!py::quick_mod(n_31, std::int64_t{2147483648}, n_32))
+                        break;
+                    std::int64_t n_33 = 0;
+                    if (!py::quick_rshift(n_32, 8, n_33))
+                        break;
+                    std::int64_t n_34 = 0;
+                    if (!py::quick_mod(n_33, 97, n_34))
+                        break;
+                    std::int64_t n_35 = 0;
+                    if (!py::quick_floordiv(n_33, 97, n_35))
+                        break;
+                    std::int64_t n_36 = 0;
+                    if (!py::quick_mod(n_35, 7, n_36))
+                        break;
+                    if (n_36 < 3)
+                        break;
+                    if (n_36 == 3)
+                        break;
+                    if (n_36 == 4)
+                        break;
+                    std::int64_t n_41 = 0;
+                    if (!py::quick_floordiv(n_33, 700, n_41))
+                        break;
+                    std::int64_t n_42 = 0;
+                    if (!py::quick_mod(n_41, 5, n_42))
+                        break;
+                    if (n_42 < 3) {
+                        if (!py::dyn::quick_changing(d))
+                            break;
+                        const std::int64_t size_5 = py::dyn::quick_length_of(d);
+                        std::int64_t at_5 = 0;
+                        if (!py::quick_index(n_34, size_5, at_5))
+                            break;
+                        py::dyn::quick_put(d, at_5, py::box(Int(i_6)));
+                        seed_5 = n_32;
+                        k_3 = py::box(Int(n_34));
+                        continue;
+                    }
+                    if (n_42 == 3)
+                        break;
+                    bool in_6 = false;
+                    if (!py::dyn::quick_contains(py::box(Int(n_34)), d, in_6))
+                        break;
+                    if (in_6)
+                        break;
+                    seed_5 = n_32;
+                    k_3 = py::box(Int(n_34));
+                    continue;
+                }
+                seed = seed_5;
+                seen = py::box(Int(seen_5));
+                if (i_5 != i_quick_1) {
+                    k = k_3;
+                }
+                i_quick_1 = i_5;
+                more_1 = i_5 == end_3;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
+                if (i_quick_1 < 0)
+                    break;
+                std::int64_t seed_1 = seed;
+                Any k_1 = {};
+                Any seen_1 = seen;
+                std::int64_t i_1 = i_quick_1;
+                for (; i_1 < end_1; i_1++) {
+                    const std::int64_t seed_2 = seed_1;
+                    const Any seen_2 = seen_1;
+                    const std::int64_t i_2 = i_1;
+                    std::int64_t n_4 = 0;
+                    if (!py::quick_mul(seed_2, 1103515245, n_4))
+                        break;
+                    std::int64_t n_5 = 0;
+                    if (!py::quick_add(n_4, 12345, n_5))
+                        break;
+                    std::int64_t n_6 = 0;
+                    if (!py::quick_mod(n_5, std::int64_t{2147483648}, n_6))
+                        break;
+                    std::int64_t n_7 = 0;
+                    if (!py::quick_rshift(n_6, 8, n_7))
+                        break;
+                    std::int64_t n_8 = 0;
+                    if (!py::quick_mod(n_7, 97, n_8))
+                        break;
+                    std::int64_t n_9 = 0;
+                    if (!py::quick_floordiv(n_7, 97, n_9))
+                        break;
+                    std::int64_t n_10 = 0;
+                    if (!py::quick_mod(n_9, 7, n_10))
+                        break;
+                    if (n_10 < 3)
+                        break;
+                    if (n_10 == 3)
+                        break;
+                    if (n_10 == 4)
+                        break;
+                    std::int64_t n_15 = 0;
+                    if (!py::quick_floordiv(n_7, 700, n_15))
+                        break;
+                    std::int64_t n_16 = 0;
+                    if (!py::quick_mod(n_15, 5, n_16))
+                        break;
+                    if (n_16 < 3) {
+                        if (!py::dyn::quick_changing(d))
+                            break;
+                        const std::int64_t size_1 = py::dyn::quick_length_of(d);
+                        std::int64_t at_1 = 0;
+                        if (!py::quick_index(n_8, size_1, at_1))
+                            break;
+                        py::dyn::quick_put(d, at_1, py::box(Int(i_2)));
+                        seed_1 = n_6;
+                        k_1 = py::box(Int(n_8));
+                        continue;
+                    }
+                    if (n_16 == 3)
+                        break;
+                    bool in_2 = false;
+                    if (!py::dyn::quick_contains(py::box(Int(n_8)), d, in_2))
+                        break;
+                    if (in_2)
+                        break;
+                    seed_1 = n_6;
+                    k_1 = py::box(Int(n_8));
+                    continue;
+                }
+                seed = seed_1;
+                seen = seen_1;
+                if (i_1 != i_quick_1) {
+                    k = k_1;
+                }
+                i_quick_1 = i_1;
+                more_1 = i_1 == end_1;
+                break;
+            }
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(i_quick_1, i_stop_1, 1);
+                if (i_quick_1 < 0)
+                    break;
+                std::int64_t seed_3 = seed;
+                Any k_2 = {};
+                Any seen_3 = seen;
+                std::int64_t i_3 = i_quick_1;
+                for (; i_3 < end_2; i_3++) {
+                    const std::int64_t seed_4 = seed_3;
+                    const Any seen_4 = seen_3;
+                    const std::int64_t i_4 = i_3;
+                    std::int64_t n_17 = 0;
+                    if (!py::quick_mul(seed_4, 1103515245, n_17))
+                        break;
+                    std::int64_t n_18 = 0;
+                    if (!py::quick_add(n_17, 12345, n_18))
+                        break;
+                    std::int64_t n_19 = 0;
+                    if (!py::quick_mod(n_18, std::int64_t{2147483648}, n_19))
+                        break;
+                    std::int64_t n_20 = 0;
+                    if (!py::quick_rshift(n_19, 8, n_20))
+                        break;
+                    std::int64_t n_21 = 0;
+                    if (!py::quick_mod(n_20, 97, n_21))
+                        break;
+                    std::int64_t n_22 = 0;
+                    if (!py::quick_floordiv(n_20, 97, n_22))
+                        break;
+                    std::int64_t n_23 = 0;
+                    if (!py::quick_mod(n_22, 7, n_23))
+                        break;
+                    if (n_23 < 3)
+                        break;
+                    if (n_23 == 3)
+                        break;
+                    if (n_23 == 4)
+                        break;
+                    std::int64_t n_28 = 0;
+                    if (!py::quick_floordiv(n_20, 700, n_28))
+                        break;
+                    std::int64_t n_29 = 0;
+                    if (!py::quick_mod(n_28, 5, n_29))
+                        break;
+                    if (n_29 < 3) {
+                        if (!py::dyn::quick_changing(d))
+                            break;
+                        const std::int64_t size_3 = py::dyn::quick_length_of(d);
+                        std::int64_t at_3 = 0;
+                        if (!py::quick_index(n_21, size_3, at_3))
+                            break;
+                        py::dyn::quick_put(d, at_3, py::box(Int(i_4)));
+                        seed_3 = n_19;
+                        k_2 = py::box(Int(n_21));
+                        continue;
+                    }
+                    if (n_29 == 3)
+                        break;
+                    bool in_4 = false;
+                    if (!py::dyn::quick_contains(py::box(Int(n_21)), d, in_4))
+                        break;
+                    if (in_4)
+                        break;
+                    seed_3 = n_19;
+                    k_2 = py::box(Int(n_21));
+                    continue;
+                }
+                seed = seed_3;
+                seen = seen_3;
+                if (i_3 != i_quick_1) {
+                    k = k_2;
+                }
+                i_quick_1 = i_3;
+                more_1 = i_3 == end_2;
+                break;
+            }
+            k = Any(k);  SNK_KEEP(k);
+            seen = Any(seen);  SNK_KEEP(seen);
+            if (!more_1)
+                break;
+        }
+        i_from_1 = Int(i_quick_1);  SNK_KEEP(i_from_1);
+    } else {  SNK_KEEP(i_from_1, i_to_1);
+    }
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;

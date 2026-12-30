@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (2026-12-30), for 0.5: the built-ins and the VM's step of a `for` (parts 1 of "Order of work"). The rest is a study and a design. The figures of
-the study are from prototypes, of which the one of the quick ways is not in the tree (commit 127d8dd3 has it).
+**Status: built in part** (2026-12-30), for 0.5: the built-ins, the VM's step of a `for`, and the quick rounds of a loop in C++ (parts 1 and 2 of "Order of work"). The rest is a study. The figures of
+the study are from prototypes, of which the first one of the quick ways is not in the tree (commit 127d8dd3 has it).
 
 A `list[Any]` often holds ints alone, or floats, or strs. What does it cost that nobody says so, and which way of knowing it is worth its price?
 Measured on a shared 4-CPU virtual machine (clang 18, `--release`): figures move by some 10% between runs. Sources: `bench/any_lists/`.
@@ -172,43 +172,79 @@ Still slower than CPython: `list(map(abs, xs))` (50 in C++ and 85 in the VM, CPy
 raises, or takes items out of the list. It found three differences that were there before: `sum()` is in three stages, ints, floats and others, and never goes back to one; `index(x, a, b)`
 finds its end once; `join`'s error names the type of the item itself.
 
-## The quick ways that go on where they stop: the design
+## The quick rounds of a loop, as built
 
-In front of an ordinary loop, as [quick-loops.md](quick-loops.md)'s copy, and with the evaluator of [quick-functions.md](quick-functions.md) (`twin.ml`):
+In front of an innermost loop, as [quick-loops.md](quick-loops.md)'s copy, and with the evaluator of [quick-functions.md](quick-functions.md): `rounds` in `twin.ml`,
+called from `quick_rounds` in `lstmt.ml`.
 
 ```cpp
-std::int64_t i_1 = 0;
-for (; i_1 < py::dyn::quick_size(xs); ) {  SNK_GC_POLL(9);
+std::int64_t at_1 = 0;
+while (at_1 < py::dyn::quick_size(xs)) {  SNK_GC_POLL(7);
     bool more_1 = false;
-    more_1 = @quick;     // to the end of a block of rounds, from i_1: ints; else floats; else any numbers. It writes t and i_1 at the end of its rounds
-    t = Any(t);          // where Shadow keeps it in its root
+    while (!more_1) {                      // ints; the same again for floats, and for any numbers
+        const std::int64_t end_1 = py::range_block_end(at_1, py::dyn::quick_size(xs), 1);
+        std::int64_t t_1 = 0;
+        if (!py::dyn::quick_small(t, t_1))
+            break;
+        std::int64_t i_1 = at_1;
+        for (; i_1 < end_1; i_1++) {
+            const Any x_1 = py::dyn::quick_item(xs, i_1);
+            ...                            // a test that fails: break
+            t_1 = n_2;                     // the last step of a round
+        }
+        t = py::box(Int(t_1));
+        at_1 = i_1;
+        more_1 = i_1 == end_1;
+        break;
+    }
+    t = Any(t);  SNK_KEEP(t);
     if (!more_1)
         break;
 }
-for (Any x : xs.from(i_1)) { ... }     // the loop as it is, from the round where that stopped
+for (; at_1 < py::dyn::quick_size(xs); at_1++) { Any x = py::dyn::quick_item(xs, at_1); ... }     // the loop as it is, from the round where that stopped
 ```
 
-1. **A round is done whole or not at all.** What a round gives the loop's names is written after its last test, so where it leaves the ordinary loop does that round from its start.
-   A `break` in the body sets the place behind the last item. An early end is never wrong.
-2. **Where.** A loop of a function that has no quick way as a whole (`Twin.expressions`), the outermost that can have one; not again inside of one that has. A `for` over a list whose variable is
-   the loop's own, and `range()` (at the place where `Quick.copy` is called, `lstmt.ml`).
-3. **Names that a round changes** begin as what they are: read from the function's variable by a test (`quick_small`) for the ints' way, or carried as an `Any`; one whose rounds give
-   an int whatever the items are (`n += 1`) is an int in each way. An `Any` that is a float after the first round costs 0.06 ns an item against a double. A name that is not
-   bound yet is an `Any` of that word, on which each operation leaves.
-4. **Stores**: `xs[i] = v`, `xs[i] += v` and `xs.append(v)`, for lists of `Any`s and typed ones. The tests (in range, neither lent nor by reference: `list::changing`) come
-   with the others; the store is the list's own (`store_element`, `append`), after the last test, in the program's order. In a round with a store: no read of a list or a length after it in the
-   round (No), and nothing of what lists hold is moved before the loop (`before_rounds`), as two names may be one list. An append may ask for memory: the collector's step is at the block's
-   safe point.
-5. **Not** in a program with threads, a build for size, or with ints that wrap, as the other quick ways.
+1. **A round is done whole or not at all.** What a round gives the function's names, fields and lists is given after its last test, so where it leaves the ordinary loop does that round from its
+   start. A `break`, a `return` and what has no rule are where it leaves, too: a loop goes there once.
+2. **Where.** An innermost loop of a function that has no quick way as a whole (`Twin.expressions`), and that has safe points: a `for` over a list, over an `Any` (`dyn::Loop`, which says how many
+   items it has by their places: none, where it is no list or tuple), and `range()` by 1. Innermost alone, as an outer one that has left does not come back.
+3. **Names that a round changes** are carried in locals: in the ints' way as an int, by a test at the block's start, and as an `Any` in the others. A name that each round gives a value before it is
+   read needs no value before; it is written only where a round was done, as after no round it has none. A read of one that may have none (`Defassign.maybe_unbound`) asks.
+4. **What a round puts in lists** (`xs[i] = v`, `xs[i] += v`, `xs.append(v)`, of `Any`s, typed ones, and an `Any` that is a list) and in fields waits for the round's end, in the program's order. After it, in the same round, no
+   item is read (No), as two names may be one list, and no length after an append. Before the loop moves only what no round changes: no item where one is put, no length where one is appended, nothing where a field is set.
+   Whether a list may be changed (`quick_changing`: neither lent nor watched) does not change in a round.
+5. **An object** that a round gives a name is in a register until the block ends. `t = Any(t)` is there for `Shadow`, which does not see the quick code (`Twin.codes`): it puts it in its root before the next safe point.
+6. **An int** of a round may be past 62 bits and within 64: it is written as `Int`, which makes a big one of it, never as `small`.
+7. **Not** in a program with threads, a build for size, or with ints that wrap, as the other quick ways.
 
-What the prototype says it gives: ints 2.2 to 1.1 ns an item, floats 2.5 to 0.7. A test for ints that keeps the tagged word (type and low bit in one test) took 0.77 where `quick_small` took 1.06.
-Tests to write: `bench/any_lists/random_loops.py` as a random test, with lists of one kind but for an item at any place, `break`, `continue`, stores through two names of one list, and a list that the loop
-itself appends to; `near.py` must not be slower than without.
+Nanoseconds an item, lists of 1,000, C++, the least of four runs of each build in turn:
+
+| | before | with the rounds | typed |
+|---|---:|---:|---:|
+| `for x in xs: t += x`, ints | 1.54 | 0.82 | 0.90 |
+| the same, floats | 2.21 | 0.67 | 0.68 |
+| `t += xs[i]`, ints | 1.66 | 0.83 | |
+| the same, floats | 2.25 | 0.67 | |
+| `t += xs[i] * ys[i]`, ints | 2.86 | 1.62 | 1.43 |
+| the same, floats | 2.91 | 1.15 | 0.67 |
+| `xs[i] = xs[i] + 1` | 2.44 | 1.14 | 0.77 |
+| `xs.append(i)` | 4.33 | 4.08 | 2.06 |
+| `t += x`, 999 ints and a float | 1.58 | 0.83 | |
+| the same, 999 floats and an int | 2.24 | 0.67 | |
+| the same, 999 ints and a big one | 1.63 | 0.87 | |
+| the same, ints and floats in turn | 2.22 | 0.88 | |
+| a call with a list of 3 ints | 43.4 | 42.2 | |
+| a call with a list of 1 float | 40.8 | 42.5 | |
+
+("typed" is of an earlier run, "Where the time goes".) `append` gains little here. `%` of floats has no quick way: a loop with one is as it was (14).
+
+`tests/any_loops_random_test.py` compares random loops with CPython 3.14: lists of one kind but for an item at any place, `break`, `continue`, `return`, stores through two names of one list, a list that the loop itself
+appends to, names that no round gave a value, a method that sets fields, and lists longer than a block; with `--stress`, a collection at each safe point. It found the 62 bits of point 6.
 
 ## Order of work
 
 1. **Built**: the built-ins, and the JIT's step of a `for` over a list that has no known type.
-2. The quick ways above, for loops that add up; then stores and `append`.
+2. **Built**: the quick rounds above, for loops that add up, stores and `append`.
 3. The VM's loops, if anything is left to gain there.
 
 No summary, as a set of kinds neither, and no packed form for now: worth another look for programs with lists of millions of numbers, where it halves the memory and a loop is some 3 times as fast.

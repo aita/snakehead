@@ -162,9 +162,9 @@ void main()
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) held80_5),
                     ((Any) held80_6, (list<Int>) vals, (list<Int>) held82, (list<str>) held82_2,
                     (Any) held82_3, (Int) held82_4, (Any) held82_5, (Int) held82_6, (Int) held82_7,
-                    (str) held83, (py::shadow::ErasedWide) held_2, (Any) elt, (list<str>) held83_5,
-                    (Any) held83_6, (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (Int) tmp_25,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_30, (Any) tmp_31, (Int) tmp_32));
+                    (str) held83, (list<Any>) over_1, (list<str>) held83_5, (Any) held83_6,
+                    (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (Int) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (Any) tmp_30, (Any) tmp_31, (Int) tmp_32));
     SNK_REQUIRE(py::fpow(static_cast<double>(x), static_cast<double>(-1), fpow_1), 40);  SNK_GC();
     double area_1 = dynamic_cpp::area(3, 4.5);  SNK_CHECK(40);
     py::print(py::truediv(x, y), py::floordiv64(x, y), py::mod64(x, y), -x, py::pow64(x, 2), fpow_1,
@@ -302,24 +302,64 @@ void main()
     //          if d[k] > 1:
     //              print(k, d[k])
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(75);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(75);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any k_3 = {};
+            std::int64_t i_2 = at_1;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(d, size_2)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any k_4 = loop_1.quick_item(i_2);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(k_4, n_2))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_2, size_2, at_3))
+                    break;
+                const Any item_2 = py::dyn::quick_part(d, at_3);
+                bool is_2 = false;
+                if (!py::dyn::quick_gt(item_2, py::box(Int(1)), is_2))
+                    break;
+                if (is_2)
+                    break;
+                k_3 = k_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                k = k_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        k = Any(k);  SNK_KEEP(k);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(75);
         bool value_2;
         bool quick_2 = false;
         while (!quick_2) {
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(k, n_1))
+            std::int64_t n_3 = 0;
+            if (!py::dyn::quick_small(k, n_3))
                 break;
-            std::int64_t size_1 = 0;
-            if (!py::dyn::quick_length(d, size_1))
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(d, size_3))
                 break;
-            std::int64_t at_1 = 0;
-            if (!py::quick_index(n_1, size_1, at_1))
+            std::int64_t at_4 = 0;
+            if (!py::quick_index(n_3, size_3, at_4))
                 break;
-            const Any item_1 = py::dyn::quick_part(d, at_1);
-            bool is_1 = false;
-            if (!py::dyn::quick_gt(item_1, py::box(Int(1)), is_1))
+            const Any item_3 = py::dyn::quick_part(d, at_4);
+            bool is_3 = false;
+            if (!py::dyn::quick_gt(item_3, py::box(Int(1)), is_3))
                 break;
-            value_2 = is_1;
+            value_2 = is_3;
             quick_2 = true;
             break;
         }
@@ -388,29 +428,54 @@ void main()
     //         list(d)[:0] == [])
     str held83 = py::list_max(str("abc").chars());  SNK_KEEP(held83); SNK_CHECK_GC(83);
     bool comp = false;
-    {
-        auto&& held_2 = list<Any>{py::box(Int(0)), py::box(str("")), Any()};
-                SNK_KEEP(held_2); SNK_GC();
-        for (Any elt : held_2) {  SNK_KEEP(elt); SNK_GC_POLL(83);
-            bool tmp_21 = py::dyn::truth(elt);  SNK_CHECK(83);
-            if (tmp_21) {
-                comp = true;
-                break;
+    list<Any> over_1 = list<Any>{py::box(Int(0)), py::box(str("")), Any()};
+            SNK_KEEP(over_1); SNK_GC();
+    std::int64_t at_5 = 0;
+    while (at_5 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(83);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_5, py::dyn::quick_size(over_1), 1);
+            bool comp_83 = comp;
+            std::int64_t i_4 = at_5;
+            for (; i_4 < end_4; i_4++) {
+                const bool comp_83_2 = comp_83;
+                const Any elt_2 = py::dyn::quick_item(over_1, i_4);
+                bool is_5 = false;
+                if (!py::dyn::quick_truth(elt_2, is_5))
+                    break;
+                if (is_5) {
+                    break;
+                }
+                continue;
             }
+            comp = comp_83;
+            at_5 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        if (!more_2)
+            break;
+    }
+    for (; at_5 < py::dyn::quick_size(over_1); at_5++) {  SNK_GC();
+        Any elt = py::dyn::quick_item(over_1, at_5);  SNK_POLL(83);
+        bool tmp_21 = py::dyn::truth(elt);  SNK_CHECK(83);
+        if (tmp_21) {
+            comp = true;
+            break;
         }
     }
     bool held83_2 = comp;
     bool comp_2 = false;
-    for (Int elt_2 : vals) {  SNK_POLL(83);
-        if (elt_2 != 0) {
+    for (Int elt_3 : vals) {  SNK_POLL(83);
+        if (elt_3 != 0) {
             comp_2 = true;
             break;
         }
     }
     bool held83_3 = comp_2;
     bool comp_3 = true;
-    for (Int elt_3 : vals) {  SNK_POLL(83);
-        if (!(elt_3 != 0)) {
+    for (Int elt_4 : vals) {  SNK_POLL(83);
+        if (!(elt_4 != 0)) {
             comp_3 = false;
             break;
         }
@@ -440,9 +505,9 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L91: print(xs[10])
-        Int item_2{};
-        SNK_REQUIRE(xs.item(10, item_2), 91);
-        py::print(item_2);  SNK_CHECK_GC(91);
+        Int item_4{};
+        SNK_REQUIRE(xs.item(10, item_4), 91);
+        py::print(item_4);  SNK_CHECK_GC(91);
     } SNK_EXCEPT(IndexError, e) {
         py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(93);
     } SNK_END_TRY
@@ -492,14 +557,14 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(117);
     } SNK_END_GUARD
-            SNK_DROP(d, describe_1, describe_2, describe_3, k, loop_1, s, held43);
-            SNK_DROP(held43_3, held43_4, held43_5, held43_6, held44, held44_2, held44_3, held44_4);
-            SNK_DROP(held44_5, held45, held45_2, held45_3, held58, held58_2, held58_3, held58_4);
-            SNK_DROP(held58_5, held58_6, held74, held74_3, held74_5, held74_6, held80, held80_5);
-            SNK_DROP(held80_6, held82, held82_2, held82_3, held82_5, held83, held83_5, held83_6);
-            SNK_DROP(snk_u, tmp_1, tmp_11, tmp_12, tmp_14, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_23, tmp_24, tmp_3, tmp_4, v);
-            SNK_DROP(vals, xs, ys, zs); SNK_PASS();
+            SNK_DROP(d, describe_1, describe_2, describe_3, k, loop_1, over_1, s);
+            SNK_DROP(held43, held43_3, held43_4, held43_5, held43_6, held44, held44_2, held44_3);
+            SNK_DROP(held44_4, held44_5, held45, held45_2, held45_3, held58, held58_2, held58_3);
+            SNK_DROP(held58_4, held58_5, held58_6, held74, held74_3, held74_5, held74_6, held80);
+            SNK_DROP(held80_5, held80_6, held82, held82_2, held82_3, held82_5, held83, held83_5);
+            SNK_DROP(held83_6, snk_u, tmp_1, tmp_11, tmp_12, tmp_14, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_22, tmp_23, tmp_24, tmp_3, tmp_4);
+            SNK_DROP(v, vals, xs, ys, zs); SNK_PASS();
     SNK_TRY {
         // L119: print(int("x1"))
         Int tmp_32 = py::parse_int("x1");  SNK_KEEP(tmp_32); SNK_CHECK_GC(119);

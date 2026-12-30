@@ -601,42 +601,42 @@ f 153 184 59 use
 229 85 more = {Node(j): j for j in range(200)}
 242 86 gone = set(more)
 245 87 assert all(k not in index for k in gone) and len(gone) == 200
-l 248 259
-l 260 266
-280 88 for k in kept[i::30]:
-284 89 del index[k]
-286 90 index[k] = k.n + 1000
-297 91 return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) & set(kept))
-l 300 311
-l 312 318
-f 188 339 81 churn
-342 0 
-385 37 class Pair(NamedTuple):
-389 42 Loose = namedtuple("Loose", "a b")
-395 55 class Color(Enum):
-401 56 RED = 1
-414 69 a, b, c = Node(1), Node(1), Leaf(1)
-433 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-g 480
-481 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-482 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-484 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-488 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-489 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-493 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
-524 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
-546 74 del d[c]
-549 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-567 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-582 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-608 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-652 94 print(churn())
-f 343 654 1 <module>
-658 0 
-g 801
-g 824
-g 827
-g 841
-g 854
-g 871
-g 899
+l 248 296
+l 297 303
+317 88 for k in kept[i::30]:
+321 89 del index[k]
+323 90 index[k] = k.n + 1000
+334 91 return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) & set(kept))
+l 337 348
+l 349 355
+f 188 408 81 churn
+411 0 
+454 37 class Pair(NamedTuple):
+458 42 Loose = namedtuple("Loose", "a b")
+464 55 class Color(Enum):
+470 56 RED = 1
+483 69 a, b, c = Node(1), Node(1), Leaf(1)
+502 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+g 549
+550 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+551 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+553 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+557 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+558 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+562 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
+593 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+615 74 del d[c]
+618 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
+636 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+651 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+677 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+721 94 print(churn())
+f 412 723 1 <module>
+727 0 
+g 870
+g 893
+g 896
+g 910
+g 923
+g 940
+g 968

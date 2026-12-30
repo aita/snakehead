@@ -207,6 +207,14 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     if Semantic.Effects.changed_raises s <> [] || Semantic.Effects.stores_key s then r @ [ check_stmt fx sx ] else r
   | exception ex -> restore (); raise ex
 
+(* A name or a constant as C++ for a quick way, and whether it is a std::int64_t; a local of the function's alone *)
+and quick_names fx sx =
+  let names (x : expr) = match lexpr_k fx sx x with
+    | [], c, k -> Some (c, k = KRaw)
+    | _ -> None
+    | exception Syntax.Diag.Error _ -> None in
+  names, fun (x : expr) -> match x.e with Local v when v.vglobal = None && not v.boxed -> names x | _ -> None
+
 (* The statement whose value has a quick way (Twin.expression): the value first, that way or the general one *)
 and quick_value fx sx (s : stmt) =
   let with_value = match s.s with
@@ -216,11 +224,7 @@ and quick_value fx sx (s : stmt) =
     | Return (Some x) -> Some (x, fun x -> Return (Some x))
     | If (c, a, b) -> Some (c, fun c -> If (c, a, b))
     | _ -> None in
-  let names (x : expr) = match lexpr_k fx sx x with
-    | [], c, k -> Some (c, k = KRaw)
-    | _ -> None
-    | exception Syntax.Diag.Error _ -> None in
-  let outer (x : expr) = match x.e with Local v when v.vglobal = None && not v.boxed -> names x | _ -> None in
+  let names, outer = quick_names fx sx in
   let quick x ~into ~finished =
     Twin.expression fx fx.m ~global:(fun x -> Option.map fst (names x)) ~outer ~self:(if Hashtbl.mem fx.shadow "this" then None else fx.self_cls) x ~into ~finished in
   let begun finished = C.s (C.Decl ("bool", finished, C.Eq (C.Id "false"))) in
@@ -246,6 +250,52 @@ and quick_value fx sx (s : stmt) =
      | None -> None
      | Some first -> Some (with_src s.id [ begun finished; first; C.s (C.If (C.Un ("!", C.Id finished), lstmt_ fx sx s, [])) ]))
   | _ -> None
+
+(* The rounds of the loop [s] that go as they nearly always do, before it (Twin.rounds): a loop of its own, a block of rounds after each safe
+   point, that leaves [at], a std::int64_t, where the loop is to begin. None: it has none *)
+and quick_rounds fx sx (s : stmt) (v : var) source ~at ~stop (body : stmt list) : C.stmt option =
+  if not !Twin.expressions || fx.gen <> None || fx.self_via <> None || !in_cold_copy || not (Semantic.Effects.polls s) then None
+  else begin
+    let names, outer = quick_names fx sx in
+    let own = Hashtbl.create 16 in
+    List.iter (iter_own_stmt (fun (t : stmt) -> Hashtbl.replace own t.id ())) body;
+    let inside (w : var) = match Hashtbl.find_opt fx.place.decisions w.vid with
+      | Some (An.Init i | An.Before i) -> Hashtbl.mem own i
+      | Some (An.Header i) -> i = s.id
+      | _ -> false in
+    let before = Hashtbl.copy fx.names in
+    let more = fresh fx "more" in
+    let self = if Hashtbl.mem fx.shadow "this" then None else fx.self_cls in
+    match Twin.rounds fx fx.m ~global:(fun x -> Option.map fst (names x)) ~outer ~self ~inside source v ~at ~stop ~more body with
+    | None ->
+      (* (the names it tried are free again) *)
+      Hashtbl.reset fx.names;
+      Hashtbl.replace_seq fx.names (Hashtbl.to_seq before);
+      None
+    | Some (code, kept) ->
+      (* (each written where Shadow sees it: what the rounds gave it is in its root) *)
+      let again = List.map (fun c -> C.s (C.ExprS (C.Bin ("=", c, C.Call (C.Id "snakehead::Any", [ c ]))))) kept in
+      let block = C.s (C.Decl ("bool", more, C.Eq (C.Id "false"))) :: code :: again @ [ C.s (C.Check (C.Un ("!", C.Id more), C.s C.Break)) ] in
+      Some (C.s (C.While (C.Bin ("<", C.Id at, stop), polled fx sx s block)))
+  end
+
+(* ... of a loop over the list [c]: what goes before it, the list, and by which of its places the loop goes on *)
+and quick_list fx sx (s : stmt) (v : var) (l : expr) (body : stmt list) (c : C.expr) =
+  match l.ty with
+  | TList t ->
+    let rec rebound (t : stmt) = match l.e, t.s with
+      | Local w, (Assign (u, _) | AugLocal (u, _, _)) -> u.vid = w.vid
+      | Local w, Unpack (us, _) -> List.exists (fun (u : var) -> u.vid = w.vid) us
+      | _ -> List.exists (List.exists rebound) (stmt_blocks t) in
+    let bound, xs = match l.e, c with
+      | Local w, C.Id _ when not w.boxed && w.vglobal = None && w.vid <> v.vid && not (List.exists rebound body) -> [], c
+      | _ -> let n = fresh fx "over" in [ C.s (C.Decl (cty l.ty, n, C.Eq c)) ], C.Id n in
+    let at = fresh fx "at" in
+    let unused () = List.iter (Hashtbl.remove fx.names) (at :: List.filter_map (fun (d : C.stmt) -> match d.C.st with C.Decl (_, n, _) -> Some n | _ -> None) bound) in
+    (match quick_rounds fx sx s v (Twin.Items (xs, t)) ~at ~stop:(C.Call (C.Id "snakehead::dyn::quick_size", [ xs ])) body with
+     | None -> unused (); [], c, None
+     | Some loop -> bound @ [ C.s (C.Decl ("std::int64_t", at, C.Eq (C.Id "0"))); loop ], xs, Some (xs, at))
+  | _ -> [], c, None
 
 (* The test at the head of a loop's copy for ints within a bound (Opt.Bounds) *)
 and bounds_test (c : expr) =
@@ -695,7 +745,17 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let lp = { break_flag = None; cont_flag = None } in
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
+    let quick, cl, rest = quick_list fx sx s v l b cl in
+    let pre = pre @ quick in
     let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
+    (* the loop: over [cl], or from the round where the quick ones stopped *)
+    let each ty n body = match rest with
+      | None -> C.ForEach (ty, n, cl, body)
+      | Some (xs, at) ->
+        (* (a value of its own, no reference into the list, which the body may make longer) *)
+        let ty = if String.ends_with ~suffix:"&" ty then cty v.vty else ty in
+        C.For ({ C.ftype = None; fvar = ""; fstart = C.Id ""; fcond = C.Bin ("<", C.Id at, C.Call (C.Id "snakehead::dyn::quick_size", [ xs ])); fstep = C.Post ("++", C.Id at) },
+               C.s (C.Decl (ty, n, C.Eq (C.Call (C.Id "snakehead::dyn::quick_item", [ xs; C.Id at ])))) :: body) in
     (* a dict that may change meanwhile: the loop ends with the RuntimeError pending, tested after it *)
     let after = if Semantic.Effects.loop_may_change l b then [ check_stmt fx sx ] else [] in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
@@ -738,17 +798,17 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       @ split pre (C.s (
         if wide then
           let t = Shadow.fresh_held () in
-          C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
-        else C.ForEach ("auto", names, cl, body)) :: after)
+          each (cty v.vty) t (C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
+        else each "auto" names body) :: after)
     | None ->
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       let elem_ty = match v.vty with
         | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
-      if header then split pre (C.s (C.ForEach (elem_ty, v.cname_, cl, body)) :: after)
+      if header then split pre (C.s (each elem_ty v.cname_ body) :: after)
       else begin
         let it = fresh fx (v.cname_ ^ "_item") in
-        split pre (C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
+        split pre (C.s (each (cty v.vty) it (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
       end)
   | ForIter (v, g, b) when direct_gen g = None -> lfor_value fx sx s v g b
   | ForIter (v, g, b) when fx.gen <> None && has_yield b && gen_closes (iterated g) -> lgen_for_closing fx sx s v (snd (Option.get (direct_gen g))) b
@@ -1129,6 +1189,21 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       let ids = List.map (fun (s : stmt) -> s.id) b in
       let inside (v : var) = match Hashtbl.find_opt fx.place.decisions v.vid with Some (An.Init i) -> List.mem i ids | _ -> false in
       Option.value (Quick.copy fx ~outer ~inside ?machine s v ~from ~upto b) ~default:[] in
+  let quick_copy ?(machine = false) from upto = match quick_copy ~machine from upto with
+    | [] when Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && step = 1L && not outer_cold ->
+      let at = fresh fx (v.cname_ ^ "_quick") and stop = fresh fx (v.cname_ ^ "_stop") in
+      (match quick_rounds fx sx s v Twin.Counted ~at ~stop:(C.Id stop) b with
+       | None -> List.iter (Hashtbl.remove fx.names) [ at; stop ]; []
+       | Some loop ->
+         let set a b = C.s (C.ExprS (C.Bin ("=", a, b))) in
+         let int0 n = C.s (C.Decl ("std::int64_t", n, C.Eq (C.Id "0"))) in
+         if machine then
+           [ C.s (C.Decl ("std::int64_t", at, C.Eq (C.Id from))); C.s (C.Decl ("const std::int64_t", stop, C.Eq (C.Id upto))); loop; set (C.Id from) (C.Id at) ]
+         else
+           let small a b = C.Call (C.Id "snakehead::quick_int", [ C.Id a; C.Id b ]) in
+           [ int0 at; int0 stop;
+             C.s (C.If (C.Bin ("&&", small from at, small upto stop), [ loop; set (C.Id from) (C.Call (C.Id "snakehead::Int", [ C.Id at ])) ], [])) ])
+    | code -> code in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
     if not big_bounds then begin
       let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
@@ -1471,3 +1546,4 @@ and lguard fx sx (s : stmt) =
   with_src s.id (pre @ (guard :: !after))
 
 let () = lblock_ref := lblock
+let () = Genregions.quick_rounds := (fun fx sx s v source ~at ~stop body -> quick_rounds fx sx s v source ~at ~stop body)

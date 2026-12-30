@@ -93,63 +93,63 @@ f 277 285 74 a
 f 294 307 73 mutual
 310 82 def loop(xs):
 315 83 for v in xs:
-326 84 t: int = v * 2
-329 85 if t > 4:
-330 86 u: int = t
-336 87 return t, u
-f 311 351 82 loop
-353 94 def show():
-358 95 return t
-f 354 367 94 show
-370 90 def cl(i):
-375 91 if i:
-377 92 t: int = 4
-381 94 def show():
-383 96 return show()
-f 371 385 90 cl
-388 99 def bare(i):
-393 100 t: int
-394 101 if i:
-395 102 t = 5
-399 103 return t
-f 389 407 99 bare
-410 106 def redo(i):
-412 107 t = 3
-413 109 return t
-417 5 n = 7
-432 45 print(f(), nested(), comp(), h())
-442 46 for q in (1, 0):
-447 47 try:
-449 48 print(g(q))
-l 448 452
-454 50 print(type(e).__name__, e)
-l 453 457
-461 112 for a in (0, 5):
-476 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 482
-483 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 491
-492 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 500
-501 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 509
-510 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 518
-519 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 527
+378 84 t: int = v * 2
+381 85 if t > 4:
+382 86 u: int = t
+388 87 return t, u
+f 311 403 82 loop
+405 94 def show():
+410 95 return t
+f 406 419 94 show
+422 90 def cl(i):
+427 91 if i:
+429 92 t: int = 4
+433 94 def show():
+435 96 return show()
+f 423 437 90 cl
+440 99 def bare(i):
+445 100 t: int
+446 101 if i:
+447 102 t = 5
+451 103 return t
+f 441 459 99 bare
+462 106 def redo(i):
+464 107 t = 3
+465 109 return t
+469 5 n = 7
+484 45 print(f(), nested(), comp(), h())
+494 46 for q in (1, 0):
+499 47 try:
+501 48 print(g(q))
+l 500 504
+506 50 print(type(e).__name__, e)
+l 505 509
+513 112 for a in (0, 5):
 528 113 for fn in (counted, either, mutual, cl, bare, redo):
-536 114 try:
-538 115 print(fn(a))
-l 537 543
-545 117 print(type(e).__name__, e)
-l 544 549
-551 119 print(e, 'raised')
-l 550 553
-564 120 for xs in ([], [1], [3, 4]):
-572 121 try:
-574 122 print(loop(xs))
-l 573 577
-579 124 print(e)
-l 578 581
-f 418 584 1 <module>
-588 5 n = 7
+g 534
+535 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 543
+544 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 552
+553 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 561
+562 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 570
+571 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 579
+580 113 for fn in (counted, either, mutual, cl, bare, redo):
+588 114 try:
+590 115 print(fn(a))
+l 589 595
+597 117 print(type(e).__name__, e)
+l 596 601
+603 119 print(e, 'raised')
+l 602 605
+616 120 for xs in ([], [1], [3, 4]):
+624 121 try:
+626 122 print(loop(xs))
+l 625 629
+631 124 print(e)
+l 630 633
+f 470 636 1 <module>
+640 5 n = 7

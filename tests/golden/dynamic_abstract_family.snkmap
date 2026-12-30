@@ -47,46 +47,46 @@ f 189 202 50 __init__
 217 62 def total(items):
 222 63 n = 0
 227 64 for it in items:
-231 65 n += it.area()
-239 66 return n
-f 218 241 62 total
-244 69 def names(items):
-248 70 return [it.describe("a ") for it in items]
-f 245 269 69 names
-272 73 def main():
-278 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
-297 75 print(total(items), names(items))
-303 76 print([s.twice() for s in items[:4]])
-328 77 mixed = [Square(1), 5]
-332 78 try:
-334 79 print(total(mixed))
-l 333 338
-339 81 print("AttributeError:", e)
-l 339 340
-f 273 341 73 main
-344 9 class Shape(ABC):
-355 84 main()
-f 345 356 1 <module>
-360 9 class Shape(ABC):
-g 447
-448 9 class Shape(ABC):
-g 453
-454 9 class Shape(ABC):
-g 475
-476 9 class Shape(ABC):
-g 479
-480 9 class Shape(ABC):
-g 482
-483 9 class Shape(ABC):
-g 504
-505 9 class Shape(ABC):
-g 508
-509 9 class Shape(ABC):
-g 511
-512 9 class Shape(ABC):
-g 526
-527 9 class Shape(ABC):
-g 539
-540 9 class Shape(ABC):
-g 542
-543 9 class Shape(ABC):
+528 65 n += it.area()
+536 66 return n
+f 218 538 62 total
+541 69 def names(items):
+545 70 return [it.describe("a ") for it in items]
+f 542 566 69 names
+569 73 def main():
+575 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
+594 75 print(total(items), names(items))
+600 76 print([s.twice() for s in items[:4]])
+625 77 mixed = [Square(1), 5]
+629 78 try:
+631 79 print(total(mixed))
+l 630 635
+636 81 print("AttributeError:", e)
+l 636 637
+f 570 638 73 main
+641 9 class Shape(ABC):
+652 84 main()
+f 642 653 1 <module>
+657 9 class Shape(ABC):
+g 744
+745 9 class Shape(ABC):
+g 750
+751 9 class Shape(ABC):
+g 772
+773 9 class Shape(ABC):
+g 776
+777 9 class Shape(ABC):
+g 779
+780 9 class Shape(ABC):
+g 801
+802 9 class Shape(ABC):
+g 805
+806 9 class Shape(ABC):
+g 808
+809 9 class Shape(ABC):
+g 823
+824 9 class Shape(ABC):
+g 836
+837 9 class Shape(ABC):
+g 839
+840 9 class Shape(ABC):

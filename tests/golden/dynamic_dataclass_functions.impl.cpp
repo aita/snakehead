@@ -120,6 +120,39 @@ Any dump(Any o)
     Any f;  SNK_KEEP(f);
     Any fields_1 = ::snk::_dyn_dataclasses::fields(o);  SNK_CHECK(27);
     py::dyn::Loop loop_1 = py::dyn::loop(fields_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(27);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any f_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any f_4 = loop_1.quick_item(i_2);
+                if (!py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(f_4))
+                    break;
+                ::snk::_dyn_dataclasses::Field* const object_2 =
+                        py::dyn::as_a<::snk::_dyn_dataclasses::Field>(f_4);
+                const Any name_2 = object_2->name;
+                py::dyn::quick_append(comp, name_2);
+                f_3 = f_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                f = f_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        f = Any(f);  SNK_KEEP(f);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(f)) {  SNK_KEEP(f); SNK_GC_POLL(27);
         Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(f)
                 ? py::dyn::as_a<::snk::_dyn_dataclasses::Field>(f)->name

@@ -93,6 +93,88 @@ list<Any> f(Any x, list<Any> ys)
             SNK_KEEP(tmp_1); SNK_DROP(x, ys); SNK_CHECK_GC(61);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
             SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(61);
+        bool more_1 = false;
+        if (py::quick_room(1)) {
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                Any y_3 = {};
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    const Any y_4 = loop_1.quick_item(i_2);
+                    const py::Descriptor* type_2 = y_4.type();
+                    if (type_2 == &HasArea::descriptor) {
+                        HasArea* const object_6 = py::dyn::as_a<HasArea>(y_4);
+                        if (!py::dyn::quick_plain(object_6))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, Any());
+                        y_3 = y_4;
+                        continue;
+                    }
+                    if (type_2 == &Named::descriptor) {
+                        Named* const object_7 = py::dyn::as_a<Named>(y_4);
+                        if (!py::dyn::quick_plain(object_7))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, Any());
+                        y_3 = y_4;
+                        continue;
+                    }
+                    if (type_2 == &Ex::descriptor) {
+                        Ex* const object_8 = py::dyn::as_a<Ex>(y_4);
+                        if (!py::dyn::quick_plain(object_8))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(0)));
+                        y_3 = y_4;
+                        continue;
+                    }
+                    if (type_2 == &Lazy::descriptor) {
+                        Lazy* const object_9 = py::dyn::as_a<Lazy>(y_4);
+                        if (!py::dyn::quick_plain(object_9))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, Any());
+                        y_3 = y_4;
+                        continue;
+                    }
+                    if (type_2 == &Sq::descriptor) {
+                        Sq* const object_10 = py::dyn::as_a<Sq>(y_4);
+                        if (!py::dyn::quick_plain(object_10))
+                            break;
+                        std::int64_t a_2 = 0;
+                        if (!py::quick_int(object_10->a, a_2))
+                            break;
+                        std::int64_t n_2 = 0;
+                        if (!py::quick_mul(a_2, a_2, n_2))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_2)));
+                        y_3 = y_4;
+                        continue;
+                    }
+                    break;
+                }
+                if (i_2 != at_1) {
+                    y = y_3;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+        }
+        y = Any(y);  SNK_KEEP(y);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(61);
         // L61: [y.area() for y in [x, *ys]]
         Any tmp_2 = py::dyn::is_exactly_plainly<Sq>(y) ? py::box(py::dyn::as_a<Sq>(y)->area())

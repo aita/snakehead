@@ -9,6 +9,7 @@
 // to the hint's types.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -74,7 +75,33 @@ void main()
             SNK_CHECK_GC(23);
     // L24: print(floats, sum([a / b for a, b in floats]))
     list<Any> comp_2 = list<Any>::with_room(py::room_of(floats));  SNK_KEEP(comp_2);
-    for (auto held_3 : floats) {  SNK_KEEP(held_3); SNK_GC();
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(floats)) {  SNK_GC_POLL(24);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(floats), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp_2)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const double item24 = std::get<0>(py::dyn::quick_item(floats, i_2));
+                const double item24_2 = std::get<1>(py::dyn::quick_item(floats, i_2));
+                if (item24_2 == 0.0)
+                    break;
+                const double ratio_2 = item24 / item24_2;
+                py::dyn::quick_append(comp_2, py::box(ratio_2));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(floats); at_1++) {  SNK_GC();
+        auto held_3 = py::dyn::quick_item(floats, at_1);  SNK_KEEP(held_3);
         auto& [a, b] = held_3;  SNK_POLL(24);
         double div_1{};
         SNK_REQUIRE(py::div(a, b, div_1), 24);

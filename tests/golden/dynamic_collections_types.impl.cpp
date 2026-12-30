@@ -344,6 +344,87 @@ void order()
     Any n;  SNK_KEEP(n);
     Any values_1 = o->values();  SNK_DROP(o); SNK_CHECK(52);
     py::dyn::Loop loop_1 = py::dyn::loop(values_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(52);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any n_5 = {};
+            std::int64_t i_3 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_3 < end_3; i_3++) {
+                const Any n_6 = loop_1.quick_item(i_3);
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(n_6, n_7))
+                    break;
+                std::int64_t n_8 = 0;
+                if (!py::quick_mul(n_7, 2, n_8))
+                    break;
+                py::dyn::quick_append(comp, py::box(Int(n_8)));
+                n_5 = n_6;
+                continue;
+            }
+            if (i_3 != at_1) {
+                n = n_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any n_1 = {};
+            std::int64_t i_1 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_1 < end_1; i_1++) {
+                const Any n_2 = loop_1.quick_item(i_1);
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(n_2, real_1))
+                    break;
+                const double real_2 = real_1 * static_cast<double>(2);
+                py::dyn::quick_append(comp, py::box(real_2));
+                n_1 = n_2;
+                continue;
+            }
+            if (i_1 != at_1) {
+                n = n_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any n_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any n_4 = loop_1.quick_item(i_2);
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(n_4, py::box(Int(2)), sum_1))
+                    break;
+                py::dyn::quick_append(comp, sum_1);
+                n_3 = n_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                n = n_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        n = Any(n);  SNK_KEEP(n);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(n)) {  SNK_KEEP(n); SNK_GC_POLL(52);
         Any tmp_2 = py::dyn::mul(n, py::box(Int(2)));  SNK_CHECK(52);
         comp.append(tmp_2);  SNK_CHECK(52);

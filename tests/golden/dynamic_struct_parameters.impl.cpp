@@ -257,9 +257,8 @@ Any h(bytes d, str fmt_arg)
     fn<double()> ii = ii_closure_7{};
             SNK_ROOTS(d, fmt, r, g, w, nn, dd, ii, (tuple_of<Any>) unpack_from_1, (Any) a,
                     (Int) result_1, (Any) tmp_1, (Optional<Int>) result_2, (Any) tmp_2,
-                    (str) result_3, (Any) tmp_3, (Any) tmp_4, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (str) fmt_2, (Any) tmp_5, (fn<Any(Any)>) tmp_6,
-                    (Any) result_5);
+                    (str) result_3, (Any) tmp_3, (Any) tmp_4, (list<Any>) comp, (list<str>) over_1,
+                    (str) fmt_3, (Any) tmp_5, (fn<Any(Any)>) tmp_6, (Any) result_5);
     // L38: a = struct.unpack_from(fmt, d)
     tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
             std::variant<bytes, str>{std::in_place_index<1>, fmt->value},
@@ -277,12 +276,33 @@ Any h(bytes d, str fmt_arg)
     double result_4 = ii();  SNK_DROP(ii); SNK_CHECK_GC(39);
     Any tmp_4 = py::box(result_4);  SNK_KEEP(tmp_4); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    {
-        auto&& held = str("ab").chars();  SNK_KEEP(held); SNK_GC();
-        for (str fmt_2 : held) {  SNK_KEEP(fmt_2); SNK_GC_POLL(39);
-            comp.append(py::box(fmt_2));  SNK_CHECK(39);
+    list<str> over_1 = str("ab").chars();  SNK_KEEP(over_1); SNK_GC();
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(39);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const str fmt_2 = py::dyn::quick_item(over_1, i_2);
+                py::dyn::quick_append(comp, py::box(fmt_2));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
         }
+        if (!more_1)
+            break;
     }
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        str fmt_3 = py::dyn::quick_item(over_1, at_1);  SNK_KEEP(fmt_3); SNK_POLL(39);
+        comp.append(py::box(fmt_3));  SNK_DROP(fmt_3); SNK_CHECK(39);
+    }
+            SNK_DROP(over_1);
     Any tmp_5 = py::box(comp);  SNK_KEEP(tmp_5); SNK_DROP(comp); SNK_GC();
     fn<Any(Any)> tmp_6 = lambda_closure_8{};  SNK_KEEP(tmp_6);
     Any result_5 = tmp_6(py::box(Int(9)));  SNK_KEEP(result_5); SNK_DROP(tmp_6); SNK_CHECK_GC(39);

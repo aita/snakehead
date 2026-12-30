@@ -249,9 +249,8 @@ Any words(str text)
             SNK_ROOTS(text, (Any) findall_1, (::snk::_dyn_collections::Counter*) seen, (Any) tmp_1,
                     (::snk::_dyn_collections::defaultdict*) by_size, (Any) w, (Any) tmp_2,
                     (Any) tmp_3, (py::dyn::Loop) loop_1, (Int) tmp_4, (Any) _getitem_1,
-                    (::snk::_dyn_collections::deque*) last, (py::shadow::ErasedWide) held,
-                    (str) item78_8, (Any) most_common_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8);
+                    (::snk::_dyn_collections::deque*) last, (list<str>) over_1, (Any) most_common_1,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
     // L73: seen = Counter(re.findall(r"\w+", text))
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("\\w+")), py::box(text), 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(73);
@@ -270,6 +269,53 @@ Any words(str text)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_2});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(75);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(75);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(75);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any w_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::field_is_set(by_size, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
+                break;
+            }
+            const Any _snk_d_2 = by_size->_snk_d;
+            for (; i_2 < end_2; i_2++) {
+                const Any w_4 = loop_1.quick_item(i_2);
+                std::int64_t size_3 = 0;
+                if (!py::dyn::quick_length(w_4, size_3))
+                    break;
+                bool in_2 = false;
+                if (!py::dyn::quick_contains(py::box(Int(size_3)), _snk_d_2, in_2))
+                    break;
+                if (in_2) {
+                    std::int64_t size_4 = 0;
+                    if (!py::dyn::quick_length(_snk_d_2, size_4))
+                        break;
+                    std::int64_t at_3 = 0;
+                    if (!py::quick_index(size_3, size_4, at_3))
+                        break;
+                    const Any item_2 = py::dyn::quick_part(_snk_d_2, at_3);
+                    if (!py::dyn::quick_changing(item_2))
+                        break;
+                    py::dyn::quick_append(item_2, w_4);
+                    w_3 = w_4;
+                    continue;
+                }
+                break;
+            }
+            if (i_2 != at_1) {
+                w = w_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        w = Any(w);  SNK_KEEP(w);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(w)) {  SNK_KEEP(w); SNK_GC_POLL(75);
         // L76: by_size[len(w)].append(w)
         Int tmp_4 = py::dyn::len(w);  SNK_KEEP(tmp_4); SNK_CHECK(76);
@@ -284,12 +330,52 @@ Any words(str text)
     ::snk::_dyn_collections::deque* last =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), Any(), py::box(Int(2)));
             SNK_KEEP(last); SNK_CHECK_GC(77);
-    {
-        auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
-        for (str item78_8 : held) {  SNK_KEEP(item78_8); SNK_GC_POLL(78);
-            w = py::box(item78_8);  SNK_KEEP(w);
-            last->append(w);  SNK_CHECK(79);
+    // L78: for w in text.split():
+    //          last.append(w)
+    list<str> over_1 = text.split();  SNK_KEEP(over_1); SNK_GC();
+    std::int64_t at_7 = 0;
+    while (at_7 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(78);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_7, py::dyn::quick_size(over_1), 1);
+            Any w_6 = {};
+            std::int64_t i_4 = at_7;
+            for (; i_4 < end_4; i_4++) {
+                const str item78 = py::dyn::quick_item(over_1, i_4);
+                const Any _snk_right_23 = last->_snk_right;
+                if (!py::dyn::quick_changing(_snk_right_23))
+                    break;
+                std::int64_t _snk_state_2 = 0;
+                if (!py::quick_int(last->_snk_state, _snk_state_2))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(_snk_state_2, 1, n_2))
+                    break;
+                std::int64_t _snk_limit_2 = 0;
+                if (!py::quick_int(last->_snk_limit, _snk_limit_2))
+                    break;
+                if (_snk_limit_2 >= 0)
+                    break;
+                py::quick_store<Int>(last, last->_snk_state, Int(n_2));
+                py::dyn::quick_append(_snk_right_23, py::box(item78));
+                w_6 = py::box(item78);
+                continue;
+            }
+            if (i_4 != at_7) {
+                w = w_6;
+            }
+            at_7 = i_4;
+            more_2 = i_4 == end_4;
+            break;
         }
+        w = Any(w);  SNK_KEEP(w);
+        if (!more_2)
+            break;
+    }
+    for (; at_7 < py::dyn::quick_size(over_1); at_7++) {  SNK_GC();
+        str item78_8 = py::dyn::quick_item(over_1, at_7);  SNK_POLL(78);
+        w = py::box(item78_8);  SNK_KEEP(w);
+        last->append(w);  SNK_CHECK(79);
     }
     // L80: return seen.most_common(2), dict(by_size), list(last)
     Any most_common_1 = seen->most_common(py::box(Int(2)));
@@ -298,8 +384,8 @@ Any words(str text)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(80);
     Any tmp_7 = py::box(last);  SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(by_size, findall_1, last, loop_1, seen, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_5, tmp_7, w); SNK_CHECK_GC(80);
+            SNK_KEEP(tmp_8); SNK_DROP(by_size, findall_1, last, loop_1, over_1, seen, text, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_5, tmp_7, w); SNK_CHECK_GC(80);
     return py::box(std::tuple<Any, Any, Any>{most_common_1, tmp_6, tmp_8});
 }
 

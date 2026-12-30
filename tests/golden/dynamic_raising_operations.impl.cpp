@@ -355,18 +355,46 @@ Any a8(Any x)
     SNK_DEF("a8", 37, Any);
 
     list<Any> comp = list<Any>::to_fill();
-            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
-    {
-        auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(37);
-            // L37: [i for i in [1, 2] if x]
-            bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(37);
-            if (tmp_1) {
-                comp.append(py::box(i));  SNK_CHECK(37);
+    // L37: [i for i in [1, 2] if x]
+    list<Int> over_1 = list<Int>{1, 2};
+    std::int64_t at_1 = 0;  SNK_ROOTS(x, comp, over_1, (Int) i);
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(37);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            std::int64_t i_3 = at_1;
+            bool is_2 = false;
+            if (!py::dyn::quick_truth(x, is_2)) {
+                break;
             }
+            for (; i_3 < end_2; i_3++) {
+                std::int64_t i_4 = 0;
+                if (!py::quick_int(py::dyn::quick_item(over_1, i_3), i_4))
+                    break;
+                if (is_2) {
+                    if (!py::dyn::quick_changing(comp))
+                        break;
+                    py::dyn::quick_append(comp, py::box(Int(i_4)));
+                    continue;
+                }
+                continue;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        Int i = py::dyn::quick_item(over_1, at_1);  SNK_KEEP(i); SNK_POLL(37);
+        // L37: [i for i in [1, 2] if x]
+        bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(37);
+        if (tmp_1) {
+            comp.append(py::box(i));  SNK_CHECK(37);
         }
     }
-            SNK_DROP(x);
+            SNK_DROP(over_1, x);
     return py::box(comp);
 }
 
@@ -646,33 +674,85 @@ Any d1(Any x)
 
     // L66: return any([x]) or all([x])
     bool comp = false;
-            SNK_ROOTS(x, (py::shadow::ErasedWide) held, (Any) elt, (py::shadow::ErasedWide) held_2,
-                    (Any) elt_2);
-    {
-        auto&& held = list<Any>{x};  SNK_KEEP(held);
-        for (Any elt : held) {  SNK_KEEP(elt); SNK_GC_POLL(66);
-            bool tmp_1 = py::dyn::truth(elt);  SNK_CHECK(66);
-            if (tmp_1) {
-                comp = true;
-                break;
+    list<Any> over_1 = list<Any>{x};
+    std::int64_t at_1 = 0;  SNK_ROOTS(x, over_1, (list<Any>) over_2);
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(66);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            bool comp_66 = comp;
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const bool comp_66_2 = comp_66;
+                const Any elt_2 = py::dyn::quick_item(over_1, i_2);
+                bool is_2 = false;
+                if (!py::dyn::quick_truth(elt_2, is_2))
+                    break;
+                if (is_2) {
+                    break;
+                }
+                continue;
             }
+            comp = comp_66;
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        Any elt = py::dyn::quick_item(over_1, at_1);  SNK_POLL(66);
+        bool tmp_1 = py::dyn::truth(elt);  SNK_CHECK(66);
+        if (tmp_1) {
+            comp = true;
+            break;
         }
     }
+            SNK_DROP(over_1);
     bool or_1 = comp;
     if (!or_1) {
         bool comp_2 = true;
-        {
-            auto&& held_2 = list<Any>{x};  SNK_KEEP(held_2);
-            for (Any elt_2 : held_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(66);
-                bool tmp_2 = py::dyn::truth(elt_2);  SNK_CHECK(66);
-                if (!tmp_2) {
-                    comp_2 = false;
+        list<Any> over_2 = list<Any>{x};  SNK_KEEP(over_2);
+        std::int64_t at_2 = 0;
+        while (at_2 < py::dyn::quick_size(over_2)) {  SNK_GC_POLL(66);
+            bool more_2 = false;
+            while (!more_2) {
+                const std::int64_t end_4 = py::range_block_end(at_2, py::dyn::quick_size(over_2),
+                        1);
+                bool comp_66_3 = comp_2;
+                std::int64_t i_4 = at_2;
+                for (; i_4 < end_4; i_4++) {
+                    const bool comp_66_4 = comp_66_3;
+                    const Any elt_4 = py::dyn::quick_item(over_2, i_4);
+                    bool is_4 = false;
+                    if (!py::dyn::quick_truth(elt_4, is_4))
+                        break;
+                    if (is_4) {
+                        continue;
+                    }
                     break;
                 }
+                comp_2 = comp_66_3;
+                at_2 = i_4;
+                more_2 = i_4 == end_4;
+                break;
+            }
+            if (!more_2)
+                break;
+        }
+        for (; at_2 < py::dyn::quick_size(over_2); at_2++) {  SNK_GC();
+            Any elt_3 = py::dyn::quick_item(over_2, at_2);  SNK_POLL(66);
+            bool tmp_2 = py::dyn::truth(elt_3);  SNK_CHECK(66);
+            if (!tmp_2) {
+                comp_2 = false;
+                break;
             }
         }
+                SNK_DROP(over_2);
         or_1 = comp_2;
     }
+            SNK_DROP(x);
     return py::box(or_1);
 }
 

@@ -101,9 +101,9 @@ list<std::pair<Int, Int>> pairs(bytes data, Int n)
 std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
 {
     SNK_DEF("many", 24, std::pair<tuple_of<Int>, Int>);
-    SNK_ROOTS(data, n, (str) tmp_1, (tuple_of<Any>) part_settled3, (list<Int>) comp, (Any) elt,
+    SNK_ROOTS(data, n, (str) tmp_1, (tuple_of<Any>) part_settled3, (list<Int>) comp,
             (tuple_of<Int>) part_settled3_result, (tuple_of<Int>) xs, (str) value_1,
-            (tuple_of<Any>) part_settled3_2, (list<Int>) comp_2, (Any) elt_2,
+            (tuple_of<Any>) part_settled3_2, (list<Int>) comp_2,
             (tuple_of<Int>) part_settled3_result_2, (tuple_of<Int>) ys);
 
     // L25: xs = struct.unpack("<%dH" % n, data[: 2 * n])
@@ -113,7 +113,30 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
             SNK_KEEP(part_settled3); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     list<Int> comp = list<Int>::with_room(py::room_of(part_settled3));  SNK_KEEP(comp);
-    for (Any elt : part_settled3) {  SNK_KEEP(elt); SNK_GC_POLL(25);
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(part_settled3)) {  SNK_GC_POLL(25);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(part_settled3),
+                    1);
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any elt_2 = py::dyn::quick_item(part_settled3, i_2);
+                std::int64_t n_5 = 0;
+                if (!py::dyn::quick_small(elt_2, n_5))
+                    break;
+                py::dyn::quick_append(comp, Int(n_5));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(part_settled3); at_1++) {  SNK_GC();
+        Any elt = py::dyn::quick_item(part_settled3, at_1);  SNK_POLL(25);
         Int tmp_2 = py::dyn::to_int(elt);  SNK_CHECK(25);
         comp.append(tmp_2);
     }
@@ -128,8 +151,31 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
             SNK_KEEP(part_settled3_2); SNK_DROP(data, n, value_1); SNK_CHECK_GC(26);
     list<Int> comp_2 = list<Int>::with_room(py::room_of(part_settled3_2));  SNK_KEEP(comp_2);
-    for (Any elt_2 : part_settled3_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(26);
-        Int tmp_3 = py::dyn::to_int(elt_2);  SNK_CHECK(26);
+    std::int64_t at_2 = 0;
+    while (at_2 < py::dyn::quick_size(part_settled3_2)) {  SNK_GC_POLL(26);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2,
+                    py::dyn::quick_size(part_settled3_2), 1);
+            std::int64_t i_4 = at_2;
+            for (; i_4 < end_4; i_4++) {
+                const Any elt_4 = py::dyn::quick_item(part_settled3_2, i_4);
+                std::int64_t n_7 = 0;
+                if (!py::dyn::quick_small(elt_4, n_7))
+                    break;
+                py::dyn::quick_append(comp_2, Int(n_7));
+                continue;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        if (!more_2)
+            break;
+    }
+    for (; at_2 < py::dyn::quick_size(part_settled3_2); at_2++) {  SNK_GC();
+        Any elt_3 = py::dyn::quick_item(part_settled3_2, at_2);  SNK_POLL(26);
+        Int tmp_3 = py::dyn::to_int(elt_3);  SNK_CHECK(26);
         comp_2.append(tmp_3);
     }
             SNK_DROP(part_settled3_2);

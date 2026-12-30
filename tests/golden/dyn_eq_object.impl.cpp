@@ -129,22 +129,97 @@ void ask(Any x, list<Any> values)
 
     // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp = list<Any>::with_room(py::room_of(values));
-            SNK_ROOTS(x, values, comp, (Any) v, (Any) held37, (list<Any>) comp_2, (Any) v_2,
-                    (Any) held37_2, (list<Any>) comp_3, (Any) v_3, (Any) held37_3);
-    for (Any v : values) {  SNK_KEEP(v); SNK_GC_POLL(37);
+    std::int64_t at_1 = 0;
+            SNK_ROOTS(x, values, comp, (Any) held37, (list<Any>) comp_2, (Any) held37_2,
+                    (list<Any>) comp_3, (Any) held37_3);
+    while (at_1 < py::dyn::quick_size(values)) {  SNK_GC_POLL(37);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(values), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any v_2 = py::dyn::quick_item(values, i_2);
+                bool is_2 = false;
+                if (!py::dyn::quick_eq(x, v_2, is_2))
+                    break;
+                py::dyn::quick_append(comp, py::box(is_2));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(values); at_1++) {  SNK_GC();
+        Any v = py::dyn::quick_item(values, at_1);  SNK_POLL(37);
         bool tmp_1 = py::dyn::eq(x, v);  SNK_CHECK(37);
         comp.append(py::box(tmp_1));  SNK_CHECK(37);
     }
     Any held37 = py::box(comp);  SNK_KEEP(held37); SNK_DROP(comp); SNK_GC();
     list<Any> comp_2 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
-    for (Any v_2 : values) {  SNK_KEEP(v_2); SNK_GC_POLL(37);
-        bool tmp_2 = py::dyn::eq(v_2, x);  SNK_CHECK(37);
+    std::int64_t at_2 = 0;
+    while (at_2 < py::dyn::quick_size(values)) {  SNK_GC_POLL(37);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, py::dyn::quick_size(values), 1);
+            std::int64_t i_4 = at_2;
+            if (!py::dyn::quick_changing(comp_2)) {
+                break;
+            }
+            for (; i_4 < end_4; i_4++) {
+                const Any v_4 = py::dyn::quick_item(values, i_4);
+                bool is_4 = false;
+                if (!py::dyn::quick_eq(v_4, x, is_4))
+                    break;
+                py::dyn::quick_append(comp_2, py::box(is_4));
+                continue;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        if (!more_2)
+            break;
+    }
+    for (; at_2 < py::dyn::quick_size(values); at_2++) {  SNK_GC();
+        Any v_3 = py::dyn::quick_item(values, at_2);  SNK_POLL(37);
+        bool tmp_2 = py::dyn::eq(v_3, x);  SNK_CHECK(37);
         comp_2.append(py::box(tmp_2));  SNK_CHECK(37);
     }
     Any held37_2 = py::box(comp_2);  SNK_KEEP(held37_2); SNK_DROP(comp_2); SNK_GC();
     list<Any> comp_3 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_3);
-    for (Any v_3 : values) {  SNK_KEEP(v_3); SNK_GC_POLL(37);
-        bool tmp_3 = py::dyn::ne(x, v_3);  SNK_CHECK(37);
+    std::int64_t at_3 = 0;
+    while (at_3 < py::dyn::quick_size(values)) {  SNK_GC_POLL(37);
+        bool more_3 = false;
+        while (!more_3) {
+            const std::int64_t end_6 = py::range_block_end(at_3, py::dyn::quick_size(values), 1);
+            std::int64_t i_6 = at_3;
+            if (!py::dyn::quick_changing(comp_3)) {
+                break;
+            }
+            for (; i_6 < end_6; i_6++) {
+                const Any v_6 = py::dyn::quick_item(values, i_6);
+                bool is_6 = false;
+                if (!py::dyn::quick_eq(x, v_6, is_6))
+                    break;
+                py::dyn::quick_append(comp_3, py::box(!is_6));
+                continue;
+            }
+            at_3 = i_6;
+            more_3 = i_6 == end_6;
+            break;
+        }
+        if (!more_3)
+            break;
+    }
+    for (; at_3 < py::dyn::quick_size(values); at_3++) {  SNK_GC();
+        Any v_5 = py::dyn::quick_item(values, at_3);  SNK_POLL(37);
+        bool tmp_3 = py::dyn::ne(x, v_5);  SNK_CHECK(37);
         comp_3.append(py::box(tmp_3));  SNK_CHECK(37);
     }
             SNK_DROP(values, x);

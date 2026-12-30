@@ -8,6 +8,7 @@
 // Hints that count as none: of a type that cannot be made here.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -58,6 +59,50 @@ bool Tray::any_big(Any xs)
     SNK_TRY {
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(26);
+        std::int64_t at_1 = 0;
+        while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(26);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                bool part_running_26 = false;
+                bool comp_26 = comp;
+                Any x_3 = {};
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    const bool comp_26_2 = comp_26;
+                    const Any x_4 = loop_1.quick_item(i_2);
+                    bool is_3 = false;
+                    if (!py::dyn::quick_truth(x_4, is_3))
+                        break;
+                    if (is_3) {
+                        bool is_4 = false;
+                        if (!py::dyn::quick_gt(x_4, py::box(Int(3)), is_4))
+                            break;
+                        if (is_4) {
+                            break;
+                        }
+                        part_running_26 = true;
+                        x_3 = x_4;
+                        continue;
+                    }
+                    part_running_26 = true;
+                    x_3 = x_4;
+                    continue;
+                }
+                comp = comp_26;
+                if (i_2 != at_1) {
+                    part_running = part_running_26;
+                    x = x_3;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            x = Any(x);  SNK_KEEP(x);
+            if (!more_1)
+                break;
+        }
+        loop_1.quick_to(at_1);
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(26);
             part_running = true;
             bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(26);

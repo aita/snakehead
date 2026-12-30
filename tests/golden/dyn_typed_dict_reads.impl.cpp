@@ -148,6 +148,34 @@ Any loop(Any d)
     // L55: for k in d:
     //          out.append(k)
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(55);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(55);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any k_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(out_)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any k_4 = loop_1.quick_item(i_2);
+                py::dyn::quick_append(out_, k_4);
+                k_3 = k_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                k = k_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        k = Any(k);  SNK_KEEP(k);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(55);
         out_.append(k);  SNK_CHECK(56);
     }
@@ -241,6 +269,54 @@ Any matched(Any d)
         // L83: {"a": x, **rest}
         Any tmp_3 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(83);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
+        std::int64_t at_1 = 0;
+        while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(83);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                Any item83 = {};
+                std::int64_t i_2 = at_1;
+                for (; i_2 < end_2; i_2++) {
+                    const Any item83_2 = loop_1.quick_item(i_2);
+                    std::int64_t size_3 = 0;
+                    if (!py::dyn::quick_length(item83_2, size_3))
+                        break;
+                    if (size_3 != 2)
+                        break;
+                    const Any part_3 = py::dyn::quick_part(item83_2, 0);
+                    const Any part_4 = py::dyn::quick_part(item83_2, 1);
+                    bool is_2 = false;
+                    if (!py::dyn::quick_eq(part_3, py::box(str("a")), is_2))
+                        break;
+                    if (is_2) {
+                        item83 = item83_2;
+                        continue;
+                    }
+                    std::int64_t n_2 = 0;
+                    if (!py::dyn::quick_small(part_3, n_2))
+                        break;
+                    if (!py::dyn::quick_changing(comp))
+                        break;
+                    const std::int64_t size_4 = py::dyn::quick_length_of(comp);
+                    std::int64_t at_3 = 0;
+                    if (!py::quick_index(n_2, size_4, at_3))
+                        break;
+                    py::dyn::quick_put(comp, at_3, part_4);
+                    item83 = item83_2;
+                    continue;
+                }
+                if (i_2 != at_1) {
+                    item83_13 = item83;
+                }
+                at_1 = i_2;
+                more_1 = i_2 == end_2;
+                break;
+            }
+            item83_13 = Any(item83_13);  SNK_KEEP(item83_13);
+            if (!more_1)
+                break;
+        }
+        loop_1.quick_to(at_1);
         while (loop_1.next(item83_13)) {  SNK_KEEP(item83_13); SNK_GC_POLL(83);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item83_13, 2));  SNK_KEEP(held);
             auto& [rest_key, rest_value] = held;  SNK_CHECK(83);

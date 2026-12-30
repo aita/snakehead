@@ -581,13 +581,49 @@ void items(list<Shape*> shapes)
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     Any s = py::dyn::unbound();
-            SNK_ROOTS(shapes, s, (Shape*) _dyn_s_109_4, (py::shadow::ErasedWide) held,
-                    (Shape*) _dyn_s_111_4, (Any) _dyn_s_113_4, (Any) tmp_3, (Any) tmp_4,
-                    (py::dyn::Loop) loop_1, (Any) item115_8,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_115_13, (Any) tmp_5, (Any) tmp_6,
-                    (Iterator<Any>*) result_1, (Any) genexpr_115_13, (py::dyn::Loop) loop_2,
-                    (Shape*) t);
-    for (Shape* _dyn_s_109_4 : shapes) {  SNK_KEEP(_dyn_s_109_4); SNK_GC_POLL(109);
+    // L109: for s in shapes:
+    //           s.grow()
+    std::int64_t at_1 = 0;
+            SNK_ROOTS(shapes, s, (py::shadow::ErasedWide) held, (Shape*) _dyn_s_111_4,
+                    (Any) _dyn_s_113_4, (Any) tmp_3, (Any) tmp_4, (py::dyn::Loop) loop_1,
+                    (Any) item115_8, (fn<Iterator<Any>*(Any)>) _genexpr_115_13, (Any) tmp_5,
+                    (Any) tmp_6, (Iterator<Any>*) result_1, (Any) genexpr_115_13,
+                    (py::dyn::Loop) loop_2, (Shape*) t);
+    while (at_1 < py::dyn::quick_size(shapes)) {  SNK_GC_POLL(109);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(shapes), 1);
+            Any s_2 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                Shape* const _dyn_s_109_4_2 = py::dyn::quick_item(shapes, i_2);
+                if (!py::dyn::quick_plain(_dyn_s_109_4_2))
+                    break;
+                const Any _dyncls_Kind_SOME_2 = dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(_dyncls_Kind_SOME_2, n_3))
+                    break;
+                const Any _dyncls_Kind_NONE_2 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(_dyncls_Kind_NONE_2, n_4))
+                    break;
+                py::quick_store<Int>(_dyn_s_109_4_2, _dyn_s_109_4_2->kind, Int(n_3));
+                s_2 = py::box(_dyn_s_109_4_2);
+                continue;
+            }
+            if (i_2 != at_1) {
+                s = s_2;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        s = Any(s);  SNK_KEEP(s);
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(shapes); at_1++) {  SNK_GC();
+        Shape* _dyn_s_109_4 = py::dyn::quick_item(shapes, at_1);  SNK_POLL(109);
         s = py::box(_dyn_s_109_4);  SNK_KEEP(s);
         // L110: s.grow()
         Any tmp_1 = py::dyn::is_a_plainly<Shape>(s) ? py::box(py::dyn::as_a<Shape>(s)->grow())

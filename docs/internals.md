@@ -294,6 +294,7 @@ python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type
 python tests/index_apart_random_test.py [--seeds A:B] [--cpp]  # random classes whose index or field is of two kinds (Apart) against CPython
 python tests/quick_loops_random_test.py [--seeds A:B] [--release]  # random loops over arrays of floats, compiled (design/quick-loops.md), against CPython
 python tests/quick_random_test.py [--seeds A:B] [--release]        # random small functions and classes of dynamic code (design/quick-functions.md), the same
+python tests/any_loops_random_test.py [--seeds A:B] [--release] [--stress]  # random loops over lists of Anys that hold one kind, or nearly (design/any-lists.md), the same
 python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
                                                     # types to names of one, against CPython: what the flow of types proves of them
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against

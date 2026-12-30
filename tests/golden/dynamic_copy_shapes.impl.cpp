@@ -9,6 +9,7 @@
 //         says of its copy goes first.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -595,10 +596,10 @@ void own_memo()
     memo = py::dyn::empty_dict();  SNK_CHECK(108);
             SNK_ROOTS(memo, (list<Any>) x, (Any) y, (Any) tmp_1, (Any) tmp_2, (Any) item_1,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) deepcopy_1, (Int) held111_4,
-                    (list<Any>) comp, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held,
-                    (Any) v, (Int) tmp_8, (Any) held111_5, (Any) x_1, (Any) item_2, (Any) tmp_9,
-                    (Any) tmp_10, (Any) held112, (Any) x_2, (Any) item_3, (Any) tmp_11,
-                    (Any) tmp_12, (Any) held112_2);
+                    (list<Any>) comp, (Any) tmp_6, (Any) tmp_7, (list<Any>) over_1, (Int) tmp_8,
+                    (Any) held111_5, (Any) x_1, (Any) item_2, (Any) tmp_9, (Any) tmp_10,
+                    (Any) held112, (Any) x_2, (Any) item_3, (Any) tmp_11, (Any) tmp_12,
+                    (Any) held112_2);
     list<Any> x{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})};  SNK_KEEP(x); SNK_GC();
     Any y = ::snk::copy::deepcopy(py::box(x), memo);  SNK_KEEP(y); SNK_CHECK_GC(110);
     // L111: print(memo[id(x)] is y, memo[id(x[1])] is y[1], copy.deepcopy(x, memo) is y, len(memo),
@@ -619,12 +620,35 @@ void own_memo()
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_6 = py::dyn::id_of(memo);  SNK_KEEP(tmp_6); SNK_CHECK(111);
     Any tmp_7 = py::dyn::getitem(memo, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(111);
-    {
-        auto&& held = list<Any>{tmp_7};  SNK_KEEP(held);
-        for (Any v : held) {  SNK_KEEP(v); SNK_GC_POLL(111);
-            Int tmp_8 = py::dyn::len(v);  SNK_KEEP(tmp_8); SNK_CHECK(111);
-            comp.append(py::box(tmp_8));  SNK_CHECK(111);
+    list<Any> over_1 = list<Any>{tmp_7};  SNK_KEEP(over_1);
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(111);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any v_2 = py::dyn::quick_item(over_1, i_2);
+                std::int64_t size_2 = 0;
+                if (!py::dyn::quick_length(v_2, size_2))
+                    break;
+                py::dyn::quick_append(comp, py::box(Int(size_2)));
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
         }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        Any v = py::dyn::quick_item(over_1, at_1);  SNK_POLL(111);
+        Int tmp_8 = py::dyn::len(v);  SNK_KEEP(tmp_8); SNK_CHECK(111);
+        comp.append(py::box(tmp_8));  SNK_CHECK(111);
     }
     Any held111_5 = py::box(comp);  SNK_KEEP(held111_5); SNK_GC();
     py::print_in_turn(held111, held111_2, held111_3, held111_4, held111_5);  SNK_CHECK_GC(111);
@@ -642,9 +666,9 @@ void own_memo()
     Any tmp_11 = py::dyn::id_of(item_3);  SNK_KEEP(tmp_11); SNK_CHECK(112);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_11, Any()});
             SNK_KEEP(tmp_12);
-            SNK_DROP(deepcopy_1, item_1, item_2, item_3, memo, comp, held111_5, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_9); SNK_DROP(x, x_1, y);
-            SNK_CHECK_GC(112);
+            SNK_DROP(deepcopy_1, item_1, item_2, item_3, memo, over_1, comp, held111_5);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_9, x, x_1, y); SNK_CHECK_GC(112);
     Any held112_2 = ::snk::copy::deepcopy(x_2, tmp_12);
             SNK_KEEP(held112_2); SNK_DROP(tmp_12, x_2); SNK_CHECK(112);
     py::print_in_turn(held112, held112_2);  SNK_DROP(held112, held112_2); SNK_CHECK_GC(112);

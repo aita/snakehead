@@ -197,16 +197,16 @@ Any churn()
     Any more = py::dyn::unbound();
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(kept, index, more, comp, (Any) comp_2, (Any) k_2, (py::dyn::Loop) loop_1,
-                    (Any) comp_3, (Any) tmp_3, (Any) gone, (Any) k_3, (py::dyn::Loop) loop_2,
-                    (Any) k, (py::dyn::Loop) loop_3, (Any) tmp_7, (list<Any>) comp_5, (Any) k_4,
+                    (Any) comp_3, (Any) tmp_3, (Any) gone, (Any) k_5, (py::dyn::Loop) loop_2,
+                    (Any) k, (py::dyn::Loop) loop_3, (Any) tmp_7, (list<Any>) comp_5, (Any) k_6,
                     (py::dyn::Loop) loop_4, (Any) tmp_9, (Any) tmp_12, (list<Any>) comp_6,
-                    (Any) k_5, (py::dyn::Loop) loop_5, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) k_9, (py::dyn::Loop) loop_5, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (Any) tmp_19);
-    for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(82);
-        const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
-        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+    for (std::int64_t i_3 = 0; i_3 < 300; ) {  SNK_GC_POLL(82);
+        const std::int64_t i_end_1_2 = py::range_block_end(i_3, 300, 1);
+        for (; i_3 < i_end_1_2; i_3++) {  SNK_GC();
             // L82: [Node(i) for i in range(300)]
-            Any tmp_1 = py::box(py::init(py::make<Node>(), py::box(Int(i_2))));  SNK_CHECK(82);
+            Any tmp_1 = py::box(py::init(py::make<Node>(), py::box(Int(i_3))));  SNK_CHECK(82);
             comp.append(tmp_1);  SNK_CHECK(82);
         }
     }
@@ -245,17 +245,54 @@ Any churn()
             bool comp_4 = true;
             bool part_running = false;
             SNK_TRY {
-                Any k_3;  SNK_KEEP(k_3);
+                Any k_5;  SNK_KEEP(k_5);
                 py::dyn::Loop loop_2 = py::dyn::loop(gone);  SNK_KEEP(loop_2); SNK_CHECK(87);
-                while (loop_2.next(k_3)) {  SNK_KEEP(k_3); SNK_GC_POLL(87);
+                std::int64_t at_1 = 0;
+                while (at_1 < loop_2.quick_size()) {  SNK_GC_POLL(87);
+                    bool more_1 = false;
+                    while (!more_1) {
+                        const std::int64_t end_2 =
+                                py::range_block_end(at_1, loop_2.quick_size(), 1);
+                        bool part_running_87 = false;
+                        bool comp_87 = comp_4;
+                        Any k_3 = {};
+                        std::int64_t i_2 = at_1;
+                        for (; i_2 < end_2; i_2++) {
+                            const bool comp_87_2 = comp_87;
+                            const Any k_4 = loop_2.quick_item(i_2);
+                            bool in_2 = false;
+                            if (!py::dyn::quick_contains(k_4, index, in_2))
+                                break;
+                            if (in_2) {
+                                break;
+                            }
+                            part_running_87 = true;
+                            k_3 = k_4;
+                            continue;
+                        }
+                        comp_4 = comp_87;
+                        if (i_2 != at_1) {
+                            part_running = part_running_87;
+                            k_5 = k_3;
+                        }
+                        at_1 = i_2;
+                        more_1 = i_2 == end_2;
+                        break;
+                    }
+                    k_5 = Any(k_5);  SNK_KEEP(k_5);
+                    if (!more_1)
+                        break;
+                }
+                loop_2.quick_to(at_1);
+                while (loop_2.next(k_5)) {  SNK_KEEP(k_5); SNK_GC_POLL(87);
                     part_running = true;
-                    bool tmp_4 = py::dyn::is_not_in(k_3, index);  SNK_CHECK(87);
+                    bool tmp_4 = py::dyn::is_not_in(k_5, index);  SNK_CHECK(87);
                     if (!tmp_4) {
                         comp_4 = false;
                         break;
                     }
                 }
-                        SNK_DROP(loop_2, k_3); SNK_CHECK(87);
+                        SNK_DROP(loop_2, k_5); SNK_CHECK(87);
             } SNK_EXCEPT(StopIteration, part_stop) {
                 if (!part_running) {
                     py::raise(part_stop);  SNK_PASS();
@@ -297,17 +334,17 @@ Any churn()
     list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     bool part_running_2 = false;
     SNK_TRY {
-        Any k_4;  SNK_KEEP(k_4);
+        Any k_6;  SNK_KEEP(k_6);
         py::dyn::Loop loop_4 = py::dyn::loop(kept);  SNK_KEEP(loop_4); SNK_CHECK_GC(91);
-        while (loop_4.next(k_4)) {  SNK_KEEP(k_4); SNK_GC_POLL(91);
+        while (loop_4.next(k_6)) {  SNK_KEEP(k_6); SNK_GC_POLL(91);
             part_running_2 = true;
-            Any tmp_9 = py::dyn::getitem(index, k_4);  SNK_KEEP(tmp_9); SNK_CHECK(91);
-            Any tmp_10 = py::dyn::is_a<Node>(k_4) ? py::dyn::as_a<Node>(k_4)->n
-                    : py::dyn::getattr(site_n_3, k_4);  SNK_CHECK(91);
+            Any tmp_9 = py::dyn::getitem(index, k_6);  SNK_KEEP(tmp_9); SNK_CHECK(91);
+            Any tmp_10 = py::dyn::is_a<Node>(k_6) ? py::dyn::as_a<Node>(k_6)->n
+                    : py::dyn::getattr(site_n_3, k_6);  SNK_CHECK(91);
             Any tmp_11 = py::dyn::sub(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(91);
             comp_5.append(tmp_11);  SNK_CHECK(91);
         }
-                SNK_DROP(loop_4, k_4); SNK_CHECK_GC(91);
+                SNK_DROP(loop_4, k_6); SNK_CHECK_GC(91);
     } SNK_EXCEPT(StopIteration, part_stop_2) {
         if (!part_running_2) {
             py::raise(part_stop_2);  SNK_PASS(); SNK_GC();
@@ -319,19 +356,51 @@ Any churn()
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_5)});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(91);
     list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
-    Any k_5;  SNK_KEEP(k_5);
+    Any k_9;  SNK_KEEP(k_9);
     py::dyn::Loop loop_5 = py::dyn::loop(index);  SNK_KEEP(loop_5); SNK_CHECK_GC(91);
-    while (loop_5.next(k_5)) {  SNK_KEEP(k_5); SNK_GC_POLL(91);
-        Any tmp_13 = py::dyn::is_a<Node>(k_5) ? py::dyn::as_a<Node>(k_5)->n
-                : py::dyn::getattr(site_n_4, k_5);  SNK_CHECK(91);
+    std::int64_t at_2 = 0;
+    while (at_2 < loop_5.quick_size()) {  SNK_GC_POLL(91);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, loop_5.quick_size(), 1);
+            Any k_7 = {};
+            std::int64_t i_4 = at_2;
+            if (!py::dyn::quick_changing(comp_6)) {
+                break;
+            }
+            for (; i_4 < end_4; i_4++) {
+                const Any k_8 = loop_5.quick_item(i_4);
+                if (!py::dyn::is_a<Node>(k_8))
+                    break;
+                Node* const object_2 = py::dyn::as_a<Node>(k_8);
+                const Any n_2 = object_2->n;
+                py::dyn::quick_append(comp_6, n_2);
+                k_7 = k_8;
+                continue;
+            }
+            if (i_4 != at_2) {
+                k_9 = k_7;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        k_9 = Any(k_9);  SNK_KEEP(k_9);
+        if (!more_2)
+            break;
+    }
+    loop_5.quick_to(at_2);
+    while (loop_5.next(k_9)) {  SNK_KEEP(k_9); SNK_GC_POLL(91);
+        Any tmp_13 = py::dyn::is_a<Node>(k_9) ? py::dyn::as_a<Node>(k_9)->n
+                : py::dyn::getattr(site_n_4, k_9);  SNK_CHECK(91);
         comp_6.append(tmp_13);  SNK_CHECK(91);
     }
-            SNK_KEEP(k_5); SNK_CHECK_GC(91);
+            SNK_KEEP(k_9); SNK_CHECK_GC(91);
     Any tmp_14 = py::box(comp_6.slice(0, 4));  SNK_KEEP(tmp_14); SNK_GC();
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set", {index});  SNK_KEEP(tmp_15); SNK_CHECK_GC(91);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "set", {kept});
             SNK_KEEP(tmp_16); SNK_DROP(index, kept, loop_1, loop_5, more, comp, comp_2, comp_5);
-            SNK_DROP(comp_6, k_2, k_5); SNK_CHECK_GC(91);
+            SNK_DROP(comp_6, k_2, k_9); SNK_CHECK_GC(91);
     Any tmp_17 = py::dyn::bit_and(tmp_15, tmp_16);  SNK_DROP(tmp_15, tmp_16); SNK_CHECK(91);
     Int tmp_18 = py::dyn::len(tmp_17);  SNK_CHECK(91);
     Any tmp_19 = py::box(tmp_18);  SNK_KEEP(tmp_19); SNK_GC();

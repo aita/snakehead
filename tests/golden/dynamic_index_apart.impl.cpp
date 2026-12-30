@@ -615,6 +615,106 @@ Any total(Flat* m, Int w, Int h)
             //           t = t * 0.5 + m[x, y]
             Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
             Int x_to_1 = w;  SNK_KEEP(x_to_1);
+            std::int64_t x_quick_1 = 0;
+            std::int64_t x_stop_1 = 0;
+            if (py::quick_int(x_from_1, x_quick_1) && py::quick_int(x_to_1, x_stop_1)) {
+                        SNK_KEEP(x_from_1, x_to_1);
+                while (x_quick_1 < x_stop_1) {  SNK_GC_POLL(150);
+                    bool more_1 = false;
+                    if (py::quick_room(1)) {
+                        while (!more_1) {
+                            const std::int64_t end_2 = py::range_block_end(x_quick_1, x_stop_1, 1);
+                            if (x_quick_1 < 0)
+                                break;
+                            Any t_3 = t;
+                            std::int64_t i_2 = x_quick_1;
+                            std::int64_t y_3 = 0;
+                            if (!py::quick_int(y_big_1, y_3)) {
+                                break;
+                            }
+                            const py::Descriptor* type_3 = py::type_of(m);
+                            for (; i_2 < end_2; i_2++) {
+                                const Any t_4 = t_3;
+                                const std::int64_t x_2 = i_2;
+                                double real_13 = 0.0;
+                                if (!py::dyn::quick_real(t_4, real_13))
+                                    break;
+                                const double real_14 = real_13 * 0.5;
+                                if (type_3 == &Flat::descriptor) {
+                                    if (!py::field_is_set(m, &Flat::fields_set_, 2))
+                                        break;
+                                    const Any data_5 = m->data;
+                                    if (!py::field_is_set(m, &Flat::fields_set_, 0))
+                                        break;
+                                    std::int64_t width_5 = 0;
+                                    if (!py::quick_int(m->width, width_5))
+                                        break;
+                                    std::int64_t n_9 = 0;
+                                    if (!py::quick_mul(y_3, width_5, n_9))
+                                        break;
+                                    std::int64_t n_10 = 0;
+                                    if (!py::quick_add(n_9, x_2, n_10))
+                                        break;
+                                    std::int64_t size_5 = 0;
+                                    if (!py::dyn::quick_length(data_5, size_5))
+                                        break;
+                                    std::int64_t at_5 = 0;
+                                    if (!py::quick_index(n_10, size_5, at_5))
+                                        break;
+                                    const Any item_5 = py::dyn::quick_part(data_5, at_5);
+                                    double real_15 = 0.0;
+                                    if (!py::dyn::quick_real(item_5, real_15))
+                                        break;
+                                    const double real_16 = real_14 + real_15;
+                                    t_3 = py::box(real_16);
+                                    continue;
+                                }
+                                if (type_3 == &Late::descriptor) {
+                                    if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_,
+                                            2))
+                                        break;
+                                    const Any data_6 = static_cast<Late*>(m)->data;
+                                    if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_,
+                                            0))
+                                        break;
+                                    std::int64_t width_6 = 0;
+                                    if (!py::quick_int(static_cast<Late*>(m)->width, width_6))
+                                        break;
+                                    std::int64_t n_11 = 0;
+                                    if (!py::quick_mul(y_3, width_6, n_11))
+                                        break;
+                                    std::int64_t n_12 = 0;
+                                    if (!py::quick_add(n_11, x_2, n_12))
+                                        break;
+                                    std::int64_t size_6 = 0;
+                                    if (!py::dyn::quick_length(data_6, size_6))
+                                        break;
+                                    std::int64_t at_6 = 0;
+                                    if (!py::quick_index(n_12, size_6, at_6))
+                                        break;
+                                    const Any item_6 = py::dyn::quick_part(data_6, at_6);
+                                    double real_17 = 0.0;
+                                    if (!py::dyn::quick_real(item_6, real_17))
+                                        break;
+                                    const double real_18 = real_14 + real_17;
+                                    t_3 = py::box(real_18);
+                                    continue;
+                                }
+                                break;
+                            }
+                            t = t_3;
+                            x_quick_1 = i_2;
+                            more_1 = i_2 == end_2;
+                            break;
+                        }
+                    }
+                    t = Any(t);  SNK_KEEP(t);
+                    if (!more_1)
+                        break;
+                }
+                x_from_1 = Int(x_quick_1);  SNK_KEEP(x_from_1);
+            } else {  SNK_KEEP(x_from_1, x_to_1);
+            }
             std::int64_t x_a_1 = 0;
             std::int64_t x_b_1 = 0;
             bool x_cut_1 = false;
@@ -630,74 +730,74 @@ Any total(Flat* m, Int w, Int h)
                     bool quick_2 = false;
                     if (py::quick_room(1)) {
                         while (!quick_2) {
-                            double real_7 = 0.0;
-                            if (!py::dyn::quick_real(t, real_7))
+                            double real_19 = 0.0;
+                            if (!py::dyn::quick_real(t, real_19))
                                 break;
-                            const double real_8 = real_7 * 0.5;
-                            std::int64_t x_1 = 0;
-                            if (!py::quick_int(x_big_1, x_1))
+                            const double real_20 = real_19 * 0.5;
+                            std::int64_t x_3 = 0;
+                            if (!py::quick_int(x_big_1, x_3))
                                 break;
-                            std::int64_t y_2 = 0;
-                            if (!py::quick_int(y_big_1, y_2))
+                            std::int64_t y_4 = 0;
+                            if (!py::quick_int(y_big_1, y_4))
                                 break;
-                            const py::Descriptor* type_2 = py::type_of(m);
-                            if (type_2 == &Flat::descriptor) {
+                            const py::Descriptor* type_4 = py::type_of(m);
+                            if (type_4 == &Flat::descriptor) {
                                 if (!py::field_is_set(m, &Flat::fields_set_, 2))
                                     break;
-                                const Any data_3 = m->data;
+                                const Any data_7 = m->data;
                                 if (!py::field_is_set(m, &Flat::fields_set_, 0))
                                     break;
-                                std::int64_t width_3 = 0;
-                                if (!py::quick_int(m->width, width_3))
+                                std::int64_t width_7 = 0;
+                                if (!py::quick_int(m->width, width_7))
                                     break;
-                                std::int64_t n_5 = 0;
-                                if (!py::quick_mul(y_2, width_3, n_5))
+                                std::int64_t n_13 = 0;
+                                if (!py::quick_mul(y_4, width_7, n_13))
                                     break;
-                                std::int64_t n_6 = 0;
-                                if (!py::quick_add(n_5, x_1, n_6))
+                                std::int64_t n_14 = 0;
+                                if (!py::quick_add(n_13, x_3, n_14))
                                     break;
-                                std::int64_t size_3 = 0;
-                                if (!py::dyn::quick_length(data_3, size_3))
+                                std::int64_t size_7 = 0;
+                                if (!py::dyn::quick_length(data_7, size_7))
                                     break;
-                                std::int64_t at_3 = 0;
-                                if (!py::quick_index(n_6, size_3, at_3))
+                                std::int64_t at_7 = 0;
+                                if (!py::quick_index(n_14, size_7, at_7))
                                     break;
-                                const Any item_3 = py::dyn::quick_part(data_3, at_3);
-                                double real_9 = 0.0;
-                                if (!py::dyn::quick_real(item_3, real_9))
+                                const Any item_7 = py::dyn::quick_part(data_7, at_7);
+                                double real_21 = 0.0;
+                                if (!py::dyn::quick_real(item_7, real_21))
                                     break;
-                                const double real_10 = real_8 + real_9;
-                                value_2 = py::box(real_10);
+                                const double real_22 = real_20 + real_21;
+                                value_2 = py::box(real_22);
                                 quick_2 = true;
                                 break;
                             }
-                            if (type_2 == &Late::descriptor) {
+                            if (type_4 == &Late::descriptor) {
                                 if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_, 2))
                                     break;
-                                const Any data_4 = static_cast<Late*>(m)->data;
+                                const Any data_8 = static_cast<Late*>(m)->data;
                                 if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_, 0))
                                     break;
-                                std::int64_t width_4 = 0;
-                                if (!py::quick_int(static_cast<Late*>(m)->width, width_4))
+                                std::int64_t width_8 = 0;
+                                if (!py::quick_int(static_cast<Late*>(m)->width, width_8))
                                     break;
-                                std::int64_t n_7 = 0;
-                                if (!py::quick_mul(y_2, width_4, n_7))
+                                std::int64_t n_15 = 0;
+                                if (!py::quick_mul(y_4, width_8, n_15))
                                     break;
-                                std::int64_t n_8 = 0;
-                                if (!py::quick_add(n_7, x_1, n_8))
+                                std::int64_t n_16 = 0;
+                                if (!py::quick_add(n_15, x_3, n_16))
                                     break;
-                                std::int64_t size_4 = 0;
-                                if (!py::dyn::quick_length(data_4, size_4))
+                                std::int64_t size_8 = 0;
+                                if (!py::dyn::quick_length(data_8, size_8))
                                     break;
-                                std::int64_t at_4 = 0;
-                                if (!py::quick_index(n_8, size_4, at_4))
+                                std::int64_t at_8 = 0;
+                                if (!py::quick_index(n_16, size_8, at_8))
                                     break;
-                                const Any item_4 = py::dyn::quick_part(data_4, at_4);
-                                double real_11 = 0.0;
-                                if (!py::dyn::quick_real(item_4, real_11))
+                                const Any item_8 = py::dyn::quick_part(data_8, at_8);
+                                double real_23 = 0.0;
+                                if (!py::dyn::quick_real(item_8, real_23))
                                     break;
-                                const double real_12 = real_8 + real_11;
-                                value_2 = py::box(real_12);
+                                const double real_24 = real_20 + real_23;
+                                value_2 = py::box(real_24);
                                 quick_2 = true;
                                 break;
                             }
@@ -843,6 +943,87 @@ Any rows(Rows* m, Int h)
             Any c;  SNK_KEEP(c);
             Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(y_big_1));  SNK_CHECK(156);
             py::dyn::Loop loop_1 = py::dyn::loop(_getitem_1);  SNK_KEEP(loop_1); SNK_CHECK(156);
+            std::int64_t at_1 = 0;
+            while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(156);
+                bool more_1 = false;
+                while (!more_1) {
+                    const std::int64_t end_3 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any c_5 = {};
+                    std::int64_t i_3 = at_1;
+                    if (!py::dyn::quick_changing(comp_2)) {
+                        break;
+                    }
+                    for (; i_3 < end_3; i_3++) {
+                        const Any c_6 = loop_1.quick_item(i_3);
+                        std::int64_t n_1 = 0;
+                        if (!py::dyn::quick_small(c_6, n_1))
+                            break;
+                        std::int64_t n_2 = 0;
+                        if (!py::quick_mul(n_1, 2, n_2))
+                            break;
+                        py::dyn::quick_append(comp_2, py::box(Int(n_2)));
+                        c_5 = c_6;
+                        continue;
+                    }
+                    if (i_3 != at_1) {
+                        c = c_5;
+                    }
+                    at_1 = i_3;
+                    more_1 = i_3 == end_3;
+                    break;
+                }
+                while (!more_1) {
+                    const std::int64_t end_1 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any c_1 = {};
+                    std::int64_t i_1 = at_1;
+                    if (!py::dyn::quick_changing(comp_2)) {
+                        break;
+                    }
+                    for (; i_1 < end_1; i_1++) {
+                        const Any c_2 = loop_1.quick_item(i_1);
+                        double real_1 = 0.0;
+                        if (!py::dyn::quick_float(c_2, real_1))
+                            break;
+                        const double real_2 = real_1 * static_cast<double>(2);
+                        py::dyn::quick_append(comp_2, py::box(real_2));
+                        c_1 = c_2;
+                        continue;
+                    }
+                    if (i_1 != at_1) {
+                        c = c_1;
+                    }
+                    at_1 = i_1;
+                    more_1 = i_1 == end_1;
+                    break;
+                }
+                while (!more_1) {
+                    const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+                    Any c_3 = {};
+                    std::int64_t i_2 = at_1;
+                    if (!py::dyn::quick_changing(comp_2)) {
+                        break;
+                    }
+                    for (; i_2 < end_2; i_2++) {
+                        const Any c_4 = loop_1.quick_item(i_2);
+                        Any sum_1 = {};
+                        if (!py::dyn::quick_mul(c_4, py::box(Int(2)), sum_1))
+                            break;
+                        py::dyn::quick_append(comp_2, sum_1);
+                        c_3 = c_4;
+                        continue;
+                    }
+                    if (i_2 != at_1) {
+                        c = c_3;
+                    }
+                    at_1 = i_2;
+                    more_1 = i_2 == end_2;
+                    break;
+                }
+                c = Any(c);  SNK_KEEP(c);
+                if (!more_1)
+                    break;
+            }
+            loop_1.quick_to(at_1);
             while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(156);
                 Any tmp_1 = py::dyn::mul(c, py::box(Int(2)));  SNK_CHECK(156);
                 comp_2.append(tmp_1);  SNK_CHECK(156);

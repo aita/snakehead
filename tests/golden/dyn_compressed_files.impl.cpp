@@ -217,8 +217,9 @@ void main()
             mode = mode_item_1;  SNK_KEEP(mode); SNK_POLL(27);
             bool quick_2 = false;
             while (!quick_2) {
+                const std::int64_t size_1 = py::dyn::quick_size(files);
                 std::int64_t at_1 = 0;
-                if (!py::quick_index(0, py::dyn::quick_size(files), at_1))
+                if (!py::quick_index(0, size_1, at_1))
                     break;
                 ::snk::io::BytesIO* const item_1 = py::dyn::quick_item(files, at_1);
                 const bool _closed_1 = item_1->_closed;

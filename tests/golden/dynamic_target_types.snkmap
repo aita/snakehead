@@ -91,34 +91,34 @@ f 519 566 98 numbers
 f 569 573 115 <genexpr>
 576 108 def items(shapes):
 583 109 for s in shapes:
-593 110 s.grow()
-597 111 for s in list(shapes):
-602 112 print(s.name, end=" ")
-610 113 for s in dict.fromkeys(["k"]):
-616 114 print(s)
-623 115 for t in (x for x in shapes):
-636 116 t.kind += 1
-637 117 print(t.kind)
-f 577 640 108 items
-643 0 
-653 7 NONE = 0
-655 8 SOME = 1
-657 9 HALF = 0.5
-659 10 TEXT = "text"
-661 14 COUNT = 0
-665 77 top, other = None, None
-669 120 chain(0)
-670 121 chain(1)
-671 122 chain(4)
-672 123 two_types(0)
-673 124 two_types(1)
-674 125 captured()
-675 126 of_module()
-676 127 swapped()
-677 128 numbers()
-679 129 items([Shape("1"), Round("2")])
-f 644 682 1 <module>
-686 0 
-g 831
-g 835
-g 851
+629 110 s.grow()
+633 111 for s in list(shapes):
+638 112 print(s.name, end=" ")
+646 113 for s in dict.fromkeys(["k"]):
+652 114 print(s)
+659 115 for t in (x for x in shapes):
+672 116 t.kind += 1
+673 117 print(t.kind)
+f 577 676 108 items
+679 0 
+689 7 NONE = 0
+691 8 SOME = 1
+693 9 HALF = 0.5
+695 10 TEXT = "text"
+697 14 COUNT = 0
+701 77 top, other = None, None
+705 120 chain(0)
+706 121 chain(1)
+707 122 chain(4)
+708 123 two_types(0)
+709 124 two_types(1)
+710 125 captured()
+711 126 of_module()
+712 127 swapped()
+713 128 numbers()
+715 129 items([Shape("1"), Round("2")])
+f 680 718 1 <module>
+722 0 
+g 867
+g 871
+g 887

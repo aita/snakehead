@@ -13,6 +13,10 @@ open Lexpr
 (* A block's statements, lowered by Lstmt (set there). *)
 let lblock fx sx (b : stmt list) = !lblock_ref fx sx b
 
+(* The quick rounds before a loop (Lstmt.quick_rounds, set there) *)
+let quick_rounds : (fctx -> sctx -> stmt -> var -> Twin.source -> at:string -> stop:C.expr -> stmt list -> C.stmt option) ref =
+  ref (fun _ _ _ _ _ ~at:_ ~stop:_ _ -> None)
+
 (* The generator a call makes, whether a block suspends, whether closing a generator runs
    code: Semantic.Cpp_shape, which the restrictions read too. *)
 let direct_gen = Semantic.Cpp_shape.direct_gen
@@ -324,13 +328,19 @@ and lfor_any fx sx (s : stmt) (v : var) (over : expr) (b : stmt list) =
       (List.concat_map fst lowered, C.Call (C.Id "snakehead::dyn::loop_pairs", List.map snd lowered))
     | _ -> (pre, C.Call (C.Id "snakehead::dyn::loop", [ c ])) in
   let loop = fresh fx "loop" in
+  let quick =
+    let at = fresh fx "at" in
+    match !quick_rounds fx sx s v (Twin.Looped (C.Id loop)) ~at ~stop:(C.Call (C.Dot (C.Id loop, "quick_size"), [])) b with
+    | None -> Hashtbl.remove fx.names at; []
+    | Some rounds -> [ C.s (C.Decl ("std::int64_t", at, C.Eq (C.Id "0"))); rounds; C.s (C.ExprS (C.Call (C.Dot (C.Id loop, "quick_to"), [ C.Id at ]))) ] in
   let body = loop_flags lp (polled fx sx s (lblock fx { sx with loop = Some lp; crossed = false } b)) in
   C.s (C.Comment (stmt_comment fx.src s.sloc))
   :: with_src s.id
     (pre
      @ [ C.s (C.Decl ("snakehead::dyn::Loop", loop, C.Eq looped));
-         check_stmt fx sx;
-         C.s (C.While (C.Call (C.Dot (C.Id loop, "next"), [ C.Id v.cname_ ]), body));
+         check_stmt fx sx ]
+       @ quick
+       @ [ C.s (C.While (C.Call (C.Dot (C.Id loop, "next"), [ C.Id v.cname_ ]), body));
          check_stmt fx sx ])
 
 (* yield from g, and await of a coroutine: g runs inside this generator, its values handed

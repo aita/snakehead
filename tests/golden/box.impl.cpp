@@ -101,12 +101,50 @@ Any row(Int n)
     list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
+    std::int64_t i_quick_1 = 0;
+    std::int64_t i_stop_1 = 0;
+            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) value_1, (Any) tmp_2);
+    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+                SNK_KEEP(i_from_1, i_to_1);
+        while (i_quick_1 < i_stop_1) {  SNK_GC_POLL(49);
+            bool more_1 = false;
+            while (!more_1) {
+                const std::int64_t end_2 = py::range_block_end(i_quick_1, i_stop_1, 1);
+                if (i_quick_1 < 0)
+                    break;
+                std::int64_t i_3 = i_quick_1;
+                for (; i_3 < end_2; i_3++) {
+                    const std::int64_t i_4 = i_3;
+                    std::int64_t n_6 = 0;
+                    if (!py::quick_mod(i_4, 2, n_6))
+                        break;
+                    if (n_6 != 0) {
+                        std::int64_t n_7 = 0;
+                        if (!py::quick_mul(i_4, i_4, n_7))
+                            break;
+                        if (!py::dyn::quick_changing(comp))
+                            break;
+                        py::dyn::quick_append(comp, py::box(Int(n_7)));
+                        continue;
+                    }
+                    break;
+                }
+                i_quick_1 = i_3;
+                more_1 = i_3 == end_2;
+                break;
+            }
+            if (!more_1)
+                break;
+        }
+        i_from_1 = Int(i_quick_1);  SNK_KEEP(i_from_1);
+    } else {  SNK_KEEP(i_from_1, i_to_1);
+    }
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) value_1, (Any) tmp_2);
+            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -841,8 +841,8 @@ void operators()
                     (Any) reduce_1, (Any) tmp_11, (Num*) num_3, (Any) tmp_12, (Any) tmp_13,
                     (Any) held65_2, (Any) tmp_14, (Num*) num_4, (Any) held65_3, (Any) tmp_15,
                     (Any) tmp_16, (list<Any>) comp, (Num*) num_5, (Num*) num_6, (Num*) num_7,
-                    (list<Num*>) tmp_17, (Num*) q_2, (Told*) told_1, (Any) tmp_18, (Num*) num_8,
-                    (Any) tmp_19, (str) tmp_21, (Told*) told_2, (Any) tmp_22,
+                    (list<Num*>) tmp_17, (list<Num*>) over_1, (Told*) told_1, (Any) tmp_18,
+                    (Num*) num_8, (Any) tmp_19, (str) tmp_21, (Told*) told_2, (Any) tmp_22,
                     (py::shadow::ErasedWide) held, (Any) q, (Any) w);
     // L54: a, b = Num(1), Num(2)
     Num* num_1 = py::init(py::make<Num>(), py::box(Int(1)));  SNK_KEEP(num_1); SNK_CHECK_GC(54);
@@ -927,10 +927,34 @@ void operators()
     list<Num*> snk_u = list<Num*>{num_5, num_6, num_7};  SNK_DROP(num_5, num_6, num_7);
     fn<bool(Num*, Num*)> snk_u_1 = lambda_closure_3{};
     list<Num*> tmp_17 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_17); SNK_CHECK_GC(67);
-    for (Num* q_2 : tmp_17) {  SNK_KEEP(q_2); SNK_GC_POLL(67);
-        comp.append(q_2->n);  SNK_CHECK(67);
+    list<Num*> over_1 = tmp_17;  SNK_KEEP(over_1); SNK_DROP(tmp_17);
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(67);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                Num* const q_2 = py::dyn::quick_item(over_1, i_2);
+                const Any n_2 = q_2->n;
+                py::dyn::quick_append(comp, n_2);
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
     }
-            SNK_DROP(tmp_17);
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        Num* q_3 = py::dyn::quick_item(over_1, at_1);  SNK_POLL(67);
+        comp.append(q_3->n);  SNK_CHECK(67);
+    }
+            SNK_DROP(over_1);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(67);
     // L68: t = Told(7)
     Told* told_1 = py::init(py::make<Told>(), py::box(Int(7)));  SNK_KEEP(told_1); SNK_CHECK_GC(68);
@@ -997,7 +1021,7 @@ void generators()
                     (py::dyn::Loop) loop_4, (Any) held144_3, (Any) tmp_14, (Any) held144_4,
                     (list<Any>) any_of, (Any) b, (Any) b_item_1, (Any) _dyn_q_147_8,
                     (py::dyn::Loop) loop_5, (std::pair<Any, Any>) values_1, (Any) a,
-                    (Bag*) unpacked152_4, (list<Any>) comp_3, (Any) elt_3, (py::dyn::Loop) loop_6,
+                    (Bag*) unpacked152_4, (list<Any>) comp_3, (Any) elt_5, (py::dyn::Loop) loop_6,
                     (list<Any>) items152_4, (Any) star, (list<Any>) rest, (Any) item_1,
                     (Any) item_2);
     g = py::dyn::from_generator(py::make<dynamic_flow_wider::numbers>(3));  SNK_KEEP(g); SNK_GC();
@@ -1048,6 +1072,38 @@ void generators()
     //           last = q
     py::dyn::Loop loop_2 = py::dyn::loop(py::box(py::init(py::make<Turns>())));
             SNK_KEEP(loop_2); SNK_CHECK_GC(141);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_2.quick_size()) {  SNK_GC_POLL(141);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+            Any q_2 = {};
+            Any last_2 = {};
+            Any _dyn_q_141_4_3 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const Any _dyn_q_141_4_4 = loop_2.quick_item(i_2);
+                q_2 = _dyn_q_141_4_4;
+                last_2 = _dyn_q_141_4_4;
+                _dyn_q_141_4_3 = _dyn_q_141_4_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                q = q_2;
+                last = last_2;
+                _dyn_q_141_4 = _dyn_q_141_4_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        q = Any(q);  SNK_KEEP(q);
+        last = Any(last);  SNK_KEEP(last);
+        _dyn_q_141_4 = Any(_dyn_q_141_4);  SNK_KEEP(_dyn_q_141_4);
+        if (!more_1)
+            break;
+    }
+    loop_2.quick_to(at_1);
     while (loop_2.next(_dyn_q_141_4)) {  SNK_KEEP(_dyn_q_141_4); SNK_GC_POLL(141);
         q = _dyn_q_141_4;  SNK_KEEP(q);
         last = q;  SNK_KEEP(last);
@@ -1083,6 +1139,39 @@ void generators()
             py::box(py::init(py::make<Bag>(),
             py::box(list<Any>{py::box(Int(0)), py::box(Int(1))}))));
             SNK_KEEP(loop_4); SNK_CHECK_GC(144);
+    std::int64_t at_2 = 0;
+    while (at_2 < loop_4.quick_size()) {  SNK_GC_POLL(144);
+        bool more_2 = false;
+        while (!more_2) {
+            const std::int64_t end_4 = py::range_block_end(at_2, loop_4.quick_size(), 1);
+            bool comp_144 = comp_2;
+            Any elt_3 = {};
+            std::int64_t i_4 = at_2;
+            for (; i_4 < end_4; i_4++) {
+                const bool comp_144_2 = comp_144;
+                const Any elt_4 = loop_4.quick_item(i_4);
+                bool is_2 = false;
+                if (!py::dyn::quick_truth(elt_4, is_2))
+                    break;
+                if (is_2) {
+                    break;
+                }
+                elt_3 = elt_4;
+                continue;
+            }
+            comp_2 = comp_144;
+            if (i_4 != at_2) {
+                elt_2 = elt_3;
+            }
+            at_2 = i_4;
+            more_2 = i_4 == end_4;
+            break;
+        }
+        elt_2 = Any(elt_2);  SNK_KEEP(elt_2);
+        if (!more_2)
+            break;
+    }
+    loop_4.quick_to(at_2);
     while (loop_4.next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(144);
         bool tmp_13 = py::dyn::truth(elt_2);  SNK_CHECK(144);
         if (tmp_13) {
@@ -1133,14 +1222,42 @@ void generators()
             py::box(list<Any>{py::box(1.5), py::box(Int(2)), py::box(str("three"))}));
             SNK_KEEP(unpacked152_4); SNK_GC();
     list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
-    Any elt_3;  SNK_KEEP(elt_3);
+    Any elt_5;  SNK_KEEP(elt_5);
     // L152: Bag([1.5, 2, "three"])
     py::dyn::Loop loop_6 = py::dyn::loop(py::box(unpacked152_4));
             SNK_KEEP(loop_6); SNK_CHECK_GC(152);
-    while (loop_6.next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(152);
-        comp_3.append(elt_3);  SNK_CHECK(152);
+    std::int64_t at_3 = 0;
+    while (at_3 < loop_6.quick_size()) {  SNK_GC_POLL(152);
+        bool more_3 = false;
+        while (!more_3) {
+            const std::int64_t end_6 = py::range_block_end(at_3, loop_6.quick_size(), 1);
+            Any elt_7 = {};
+            std::int64_t i_6 = at_3;
+            if (!py::dyn::quick_changing(comp_3)) {
+                break;
+            }
+            for (; i_6 < end_6; i_6++) {
+                const Any elt_8 = loop_6.quick_item(i_6);
+                py::dyn::quick_append(comp_3, elt_8);
+                elt_7 = elt_8;
+                continue;
+            }
+            if (i_6 != at_3) {
+                elt_5 = elt_7;
+            }
+            at_3 = i_6;
+            more_3 = i_6 == end_6;
+            break;
+        }
+        elt_5 = Any(elt_5);  SNK_KEEP(elt_5);
+        if (!more_3)
+            break;
     }
-            SNK_KEEP(elt_3); SNK_CHECK_GC(152);
+    loop_6.quick_to(at_3);
+    while (loop_6.next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(152);
+        comp_3.append(elt_5);  SNK_CHECK(152);
+    }
+            SNK_KEEP(elt_5); SNK_CHECK_GC(152);
     list<Any> items152_4 = comp_3;  SNK_KEEP(items152_4);
     if (py::len(items152_4) < 1) {
         // L152: star, *rest = Bag([1.5, 2, "three"])
@@ -1150,7 +1267,7 @@ void generators()
     }
             SNK_DROP(_dyn_q_134_4, _dyn_q_138_4, _dyn_q_141_4, a, any_of, b, first, g);
             SNK_DROP(held, last, lists_1, loop_1, loop_2, loop_3, loop_4, loop_6);
-            SNK_DROP(q, sent, comp, comp_3, elt, elt_2, elt_3, held144);
+            SNK_DROP(q, sent, comp, comp_3, elt, elt_2, elt_5, held144);
             SNK_DROP(held144_3, held144_4, unpacked152_4, tmp_1, tmp_10, tmp_11, tmp_14, tmp_2);
             SNK_DROP(tmp_5, tmp_7, tmp_8, tmp_9, values_1, x);
     Any star = items152_4.unchecked(0);  SNK_KEEP(star);

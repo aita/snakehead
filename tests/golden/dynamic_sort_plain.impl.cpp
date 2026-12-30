@@ -123,6 +123,67 @@ Any summed(Any given)
     // L23: for at, (_, i) in enumerate(given):
     //          total = (total * 31 + at * i) % 1000003
     py::dyn::Loop loop_1 = py::dyn::loop(given);  SNK_KEEP(loop_1); SNK_CHECK_GC(23);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(23);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            std::int64_t count23 = 0;
+            if (!py::quick_int(count23_22, count23))
+                break;
+            std::int64_t total_3 = 0;
+            if (!py::quick_int(total, total_3))
+                break;
+            Any counted23 = {};
+            std::int64_t i_2 = at_1;
+            for (; i_2 < end_2; i_2++) {
+                const std::int64_t count23_2 = count23;
+                const std::int64_t total_4 = total_3;
+                const Any counted23_2 = loop_1.quick_item(i_2);
+                std::int64_t size_2 = 0;
+                if (!py::dyn::quick_length(counted23_2, size_2))
+                    break;
+                if (size_2 != 2)
+                    break;
+                const Any part_3 = py::dyn::quick_part(counted23_2, 0);
+                const Any part_4 = py::dyn::quick_part(counted23_2, 1);
+                std::int64_t n_3 = 0;
+                if (!py::quick_add(count23_2, 1, n_3))
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::quick_mul(total_4, 31, n_4))
+                    break;
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(py::box(Int(count23_2)), part_4, sum_1))
+                    break;
+                Any sum_2 = {};
+                if (!py::dyn::quick_add(py::box(Int(n_4)), sum_1, sum_2))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::dyn::quick_small(sum_2, n_5))
+                    break;
+                std::int64_t n_6 = 0;
+                if (!py::quick_mod(n_5, 1000003, n_6))
+                    break;
+                count23 = n_3;
+                total_3 = n_6;
+                counted23 = counted23_2;
+                continue;
+            }
+            count23_22 = Int(count23);
+            total = Int(total_3);
+            if (i_2 != at_1) {
+                counted23_22 = counted23;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        counted23_22 = Any(counted23_22);  SNK_KEEP(counted23_22);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(counted23_22)) {  SNK_KEEP(counted23_22); SNK_GC_POLL(23);
         auto held = std::pair<Int, Any>{count23_22, counted23_22};  SNK_KEEP(held);
         auto& [unpacked23, unpacked23_2] = held;
@@ -133,28 +194,28 @@ Any summed(Any given)
         Int value_1;  SNK_KEEP(value_1);
         bool quick_1 = false;
         while (!quick_1) {
-            std::int64_t total_3 = 0;
-            if (!py::quick_int(total, total_3))
+            std::int64_t total_7 = 0;
+            if (!py::quick_int(total, total_7))
                 break;
-            std::int64_t n_3 = 0;
-            if (!py::quick_mul(total_3, 31, n_3))
+            std::int64_t n_9 = 0;
+            if (!py::quick_mul(total_7, 31, n_9))
                 break;
-            std::int64_t at_3 = 0;
-            if (!py::quick_int(at, at_3))
+            std::int64_t at_4 = 0;
+            if (!py::quick_int(at, at_4))
                 break;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(py::box(Int(at_3)), i, sum_1))
+            Any sum_3 = {};
+            if (!py::dyn::quick_mul(py::box(Int(at_4)), i, sum_3))
                 break;
-            Any sum_2 = {};
-            if (!py::dyn::quick_add(py::box(Int(n_3)), sum_1, sum_2))
+            Any sum_4 = {};
+            if (!py::dyn::quick_add(py::box(Int(n_9)), sum_3, sum_4))
                 break;
-            std::int64_t n_4 = 0;
-            if (!py::dyn::quick_small(sum_2, n_4))
+            std::int64_t n_10 = 0;
+            if (!py::dyn::quick_small(sum_4, n_10))
                 break;
-            std::int64_t n_5 = 0;
-            if (!py::quick_mod(n_4, 1000003, n_5))
+            std::int64_t n_11 = 0;
+            if (!py::quick_mod(n_10, 1000003, n_11))
                 break;
-            value_1 = Int(n_5);
+            value_1 = Int(n_11);
             quick_1 = true;
             break;
         }

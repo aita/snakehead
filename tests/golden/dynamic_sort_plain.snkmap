@@ -25,39 +25,39 @@ f 81 110 15 pairs
 113 21 def summed(given):
 117 22 total = 0
 118 23 for at, (_, i) in enumerate(given):
-133 24 total = (total * 31 + at * i) % 1000003
-174 25 return total
-f 114 175 21 summed
-177 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
-f 178 184 41 <lambda>
-f 187 193 41 <lambda>
-f 196 202 41 <lambda>
-f 205 211 41 <lambda>
-214 0 
-222 28 ints = [(i * 7919) % 13 - 6 for i in range(200)]
-243 29 print(sorted(ints)[::20], sorted(ints, reverse=True)[::20])
-253 30 print(summed(pairs(ints)), summed(pairs(ints, True)))
-260 31 wide = [(i * 7919) % 10007 * 10**9 for i in range(100)]
-266 32 print(sorted(wide)[:3], summed(pairs(wide)), summed(pairs(wide, True)))
-279 33 print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]), sorted([True, 0, 2, False]))
-297 34 print(sorted([1.5, -0.0, 0.0, 1e300, -2.5]), sorted([3, 1.5, 2]))
-304 35 nan = float("nan")
-306 36 print(sorted([3.0, nan, 1.0, 2.0, nan, 0.5]), sorted([1.0, nan, 0.0], reverse=True))
-310 37 text = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z"
-313 38 words = text.split(" ")
-317 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
-g 325
-326 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
-335 40 print(summed(pairs(words)), summed(pairs(words, True)))
-344 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
-361 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
-377 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
-392 44 try:
-394 45 print(sorted(bad))
-l 393 398
-400 47 print(e)
-l 399 402
-f 215 405 1 <module>
-409 0 
-g 467
-g 471
+194 24 total = (total * 31 + at * i) % 1000003
+235 25 return total
+f 114 236 21 summed
+238 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
+f 239 245 41 <lambda>
+f 248 254 41 <lambda>
+f 257 263 41 <lambda>
+f 266 272 41 <lambda>
+275 0 
+283 28 ints = [(i * 7919) % 13 - 6 for i in range(200)]
+304 29 print(sorted(ints)[::20], sorted(ints, reverse=True)[::20])
+314 30 print(summed(pairs(ints)), summed(pairs(ints, True)))
+321 31 wide = [(i * 7919) % 10007 * 10**9 for i in range(100)]
+327 32 print(sorted(wide)[:3], summed(pairs(wide)), summed(pairs(wide, True)))
+340 33 print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]), sorted([True, 0, 2, False]))
+358 34 print(sorted([1.5, -0.0, 0.0, 1e300, -2.5]), sorted([3, 1.5, 2]))
+365 35 nan = float("nan")
+367 36 print(sorted([3.0, nan, 1.0, 2.0, nan, 0.5]), sorted([1.0, nan, 0.0], reverse=True))
+371 37 text = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z"
+374 38 words = text.split(" ")
+378 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
+g 386
+387 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
+396 40 print(summed(pairs(words)), summed(pairs(words, True)))
+405 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
+422 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
+438 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
+453 44 try:
+455 45 print(sorted(bad))
+l 454 459
+461 47 print(e)
+l 460 463
+f 276 466 1 <module>
+470 0 
+g 528
+g 532

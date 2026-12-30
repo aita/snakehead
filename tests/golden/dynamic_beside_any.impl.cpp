@@ -336,7 +336,7 @@ void colours()
                     (Any) tmp_4, (str) print_arg2, (Any) value_2, (Int) tmp_5, (Int) print_arg3,
                     (Int) print_arg4, (Any) tmp_6, (Any) tmp_7, (dict<Colour*, Int>) tmp_8,
                     (Int) item_1, (Int) print_arg6, (list<Any>) comp, (Any) tmp_9,
-                    (list<Any>) tmp_10, (Any) member44_28, (Any) held44, (Any) held44_2,
+                    (list<Any>) tmp_10, (list<Any>) over_1, (Any) held44, (Any) held44_2,
                     (Int) tmp_11, (Int) held44_3);
     Colour* c;
     // L40: for c in Colour:
@@ -389,12 +389,41 @@ void colours()
             SNK_DROP(value_2); SNK_CHECK_GC(44);
     list<Any> tmp_10 = py::dyn::to_list(tmp_9);
             SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(44);
-    for (Any member44_28 : tmp_10) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
+    list<Any> over_1 = tmp_10;  SNK_KEEP(over_1); SNK_DROP(tmp_10);
+    std::int64_t at_1 = 0;
+    while (at_1 < py::dyn::quick_size(over_1)) {  SNK_GC_POLL(44);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, py::dyn::quick_size(over_1), 1);
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any member44 = py::dyn::quick_item(over_1, i_2);
+                if (!py::dyn::is_a<Mixed>(member44))
+                    break;
+                Mixed* const object_2 = py::dyn::as_a<Mixed>(member44);
+                if (!py::field_is_set(object_2, &::snk::_enum::Enum::fields_set_, 1))
+                    break;
+                const Any _value_2 = object_2->_value_;
+                py::dyn::quick_append(comp, _value_2);
+                continue;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        if (!more_1)
+            break;
+    }
+    for (; at_1 < py::dyn::quick_size(over_1); at_1++) {  SNK_GC();
+        Any member44_28 = py::dyn::quick_item(over_1, at_1);  SNK_POLL(44);
         Mixed* m = py::dyn::to_object<Mixed>(member44_28, false);  SNK_CHECK(44);
         Any value_3 = m->value();  SNK_CHECK(44);
         comp.append(value_3);  SNK_CHECK(44);
     }
-            SNK_DROP(tmp_10);
+            SNK_DROP(over_1);
     Any held44 = py::box(comp);  SNK_KEEP(held44); SNK_DROP(comp); SNK_GC();
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();

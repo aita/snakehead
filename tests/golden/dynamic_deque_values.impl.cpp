@@ -99,6 +99,35 @@ void mut()
     // L15: for x in d: d.append(x)
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_deque_values::d);
             SNK_KEEP(loop_1); SNK_CHECK_GC(15);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(15);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any x_3 = {};
+            std::int64_t i_2 = at_1;
+            const Any d_2 = dynamic_deque_values::d;
+            if (!py::dyn::quick_changing(d_2)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any x_4 = loop_1.quick_item(i_2);
+                py::dyn::quick_append(d_2, x_4);
+                x_3 = x_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                x = x_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        x = Any(x);  SNK_KEEP(x);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(15);
         static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(
                 dynamic_deque_values::d)

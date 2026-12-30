@@ -7,6 +7,7 @@
 // Dynamic code given objects of typed classes.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -149,7 +150,7 @@ void reads(Any o)
                     (str) tmp_14, (str) snk_u_1, (Any) x, (py::dyn::Loop) loop_1,
                     (Any) unpacked29_4, (std::pair<Any, Any>) items29_4, (Any) a, (Any) b,
                     (Any) held30, (Any) held30_2, (Any) held30_3, (Any) held30_4, (list<Any>) comp,
-                    (Any) x_2, (py::dyn::Loop) loop_2, (Any) held30_5, (Any) snk_u_2, (Any) tmp_16,
+                    (Any) x_7, (py::dyn::Loop) loop_2, (Any) held30_5, (Any) snk_u_2, (Any) tmp_16,
                     (str) held30_6, (Any) tmp_17, (Any) held30_7, (Any) held30_8, (Any) held30_9,
                     (Any) held30_10, (Any) ys, (Any) zs, (Any) held35, (Any) tmp_18, (Any) tmp_19,
                     (Any) held38, (Any) held38_2, (Any) snk_u_3);
@@ -226,13 +227,94 @@ void reads(Any o)
     Any held30_4 = py::dyn::run(py::dyn::Op(49), "tuple", {xs});
             SNK_KEEP(held30_4); SNK_CHECK_GC(30);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any x_2;  SNK_KEEP(x_2);
+    Any x_7;  SNK_KEEP(x_7);
     py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(30);
-    while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);
-        Any tmp_15 = py::dyn::add(x_2, py::box(Int(1)));  SNK_CHECK(30);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_2.quick_size()) {  SNK_GC_POLL(30);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_3 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+            Any x_5 = {};
+            std::int64_t i_3 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_3 < end_3; i_3++) {
+                const Any x_6 = loop_2.quick_item(i_3);
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(x_6, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(n_1, 1, n_2))
+                    break;
+                py::dyn::quick_append(comp, py::box(Int(n_2)));
+                x_5 = x_6;
+                continue;
+            }
+            if (i_3 != at_1) {
+                x_7 = x_5;
+            }
+            at_1 = i_3;
+            more_1 = i_3 == end_3;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_1 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+            Any x_1 = {};
+            std::int64_t i_1 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_1 < end_1; i_1++) {
+                const Any x_2 = loop_2.quick_item(i_1);
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(x_2, real_1))
+                    break;
+                const double real_2 = real_1 + static_cast<double>(1);
+                py::dyn::quick_append(comp, py::box(real_2));
+                x_1 = x_2;
+                continue;
+            }
+            if (i_1 != at_1) {
+                x_7 = x_1;
+            }
+            at_1 = i_1;
+            more_1 = i_1 == end_1;
+            break;
+        }
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_2.quick_size(), 1);
+            Any x_3 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(comp)) {
+                break;
+            }
+            for (; i_2 < end_2; i_2++) {
+                const Any x_4 = loop_2.quick_item(i_2);
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(x_4, py::box(Int(1)), sum_1))
+                    break;
+                py::dyn::quick_append(comp, sum_1);
+                x_3 = x_4;
+                continue;
+            }
+            if (i_2 != at_1) {
+                x_7 = x_3;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        x_7 = Any(x_7);  SNK_KEEP(x_7);
+        if (!more_1)
+            break;
+    }
+    loop_2.quick_to(at_1);
+    while (loop_2.next(x_7)) {  SNK_KEEP(x_7); SNK_GC_POLL(30);
+        Any tmp_15 = py::dyn::add(x_7, py::box(Int(1)));  SNK_CHECK(30);
         comp.append(tmp_15);  SNK_CHECK(30);
     }
-            SNK_KEEP(x_2); SNK_CHECK_GC(30);
+            SNK_KEEP(x_7); SNK_CHECK_GC(30);
     Any held30_5 = py::box(comp);  SNK_KEEP(held30_5); SNK_GC();
     Any snk_u_2 = py::box(str(","));  SNK_KEEP(snk_u_2); SNK_GC();
     Any tmp_16 = py::dyn::getattr(site_ss_1, o);  SNK_KEEP(tmp_16); SNK_CHECK(30);
@@ -251,7 +333,7 @@ void reads(Any o)
             SNK_KEEP(ys); SNK_DROP(a, b, loop_1, loop_2, comp, held25_11, held25, held25_12);
             SNK_DROP(held25_13, held25_14, held25_3, held25_4, held25_5, held25_6, held25_8);
             SNK_DROP(held25_9, held30_10, held30, held30_2, held30_3, held30_4, held30_5, held30_6);
-            SNK_DROP(held30_7, held30_8, held30_9, items29_4, unpacked29_4, x_2, snk_u_1, snk_u_2);
+            SNK_DROP(held30_7, held30_8, held30_9, items29_4, unpacked29_4, x_7, snk_u_1, snk_u_2);
             SNK_DROP(tmp_1, tmp_12, tmp_13, tmp_14, tmp_16, tmp_17, tmp_3, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_9, x); SNK_CHECK_GC(31);
     py::dyn::callmethod(site_append_1, ys, {py::box(Int(7))});  SNK_CHECK_GC(32);

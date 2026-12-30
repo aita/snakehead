@@ -2508,12 +2508,44 @@ template <class T>
 SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
 template <class T>
 SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+// The same of a list that is an Any, and what a round of a loop puts in lists after its last test (compiler/ocaml/src/lower/twin.ml,
+// rounds): nothing changes in between whether a list may be changed (list::changing), and it only gets longer.
+SNAKEHEAD_INLINE bool quick_changing(const Any& a)
+{
+    return a.type() == &ListObject<Any>::descriptor && !is_lent(a.object_unchecked()) && !watching_lists;
+}
+SNAKEHEAD_INLINE bool quick_changing(const list<Any>& l) { return l.object()->type == &ListObject<Any>::gc_type; }
+SNAKEHEAD_INLINE list<Any> quick_list(const Any& a)
+{
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(const_cast<Object*>(static_cast<const Object*>(a.object_unchecked()))));
+}
+SNAKEHEAD_INLINE std::int64_t quick_length_of(const Any& a) { return quick_size(quick_list(a)); }
+template <class T>
+SNAKEHEAD_INLINE std::int64_t quick_length_of(const list<T>& l) { return quick_size(l); }
+SNAKEHEAD_INLINE const Any& quick_item_of(const Any& a, std::int64_t i) { return quick_part(a, i); }
+template <class T>
+SNAKEHEAD_INLINE const T& quick_item_of(const list<T>& l, std::int64_t i) { return quick_item(l, i); }
+template <class T>
+SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
+{
+#if !defined(SNAKEHEAD_THREADS)
+    if constexpr (std::is_same_v<typename snakehead::detail::ListSlot<T>::type, T>)
+        quick_store<T>(l.object(), l.object()->items.in_place(static_cast<std::size_t>(i)), v);
+    else
+#endif
+        static_cast<void>(l.store_element(i, v));
+}
+SNAKEHEAD_INLINE void quick_put(const Any& a, std::int64_t i, Any v) { quick_put(quick_list(a), i, v); }
+template <class T>
+SNAKEHEAD_INLINE void quick_append(const list<T>& l, std::type_identity_t<T> v) { l.append(v); }
+SNAKEHEAD_INLINE void quick_append(const Any& a, Any v) { quick_append(quick_list(a), v); }
 
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
 extern const Descriptor unbound_desc;
 SNAKEHEAD_INLINE Any unbound() { return Any::of_object(&unbound_desc, nullptr); }
 SNAKEHEAD_COLD void unbound_error(const char* name, bool free);
+SNAKEHEAD_INLINE bool quick_bound(const Any& a) { return a.type() != &unbound_desc; }
 SNAKEHEAD_INLINE Any bound(Any a, const char* name)
 {
     if (a.type() == &unbound_desc) [[unlikely]]
@@ -3100,6 +3132,18 @@ public:
         return true;
     }
     SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
+    // The rounds before it that compiled code does itself (compiler/ocaml/src/lower/twin.ml, rounds): of a list or a tuple the
+    // items by their places, and where the loop begins after them
+    SNAKEHEAD_INLINE std::int64_t quick_size() const
+    {
+        return of_ == Of::sequence ? static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(over_.object_unchecked())->items.size()) : 0;
+    }
+    SNAKEHEAD_INLINE const Any& quick_item(std::int64_t i) const { return quick_part(over_, i); }
+    SNAKEHEAD_INLINE void quick_to(std::int64_t i)
+    {
+        if (of_ == Of::sequence)
+            at_ = i;
+    }
 
 private:
     enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };

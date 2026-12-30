@@ -4147,41 +4147,41 @@ l 77 96
 l 97 101
 102 10 with p.open() as f:
 111 11 print([line for line in f])
-l 109 119
-120 10 with p.open() as f:
-l 120 134
-l 108 135
-l 136 140
-141 12 f = p.open(encoding="utf-8")
-146 13 for line in f:
-149 14 print(repr(line))
-153 15 f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
-154 16 with p.open("ab") as f:
-162 17 f.write(b"zz")
-l 161 164
-165 16 with p.open("ab") as f:
-l 165 179
-l 160 180
-l 181 185
-186 18 for mode in ("r", "rb"):
-190 19 with p.open(mode) as f:
-199 20 print(f.read())
-l 197 201
-202 19 with p.open(mode) as f:
-l 202 216
-l 196 217
-l 218 241
-244 21 p.unlink()
-245 22 try:
-246 23 p.open()
-l 246 247
-249 25 print(e.errno, e.strerror)
-l 248 254
-f 31 255 7 go
-258 3 import pathlib
-270 4 import tempfile
-274 28 with tempfile.TemporaryDirectory() as d:
-284 29 go(pathlib.Path(d) / "x.txt")
-l 280 298
-f 259 299 1 <module>
-303 3 import pathlib
+l 109 147
+148 10 with p.open() as f:
+l 148 162
+l 108 163
+l 164 168
+169 12 f = p.open(encoding="utf-8")
+174 13 for line in f:
+177 14 print(repr(line))
+181 15 f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
+182 16 with p.open("ab") as f:
+190 17 f.write(b"zz")
+l 189 192
+193 16 with p.open("ab") as f:
+l 193 207
+l 188 208
+l 209 213
+214 18 for mode in ("r", "rb"):
+218 19 with p.open(mode) as f:
+227 20 print(f.read())
+l 225 229
+230 19 with p.open(mode) as f:
+l 230 244
+l 224 245
+l 246 269
+272 21 p.unlink()
+273 22 try:
+274 23 p.open()
+l 274 275
+277 25 print(e.errno, e.strerror)
+l 276 282
+f 31 283 7 go
+286 3 import pathlib
+298 4 import tempfile
+302 28 with tempfile.TemporaryDirectory() as d:
+312 29 go(pathlib.Path(d) / "x.txt")
+l 308 326
+f 287 327 1 <module>
+331 3 import pathlib

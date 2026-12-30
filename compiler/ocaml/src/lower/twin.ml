@@ -53,6 +53,7 @@ type env = {
   doubles : (C.expr * C.expr) list;   (* Anys whose value was read as a double *)
   facts : (C.expr * value) list;   (* fields read, and Anys whose class or kind was tested *)
   stores : store list;   (* the last first *)
+  puts : C.stmt list;   (* what a round is to put in lists (rounds): the last first *)
   counted : int;   (* the activations that count, around this one *)
   nested : int;
   cost : int;   (* what this way has cost so far *)
@@ -66,6 +67,8 @@ type env = {
 type st = {
   fx : fctx;
   mine : module_;
+  ints : bool;   (* every number that is not known is taken as a small int (rounds) *)
+  puts_wait : bool;   (* a round of [rounds] puts items in lists, and sets fields *)
   floats : bool;   (* two Anys that are added are floats, or one of them; else of any kind *)
   reals : bool;   (* ... or neither, where only the sum's value matters: Real *)
   global : expr -> C.expr option;
@@ -175,6 +178,11 @@ let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> []
 let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subclasses
 
 let object_ (c : cls) at = Ref { at; cls = c; exact = c.subclasses = [] }
+
+(* A list is read, or how long it is: not after what this round is to put in one, by whatever name *)
+let reads_lists env = if env.puts <> [] then raise No
+(* ... or its length alone, which an item put in place of another leaves as it is *)
+let asks_length env = if List.exists (fun (s : C.stmt) -> match s.C.st with C.ExprS (C.Call (C.Id "snakehead::dyn::quick_put", _)) -> false | _ -> true) env.puts then raise No
 
 let known env v = match v with
   | Dyn c -> Option.value (List.assoc_opt c env.facts) ~default:v
@@ -324,6 +332,12 @@ let rec arith st env (op : A.binop) (a : value) (b : value) k =
     st.numbers <- true;
     float_given st env "real" (id "snakehead::dyn::quick_float") [ y ] (fun env v ->
         as_double st (learn env y v) (Num x) (fun env x -> match v with Flo q -> float_of st env "real" (C.Bin (sign op, x, q)) k | _ -> raise No))
+  | (A.Add | A.Sub | A.Mult), (Dyn _ | Num _), (Dyn _ | Num _) when st.ints ->
+    st.numbers <- true;
+    let int env v next = match v with
+      | Dyn c -> int_given st env "n" (id "snakehead::dyn::quick_small") [ c ] (fun env v -> next (learn env c v) v)
+      | v -> next env v in
+    int env a (fun env a -> int env b (fun env b -> arith st env op a b k))
   | (A.Add | A.Sub | A.Mult), (Dyn _ | Num _), (Dyn _ | Num _) ->
     st.numbers <- true;
     any_given st env "sum" (id ("snakehead::dyn::" ^ verb op)) [ any st env a; any st env b ] k
@@ -489,6 +503,9 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
        | None -> of_type st env v.vname v.vty c (fun env v -> k (learn env c v) v))
   | Local v when v.boxed || v.vforward <> None -> raise No
   | Local v -> (match List.assoc_opt v.vid env.vars with
+      (* (dynamic code's local that perhaps has no value yet) *)
+      | Some (Dyn c) when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
+        test st env (C.Un ("!", dyn "quick_bound" [ c ])) (fun env -> k env (known env (Dyn c)))
       | Some v -> k env (known env v)
       | None ->
         if env.nested > 0 then raise No;
@@ -526,8 +543,53 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
     each st env args (fun env args -> call st env m (Class c) args k)
   | Call (Method m, o :: args, _) -> eval st env o (fun env o -> each st env args (fun env args -> typed_call st env m o args k))
   | Call (Super m, o :: args, _) -> eval st env o (fun env o -> each st env args (fun env args -> call st env m o args k))
+  | Call (Builtin { bk = Append; _ }, [ l; v ], _) when st.puts_wait ->
+    eval st env l (fun env l -> eval st env v (fun env v -> append st env l v (fun env -> k env Nil)))
   | Call (Builtin b, args, _) -> builtin st env x b args k
   | _ -> raise No
+
+(* What is put in a list waits for the round's end (keep of [rounds]). The list may be changed, now: nothing of a round
+   changes that. *)
+and changed st env (l : value) k =
+  match known env l with
+  | As_is (c, TList t) ->
+    let go env = k env c t in
+    if t = TAny then (st.worth <- true; test st env (C.Un ("!", dyn "quick_changing" [ c ])) go) else go env
+  | Dyn c -> st.worth <- true; test st env (C.Un ("!", dyn "quick_changing" [ c ])) (fun env -> k env c TAny)
+  | _ -> raise No
+
+and put_ env (s : C.expr) k = k { env with puts = line (C.ExprS s) :: env.puts }
+
+(* (a list of floats, in which an int is put, and the like: converted as ever) *)
+and append st env l v k =
+  changed st env l (fun env c t -> convert st env t v (fun env v ->
+      put_ (tick st env 1) (dyn "quick_append" [ c; as_type st env t v ]) k))
+
+(* l[i] = what [value] gives, given what is there *)
+and put_item st env (l : value) (i : value) ~value k =
+  match known env i with
+  | Dyn i -> int_given st env "n" (id "snakehead::dyn::quick_small") [ i ] (fun env n -> put_item st (learn env i n) l n ~value k)
+  | Num i ->
+    changed st env l (fun env c t ->
+        asks_length env;
+        size_of st env ~by:"quick_length_of" c (fun env size -> place_of st env i size (fun env at ->
+            let at = match at with Num at -> at | _ -> raise No in
+            value env (fun env k -> reads_lists env; of_type st env "item" t (dyn "quick_item_of" [ c; at ]) k)
+              (fun env v -> convert st env t v (fun env v -> put_ (tick st env 1) (dyn "quick_put" [ c; at; as_type st env t v ]) k)))))
+  | _ -> raise No
+
+(* How long a list is, asked once in a round (and before the loop, where no round puts anything) *)
+and size_of st env ?(by = "quick_size") c k =
+  let asked = dyn by [ c ] in
+  match List.assoc_opt asked env.facts with
+  | Some (Num size) -> k env size
+  | _ -> hold st env "std::int64_t" "size" asked (fun env size -> k (learn env asked (Num size)) size)
+
+(* The place of the index [i] in a list of so many. A round's own counter is not below 0 (rounds) *)
+and place_of st env i size k =
+  match List.assoc_opt i env.facts with
+  | Some (Num zero) when zero = id "0" -> test st env (C.Bin (">=", i, size)) (fun env -> k env (Num i))
+  | _ -> int_given st env "at" (rt "quick_index") [ i; size ] k
 
 (* A parameter or another local as it is *)
 and argument st env stem (t : ty) c next = match t with
@@ -704,13 +766,15 @@ and item st env (a : value) (i : value) (t : ty) k =
   | Tup vs, Num (C.Id n) when (match int_of_string_opt n with Some n -> n >= 0 && n < List.length vs | None -> false) -> k env (List.nth vs (int_of_string n))
   | a, Dyn i -> st.worth <- true; int_given st env "n" (id "snakehead::dyn::quick_small") [ i ] (fun env n -> item st (learn env i n) a n t k)
   | As_is (c, TList e), Num i ->
-    int_given st env "at" (rt "quick_index") [ i; dyn "quick_size" [ c ] ] (fun env at -> match at with
+    reads_lists env;
+    size_of st env c (fun env size -> place_of st env i size (fun env at -> match at with
         | Num at -> of_type st env "item" e (dyn "quick_item" [ c; at ]) k
-        | _ -> raise No)
+        | _ -> raise No))
   | Dyn c, Num i ->
+    reads_lists env;
     st.worth <- true;
     int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] (fun env size -> match size with
-        | Num size -> int_given st env "at" (rt "quick_index") [ i; size ] (fun env at -> match at with
+        | Num size -> place_of st env i size (fun env at -> match at with
             | Num at -> of_type st env "item" TAny (dyn "quick_part" [ c; at ]) k
             | _ -> raise No)
         | _ -> raise No)
@@ -734,7 +798,7 @@ and builtin st env (x : expr) (b : builtin) args k =
     eval st env a (fun env v -> as_double st env v (fun env c ->
         test st env (C.Un ("!", C.Bin (">=", c, id "0.0"))) (fun env -> need "cmath"; float_of st env "root" (C.Call (id "std::sqrt", [ c ])) k)))
   | Abs, [ a ] -> eval st env a (fun env a -> magnitude st env a k)
-  | Len, [ a ] -> eval st env a (fun env v -> match v with
+  | Len, [ a ] -> eval st env a (fun env v -> (match v with As_is _ -> asks_length env | _ -> ()); match v with
       | As_is (c, TList _) -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c))
       | Tup vs -> k env (Num (id (string_of_int (List.length vs))))
       | _ -> raise No)
@@ -748,14 +812,28 @@ and builtin st env (x : expr) (b : builtin) args k =
      | ("contains" | "notcontains"), "", [ a; c ] ->
        eval st env a (fun env a -> eval st env c (fun env c -> match known env a, known env c with
            | (Num _ | Dyn _ as a), Dyn c ->
+             reads_lists env;
              st.worth <- true;
              bool_given st env "in" (id "snakehead::dyn::quick_contains") [ any st env a; c ] (fun env v -> match v with
                  | Boo b when op = "notcontains" -> k env (Boo (negated b))
                  | v -> k env v)
            | _ -> raise No))
      | "abs", "", [ a ] -> eval st env a (fun env a -> magnitude st env a k)
+     | "setitem", "", [ a; i; v ] when st.puts_wait ->
+       (* (the value first) *)
+       eval st env v (fun env v -> eval st env a (fun env a -> eval st env i (fun env i ->
+           put_item st env a i ~value:(fun env _ store -> store env v) (fun env -> k env Nil))))
+     | "builtin", _, [ a; i; v ] when st.puts_wait && String.starts_with ~prefix:"aug_item+" rest ->
+       let number = String.sub rest 9 (String.length rest - 9) in
+       let op = match List.find_opt (fun (_, n) -> string_of_int n = number) Semantic.Dynamic.ops with Some (n, _) -> binop n | None -> raise No in
+       eval st env a (fun env a -> eval st env i (fun env i -> eval st env v (fun env v ->
+           put_item st env a i ~value:(fun env old store -> old env (fun env old -> operate st env ~inplace:true op old v store)) (fun env -> k env Nil))))
+     | "callmethod", "append", [ o; v ] when st.puts_wait ->
+       eval st env o (fun env o -> eval st env v (fun env v -> match known env o with
+           | Dyn _ | As_is (_, TList _) -> append st env o v (fun env -> k env Nil)
+           | _ -> by_name st env o "append" [ v ] k))
      | "getitem", "", [ a; i ] -> eval st env a (fun env a -> eval st env i (fun env i -> item st env a i TAny k))
-     | "len", "", [ a ] -> eval st env a (fun env a -> match known env a with
+     | "len", "", [ a ] -> eval st env a (fun env a -> (match known env a with Dyn _ | As_is _ -> asks_length env | _ -> ()); match known env a with
          | Dyn c -> st.worth <- true; int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] k
          | As_is (c, TList _) -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c))
          | Tup vs -> k env (Num (id (string_of_int (List.length vs))))
@@ -809,6 +887,7 @@ and builtin st env (x : expr) (b : builtin) args k =
        eval st env a (fun env v -> match known env v with
            | Tup vs as v when List.length vs = n -> k env v
            | Dyn c when n <= 6 ->
+             reads_lists env;
              st.worth <- true;
              int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] (fun env size -> match size with
                  | Num size -> test st env (C.Bin ("!=", size, id (string_of_int n))) (fun env ->
@@ -898,6 +977,11 @@ and run st env (body : stmt list) : C.stmt list =
     | SetField (o, _, f, x) -> eval st env o (fun env o -> eval st env x (fun env v -> set st env o f.fname v go))
     | AugField (o, _, f, op, x) ->
       eval st env o (fun env o -> read st env o f.fname (fun env old -> eval st env x (fun env x -> arith st env op old x (fun env v -> set st env o f.fname v go))))
+    | SetIndex (l, i, x) when st.puts_wait ->
+      eval st env x (fun env v -> eval st env l (fun env l -> eval st env i (fun env i -> put_item st env l i ~value:(fun env _ store -> store env v) go)))
+    | AugIndex (l, i, op, x) when st.puts_wait ->
+      eval st env l (fun env l -> eval st env i (fun env i ->
+          put_item st env l i ~value:(fun env old store -> old env (fun env old -> eval st env x (fun env x -> arith st env op old x store))) go))
     | BaseInit (m, args, _) -> (match env.self with
         | Some self -> each st env args (fun env args -> call st env m self args (fun env _ -> go env))
         | None -> raise No)
@@ -908,18 +992,19 @@ and run st env (body : stmt list) : C.stmt list =
     | ForList (v, xs, body) when not v.boxed && v.vglobal = None -> eval st env xs (fun env list ->
         let element = match xs.ty with TList t -> t | _ -> raise No in
         match list with
-        | As_is (c, _) -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname element (dyn "quick_item" [ c; i ]) k) body go
+        | As_is (c, _) -> reads_lists env; over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname element (dyn "quick_item" [ c; i ]) k) body go
         | _ -> raise No)
     | ForIter (v, xs, body) when not v.boxed && v.vglobal = None && v.vty = TAny ->
       let xs = match xs.e with Call (Builtin { bk = AnyBox | Dyn "iter"; _ }, [ a ], _) -> a | _ -> xs in
       if xs.ty <> TAny && (match xs.ty with TList TAny -> false | _ -> true) then raise No;
       eval st env xs (fun env list -> match known env list with
           | Dyn c ->
+            reads_lists env;
             st.worth <- true;
             int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] (fun env size -> match size with
                 | Num size -> over st env v size (fun env i k -> of_type st env v.vname TAny (dyn "quick_part" [ c; i ]) k) body go
                 | _ -> raise No)
-          | As_is (c, TList TAny) -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname TAny (dyn "quick_item" [ c; i ]) k) body go
+          | As_is (c, TList TAny) -> reads_lists env; over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname TAny (dyn "quick_item" [ c; i ]) k) body go
           | _ -> raise No)
     | ForRange (v, a, b, step, body) when not v.boxed && v.vglobal = None && step <> 0L && Int64.compare (Int64.abs step) 0x40000000L < 0 ->
       eval st env a (fun env a -> eval st env b (fun env b -> match known env a, known env b with
@@ -1015,7 +1100,7 @@ and loop st env ~var ?test:while_ body go head element =
     let start = { env with vars = List.filter (fun (n, _) -> not (List.exists (fun (v : var) -> v.vid = n) assigned)) env.vars } in
     let start = match var with Some v -> { start with vars = without start.vars v } | None -> start in
     let keep how (before : env) (e : env) =
-      if List.length e.stores <> List.length env.stores
+      if List.length e.stores <> List.length env.stores || List.length e.puts <> List.length env.puts
          || List.exists (fun (n, fields) -> match List.assoc_opt n e.heap with Some now -> now != fields | None -> true) env.heap then raise No;
       List.filter_map (fun ((v : var), n, _, _, kind) ->
           match List.assoc_opt v.vid e.vars with
@@ -1049,6 +1134,17 @@ and loop st env ~var ?test:while_ body go head element =
   | code -> code
   | exception No -> attempt ~anys:true
 
+(* What waits for fields is stored *)
+let stored st env =
+  (* (a field stored twice in one object: the last alone) *)
+  let rec last seen = function
+    | [] -> []
+    | s :: more when List.exists (fun t -> t.obj = s.obj && t.fld == s.fld) seen -> last seen more
+    | s :: more -> s :: last (s :: seen) more in
+  List.rev_map (fun s ->
+      line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
+                             [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))) (last [] env.stores)
+
 (* What waits is stored, and the value given: [how] of its C++, None where [t] is None's type *)
 let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
   st.ends <- st.ends + 1;
@@ -1058,27 +1154,20 @@ let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt l
   let result = match t, v with
     | TNone, _ -> None
     | t, v -> Some (as_type st env t v) in
-  (* (a field stored twice in one object: the last alone) *)
-  let rec last seen = function
-    | [] -> []
-    | s :: more when List.exists (fun t -> t.obj = s.obj && t.fld == s.fld) seen -> last seen more
-    | s :: more -> s :: last (s :: seen) more in
-  let stores = List.rev_map (fun s ->
-      line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
-                             [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))) (last [] env.stores) in
   (* (an object made for the result is made after what was stored, and reads none of it) *)
+  let stores = stored st env in
   stores @ how result
 
 let allowed () = !Quick.enabled && !Syntax.Int_mode.bigint && not (!Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace)
 
 (* How numbers are taken: their values as doubles, whatever they are; floats; any *)
-type kinds = Reals | Floats | Any_numbers
+type kinds = Reals | Floats | Ints | Any_numbers
 
-let state fx (m : module_) ~global ~outer ~most ~kinds ~counted =
-  { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
+let state ?(puts_wait = false) fx (m : module_) ~global ~outer ~most ~kinds ~counted =
+  { fx; mine = m; ints = kinds = Ints; puts_wait; floats = (kinds = Reals || kinds = Floats); reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
 
 let around ?self ~counted ret =
-  { self; vars = []; heap = []; doubles = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
+  { self; vars = []; heap = []; doubles = []; facts = []; stores = []; puts = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
 
 (* The code for floats, and that for any numbers where there are any; each runs while [unfinished] *)
 let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
@@ -1170,6 +1259,153 @@ let expression fx (m : module_) ~global ~outer ~(self : cls option) (x : expr) ~
       Hashtbl.replace codes name code;
       Some (line (C.ExprS (C.Bin ("=", id (Option.value into ~default:finished), C.Call (id name, [])))))
   end
+
+(* -- the quick rounds of a loop ------------------------------------------------------ *)
+
+(* The functions of the runtime's that a quick way reads a list's items by, and its length *)
+let item_readers = List.map (fun f -> "snakehead::dyn::" ^ f) [ "quick_item"; "quick_item_of"; "quick_part"; "quick_contains" ]
+let length_readers = List.map (fun f -> "snakehead::dyn::" ^ f) [ "quick_size"; "quick_length"; "quick_length_of" ]
+
+(* What a name of the function's is carried as by the rounds *)
+type carried = [ `Num | `Flo | `Boo | `Dyn ]
+
+(* What a loop goes over *)
+type source =
+  | Items of C.expr * ty   (* a list, and its items' type *)
+  | Looped of C.expr   (* a snakehead::dyn::Loop over a list or a tuple *)
+  | Counted   (* a range() by 1 *)
+
+(* The rounds of an innermost loop that go as they nearly always do, to be before it (docs/design/any-lists.md): from [at], a std::int64_t
+   of the function's, to the end of a block of rounds, or to the first that does not. That one the loop itself does, and what follows.
+
+   Lemma (a round is done whole or not at all). A round reads, and computes in locals of its own; what it gives the function's names, fields and lists is
+   given after its last test. So where it leaves, by a test, a break or a return, nothing of that round has happened.
+
+   [inside]: a local that nothing reads after a round. [stop]: the end of all rounds, asked at the beginning of a block. [more]: set where the block was
+   done to its end. The result: the statement that stands for the code (codes), and the locals of the function that may hold an
+   object now, which the caller writes where Shadow sees it. *)
+let rounds fx (m : module_) ~global ~outer ~(self : cls option) ~(inside : var -> bool) (source : source) (v : var) ~at ~stop ~more (body : stmt list) =
+  let innermost = ref true and assigned = ref [] in
+  let add (v : var) = if not (List.exists (fun (w : var) -> w.vid = v.vid) !assigned) then assigned := v :: !assigned in
+  List.iter (iter_own_stmt (fun s -> match s.s with
+      | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ -> innermost := false
+      | Assign (v, _) | AugLocal (v, _, _) -> add v
+      | Unpack (vs, _) -> List.iter add vs
+      | _ -> ())) body;
+  if not (!expressions && allowed () && !innermost) then None
+  else begin
+    if source <> Counted then add v;
+    let carried = List.filter (fun v -> not (inside v)) (List.rev !assigned) in
+    let read_in (v : var) (x : expr) = let found = ref false in iter_expr (fun y -> match y.e with Local w when w.vid = v.vid -> found := true | _ -> ()) x; !found in
+    let rec reads v (s : stmt) =
+      (match s.s with AugLocal (w, _, _) -> w.vid = v.vid | _ -> false) || List.exists (read_in v) (stmt_exprs s) || List.exists (List.exists (reads v)) (stmt_blocks s) in
+    (* given a value by each round, before any is read *)
+    let given (w : var) =
+      w.vid = v.vid
+      || let rec go = function
+          | s :: rest -> (match s.s with
+              | Assign (u, x) when u.vid = w.vid -> not (read_in w x)
+              | Unpack (us, x) when List.exists (fun (u : var) -> u.vid = w.vid) us -> not (read_in w x)
+              | Assign _ | AugLocal _ | Unpack _ | SetField _ | AugField _ | SetIndex _ | AugIndex _ | ExprStmt _ | Pass -> not (reads w s) && go rest
+              | _ -> false)
+          | [] -> false in
+        go body in
+    let place (v : var) = match outer { e = Local v; ty = v.vty; loc = Syntax.Ast.no_loc } with Some c -> c | None -> raise No in
+    let self = Option.bind self (fun c -> if plain_class c then Some (object_ c (id "this")) else None) in
+    let one kinds =
+      let st = state ~puts_wait:true fx m ~global ~outer:(fun x -> match x.e with Local w when List.exists (fun (u : var) -> u.vid = w.vid) !assigned -> None | _ -> outer x) ~most:200 ~kinds ~counted:0 in
+      attempt st (fun () ->
+          let quiet = [ line C.Break ] in
+          let env = { (around ?self ~counted:0 (fun _ _ -> quiet)) with leave = quiet } in
+          (* (what a name begins with, what it is given in the end: an int of 64 bits, which is a big one past 62) *)
+          let names = List.map (fun (v : var) ->
+              let into, machine = place v in
+              let n = fresh fx v.vname in
+              let fresh_ = given v in
+              let decl ty zero = line (C.Decl (ty, n, C.Eq zero)) in
+              let tested ty zero f = if fresh_ then [ decl ty zero ] else [ decl ty zero; line (C.Check (C.Un ("!", C.Call (id f, [ into; id n ])), line C.Break)) ] in
+              let plain ty zero = [ decl ty (if fresh_ then zero else into) ] in
+              let (kind : carried), first, last = match v.vty with
+                | TAny when st.ints && not fresh_ && List.exists (reads v) body -> `Num, tested "std::int64_t" (id "0") "snakehead::dyn::quick_small", C.Call (rt "box", [ C.Call (rt "Int", [ id n ]) ])
+                | TAny -> `Dyn, plain "snakehead::Any" (id "{}"), id n
+                | TInt when machine -> `Num, plain "std::int64_t" (id "0"), id n
+                | TInt -> `Num, tested "std::int64_t" (id "0") "snakehead::quick_int", C.Call (rt "Int", [ id n ])
+                | TFloat -> `Flo, plain "double" (id "0.0"), id n
+                | TBool -> `Boo, plain "bool" (id "false"), id n
+                | _ -> raise No in
+              (v, n, kind, first, line (C.ExprS (C.Bin ("=", into, last))), fresh_)) carried in
+          let k = fresh fx "i" and stop_ = fresh fx "end" in
+          let effects = ref [] in   (* what reads what a round changes, which is then not moved before the loop *)
+          let fields = ref false in
+          (* a round's end: the names' values, of the kind that each is carried as, and then all at once *)
+          let keep (before : env) (e : env) =
+            st.ends <- st.ends + 1;
+            let rec go e vs sets = match vs with
+              | [] ->
+                let sets = List.rev sets in
+                if e.stores <> [] then fields := true;
+                if e.puts <> [] then effects := item_readers @ !effects;
+                (match asks_length e with () -> () | exception No -> effects := length_readers @ !effects);
+                let set_fields = stored st e in
+                set_fields @ List.rev e.puts @ sets @ [ line C.Continue ]
+              | ((v : var), n, kind, _, _, _) :: vs ->
+                let set env c = go env vs (line (C.ExprS (C.Bin ("=", id n, c))) :: sets) in
+                match List.assoc_opt v.vid e.vars, (kind : carried) with
+                | None, _ -> raise No
+                | Some value, _ when (match List.assoc_opt v.vid before.vars with Some old -> old == value | None -> false) -> go e vs sets
+                | Some value, `Dyn -> set e (any st e value)
+                | Some value, `Num -> convert st e TInt value (fun e v -> match v with Num c -> set e c | _ -> raise No)
+                | Some value, `Flo -> convert st e TFloat value (fun e v -> match v with Flo c -> set e c | _ -> raise No)
+                | Some value, `Boo -> convert st e TBool value (fun e v -> match v with Boo c -> set e c | _ -> raise No) in
+            go e names [] in
+          (* the names as they are at the round's start. (A name that a round gives a value first has none.) *)
+          let rec current env vs next = match vs with
+            | [] -> next env
+            | (_, _, _, _, _, true) :: vs -> current env vs next
+            | ((v : var), n, kind, _, _, false) :: vs ->
+              let ty = match kind with `Num -> "std::int64_t" | `Flo -> "double" | `Boo -> "bool" | `Dyn -> "snakehead::Any" in
+              hold st env ty v.vname (id n) (fun env c ->
+                  let value = match kind with `Num -> Num c | `Flo -> Flo c | `Boo -> Boo c | `Dyn -> Dyn c in
+                  current { env with vars = (v.vid, value) :: env.vars } vs next) in
+          let element env next = match source with
+            (* (it begins at 0 or above: [first]) *)
+            | Counted -> hold st env "std::int64_t" v.vname (id k) (fun env c -> next (learn env c (Num (id "0"))) (Num c))
+            | Items (c, t) -> of_type st env v.vname t (dyn "quick_item" [ c; id k ]) next
+            | Looped c -> st.worth <- true; hold st env "snakehead::Any" v.vname (C.Call (C.Dot (c, "quick_item"), [ id k ])) (fun env c -> next env (Dyn c)) in
+          let round = current { env with out = Some (fun _ -> quiet) } names (fun env -> element { env with next = Some (keep env) } (fun env value -> run st { env with vars = (v.vid, value) :: env.vars } body)) in
+          let moved, round =
+            if !fields then ([], round)
+            else before_rounds ~leave:quiet ~out:quiet ~changed:(!effects @ k :: List.map (fun (_, n, _, _, _, _) -> n) names) round in
+          let first = List.concat_map (fun (_, _, _, first, _, _) -> first) names in
+          let always = List.filter_map (fun (_, _, _, _, set, fresh_) -> if fresh_ then None else Some set) names
+          and after_one = List.filter_map (fun (_, _, _, _, set, fresh_) -> if fresh_ then Some set else None) names in
+          [ line (C.Decl ("const std::int64_t", stop_, C.Eq (C.Call (rt "range_block_end", [ id at; stop; id "1" ])))) ]
+          @ (if source = Counted then [ line (C.Check (C.Bin ("<", id at, id "0"), line C.Break)) ] else [])
+          @ first
+          @ [ line (C.Decl ("std::int64_t", k, C.Eq (id at))) ]
+          @ moved
+          @ [ line (C.For ({ C.ftype = None; fvar = ""; fstart = id ""; fcond = C.Bin ("<", id k, id stop_); fstep = C.Post ("++", id k) }, round)) ]
+          @ always
+          @ (if after_one = [] then [] else [ line (C.If (C.Bin ("!=", id k, id at), after_one, [])) ])
+          @ [ line (C.ExprS (C.Bin ("=", id at, id k))); line (C.ExprS (C.Bin ("=", id more, C.Bin ("==", id k, id stop_)))); line C.Break ]) in
+    let ways = match one Floats with
+      | Some (st, _) as floats when st.numbers -> [ one Ints; floats; one Any_numbers ]
+      | _ -> [ one Any_numbers ] in
+    match List.filter_map Fun.id ways with
+    | [] -> None
+    | ways ->
+      uses_tests := true;
+      need "cstdint";
+      let depth = List.fold_left (fun n (st, _) -> max n st.depth) 0 ways in
+      let code = List.map (fun (_, code) -> line (C.While (C.Un ("!", id more), code))) ways in
+      let code = if depth = 0 then code else [ line (C.If (C.Call (rt "quick_room", [ id (string_of_int depth) ]), code, [])) ] in
+      let name = mark ^ more in
+      Hashtbl.replace codes name code;
+      let kept = List.filter_map (fun (v : var) -> if v.vty = TAny then Some (fst (place v)) else None) carried in
+      Some (line (C.ExprS (C.Bin ("=", id more, C.Call (id name, [])))), kept)
+  end
+let rounds fx m ~global ~outer ~self ~inside source v ~at ~stop ~more body =
+  try rounds fx m ~global ~outer ~self ~inside source v ~at ~stop ~more body with No -> None
 
 (* The body with the code in its places *)
 let rec put (b : C.stmt list) : C.stmt list =

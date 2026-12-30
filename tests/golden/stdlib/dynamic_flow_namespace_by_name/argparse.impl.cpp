@@ -3961,6 +3961,40 @@ Any HelpFormatter::_format_args(Any action, Any default_metavar)
                                     Int tmp_21 = py::dyn::to_int(tmp_20);
                                             SNK_DROP(tmp_20); SNK_CHECK(651);
                                     Int ZuZu651_26_to_1 = tmp_21;  SNK_KEEP(ZuZu651_26_to_1);
+                                    std::int64_t ZuZu651_26_quick_1 = 0;
+                                    std::int64_t ZuZu651_26_stop_1 = 0;
+                                    if (py::quick_int(ZuZu651_26_from_1, ZuZu651_26_quick_1) &&
+                                            py::quick_int(ZuZu651_26_to_1, ZuZu651_26_stop_1)) {
+                                                SNK_KEEP(ZuZu651_26_from_1, ZuZu651_26_to_1);
+                                        while (ZuZu651_26_quick_1 < ZuZu651_26_stop_1) {
+                                                    SNK_GC_POLL(651);
+                                            bool more_1 = false;
+                                            while (!more_1) {
+                                                const std::int64_t end_2 =
+                                                        py::range_block_end(ZuZu651_26_quick_1,
+                                                        ZuZu651_26_stop_1, 1);
+                                                if (ZuZu651_26_quick_1 < 0)
+                                                    break;
+                                                std::int64_t i_2 = ZuZu651_26_quick_1;
+                                                if (!py::dyn::quick_changing(comp)) {
+                                                    break;
+                                                }
+                                                for (; i_2 < end_2; i_2++) {
+                                                    const std::int64_t tmp_23 = i_2;
+                                                    py::dyn::quick_append(comp, py::box(str("%s")));
+                                                    continue;
+                                                }
+                                                ZuZu651_26_quick_1 = i_2;
+                                                more_1 = i_2 == end_2;
+                                                break;
+                                            }
+                                            if (!more_1)
+                                                break;
+                                        }
+                                        ZuZu651_26_from_1 = Int(ZuZu651_26_quick_1);
+                                                SNK_KEEP(ZuZu651_26_from_1);
+                                    } else {  SNK_KEEP(ZuZu651_26_from_1, ZuZu651_26_to_1);
+                                    }
                                     std::int64_t ZuZu651_26_a_1 = 0;
                                     std::int64_t ZuZu651_26_b_1 = 0;
                                     bool ZuZu651_26_cut_1 = false;
@@ -4004,11 +4038,11 @@ Any HelpFormatter::_format_args(Any action, Any default_metavar)
                                 // L654: result = _join(' ', formats) % get_metavar(action.nargs)
                                 Any _join_1 = argparse::_join(py::box(str(" ")), formats);
                                         SNK_KEEP(_join_1); SNK_CHECK_GC(654);
-                                Any tmp_22 = py::dyn::is_a<Action>(action)
+                                Any tmp_24 = py::dyn::is_a<Action>(action)
                                         ? py::dyn::as_a<Action>(action)->nargs
                                         : py::dyn::getattr(site_nargs_9, action);  SNK_CHECK(654);
-                                Any tmp_23 = py::dyn::call(get_metavar, {tmp_22});  SNK_CHECK(654);
-                                result = py::dyn::mod(_join_1, tmp_23);
+                                Any tmp_25 = py::dyn::call(get_metavar, {tmp_24});  SNK_CHECK(654);
+                                result = py::dyn::mod(_join_1, tmp_25);
                                         SNK_KEEP(result); SNK_DROP(_join_1); SNK_CHECK(654);
                             }
                         }
@@ -8040,7 +8074,7 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
                     (str) tmp_6, (::snk::io::TextIOWrapper*) tmp_7,
                     (::snk::io::TextIOWrapper*) _dyn_as_2337_59, (Any) _dyn_arg_line_2339_24,
                     (py::dyn::Loop) loop_2, (Any) _dyn_arg_2340_28, (py::dyn::Loop) loop_3,
-                    (Any) argument, (Any) arg_1, (Any) arg_2);
+                    (Any) argument, (Any) arg_3, (Any) arg_4);
     new_arg_strings = py::box(list<Any>::to_fill());  SNK_KEEP(new_arg_strings); SNK_GC();
     Any _dyn_arg_string_2326_8;  SNK_KEEP(_dyn_arg_string_2326_8);
     // L2326: for arg_string in arg_strings:
@@ -8146,6 +8180,39 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
                         //            arg_strings.append(arg)
                         py::dyn::Loop loop_3 = py::dyn::loop(convert_arg_line_to_args(arg_line));
                                 SNK_KEEP(loop_3); SNK_CHECK(2340);
+                        std::int64_t at_1 = 0;
+                        while (at_1 < loop_3.quick_size()) {  SNK_GC_POLL(2340);
+                            bool more_1 = false;
+                            while (!more_1) {
+                                const std::int64_t end_2 =
+                                        py::range_block_end(at_1, loop_3.quick_size(), 1);
+                                Any arg_2 = {};
+                                Any _dyn_arg_2340_28_3 = {};
+                                std::int64_t i_2 = at_1;
+                                if (!py::dyn::quick_changing(arg_strings)) {
+                                    break;
+                                }
+                                for (; i_2 < end_2; i_2++) {
+                                    const Any _dyn_arg_2340_28_4 = loop_3.quick_item(i_2);
+                                    py::dyn::quick_append(arg_strings, _dyn_arg_2340_28_4);
+                                    arg_2 = _dyn_arg_2340_28_4;
+                                    _dyn_arg_2340_28_3 = _dyn_arg_2340_28_4;
+                                    continue;
+                                }
+                                if (i_2 != at_1) {
+                                    arg = arg_2;
+                                    _dyn_arg_2340_28 = _dyn_arg_2340_28_3;
+                                }
+                                at_1 = i_2;
+                                more_1 = i_2 == end_2;
+                                break;
+                            }
+                            arg = Any(arg);  SNK_KEEP(arg);
+                            _dyn_arg_2340_28 = Any(_dyn_arg_2340_28);  SNK_KEEP(_dyn_arg_2340_28);
+                            if (!more_1)
+                                break;
+                        }
+                        loop_3.quick_to(at_1);
                         while (loop_3.next(_dyn_arg_2340_28)) {
                                     SNK_KEEP(_dyn_arg_2340_28); SNK_GC_POLL(2340);
                             arg = _dyn_arg_2340_28;  SNK_KEEP(arg);
@@ -8167,11 +8234,11 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
                 Any argument = Any();  SNK_KEEP(argument);
                 str tmp_10 = py::exception_own_str(err);  SNK_CHECK(2345);
                 Any message = py::box(tmp_10);
-                Any arg_1 = argument;  SNK_KEEP(arg_1); SNK_DROP(argument);
-                Any arg_2 = message;  SNK_KEEP(arg_2);
+                Any arg_3 = argument;  SNK_KEEP(arg_3); SNK_DROP(argument);
+                Any arg_4 = message;  SNK_KEEP(arg_4);
                 ArgumentError* argumenterror_1 =
-                        py::init_rooted(py::exception_new(py::make<ArgumentError>(), py::box(arg_1),
-                        py::box(arg_2)), arg_1, arg_2);  SNK_DROP(arg_1, arg_2); SNK_CHECK(2345);
+                        py::init_rooted(py::exception_new(py::make<ArgumentError>(), py::box(arg_3),
+                        py::box(arg_4)), arg_3, arg_4);  SNK_DROP(arg_3, arg_4); SNK_CHECK(2345);
                 SNK_RAISE(argumenterror_1, 2345);
             } SNK_END_TRY
         }
@@ -11021,6 +11088,56 @@ Any _attributes(AttributeHolder_* obj)
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(104);
     Any tmp_3 = py::dyn::callmethod(site_items_1, tmp_2, {});  SNK_DROP(tmp_2); SNK_CHECK(104);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(104);
+    std::int64_t at_1 = 0;
+    while (at_1 < loop_1.quick_size()) {  SNK_GC_POLL(104);
+        bool more_1 = false;
+        while (!more_1) {
+            const std::int64_t end_2 = py::range_block_end(at_1, loop_1.quick_size(), 1);
+            Any name_2 = {};
+            Any value_2 = {};
+            Any item104 = {};
+            std::int64_t i_2 = at_1;
+            if (!py::dyn::quick_changing(found)) {
+                break;
+            }
+            const std::int64_t size_4 = py::dyn::quick_length_of(found);
+            for (; i_2 < end_2; i_2++) {
+                const Any item104_2 = loop_1.quick_item(i_2);
+                std::int64_t size_3 = 0;
+                if (!py::dyn::quick_length(item104_2, size_3))
+                    break;
+                if (size_3 != 2)
+                    break;
+                const Any part_3 = py::dyn::quick_part(item104_2, 0);
+                const Any part_4 = py::dyn::quick_part(item104_2, 1);
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(part_3, n_2))
+                    break;
+                std::int64_t at_3 = 0;
+                if (!py::quick_index(n_2, size_4, at_3))
+                    break;
+                py::dyn::quick_put(found, at_3, part_4);
+                name_2 = part_3;
+                value_2 = part_4;
+                item104 = item104_2;
+                continue;
+            }
+            if (i_2 != at_1) {
+                name = name_2;
+                value = value_2;
+                item104_8 = item104;
+            }
+            at_1 = i_2;
+            more_1 = i_2 == end_2;
+            break;
+        }
+        name = Any(name);  SNK_KEEP(name);
+        value = Any(value);  SNK_KEEP(value);
+        item104_8 = Any(item104_8);  SNK_KEEP(item104_8);
+        if (!more_1)
+            break;
+    }
+    loop_1.quick_to(at_1);
     while (loop_1.next(item104_8)) {  SNK_KEEP(item104_8); SNK_GC_POLL(104);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item104_8, 2));  SNK_KEEP(held);
         auto& [_dyn_name_104_4, _dyn_value_104_4] = held;  SNK_CHECK(104);
