@@ -122,17 +122,17 @@ SNK_SMALL Optional<str> early(Int n)
 }
 
 // L52: def always(n):
-Optional<Int> always(Int n)
+Int always(Int n)
 {
-    SNK_DEF("always", 52, Optional<Int>);
+    SNK_DEF("always", 52, Int);
 
-    while (1 != 0) {  SNK_POLL(53);
+    while (true) {  SNK_POLL(53);
         n += 1;  SNK_GC_BIG_WITH(n, n);
-        if (n > 5) {  SNK_GC_WITH(n);
-            return Optional<Int>{py::some, n};
+        if (n > 5) {
+            return n;
         }
     }
-    return Optional<Int>{py::nothing};
+    py::unreachable();  SNK_GC();
 }
 
 // dynamic_reached_end.py's top, which the initialisation runs.
@@ -144,7 +144,7 @@ void snk_h_top()
             (Optional<Int>) first_1, (Optional<Int>) first_2, (Optional<Int>) first_3,
             (Optional<str>) early_1, (Optional<str>) early_2, (Optional<str>) early_3,
             (Node*) find_1, (Node*) find_2, (Optional<Int>) number_1, (Optional<Int>) number_2,
-            (Optional<Int>) always_1, (Optional<Int>) first_4, (str) tmp_1);
+            (Int) always_1, (Optional<Int>) first_4, (str) tmp_1);
 
     py::stack<Reader> reader_obj;  SNK_KEEP(reader_obj);
     py::stack<Reader> reader_obj_1;  SNK_KEEP(reader_obj_1);
@@ -195,10 +195,8 @@ void snk_h_top()
     py::print(dynamic_reached_end::union_text_(number_1),
             dynamic_reached_end::union_text_(number_2));  SNK_CHECK_GC(70);
     // L71: print(always(2) + 1)
-    Optional<Int> always_1 = dynamic_reached_end::always(2);  SNK_KEEP(always_1); SNK_CHECK(71);
-    SNK_REQUIRE(py::not_none_or(always_1,
-            "unsupported operand type(s) for +: 'NoneType' and 'int'"), 71);  SNK_GC();
-    py::print(py::not_none(always_1) + 1);  SNK_CHECK_GC(71);
+    Int always_1 = dynamic_reached_end::always(2);  SNK_KEEP(always_1); SNK_CHECK(71);
+    py::print(always_1 + 1);  SNK_CHECK_GC(71);
     SNK_TRY {
         // L73: print(first([1], 2) + 1)
         Optional<Int> first_4 = dynamic_reached_end::first<Int>(list<Int>{1},

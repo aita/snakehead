@@ -8,5 +8,5 @@ Reader.__init__: noraise; noalloc
 Reader.number: noraise; may allocate: line 44 makes an int that has no range (`int(self.text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Reader.__bool__: noraise; noalloc
 always: noraise; may allocate: line 54 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-$init: may raise MemoryError, OverflowError, TypeError; may allocate: line 59 calls name, which allocates a str (line 8)
-$start: may raise MemoryError, OverflowError, TypeError; may allocate: line 59 calls $init, which calls name, which allocates a str (line 8)
+$init: may raise MemoryError, OverflowError; may allocate: line 59 calls name, which allocates a str (line 8)
+$start: may raise MemoryError, OverflowError; may allocate: line 59 calls $init, which calls name, which allocates a str (line 8)

@@ -1,0 +1,31 @@
+snakehead-sourcemap 1
+file while_one.cppm while_one.py
+file while_one.impl.cpp while_one.py
+25 5 def past(n: int) -> int:
+29 6 while 1:
+30 7 n += 1
+31 8 if n > 3:
+32 9 return n
+f 26 36 5 past
+39 12 def halved(n: int) -> int:
+43 13 while 0x10:
+45 14 if n % 2:
+46 15 break
+49 16 n //= 2
+51 13 while 0x10:
+52 18 print("never here")
+54 19 return n
+f 40 55 12 halved
+58 22 def bound() -> str:
+63 23 while 2:
+64 24 word = "bound in the loop"
+65 25 break
+67 26 return word
+f 59 68 22 bound
+71 29 def never() -> str:
+75 30 while 0:
+76 31 print("never here")
+78 33 return "not run"
+f 72 79 29 never
+82 36 print(past(1), halved(24), bound(), never())
+f 83 93 1 <module>

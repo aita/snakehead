@@ -2647,7 +2647,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                     (str) item_3, (str) item_4, (::snk::re::Match<str>*) match_1, (Any) tmp_20,
                     (Any) tmp_21, (Any) tmp_26, (Any) tmp_28, (str) item_6, (Int) tmp_33,
                     (str) item_8, (Int) tmp_36, (Any) tmp_38);
-    while (1 != 0) {
+    while (true) {
         token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
                 ? py::dyn::as_a<Tokens_>(tokens)->next()
                 : py::dyn::callmethod(site_next_1, tokens, {});  SNK_KEEP(token); SNK_CHECK(304);
