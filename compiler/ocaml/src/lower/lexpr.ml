@@ -471,6 +471,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   let op, rest = match String.index_opt spec ':' with
     | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
     | None -> (spec, "") in
+  let held name = match typed with Some (t, x) :: _ -> Known_classes.held t name x | _ -> None in
   let number () = match List.assoc_opt op Semantic.Dynamic.ops with
     | Some id -> C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id)
     | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" line op) in
@@ -486,6 +487,9 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
+  | ("len" | "truth"), _, [ _ ] when held (if op = "len" then "__len__" else "__bool__") <> None && (op = "len" || held "__len__" <> None) ->
+    let n = C.Call (C.Id "snakehead::len", [ Option.get (held "__len__") ]) in
+    if op = "len" then (n, TInt) else (C.Bin ("!=", n, C.Id "0"), TBool)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)
   | "neg", _, _ -> (f "neg" xs, TAny)
@@ -2656,6 +2660,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
   | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order
+  (* the length of an object below list, or its truth: of the list it holds *)
+  | Builtin { bk = Dyn ("len" | "truth"); _ } when (match args with [ x ] -> boxed_here x && Known_classes.held (unboxed x).ty "__len__" (C.Id "") <> None | _ -> false) ->
+    lcall_k fx sx ~top e callee [ unboxed (List.hd args) ] order
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order

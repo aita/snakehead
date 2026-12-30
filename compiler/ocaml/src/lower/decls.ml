@@ -364,6 +364,9 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
    one writes none: a call passes every argument, so they only tell the reader. *)
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
+(* A literal or a variable of the module's, as the quick way through a function reads it *)
+let quick_name fx (x : expr) = match Lexpr.lexpr_k fx top_sx x with [], c, _ -> Some c | _ -> None
+
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
@@ -373,7 +376,9 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let room = if !Lctx.init_of <> None then 0 else Semantic.Effects.frame_bytes f.fsig.params f.body in
   let body = with_frame ~hidden ~room ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(ret_cty f.fsig.ret) body in
-  let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
+  let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || f.fast.type_params <> [] then []
+    else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
+  let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ quick @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = ret_cty f.fsig.ret;
             name = func_decl_cpp f;
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
@@ -834,6 +839,9 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || (me.mname = "__enter__" && not !Syntax.Threads.on))
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~room:(Semantic.Effects.frame_bytes me.msig.params me.mbody) ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let quick = if is_exit || me.mast.type_params <> [] then []
+    else Twin.before fx m ~global:(quick_name fx) ~self:(Some c) ~static:(static_member me) ~counts:(Semantic.Effects.counts_meth me) ~recursive:(Semantic.Effects.is_recursive_meth me) me.msig me.mbody in
+  let body = quick @ body in
   let body = trace_entry (m.mod_name ^ ":" ^ c.cname ^ "." ^ me.mname) (Some (if c.value then "nullptr" else "this")) (if is_exit then [] else me.msig.params) @ body in
   (* (a name that a local has too is written this->x, Lexpr.self_member; the constants of the class are no fields) *)
   let fields =

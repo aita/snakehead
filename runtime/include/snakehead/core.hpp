@@ -588,6 +588,41 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
+// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
+#define SNAKEHEAD_ITEMS_INSIDE 1
+template <class T>
+    requires(!detail::has_init<T>)
+T* make_larger(std::size_t more)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, sizeof(T) + more);
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::fill_unset(p, sizeof(T));
+#endif
+    Object* base = detail::typed_cell<T>(p);
+    detail::adopt(heap, p, base);
+    T* o = detail::construct_typed<T>(heap, p);
+    if (static_cast<Object*>(o) != base) [[unlikely]]
+        object_layout_fatal();
+    return o;
+}
+#endif
+
+// An object that the quick way through a function computed the fields of (compiler/ocaml/src/lower/twin.ml): what its __init__ would
+// have set, and nothing else. Nothing is collected before it is returned.
+template <class T, auto... Fields, class... Args>
+SNAKEHEAD_INLINE T* quick_made(const Args&... values)
+{
+    T* o;
+    if constexpr (detail::has_init<T>)
+        o = make<T>().object;
+    else
+        o = make<T>();
+    ((o->*Fields = values), ...);
+    return o;
+}
+
 // The class T itself, as the object its static and class methods run on when they are called on
 // the class (`C.m()`): one for the class, of static storage, that no __init__ ever ran on. They
 // read its type alone (`cls` is its class, a virtual call goes to T's own method), and its
@@ -1942,9 +1977,21 @@ public:
     // the block shaded, where another's storage was taken in (swap) while a mark is under way
     void shade_buffer() const { snakehead::gc::shade(the_block()); }
 
-    // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
-    void swap(HeapVec& other) noexcept
+    // The elements' place is in the object that has this, right after it, until it grows (list<T>::with_room): no block, then
+    void start_inside(T* place, std::size_t room) noexcept
     {
+        data_ = place;
+        capacity_ = room;
+    }
+
+    // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
+    void swap(HeapVec& other)
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        for (HeapVec* const v : {this, &other})
+            if (v->buffer_ == nullptr && v->data_ != nullptr)
+                v->grow(v->capacity_);
+#endif
         if constexpr (hides) {
             T* const data = data_;
             T* const others = other.data_;

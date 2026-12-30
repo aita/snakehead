@@ -23,6 +23,8 @@ let start ~(vars_of : module_ -> var list) (p : program) =
 
 (* Where more families of classes than this have the name, the place asks for none *)
 let most = 3
+(* ... whose methods of the name are called: a class's few kinds each have their own *)
+let most_called = 6
 
 let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> []
 let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subclasses
@@ -36,7 +38,7 @@ let has (c : cls) name =
 
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
-let families name =
+let families ?(most = most) name =
   let all = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c -> Some (m, c) | _ -> None) m.items) !program in
   let first = List.filter (fun (_, c) -> has c name && not (List.exists (fun b -> has b name) (above c))) all in
   if List.length first > most then None
@@ -107,8 +109,8 @@ let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
   | _ -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::as_a<%s>" (cls_cpp c)), [ o ])
 
 (* what [does] gives for each family, asked for in turn, those of one class first; [general] for any other value *)
-let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
-  match if asks o then families name else None with
+let choose ?most ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
+  match if asks o then families ?most name else None with
   | None -> general
   | Some cs ->
     (* (of an object whose class is known, those that it may be of) *)
@@ -163,7 +165,7 @@ let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general
   if String.starts_with ~prefix:"__" name then general
   else
     let general = skipped ~of_ o name (List.length args) general in
-    choose ~of_ ~plainly:true o name general (fun c self ->
+    choose ~most:most_called ~of_ ~plainly:true o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
@@ -226,3 +228,14 @@ let bump (o : C.expr) (k : C.expr) (v : C.expr) (general : C.expr) =
                       C.Call (C.Arrow (as_class ~of_:TAny c o, Semantic.Names.cpp "_snk_bump"), [ k; v ]), rest)
             | _ -> rest) rest m.items) general !program
   | _ -> general
+
+(* Of an object below list (stdlib/_dyn_bases.py), where no class it may be of has the special method [name] of its own: the list it
+   holds, which that method asks *)
+let held (t : ty) name (x : C.expr) =
+  match t with
+  | TClass c when Hashtbl.length Semantic.Types.dynamic_mods > 0 && not (Syntax.Threads.atomic_fields ()) ->
+    let is_base (b : cls) = b.cmod = "_dyn_bases" && b.cname = "ListObject" in
+    let own (d : cls) = is_base d || not (has d name) in
+    if List.exists is_base (c :: above c) && List.for_all own ((c :: above c) @ below c) then Some (C.Call (C.Arrow (x, Semantic.Names.cpp "_snk_held"), []))
+    else None
+  | _ -> None

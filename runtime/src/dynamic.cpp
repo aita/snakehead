@@ -9751,6 +9751,20 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
 }
 }  // namespace
 
+bool quick_same(const Any& a, const Any& b, bool& out)
+{
+    const auto plain = [](const Any& x) {
+        return x.is_none() || x.type() == &bool_type || x.type() == &StrObject::descriptor || (x.type() == &int_type && x.int_value().is_small()) || x.type() == &float_type;
+    };
+    if (!plain(a) || !plain(b) || (is_num(a) && is_num(b)))   // (a bool and an int: the general way)
+        return false;
+    if (a.type() != b.type())
+        out = false;
+    else
+        out = a.is_none() || str_of(a).view() == str_of(b).view();
+    return true;
+}
+
 [[gnu::noinline]] Any arith_rest(Op op, Any a, Any b);
 Any arith(Op op, Any a, Any b)
 {
