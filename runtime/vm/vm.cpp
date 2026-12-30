@@ -1101,6 +1101,10 @@ struct Image {
     Func* entry = nullptr;
     std::vector<std::uint32_t> trefs;    // a tuple type's entry in tuple_shapes, by type index
     std::vector<QSlot*> qslots;   // the quickened instructions' slots (QDYN's word)
+#if SNAKEHEAD_VM_JIT
+    const std::uint8_t* bytes = nullptr;   // as the file had it (jit/mir.inc)
+    std::size_t nbytes = 0;
+#endif
     // the source lines a traceback shows, where the image is (open point 10): each record a
     // file's name, a line's number and its text
     const std::uint8_t* src = nullptr;
@@ -6256,6 +6260,10 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     snakehead::dyn::enum_member_value = enum_value_read;
     [[maybe_unused]] const std::uint16_t form = r.u16();
     auto* im = new Image;
+#if SNAKEHEAD_VM_JIT
+    im->bytes = bytes;
+    im->nbytes = size;
+#endif
 #if SNAKEHEAD_VM_LOADING
     im->loaded = form == 1;
 #endif

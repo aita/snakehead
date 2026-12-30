@@ -128,6 +128,30 @@ extern "C" {
     + fast_compared("eq", "eq")
     + fast_compared("lt", "lt_s")
     + """
+// an int that an Any's word can hold: 48 bits
+#[pure]
+pub op try_short(a: py::int) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return a, 1; }
+    if ge_u(add(x, 281474976710656), 562949953421312) { return a, 1; }
+    return a, 0;
+}
+
+// a % b and a // b where b is a power of two: `mask` is its word less one, `by` its place
+#[pure]
+pub op try_mod_mask(a: py::int, mask: i64) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return a, 1; }
+    return reinterpret::<py::int>(and(x, mask)), 0;
+}
+
+#[pure]
+pub op try_floordiv_shift(a: py::int, by: i64) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return a, 1; }
+    return reinterpret::<py::int>(and(ashr(x, by), -2)), 0;
+}
+
 #[pure]
 pub op fast_to_f64(a: py::int) -> f64 { stof::<f64>(ashr(reinterpret::<i64>(a), 1)) }
 """

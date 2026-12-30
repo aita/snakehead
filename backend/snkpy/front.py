@@ -23,7 +23,7 @@ What is made is held in numbers (`flat.py`). `translate` gives a module in the n
 from __future__ import annotations
 
 from snkbe.bits import wrap
-from snkbe.flat import FLOAT, MADE, Flat, Kit, unflatten
+from snkbe.flat import FLOAT, INT, MADE, Flat, Kit, unflatten
 from snkbe.ir import Function, Generic, Inst, Module, Value
 from snkbe.layout import DataLayout
 from snkbe import shape as shapes
@@ -127,6 +127,7 @@ class Front(Code):
         self.image = kinds.image
         self.flow = Flow(kinds.image, func, kinds.image.signatures)  # what the instructions that are the same for both forms give
         self.seen: dict[int, list[str]] = {}  # by pc and operand: the kinds of value a run recorded
+        self.versions = 0  # of a block at most, if that is said
         self.recording = -1  # the function's number, where the general form records
         self.guarded = guarded
         self.whole = entry < 0  # entered as it is called; else at a pc, `regs` being what the registers hold there
@@ -587,7 +588,7 @@ class Front(Code):
                     return -1
                 have[i] = now
                 return i
-        if len(have) < (VERSIONS if self.seen else 1):
+        if len(have) < (self.versions if self.versions else VERSIONS if self.seen else 1):
             have.append(want)
             return len(have) - 1
         old = have[-1]
@@ -750,6 +751,12 @@ class Front(Code):
 
     def tried(self, name: str, args: list[int], small: bool = False) -> int:
         """An op of ints with one result; the guarded form has only its usual case. `small`: they are known to be small ints."""
+        if self.guarded and not self.named and (name == "py::int::mod" or name == "py::int::floordiv"):
+            n = self.b.num[self.b.find(args[1])] if self.b.what[self.b.find(args[1])] == INT else 0
+            if n > 1 and n & (n - 1) == 0:  # (the word of a power of two)
+                if name == "py::int::mod":
+                    return self.tested("py::int::try_mod_mask", [args[0], self.b.number(T_I64, n - 1)])[0]
+                return self.tested("py::int::try_floordiv_shift", [args[0], self.b.number(T_I64, n.bit_length() - 2)])[0]
         if self.guarded:
             home, _, word = name.rpartition("::")
             if small:
