@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: [Proposed] for 0.5, nothing built** (2026-12-30). The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
-kept; libraries can be built beforehand; when the C++ is generated is to be looked at. The rest is a proposal, and section 11 lists what the owner has to decide.
+**Status: decided by the owner for 0.5 in the seven points of section 11, nothing built** (2026-12-30). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
+kept; libraries can be built beforehand; when the C++ is generated is to be looked at.
 Marks: **measured** (here, section 2, or on the page linked), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
 It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), inference across a border (SC 6) and the test that
@@ -168,7 +168,7 @@ all the same, so that a reader refuses with a reason (`--explain`), and because 
 | ... another configuration | the user's compiler | at the first use | the cache | the same |
 | **a user's or a third party's package** | the user's compiler | at the first use, or by a command after `pip install` | the cache | the same, and objects if asked for |
 
-- **One command**, `snakehead prebuild [NAME...]` (the name is open): builds whole units, all of the packages on the project's paths where no name is given; `--objects` for this project's toolchain and profile too. For CI images, installers, an editor at its start. Without it everything still happens, at the first use.
+- **One command**, `snakehead prebuild [NAME...]`: builds whole units, all of the packages on the project's paths where no name is given; `--objects` for this project's toolchain and profile too. For CI images, installers, an editor at its start. Without it everything still happens, at the first use.
 - **A library is checked whole**, not by what a program reaches. An error in a function that nobody calls is kept as `failed` and given by the final pass if it is reached. `prebuild` prints them: an author wants to see them, and nobody sees them today.
 - **A package comes as source**, as SC 12.6 has it. Files made by a third party are not read (section 4), and would be of one version of the compiler anyway. A wheel with a unit in it is possible once the verifier of H2 is there; nothing here shuts it out.
 - **Size**: some 12 MB for the whole library's H2 in one configuration (from 2.2's bytes a line, by `Marshal`), so *est.* 30 MB for two with shapes, facts and indexes, before compression (`re`'s JSON packs to a seventh). To be measured in step 2, and a reason to ship two configurations and not ten.
@@ -207,7 +207,7 @@ Three times are possible:
 | generic code | templates in headers in every case | the same | the same |
 | other back ends (VM, MIR ahead of time) | the kept C++ is of no use | start from H2 | start from H2 |
 
-**Proposed: C.** In words:
+**Decided: C.** In words:
 
 1. **A library's build ends at H2**, for everyone. This is what `check`, the editor, the VM, release and later MIR need, and what is the same on all machines.
 2. **Dev** makes a unit's C++ and objects as if nothing were known of its users (SC, O), so they are one text for one key: the unit's H2, the shapes it uses, toolchain and options. They go to the shared cache, where standard modules' objects are now. They are made at the first use, or by `prebuild --objects`.
@@ -253,10 +253,10 @@ Each is measured before the next begins, and each can be the last. The order dif
 
 | | step | passes when | waits for |
 |---|---|---|---|
-| **0** | **The two costs of 2.3.** `check` compares with `ast` only the program's own files, or only on demand; `check_init_order` works on what each function reads and binds, collected once | the same errors and warnings on all programs of `tests/hir_same_test.py` (5,046; on `claude/05-hir-check`) and `tests/cycles`; `check` of the wide program: 100 modules under 0.45 s, 400 under 5 s; the time grows no faster than the analyses | nothing; can go into 0.4 |
+| **0** | **The two costs of 2.3.** `check` compares with `ast` only the program's own files, or only on demand; `check_init_order` works on what each function reads and binds, collected once | the same errors and warnings on all programs of `tests/hir_same_test.py` (5,046; on `claude/05-hir-check`) and `tests/cycles`; `check` of the wide program: 100 modules under 0.45 s, 400 under 5 s; the time grows no faster than the analyses | nothing; in 0.5, not in 0.4.0 (decided) |
 | **1** | **The standard library with open borders, kept in memory.** Its units are checked whole, once in a process, and stay between inference's loads. The unit's result may rest on nothing of the program (SC 5); what it rests on now is listed and gets its remedy | the programs' output, errors and warnings as before on the whole test set; each of the library's units gives **the same H2 in two processes with different programs**, compared as JSON; the 69 dynamic programs in under half of the 22 s | `hir-check` stages 1 to 3 in 0.5 |
 | **2** | **The format**: written, read back, references between units by name, numbers moved, the fields of section 3 sorted | writing, reading and writing again gives the same bytes, for every unit of the library and of the tests; a program checked from read units has the same H2 as from sources; a constructor, a field or an option that nobody sorted fails the build; `re` read in 20 ms; a damaged or cut file is a miss | 1 |
-| **3** | **The library shipped**, two configurations, and other ones in the cache | `check` with `re` under 0.1 s and `pathlib` under 0.12 s on this machine; a source of the library changed, or another compiler, makes it again (tested by changing each part of the key); a read-only installation, and two processes at once, work; the size in the package is stated | 2; the owner's word on size |
+| **3** | **The library shipped**, two configurations, and other ones in the cache | `check` with `re` under 0.1 s and `pathlib` under 0.12 s on this machine; a source of the library changed, or another compiler, makes it again (tested by changing each part of the key); a read-only installation, and two processes at once, work; the size in the package is stated | 2 |
 | **4** | **Its C++ once for dev** (section 7, C) | over the 176 programs of 2.4, **one text for each module and key**; the second program with `re` spends under 0.3 s in the compiler; dev's run time on are-we-fast-yet no more than 10% worse; release's C++ byte for byte what it was | 1, 3 |
 | **5** | **The program's own units and third-party packages**: keys, the final pass, failed units, kept warnings, `prebuild` | SC 11's test, all four parts, with a random row of edits; every part of the key left out on purpose is found by it; the edit of one body at 100 modules: front end under 0.15 s | 2; SC 12.1 and 12.2 decided |
 | **6** | **Release from kept H2** | the same C++ as from sources, byte for byte | 5 |
@@ -267,17 +267,19 @@ in two processes is there for that, and it is why step 1 has no file: a fault is
 
 **With the compiler's move to Python**: steps 1 and 2 touch what is translated. Step 0 is free of it. SC 12.3 asks which compiler gets this first; as `python_of_ocaml` now translates the OCaml (`hir-check.md`, stage 5), what is made in OCaml arrives in Python by itself, so: OCaml, and within what the translator takes.
 
-## 11. To decide by the owner
+## 11. Decided
 
-1. **When the C++ is made**: C, mixed (proposed); A; or B. It is wanted before step 4, not before.
-2. **Dev may run slower across a library's border**, for objects that all programs share: is 10% the limit, as step 4 has it?
-3. **What Snakehead ships**: the library's units for two configurations, *est.* 30 MB before compression (proposed), or none, and the first use makes them in some seconds.
-4. **Third-party packages as source only**, built on the user's machine (proposed, as SC 12.6), or units inside wheels, which first needs the verifier of H2.
-5. **A command to build beforehand**, and its name: `snakehead prebuild` (proposed).
-6. **`check` without the comparison with CPython's `ast`** by default (proposed), and step 0 as a whole in 0.4 rather than 0.5.
-7. **`app.exports`**: whether plug-in authors shall get the program's types in 0.5, for errors alone (proposed), or this waits.
+By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「OK。」 to the question whether to go as recommended here, with step 0 in 0.5.
 
-From SC, still open and needed before step 5: an unhinted public class (12.1), and the directory as the unit (12.2).
+1. **When the C++ is made**: mixed (C of section 7). A library's build ends at H2; dev's C++ and objects are made once for each toolchain and shared; release makes its own from the whole program.
+2. **Dev may run slower across a library's border** for that, by 10% at most, as step 4 tests it.
+3. **Snakehead ships the standard library's units**, for two configurations, *est.* 30 MB before compression.
+4. **Third-party packages come as source** and are built on the user's machine, as SC 12.6 has it. Units inside wheels are not planned; they would first need the verifier of H2.
+5. **A command to build beforehand**: `snakehead prebuild`.
+6. **`check` does not compare with CPython's `ast` by default.** Step 0 as a whole goes into 0.5, not into 0.4.0.
+7. **`app.exports` in 0.5, for errors alone**: section 8's first use.
+
+**Open**, and needed before step 5: from SC, an unhinted public class (12.1) and the directory as the unit (12.2). How options are sorted, and whether a type that inference found for an unhinted public name is part of the shape, also depends on `types-and-options.md` (`claude/05-types-design`, in work).
 
 ## 12. What is not known
 
