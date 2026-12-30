@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: [Proposed], but for one point: the HIR is H1 and H2, decided by the owner** (2026-12-30; section 8). Nothing is built. The owner, on design C of [bytecode-aot.md](bytecode-aot.md) (6.4), one rich form of bytecode from which the VM's image is made: 「Cは良さそうだがやるならIRの階層を見直したい」, C looks good, but if it is done the layers are to be looked at again.
+**Status: decided by the owner** (2026-12-30; section 8), L2 with a trial against L1 (section 7, step 5). Nothing is built. The details that section 8 does not name are **[Proposed]**. The owner, on design C of [bytecode-aot.md](bytecode-aot.md) (6.4), one rich form of bytecode from which the VM's image is made: 「Cは良さそうだがやるならIRの階層を見直したい」, C looks good, but if it is done the layers are to be looked at again.
 
 **Names.** 「HIR は H1 と H2 にする」: the HIR is H1 and H2 and nothing else. What `hir-check.md` calls H3, lowered for C++, is **CppIR**: data between H2 and the C++ tree, of the way out to C++, and no HIR. Whether it is a tree or tables is that part's own choice.
 
@@ -13,7 +13,7 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
 
 - **With all that is planned there would be nine forms** of a program. One of them need not be made, the rich bytecode as a file. One, H3, is no form of the HIR but the C++ way's own business, CppIR. Two more, MIR with `py`'s macros and without, are one form in two stages.
 - **The largest thing done more than once is taking the tree apart**: evaluation order, `finally`, `with`, comprehensions, generators, conditions into jumps. The VM's generator does it, and MIR's front end from the HIR would do it again. (C++ has statements of its own and needs it only in part.)
-- **I recommend to do that once, in memory** (L2): H2, the typed tree, becomes a flat list of instructions, *the flat form*, with the facts of the analyses beside them. The VM's image and MIR are both made from it. It is what is good in C, one form and one generator, without what made C dear: a file format, claims with a
+- **Decided: that is done once, in memory** (L2): H2, the typed tree, becomes a flat list of instructions, *the flat form*, with the facts of the analyses beside them. The VM's image and MIR are both made from it. It is what is good in C, one form and one generator, without what made C dear: a file format, claims with a
   check, analyses written again.
 - **It begins with a step that pays by itself and risks little**: the generator's own code buffer becomes that form, with every image the same byte for byte. The inlining for the VM waits for just that.
 - **C stays one step away**: to write the flat form to a file, with the check, if images without source are ever to be compiled.
@@ -116,7 +116,7 @@ written. If one expansion turns out to be wanted by the flat form as well, it is
 |---|---|---|---|
 | **L0** | leave it: H1, H2 with C++'s marks in it, two ways out of it, and a third from the HIR to MIR | nothing to move; the checker's move goes on | the tree is taken apart twice; C++'s marks stay in what others read, which is not what is decided |
 | **L1** | H2 clean, CppIR in the lowering, **each back end from H2** | the simplest picture; the VM's generator is not touched; ahead of time free of anything the VM wants | the flattening written twice, and with it order of evaluation and `finally`, where the faults are; two front ends to MIR that share only their macros |
-| **L2** (recommended) | as L1, and **the flat form** between H2 and both the image and MIR | once; one front end for the most part; a place for the VM's inlining and the record's places | the VM's generator is changed while it ships; the flat form has two masters |
+| **L2** (decided) | as L1, and **the flat form** between H2 and both the image and MIR | once; one front end for the most part; a place for the VM's inlining and the record's places | the VM's generator is changed while it ships; the flat form has two masters |
 | **L3** | design C: the flat form **as a file**, with claims and their check | images without source can be compiled; a wrong fact is found | the dearest: 10,000 to 15,500 lines (*est.*, bytecode-aot.md, 9.1), and no use for it today |
 | **L4** | the VM's image **from MIR**, `py`'s operations not expanded | one form fewer than L2: the flat form is MIR's first stage | `py` has 14 operations and would need 150 or more; SSA has to be turned back into registers, which made the code a third longer in a rough trial (bytecode-aot.md, 6.4); what ships would wait for an experiment. MIR is in Python, and the compiler that ships is in OCaml |
 
@@ -143,7 +143,7 @@ and the steps before the trial are not lost.
 | 1 | **`claude/05-hir-check` into 0.5**: H1, stages 1 to 3. Then the names used (stage 4), at its own pace | checker | the owner | the HIR as before: 5,046 programs are compared by its test |
 | 2 | **One table for built-ins and natives**: a name of its own for each, types, effects, C++'s name, the VM's. From `natives.sig`, `natives.def`, `verify.cpp` and the 272 that the HIR knows by a C++ name only | HIR's `builtin`, `vmgen.ml`, `verify.cpp`, MIR | | C++ and images byte for byte the same |
 | 3 | **The generator writes a list of instructions**, and an encoder makes the image of it. Each instruction has its place in the source | `vmgen.ml` | | **every image byte for byte the same** |
-| 3a | calls taken in for the VM, on that list; the table of places for the JIT's record (P1) | | 3; the owner's word on the inlining | their own tests |
+| 3a | the table of places for the JIT's record (P1, 0.5); calls taken in for the VM, on that list | | 3; for the inlining the owner's word | their own tests |
 | 4 | **Facts by node, and the ledger** (bytecode-aot.md, 6.3) | analyses, lowering | | C++ the same |
 | 5 | **A trial**: the seven functions of `bench/vm_jit/typed.py` to MIR, once from H2 and once from the flat form | `backend/` | 2, 3 | the VM's results; lines and what was awkward, side by side. **L1 or L2 is settled here** |
 | 6 | **CppIR out of H2**, one kind of node after another (`hir-check.md`, stage 8); a verifier of H2 (stage 7) before it | HIR, lowering, generator | 1 | C++ byte for byte the same |
@@ -161,17 +161,17 @@ and the steps before the trial are not lost.
 
 **Each step can be the last.** After 3 the VM has gained, after 4 the tests, after 6 a clean H2 for tools and other languages.
 
-## 8. For the owner
+## 8. Decided
 
-**Decided** (2026-12-30): **I2. The HIR is H1 and H2** (「HIR は H1 と H2 にする」). What was H3 is CppIR, a name given by the session that coordinates the work, at the owner's wish (「名前は考えて」); tree or tables is left to the way out to C++. `hir-check.md`'s table of three layers and its stage 8 need the new name; that page is on its own branch and is not changed here.
+By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「推し通りにする」, as recommended, for I1, I3 and I4.
 
-**Open:**
+- **I1. L2**: the flat form, in memory, between H2 and both the VM's image and MIR. The trial of step 5 compares it with L1 and settles it for good.
+- **I2. The HIR is H1 and H2** (「HIR は H1 と H2 にする」). What was H3 is CppIR, a name given by the coordinating session at the owner's wish (「名前は考えて」); tree or tables is left to the way out to C++. `hir-check.md`'s table of three layers and its stage 8 need the new name; that page is on its own branch and is not changed here.
+- **I3. Steps 2 and 3 in 0.5, before the compiler compiles itself**: the one table of built-ins and natives, and the generator's list of instructions.
+- **I4. No rich bytecode as a file** (L3), until images without source are to be compiled.
+- **So ahead of time by MIR starts from the HIR**, from H2 by way of the flat form (B9 of [bytecode-aot.md](bytecode-aot.md)).
 
-- **I1. Which picture?** I recommend L2, settled for good by the trial in step 5; L1 if a smaller change is wanted now.
-- **I3. Steps 2 and 3 in 0.5, before the compiler compiles itself?** I recommend yes. Calls taken in for the VM would come on top of step 3.
-- **I4. No rich bytecode as a file** (L3) until images without source are to be compiled? I recommend that. It is the part of C that this review leaves out.
-
-If I1 is L1 or L2, B9 of bytecode-aot.md is answered with it: ahead of time from the HIR.
+**Open**: whether calls taken in for the VM come into 0.5 (step 3a). The owner put that off until the design of the bytecode was decided, which it now is.
 
 ## 9. What is not known
 

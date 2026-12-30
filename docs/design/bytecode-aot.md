@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a design that was weighed; its author recommends against it for ahead of time (9.1), and the owner's word on that is open** (2026-12-30). Nothing is built. What was decided before: section 11. What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: weighed and not taken: ahead of time, MIR is made from the HIR** (decided by the owner, 2026-12-30; section 11 and [ir-layers.md](ir-layers.md)). What holds of this page is 5.1, the JIT's record, 6.3, the ledger, and the measurements. Nothing is built. What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6). And: 「jitのプロファイルをaotでも使えるようにしたい」, what the JIT records is to serve ahead of time as well (5.1).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
@@ -12,7 +12,7 @@ Marks: **measured** (for this page, section 12 says how, or in the page named), 
 
 ## 1. In short
 
-**The result, by the owner's measure** (「設計が上がって大きなメリットがなければhirからmirを変換する」: without a large advantage in the design, the HIR is translated to MIR): **bytecode has no large advantage for ahead of time, so I recommend the way from the HIR** (9.1). It gives no faster code, and takes
+**The result, by the owner's measure** (「設計が上がって大きなメリットがなければhirからmirを変換する」: without a large advantage in the design, the HIR is translated to MIR): **bytecode has no large advantage for ahead of time, and the way from the HIR is decided** (9.1). It gives no faster code, and takes
 about twice the work or more, since nothing may be lost. This turns round what this page recommended before that requirement and that measure. What stays worth doing by itself is in 9.2: the natives' signatures, and the JIT's record, which both routes read in the HIR.
 
 The rest of the page is the design that was weighed, kept for its measurements, and for the case that images without source are to be compiled some day.
@@ -28,7 +28,7 @@ The rest of the page is the design that was weighed, kept for its measurements, 
   (they choose a test, never replace one). **What no rule can prove can only be a hint.**
 - **The VM's image need not change.** Claims, finer types and what the VM has no form for are in the full image, which the VM never sees. So the interpreter and the JIT cannot get slower.
 - **What the JIT records while a program runs is written to a file, and both routes ahead of time read it** (the owner's requirement; 5.1): a profile, of hints. It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
-- **Decided at first (B1), and to be decided again by the measure above: bytecode as the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
+- **Decided at first (B1) and replaced since: bytecode as the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
 
 ## 2. What the image says about types today
 
@@ -669,30 +669,24 @@ The gate says whether to go on, and step 4's condition whether the requirement i
 
 ## 11. Decided, and what is open
 
-By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「推し通りにして」, as recommended.
+By the owner, 2026-12-30, as passed on by the session that coordinates the work.
 
-The measure of 9.1 came after these answers. If the HIR's way is taken, B1 is replaced and B2 to B4 have no object; B6 is then the VM's own question.
+**What holds:**
 
-- **B1. One way into MIR: decided**, from bytecode, for the JIT and for ahead of time, with the gate after step 3 (section 10). It takes the place of step 5 of `mir-routes.md`, section 4. C++ from the HIR stays.
-- **B2. Claims for ahead of time alone, each with its check: decided.** When it was asked they stood in the image; where they stand is B7.
-- **B3. Ahead of time checks every image, its own compiler's too: decided.**
-- **B4. No promise for old images: decided.** They are compiled again for each version, as today.
-- **B6. Typed sets and dicts in the VM after the gate: decided.**
+- **B9. Ahead of time, MIR is made from the HIR**, by the measure of 9.1 and with the layers of [ir-layers.md](ir-layers.md) (I1, L2): from H2, by way of a flat form in the compiler's memory. The VM and the JIT start from the VM's image, as now.
+- **No rich bytecode as a file** (I4 there), so none of A, B and C of 6.4 is built (B8). What was good in C, one form and one generator, is the flat form.
+- **The JIT's record serves ahead of time too**, C++ included (5.1): P0 and P1 in 0.5, P2 once its gain is measured.
+- **No information is lost** (section 6). It is met by facts that are handed over in memory; the ledger of 6.3 is its test.
 
-**Decided since:** the JIT's record and writing it out in 0.5, C++ after a measurement (5.1).
+**What was decided first and has no object any more**: B1, bytecode as the one way into MIR, is replaced by B9. B2 (claims with a check), B3 (every image is checked), B4 (no promise for old images, where it was about ahead of time) and B7 (where the facts stand) were about compiling images. They count again if images without source are ever to be compiled.
 
 **Open:**
 
-- **B9. The way to MIR for ahead of time: from the HIR?** By the owner's measure I recommend yes (9.1). B7 and B8 then fall away.
-  Held back since (2026-12-30): the owner finds C good, and wants the layers looked at first: 「Cは良さそうだがやるならIRの階層を見直したい」. That is [ir-layers.md](ir-layers.md), which keeps C's one form, in the compiler's memory, and leaves its file out.
-- **B7. Where the information is.** I recommend: what has to be believed in the **full image**, a file that only ahead of time reads (4.2, 6.1), and the recorded run's **profile** as a second file, of hints (section 5). Before the requirement I had recommended a file of facts beside the VM's image. That
-  is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
-- **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
-  interpreter's and the boards' gain, and I recommend it only if that is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
-- **B8. Who makes the VM's image?** A: a second mode of the generator; B: the VM, while it loads one rich form; C: a translator in the compiler, from the same rich form. I recommend C (6.4), if bytecode is taken.
-- **What is open of the profile** (5.1): the options' names. That the JIT's record serves ahead of time, C++ included, is the owner's requirement and no question.
+- **B5. `FIX` in 0.5?** For the interpreter and boards alone: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. I recommend it only if that gain is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
+- **B6. Typed sets and dicts in the VM.** It was to be "after the gate" of section 10, which is gone with B1. It is now a question of the VM's own speed.
+- **The options' names** for the JIT's record (5.1), and calls taken in for the VM in 0.5 (6.5).
 
-No step is begun.
+No step is begun here.
 
 ## 12. How it was measured
 
