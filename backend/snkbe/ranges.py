@@ -417,12 +417,18 @@ def low_bits(n: int) -> int:
 
 
 def apply(fn: Function, r: Ranges) -> None:
-    """Puts numbers for what is one; branches that are decided go one way."""
+    """Puts numbers for what is one, and a cheaper instruction for a division; branches that are decided go one way."""
     for i in r.cfg.order:
         b = fn.blocks[i]
         for inst in b.insts:
             a = [r.fact(x, i) for x in inst.args]
             inst.args = numbers(inst.args, a)
+            by = inst.args[1] if inst.op in ["srem", "sdiv"] else None
+            if isinstance(by, IntConst) and by.value > 0 and by.value & (by.value - 1) == 0 and a[0].lo >= 0:
+                # what is not negative is divided by a power of two with a shift
+                rest = inst.op == "srem"
+                inst.op = "and" if rest else "ashr"
+                inst.args[1] = IntConst(by.type, by.value - 1 if rest else by.value.bit_length() - 1)
             for t in inst.targets:
                 t.args = numbers(t.args, [r.fact(x, i) for x in t.args])
         last = b.insts[-1]

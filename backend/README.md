@@ -23,6 +23,7 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/cgen.py` | the C writer |
 | `snkpy/natives.sig` | the types and effects of the VM's natives ([report](../docs/design/mir-step2.md)) |
 | `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md), [guards](../docs/design/mir-step4.md), [`Any`](../docs/design/mir-any.md)). `snkbe` knows nothing of it |
+| `snkx64/` | x86-64 machine code from MIR, a trial ([report](../docs/design/mir-x64.md)) |
 
 The tool (CPython 3.14, from this directory):
 
@@ -46,10 +47,12 @@ python tests/py_test.py --table     # the VM's bytecode through `snkpy`, against
 python tests/any_test.py --table    # dynamic code, in the general and the guarded form
 python tests/natives_test.py [IMAGES]     # the natives' signatures, against the VM's own and against calls
 python tests/types_count.py IMAGES       # how many registers' types the bytecode tells; coverage_count.py: functions translated
+python tests/x64_test.py --seeds 0:200   # machine code against the interpreter and the VM (x86-64 alone)
 python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
 python bench/measure.py             # sizes and times
 python bench/anys.py SHVM           # dynamic code through C, and by the VM with its JIT
-mypy --strict -p snkbe -p snkpy
+python bench/x64.py SHVM            # machine code against clang and the VM with its JIT
+mypy --strict -p snkbe -p snkpy -p snkx64
 ```
 
 `tests/subset_main.py` is the library as one program of Snakehead's subset. With `snkbe/` copied
