@@ -148,29 +148,41 @@ it is made in; a constant is made again and not stored; the edges into a block g
 | left out | a value in two registers at once; places on the stack shared by values that do not meet |
 | added | what the unit found in a VM register is reloaded from there and never stored; an exit's state counts as a far use, and reads its value where it is |
 
-**The loops** (`press.py` was made for this: more values than registers, loops in loops, a rare branch). Instructions of the loop with all its branches, and reads and writes of the stack or the VM's registers among them;
-milliseconds, the fastest (and the median) of 25 runs in a random order:
+The scan was tried in a second form too: `,weight` sends to the stack what is read least, by loop depth and over the length of its life, and not what lives longest.
 
-| | scan: instructions, memory | Go's: instructions, memory | JIT | scan | Go's |
-|---|---|---|---|---|---|
-| int_loop | 27, 0 | **24**, 0 | 18.5 (26.8) | 8.1 (13.0) | 9.2 (11.7) |
-| float_loop | 13, 0 | 13, 0 | 25.0 (32.2) | 9.0 (12.3) | 9.1 (11.7) |
-| 16 ints in a ring | 83, 17 | **69**, 13 | 25.4 (31.7) | 7.9 (11.3) | 8.0 (11.2) |
-| 20 floats in a ring | 164, 62 | **111**, 23 | 16.1 (21.8) | 8.3 (12.2) | **6.1** (8.7) |
-| a loop in a loop | 79, 7 | **71**, 9 | 17.3 (23.5) | 7.0 (9.9) | 7.3 (9.8) |
-| a rare branch | 68, 3 | **58**, 4 | 9.2 (12.1) | 5.6 (7.3) | 5.5 (7.4) |
+**The loops**, the last four made for this: more values than registers, loops in loops, a rare branch. First the instructions of the loop with all its branches and, of these, the ones that read or write memory for a register's sake:
 
-**Its price** is the compile: the whole way takes 1.4 to 2 times as long (`int_loop` 17 to 25 µs with the scan, 34 to 43 with this), and more in long functions (1,297 words: 0.7 to 1.0 ms against 1.8 to 2.8). What is
-live is kept for each block, so time grows with blocks times values. It is 660 lines, the scan 110.
+| instructions, memory | scan | scan, weighted | Go's |
+|---|---|---|---|
+| int_loop | 27, 0 | 27, 0 | **24**, 0 |
+| float_loop | 13, 0 | 13, 0 | 13, 0 |
+| 16 ints in a ring | 83, 17 | 82, 16 | **69**, 13 |
+| 20 floats in a ring | 164, 62 | 133, 29 | **111**, 23 |
+| a loop in a loop | 79, 7 | 76, 7 | **71**, 9 |
+| a rare branch | 68, 3 | 68, 3 | **58**, 4 |
 
-- **Shorter code, but only one loop is faster.** Where registers suffice, the moves it saves cost the processor next to nothing. Where they do not, it wins: 1.4 times on the floats.
-- **Why the scan loses there:** it gives a whole life to the stack, and takes the longest. That was the constant 0.5, read 40 times a round.
-  A weight (`,weight`: reads by loop depth, over the length of the life) brings the 20 floats from 164 instructions to 133, half of the way to Go's 111; the other loops hardly change. Its time is not measured yet.
-- **Constants had to be one value each** first (now done for both). Before, 0.5 was 40 values, and making them again in the loop cost more than it saved: 181 instructions, 30% slower than the scan.
-- **Reloading from the VM's registers** made no difference that could be measured. It saves a store before the loop.
-- **A register wished for by the loop's next round** (Go's "desired registers") changed no instruction in these six loops. It stayed in.
+Milliseconds, the fastest (and the median) of 25 runs in a random order:
 
-**Is it right?** The tests are under way; the first 100 random programs and the two loops, each guard failing in turn, gave the interpreter's results.
+| ms | JIT | scan | scan, weighted | Go's |
+|---|---|---|---|---|
+| int_loop | 18.7 (24.0) | 8.1 (10.7) | 8.2 (10.9) | 9.0 (10.3) |
+| float_loop | 25.1 (31.5) | 9.0 (11.6) | 9.0 (11.6) | 9.1 (11.6) |
+| 16 ints in a ring | 26.4 (31.4) | 7.7 (10.0) | 7.5 (9.7) | 7.5 (9.4) |
+| 20 floats in a ring | 15.8 (21.6) | 8.1 (11.3) | 7.0 (9.5) | **5.9** (7.9) |
+| a loop in a loop | 17.3 (22.5) | 6.9 (8.9) | 7.0 (9.1) | 7.2 (9.0) |
+| a rare branch | 9.2 (11.7) | 5.5 (7.0) | 5.4 (6.9) | 5.9 (7.0) |
 
-**[Proposed]** For the JIT the linear scan stays, with a weight by loop depth. Go's way is worth its time in code that is compiled ahead, or in a loop that runs very long. Where it would show in a JIT is a loop with **calls**, which empty the registers: a scan
-over whole lives puts each value that lives across one on the stack for good, and this one only around it. Step 0 has no calls, so that is to be measured in step 6 of the MIR note.
+**Its price is the compile**: the whole way, bytecode to bytes, takes 1.4 to 1.7 times as long for these six, and 2 to 4 times for long functions (1,297 words: 0.64 ms against 1.5 to 2.8). What is live is kept for each
+block, so time grows with blocks times values. The weight costs nothing that can be measured. Go's is 700 lines; the scan some 150.
+
+- **Shorter code, but only one loop is faster.** Where registers suffice, the moves it saves cost the processor next to nothing. On the 20 floats it is 1.4 times as fast as the scan, and 1.2 times as the weighted one.
+- **Why the scan loses there:** it gives a whole life to the stack, and takes the longest. That was the constant 0.5, read 40 times a round. The weight mends that, and a part of the gap stays: a life is still in a register or on the stack as a whole.
+- **Each constant had to be one value** first (now done for all three). Before, 0.5 was 40 values, and making them again in the loop cost more than it saved: 181 instructions, 30% slower than the scan.
+- **Reloading from the VM's registers** made no difference that could be measured.
+- **A register wished for by the loop's next round** (Go's "desired registers") changed no instruction in these six loops.
+
+**Is it right?** With Go's: the two loops 147 ways, 1,271 of 1,300 random programs (29 too slow to compare) and the 1,678 programs of the corpus gave the same as before; 53 of 55 noticed a register left out of an exit.
+The weighted scan had the two loops and 116 of 120 random programs, 4 too slow.
+
+**[Proposed]** For the JIT the linear scan stays, with the weight. Go's way is for code compiled ahead of time, or a hot loop compiled a second time. **Where it may win in a JIT is a loop with calls**, which empty the
+registers: a scan over whole lives keeps a value that lives across one on the stack for good, Go's only around it. Step 0 has no calls, so step 6 of the MIR note should measure the two again.
