@@ -236,6 +236,8 @@ let break_at ~room text =
          else if is_at !i " < " || is_at !i " > " then place (!i + 2) (!i + 3) 2
          else if is_at !i " = " then place (!i + 2) (!i + 3) 3
        | _ -> ());
+    (* (past the room no place is better than one found: the rest of a long text is not read again for each of its lines) *)
+    if !i > room && (!best <> None || !past <> None) then fin := true;
     incr i
   done;
   match !best with Some (_, upto, from) -> Some (upto, from) | None -> Option.map (fun (_, upto, from) -> (upto, from)) !past

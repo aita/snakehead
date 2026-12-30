@@ -21,6 +21,8 @@ let cpp_keywords =
     "repr_text"; "to_text";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
+    (* the runtime's base of every class: within a class its name is that base, not a class of the module *)
+    "Object";
     (* a function of the C library the macros below do not cover *)
     "longjmp";
     (* MSVC's own keywords, which it reads with one underscore too (`_leave` is its `__leave`) *)

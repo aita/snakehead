@@ -1,0 +1,15 @@
+snakehead-sourcemap 1
+file generic_recursion_inner.cppm generic_recursion_inner.py
+29 6 def step(a: T, b: int) -> T:
+42 7 return fold(f, a, b)
+f 38 44 6 step
+52 5 def fold[T](f: Callable[[T, int], T], acc: T, n: int) -> T:
+56 6 def step(a: T, b: int) -> T:
+58 9 if n <= 0:
+59 10 return acc
+63 11 return step(f(acc, n), n - 1)
+f 53 67 5 fold
+70 14 print(fold(lambda a, b: a + b, 0, 4))
+file generic_recursion_inner.impl.cpp generic_recursion_inner.py
+20 14 print(fold(lambda a, b: a + b, 0, 4))
+f 27 35 1 <module>

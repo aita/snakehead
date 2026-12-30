@@ -84,7 +84,7 @@
 #endif
 #define SNK_LARGE_FRAME(bytes, ...)                                                                \
     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
-        return __VA_ARGS__();                                                                      \
+        return std::type_identity_t<__VA_ARGS__>();                                                \
     return [&]() SNK_APART_ -> __VA_ARGS__ {
 #define SNK_LARGE_FRAME_END()                                                                      \
     }                                                                                              \

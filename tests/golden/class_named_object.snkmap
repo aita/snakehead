@@ -1,0 +1,15 @@
+snakehead-sourcemap 1
+file class_named_object.cppm class_named_object.py
+26 6 class Object:
+42 11 class Holder:
+file class_named_object.impl.cpp class_named_object.py
+g 29
+g 42
+g 51
+57 15 def first(self) -> Object:
+62 16 return self.more[0]
+f 58 65 15 first
+68 19 h = Holder(Object(1), [Object(2)])
+76 20 print(h, h.first().n + h.o.n)
+f 69 80 1 <module>
+84 19 h = Holder(Object(1), [Object(2)])

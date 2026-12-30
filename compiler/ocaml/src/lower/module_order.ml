@@ -97,10 +97,10 @@ let out_of_line ordered classes (c : cls) = names_later ordered classes c c.meth
 let used_early (m : module_) =
   let defined = Hashtbl.create 16 in
   let used_early = Hashtbl.create 16 in
-  let rec calls_in (body : stmt list) =
+  let rec calls_in ?(closures_only = false) (body : stmt list) =
     let rec e (x : expr) =
       (match x.e with
-       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when f.extern = None && f.fmod = m.mod_name -> [ f ]
+       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when f.extern = None && f.fmod = m.mod_name && not closures_only -> [ f ]
        | Closure c -> calls_in c.body   (* its struct comes before the function it is in *)
        | _ -> [])
       @ List.concat_map e (Hir.children x)
@@ -110,6 +110,8 @@ let used_early (m : module_) =
   List.iter (function
       | IFunc f ->
         List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) && g.name <> f.name then Hashtbl.replace used_early g.name g) (calls_in f.body);
+        (* (a template's own inner function that calls it: its struct is a template too, before the function) *)
+        if f.fast.type_params <> [] && List.memq f (calls_in ~closures_only:true f.body) then Hashtbl.replace used_early f.name f;
         Hashtbl.replace defined f.name ()
       | IClass c ->
         List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
