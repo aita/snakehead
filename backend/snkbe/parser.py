@@ -122,10 +122,11 @@ class Parser:
         return t.text == text and (t.kind == Tok.PUNCT or (t.kind == Tok.WORD and not t.raw))
 
     def eat(self, text: str) -> bool:
-        if self.peek(text):
-            self.at += 1
-            return True
-        return False
+        t = self.toks[self.at]
+        if t.text != text or not (t.kind == Tok.PUNCT or (t.kind == Tok.WORD and not t.raw)):
+            return False
+        self.at += 1
+        return True
 
     def need(self, text: str) -> None:
         if not self.eat(text):
@@ -538,6 +539,8 @@ class Parser:
 
     def op(self, attrs: list[Attr], start: int) -> None:
         full = self.full("ops")
+        if full in self.module.ops:
+            raise MirError(f"'{full}' is defined twice")
         bounds: list[Bound] = []
         if self.eat("<"):
             while not self.eat(">"):

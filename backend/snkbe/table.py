@@ -2,9 +2,9 @@
 """The table of instructions: each one's text, operands, types, rule and meaning, once.
 
 The parser, the printer, the verifier, the interpreter and the backends' questions ("is it
-pure?") all read these entries; none of them has a list of its own. An extension (`ext.py`) is an
-entry with a `library`: MIR text of a function that does the same, which a backend that does not
-know the instruction calls.
+pure?") all read these entries; none of them has a list of its own. An op that a module defines in
+MIR (`ext.py` has two) is an entry whose signature and body are its `Op`. An entry of the core may
+have a `library`: MIR text of a function that does the same, for a backend without the instruction.
 """
 
 from __future__ import annotations

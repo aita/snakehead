@@ -41,8 +41,12 @@ RESERVED = [
 ]  # fmt: skip
 
 
+NAME = "_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+
 def is_name_char(c: str) -> bool:
-    return c == "_" or (c.isascii() and c.isalnum())
+    """(The loops of `lex` ask NAME themselves: a call for each character is half their time.)"""
+    return c != "" and c in NAME
 
 
 def plain_name(name: str) -> bool:
@@ -68,7 +72,7 @@ def lex(text: str) -> list[Token]:
             i += 1
         elif c == " " or c == "\t" or c == "\r":
             i += 1
-        elif text.startswith("//", i):
+        elif c == "/" and text.startswith("//", i):
             while i < n and text[i] != "\n":
                 i += 1
         elif c == '"':
@@ -90,7 +94,7 @@ def lex(text: str) -> list[Token]:
             out.append(Token(Tok.STRING, "a string", line, bytes(data)))
         elif c == "'" or c == "@":
             i += 1
-            while i < n and is_name_char(text[i]):
+            while i < n and text[i] in NAME:
                 i += 1
             if i == start + 1:
                 raise MirError(f"line {line}: '{c}' without a name")
@@ -101,21 +105,21 @@ def lex(text: str) -> list[Token]:
         elif c.isdigit() or (c == "-" and not text.startswith("->", i)):
             i += 1
             while i < n and (
-                is_name_char(text[i])
+                text[i] in NAME
                 or (text[i] == "." and text[i + 1 : i + 2].isdigit())
                 or (text[i] in "+-" and text[i - 1] in "eE" and not text.startswith("0x", start))
             ):
                 i += 1
             out.append(Token(Tok.NUMBER, text[start:i], line))
         elif is_name_char(c):
-            raw = text.startswith("r#", i)
+            raw = c == "r" and text.startswith("r#", i)
             i += 2 if raw else 0
             first = i
-            while i < n and is_name_char(text[i]):
+            while i < n and text[i] in NAME:
                 i += 1
-            while text.startswith("::", i) and is_name_char(text[i + 2 : i + 3]):
+            while i < n and text[i] == ":" and text.startswith("::", i) and is_name_char(text[i + 2 : i + 3]):
                 i += 2
-                while i < n and is_name_char(text[i]):
+                while i < n and text[i] in NAME:
                     i += 1
             word = text[first:i]
             if word == "":

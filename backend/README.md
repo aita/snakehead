@@ -2,19 +2,21 @@
 
 A first build of the language-neutral part of the backend note (`backend.md`, a draft
 that is not in this tree yet), made ahead of the plan to test the design; [the report](../docs/design/backend-experiment.md)
-says what it found. Nothing in the compiler uses it, and it imports nothing of the compiler.
+says what it found, and [another](../docs/design/mir-step1.md) how ops and types came to be defined in MIR. Nothing in the compiler uses it, and it imports nothing of the compiler.
 `snkbe` is the note's working name.
 
 | | |
 |---|---|
 | `snkbe/ty.py`, `layout.py`, `ir.py` | types; the data layout and typed layouts; modules, functions, blocks, instructions, a builder |
 | `snkbe/table.py` | the table of instructions: text, operand types, rule, meaning, of each |
-| `snkbe/ext.py` | two sample extensions: `gc.shade`, `sat.add` |
+| `snkbe/ext.py` | two sample modules of ops, in MIR: `gc::shade`, `sat::add` |
 | `snkbe/lexer.py`, `parser.py`, `printer.py` | the text form |
 | `snkbe/verify.py` | the verifier: what every pass may take for granted |
 | `snkbe/bits.py`, `machine.py`, `interp.py` | the interpreter: arithmetic, checked memory, the walk |
 | `snkbe/cfg.py`, `passes.py` | the flow graph; the pass manager |
-| `snkbe/lower.py`, `split.py`, `reducible.py` | the passes |
+| `snkbe/expand.py` | ops become their bodies, a language's types what they are made of |
+| `snkbe/simplify.py` | constants worked out, what is unused taken out; no back end runs it by itself |
+| `snkbe/lower.py`, `split.py`, `reducible.py` | the other passes |
 | `snkbe/wasm/` | the WebAssembly writer |
 | `snkbe/cgen.py` | the C writer |
 
@@ -35,6 +37,7 @@ python tests/cases_test.py          # hand-written modules, whose comments say w
 python tests/conformance.py         # every computing instruction, type and edge value, from the table
 python tests/fuzz.py --seeds 0:400  # random programs: interpreter, WebAssembly and C agree
 python tests/reduce.py SEED         # makes a random program that fails small
+python tests/ops_test.py            # ops and types defined in MIR: names, passes, what is refused
 python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
 python bench/measure.py             # sizes and times
 mypy --strict -p snkbe

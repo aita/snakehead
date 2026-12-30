@@ -155,7 +155,7 @@ def kernels(table: Table, folder: Path) -> None:
     script.write_text(TIMER.replace("RUNS", json.dumps(RUNS)))
     done = subprocess.run(["node", str(script), *map(str, files)], stdout=subprocess.PIPE, text=True, check=True)
     rows = [json.loads(line) for line in done.stdout.splitlines()]
-    wide = write_c(parse("layout ptr=64 ptr<code>=64\n" + text, table), table)
+    wide = write_c(parse("#![layout(code = 64, ptr = 64)]\n" + text, table), table)
     calls = "".join([f"RUN({name}, {n}, 0)\n" for name, n in RUNS])
     (folder / "n.c").write_text(wide + NATIVE + calls + "}\n")
     native: list[dict[str, float]] = []
