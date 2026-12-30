@@ -21,7 +21,8 @@ relations between values prove away (docs/design/relations.md).
 The VM's generator (compiler/python/vm/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
 makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
-whose images are the same: none may be lost), and refuses the programs the compiler refuses.
+whose images are the same: none may be lost; tests/selfhost_vm_behind.txt those where the port, which is no longer
+changed with vmgen.ml, gives another image: no other may differ), and refuses the programs the compiler refuses.
 The documents are the programs as written: both generate from them without the rewrites of the HIR (--no-opt).
 
     python tests/selfhost_test.py                # the port under CPython
@@ -307,6 +308,7 @@ def reader_keys(hir: Path) -> bool:
 
 
 SAME = ROOT / "tests" / "selfhost_vm_same.txt"
+BEHIND = ROOT / "tests" / "selfhost_vm_behind.txt"
 # The version of vmgen.ml the port was last brought up to: its git blob
 FOLLOWS = ROOT / "tests" / "selfhost_vmgen_blob.txt"
 VMGEN = "compiler/ocaml/src/vm/vmgen.ml"
@@ -352,12 +354,14 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
         ok = False
         print("FAIL compiler/python/vm/vm_natives.py: OPS is not the list of compiler/ocaml/src/semantic/dynamic.ml")
     listed = set(SAME.read_text(encoding="utf-8").split())
+    behind = set(BEHIND.read_text(encoding="utf-8").split())
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"
         jobs.write_text("".join(f"{d} {d.with_suffix('.' + what)}\n" for d in docs), encoding="utf-8")
         ran = in_parts(port, jobs)
         same: set[str] = set()
         differ = refused = 0
+        others: set[str] = set()   # (where the port gives an image, and it is another than the compiler's)
         not_yet: Counter[str] = Counter()
         for line in (line for r in ran for line in r.stdout.splitlines()):
             kind, _, rest = line.partition(" ")
@@ -379,29 +383,35 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
             else:
                 print(f"{what}: {line}")
                 continue
-            if error:
+            if error and kind == "image" and name in made and (update or name in behind):
+                others.add(name)
+            elif error:
                 differ += 1
                 print(f"FAIL {what}, the image of {name}: {error}")
             elif kind == "image":
                 same.add(name)
-        seen = len(same) + differ + refused + not_yet.total()
+        seen = len(same) + len(others) + differ + refused + not_yet.total()
         if update:
             SAME.write_text("".join(f"{name}\n" for name in sorted(same)), encoding="utf-8", newline="\n")
             listed = same
+            BEHIND.write_text("".join(f"{name}\n" for name in sorted(others)), encoding="utf-8", newline="\n")
+            behind = others
         lost = sorted(listed - same)
         if lost:
             print(f"FAIL {what}: no longer the same: {' '.join(lost)}")
         if same - listed:
             print(f"{what}: the same, and not in {SAME.name} (--update-same): {' '.join(sorted(same - listed))}")
+        if behind & same:
+            print(f"FAIL {what}: the same again, and in {BEHIND.name} (--update-same): {' '.join(sorted(behind & same))}")
         good = all(r.returncode == 0 for r in ran)
         if not good or seen != len(docs):
             print(f"FAIL {what}, images: exit status {[r.returncode for r in ran]}, {seen} of {len(docs)} programs\n" + "".join(r.stderr[-3000:] for r in ran))
-        ok &= good and seen == len(docs) and differ == 0 and not lost
-        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
-        if differ and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
+        ok &= good and seen == len(docs) and differ == 0 and not lost and not behind & same
+        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {len(others)} other than the compiler's, as {BEHIND.name} says, {differ} differ")
+        if (differ or others) and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
             print(f"  the port follows an earlier {VMGEN}: what changed since is\n"
                   f"    git diff {FOLLOWS.read_text(encoding='utf-8').strip()} {VMGEN}")
-        if update and not differ and vmgen_blob():
+        if update and not differ and not others and vmgen_blob():
             FOLLOWS.write_text(vmgen_blob() + "\n", encoding="utf-8", newline="\n")
         print("  not yet: " + ", ".join(f"{n} {why}" for why, n in not_yet.most_common()))
     return ok
