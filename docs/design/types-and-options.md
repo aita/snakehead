@@ -13,19 +13,23 @@ are used as that session reported them; its branch was not pushed when this was 
 
 ## 1. In short
 
+**Revised the same day** by three further lines of the owner (section 13 has them): the compiler has **two modes that are kept apart**, and sections 4 to 7 and 9 below are an earlier form that section 13
+replaces where it says so. Sections 2 and 3 (what exists, what is wrong) and 11 (libraries and the build) stand.
+
 Today the question "what does this hint do?" has eight answers and "what does a name without a hint do?" has four, chosen by the kind of module, by where the module is loaded, by a file beside the program
 and by three options. The options are named after mechanisms (`dynamic`, `ignore-hints`, `open-containers`), and each moves several answers at once.
 
-The model proposed has **two rules and one switch**:
+The model proposed has **one switch with two answers**, `mode=static|cpython`:
 
-1. **A hint is a contract.** A value that cannot meet it is a compile error where the compiler can see it and a `TypeError` where only the run shows it. Wherever the hint is written, whoever gives the value.
-2. **No hint is no contract.** The name takes any value, as in CPython. Inference still finds its types, to make the code fast, and **nothing that inference finds can be seen in what the program does or in
-   whether it compiles**.
-3. **`hints=cpython`** for a module makes its hints what they are to CPython: comments. It is the one way to say "as CPython", and the default stays `hints=checked`.
+- **`static`**: a statically typed program. Every name has a type, written or inferred. A value that does not fit is a **failure of the build**. A `TypeError` for a hint comes as the program runs only where
+  the build could not decide: at the border to what is bound later (a module that is loaded, a plug-in, a host) or to a unit of the other mode.
+- **`cpython`**: CPython's behaviour. A hint is a comment, a name takes any value, nothing is converted and no `TypeError` comes from a hint. Types are still inferred, for speed alone, and cannot be seen.
 
-A module is no longer typed or dynamic: the unit is the name. What "typed module" gave beyond that, the promise that everything has a type, becomes a group of diagnostics, `typed`, which can only refuse a
-program and never changes one. `dynamic`, `ignore-hints`, `open-containers`, the record `snakehead.hints`, the warnings `any-container` and `never-called`, and the special rules of the REPL and of loaded modules go
-(section 7).
+The mode is said for a build, by the same word for a program compiled to C++, for the VM and for a library; a unit keeps the mode it was built in, and one rule holds where two meet. The REPL alone runs what it
+loads in **its own** mode, whichever the image was built in, for which an image keeps its tree (13.6).
+
+`dynamic`, `ignore-hints`, `open-containers`, `--open-exports`, `repl --typed`, the record `snakehead.hints`, the warnings `any-container` and `never-called`, and the special rules of the REPL and of loaded
+modules go (section 7.2, with 13.8).
 
 ## 2. What there is today
 
@@ -420,3 +424,154 @@ That session asked five things of this design (its message of 2026-12-30), from 
 
 Two things it found that the model calls faults, whatever else is decided: an unhinted parameter of an exported function is an `Any` in C++ and an `int`, with a `TypeError`, on the VM; and `count = 0` of an
 exported module refuses a str. Both are inference that can be seen.
+
+## 13. Two modes, kept apart
+
+### 13.1 The owner's further lines
+
+6. 「CPythonとの互換モードと静的型付けモードは分けたい」
+7. 「AOT でビルドしている場合は、CPython との互換モードと静的型付けのモードをどちらも選べる。静的型付けにしている場合は、型ヒントと型が合わなかった場合はビルドの失敗をさせる。VM で動かしている場合、同様にビルドのモードを
+   指定できるようにしたい。ただし、REPL を起動している場合、バイトコードがどちらのモードでビルドされていたとしても、インタープリターのモードに合わせて動いてほしい。」
+8. 「型ヒントと、値の型がずれたとき、互換モードではタイプエラーにしない。静的型付けのモードでは、通常ビルド時にタイプエラーになるはずだが、動的にライブラリをインポートするなど、プラグインを読み込んだりと、ビルド時に
+   決定しない場合のみ、(実行時の) タイプエラーにする。」
+
+(As relayed; two words that the dictation got wrong are written as they were meant.) All three are **[Decided]**; what is built on them here is **[Proposed]**.
+
+### 13.2 What is replaced
+
+The earlier form had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`). Its default was a middle: hints checked, names without hints free, with tests as the
+program runs wherever a value of unknown type met a hint. Line 8 leaves no place for that middle: in the static mode a misfit inside a build is the build's failure, and a `TypeError` is for the border alone.
+
+| Earlier | Now |
+|---|---|
+| P2, "a hint is a contract; no hint is no contract", for every module | the first half is the static mode's; the second half the `cpython` mode's |
+| P3, "inference cannot be seen", everywhere | in `cpython`. In `static` inference binds, and is seen only as an error of the build, never as the program runs |
+| `hints=checked\|cpython` | `mode=static\|cpython`: it also decides what a name without a hint is |
+| the group `typed` | gone: it is the static mode |
+| a test as the program runs where an unknown value meets a hint, anywhere | only at a border of 13.5 |
+| a written `Any` used freely everywhere (5.3) | freely in `cpython`; in `static` narrowed before use, as SPEC.md 3.2 has it, which is what leaves no test inside a build |
+| P1, P4 to P7, sections 2, 3, 5.4, 5.5, 11 | stand |
+
+### 13.3 The two modes
+
+| | `static` | `cpython` |
+|---|---|---|
+| What it is | a statically typed subset of Python: an accepted program passes `mypy --strict` with its inferred hints written in, and gives under CPython what it gives here (SPEC.md 3.1, unchanged) | CPython's behaviour for every program of the language that Snakehead has |
+| A hint (a claim, 5.5) | the name's type | a comment. It may guide what the compiler expects, behind a test |
+| A value that does not fit a hint | **the build fails**. No test is left in the program | accepted, as in CPython |
+| A name without a hint | inferred (SPEC.md 3.5); where no one type, written union or base class fits, the build fails with the hint that settles it | takes anything. Held as what is proved, else as what was seen and widened, else a box; never an error |
+| What inference finds | binds within the build | cannot be seen (P3) |
+| `Any` | only where written; narrowed before use | any name may be one; used freely |
+| An int for a `float`, a bool for an `int` | 5.4: **B proposed**, the build fails (`write 2.0`, `int(flag)`); today it is converted | kept as it is |
+| A bare `list`, an untyped decorator, a hint that cannot be checked | the build fails | accepted |
+| A function without hints that nothing calls | has no type: not compiled, a warning (as today) | compiled |
+| Declarations (5.5): a dataclass's fields, `Final`, a host's stubs, `cdef` | as they say | as they say |
+| A fixed width (`i32`) | wraps | the build fails: no result of CPython's to match (5.5) |
+| A `TypeError` for a hint as it runs | only at a border (13.5) | never for its own hints; at a static unit's border (13.5) |
+| `eval()`, what the language lacks | the build fails | the build fails |
+
+- **Why 5.4's B belongs to this.** With B a program that the static mode accepts gives the same results in the `cpython` mode and under CPython. So going from static to `cpython` can never change a result or fail,
+  which 13.6 leans on. With today's conversion (A) the same text prints `2.0` in one mode and `2` in the other.
+- **What `cpython` is of today's**: `# snakehead: dynamic`, taken to its end (hints do not bind either). **What `static` is**: an ordinary module.
+- The owner's line 4 of section 8 (no hint: an `Any` to the eye, inferred to compile, no `TypeError`) is the `cpython` mode word for word. In the static mode it holds in the weaker sense that no `TypeError`
+  comes as the program runs from a type that nobody wrote (13.5's rule on exports sees to it); a name that holds two types fails the build there. Section 9's question 1 is settled so, if this is what was meant.
+
+### 13.4 Where the mode is said, and its unit
+
+- **The word**: `mode=static` or `mode=cpython`. `--mode` for `check`, `build`, `run`, `vm`, `vm --module`, `test`, `repl` and for building a library; `build(mode=)` in the project file. One word for the
+  program compiled to C++ and for the VM (line 7).
+- **The unit is the module**: the mode says how a text is read. A build gives it to the program's own modules; `module("legacy.*", mode="cpython")` or the comment `# snakehead: mode=cpython` gives one module
+  another. A library that was built beforehand, the standard library among them, keeps the mode of each of its modules in its interface. An image of the VM says its mode.
+- **The default is `static`** (line 3 of section 8: "the default stays strict"). For the REPL see 13.9, question 3.
+- It is an option of meaning (P6): in the key of layers 1 (the check), 2 and 3 of section 11. The tree as it was read, with its hints, is the same for both modes and is kept once (13.6).
+
+### 13.5 Where two modes meet, and what is bound later
+
+One rule: **a static module's hints are tested where a value enters from a place that its build did not check.** Inside one static build nothing is tested.
+
+| From | Into a hinted place of a static module | |
+|---|---|---|
+| static code of the same build | checked by the build | a misfit fails the build |
+| a `cpython` module of the same build | the build knows the set of types that the value can have, or not | no type of the set fits: the warning `always-raises` at the call, and a `TypeError` as it runs (CPython would run that far too; the build of the `cpython` module does not fail for a hint, by line 8). Else a test, and a `TypeError` |
+| a module loaded while the program runs, a plug-in | not known to the program's build | a test, and a `TypeError` (line 8) |
+| the same, compiled in the static mode with the program's interface before it (`vm --module`, 11.5) | known to the **module's** build | a misfit fails that build. The image carries the digest of the interface; loading it into a program whose interface differs is an `ImportError`. What only the run shows is tested |
+| a host | the C++ types of the glue | a misfit fails the C++ build |
+
+- **Into a `cpython` module** nothing is ever tested, from wherever.
+- **What a static unit shows to what is bound later** (`register=`, a host that drives it) **has written hints**: a parameter, a result, a variable or a container without one fails the build there. So no
+  inferred type is ever a `TypeError` as the program runs, and "a container without a hint behaves as CPython's" (loading.md, 13, decided) is true by there being none on the static side of such a border: a
+  container that is to take anything is written `list[Any]`, and static code narrows what it reads from it. Open containers, `--open-exports` and the module that changes its kind are not needed.
+- Containers are shared and never copied. One made by static code refuses, at the store, a value that a `cpython` module or a plug-in gives it and that does not fit. One made by `cpython` code and given to a
+  static `list[int]` is tested there, item by item, and refuses misfits from then on (section 6).
+- The standard library is written in the static mode. A `cpython` program therefore meets a `TypeError` of a hint only where it gives the library a value that the library's hint refuses. Each place where
+  CPython's own function takes more than ours is a fault of the library's hint, to be mended there.
+
+### 13.6 The REPL: what it loads runs in its mode
+
+Line 7: whichever mode an image was built in, in the REPL it behaves as the interpreter's mode. (Outside the REPL an image keeps its mode and 13.5 holds; question 2 of 13.9 asks whether that is meant.)
+
+**Why an image's code cannot simply be run the other way.**
+
+- *Built static, REPL in `cpython`.* The code holds a hinted or inferred `int` as a machine word, calls a method by its slot, reads a field at its place. A str given to `def f(n: int)` must now run the
+  body as CPython would, and the code has no form for it. A test at the entry would refuse it, which is the `TypeError` that this mode must not give.
+- *Built `cpython`, REPL static.* The code is right for any value, but the mode asks that misfits be failures and that names have types. The hints are comments to that code, and whether the text is a static
+  program at all was never asked.
+
+**What an image has to carry**: the **tree** of its modules as they were read, hints included (layer 1's part that does not depend on the mode), beside the code of the mode it was built in. Three ways to use it:
+
+| | How | Cost |
+|---|---|---|
+| **(i) lowered again at loading** (proposed) | the REPL, which has the compiler, checks and lowers the tree in its own mode the first time, and keeps the second code beside the image | the tree in the image (not measured; its size is of the order of the source's); the first load compiles (the front end's time for that module, the library's units being there already in both modes); the compiler must be in the process, which the REPL's is |
+| (ii) both codes in every image | made at the build | images and builds twice as large, for every user, of whom few open a REPL; a text that is no static program has no second code anyway |
+| (iii) static code with a second, general body for each function, entered where a test fails | made at the build | (ii)'s size, and two layouts of one class alive at once; nothing gained over (i) |
+
+**What follows, case by case.**
+
+| Image | REPL | At `import` | Then |
+|---|---|---|---|
+| static | static | the code as it is | 13.5's borders: what is typed at the prompt is checked against the image's interface as each line is compiled |
+| `cpython` | `cpython` | the code as it is | |
+| static | `cpython` | lowered again from the tree as `cpython` | **always possible, and no result changes** (13.3, with B): what was accepted statically runs alike, and more is accepted. Slower: names are held as what is proved or seen, not as what was written |
+| `cpython` | static | checked as a static program | it passes: it runs as static code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail. A text written for `cpython` that gives a name two types is no static program, and no mechanism makes it one |
+| either, **without its tree** (a firmware's bundle, an image made with the tree left out) | the other mode | an `ImportError` that says the image was built for the other mode and has no tree | |
+
+- The standard library is there in both modes, made when Snakehead is; a REPL in `cpython` has the library's `cpython` form, so that line 7 holds for it too.
+- State is never carried over: the choice is made when a module is first imported, so no object of one form meets code of the other.
+- A program compiled to C++ that holds the VM to load modules (loading.md, 10) is no REPL: its images keep their mode.
+- `repl --typed` is `repl --mode=static`.
+
+### 13.7 Libraries and the build, with modes
+
+Section 11 stands, with this: layer 1 is the tree (the same for both modes) and, for each mode it was asked in, the check's findings and the interface; layers 2 and 3 are of one mode. A library built
+beforehand says for which modes it has code. A release build of a program may lower a library's `cpython` modules again with the whole program in sight; it never changes a module's mode.
+11.3's "an unhinted public function takes boxes" is the `cpython` mode's; in the static mode a unit's public names have types, written or inferred inside the unit, and separate-compilation.md, 6, is needed
+again for what is public and inferred. Cleaner, and proposed: **what a static unit shows to another unit is written**, as for what is bound later (13.5); inference is then a matter inside a unit, and 11.2's
+P8 holds in both modes.
+
+### 13.8 The options, again
+
+Section 7's tables stand with these changes:
+
+| | |
+|---|---|
+| `hints=checked\|cpython` | **`mode=static\|cpython`** |
+| the group `typed`; the tags `untyped` and `unchecked-any` as errors | gone: they are what the static mode is. `untyped` stays as a report for `cpython` modules, of names held as boxes |
+| `dynamic`, `ignore-hints`, `open-containers`, `--open-exports` | `mode=cpython` for the first two (a module that needed `dynamic`; a module whose hints are wrong); the other two gone (13.5) |
+| `repl --typed` | `repl --mode=static` |
+| tag `never-called` | stays, in the static mode |
+| `pedantic` | stays with `always-raises` and `unused-ignore`, for both modes |
+| `snakehead.hints` | gone in both modes: what `annotate` writes are hints |
+
+### 13.9 For the owner to decide, anew
+
+Section 9's questions 1, 3, 4 and 6 are settled by the lines above (1 as 13.3 reads it). Left, and new:
+
+1. **An int for a `float`, a bool for an `int`, in the static mode**: fail the build (B, proposed), or convert as today. Only with B does a static program give the same results in the `cpython` mode, and the
+   REPL's change of mode (13.6) change nothing.
+2. **Does only the REPL run an image in its own mode**, as line 7 says and 13.6 has it, or every program on the VM? Proposed: the REPL alone; a program and its plug-ins each keep their mode, with 13.5 between.
+3. **The REPL's default mode**: `static` like every command, or `cpython` as today's prompt is. Proposed: `cpython` for the REPL alone, as it is where names are bound again by hand.
+4. **A `cpython` image imported into a static REPL that is no static program: the import fails** (proposed), or it stays a `cpython` module behind 13.5's border, which line 7 seems to rule out.
+5. **Images carry their tree** unless it is left out on purpose (13.6, i), at the cost of their size.
+6. **What a static unit shows outside its build has written hints** (13.5, 13.7): to plug-ins and hosts, and (proposed) to other units.
+7. **The names**: `mode`, `static`, `cpython`.
+8. Section 9's 5 (a loaded module is compiled against the program's interface), 7 (`snakehead.hints` goes), 8 (fixed widths), 9 (no copies of containers) and 10 to 13 (libraries and the build) stay open as they were.
