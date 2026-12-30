@@ -796,8 +796,9 @@ let hasher loc t : string option =
 
 let assign_text env n t e ~note =
   let s = t in
-  if note && (Hashtbl.mem named s || String.contains s '|' || (String.contains s '[' && not (String.starts_with ~prefix:"tuple" s))) && not (Hashtbl.mem env.f.annotated n) then
-    (Hashtbl.replace env.f.annotated n (); strf "%s: %s = %s" n s e)
+  if note && (Hashtbl.mem named s || String.contains s '|' || has_union s || (String.contains s '[' && not (String.starts_with ~prefix:"tuple" s))) then
+    (* (at every assignment: Out leaves it at the first of the function's text) *)
+    (ignore env; strf "%s: %s = %s" n s e)
   else strf "%s = %s" n e
 
 let none = atom "None"
@@ -813,7 +814,7 @@ let finish env d (v : pe) : block = match d with
   | Ret -> [ L (if v.t = "None" then "return None" else "return " ^ v.t) ]
   | Done -> (if v.k = Eff then [ L v.t ] else []) @ (if env.tail <> None then [ L "return" ] else [])
   | Drop -> if v.k = Eff then [ L v.t ] else []
-  | Set (n, t, note) -> let s = assign_text env n t v.t ~note:!note in note := false; [ L s ]
+  | Set (n, t, note) -> [ L (assign_text env n t v.t ~note:!note) ]
 
 let spill env hint t (v : pe) : env * block * pe =
   let n = fresh_temp env hint (ty t) in
@@ -924,12 +925,9 @@ let rec narrow e =
   match e.exp_desc with
   | Texp_construct (_, { cstr_name = "()" | "true" | "false"; _ }, _) -> false
   | Texp_construct _ | Texp_variant _ -> several e.exp_type
-  | Texp_tuple l ->
-    (* (a variable may hold what it was just given, one constructor) *)
-    let variable e = match e.exp_desc, desc e.exp_type with
-      | Texp_ident (Path.Pident _, _, _), T.Tconstr (p, _, _) -> (match type_of_path p with User (_, _, { kind = Union (_ :: _ :: _); _ }) -> true | _ -> false)
-      | _ -> false in
-    List.exists (fun e -> narrow e || variable e) l
+  | Texp_tuple l -> List.exists narrow l
+  (* (a variable may hold what it was just given, or tested to be: one constructor) *)
+  | Texp_ident (Path.Pident _, _, _) -> several e.exp_type
   | Texp_ifthenelse (_, a, b) -> narrow a || Option.fold ~none:false ~some:narrow b
   | Texp_let (_, _, b) | Texp_sequence (_, b) | Texp_open (_, b) -> narrow b
   | Texp_match (_, cs, _, _) -> List.exists (fun c -> narrow c.c_rhs) cs
@@ -1718,7 +1716,9 @@ and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block 
               | _ -> "object")
           | None -> "object" in
         (pre @ ph @ pe, call ~k:Eff (generic (rt "Ht") [ key; value ]) [ h; e ])
-      | ("add" | "replace") -> three (fun t k v -> call ~k:Eff (rt ("ht_" ^ op)) [ t; k; v ])
+      | ("add" | "replace") -> 
+        let pre, vs = arguments env (List.map (fun a -> (as_arg a, false)) args) in
+        (pre, call ~k:Eff (rt ("ht_" ^ op)) vs)
       | "remove" -> simple Eff (function [ t; k ] -> call ~k:Eff (rt "ht_remove") [ t; k ] | _ -> fail ())
       | ("find" | "find_opt" | "mem") -> two (fun t k -> call ~k:Const (rt ("ht_" ^ op)) [ t; k ])
       | "length" -> one (fun t -> call ~k:Const (rt "ht_length") [ t ])
@@ -1855,6 +1855,14 @@ and stdcall ?result ~params env n f args : block * pe =
     let pre, v = value env a in
     let is = call ~k:v.k "isinstance" [ v; atom (rt "Nil") ] in
     (pre, if n = "=" then is else { t = "not " ^ is.t; p = 4; k = is.k })
+  (* (an option against None, or against one just made) *)
+  | ("=" | "<>"), ([ a; { exp_desc = Texp_construct (_, { cstr_name = "None"; _ }, []); _ } ] | [ { exp_desc = Texp_construct (_, { cstr_name = "None"; _ }, []); _ }; a ])
+    when fst (head (List.hd args).exp_type) = "option" ->
+    let pre, v = value env a in
+    (match a.exp_desc with
+     | Texp_construct (_, { cstr_name = "Some"; _ }, _) when v.k <> Eff -> (pre, atom (if n = "=" then "False" else "True"))
+     | Texp_construct _ -> (pre, atom (if n = "=" then "True" else "False"))
+     | _ -> (pre, binary (if n = "=" then "is" else "is not") 5 v none))
   (* an exception is no other of its class to Python *)
   | ("=" | "<>"), [ a; { exp_desc = Texp_construct (_, ({ cstr_tag = Cstr_extension _; _ } as c), []); _ } ] ->
     let pre, v = value env a in

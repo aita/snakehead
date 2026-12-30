@@ -107,14 +107,25 @@ let print buf (comments : (int * string list) list ref) (b : block) =
       add (String.sub h stop (String.length h - stop))
     end in
   (* [top]: the statements are a function's own, or the module's, in no block *)
-  let rec go ?(top = true) ind b =
+  (* a variable's type stands at the first of its assignments in the function's text *)
+  let first annotated s =
+    match String.index_opt s ':' with
+    | Some i when i > 0 && i + 1 < String.length s && s.[i + 1] = ' ' && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) (String.sub s 0 i) ->
+      let n = String.sub s 0 i in
+      if not (Hashtbl.mem annotated n) then (Hashtbl.replace annotated n (); s)
+      else
+        let rec value j = if j + 3 > String.length s then None else if String.sub s j 3 = " = " then Some j else value (j + 1) in
+        (match value i with Some j -> n ^ String.sub s j (String.length s - j) | None -> s)
+    | _ -> s in
+  let rec go ?(top = true) ?(annotated = Hashtbl.create 8) ind b =
     let pad = String.make (4 * ind) ' ' in
     let text s =
       let s, chars = split_marks s in
       Buffer.add_string buf (pad ^ s);
       if chars <> [] then Buffer.add_string buf ("  # " ^ String.concat " " chars);
       Buffer.add_char buf '\n' in
-    List.iter (function
+    let inner = go ~annotated in
+    List.iter (fun line -> match (match line with L s -> L (first annotated s) | l -> l) with
         | At n ->
           let rec flush () = match !comments with
             | (line, c) :: rest when line <= n -> List.iter (fun l -> Buffer.add_string buf (pad ^ (if l = "" then "#" else "# " ^ l) ^ "\n")) c; comments := rest; flush ()
@@ -128,14 +139,14 @@ let print buf (comments : (int * string list) list ref) (b : block) =
         | B (h, body) when String.starts_with ~prefix:"def " h && String.length pad + String.length h > 120 -> wrapped pad h; go (ind + 1) body
         (* functions that call each other: where a block holds them, Snakehead takes them in a function of their own alone *)
         | B (h, body) when h <> "" && h.[0] = '\003' ->
-          if top then go ind body
+          if top then inner ind body
           else begin
             match String.split_on_char '\004' h with
             | [ _; group; names; types ] ->
-              go ~top:false ind [ B (Printf.sprintf "def %s() -> tuple[%s]:" group types, body @ [ L (Printf.sprintf "return (%s)" names) ]); L (Printf.sprintf "%s = %s()" names group) ]
+              inner ~top:false ind [ B (Printf.sprintf "def %s() -> tuple[%s]:" group types, body @ [ L (Printf.sprintf "return (%s)" names) ]); L (Printf.sprintf "%s = %s()" names group) ]
             | _ -> assert false
           end
-        | B (h, body) when not (String.starts_with ~prefix:"def " h) -> text h; go ~top:false (ind + 1) (if nothing body then body @ [ L "pass" ] else body)
+        | B (h, body) when not (String.starts_with ~prefix:"def " h) -> text h; inner ~top:false (ind + 1) (if nothing body then body @ [ L "pass" ] else body)
         | B (h, body) -> text h; go (ind + 1) (if nothing body then body @ [ L "pass" ] else body)) b in
   go 0 b
 

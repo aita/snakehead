@@ -54,22 +54,22 @@ def template(text: bytes) -> bytes:
         a.ask(b"arg " + hexed(n))
         return b"x" + hexed(n)
 
-    def lookup(x: bytes, l: poly.Key[bytes] | poly.Attr[bytes]) -> bytes:
+    def lookup(x: bytes, l: poly.Key_of[bytes] | poly.Attr_of[bytes]) -> bytes:
         match l:
-            case poly.Attr(n):
+            case poly.Attr_of(n):
                 s = b"." + hexed(n)
-            case poly.Key(n):
+            case poly.Key_of(n):
                 s = b"[" + hexed(n) + b"]"
         a.ask(s)
         return x + s
 
-    def field(x: bytes, conv: int, spec: poly.Lit[bytes] | poly.None_ | poly.Dyn[Cons[bytes] | Nil]) -> bytes:
+    def field(x: bytes, conv: int, spec: poly.Lit_of[bytes] | poly.None_ | poly.Dyn_of[Cons[bytes] | Nil]) -> bytes:
         match spec:
             case poly.None_():
                 s = b""
-            case poly.Lit(t):
+            case poly.Lit_of(t):
                 s = b":" + lit(t)
-            case poly.Dyn(ps):
+            case poly.Dyn_of(ps):
                 s = b":(" + joined(ps) + b")"
         part = b"{" + x + b"!" + (b"" if conv == 0 else bytes([conv])) + s + b"}"
         a.ask(part)
