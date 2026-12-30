@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-34 23 def perf_counter() -> float:
-43 32 def perf_counter_ns() -> int:
-52 41 def monotonic() -> float:
-61 50 def monotonic_ns() -> int:
-71 59 def time() -> float:
-80 69 def time_ns() -> int:
-90 78 def sleep(secs: int | float, /) -> None:
+38 23 def perf_counter() -> float:
+47 32 def perf_counter_ns() -> int:
+56 41 def monotonic() -> float:
+65 50 def monotonic_ns() -> int:
+75 59 def time() -> float:
+84 69 def time_ns() -> int:
+94 78 def sleep(secs: int | float, /) -> None:
 file std_time.cppm std_time.py
 0 25 main()
 file std_time.impl.cpp std_time.py
 0 25 main()
-23 8 def main() -> None:
-30 9 a = perf_counter()
-32 10 b = time.perf_counter_ns()
-35 11 m = monotonic()
-37 12 n = time.monotonic_ns()
-40 13 sleep(0.02)
-43 14 time.sleep(0)
-47 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
-54 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
-62 17 t = time.time()
-64 18 ns = time.time_ns()
-68 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
-73 20 clock = time.perf_counter
-75 21 print(clock() >= a)
-f 24 78 8 main
+28 8 def main() -> None:
+32 9 a = perf_counter()
+33 10 b = time.perf_counter_ns()
+34 11 m = monotonic()
+35 12 n = time.monotonic_ns()
+36 13 sleep(0.02)
+37 14 time.sleep(0)
+39 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
+43 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
+47 17 t = time.time()
+48 18 ns = time.time_ns()
+50 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
+54 20 clock = time.perf_counter
+55 21 print(clock() >= a)
+f 29 56 8 main

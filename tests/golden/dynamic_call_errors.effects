@@ -11,4 +11,5 @@ main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zer
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 calls main, which makes a function value, which allocates (line 42)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 calls $init, which calls main, which makes a function value, which allocates (line 42)
 inner (line 42): noraise; noalloc
+lambda (line 46): noraise; may allocate: line 46 calls a function value, which may do anything
 lambda (line 46): noraise; noalloc

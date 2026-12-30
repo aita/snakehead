@@ -1,11 +1,11 @@
 middle: may raise Oops; noalloc
 count: noraise; noalloc
-equality: may raise ValueError; may allocate: line 58 allocates a list
+equality: noraise; may allocate: line 58 allocates a list
 keys: may raise KeyError; may allocate: line 72 allocates a dict
 fixed: may raise KeyError, OverflowError; may allocate: line 89 allocates a dict
 no_key: may raise ValueError; may allocate: line 101 allocates a list
 empty: noraise; noalloc
 chains: may raise ValueError; may allocate: line 112 allocates a list
 flags: may raise ValueError; may allocate: line 127 allocates a list
-main: may raise ValueError, KeyError, OverflowError; may allocate: line 135 calls equality, which allocates a list (line 58)
+main: may raise KeyError, OverflowError, ValueError; may allocate: line 135 calls equality, which allocates a list (line 58)
 lambda (line 121): noraise; noalloc

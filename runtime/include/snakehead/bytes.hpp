@@ -392,6 +392,7 @@ public:
 
     inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline BytesObject* object() const { return o_; }
+    BytesObject* object_or_empty() const;   // (of an empty one, which may have no object: one of no bytes, never written to)
     // a handle on an object (null: the empty bytes, as bytes() holds)
     inline static bytes of_object(BytesObject* o)
     {
@@ -417,6 +418,7 @@ struct ByteText {
         for (std::size_t i = 0; i < N; i++)
             text[i] = s[i];
     }
+    inline constexpr explicit ByteText(char c) requires (N == 2) : text{c, '\0'} {}
 };
 // A literal's object in static storage, laid out as new_bytes_object lays one out: outside every
 // heap, so that the collector ignores it, as it does the one-character strs (str.cpp).
@@ -428,6 +430,7 @@ struct BytesConstant {
 template <ByteText Text>
 inline constinit const BytesConstant<sizeof(Text.text)> bytes_constant{{&BytesObject::gc_type, sizeof(Text.text) - 1}, Text};
 }  // namespace detail
+inline BytesObject* bytes::object_or_empty() const { return o_ != nullptr ? o_ : const_cast<BytesObject*>(&detail::bytes_constant<"">.o); }
 
 // b"...": the literal's one object, made when the program is compiled.
 template <detail::ByteText Text>
@@ -584,6 +587,68 @@ public:
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
         (void)put(index, value);
+    }
+
+    // A view's item (snakehead::views): the byte at i, or -1 where there is none (now); and one stored, whether there was
+    SNAKEHEAD_INLINE std::int64_t at_or_none(std::int64_t i) const
+    {
+        if (static_cast<std::uint64_t>(i) < o_->items.shown_size()) [[likely]]
+            return o_->items[static_cast<std::size_t>(i)];
+        if constexpr (atomic_operations) {
+            const LockedRead hold(o_);
+            if (static_cast<std::uint64_t>(i) < o_->items.size())
+                return o_->items[static_cast<std::size_t>(i)];
+        }
+        return -1;
+    }
+    // N bytes from i into `to` (a cast view's word), or from it: false where they are not all there. (No lock where the
+    // bytes are shown: another thread's store may be seen in part, as in CPython without the GIL.)
+    template <std::size_t N>
+    SNAKEHEAD_INLINE bool load_if_there(std::int64_t i, unsigned char* to) const
+    {
+        if (static_cast<std::uint64_t>(i) + N <= o_->items.shown_size()) [[likely]] {
+            std::memcpy(to, o_->items.begin() + i, N);
+            return true;
+        }
+        if constexpr (atomic_operations) {
+            const LockedRead hold(o_);
+            if (static_cast<std::uint64_t>(i) + N <= o_->items.size()) {
+                std::memcpy(to, o_->items.begin() + i, N);
+                return true;
+            }
+        }
+        return false;
+    }
+    template <std::size_t N>
+    SNAKEHEAD_INLINE bool store_if_there(std::int64_t i, const unsigned char* from) const
+    {
+        if (static_cast<std::uint64_t>(i) + N <= o_->items.shown_size()) [[likely]] {
+            std::memcpy(o_->items.begin() + i, from, N);
+            return true;
+        }
+        if constexpr (atomic_operations) {
+            const LockedWrite hold(o_);
+            if (static_cast<std::uint64_t>(i) + N <= o_->items.size()) {
+                std::memcpy(o_->items.begin() + i, from, N);
+                return true;
+            }
+        }
+        return false;
+    }
+    SNAKEHEAD_INLINE bool set_if_there(std::int64_t i, std::uint8_t b) const
+    {
+        if (static_cast<std::uint64_t>(i) < o_->items.shown_size()) [[likely]] {
+            o_->items[static_cast<std::size_t>(i)] = b;
+            return true;
+        }
+        if constexpr (atomic_operations) {
+            const LockedWrite hold(o_);
+            if (static_cast<std::uint64_t>(i) < o_->items.size()) {
+                o_->items[static_cast<std::size_t>(i)] = b;
+                return true;
+            }
+        }
+        return false;
     }
 
     SNAKEHEAD_INLINE void append(Int value) const
@@ -918,14 +983,22 @@ template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator>=(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) >= 0; }
 
+namespace detail {
+// a + b of two bytes, as one object of the result's size with the bytes copied straight into it
+bytes concat_bytes(std::string_view a, std::string_view b);
+}
 // a + b: of the left operand's type; a * n and n * a (n < 0 gives an empty one)
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 A operator+(const A& a, const B& b)
 {
-    std::string out(a.view());
-    out += b.view();
-    return A::from(out);
+    if constexpr (std::is_same_v<A, bytes>)
+        return detail::concat_bytes(a.view(), b.view());
+    else {
+        std::string out(a.view());
+        out += b.view();
+        return A::from(out);
+    }
 }
 namespace detail {
 // b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, its error left pending
@@ -994,8 +1067,8 @@ std::string to_text(const bytearray& b);
 inline std::string repr_text(const bytes& b) { return to_text(b); }
 inline std::string repr_text(const bytearray& b) { return to_text(b); }
 
-// hash(b) as CPython's (SipHash-1-3 of the bytes under PYTHONHASHSEED=0), and a bytes as a dict
-// key or set element
+// hash(b) as CPython's (SipHash-1-3 of the bytes with the process's secret), and a bytes as a dict
+// key (snk_hash_key_bytes, as a str) or set element
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view().compare(b.view()) == 0; }
@@ -1053,10 +1126,27 @@ Int write_output(Int which, const bytes& data);
 Int flush_output(Int which);
 // sys.stdout.reconfigure(line_buffering=...), for print() too. (The errors' output goes out at once in any case.)
 void output_lines(Int which, bool on);
+// contextlib.redirect_stdout and redirect_stderr (stdlib/io.py): what is printed to the output `which` (1 or 2) is kept
+// for the object with that number (open_kept_output gives one), or goes to the other output (-1 or -2), from
+// push_output to pop_output; the last one pushed counts. take_kept_output: what was kept since it was asked last.
+Int open_kept_output();
+void close_kept_output(Int number);
+str take_kept_output(Int number);
+void push_output(Int which, Int to);
+void pop_output(Int which, Int to);
 // n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
+namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
+bytes hex_text(const bytes& data);
+// the bytes of the pairs of hexadecimal digits before the first that is none
+bytes hex_data(const bytes& text);
+// data as Base64 text, "=" at its end and a line's end with [newline]
+bytes base64_text(const bytes& data, bool newline);
+// the bytes of the groups of four characters of the alphabet that text begins with, before the first group with any other
+bytes base64_data(const bytes& text);
+}  // namespace binascii
 // bytes.maketrans(from, to): the table of 256 bytes that translate() takes
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes bytes_maketrans(ByteView from, ByteView to)
 {

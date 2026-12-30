@@ -1,0 +1,15 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_take: may raise RuntimeError, ValueError, IndexError; may allocate: line 377 resumes a generator, which may do anything
+tee: may raise ValueError, RuntimeError, IndexError; may allocate: line 410 allocates a list
+_copied: noraise; noalloc
+_TeeData.__init__: noraise; may allocate: line 436 allocates a list
+_TeeData.fill: may raise RuntimeError, IndexError, ValueError; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
+_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
+_TeeData_reader: may raise RuntimeError, IndexError, ValueError; may allocate: line 455 is a generator, whose call allocates its frame
+[tee_again.py]
+counted: noraise; may allocate: line 7 is a generator, whose call allocates its frame
+again: may raise IndexError, ValueError; may allocate: line 13 is a generator, whose call allocates its frame
+main: may raise IndexError, ValueError, RuntimeError, StopIteration; may allocate: line 23 allocates a list
+$init: may raise IndexError, ValueError, RuntimeError, StopIteration; may allocate: line 43 calls main, which allocates a list (line 23)
+$start: may raise IndexError, ValueError, RuntimeError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 23)

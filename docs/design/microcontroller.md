@@ -277,7 +277,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file is fixed too, at 65,536 slots (`SNAKEHEAD_VM_REGISTERS`).
+- **On a desktop:** the file is fixed too, at 2,097,152 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 
@@ -609,7 +609,8 @@ block, of the C heap or of the collector's arenas, or past the end of a C heap b
   variable's register, or a `MOV` between two variables' registers, must agree with the
   register's type, or the image is refused (`verify_registers`). The collector reads those
   registers by their types and checks them again; it marks the temporaries conservatively, so no
-  stack maps are needed yet.
+  stack maps are needed yet. An image that a program loads from outside while it runs has the types of all its instructions'
+  operands checked first (`runtime/vm/verify.cpp`; [loading.md](loading.md), section 3).
 - **Lists** keep their elements at their own width (section 9.3). **Dicts** still hold 8-byte
   words as values.
 - **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on
@@ -1041,8 +1042,8 @@ a typed module instead). Other modules keep today's checks.
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
     `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
   - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
-    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by an
-    inline variable's initialiser (`register_class`, as `register_exception_str` files an
+    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by a
+    variable's initialiser in the module's source or implementation unit, so that no importer compiles it again (`register_class`, as `register_exception_str` files an
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
     them, fills an omitted one from its default, calls the member and boxes the result) with
@@ -1150,15 +1151,20 @@ a typed module instead). Other modules keep today's checks.
   one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
   `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
   (This is image version 27.)
-- A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
-  are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
+- A set of strs iterates in the order CPython gives it under the same seed (`SNAKEHEAD_HASH_SEED`, `PYTHONHASHSEED`; a board's is 0): its str hashes
+  are random per run otherwise, as CPython's. Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
   resizing and merging, and CPython's hashes; a display of three or more constants merged as
   CPython's frozenset constant is).
 - An operation on two literals of the wrong types (`1 + "a"`) is still a compile-time error.
 - A module variable read before it is assigned holds None (CPython: `NameError`). A local
   raises `UnboundLocalError` as in CPython: it starts as a word no `Any` is, and the reads that
-  Defassign finds may come before an assignment are checked (the others cost nothing).
+  Defassign finds may come before an assignment are checked (the others cost nothing). So for every
+  form that binds a name: one that an except clause's `as` binds and something outside the clause
+  reads is held as such an `Any` too (`Syntax.Early_names`). A local with a hint, and one of a def,
+  keeps its type: a read that Defassign finds may come first tests a flag beside it (`Semantic.Unset_locals`).
+  A built-in's name that the module's top gives
+  another value (`tuple = int`) after a function that reads it may have run begins as the built-in.
 
 Since the first version, these behave as CPython: chained comparisons of `Any`s; slicing, slice
 assignment and `del`; tuples (displays, unpacking, `+`, `*`, comparisons); `str % x` (all of
@@ -1174,7 +1180,7 @@ sets; calls of function values and methods with keyword arguments and defaults (
 (an object of a class of dynamic code keeps them in one more field, a dict once one is set);
 dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
-**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib.md,
+**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib-port.md,
 "The dynamic tier") needed these, which both engines have now:
 
 - **Spread arguments.** A parameter has two more kinds, 3 (`*args`, a tuple) and 4 (`**kwargs`, a
@@ -1457,7 +1463,12 @@ into it gets its own exception as context, never the resumer's. So a later excep
 throws into it and goes on as a `for` step. A generator whose send type cannot hold None checks
 each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ path's
 `TypeError` (`gen.check_sent`). A `yield from` passes on whether its own resumption sent None
-(bit 7 of the mode word).
+(bit 7 of the mode word), and whether what it was sent is an `Any` (bit 8, and 2 in the C of its `YIELD`, as in that of any
+`x = yield v` whose `x` is one): a generator that wants another type converts it. In dynamic code `yield from x` of an `Any`
+runs `iter(x)` in the generator itself, as a typed one, where it is a generator whose three types are `Any`
+(`builtin:delegates`); another iterator goes through `delegate_` (`stdlib/_dyn_builtins.py`), which walks it, or does what PEP 380
+writes out where it has a `send()`, a `throw()` or a `close()`. (The loop is not written into the generator: with it the C++
+object is past the heap's 256 bytes for a small one, and making it takes four times as long.)
 
 **Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
 dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a
@@ -1596,7 +1607,7 @@ required read and write, and which its repr and == follow, as a dict's.
 
 A frozenset is a set of dynamic code of another class: the same table, its operations' results
 a frozenset where the left operand is one, and hashable (CPython's frozenset_hash over its
-entries). A str hashes as CPython's with PYTHONHASHSEED=0 (the C++ path's hash_str), so a set
+entries). A str hashes as CPython's (the C++ path's hash_str), so under one seed a set
 of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x.f op= v` of a
 set, a list or a dict stores the object it read back, as CPython does even where v rebinds
 the field.
@@ -1803,7 +1814,7 @@ coroutine's wrapper is too). A class of the module the driver names (`snk::mod::
 Handle and passed back) is an opaque type derived from `snakehead::Object`, as the VM's objects
 are. A generator the driver drops is closed by the VM when the driver's collection hands it over
 (`snakehead::set_generator_closer`: the runtime's close of a dropped generator calls the VM's for
-its objects). The mini collector has no incremental mark: in the collector's test mode, a host's
+its objects). The mini collector has no incremental mark (but for a trial, [mini-steps.md](mini-steps.md)): in the collector's test mode, a host's
 `collect_step()` collects whole every 64 steps, so a driver testing its steps sees collections.
 A call on a continuation line of its statement is reported on its own line, and an `__exit__`'s
 error on the `with`'s, as CPython's traceback does.

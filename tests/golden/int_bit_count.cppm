@@ -13,6 +13,12 @@ export module int_bit_count;
 
 import snakehead;
 
+namespace snk::int_bit_count {
+
+namespace py = snakehead;
+
+}  // namespace snk::int_bit_count
+
 export namespace snk::int_bit_count {
 
 // L2: def main() -> None:
@@ -21,7 +27,8 @@ void main();
 // int_bit_count.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L9: main()

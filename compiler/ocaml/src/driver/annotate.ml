@@ -10,7 +10,7 @@ module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module I = Semantic.Infer
 
-let parse_hint text = I.relocate A.no_loc (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+let parse_hint text = I.relocate A.no_loc (Syntax.Ast_walk.expr_of_text text)
 
 (* The statement at [loc] in [body], however deep. *)
 let rec find (body : A.stmt list) (loc : A.loc) : A.stmt option =
@@ -178,11 +178,12 @@ let update_record ~read ~write (r : I.result) =
 
 (* snakehead annotate: each program's modules written with their hints (or, with --check, listed;
    with --diff, the change printed). The number of files that change, or would. *)
-let run ?project ?dynamic ~check ~diff (files : string list) =
+let run ?project ?dynamic ?(prepare = fun _ _ -> ()) ~check ~diff (files : string list) =
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
       let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
+      prepare project file;
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with
       | None -> ()

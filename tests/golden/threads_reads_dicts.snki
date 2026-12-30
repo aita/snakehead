@@ -18,11 +18,11 @@ class Random: heap
   field s: int
   def __init__(seed: int) -> None: noalloc; escapes seed
   def below(n: int) -> int: may raise ZeroDivisionError; may allocate
-def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None: may raise ZeroDivisionError, IndexError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes d, more, keys
+def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None: may raise ZeroDivisionError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes d, more, keys
 def text(i: int) -> str: may raise ValueError, RecursionError; may allocate
-def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate
+def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError; may allocate
 def read(seed: int, bad: list[str]) -> None: may raise ZeroDivisionError, ValueError, RecursionError, OverflowError, KeyboardInterrupt; may allocate; escapes seed
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, IndexError, KeyError, ZeroDivisionError, ValueError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
-cpp-interface 9bb10476cfc0fc36b9ca10fd9dd89e9b
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, KeyError, ZeroDivisionError, ValueError, AssertionError, UnicodeEncodeError; may allocate
+cpp-interface 60e57c9e615a482370a37ca4709f0ce1

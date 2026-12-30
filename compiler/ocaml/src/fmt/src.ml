@@ -39,14 +39,14 @@ let start_of s (l : Ast.loc) = offset s l.line l.col
 let end_of s (l : Ast.loc) = offset s l.end_line l.end_col
 let real (l : Ast.loc) = l.line > 0
 
-let is_open = function Parser.LPAR | Parser.LSQB | Parser.LBRACE -> true | _ -> false
-let is_close = function Parser.RPAR | Parser.RSQB | Parser.RBRACE -> true | _ -> false
+let is_open = function Token.LPAR | Token.LSQB | Token.LBRACE -> true | _ -> false
+let is_close = function Token.RPAR | Token.RSQB | Token.RBRACE -> true | _ -> false
 
 (* Add tokens (the whole file's, or an f-string field's) to the maps. A field's tokens come
    after a separator, so that the token before a field's first is never another field's. *)
 let add_tokens s (toks : Lexer.tok array) =
   let base = Array.length s.toks + 1 in
-  let sep = { Lexer.t = Parser.NEWLINE; s = { pline = 0; pcol = 0 }; e = { pline = 0; pcol = 0 } } in
+  let sep = { Lexer.t = Token.NEWLINE; s = { pline = 0; pcol = 0 }; e = { pline = 0; pcol = 0 } } in
   s.toks <- Array.concat [ s.toks; [| sep |]; toks ];
   let m = Array.make (Array.length toks) (-1) in
   let stack = ref [] in
@@ -96,10 +96,10 @@ let tok_end s i = let t = s.toks.(i) in offset s t.Lexer.e.pline t.Lexer.e.pcol
 (* An opening parenthesis that groups (rather than opening a call's arguments, a definition's
    parameters or a class's bases): the token before it cannot end an expression. *)
 let grouping_paren s i =
-  kind s i = Some Parser.LPAR
+  kind s i = Some Token.LPAR
   && (match kind s (i - 1) with
-      | Some (Parser.NAME _ | Parser.RPAR | Parser.RSQB | Parser.RBRACE | Parser.STRING _ | Parser.FSTRING _
-             | Parser.NUMBER _ | Parser.NONE | Parser.TRUE | Parser.FALSE | Parser.ELLIPSIS) -> false
+      | Some (Token.NAME _ | Token.RPAR | Token.RSQB | Token.RBRACE | Token.STRING _ | Token.FSTRING _
+             | Token.NUMBER _ | Token.NONE | Token.TRUE | Token.FALSE | Token.ELLIPSIS) -> false
       | _ -> true)
 
 (* The index range of the tokens of a node. *)
@@ -122,7 +122,7 @@ let rec outer_range s (a, b) =
 
 (* Whether the bracketed list ending at the token before close (a closing bracket) has a
    trailing comma: the magic trailing comma. *)
-let trailing_comma_before s close = kind s (close - 1) = Some Parser.COMMA
+let trailing_comma_before s close = kind s (close - 1) = Some Token.COMMA
 
 (* The text of a token, as written. *)
 let tok_text s i = let a = tok_start s i and b = tok_end s i in String.sub s.text a (b - a)

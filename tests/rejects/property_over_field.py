@@ -1,4 +1,4 @@
-# error: 12:5: the property x of B has the name of a field of its base class A: not supported yet (make it a property of A too)
+# error: 12:5: the property x of B has the name of a field of its base class A (line 7): not supported yet (make it a property of A too)
 """A property under the name of a base's field: CPython runs the setter in the base's __init__."""
 
 

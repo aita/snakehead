@@ -1,0 +1,7 @@
+scaled: may raise IndexError, OverflowError; noalloc
+moved: may raise IndexError, OverflowError; may allocate: line 13 makes an int that has no range (`items_1_len` is a parameter of plain int), which may be a big int, which allocates
+summed: may raise IndexError, OverflowError; may allocate: line 18 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Held.__init__: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 23 allocates a list
+Held.add: may raise IndexError, OverflowError; noalloc
+$init: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 30 allocates a list
+$start: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 30 calls $init, which allocates a list (line 30)

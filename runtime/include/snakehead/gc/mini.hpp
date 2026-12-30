@@ -32,7 +32,8 @@
  *   collect() or collect_step() is called. It stops the world for the whole
  *   collection (the port's stop_world; FreeRTOS: the scheduler suspended, with
  *   the program's tasks on one core). There is no write barrier: marking() is
- *   always false.
+ *   always false. (With SNAKEHEAD_GC_MINI_STEPS, a trial, it marks and sweeps in
+ *   short steps at safe points, with a barrier: docs/design/mini-steps.md.)
  */
 #ifndef SNAKEHEAD_GC_MINI_HPP
 #define SNAKEHEAD_GC_MINI_HPP
@@ -120,6 +121,12 @@ void exclude_range(const void *lo, const void *hi) noexcept;
    compacts scans all the same, as the locals in registers are not rewritten; so does one under a port with other
    tasks (stop_world). */
 void set_roots_known(bool known) noexcept;
+
+#if defined(SNAKEHEAD_GC_FREEZE)
+/* What is allocated now is alive until unfreeze(): how many blocks that is. */
+std::uint64_t freeze() noexcept;
+void unfreeze() noexcept;
+#endif
 
 /* Whether p could be a precise reference: null, outside the arena, or the start of an allocated
    block (its object's header). A check of a value a precise trace is about to follow. */

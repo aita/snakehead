@@ -48,3 +48,15 @@ class E(Exception):
         self.code = code
         self.extra = 1
 show(E(1))
+class Few:
+    def __init__(self, k):
+        if k: self.p = 1
+class More(Few):
+    def __init__(self, k):
+        super().__init__(k)
+        self.a = 2
+m = More(1)
+m.late = 3
+def names(o):
+    return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()), sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
+print(names(m), names(More(0)))

@@ -14,17 +14,24 @@ export module log_colors;
 
 import snakehead;
 
+namespace snk::log_colors {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::log_colors
+
 export namespace snk::log_colors {
 
 // L6: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: def main() -> None:
@@ -33,7 +40,8 @@ void main();
 // log_colors.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_colors.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_colors.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L12: def main() -> None:

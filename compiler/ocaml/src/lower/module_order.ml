@@ -126,7 +126,14 @@ let forward_classes (m : module_) used_early =
       | IClass c ->
         Hashtbl.replace seen c.cname ();   (* named in its own body: declared by `struct C {` *)
         List.iter (fun f -> note_ty f.fty) c.fields;
-        List.iter (fun me -> List.iter (fun p -> note_ty p.pty) me.msig.params; note_ty me.msig.ret) c.methods
+        List.iter (fun me -> List.iter (fun p -> note_ty p.pty) me.msig.params; note_ty me.msig.ret) c.methods;
+        (* (the structs of the inner functions of its methods come right before it) *)
+        List.iter (fun ((f : func), (o : cls)) ->
+            if o == c then begin
+              List.iter (fun p -> note_ty p.pty) f.fsig.params;
+              note_ty f.fsig.ret;
+              List.iter (fun (v : var) -> note_ty v.vty) f.captures
+            end) m.method_closures
       | IFunc f -> List.iter (fun p -> note_ty p.pty) f.fsig.params; note_ty f.fsig.ret
       | IConst _ | IEnum _ -> ()) m.items;
   List.filter (fun c -> List.exists (function IClass c' -> c' == c | _ -> false) m.items) !forward

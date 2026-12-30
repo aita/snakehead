@@ -11,10 +11,17 @@ export module comp_nested;
 
 import snakehead;
 
+namespace snk::comp_nested {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::comp_nested
+
 export namespace snk::comp_nested {
 
 // L3: def size(xs: list[int]) -> int:
-SNK_SMALL snakehead::Int size(snakehead::list<snakehead::Int> xs);
+SNK_SMALL Int size(list<Int> xs);
 
 // L7: def main() -> None:
 void main();
@@ -22,7 +29,8 @@ void main();
 // comp_nested.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L19: main()

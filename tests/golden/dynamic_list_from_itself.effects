@@ -1,0 +1,14 @@
+widgets: noraise; may allocate: line 15 allocates a list
+Node.__init__: noraise; noalloc
+nodes: may raise TypeError; may allocate: line 33 allocates a list
+Counter.__init__: noraise; may allocate: line 42 allocates a list
+Counter.step: noraise; may allocate: line 45 makes an int that has no range (`self.items[-1]` is an element of plain int), which may be a big int, which allocates
+ints: noraise; may allocate: line 49 allocates a list
+numbers: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 allocates a list
+halves: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 allocates a list
+later: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 allocates a list
+flags: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 allocates a list
+reached: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 91 runs a dynamic operation, which may do anything
+texts: noraise; may allocate: line 98 allocates a list
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 104 calls widgets, which allocates a list (line 15)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 104 calls $init, which calls widgets, which allocates a list (line 15)

@@ -1,7 +1,7 @@
 # snakehead.ffi in the register VM: what it would take
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). What
-`snakehead.ffi` is, on the C++ path, is in [docs/hosts.md](../hosts.md).
+`snakehead.ffi` is, on the C++ path, is in [docs/ffi.md](../ffi.md).
 
 **Status: proposed** (checked 2026-12-25). `snakehead vm` refuses a program that calls a C function or makes a cdata, and
 names the place ("not supported by the VM yet").

@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def bind_(name: Any, names: Any, kinds: Any, given: Any, defaults: Any, args: Any, keywords: Any, module: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes name, names, kinds, given, defaults, args, keywords, module
+cpp-interface 343829d9088c9d0f8a38f090124e5b94

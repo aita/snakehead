@@ -2,6 +2,19 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
 
+## What you will notice
+
+Most programs meet few of the differences below. The ones to know first:
+
+- An `int` where a `float` is expected becomes a float, and prints as `2.0`.
+- A file or a generator that is let go of is closed later than in CPython. Use `with`.
+- A set is not iterated in its own order: write `sorted(s)`.
+- Printing an object needs `__repr__` or `__str__`.
+- A traceback has no `^^^^` lines, and leaves out library frames.
+
+Snakehead warns at the place in your code where it can see a difference (`[cpython-diff]`,
+`[cpython-may-diff]`): [Warnings](#warnings), and [Options](options.md#warnings) to set or silence them.
+
 ## Differences from CPython (documented)
 
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
@@ -15,20 +28,27 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
   union has `int`, and is converted if it has only `float`.
 
+- Tests of a field that leave no other type (`if isinstance(self.v, int): return ...`, then `if isinstance(self.v, str):
+  return ...`) and end a function raise `AssertionError` where a call between them changed the field, so that none holds.
+  CPython returns None from it (SPEC.md 4.3 row 10a).
+
 - None in a value of type `T | Any` (`Match.group()`) is a TypeError where the value is passed,
   returned or assigned as a `T`, where CPython goes on ([types.md](types.md#t--any)).
 
 - The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
   and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
-  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error; a `pos` or
-  `endpos` past 64 bits (`p.match(s, 10**30)`) counts as the text's end, where CPython raises OverflowError.
+  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error.
 
-- An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit: `itertools.islice()`,
-  `combinations()`, `batched()` and `deque.rotate()` take it as the number it is (a negative one is the `ValueError` of the first three);
+- An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit:
   `datetime.date()` and `date.fromordinal()`, `hashlib.blake2b(digest_size=...)`, `shake_*().digest()`,
   `pbkdf2_hmac()` and `os.urandom()` of a negative one raise the `ValueError` of a number out of range,
   `struct.unpack_from()` its `struct.error`; and the text of the `OverflowError` of `os.close()`, `os.strerror()`,
-  `os.urandom()` and `pbkdf2_hmac(dklen=...)`, and of the `IndexError` of a deque's index, is another.
+  `os.urandom()` and `pbkdf2_hmac(dklen=...)` is another.
+
+- A field of a class that only counts, `self.n += 1`, is held in the C++ as a machine integer without a proof that it stays one: every store of the program
+  into it is a constant below 2**48, or adds or takes away one of at most 256. Where it would pass 2**62 - 1 (or -2**62) the program stops with the fatal error
+  "the field C.n only counts, and passed 62 bits", which no `try` catches; CPython counts on. That takes nearly 2**54 steps at least: at one each nanosecond, more
+  than half a year. The VM has an int of any size there, as CPython (docs/design/program-ranges.md).
 
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
@@ -38,15 +58,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
+- After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
+  freeing by its reference counts and makes no such collection.
+
 - A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
   made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
   through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
   it is a dropped generator, as below. In dynamic code that is also so of one that a
   function without hints returns, of one made by a class's `__iter__`, by `zip()`, `map()` and the
   like, and by a generator expression.
+- In code without hints, where one function returns a generator on one path and an iterator of a dict's keys, values or items on another, that
+  iterator is over once a `yield from` over it was closed or thrown into, as a generator is; in CPython `next()` goes on with it.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
-  when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
+  when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython
   closes it as its last reference goes (SPEC.md 5.2 A8, 8.1 item 1). **A generator a named
   variable still holds when its function returns** (`g = gen()`, then `break` out of `for x in
   g`) is not closed at that return: its `finally` runs after the collection that finds it
@@ -66,17 +91,31 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
 - **A file left open** (named, with no `with` and no `close()`; one never named, as in
-  `open(p).read()`, is closed at once) is written and closed after the collection that finds
+  `open(p).read()`, is closed at once, but not in dynamic code where its mode is known only as the program runs or a
+  function gives it) is written and closed after the collection that finds
   it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
-  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing and never closed is not finished at all: the end
-  of its stream is missing. Use `with`.
+  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing gets the end of its stream then too.
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
-  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
+  ([ffi.md](ffi.md); `tests/ffi/destructors_end.py`).
+- **A C library that `ffi.dlopen` opened** and the program lets go of without `ffi.dlclose` stays open until
+  the process ends, where cffi closes it as its last reference goes. A function of a closed one, kept in a variable,
+  raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
+  looked for in the safe directories alone, never the current one or `PATH`
+  ([ffi.md](ffi.md)).
+- **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
+  `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
+  then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
+  runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
+  loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
+  (`m.f = g` is an `AttributeError`; its variables are; in a program compiled to C++ a loaded module cannot set one of the program's), and it has standard modules of its own: `isinstance(x, defaultdict)` is
+  False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
+  no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
+  at a call, as in CPython; the program's own are.
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
@@ -88,8 +127,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   text of it on POSIX is `[Errno None] None: 'path'`.
 - A path with a NUL raises ValueError `embedded null byte` in every function of `os`; CPython's text names
   the function (`stat: embedded null character in path`).
-- An error of the last write of a file without a name (`open("/dev/full", "w").write(s)`) is raised;
-  CPython prints it as ignored.
+- The report of an error of the last write of a file without a name (`open("/dev/full", "w").write(s)`), ignored as in
+  CPython, has no traceback.
 - Threads that share a `BytesIO` or a `StringIO` take turns by a `threading.Lock`, as the GIL hides. Those
   that share a file need none: each line goes to one of them, whole. CPython does not promise that, and may cut a line or give it twice.
 - `readinto()` of a bytearray that another thread makes shorter meanwhile is a `ValueError` there; in CPython the other
@@ -99,8 +138,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - `Popen.communicate()` gives an empty str or bytes for an output that is no pipe, where CPython gives None (typeshed's type
   says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
-- `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
-- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
+- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError (an error of the output is raised at a safe point after
+  the `print()`, which may be past the `try` around it).
 - What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
   keeps a text without a newline until one comes, a flush or the program's end.
 - A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
@@ -110,8 +149,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - Status 120 is also what a program ends with that caught the error of a `sys.stdout.write()` of a text larger than the
   buffer, where CPython, which keeps nothing of such a text, ends with 0.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
-- `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
-  values themselves are evaluated first in both.
 - `math.factorial(n)` of an n past 64 bits says "should not exceed 9223372036854775807" on Windows too, where CPython's
   words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
@@ -128,9 +165,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
   `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
-- `print("a", x, "b")` where the `__str__` of `x`'s own class raises prints nothing; CPython has written `a ` by then
-  (as here where the text of anything else raises).
-- **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
+- `print("a", [x])` where the `__repr__` of an item prints or raises: the `"a "` before it is written after what the `__repr__`
+  prints, and not at all where it raises; CPython has written it by then. (A value whose class has a `__str__` is as in CPython.)
+- **At the very limit of the recursion a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
   `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
@@ -139,7 +176,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
 - `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
-  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
 - On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
@@ -158,20 +195,35 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
-  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). A `defaultdict` whose factory is
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). In typed code a `defaultdict` whose factory is
   a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
   address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
-  `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
+  `next()` after that raises StopIteration, where CPython raises the RuntimeError again (an iterator that
+  is no generator makes a `for` over a deque a fifth slower).
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
-  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  or of a value of another type); `vars()` of an object below `Fraction` or a class of `pathlib` has their own fields too, which CPython keeps in slots
+  (one of `Fraction`'s set to a value of another type is a TypeError there, where CPython stores it); `o.closed = v` of an object below `io.StringIO` is
+  CPython's AttributeError with the text of a property; `vars(e)` of an exception has no `__notes__` after `add_note()`;
+  `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- The attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
+  `__suppress_context__`, `__traceback__`, in dynamic code to None alone, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`): `self.code = n`
+  below `SystemExit` makes no field, so `e.code` is an `int | str | None` in typed code, as mypy has it, and a hint of the program's own on it is a
+  compile-time error (`tests/rejects/exception_attribute_annotated.py`). Those that `str()` shows and that are not held here (`msg` below `ImportError`;
+  `msg`, `filename` and `lineno` below `SyntaxError`; a `UnicodeError`'s) are refused in an `__init__` (`exception_attribute_shown.py`); in dynamic code, setting them, or
+  `name` below `ImportError` or `__notes__`, after `__init__` is a TypeError that says so.
+- In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
+  after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
+  CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
-  and they are not called). In dynamic code so are `x.__class__ = C`, `x.__dict__ = d` and a special
+  and they are not called). Dynamic code has `__getattr__` (`tests/cases/dynamic_getattr_method.py`) and
+  `__init_subclass__`, which is called where a class statement writes its base by the name of the base's own class
+  statement or of an import of it (another name is an error). In dynamic code errors too are `x.__class__ = C`, `x.__dict__ = d` and a special
   method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
   `dynamic_dunder_none.py`).
 - `cls(...)` and `-> Self` are checked where mypy trusts the program, a TypeError where CPython goes on
@@ -184,14 +236,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A field of the type `T | None` in a generic class, given a `T` and read back as one (`self.got = v; return self.got`), raises
   `TypeError` where `T` is a class that may be None (`C | None`) and `v` is None: the compiled program cannot tell that None from a
   field emptied meanwhile. CPython returns None. Keep the value in a local, and return that. With `int | None` and the like it is as in CPython.
-- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
-  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
-  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
-  is left out.)
+- A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
+  tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
+  function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
+  long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
+- The exit of a loop that has a `break` does not narrow: after `while v is None: ...` with a `break` where `v` was just
+  assigned, mypy takes `v` as what both ways out leave, and Snakehead as the union. Test it again after the loop.
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
-  with `key=` take all its elements before the first call of the key; `list(o)` and `sorted(o)` do
-  not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
-  texts of all its arguments before it writes the first. Each saves a step or an iterator that
+  with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
 - `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
   another number of times than CPython before it raises "list modified during sort".
@@ -202,8 +254,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
-- In dynamic code `setattr(o, name, v)` with a `name` computed when the program runs is a `TypeError` where `name` is a method of `o`'s class:
-  write `o.total = v` or `setattr(o, "total", v)`, which the compiler sees (the object's own attribute then hides the method, as in CPython).
 - `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
   of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
   or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
@@ -214,9 +264,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
+  shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
+- `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
+  released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+- On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
+  registers conservatively. After `release()` it does not; a compiled program knows exactly.
+- On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
+  map and `read()`, do not see each other's writes before that.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
+- The random secret of a str's and a bytes' hash is fixed by `SNAKEHEAD_HASH_SEED`, not by CPython's `PYTHONHASHSEED`, whose values it takes and
+  gives the same hashes for. It is read at the first hash of a str or a bytes: a bad value does not stop a program that makes none. A build for a microcontroller or
+  WebAssembly has the seed 0 and reads no variable ([Options](options.md#the-seed-of-the-hashes)).
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
@@ -232,24 +293,56 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
-- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
-  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
-  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
-- `x in (o.f,)` with a field in the tuple compares by `==` alone; CPython asks for the same object first. The answer differs only for a nan, and for an
-  object whose own `__eq__` says no to itself. On the register VM this holds for `x in t` of any tuple `t` of such objects.
-- `itertools.groupby()` compares a nan key by value, as `in` and `==` of lists do (SPEC.md 4.3 row 8a): of `[n, n]`, one nan twice,
-  it makes two groups, where CPython, which asks for the same object first, makes one.
+- A set display of three constants or more with a str that CPython holds already as it compiles the display may iterate and print in another order than CPython's, under
+  the same seed too. CPython interns the strs of such a constant, and where one is there before, it builds the set anew from the first one's order.
+  Which strs those are depends on the interpreter and on what it has imported: `"date"` is one from the start, so `{"apple", "banana", "cherry", "date"}`
+  differs, and with `"datum"` it does not. Sets of ints are not concerned.
+- A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
+  a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), as a key of `itertools.groupby()`, and `hash()` of one is made of its bits. One nan gives
+  CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
+  `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
+  another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
+- A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
+  have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
+- `sum()`, `min()`, `max()` and `frozenset()` of a generator expression in dynamic code, and `bytes()` and `bytearray()` of any iterator, take all its
+  values before they use the first: where one raises, or runs code of its own, the later values have been made already. A set or a dict takes them one at a time.
+- An operator of an `IntEnum`'s member in dynamic code that raises names the member's value, not its class, and the operator without its `=`:
+  `E.A &= 1.5` says `unsupported operand type(s) for &: 'int' and 'float'`, where CPython says `for &=: 'E' and 'float'`. `stdlib/_enum.py` computes with the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `open(p)` in dynamic code takes a `str` where the type of `p` is not known when compiling: a `Path`, `bytes` or a descriptor there is a `TypeError`
+  (`expected str, got Path`), so `open(str(p))`.
+- `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
+  `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
+- A class defined in a function is one class for all the calls of the function, where CPython makes one in each: of `def f(): class C: ...; return C()`,
+  `type(f()) is type(f())` is True, and `isinstance()` in one call takes an object made in another ([classes.md](classes.md), "Classes defined inside functions").
+- In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
+  key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
+  class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
 - In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
   run when the `AttributeError` is raised; CPython raises it first.
+- In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
+  sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
+- A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
+  can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
+  hinted `Any` is always tested when it runs.
+- A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
+  parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
+  there is not noticed.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
   is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
-  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  generator gives; one given to a callback refuses the change with a
   `TypeError`.
+- A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
+  another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
+  hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
+  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
+  In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
+  `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
+  CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.
 - A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
   `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
   - it only reads it: no difference;
@@ -273,6 +366,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
+- A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
+  A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
+  subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its
@@ -280,23 +376,46 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   it is given.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `set(d)` of a dict calls each key's `__hash__` again; CPython takes the hashes that the dict keeps.
+- A loop over a dict that the loop's body changes: where CPython rebuilds or sizes the dict's table otherwise, it may
+  end or raise `RuntimeError` ("dictionary keys changed during iteration") where Snakehead does the other. A dict of
+  str keys that is given a key of another type in the loop is rebuilt in CPython and the loop ends; here it raises. A
+  display with many repeated keys has a larger table in CPython than in compiled C++, which ends a loop where CPython
+  raises (the register VM raises).
+- In dynamic code the `keys()`, `values()` and `items()` of an `OrderedDict` are a dict's views: they print as
+  `dict_keys(...)`, where CPython's print as `odict_keys(...)`.
 - `a, b, *c = it` of an object whose `__next__` is its own calls its `__iter__` once; CPython calls it again for the rest.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
 - `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of
   `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
-- An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
-  taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
-  where CPython raises `TypeError` (the class has none).
-- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
-  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
-  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+- The TypeError of an unhashable object as a dict's key or a set's element says `unhashable type: 'E'`, as PyPy's; CPython 3.14
+  puts `cannot use 'E' as a dict key` before it.
+- A function under `functools.cache` or `lru_cache`: an argument's own
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 
-- **`print()` takes the text of every argument before it writes any**; CPython writes each one before
-  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
-  raises: then the arguments before it are not written.
+- In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
+  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `print(*xs)` of typed code makes the texts of all its values before it writes them, at once: where a later value's `__str__` raises, CPython has
+  written the values before it, and a `file=` of the program's gets one `write()`. Dynamic code's `print(*xs)` writes piece by piece, as CPython does.
+- In dynamic code the keywords of a class statement, `class A(Plugin, name=f())`, are evaluated after the class's body, where `__init_subclass__` is
+  called. A class defined in a function is one class for all calls of the function: the hook gets the same class each time, and one that stores an attribute on
+  it is an error where the hook does so itself, but not where a function it calls does.
+- In dynamic code a call of an abstract class raises its TypeError without evaluating the call's arguments, and a dataclass's default factories run
+  before the TypeError of an argument left out.
+- In dynamic code `d[1:2]` of a dict is a TypeError; CPython 3.14, whose slices are hashable, raises a KeyError.
+- In dynamic code `f.__wrapped__(x)`, the function under `functools.wraps` called through the attribute, is an AttributeError; in compiled C++
+  `functools.update_wrapper(a, b)` as a call leaves `a.__name__` as it was.
+- In dynamic code `d == vars(x)` of a dict `d` asks the values' `__eq__` in the order of `x`'s attributes, CPython in `d`'s. Where the order in which `x` got its
+  attributes is not known when compiling, `vars(x)` and `x.__dict__` raise a TypeError wherever that order could show, also as the right operand of an `==`
+  that another class answers.
+- Dynamic code may put a value over a method (`o.run = f`, `setattr(o, name, f)`). Typed code calls that value; where it reads the method
+  without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass through the look-up,
+  a compile-time error says so.
+- An object of a dynamic class below a typed exception class, or of a dynamic `@dataclass(slots=True)` below a typed dataclass, takes no attribute
+  that its classes do not set: `o.run = f` raises AttributeError.
+- `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
+  where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
   lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
   program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
@@ -305,11 +424,32 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `--gc mini`, whose collector scans the stack in some collections
   ([design/microcontroller.md](design/microcontroller.md)), a leftover word there may keep one for longer.
 
+- **A function that `sqlite3` calls** (`create_function()`, `create_aggregate()`) may use its connection, but not close it: `close()` in it is a
+  `ProgrammingError`, where CPython ends the statement that runs. A cursor used again in a function that its own statement calls is
+  CPython's `ProgrammingError`, and the statement goes on; CPython's cursor loses its rows then, and may crash.
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
   no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
-- `decimal` in dynamic code: a context's attributes and signals cannot be set (an error).
+- `decimal` in dynamic code: a context's `traps` and `flags` cannot be set one by one (`c.traps[Inexact] = True` is an error); its other
+  attributes can.
+- `pickle.dumps()` writes values nested to any depth, where CPython raises `RecursionError` at some thousands. A stream that uses a tuple nested
+  very deep as a key is a `RecursionError` in `loads()`, where CPython 3.14 ends with a segmentation fault.
+- `pickle.dumps()` gives CPython's bytes, but where one object is written once and referred to afterwards, and only CPython has it as one object:
+  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program); a tuple and, compiled, a frozenset of typed code, and a frozen dataclass of
+  numbers, which are values here (no `is` of a program told two of them apart before either); a word of the program that is an attribute's name too; and a str that the program
+  writes in two places, where the C++ compiler or the linker keeps two (in two modules, or MSVC without optimisation). What is read back is equal.
+- `pickle.loads()` gives an object all its attributes or raises: one that the stream lacks and that has no default, one that the class has not, and a value that its hint
+  does not take are an `UnpicklingError` or a `TypeError` at once, which names the class and the attribute; CPython loads the object, and may fail when it is used. An object used as a key,
+  or reached by one, before its attributes have come is an `UnpicklingError` too, and so is a list that the stream has in two places, one of them typed (`list[int]`) and one not
+  a field of that type (another list's or a dict's item among them, `list[list[int]]`): CPython has one list in both. Also refused: an object whose own attribute hides a method, a property or a class of its class,
+  by `dumps()` too; on the VM, an object with a `dict[str, int]`.
+- `xml.etree.ElementTree` scans the document itself, and not with Expat. The trees, the errors, their codes and their places are the same, but in a malformed `<!DOCTYPE ...>`, where the code
+  or the place may be another, and a declaration that Expat refuses may pass (a content model, a name that ends in a colon). Names of other characters than ASCII follow the fifth edition of XML 1.0, not the fourth. A
+  target of one's own gets the text between two tags in one `data()` call for what was fed, and a tree is written with one `write()`. A path that ends within a `[` is a `SyntaxError`, where CPython raises a `TypeError`.
+- `pickle.loads()` imports no module: a stream that names one that the program does not hold is a `ModuleNotFoundError`, and one that names a
+  function of `builtins` (`eval`, `getattr`) an `UnpicklingError`. A stream calls the types with what a pickle gives them alone: `bytes` of a number or `list` of a
+  `range` is a `TypeError`, as a few bytes could ask for all memory so.
 
 ### The REPL
 
@@ -354,7 +494,7 @@ definition:
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
 lexer (`compiler/ocaml/src/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
-literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
+literal (`"\d"`, `b"\u0041"`, `f"\{n}"`; a backslash before a character that is not ASCII is kept, as in CPython, which does not warn), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
 literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
 the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
@@ -362,8 +502,9 @@ the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's
 with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
 non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
 number, a set, a generator expression, a lambda); a str, bytes, tuple or list literal indexed by
-a literal that is not an int or a slice. `return`, `break` and `continue` leaving a `finally`
-(PEP 765) are the checker's errors, as before. `tests/rejects/syntaxwarning_*.py` and the
+a literal that is not an int or a slice; and `return`, `break` and `continue` leaving a `finally`
+(PEP 765). So they are errors in a function that nothing calls too. A `return` in a loop inside a `finally`,
+of which CPython does not warn, is the checker's error. `tests/rejects/syntaxwarning_*.py` and the
 finally rejects carry a line `# cpython: SyntaxWarning`, and `tests/rejects_test.py` checks, under
 CPython 3.14 or later, that CPython warns of each.
 
@@ -376,16 +517,65 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   hint: write 2.0 (a float literal)
 ```
 
-- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+- The tags (`Diag.kinds`; each prints as `WHERE: warning: HEADING: WHAT [TAG]`):
+
+  | tag | heading | default | with `--pedantic` |
+  |---|---|---|---|
+  | `cpython-diff` | differs from CPython | warn | warn |
+  | `cpython-may-diff` | may differ from CPython | warn | warn |
+  | `always-raises` | always raises | warn | error |
+  | `unused-ignore` | unused ignore | off | error |
+  | `untyped` | no type found | off | error |
+  | `unchecked-any` | unchecked Any | off | error |
+  | `never-called` | never called | warn | warn |
+
+- `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
   raises"), for code that raises whenever it runs, as it does in CPython:
   a read the order of initialisation of an import cycle shows always fails (D1,
   modules.md).
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
-  the line silences the warnings of those tags there.
-- `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
-  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
-  them as errors and stops.
+  the line silences the warnings of those tags there. A tag that there is not is an error in a module of the
+  program's own. The comments are the lexer's (`compiler/ocaml/src/syntax/ignores.ml`), so a str that holds
+  such a text is none; nor is a comment that only speaks of one: it counts at the comment's start, or after another tool's
+  (`# type: ignore[x]  # snakehead: ignore[TAG]`, `# noqa`). One that names no tag, or is written otherwise
+  (`# snakehead:ignore[TAG]`), does nothing, and a plain warning says so.
+- `unused-ignore`: a tag of such a comment that silences nothing, at the tag's place (`Diag.unused_ignores`).
+  Not judged are an ignore of a tag that is off, one in a function that nothing reaches (its body is not checked:
+  `Front.judged_ignores`), and those of `stdlib/` and of installed packages. Where a warning is given for one
+  target or one size of `int` alone, `ignore[cpython-diff, unused-ignore]` says so.
+- `untyped` (`compiler/ocaml/src/semantic/untyped.ml`): in dynamic code, a parameter, result, local, field or module
+  variable without a hint that is an `Any`, or holds items that are. One warning for a cause, at the first of its names,
+  with the number of the others. A cause is the error that the checker had for the names' types; what an
+  operation gives (`json.loads(s)`), or the items of a display; a call that the compiler does not see; a name that may be
+  unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
+  follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; the result of a
+  lambda, which has no name; `stdlib/` and installed packages. A function without hints that nothing calls has one report,
+  at its `def`, as its types would be anyone's guess.
+- `unchecked-any` (`compiler/ocaml/src/semantic/unchecked.ml`): typed code's rule for an `Any` (types.md, "Any") in dynamic code. An
+  attribute, a call, an index, an operator, a comparison, a loop, a condition, printing, and a place where another type is
+  expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
+  `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
+  and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()`, a function of a `TypeIs[T]` or a pattern tested on
+  every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
+  operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
+  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
+  whatever hint it has.
+- `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
+  "Inference"), at the `def` of each. Where the program has an error, it is given
+  before that, as it may explain it. Dynamic code gives none.
+- `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
+  `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
+  always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
+  `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
+- **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
+  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
+  undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
+  wherever either is given; an option wins over the project file's word on the same thing. What is said is all
+  that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
+  program's own modules only: in `stdlib/` and in installed packages (`site-packages`, `dist-packages`) a tag keeps its default,
+  or is off where an option turns it off.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
@@ -411,49 +601,77 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
 - `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
-  options. The inference's warning of a function never called is printed as before (not one of
-  these tags).
+  options; `tests/pedantic_test.py` what `tests/pedantic/*.py` give without an option, with `--pedantic` and with
+  options of single tags, and that the C++ is the same.
 
 ## Not yet
 
-- On the register VM, in a generic function whose `T` is itself an optional or a union: a `T` given to a `T | None`
-  (`o: T | None = x`) is refused by the compiler where `T` is a union of scalars (`int | None`, `int | str`), and a `T | None` given
-  back to a `T` (`if x is not None: t = x`) is refused by `shvm`, as it loads the program, where `T` is a class or None (`C | None`).
-  Any other `T` runs there, and compiled to C++ all of them do.
-- **A method by the name of a private method, or a field by the name of a private field, that only Snakehead's own standard library
-  has** (`_index_below` or `self._index` in a class deriving from `random.Random`): it would replace that one, where CPython has
-  nothing to replace. It is an error that says so; give yours another name. A property is taken as both. One that CPython's class has
-  too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is not
-  seen, nor a `setattr()` of such an object: there it does replace ours.
+- **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
+  the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
+  a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
+  error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
+  read-only property too, where CPython has the field. A private member that only Snakehead's own standard library has is no such name ([classes.md](classes.md)).
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
   CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and
   the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
   code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
-  another base class beside `Enum`; a base `Enum` of another module; a member that is not written as a
+  another base class beside `Enum`; a base `Enum` of another module; an Enum made by a call but for
+  `E = Enum("E", names)` at a module's top, the names and the values written there as literals; a member that is not written as a
   literal where the Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code
   that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
   taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
   (`print(sep=)`).
-- Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
-  `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+- What those have not: a `Field` of `fields()` has `name`, `init`, `repr`, `compare` and `kw_only`, not `type`, `default`,
+  `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
+  from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where
+  CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
+- `Fraction(x)` of an `x` whose type is known only as the program runs takes an int, a float, a str or a Fraction; of another
+  object with `as_integer_ratio()`, a Decimal, it is a TypeError.
+- In dynamic code a class below `dict` or `list` holds one (`stdlib/_dyn_bases.py`): typed code, which takes a `list[int]`, takes
+  no object of it (a TypeError; give it `list(x)`), and a slice of one, `copy.copy()` of one and an `__iter__` of its own are errors.
+  A mapping pattern asks `k in x` before `x.get(k)`, where CPython asks `get()` alone. In typed code such a class is an error.
+- Dynamic code gives a class an attribute as it runs, `C.n = v`, `cls.n = v` and `type(self).n = v`. Of a special name
+  (`C.__eq__ = f`), of a name in `__slots__`, the class's or a base's, and over a `cached_property` of a base, it is a TypeError.
+- A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
+  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
+  members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
+  written out, which is CPython's TypeError.
+- A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, the `RuntimeError` of a `StopIteration` that
+  leaves it, or of a `GeneratorExit` that it ignores, says `generator` where CPython's says `coroutine`, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
+  it has no `cr_await`, `cr_code`, `cr_frame` and `cr_running` ([concurrency.md](concurrency.md)).
+- `m.f = v` in dynamic code gives a function or a variable of another module of the program another value, for all that read it, and so it does for the functions of `re`
+  (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
+  with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
+- `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
+- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
+  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
+  TypeError there.
+- Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
+  `string.Template`, `asdict`, `astuple`, `fields`, `replace`, `is_dataclass`, `random.choice`, `choices` and `sample`,
+  and `statistics`' averages and spread
+  for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
   makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
+  `x.__dict__` and `vars(x)` are an object there that reads and sets x's attributes (`stdlib/_dyn_vars.py`): those `__init__` sets come
+  first in it, whatever their order, and what it gives to iterate over is a copy; it removes none, and has none of a class.
+  `__slots__` is obeyed there: another name set is the AttributeError as it runs, or an error at compile time where a method of
+  the class sets it on `self`; its names are written out in the class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
+- `del x` of a function's local unbinds it in dynamic code, as in CPython. Of a module's variable, of a name with a hint, of a
+  `nonlocal` one and in other code it is refused.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
   for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
-  that reads a name of the method's own class: there it must be a constant, or the call that leaves the
+  that reads a name of the method's own class, other than one of its number, str, bool or None constants: there it must be a constant, or the call that leaves the
   argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
-- `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
-  prompt: its `__name__` is the wrapper's own. Reading `__name__`, `__qualname__` or `__wrapped__` of what a
-  decorator of the same module gave is an error (`tests/rejects/dynamic_wraps_*.py`); no error says so where another
-  module, or a function given the wrapper, reads them, nor in its `repr` (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
@@ -464,6 +682,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
+- `pow` as a value outside dynamic code (`f = pow`, `map(pow, a, b)`) is an error, "unknown name pow": write a lambda.
 - Standard modules beyond the supported part, each with what it waits on: the table of
   [stdlib.md](stdlib.md#what-names-and-where-it-stands). Beside what it lists, in typed
   code: `accumulate()` with a function of two types. A traceback through an order that `total_ordering` makes has the
@@ -504,7 +723,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
     - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
-    - a module as a value (only `m.name`);
+    - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program
+      writes somewhere, as `m.name` or in a text (`getattr(m, "name")`): another is a `TypeError`, and so are `vars(m)` and a private name or a submodule of it.
+      `m.name = v` on it is an `AttributeError`, and `print(m)` shows no file;
     - another module's private names;
     - an import inside a compound statement or a class body, but `try: import m` with an
       `except ImportError` at a module's top: whether m is there is decided when compiling
@@ -528,19 +749,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Proofs about indexes beyond linear inequalities (docs/design/relations.md): products of two
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
-- Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` (CPython shows its address: rejected, as is printing a
-  `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
+- Classes beyond the supported part: printing a `@dataclass(repr=False)` object (CPython shows its
+  address, as Snakehead does for a class that is no dataclass; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `__post_init__` in a frozen
-  dataclass. A float field that is nan makes two dataclasses unequal
-  even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  dataclass. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
-  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and
+  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property's setter in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
   attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
   below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound
@@ -577,7 +795,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Decorators beyond the supported part (types.md, "Decorators"): on a method, one
   that does more than set variables and wrap, and on static and class methods and `__init__`; a `ParamSpec`
   decorator that does more than that, or of another module; a class decorator that may give another class.
-- match statements beyond the supported part: `__match_args__` written in a class (only
+- match statements beyond the supported part: `__match_args__` written in a class, but in dynamic code in the module of the class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple, held as an `object`
   or not (as CPython never matches a str).

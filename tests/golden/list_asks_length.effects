@@ -1,0 +1,5 @@
+L.__init__: noraise; noalloc
+L.__len__: may raise ValueError; noalloc
+L.__iter__: noraise; may allocate: line 18 allocates a list
+$init: may raise NameError; may allocate: line 21 allocates a list
+$start: may raise NameError; may allocate: line 21 calls $init, which allocates a list (line 21)

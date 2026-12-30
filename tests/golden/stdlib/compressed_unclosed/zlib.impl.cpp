@@ -43,7 +43,7 @@ import snakehead;
 namespace snk::zlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::MemoryError,
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::MemoryError, py::Object,
         py::OverflowError, py::ValueError, py::bytes, py::str;
 
 // L168: def __init__(self, stream: Any) -> None:
@@ -648,8 +648,8 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"zlib.error", &Exception::descriptor, &error::gc_type,
-        "zlib", py::type_id("zlib", "error"), py::Kind::Class, 0, py::object_offset_of<error>, 2,
-        py::ancestors<BaseException, Exception>};
+        "zlib", py::type_id("zlib", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
 
 void Compress_::trace_fields(py::Tracer& t) const
 {
@@ -659,7 +659,8 @@ void Compress_::trace_fields(py::Tracer& t) const
 const py::GcType Compress_::gc_type{sizeof(Compress_), &py::trace_object<Compress_>, nullptr, false,
         0, &Compress_::descriptor};
 const py::Descriptor Compress_::descriptor{"zlib._Compress", nullptr, &Compress_::gc_type, "zlib",
-        py::type_id("zlib", "_Compress"), py::Kind::Class, 0, py::object_offset_of<Compress_>};
+        py::type_id("zlib", "_Compress"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Compress_>};
 
 void Decompress_::trace_fields(py::Tracer& t) const
 {
@@ -673,7 +674,7 @@ void Decompress_::trace_fields(py::Tracer& t) const
 const py::GcType Decompress_::gc_type{sizeof(Decompress_), &py::trace_object<Decompress_>, nullptr,
         false, 0, &Decompress_::descriptor};
 const py::Descriptor Decompress_::descriptor{"zlib._Decompress", nullptr, &Decompress_::gc_type,
-        "zlib", py::type_id("zlib", "_Decompress"), py::Kind::Class, 0,
+        "zlib", py::type_id("zlib", "_Decompress"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Decompress_>};
 
 void ZlibDecompressor_::trace_fields(py::Tracer& t) const
@@ -688,6 +689,152 @@ const py::GcType ZlibDecompressor_::gc_type{sizeof(ZlibDecompressor_),
         &py::trace_object<ZlibDecompressor_>, nullptr, false, 0, &ZlibDecompressor_::descriptor};
 const py::Descriptor ZlibDecompressor_::descriptor{"zlib._ZlibDecompressor", nullptr,
         &ZlibDecompressor_::gc_type, "zlib", py::type_id("zlib", "_ZlibDecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<ZlibDecompressor_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ZlibDecompressor_>};
+// the names of class error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<error>())); }, "error", 0, nullptr, 0,
+        &py::dyn::clone_object<error>};
+static const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
+// the names of class _Compress for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Compress_p_params0_[] = {{"stream", 0, false}};
+static const py::dyn::Param snk_dyn_Compress_p_params1_[] = {{"data", 1, false}};
+static const py::dyn::Param snk_dyn_Compress_p_params2_[] = {{"mode", 1, true}};
+static const py::dyn::Param snk_dyn_Compress_p_params5_[] = {{"memo", 1, false}};
+static const py::dyn::Method snk_dyn_Compress_p_methods_[] = {
+    {"__init__", snk_dyn_Compress_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Compress_*>(o)->init_(a[0]); return Any(); }},
+    {"compress", snk_dyn_Compress_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Compress_*>(o)->compress(a0_)); }},
+    {"flush", snk_dyn_Compress_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(4) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<Compress_*>(o)->flush(a0_)); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Compress_*>(o)->copy()); }},
+    {"__copy__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Compress_*>(o)->snk_u_ZuZucopy_Zu()); }},
+    {"__deepcopy__", snk_dyn_Compress_p_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Compress_*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Compress_p_init_[] = {{"stream", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Compress_p_{&Compress_::descriptor, nullptr, 0,
+        snk_dyn_Compress_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Compress_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Compress_>(), a[0])));
+        }, "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};
+static const bool snk_dyn_Compress_p_registered_ = py::dyn::register_class(&snk_dyn_Compress_p_);
+// the names of class _Decompress for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Decompress_p_fields_[] = {
+    {"unused_data",
+        [](Object* o) -> Any { return py::box(static_cast<Decompress_*>(o)->unused_data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Decompress_*>(o)->unused_data = py::stored<bytes>(o, x); }, true},
+    {"unconsumed_tail",
+        [](Object* o) -> Any { return py::box(static_cast<Decompress_*>(o)->unconsumed_tail); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Decompress_*>(o)->unconsumed_tail = py::stored<bytes>(o, x); }, true},
+    {"eof", [](Object* o) -> Any { return py::box(static_cast<Decompress_*>(o)->eof); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Decompress_*>(o)->eof = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Decompress_p_params0_[] =
+        {{"stream", 0, false}, {"zdict", 0, false}};
+static const py::dyn::Param snk_dyn_Decompress_p_params1_[] =
+        {{"data", 1, false}, {"max_length", 0, true}};
+static const py::dyn::Param snk_dyn_Decompress_p_params2_[] = {{"length", 1, true}};
+static const py::dyn::Param snk_dyn_Decompress_p_params5_[] = {{"memo", 1, false}};
+static const py::dyn::Method snk_dyn_Decompress_p_methods_[] = {
+    {"__init__", snk_dyn_Decompress_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_bytes(a[1]); if (py::raised()) return Any();
+        static_cast<Decompress_*>(o)->init_(a[0], a1_); return Any(); }},
+    {"decompress", snk_dyn_Decompress_p_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Decompress_*>(o)->decompress(a0_, a1_)); }},
+    {"flush", snk_dyn_Decompress_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(16384)
+        : py::dyn::to_int(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Decompress_*>(o)->flush(a0_)); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Decompress_*>(o)->copy()); }},
+    {"__copy__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Decompress_*>(o)->snk_u_ZuZucopy_Zu()); }},
+    {"__deepcopy__", snk_dyn_Decompress_p_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Decompress_*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Decompress_p_init_[] =
+        {{"stream", 0, false}, {"zdict", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Decompress_p_{&Decompress_::descriptor,
+        snk_dyn_Decompress_p_fields_, 3, snk_dyn_Decompress_p_methods_, 6, nullptr, 0, nullptr,
+        snk_dyn_Decompress_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_bytes(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Decompress_>(), a[0], a1_))); }, "_Decompress.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Decompress_>};
+static const bool snk_dyn_Decompress_p_registered_ =
+        py::dyn::register_class(&snk_dyn_Decompress_p_);
+// the names of class _ZlibDecompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ZlibDecompressor_p_fields_[] = {
+    {"eof", [](Object* o) -> Any { return py::box(static_cast<ZlibDecompressor_*>(o)->eof); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<ZlibDecompressor_*>(o)->eof = x; }, true},
+    {"needs_input",
+        [](Object* o) -> Any { return py::box(static_cast<ZlibDecompressor_*>(o)->needs_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<ZlibDecompressor_*>(o)->needs_input = x; }, true},
+};
+static const py::dyn::Param snk_dyn_ZlibDecompressor_p_params0_[] =
+        {{"wbits", 0, true}, {"zdict", 0, true}};
+static const py::dyn::Param snk_dyn_ZlibDecompressor_p_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, true}};
+static const py::dyn::Method snk_dyn_ZlibDecompressor_p_methods_[] = {
+    {"__init__", snk_dyn_ZlibDecompressor_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(15) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bytes>(py::bytes_literal<"">())
+        : py::dyn::to_bytes(a[1])); if (py::raised()) return Any();
+        static_cast<ZlibDecompressor_*>(o)->init_(a0_, a1_); return Any(); }},
+    {"decompress", snk_dyn_ZlibDecompressor_p_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<ZlibDecompressor_*>(o)->decompress(a0_, a1_)); }},
+};
+static const py::dyn::Field snk_dyn_ZlibDecompressor_p_attrs_[] = {
+    {"unused_data",
+        [](Object* o) -> Any { return py::box(static_cast<ZlibDecompressor_*>(o)->unused_data()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_ZlibDecompressor_p_init_[] =
+        {{"wbits", 0, true}, {"zdict", 0, true}};
+static const py::dyn::ClassTable snk_dyn_ZlibDecompressor_p_{&ZlibDecompressor_::descriptor,
+        snk_dyn_ZlibDecompressor_p_fields_, 2, snk_dyn_ZlibDecompressor_p_methods_, 2,
+        snk_dyn_ZlibDecompressor_p_attrs_, 1, nullptr, snk_dyn_ZlibDecompressor_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(15) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bytes>(py::bytes_literal<"">())
+        : py::dyn::to_bytes(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ZlibDecompressor_>(), a0_, a1_))); }, "_ZlibDecompressor.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<ZlibDecompressor_>};
+static const bool snk_dyn_ZlibDecompressor_p_registered_ =
+        py::dyn::register_class(&snk_dyn_ZlibDecompressor_p_);
 
 }  // namespace snk::zlib

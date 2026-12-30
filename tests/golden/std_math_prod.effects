@@ -1,0 +1,7 @@
+[../../stdlib/math.py]
+prod: may raise ValueError; may allocate: line 607 resumes a generator, which may do anything
+$init: may raise ValueError; noalloc
+[std_math_prod.py]
+total: may raise ValueError; may allocate: line 7 allocates an iterator
+$init: may raise ValueError; may allocate: line 10 allocates a list
+$start: may raise ValueError; may allocate: line 2 calls $init, which allocates a list (line 10)

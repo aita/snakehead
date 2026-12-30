@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_flow_namespace_by_name (dynamic_flow_namespace_by_name.py)
+imports argparse
+def show(x: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError; may allocate; escapes x
+class NS: heap
+  field n: Any
+  field m: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+def parser() -> ArgumentParser: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception, OSError, BaseException, UnboundLocalError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, BaseException, UnboundLocalError, OSError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, BaseException, UnboundLocalError, OSError; may allocate
+cpp-interface 3e76effed11960beca0d62658b6c103f

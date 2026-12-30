@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_bytes_like (dynamic_bytes_like.py)
+imports hashlib zlib _dyn_builtins
+class Other: heap
+  field got: list[Any]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def compress(data: Any) -> Any: may raise TypeError; may allocate; escapes data
+  def update(data: Any) -> None: may raise TypeError; may allocate; escapes data
+def strict(b: bytes) -> int: noalloc
+def fed(o: Any, data: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, zlib.error; may allocate; escapes o, data
+def $init() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface c0e483c0bbf6d106b79de5f39743a09d

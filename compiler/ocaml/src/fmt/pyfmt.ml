@@ -105,14 +105,14 @@ let tuple_parenthesized (e : expr) =
   | Tuple _ ->
     real e.loc
     && (match Src.tok_range !src e.loc with
-        | Some (a, b) -> Src.kind !src a = Some Parser.LPAR && !src.Src.matching.(a) = b
+        | Some (a, b) -> Src.kind !src a = Some Token.LPAR && !src.Src.matching.(a) = b
         | None -> false)
   | _ -> false
 
 let genexp_own_parens (e : expr) =
   match e.desc with
   | GeneratorExp _ ->
-    real e.loc && (match Src.tok_range !src e.loc with Some (a, _) -> Src.kind !src a = Some Parser.LPAR | None -> false)
+    real e.loc && (match Src.tok_range !src e.loc with Some (a, _) -> Src.kind !src a = Some Token.LPAR | None -> false)
   | _ -> false
 
 (* Non-empty brackets of its own. *)
@@ -151,7 +151,7 @@ let string_tokens (e : expr) =
     let l = ref [] in
     for i = b downto a do
       match Src.kind !src i with
-      | Some (Parser.STRING _ | Parser.FSTRING _) -> l := i :: !l
+      | Some (Token.STRING _ | Token.FSTRING _) -> l := i :: !l
       | _ -> ()
     done;
     !l
@@ -243,7 +243,11 @@ let can_omit (e : expr) =
     if is_paren e then any_paren := true else visit_sub e;
     if !first = `None then first := `Expr e
   in
-  visit_sub e;
+  (match e.desc with
+   (* a tuple without parentheses (a return's): its commas come before every operator, so one comma alone leaves
+      the brackets of the first or last item to split at *)
+   | Tuple es when not (tuple_parenthesized e) -> update 13 (List.length es - 1); List.iter visit es
+   | _ -> visit_sub e);
   let parenthesized_ (x : expr) = (match x.desc with Subscript _ -> false | _ -> true) && (has_own_parens x || is_paren x) in
   if not !any_paren then false
   else if !count > 1 then false
@@ -510,7 +514,7 @@ and tuple ctx mode (e : expr) es =
     if paren then bracketed ctx e "(" ")" items
     else
       let magic = match Src.tok_range !src e.loc with
-        | Some (_, b) when real e.loc -> Src.kind !src b = Some Parser.COMMA | _ -> false in
+        | Some (_, b) when real e.loc -> Src.kind !src b = Some Token.COMMA | _ -> false in
       let body, _ = comma_list ctx ~opn:None ~close:None ~magic:false items in
       let body = if magic then D.concat [ body; D.Expand_parent ] else body in
       match mode with
@@ -543,7 +547,7 @@ and slice ctx (e : expr) =
             match Src.kind !src i with
             | Some k when Src.is_open k -> incr depth
             | Some k when Src.is_close k -> decr depth
-            | Some Parser.COLON when !depth = 0 -> incr n
+            | Some Token.COLON when !depth = 0 -> incr n
             | _ -> ()
           done;
           !n >= 2
@@ -683,7 +687,7 @@ and string_doc ctx (e : expr) =
         | _ -> []) in
     let part_text i =
       match Src.kind !src i with
-      | Some (Parser.FSTRING _) -> fstring_text ctx (Src.tok_text !src i) (Src.tok_start !src i) fvs
+      | Some (Token.FSTRING _) -> fstring_text ctx (Src.tok_text !src i) (Src.tok_start !src i) fvs
       | _ -> Strings.format_plain ~preferred:(preferred_quote ctx) (Src.tok_text !src i)
     in
     match toks with
@@ -1171,7 +1175,7 @@ and stmt ~depth ~limit ~doc (s : stmt) : D.t * int =
     let items = List.map (fun a -> (loc_span a.alias_loc, fun _ -> D.text (a.aname ^ (match a.asname with Some n -> " as " ^ n | None -> "")))) names in
     let star = match names with [ { aname = "*"; _ } ] -> true | _ -> false in
     let close = match Src.tok_range !src s.sloc with
-      | Some (_, b) when real s.sloc && Src.kind !src b = Some Parser.RPAR -> Some b | _ -> None in
+      | Some (_, b) when real s.sloc && Src.kind !src b = Some Token.RPAR -> Some b | _ -> None in
     let magic = match close with Some b -> Src.trailing_comma_before !src b | None -> false in
     let opn = match close with Some b -> Some !src.Src.matching.(b) | None -> None in
     let body =
@@ -1191,8 +1195,10 @@ and stmt ~depth ~limit ~doc (s : stmt) : D.t * int =
     simple (D.concat [ target c t; D.space; D.text ops; D.space; value_tuple ~parent:P_assign c v ])
   | AnnAssign (t, a, Some v, _) when a.loc = type_statement ->
     simple (D.concat [ D.text "type"; D.space; target c t; D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ])
-  | AnnAssign (t, a, v, _) ->
-    simple (D.concat [ target c t; D.text ":"; D.space; stmt_value c a;
+  | AnnAssign (t, a, v, is_simple) ->
+    (* (the parentheses of `(x): int` mean something: it declares no local x) *)
+    let name = match t.desc with Name _ when not is_simple -> D.concat [ D.text "("; target c t; D.text ")" ] | _ -> target c t in
+    simple (D.concat [ name; D.text ":"; D.space; stmt_value c a;
                        (match v with Some v -> D.concat [ D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ] | None -> D.Nil) ])
   | If _ | While _ | For _ | Try _ | With _ | FunctionDef _ | ClassDef _ | Match _ ->
     (compound ~depth ~limit s, send)
@@ -1202,10 +1208,27 @@ and target c (t : expr) =
   | Tuple es when not (tuple_parenthesized t) -> tuple c `Default t es
   | _ -> expr_never c t
 
-(* An assignment's or return's value: an unparenthesized tuple stays so while it fits. *)
+(* An assignment's or return's value: an unparenthesized tuple stays so while it fits. A return's of two items
+   may break at its first or last item's brackets instead, as ruff has it. *)
 and value_tuple ~parent c (v : expr) =
   match v.desc with
-  | Tuple (_ :: _ :: _ as es) when not (tuple_parenthesized v) -> tuple c `Default v es
+  | Tuple (_ :: _ :: _ as es) when not (tuple_parenthesized v) ->
+    (* a trailing comma or a comment of its own: the parentheses *)
+    let written =
+      (match Src.tok_range !src v.loc with
+       | Some (_, b) when real v.loc -> Src.kind !src b = Some Token.COMMA || Src.kind !src (b + 1) = Some Token.COMMA
+       | _ -> false)
+      || (match span v with Some (a, b) -> Src.peek !src a b <> [] | None -> false) in
+    if parent = P_return && not written && can_omit v then
+      optional_parens c (fun inner ->
+          let id = match inner.nl with Ex_some id -> id | _ -> assert false in
+          let items = List.map (fun x -> snd (item_of inner x) inner) es in
+          let rec join = function
+            | [] -> []
+            | [ x ] -> [ x; D.if_break ~id (D.text ",") D.Nil ]
+            | x :: r -> x :: D.text "," :: soft_space_in inner :: join r in
+          D.concat (join items))
+    else tuple c `Default v es
   | _ -> stmt_value ~parent c v
 
 (* A clause: its header (built after its leading comments are taken), then its body. *)
@@ -1238,10 +1261,10 @@ and compound ~depth ~limit (s : stmt) =
   let hend (e : expr) = match span e with Some (_, b) -> b | None -> 0 in
   match s.s with
   | If (t, b, o) ->
-    let kw_else = if o <> [] then find_kw Parser.ELSE (send_of b) else None in
+    let kw_else = if o <> [] then find_kw Token.ELSE (send_of b) else None in
     let elif = match o with
       | [ ({ s = If _; _ } as x) ] when real x.sloc && Src.tok_starting !src (off_start x.sloc) <> None
-                                       && Src.kind !src (Option.get (Src.tok_starting !src (off_start x.sloc))) = Some Parser.ELIF -> Some x
+                                       && Src.kind !src (Option.get (Src.tok_starting !src (off_start x.sloc))) = Some Token.ELIF -> Some x
       | _ -> None in
     let first_limit = match elif, kw_else with
       | Some x, _ -> off_start x.sloc | None, Some k when o <> [] -> k | _ -> limit in
@@ -1264,12 +1287,12 @@ and compound ~depth ~limit (s : stmt) =
     in
     D.concat [ head; rest ]
   | While (t, b, o) ->
-    let kw = if o <> [] then find_kw Parser.ELSE (send_of b) else None in
+    let kw = if o <> [] then find_kw Token.ELSE (send_of b) else None in
     let head = clause ~depth ~limit:(match kw with Some k -> k | None -> limit) ~kind:K_other
         ~header:(fun () -> D.concat [ D.text "while"; D.space; stmt_value ~parent:P_test c t ]) ~header_end:(hend t) b in
     D.concat [ head; else_clause ~depth ~limit kw b o ]
   | For (t, it, b, o) ->
-    let kw = if o <> [] then find_kw Parser.ELSE (send_of b) else None in
+    let kw = if o <> [] then find_kw Token.ELSE (send_of b) else None in
     let tgt () = match t.desc with
       | Tuple es when not (tuple_parenthesized t) || true -> (match t.desc with Tuple (_ :: _ as es) -> tuple c `Never_preserve t es | _ -> expr c t)
       | _ -> stmt_value c t in
@@ -1291,8 +1314,8 @@ and compound ~depth ~limit (s : stmt) =
     let kw_try_end = if real s.sloc then off_start s.sloc + 3 else 0 in
     let hs_arr = Array.of_list hs in
     let nh = Array.length hs_arr in
-    let kw_else = if o <> [] then find_kw Parser.ELSE (if nh > 0 then send_of hs_arr.(nh - 1).hbody else send_of b) else None in
-    let kw_fin = if f <> [] then find_kw Parser.FINALLY (send_of (if o <> [] then o else if nh > 0 then hs_arr.(nh - 1).hbody else b)) else None in
+    let kw_else = if o <> [] then find_kw Token.ELSE (if nh > 0 then send_of hs_arr.(nh - 1).hbody else send_of b) else None in
+    let kw_fin = if f <> [] then find_kw Token.FINALLY (send_of (if o <> [] then o else if nh > 0 then hs_arr.(nh - 1).hbody else b)) else None in
     let first_h = if nh > 0 && real hs_arr.(0).hloc then Some (off_start hs_arr.(0).hloc) else None in
     let lim_after_body = match first_h, kw_else, kw_fin with Some x, _, _ -> x | None, Some x, _ -> x | None, None, Some x -> x | _ -> limit in
     let parts = ref [ clause ~depth ~limit:lim_after_body ~kind:K_other ~header:(fun () -> D.text "try") ~header_end:kw_try_end b ] in
@@ -1311,7 +1334,7 @@ and compound ~depth ~limit (s : stmt) =
                      (match h.hname with Some n -> D.text (" as " ^ n) | None -> D.Nil) ] in
         let he = match h.htype with
           | Some t -> (match h.hname with
-              | Some n -> (match find_kw (Parser.NAME n) (hend t) with Some x -> x + String.length n | None -> hend t)
+              | Some n -> (match find_kw (Token.NAME n) (hend t) with Some x -> x + String.length n | None -> hend t)
               | None -> hend t)
           | None -> ho + 6 in
         parts := D.concat [ pre; clause ~depth ~limit:lim ~kind:K_other ~header ~header_end:he h.hbody ] :: !parts;
@@ -1331,13 +1354,13 @@ and compound ~depth ~limit (s : stmt) =
     D.concat (List.rev !parts)
   | FunctionDef fd ->
     let decos = decorators ~start:(stmt_first s) fd.decorators (stmt_start s) in
-    let name_tok = if real s.sloc then find_kw (Parser.NAME fd.fname) (off_start s.sloc) else None in
+    let name_tok = if real s.sloc then find_kw (Token.NAME fd.fname) (off_start s.sloc) else None in
     (* the parameters' parentheses *)
     let lp = match name_tok with
       | Some o ->
         let i = Option.get (Src.tok_starting !src o) in
-        let j = if Src.kind !src (i + 1) = Some Parser.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
-        if Src.kind !src j = Some Parser.LPAR then Some j else None
+        let j = if Src.kind !src (i + 1) = Some Token.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
+        if Src.kind !src j = Some Token.LPAR then Some j else None
       | None -> None in
     let rp = match lp with Some j -> Some !src.Src.matching.(j) | None -> None in
     let header () =
@@ -1368,12 +1391,12 @@ and compound ~depth ~limit (s : stmt) =
     D.concat [ decos; clause ~depth ~limit ~kind:K_func ~stub_ok:true ~header ~header_end:he fd.body ]
   | ClassDef cd ->
     let decos = decorators ~start:(stmt_first s) cd.cdecorators (stmt_start s) in
-    let name_off = if real s.sloc then find_kw (Parser.NAME cd.cname) (off_start s.sloc) else None in
+    let name_off = if real s.sloc then find_kw (Token.NAME cd.cname) (off_start s.sloc) else None in
     let lp = match name_off with
       | Some o ->
         let i = Option.get (Src.tok_starting !src o) in
-        let j = if Src.kind !src (i + 1) = Some Parser.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
-        if Src.kind !src j = Some Parser.LPAR then Some j else None
+        let j = if Src.kind !src (i + 1) = Some Token.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
+        if Src.kind !src j = Some Token.LPAR then Some j else None
       | None -> None in
     let rp = match lp with Some j -> Some !src.Src.matching.(j) | None -> None in
     let header () =
@@ -1403,7 +1426,7 @@ and compound ~depth ~limit (s : stmt) =
     let he = match cd.ctype_params, rp with
       | _ :: _, None -> (match name_off with
           | Some o -> let i = Option.get (Src.tok_starting !src o) in
-            if Src.kind !src (i + 1) = Some Parser.LSQB then Src.tok_end !src !src.Src.matching.(i + 1) else he
+            if Src.kind !src (i + 1) = Some Token.LSQB then Src.tok_end !src !src.Src.matching.(i + 1) else he
           | None -> he)
       | _ -> he in
     D.concat [ decos; clause ~depth ~limit ~kind:K_class ~stub_ok:true ~header ~header_end:he cd.cbody ]
@@ -1417,7 +1440,7 @@ and compound ~depth ~limit (s : stmt) =
     let hc = if has_src () then take_eol (hend subject) (match cases with cs :: _ -> off_start cs.pattern.ploc | [] -> limit) else [] in
     let n = List.length cases in
     let carr = Array.of_list cases in
-    let case_kw (cs : match_case) = if real cs.pattern.ploc then (match find_kw Parser.CASE (Src.offset !src cs.pattern.ploc.line 0) with Some x -> x | None -> off_start cs.pattern.ploc) else 0 in
+    let case_kw (cs : match_case) = if real cs.pattern.ploc then (match find_kw Token.CASE (Src.offset !src cs.pattern.ploc.line 0) with Some x -> x | None -> off_start cs.pattern.ploc) else 0 in
     let prev_end = ref (hend subject) in
     let docs = List.mapi (fun i (cs : match_case) ->
         let k = case_kw cs in
@@ -1432,7 +1455,7 @@ and compound ~depth ~limit (s : stmt) =
                      (match cs.guard with Some g -> D.concat [ D.space; D.text "if"; D.space; stmt_value ~parent:P_test c g ] | None -> D.Nil) ] in
         let he = match cs.guard with Some g -> hend g | None -> if real cs.pattern.ploc then off_end cs.pattern.ploc else 0 in
         let he = if real cs.pattern.ploc then (match Src.tok_ending !src he with
-            | Some j when Src.kind !src (j + 1) = Some Parser.RPAR -> Src.tok_end !src (Src.outer_range !src (j, j) |> snd) | _ -> he) else he in
+            | Some j when Src.kind !src (j + 1) = Some Token.RPAR -> Src.tok_end !src (Src.outer_range !src (j, j) |> snd) | _ -> he) else he in
         let d = clause ~depth:(depth + 4) ~limit:lim ~kind:K_other ~header ~header_end:he cs.mbody in
         prev_end := send_of cs.mbody;
         D.concat [ pre; d ]) cases in
@@ -1477,16 +1500,16 @@ and pattern c (p : pattern) : D.t =
     | MatchValue e -> expr c e
     | MatchSingleton k -> constant_doc c (mk (Constant k) no_loc) k
     | MatchSequence ps ->
-      let first = match Src.tok_range !src p.ploc with Some (a, _) when real p.ploc -> Src.kind !src a | _ -> Some Parser.LSQB in
+      let first = match Src.tok_range !src p.ploc with Some (a, _) when real p.ploc -> Src.kind !src a | _ -> Some Token.LSQB in
       let items = List.map (fun q -> (loc_span q.ploc, fun c -> pattern c q)) ps in
       let range = Src.tok_range !src p.ploc in
       (match first with
-       | Some Parser.LPAR ->
+       | Some Token.LPAR ->
          let opn, close = match range with Some (a, b) -> (Some a, Some b) | None -> (None, None) in
          let magic = match close with Some b -> List.length ps > 1 && Src.trailing_comma_before !src b | None -> false in
          let body, oc = comma_list ~tc:(if List.length ps = 1 then `Always else `If_break) c ~opn ~close ~magic items in
          parenthesized ~open_comments:oc "(" body ")"
-       | Some Parser.LSQB ->
+       | Some Token.LSQB ->
          let opn, close = match range with Some (a, b) when real p.ploc -> (Some a, Some b) | _ -> (None, None) in
          let magic = match close with Some b -> Src.trailing_comma_before !src b | None -> false in
          let body, oc = comma_list c ~opn ~close ~magic items in
@@ -1581,13 +1604,13 @@ let def_header ?(source = Src.none) ~indent (s : stmt) =
   match s.s with
   | FunctionDef fd ->
     let c = top_ctx in
-    let name_tok = if real s.sloc then find_kw (Parser.NAME fd.fname) (off_start s.sloc) else None in
+    let name_tok = if real s.sloc then find_kw (Token.NAME fd.fname) (off_start s.sloc) else None in
     let lp = match name_tok with
       | Some o -> (
         match Src.tok_starting !src o with
         | Some i ->
-          let j = if Src.kind !src (i + 1) = Some Parser.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
-          if Src.kind !src j = Some Parser.LPAR then Some j else None
+          let j = if Src.kind !src (i + 1) = Some Token.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
+          if Src.kind !src j = Some Token.LPAR then Some j else None
         | None -> None)
       | None -> None in
     let rp = match lp with Some j -> Some !src.Src.matching.(j) | None -> None in

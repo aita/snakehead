@@ -19,157 +19,167 @@ export module int_eager;
 
 import snakehead;
 
+namespace snk::int_eager {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::int_eager
+
 export namespace snk::int_eager {
 
 // L48: class Manager:
-struct Manager : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Manager : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L49: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int BIG{};
+inline Int BIG{};
 
 // L228: def gen(k: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int k;
-    snakehead::Int x;
+    Int k;
+    Int x;
     std::int64_t _ = 0;
 
-    explicit gen(snakehead::Int k);
+    explicit gen(Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def accumulate(n: int) -> int:
-snakehead::Int accumulate(snakehead::Int n);
+Int accumulate(Int n);
 
 // L22: def accumulate_aug(n: int) -> int:
-snakehead::Int accumulate_aug(snakehead::Int n);
+Int accumulate_aug(Int n);
 
 // L31: def doubled(n: int) -> int:
-snakehead::Int doubled(snakehead::Int n);
+Int doubled(Int n);
 
 // L38: def finally_after_return(k: int) -> int:
-snakehead::Int finally_after_return(snakehead::Int k);
+Int finally_after_return(Int k);
 
 // L57: def with_after_return(k: int) -> int:
-snakehead::Int with_after_return(snakehead::Int k);
+Int with_after_return(Int k);
 
 // L64: def chained(a: int, b: int) -> bool:
-SNK_SMALL bool chained(snakehead::Int a, snakehead::Int b);
+SNK_SMALL bool chained(Int a, Int b);
 
 // L69: def keyed(a: int, b: int) -> dict[int, int]:
-SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a, snakehead::Int b);
+SNK_SMALL dict<Int, Int> keyed(Int a, Int b);
 
 // L76: def tupled(a: int, b: int) -> tuple[int, int]:
-SNK_SMALL std::pair<snakehead::Int, snakehead::Int> tupled(snakehead::Int a, snakehead::Int b);
+SNK_SMALL std::pair<Int, Int> tupled(Int a, Int b);
 
 // L81: def aliased(k: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> aliased(snakehead::Int k);
+SNK_SMALL list<Int> aliased(Int k);
 
 // L91: def stored(k: int) -> list[int]:
-snakehead::list<snakehead::Int> stored(snakehead::Int k);
+list<Int> stored(Int k);
 
 // L102: def f() -> int:
 struct f_closure_0 {
-    snakehead::Int x;
-    snakehead::Int operator()();
+    Int x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L100: def captured(k: int) -> int:
-snakehead::Int captured(snakehead::Int k);
+Int captured(Int k);
 
 // L108: def counts(k: int) -> list[int]:
-snakehead::list<snakehead::Int> counts(snakehead::Int k);
+list<Int> counts(Int k);
 
 // L117: def squares(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int squares(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int squares(Int a, Int b);
 
 // L121: def shrinking(k: int) -> list[int]:
-snakehead::list<snakehead::Int> shrinking(snakehead::Int k);
+list<Int> shrinking(Int k);
 
 // L141: def inplace(n: int) -> int:
-snakehead::Int inplace(snakehead::Int n);
+Int inplace(Int n);
 
 // L151: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n);
+Int fib(Int n);
 
 // L162: def moved_then_read(k: int, flag: bool) -> int:
-SNK_SMALL snakehead::Int moved_then_read(snakehead::Int k, bool flag);
+SNK_SMALL Int moved_then_read(Int k, bool flag);
 
 // L171: def moved_in_loop(n: int) -> int:
-snakehead::Int moved_in_loop(snakehead::Int n);
+Int moved_in_loop(Int n);
 
 // L182: def moved_then_break(n: int) -> int:
-snakehead::Int moved_then_break(snakehead::Int n);
+Int moved_then_break(Int n);
 
 // L194: def declared_in_loop(n: int) -> int:
-snakehead::Int declared_in_loop(snakehead::Int n);
+Int declared_in_loop(Int n);
 
 // L203: def divided(k: int) -> int:
-SNK_SMALL snakehead::Int divided(snakehead::Int k);
+SNK_SMALL Int divided(Int k);
 
 // L210: def divided_by_zero(k: int) -> str:
-snakehead::str divided_by_zero(snakehead::Int k);
+str divided_by_zero(Int k);
 
 // L218: def large(n: int) -> int:
-snakehead::Int large(snakehead::Int n);
+Int large(Int n);
 
 // L235: def fib_pairs(n: int) -> int:
-snakehead::Int fib_pairs(snakehead::Int n);
+Int fib_pairs(Int n);
 
 // L244: def rotations(n: int) -> list[int]:
-snakehead::list<snakehead::Int> rotations(snakehead::Int n);
+list<Int> rotations(Int n);
 
 // L257: def raising(n: int) -> list[int]:
-snakehead::list<snakehead::Int> raising(snakehead::Int n);
+list<Int> raising(Int n);
 
 // L271: def held_elsewhere(n: int) -> list[int]:
-snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n);
+list<Int> held_elsewhere(Int n);
 
 // L282: def packed(bits: int) -> int:
-snakehead::Int packed(snakehead::Int bits);
+Int packed(Int bits);
 
 // L293: def masked_or(n: int) -> int:
-snakehead::Int masked_or(snakehead::Int n);
+Int masked_or(Int n);
 
 // L302: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BIG);
+    py::trace(tracer, BIG);
 }
 
 // int_eager.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_eager.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_eager.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L10: BIG = 2**80 def accumulate(n: int) -> int:

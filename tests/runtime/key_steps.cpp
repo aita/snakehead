@@ -60,7 +60,7 @@ str key_of(Node* x)
 list<Node*> nodes(std::int64_t n)
 {
     list<Node*> xs;
-    SNK_ROOTS(ctx(), list<Node*>, Node*);
+    SNK_ROOT_SLOTS(ctx(), list<Node*>, Node*);
     snakehead::shadow::root<0>(snk_roots_, xs);
     for (std::int64_t i = 0; i < n; ++i) {
         Node* x = make<Node>();
@@ -88,7 +88,7 @@ void rounds()
 {
     for (int round = 0; round < 400; ++round) {
         const std::int64_t n = 2 + next(40);
-        SNK_ROOTS(ctx(), list<Node*>, list<Node*>, Node*, Node*);
+        SNK_ROOT_SLOTS(ctx(), list<Node*>, list<Node*>, Node*, Node*);
         list<Node*> xs = snakehead::shadow::root<0>(snk_roots_, nodes(n));
         steps();
         xs.sort_by(&key_of, round % 2 == 0);
@@ -131,7 +131,7 @@ str pooled(Node*)
     if (++calls % every == 0) {
         // (the frame traced first, so that the list of the keys to come is the last thing a mark that begins
         // here comes to: the sort's scratch is traced before it, and a key then taken from it is in no mark)
-        SNK_ROOTS(ctx(), list<str>);
+        SNK_ROOT_SLOTS(ctx(), list<str>);
         snakehead::shadow::root<0>(snk_roots_, *pool);
         box();
     }
@@ -146,7 +146,7 @@ void pieces()
 {
     const std::int64_t n = 5000;
     for (int round = 0; round < 40; ++round) {
-        SNK_ROOTS(ctx(), list<Node*>, list<str>);
+        SNK_ROOT_SLOTS(ctx(), list<Node*>, list<str>);
         list<Node*> xs = snakehead::shadow::root<0>(snk_roots_, nodes(n));
         list<str> texts;
         snakehead::shadow::root<1>(snk_roots_, texts);

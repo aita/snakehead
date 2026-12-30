@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a subclass
+// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a
+//         subclass
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
@@ -19,11 +20,14 @@ import snakehead;
 
 namespace snk::for_tuple_items {
 
+namespace py = snakehead;
+using py::Int, py::Object;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,27 +52,27 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::for_tuple_items {
 
 // L5: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class S(R):
 struct S : R {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def total(a: int, b: int, c: int) -> int:
-snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+Int total(Int a, Int b, Int c);
 
 // L21: def main() -> None:
 void main();

@@ -1,0 +1,18 @@
+Tag.__init__: noraise; noalloc
+Parsed.__init__: may raise AttributeError, ValueError; may allocate: line 18 makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Parsed.show: may raise AttributeError; noalloc
+Swapped.__init__: noraise; noalloc
+Early.__init__: noraise; noalloc
+attrs: may raise TypeError, OverflowError; may allocate: line 57 allocates a list
+Base.__init__: noraise; may allocate: line 63 calls Child.hook, which allocates a str (line 82)
+Base.hook: noraise; noalloc
+Child.__init__: noraise; may allocate: line 72 calls Base.__init__, which calls Child.hook, which allocates a str (line 82)
+Child.hook: noraise; may allocate: line 82 allocates a str
+Kind.__init__: noraise; may allocate: line 90 allocates a str
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Scan.__init__: may raise IndexError, KeyError, AttributeError; noalloc
+Either.__init__: noraise; noalloc
+Pair.__init__: noraise; may allocate: line 138 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+$init: may raise NameError, AttributeError, ValueError, TypeError, OverflowError, IndexError, KeyError; may allocate: line 142 allocates a list
+$start: may raise NameError, AttributeError, ValueError, TypeError, OverflowError, IndexError, KeyError; may allocate: line 141 calls $init, which allocates a list (line 142)

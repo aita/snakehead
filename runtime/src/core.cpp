@@ -539,13 +539,14 @@ bool detail::collecting() noexcept
 
 // -- the work finalizers leave (Cleanup) -----------------------------------------------------
 namespace {
+// (no default member initializers: with them MSVC does not constant-initialize the thread_local, C2127)
 struct Cleanups {
-    Cleanup* plain = nullptr;
-    Cleanup* script = nullptr;
-    bool running = false;   // one is under way: what it leads to waits for its end
-    bool made = false;      // the thread made an object that leaves one (since finish_cleanups)
+    Cleanup* plain;
+    Cleanup* script;
+    bool running;   // one is under way: what it leads to waits for its end
+    bool made;      // the thread made an object that leaves one (since finish_cleanups)
 };
-thread_local constinit Cleanups cleanups;
+thread_local constinit Cleanups cleanups{};
 // what threads left that have ended
 constinit std::atomic<Cleanup*> left_cleanups{nullptr};
 
@@ -653,6 +654,31 @@ void heap::hold(bool held) noexcept
     program_holds.store(held, std::memory_order_relaxed);
     tell_allocator();
 }
+namespace {
+std::atomic<std::size_t> frozen_objects{0};   // (a word of the target: a Cortex-M has no atomic of 64 bits)
+}
+void heap::keep_frozen() noexcept
+{
+#if defined(SNAKEHEAD_GC_FREEZE)
+    frozen_objects.store(static_cast<std::size_t>(snakehead::gc::mini::freeze()), std::memory_order_relaxed);
+#else
+    frozen_objects.store(static_cast<std::size_t>(heap_stats().live_objects), std::memory_order_relaxed);
+#endif
+}
+void heap::freeze()
+{
+    collect();
+    if (!raised())
+        keep_frozen();
+}
+void heap::unfreeze() noexcept
+{
+#if defined(SNAKEHEAD_GC_FREEZE)
+    snakehead::gc::mini::unfreeze();
+#endif
+    frozen_objects.store(0, std::memory_order_relaxed);
+}
+Int heap::frozen() noexcept { return Int(static_cast<std::int64_t>(frozen_objects.load(std::memory_order_relaxed))); }
 bool heap::held() noexcept { return !in_job && program_holds.load(std::memory_order_relaxed); }
 
 detail::JobCollections::JobCollections() noexcept : was_in_job_(in_job)
@@ -698,6 +724,8 @@ static void collector_step()
 #endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
 #if defined(SNAKEHEAD_THREADS)
+    if (threading::pass_wanted())
+        threading::at_safe_point();
     if (threading::stop_wanted())
         threading::stopping_point(depth == ctx().rooted_depth);
 #endif
@@ -850,6 +878,7 @@ bool collect_for(Int us)
     return !detail::collecting();
 }
 
+static std::size_t close_handed_over(std::size_t& budget);
 void heap::collect()
 {
     expect_clear();
@@ -874,6 +903,8 @@ void heap::collect()
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }
+    std::size_t unbounded = ~std::size_t{0};
+    (void)close_handed_over(unbounded);   // (the generators dropped inside a try or a with: their cleanups run here)
     if (detail::cleanups_wait(false))
         detail::run_cleanups(false);   // (the files let go of, closed)
     static_cast<void>(safepoint());   // (it may take a while: KeyboardInterrupt, as a sleep's)
@@ -927,9 +958,11 @@ void close_dropped(snakehead::gc::Object* o)
     g->state = -1;
 }
 
+}  // namespace
+
 // The handed-over generators taken: each closed while `budget` lasts (counted down), then only
 // marked finished, so that they are freed. How many were taken.
-std::size_t close_handed_over(std::size_t& budget)
+static std::size_t close_handed_over(std::size_t& budget)
 {
     std::size_t n = 0;
     while (snakehead::gc::Object* o = snakehead::gc::take_kept()) {
@@ -945,8 +978,6 @@ std::size_t close_handed_over(std::size_t& budget)
     }
     return n;
 }
-
-}  // namespace
 
 void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehead::gc::Object* o, bool run))
 {
@@ -1089,8 +1120,15 @@ MemoryFigures memory_figures()
     f.shared_bytes = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
     f.shared_collections = snakehead::gc::shared_stats().cycles;
 #endif
+#if defined(SNAKEHEAD_GC_MINI)
+    // (the mini collector collects inside an allocation too, which no PauseTimer sees, and times itself)
+    const snakehead::gc::mini::Figures own = snakehead::gc::mini::figures();
+    f.last_pause_ns = static_cast<std::int64_t>(own.last_pause_us) * 1000;
+    f.longest_pause_ns = (std::max)(longest_pause, static_cast<std::int64_t>(own.longest_pause_us) * 1000);
+#else
     f.last_pause_ns = last_pause;
     f.longest_pause_ns = longest_pause;
+#endif
     return f;
 }
 
@@ -1099,8 +1137,8 @@ Int heap::used_bytes() { return static_cast<std::int64_t>(memory_figures().in_us
 Int heap::collections() { return static_cast<std::int64_t>(memory_figures().collections); }
 Int heap::shared_bytes() { return static_cast<std::int64_t>(memory_figures().shared_bytes); }
 Int heap::shared_collections() { return static_cast<std::int64_t>(memory_figures().shared_collections); }
-double heap::last_pause() { return static_cast<double>(snakehead::last_pause) / 1000.0; }
-double heap::longest_pause() { return static_cast<double>(snakehead::longest_pause) / 1000.0; }
+double heap::last_pause() { return static_cast<double>(memory_figures().last_pause_ns) / 1000.0; }
+double heap::longest_pause() { return static_cast<double>(memory_figures().longest_pause_ns) / 1000.0; }
 
 void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* data)
 {

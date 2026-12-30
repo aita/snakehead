@@ -13,6 +13,12 @@ export module reraise_nothing;
 
 import snakehead;
 
+namespace snk::reraise_nothing {
+
+namespace py = snakehead;
+
+}  // namespace snk::reraise_nothing
+
 export namespace snk::reraise_nothing {
 
 // L4: def rethrow() -> None:
@@ -24,7 +30,8 @@ void main();
 // reraise_nothing.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (reraise_nothing.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (reraise_nothing.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L17: main()

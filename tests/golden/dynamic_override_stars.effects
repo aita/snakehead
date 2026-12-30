@@ -1,0 +1,5 @@
+A.label: noraise; may allocate: line 8 allocates a str
+D.label: noraise; may allocate: line 13 allocates a str
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 allocates a A object (it escapes: passed to show, which keeps it at line 20)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 calls $init, which allocates a A object (it escapes: passed to show, which keeps it at line 20) (line 20)

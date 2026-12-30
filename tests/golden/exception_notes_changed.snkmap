@@ -1,0 +1,15 @@
+snakehead-sourcemap 1
+file exception_notes_changed.cppm exception_notes_changed.py
+0 16 main()
+file exception_notes_changed.impl.cpp exception_notes_changed.py
+0 16 main()
+25 4 def main() -> None:
+31 5 e = ValueError("a")
+32 6 e.add_note("n")
+34 7 e.__notes__.append("z")
+36 8 held = e.__notes__
+37 9 e.add_note("m")
+39 10 print(e.__notes__, held, held is e.__notes__)
+42 11 held.clear()
+44 12 print(e.__notes__)
+f 26 46 4 main

@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file narrowed_lazily.cppm narrowed_lazily.py
-20 5 class N:
-32 10 class C:
-40 41 class M:
-52 52 class H:
+27 5 class N:
+39 10 class C:
+47 41 class M:
+59 52 class H:
 file narrowed_lazily.impl.cpp narrowed_lazily.py
-20 6 def __init__(self, k: int) -> None:
-22 7 self.k = k
-46 42 def __init__(self, k: int) -> None:
-48 43 self.k = k
-64 53 def __init__(self) -> None:
-66 54 self.c: M | None = None
-70 56 def f(self) -> int:
-75 57 if self.c is None:
-76 58 self.c = M(3)
-79 59 return self.c.k
-f 71 81 56 f
-96 17 def lazy() -> int:
-101 18 if C.cur is None:
-102 19 C.cur = N(4)
-106 20 return C.cur.k
-f 97 108 17 lazy
-111 23 def lazy_g() -> int:
-116 25 if g is None:
-117 26 g = N(6)
-121 27 return g.k
-f 112 123 23 lazy_g
-126 46 def loc(x: M | None) -> int:
-132 47 if x is None:
-133 48 x = M(4)
-135 49 return x.k
-f 127 136 46 loc
-139 11 cur: N | None = None
-149 14 g: N | None = None
-151 30 print(lazy(), lazy(), lazy_g())
-165 31 if g is None:
-166 32 g = N(8)
-169 33 if g is not None:
-170 34 print(g.k)
-174 35 C.cur = None
-175 36 if C.cur is None:
-176 37 C.cur = N(9)
-180 38 print(C.cur.k)
-185 62 print(loc(None), H().f())
-f 140 197 1 <module>
-200 11 cur: N | None = None
+25 6 def __init__(self, k: int) -> None:
+27 7 self.k = k
+31 42 def __init__(self, k: int) -> None:
+33 43 self.k = k
+37 53 def __init__(self) -> None:
+39 54 self.c: M | None = None
+43 56 def f(self) -> int:
+47 57 if self.c is None:
+48 58 self.c = M(3)
+51 59 return self.c.k
+f 44 53 56 f
+56 17 def lazy() -> int:
+60 18 if C.cur is None:
+61 19 C.cur = N(4)
+64 20 return C.cur.k
+f 57 66 17 lazy
+69 23 def lazy_g() -> int:
+73 25 if g is None:
+74 26 g = N(6)
+77 27 return g.k
+f 70 79 23 lazy_g
+82 46 def loc(x: M | None) -> int:
+87 47 if x is None:
+88 48 x = M(4)
+90 49 return x.k
+f 83 91 46 loc
+94 11 cur: N | None = None
+102 14 g: N | None = None
+105 30 print(lazy(), lazy(), lazy_g())
+109 31 if g is None:
+110 32 g = N(8)
+112 33 if g is not None:
+113 34 print(g.k)
+115 35 C.cur = None
+116 36 if C.cur is None:
+117 37 C.cur = N(9)
+120 38 print(C.cur.k)
+124 62 print(loc(None), H().f())
+f 95 127 1 <module>
+131 11 cur: N | None = None

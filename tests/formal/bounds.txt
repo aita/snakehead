@@ -1,3 +1,4 @@
+type parameters: 4 instances of generic code, 0 operations on their values
 int ranges: 8 functions verified (0 locals with a range, 19 expressions)
 larger[Sq]: accepted, raise set verified, frame placement verified
 larger[Shape]: accepted, raise set verified, frame placement verified

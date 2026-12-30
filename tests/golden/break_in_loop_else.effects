@@ -1,0 +1,10 @@
+after_test: noraise; may allocate: line 12 allocates a str
+after_assignment: noraise; may allocate: line 24 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+after_none: noraise; may allocate: line 34 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+two_deep: noraise; may allocate: line 47 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+inner_only: noraise; may allocate: line 56 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+reached: noraise; may allocate: line 66 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+bound: noraise; may allocate: line 74 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+with_else: noraise; may allocate: line 88 allocates a str
+$init: noraise; may allocate: line 96 calls after_test, which allocates a str (line 12)
+$start: noraise; may allocate: line 96 calls $init, which calls after_test, which allocates a str (line 12)

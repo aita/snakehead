@@ -26,20 +26,14 @@ T argument(std::uint64_t w)
         return vm::host::any_of_word(w);
     else if constexpr (std::is_same_v<T, bytes>)
         return bytes::of_object(reinterpret_cast<BytesObject*>(static_cast<std::uintptr_t>(w)));
+    else if constexpr (vm::host::is_fn_t<T>::value)   // (a function of the program's, called by the binding)
+        return vm::host::cross_from<T>(w);
     else
         return vm::host::from_word<T>(w);
 }
 
 inline std::uint64_t result(const Any& a) { return vm::host::word_of_any(a); }
-inline std::uint64_t result(const bytes& b)
-{
-    BytesObject* o = b.object();
-    if (o == nullptr) {   // (the VM's empty bytes is an object of no bytes)
-        o = bytes(std::string_view("\0", 1)).object();
-        o->size = 0;
-    }
-    return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
-}
+inline std::uint64_t result(const bytes& b) { return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(b.object_or_empty())); }
 template <class T>
     requires(!std::is_same_v<T, Any> && !std::is_same_v<T, bytes>)
 std::uint64_t result(const T& v) { return vm::host::to_word(v); }

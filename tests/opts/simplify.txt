@@ -7,6 +7,7 @@
 26: simplify: a constant condition
 28: simplify: a constant condition
 30: simplify: a constant condition
+36: bounds: ints within a bound: not rewritten: 0 of a round's 1 operations on ints without a range would be in 64 bits: too few
 39: simplify: statements after a jump
 42: simplify: statements after a jump
 49: simplify: statements after a jump
@@ -15,6 +16,7 @@
 62: simplify: a constant condition
 64: simplify: a constant condition: not rewritten: what it drops holds a yield
 66: simplify: a constant condition: not rewritten: what it drops holds a yield
+66: bounds: ints within a bound: not rewritten: it holds a loop, a try, a with or a yield
 76: simplify: statements after a jump: not rewritten: what it drops holds a nested function
 88: simplify: a constant condition
 88: simplify: a constant condition

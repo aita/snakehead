@@ -1,79 +1,78 @@
 snakehead-sourcemap 1
 file union_classes.cppm union_classes.py
 0 117 main()
-125 14 class Num:
-144 19 class Name:
-170 25 class Bin:
-200 32 class Call:
-231 42 class Cell:
-247 47 class Row:
-262 51 class Token:
+127 14 class Num:
+146 19 class Name:
+172 25 class Bin:
+202 32 class Call:
+233 42 class Cell:
+249 47 class Row:
+264 51 class Token:
 file union_classes.impl.cpp union_classes.py
 0 117 main()
-g 26
 g 32
-g 53
-g 59
-g 87
-g 107
-g 143
-g 163
-g 193
-g 217
-238 52 def __init__(self, n: int) -> None:
-240 53 self.n = n
-256 56 def eq(a: Expr, b: Expr | None) -> bool:
-263 57 return a == b
-f 258 267 56 eq
-270 60 def ne(a: Expr | None, b: Expr | None) -> bool:
-277 61 return a != b
-f 272 280 60 ne
-283 64 def main() -> None:
-315 65 x = Name("x", 1)
-318 66 e: Expr = Bin(Op.ADD, x, Num(2))
-322 67 c: Expr = Call(x, (Num(1), e), None)
-326 68 c2: Expr = Call(Name("x", 1), (Num(1), Bin(Op.ADD, Name("x", 1), Num(2))), None)
-330 69 c3: Expr = Call(Name("x", 1), (Num(1),), Num(3))
-335 70 print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2), ne(None, c))
-377 72 nn: Num | Name = Num(2)
-380 73 print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
-397 75 seen: dict[Expr, str] = {c: "call", e: "bin", Num(2): "two"}
-403 76 print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
-435 77 seen[c3] = "star"
-437 78 del seen[c]
-442 79 print([k for k in seen])
-455 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
-463 81 pairs[("a", c2)] = 2
-465 82 pairs[("b", c2)] = 3
-468 83 print(pairs, ("a", c3) in pairs)
-476 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
-481 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
-502 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
-508 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
-527 88 s: set[Expr] = {c, c2, e, x}
-536 89 s.add(Num(2))
-539 90 s.discard(c2)
-544 91 print(len(s), c in s, e in s, s == {e, x, nn})
-587 92 fs = frozenset([c, c2])
-597 93 print(len(fs))
-602 94 try:
-606 95 print(seen[Num(9)])
-l 603 616
-618 97 print("missing", len(err.args))
-l 617 620
-622 94 try:
-623 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-627 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-632 101 print(r == q, r != q, r == Row([]), [r].index(q))
-656 102 rows: list[Cell | Row] = [Cell(1), q]
-663 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
-690 105 t = Token(1)
-693 106 m: Token | str | list[int] = t
-696 107 n: Token | str | list[int] = Token(1)
-700 108 print(m == n, m == t, n != t)
-707 109 n = [1, 2]
-710 110 m = [1, 2]
-713 111 print(m == n)
-719 112 o: float | None = 1.5
-722 113 print(o == 1.5, o == None, None != o)  # noqa: E711
-f 284 728 64 main
+g 38
+g 51
+g 57
+g 72
+g 91
+g 111
+g 130
+g 146
+g 158
+167 52 def __init__(self, n: int) -> None:
+169 53 self.n = n
+173 56 def eq(a: Expr, b: Expr | None) -> bool:
+179 57 return a == b
+f 175 185 56 eq
+188 60 def ne(a: Expr | None, b: Expr | None) -> bool:
+194 61 return a != b
+f 190 196 60 ne
+199 64 def main() -> None:
+225 65 x = Name("x", 1)
+226 66 e: Expr = Bin(Op.ADD, x, Num(2))
+232 67 c: Expr = Call(x, (Num(1), e), None)
+240 68 c2: Expr = Call(Name("x", 1), (Num(1), Bin(Op.ADD, Name("x", 1), Num(2))), None)
+254 69 c3: Expr = Call(Name("x", 1), (Num(1),), Num(3))
+265 70 print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2), ne(None, c))
+304 72 nn: Num | Name = Num(2)
+307 73 print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
+322 75 seen: dict[Expr, str] = {c: "call", e: "bin", Num(2): "two"}
+327 76 print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
+340 77 seen[c3] = "star"
+341 78 del seen[c]
+343 79 print([k for k in seen])
+348 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
+352 81 pairs[("a", c2)] = 2
+353 82 pairs[("b", c2)] = 3
+355 83 print(pairs, ("a", c3) in pairs)
+358 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
+364 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
+376 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
+383 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
+396 88 s: set[Expr] = {c, c2, e, x}
+400 89 s.add(Num(2))
+401 90 s.discard(c2)
+403 91 print(len(s), c in s, e in s, s == {e, x, nn})
+416 92 fs = frozenset([c, c2])
+420 93 print(len(fs))
+422 94 try:
+424 95 print(seen[Num(9)])
+l 423 428
+429 97 print("missing", len(err.args))
+l 429 430
+431 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+440 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+450 101 print(r == q, r != q, r == Row([]), [r].index(q))
+459 102 rows: list[Cell | Row] = [Cell(1), q]
+463 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
+472 105 t = Token(1)
+473 106 m: Token | str | list[int] = t
+475 107 n: Token | str | list[int] = Token(1)
+478 108 print(m == n, m == t, n != t)
+482 109 n = [1, 2]
+483 110 m = [1, 2]
+484 111 print(m == n)
+485 112 o: float | None = 1.5
+486 113 print(o == 1.5, o == None, None != o)  # noqa: E711
+f 200 489 64 main

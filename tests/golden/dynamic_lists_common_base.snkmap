@@ -1,0 +1,73 @@
+snakehead-sourcemap 1
+file dynamic_lists_common_base.cppm dynamic_lists_common_base.py
+25 5 class Item:
+41 13 class Special(Item):
+52 18 class Other(Item):
+63 23 class Apart:
+file dynamic_lists_common_base.impl.cpp dynamic_lists_common_base.py
+24 6 def __init__(self, n):
+26 7 self.n = n
+30 9 def step(self, n):
+35 10 return self.n + n
+f 31 37 9 step
+40 14 def step(self, n):
+45 15 return self.n * 2 + n
+f 41 48 14 step
+51 19 def step(self, n):
+56 20 return self.n * 3 + n
+f 52 59 19 step
+62 24 def __init__(self, n):
+64 25 self.n = n
+68 27 def step(self, n):
+73 28 return self.n * 5 + n
+f 69 76 27 step
+79 31 def poke(o, name):
+84 32 return getattr(o, name)
+f 80 87 31 poke
+90 35 def base_first(n):
+94 36 items = []
+100 37 for i in range(n):
+114 38 if i % 2 == 0:
+115 39 items.append(Item(i))
+117 41 items.append(Special(i))
+125 38 if i % 2 == 0:
+126 39 items.append(Item(i))
+128 41 items.append(Special(i))
+134 42 poke(items[0], "n" if n else "m")
+138 43 return [x.step(1) for x in items]
+f 91 145 35 base_first
+148 46 def base_last(n):
+152 47 items = []
+153 48 items.append(Special(n))
+154 49 items.append(Item(n))
+155 50 poke(items[0], "n" if n else "m")
+157 51 return [x.step(1) for x in items]
+f 149 164 46 base_last
+167 54 def siblings(n):
+171 55 items = []
+172 56 items.append(Special(n))
+173 57 items.append(Other(n))
+174 58 poke(items[1], "n" if n else "m")
+176 59 return [x.step(1) for x in items]
+f 168 183 54 siblings
+186 62 def unrelated(n):
+195 63 items = []
+200 64 items.append(Special(n))
+204 65 items.append(Apart(n))
+208 66 poke(items[1], "n" if n else "m")
+212 67 return [x.step(1) for x in items]
+f 187 227 62 unrelated
+230 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 231 254 1 <module>
+g 326
+327 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 329
+330 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 344
+345 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 358
+359 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 376
+377 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 379
+380 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))

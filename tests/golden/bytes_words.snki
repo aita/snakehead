@@ -16,4 +16,4 @@ def by_steps(stop: int) -> list[int]: may raise KeyboardInterrupt, RecursionErro
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
-cpp-interface 3a7b325ad0179d94ffd9b9aacbe0e8d4
+cpp-interface 70cd6568f66f0ae1b6f23df11128550f

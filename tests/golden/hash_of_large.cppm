@@ -13,48 +13,55 @@ export module hash_of_large;
 
 import snakehead;
 
+namespace snk::hash_of_large {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::hash_of_large
+
 export namespace snk::hash_of_large {
 
 // L2: class U:
-struct U : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::Int b{};
+struct U : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    Int b{};
 
     // L3: def __init__(self, a: int, b: int) -> None:
-    SNK_SMALL void init_(snakehead::Int a, snakehead::Int b);
+    SNK_SMALL void init_(Int a, Int b);
 
     // L7: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L10: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(U* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(U* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(U* a, U* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(U* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(U* a, U* b) { return py::py_eq(a, b); }
 
 // L14: class W:
-struct W : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int h{};
+struct W : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int h{};
 
     // L15: def __init__(self, h: int) -> None:
-    SNK_SMALL void init_(snakehead::Int h);
+    SNK_SMALL void init_(Int h);
 
     // L18: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L21: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(W* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(W* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(W* a, W* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(W* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(W* a, W* b) { return py::py_eq(a, b); }
 
 // L25: def main() -> None:
 void main();
@@ -62,7 +69,8 @@ void main();
 // hash_of_large.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L34: main()

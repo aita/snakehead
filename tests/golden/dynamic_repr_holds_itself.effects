@@ -1,0 +1,13 @@
+InList.__init__: noraise; may allocate: line 9 allocates a list
+InList.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+InDict.__init__: noraise; may allocate: line 17 allocates a dict
+InDict.__repr__: noraise; may allocate: line 20 allocates a str
+InSet.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
+InSet.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
+Nested.__init__: noraise; may allocate: line 34 allocates a list
+Nested.__repr__: noraise; may allocate: line 37 allocates a str
+InTuple.__init__: noraise; may allocate: line 42 makes an object of what it stores as Any, which allocates
+InTuple.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 allocates a InList object (it escapes: stored in a literal at line 49)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 calls main, which allocates a InList object (it escapes: stored in a literal at line 49) (line 49)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 calls $init, which calls main, which allocates a InList object (it escapes: stored in a literal at line 49) (line 49)

@@ -14,9 +14,9 @@ class HMAC: heap
   def name() -> str: may allocate
   def update(msg: bytes) -> None: may raise Exception; noalloc
   def copy() -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
-  def digest() -> bytes: may raise Exception, IndexError, TypeError, ValueError, OverflowError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def hexdigest() -> str: may raise Exception, IndexError, TypeError, ValueError, OverflowError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def digest() -> bytes: may raise Exception, IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def hexdigest() -> str: may raise Exception, IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def new(key: bytes, msg: bytes | None, digestmod: Any) -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digestmod
 def digest(key: bytes, msg: bytes, digest: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digest
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 4abb08d0737dc87241f53c9c815ba08b
+cpp-interface 05bfd11a8b8d418d4b7d5096310f1487

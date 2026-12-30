@@ -1,0 +1,11 @@
+[../../stdlib/math.py]
+$init: may raise ValueError; noalloc
+[../../stdlib/time.py]
+[hasattr_module_branches.py]
+tau: noraise; noalloc
+gen: noraise; may allocate: line 23 allocates a list
+shadow: noraise; noalloc
+now: noraise; noalloc
+b: noraise; noalloc
+$init: may raise ValueError, OverflowError; may allocate: line 40 calls gen, which allocates a list (line 23)
+$start: may raise ValueError, OverflowError; may allocate: line 3 calls $init, which calls gen, which allocates a list (line 23)

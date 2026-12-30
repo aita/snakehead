@@ -1,3 +1,4 @@
+type parameters: 7 instances of generic code, 0 operations on their values
 int ranges: 4 functions verified (0 locals with a range, 16 expressions)
 ident[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 pick[str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified

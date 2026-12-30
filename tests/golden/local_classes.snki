@@ -1,0 +1,25 @@
+snakehead-interface 1
+module local_classes (local_classes.py)
+imports functools
+class total.<locals>.Sum: heap dataclass
+  field n: int
+  dataclass eq repr; init(n: int = 0)
+  def add(other: total.<locals>.Sum) -> total.<locals>.Sum: may allocate
+def total(xs: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+class Shelf.sizes.<locals>.Book: heap
+  field name: str
+  def __init__(name: str) -> None: noalloc; escapes name
+  def __repr__() -> str: may raise RecursionError; may allocate
+class Shelf: heap
+  def sizes(names: list[str]) -> list[str]: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
+class squares.<locals>.Square: heap
+  def _cached_local_classes_23_squares.<locals>.Square_of(x: int) -> int: may raise ValueError, RecursionError; may allocate
+  def of(x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes self, x
+def $cached_squares.<locals>.Square$_of($how: int, $self: squares.<locals>.Square, x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $how, $self, x
+def $value_squares.<locals>.Square$_of($self: squares.<locals>.Square, x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $self, x
+def $info_squares.<locals>.Square$_of() -> CacheInfo: may allocate
+def $clear_squares.<locals>.Square$_of() -> None: noalloc
+def squares(n: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes n
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
+cpp-interface b172fe9e189edc1f846d61f5c2bc1fb9

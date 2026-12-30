@@ -362,6 +362,13 @@ let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
   let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
   (not !Syntax.Int_mode.bigint) || (fits a && fits z)
 
+(* Whether the stop of a range() loop is proven far enough from the 64-bit limits that a counter on its near
+   side plus [step] does not wrap: both below 2**62 *)
+let stop_far (ranges : Ranges.result Lazy.t) (stop : expr) (step : int64) =
+  !Syntax.Int_mode.bigint
+  && Int64.compare (Int64.abs step) (Int64.shift_left 1L 62) < 0
+  && Ranges.in_small (Ranges.of_expr (Lazy.force ranges) stop)
+
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
 let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =
@@ -384,8 +391,16 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         List.iteri (walk p) (blocks_of s)) b
   in
   walk [] 0 body;
+  (* a variable with a flag that says whether it is set (Unset_locals) is one all through the function, as the flag is: declared
+     where that is first given a value, or a loop's body would have a new one each pass that the flag took for the last pass's *)
+  let flagged = List.filter_map (fun (s : stmt) -> match s.s with
+      | Assign (f, { e = Bool false; _ }) when Names.is_set_flag f.vname -> Some (f.vname, s.id)
+      | _ -> None) body in
+  if flagged <> [] then
+    Hashtbl.iter (fun vid (v : var) ->
+        Option.iter (fun id -> Hashtbl.replace occ vid ((v, [ (id, 0) ]) :: Hashtbl.find occ vid)) (List.assoc_opt (Names.set_flag v.vname) flagged)) vars;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
-  let ranges = lazy (Ranges.analyse ~params body) in
+  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
@@ -412,6 +427,16 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         | With (_, Some v', _, _, _) when v'.vid = vid && not parted -> Param d
         | _ -> Before d
       in
+      (* what goes with such a variable too, a def's defaults in locals of their own: in a function with a flag, whatever a
+         loop's body has set on some paths alone where it is read *)
+      let decision = match decision, flagged with
+        | Before _, (_, first) :: _ ->
+          let rec in_loop = function
+            | (id, _) :: _ when id = d -> false
+            | (id, _) :: rest -> (match (Hashtbl.find stmts id).s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> in_loop rest)
+            | [] -> false in
+          if in_loop (List.hd paths) then Before first else decision
+        | _ -> decision in
       Hashtbl.replace decisions vid decision;
       (* a range() counter: only ever the target of range() loops, used only inside them *)
       let in_own_loop p =
@@ -472,6 +497,10 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
      integer (a range inside int64, every definition held) is a std::int64_t, where it is only
      assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
      where they raise, before the store) *)
+  (* one with values past the small ints makes a big int where an int is wanted, which Effects knows of what the body says by itself
+     alone, without the ranges of the program's fields *)
+  let alone = lazy (Ranges.analyse ~params body) in
+  let by_itself v = match Ranges.local (Lazy.force alone) v with Some { held = Ranges.H64; _ } -> true | _ -> false in
   if raw && !Syntax.Int_mode.bigint then
     Hashtbl.iter (fun vid _ ->
         let v = Hashtbl.find vars vid in
@@ -485,7 +514,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
             | _ -> acc) stmts [] in
         if (not v.raw) && v.vty = TInt && (not v.boxed) && v.vglobal = None && v.vforward = None
            && defs <> [] && List.for_all (( = ) `Ok) defs
-           && (match Ranges.local (Lazy.force ranges) v with Some { held = Ranges.H64; _ } -> true | _ -> false)
+           && (match Ranges.local (Lazy.force ranges) v with
+               | Some { held = Ranges.H64; range; _ } -> Ranges.in_small range || by_itself v
+               | _ -> false)
         then v.raw <- true) occ;
   { decisions; raw_loops; ranges }
 
@@ -495,18 +526,25 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
    generator method no subclass overrides (the call of its generator function Class_method,
    the receiver first). *)
 let direct_gen (g : expr) : (func * expr) option =
+  (* (of a generic class's method: its own generator function, Class_method, whose type arguments are the class's, as the
+     receiver's type has them; not a function of the module that the method calls, which may be private to it) *)
+  let made (m : meth) (recv : expr) args order =
+    match m with
+    | { moverrides = []; mbody = [ { s = Return (Some { e = Call (callee, _, _); _ }); _ } ]; _ } -> (
+      match (callee, recv.ty) with
+      | Func f, _ when f.generator <> None -> Some (f, { g with e = Call (callee, args, order) })
+      | Generic (f, tys), TClass c when f.generator <> None && f.name = (generic_of m.mcls).cname ^ "_" ^ m.mname -> Some (f, { g with e = Call (Generic (f, List.map (Types.member_ty c) tys), args, order) })
+      | _ -> None)
+    | _ -> None in
   match g.e with
   | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
-  | Call (Method ({ moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ } as m), recv :: args, order)
-    when f.generator <> None && is_static_method m ->
+  | Call (Method m, recv :: args, order) when is_static_method m ->
     (* a static method's function takes no receiver, which must then be nothing to evaluate *)
     (match recv.e with
      | Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, [], _) ->
-       Some (f, { g with e = Call (Func f, args, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
+       made m recv args (List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order)
      | _ -> None)
-  | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
-    when f.generator <> None ->
-    Some (f, { g with e = Call (Func f, args, order) })
+  | Call (Method m, (recv :: _ as args), order) -> made m recv args order
   | _ -> None
 
 (* A block's statements and those nested in them, outermost first. *)

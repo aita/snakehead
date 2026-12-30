@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file dynamic_exception_containers.cppm dynamic_exception_containers.py
-18 2 class X(Exception):
+26 2 class X(Exception):
 file dynamic_exception_containers.impl.cpp dynamic_exception_containers.py
-28 6 def f(v):
-33 7 e = ValueError(KeyError(v))
-43 8 print(repr(e), str(e), e)
-59 9 e = ValueError(KeyError(v), v)
-64 10 print(repr(e), str(e), e)
-80 11 e = X(v)
-84 12 print(repr(e), str(e), e)
-f 29 108 6 f
-111 15 f([1, "a"])
-122 16 f({"a": 1})
-130 17 f({1: 2.5})
-138 18 f({1})
-148 19 f((1, 2))
-152 20 f(None)
-155 21 f(3)
-f 112 158 1 <module>
-161 15 f([1, "a"])
+25 6 def f(v):
+29 7 e = ValueError(KeyError(v))
+33 8 print(repr(e), str(e), e)
+36 9 e = ValueError(KeyError(v), v)
+39 10 print(repr(e), str(e), e)
+42 11 e = X(v)
+44 12 print(repr(e), str(e), e)
+f 26 47 6 f
+50 15 f([1, "a"])
+57 16 f({"a": 1})
+61 17 f({1: 2.5})
+65 18 f({1})
+68 19 f((1, 2))
+70 20 f(None)
+71 21 f(3)
+f 51 72 1 <module>
+76 15 f([1, "a"])

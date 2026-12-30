@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_ints_past_size (std_ints_past_size.py)
+imports itertools re collections
+def t(k: int) -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
+def $init() -> None: may raise NameError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
+def $start() -> None: may raise NameError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
+cpp-interface 9d600ef11acb6dfacc4f95fe5cd0fbfa

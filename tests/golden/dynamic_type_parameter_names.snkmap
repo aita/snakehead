@@ -1,0 +1,63 @@
+snakehead-sourcemap 1
+file dynamic_type_parameter_names.cppm dynamic_type_parameter_names.py
+29 8 class T:
+41 13 class U(NamedTuple):
+52 62 class Holder:
+67 63 def kept(self, x, T):
+71 64 print(T)
+72 65 return x
+f 68 73 63 kept
+76 67 def made(self, x):
+81 68 print(T(V).n)
+82 69 return [x]
+f 77 83 67 made
+86 20 def parameter(x, T):
+90 21 print(T)
+91 22 return [x]
+f 87 92 20 parameter
+95 25 def local(x):
+99 26 T = [x]
+100 27 T.append(x)
+101 28 return T
+f 96 102 25 local
+105 31 def of_class(x):
+110 32 print(T(3).n)
+111 33 return x
+f 106 112 31 of_class
+115 36 def of_hint(x, t):
+119 37 print(t.n)
+120 38 return x
+f 116 121 36 of_hint
+124 41 def of_variable(x, y):
+128 42 print(U(V).n)
+129 43 return y
+f 125 130 41 of_variable
+133 47 def add(T: int) -> int:
+142 48 return T + 1
+148 46 def nested(x):
+152 47 def add(T: int) -> int:
+157 50 print(add(1), [T for T in [1, 2]])
+171 51 return [x]
+f 149 172 46 nested
+175 54 def looped(x):
+179 55 n = 0
+180 56 for T in range(3):
+181 57 n += T
+183 58 print(n)
+184 59 return x
+f 176 185 54 looped
+file dynamic_type_parameter_names.impl.cpp dynamic_type_parameter_names.py
+23 9 def __init__(self, n: int) -> None:
+25 10 self.n = n
+29 17 V = 40
+42 72 print(parameter(1, 2), parameter("a", 3))
+47 73 print(local(1), local("a"))
+52 74 print(of_class(1), of_class("a"))
+56 75 print(of_hint(1, T(4)), of_hint("a", T(5)))
+62 76 print(of_variable(1, 2.5), of_variable("a", "b"))
+68 77 print(nested(1), nested("a"))
+73 78 print(looped(1), looped("a"))
+76 79 h = Holder()
+78 80 print(h.kept(1, 2), h.kept("a", 2), h.made(1), h.made("b"))
+f 30 85 1 <module>
+89 17 V = 40

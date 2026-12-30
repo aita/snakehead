@@ -18,11 +18,14 @@ import box;
 
 namespace snk::dynprop {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::str, py::tuple_of;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -34,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,26 +50,25 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dynprop {
 
 // L8: def shown(v: Any) -> str:
-snakehead::str shown(snakehead::Any v);
+str shown(Any v);
 
 // L23: def member(v: tuple[Any, ...] | str | None) -> str:
-SNK_SMALL snakehead::str member(std::variant<snakehead::str, snakehead::tuple_of<snakehead::Any>,
-                                std::monostate> v);
+SNK_SMALL str member(std::variant<str, tuple_of<Any>, std::monostate> v);
 
 // L29: def packed(*xs: Any) -> tuple[Any, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Any> packed(snakehead::tuple_of<snakehead::Any> xs);
+SNK_SMALL tuple_of<Any> packed(tuple_of<Any> xs);
 
 // L33: def twice(n: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int n);
+SNK_SMALL Int twice(Int n);
 
 // L37: def stores(b: box.Box) -> None:
 void stores(::snk::box::Box* b);
 
 // L71: lambda x:
 struct lambda_closure_0 {
-    snakehead::Any operator()(snakehead::Any x);
+    Any operator()(Any x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L63: def main() -> None:

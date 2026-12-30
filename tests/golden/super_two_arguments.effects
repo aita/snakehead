@@ -1,0 +1,8 @@
+A.__init__: noraise; noalloc
+A.m: noraise; may allocate: line 9 allocates a str
+B.__init__: noraise; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+B.m: noraise; may allocate: line 17 calls A.m, which allocates a str (line 9)
+C.__init__: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+C.m: noraise; may allocate: line 25 calls B.m, which calls A.m, which allocates a str (line 9)
+$init: noraise; may allocate: line 28 calls A.m, which allocates a str (line 9)
+$start: noraise; may allocate: line 28 calls $init, which calls A.m, which allocates a str (line 9)

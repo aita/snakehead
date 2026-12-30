@@ -2,14 +2,14 @@ show: noraise; may allocate: line 5 allocates a list
 shift: noraise; may allocate: line 9 allocates a list
 C.__init__: noraise; may allocate: line 15 allocates a list
 swap: noraise; may allocate: line 19 allocates a list
-drop: may raise IndexError, KeyError, ValueError; may allocate: line 25 allocates a list
-main: may raise KeyError, ValueError, IndexError; may allocate: line 29 allocates a list
+drop: may raise IndexError, KeyError; may allocate: line 25 allocates a list
+main: may raise KeyError, IndexError; may allocate: line 29 allocates a list
 Key.__init__: noraise; noalloc
 Key.__eq__: noraise; noalloc
 Key.__hash__: noraise; noalloc
 aliases: may raise IndexError, MemoryError, KeyError; may allocate: line 90 allocates a dict
 D.__init__: noraise; may allocate: line 119 allocates a bytearray
 places: may raise MemoryError, KeyError; may allocate: line 127 calls D.__init__, which allocates a bytearray (line 119)
-$init: may raise KeyError, ValueError, IndexError, MemoryError; may allocate: line 74 calls main, which allocates a list (line 29)
-$start: may raise KeyError, ValueError, IndexError, MemoryError; may allocate: line 74 calls $init, which calls main, which allocates a list (line 29)
+$init: may raise KeyError, IndexError, MemoryError; may allocate: line 74 calls main, which allocates a list (line 29)
+$start: may raise KeyError, IndexError, MemoryError; may allocate: line 74 calls $init, which calls main, which allocates a list (line 29)
 f (line 152): noraise; may allocate: line 154 allocates a bytearray

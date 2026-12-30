@@ -1,0 +1,15 @@
+[../../stdlib/itertools.py]
+groupby: noraise; may allocate: line 220 allocates a _GroupBy object (its field it is a Iterator[T])
+_GroupBy.__init__: noraise; may allocate: line 231 allocates a list
+_GroupBy.advance: may raise IndexError, ValueError; may allocate: line 240 calls _take, which resumes a generator, which may do anything (line 377)
+_GroupBy.same_key: noraise; noalloc
+_GroupBy.groups: noraise; may allocate: line 253 creates a generator, which allocates its frame
+_GroupBy.grouper: noraise; may allocate: line 264 creates a generator, which allocates its frame
+_take: may raise IndexError, ValueError; may allocate: line 377 resumes a generator, which may do anything
+_GroupBy_groups: may raise ValueError, IndexError; may allocate: line 253 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise ValueError, IndexError; may allocate: line 264 is a generator, whose call allocates its frame
+[groupby_nan.py]
+sizes: may raise IndexError, ValueError; may allocate: line 8 allocates a list
+$init: may raise ValueError, IndexError; may allocate: line 11 allocates a list
+$start: may raise ValueError, IndexError; may allocate: line 3 calls $init, which allocates a list (line 11)
+lambda (line 12): noraise; noalloc

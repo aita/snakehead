@@ -1,0 +1,1 @@
+warnings(always_raises="warn", cpython_diff="error", cpython_may_diff="off")

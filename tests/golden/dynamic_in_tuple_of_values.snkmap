@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file dynamic_in_tuple_of_values.cppm dynamic_in_tuple_of_values.py
+30 6 class Never:
+47 14 class H:
+72 23 def g(x, y):
+77 24 return x in (y, None)
+f 73 80 23 g
+82 23 def g(x, y):
+87 24 return x in (y, None)
+f 83 90 23 g
+92 23 def g(x, y):
+97 24 return x in (y, None)
+f 93 100 23 g
+102 23 def g(x, y):
+107 24 return x in (y, None)
+f 103 110 23 g
+112 23 def g(x, y):
+117 24 return x in (y, None)
+f 113 120 23 g
+122 23 def g(x, y):
+127 24 return x in (y, None)
+f 123 130 23 g
+132 23 def g(x, y):
+137 24 return x in (y, None)
+f 133 140 23 g
+142 23 def g(x, y):
+147 24 return x in (y, None)
+f 143 150 23 g
+152 23 def g(x, y):
+157 24 return x in (y, None)
+f 153 160 23 g
+file dynamic_in_tuple_of_values.impl.cpp dynamic_in_tuple_of_values.py
+24 7 def __eq__(self, o):
+26 8 return False
+30 10 def __hash__(self):
+32 11 return 1
+36 15 def __init__(self, a, b):
+38 16 self.a = a
+39 17 self.b = b
+43 19 def one(self):
+48 20 return self.a in (self.b,), self.a not in (self.b, 2)
+f 44 52 19 one
+55 27 n = float("nan")
+66 28 o = Never()
+67 29 for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
+86 30 print(H(a, b).one())
+94 31 print(g(n, n), g(o, o), g("a", 1))
+f 56 100 1 <module>
+104 27 n = float("nan")
+g 154
+155 27 n = float("nan")
+g 157
+158 27 n = float("nan")
+g 175
+176 27 n = float("nan")
+g 178
+179 27 n = float("nan")

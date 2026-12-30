@@ -21,11 +21,14 @@ import html.parser;
 
 namespace snk::std_htmlparser {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,73 +54,71 @@ export namespace snk::std_htmlparser {
 
 // L6: class P(HTMLParser):
 struct P : ::snk::html::parser::HTMLParser {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-    SNK_SMALL void handle_starttag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                   std::variant<snakehead::str, std::monostate>>> attrs) override;
+    SNK_SMALL void handle_starttag(str tag, list<std::pair<str, Optional<str>>> attrs) override;
 
     // L10: def handle_endtag(self, tag: str) -> None:
-    SNK_SMALL void handle_endtag(snakehead::str tag) override;
+    SNK_SMALL void handle_endtag(str tag) override;
 
     // L13: def handle_data(self, data: str) -> None:
-    SNK_SMALL void handle_data(snakehead::str data) override;
+    SNK_SMALL void handle_data(str data) override;
 
     // L16: def handle_comment(self, data: str) -> None:
-    SNK_SMALL void handle_comment(snakehead::str data) override;
+    SNK_SMALL void handle_comment(str data) override;
 
     // L19: def handle_decl(self, decl: str) -> None:
-    SNK_SMALL void handle_decl(snakehead::str decl) override;
+    SNK_SMALL void handle_decl(str decl) override;
 
     // L22: def handle_pi(self, data: str) -> None:
-    SNK_SMALL void handle_pi(snakehead::str data) override;
+    SNK_SMALL void handle_pi(str data) override;
 
     // L25: def unknown_decl(self, data: str) -> None:
-    SNK_SMALL void unknown_decl(snakehead::str data) override;
+    SNK_SMALL void unknown_decl(str data) override;
 
     // L28: def handle_charref(self, name: str) -> None:
-    SNK_SMALL void handle_charref(snakehead::str name) override;
+    SNK_SMALL void handle_charref(str name) override;
 
     // L31: def handle_entityref(self, name: str) -> None:
-    SNK_SMALL void handle_entityref(snakehead::str name) override;
+    SNK_SMALL void handle_entityref(str name) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: class Q(HTMLParser):
 struct Q : ::snk::html::parser::HTMLParser {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L36: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-    SNK_SMALL void handle_startendtag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                      std::variant<snakehead::str,
-                                      std::monostate>>> attrs) override;
+    SNK_SMALL void handle_startendtag(str tag, list<std::pair<str, Optional<str>>> attrs) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str DOC{};
-inline snakehead::list<snakehead::str> PIECES = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str DOC{};
+inline list<str> PIECES = list<str>::of_object(nullptr);
 
 // L49: def run(doc: str, convert: bool, step: int) -> None:
-void run(snakehead::str doc, bool convert, snakehead::Int step);
+void run(str doc, bool convert, Int step);
 
 // L57: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DOC);
-    snakehead::trace(snk_h_tracer, PIECES);
+    py::trace(tracer, DOC);
+    py::trace(tracer, PIECES);
 }
 
 // std_htmlparser.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: from html.parser import HTMLParser class P(HTMLParser):

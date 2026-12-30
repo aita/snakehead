@@ -12,32 +12,42 @@ export module std_colorsys;
 
 import snakehead;
 
+namespace snk::std_colorsys {
+
+namespace py = snakehead;
+using py::list;
+
+}  // namespace snk::std_colorsys
+
 export namespace snk::std_colorsys {
 
-inline snakehead::list<double> values = snakehead::list<double>::of_object(nullptr);
+inline list<double> values = list<double>::of_object(nullptr);
 inline double a{};
 inline bool snk_h_set_a{};
 inline double b{};
 inline bool snk_h_set_b{};
 inline double c{};
 inline bool snk_h_set_c{};
-inline snakehead::list<std::tuple<double, double, double>> out_ = snakehead::list<std::tuple<double, double, double>>::of_object(nullptr);
+inline list<std::tuple<double, double, double>> out_ =
+        list<std::tuple<double, double, double>>::of_object(nullptr);
 inline bool snk_h_set_out{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, values);
-    snakehead::trace(snk_h_tracer, out_);
+    py::trace(tracer, values);
+    py::trace(tracer, out_);
 }
 
 // std_colorsys.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_colorsys.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_colorsys.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: import colorsys values = [0.0, 0.1, 0.25, 1 / 3, 0.5, 0.75, 0.9999, 1.0, 1.5, -0.25] for a in values:
+// L2: import colorsys values = [0.0, 0.1, 0.25, 1 / 3, 0.5, 0.75, 0.9999, 1.0, 1.5, -0.25] for a in
+//         values:
 void snk_h_start();
 
 }  // namespace snk::std_colorsys

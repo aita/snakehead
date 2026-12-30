@@ -1,0 +1,19 @@
+Node.__init__: noraise; noalloc
+Leaf.weight: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+Queue.__init__: noraise; noalloc
+Queue.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
+Even.__init__: noraise; noalloc
+Even.__eq__: noraise; noalloc
+idle: noraise; may allocate: line 50 calls start, which allocates a Queue object (it escapes: returned at line 54) (line 54)
+start: noraise; may allocate: line 54 allocates a Queue object (it escapes: returned at line 54)
+pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 runs a dynamic operation, which may do anything
+scale: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 runs a dynamic operation, which may do anything
+chain: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 68 allocates a Leaf object (it escapes: passed to a built-in at line 69)
+first_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 75 runs a dynamic operation, which may do anything
+three: noraise; noalloc
+with_default: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 runs a dynamic operation, which may do anything
+held_in: noraise; noalloc
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 93 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 calls pick, which runs a dynamic operation, which may do anything (line 58)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 119 calls main, which calls pick, which runs a dynamic operation, which may do anything (line 58)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls $init, which calls main, which calls pick, which runs a dynamic operation, which may do anything (line 58)

@@ -1,0 +1,7 @@
+dynamic_bare_hints_inferred.py:6: def Bag.__init__(self, items: list[int]) -> None
+dynamic_bare_hints_inferred.py:8: self.seen: dict[str, int]
+dynamic_bare_hints_inferred.py:9: def total(xs: list[int]) -> int
+dynamic_bare_hints_inferred.py:14: def double(xs: list[int]) -> list[int]
+dynamic_bare_hints_inferred.py:16: def count(words: list[str]) -> dict[str, int]
+dynamic_bare_hints_inferred.py:17: d: dict[str, int]
+dynamic_bare_hints_inferred.py: 14 names without hints: 0 are Any (parameters 0 of 4, results 0 of 2, locals 0 of 5, fields 0 of 2, module variables 0 of 1), 0 hold Any items

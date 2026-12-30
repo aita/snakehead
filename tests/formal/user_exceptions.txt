@@ -6,7 +6,7 @@ by_subclass: accepted, raise set verified given the compiler's for opaque parts,
 by_other: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified
 turned: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
 again: accepted with 1 opaque part, raise set verified, frame placement verified, allocating nothing verified
-main: accepted with 6 opaque parts, raise set verified, frame placement verified
+main: accepted with 7 opaque parts, raise set verified, frame placement verified
 $init: accepted, raise set verified, frame placement verified
 $start: accepted, raise set verified, frame placement verified
 Late.__init__: outside the slice (a subclass's __init__ that does not first call its base's)

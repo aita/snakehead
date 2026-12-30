@@ -13,27 +13,34 @@ export module arcade.board;
 
 import snakehead;
 
+namespace snk::arcade::board {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::arcade::board
+
 export namespace snk::arcade::board {
 
 // L5: class Board:
-struct Board : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> cells{};
+struct Board : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> cells{};
 
     // L6: def __init__(self) -> None:
     void init_();
 
     // L11: def put(self, row: int, col: int, value: int) -> None:
-    SNK_SMALL void put(snakehead::Int row, snakehead::Int col, snakehead::Int value);
+    SNK_SMALL void put(Int row, Int col, Int value);
 
     // L14: def get(self, row: int, col: int) -> int:
-    SNK_SMALL snakehead::Int get(snakehead::Int row, snakehead::Int col);
+    SNK_SMALL Int get(Int row, Int col);
 
     // L17: def score(self) -> int:
-    SNK_SMALL snakehead::Int score();
+    SNK_SMALL Int score();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::arcade::board

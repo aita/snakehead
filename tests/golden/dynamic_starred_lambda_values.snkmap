@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file dynamic_starred_lambda_values.cppm dynamic_starred_lambda_values.py
+31 4 g = lambda *a, k=o + 1: (a, k)
+39 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+file dynamic_starred_lambda_values.impl.cpp dynamic_starred_lambda_values.py
+24 4 g = lambda *a, k=o + 1: (a, k)
+f 25 35 4 <lambda>
+37 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+f 38 44 5 <lambda>
+47 3 def f(o):
+52 4 g = lambda *a, k=o + 1: (a, k)
+g 69
+70 4 g = lambda *a, k=o + 1: (a, k)
+76 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+f 48 84 3 f
+91 7 h = lambda *a, k=[1]: k
+f 92 108 7 <lambda>
+115 0 
+125 6 print(f(4))
+127 7 h = lambda *a, k=[1]: k
+g 137
+138 7 h = lambda *a, k=[1]: k
+146 8 print(h())
+f 116 148 1 <module>
+152 0 

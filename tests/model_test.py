@@ -112,7 +112,7 @@ def main() -> int:
 
     flags = " ".join(f for f in (os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), SANITIZE if args.sanitize else "",
                                  STRESS if args.stress else "") if f)
-    env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags, "ASAN_OPTIONS": "detect_leaks=0"}
+    env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags, "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "detect_leaks=0"}
     if args.stress:
         env["SNAKEHEAD_SHADOW_STACK"] = "live"
     kind = "-".join([args.cc.split("=")[0], *(k for k in ("release", "sanitize", "stress", "vm") if getattr(args, k))])

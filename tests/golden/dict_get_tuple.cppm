@@ -17,11 +17,14 @@ import snakehead;
 
 namespace snk::dict_get_tuple {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -33,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,31 +51,32 @@ export namespace snk::dict_get_tuple {
 // L7: @dataclass(frozen=True)
 // L8: class P:
 struct P {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>> S = snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>>::of_object(nullptr);
+inline dict<Int, std::pair<Int, bool>> S = dict<Int, std::pair<Int, bool>>::of_object(nullptr);
 
 // L16: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, S);
+    py::trace(tracer, S);
 }
 
 // dict_get_tuple.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_get_tuple.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_get_tuple.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L13: S:

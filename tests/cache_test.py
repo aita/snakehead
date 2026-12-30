@@ -34,7 +34,7 @@ without debug information, which share it) both succeed: the directory's lock ru
 after the other, so each object is keyed as it was compiled, and a build after them finds its
 cache consistent.
 
-The objects of standard modules are kept in the shared cache (the header form, not MSVC): a second
+The objects of standard modules are kept in the shared cache (the header form): a second
 program compiles its own files alone.
 
 The header form is the default, where a module is a header and a
@@ -48,6 +48,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -126,6 +127,13 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
 
 
 RUNTIME = "compile (runtime) "
+# --explain's lines on the classes, held by value or objects (Semantic.Value_classes.lines): they say nothing of the cache
+VALUE_CLASS = re.compile(r"no ordinary class is held by value: |.+:\d+: .+? is (?:held by value \(\d+ bytes\)$|an object: )")
+
+
+def cache_lines(stdout: str) -> list[str]:
+    """What --explain says of the build: its lines without those on the classes."""
+    return [ln for ln in stdout.strip().splitlines() if not VALUE_CLASS.match(ln)]
 
 
 def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> tuple[set[str], bool, str, float]:
@@ -153,7 +161,7 @@ def explain_lines(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str,
                        capture_output=True, text=True, env=env)
     if r.returncode != 0:
         raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
-    return r.stdout.strip().splitlines()[:-1]
+    return cache_lines(r.stdout)[:-1]
 
 
 def run_exe(exe: str) -> str:
@@ -229,8 +237,8 @@ def main() -> int:
     checks = ["--release", "--debug-checks"]
     step("release with --debug-checks: the runtime and the program", everything | {"(runtime)"}, env, py_env, checks)
     step("no change (release, --debug-checks)", set(), env, py_env, checks)
-    # (MSVC's runtime is not in the shared cache: Driver.Build.runtime_cache_dir)
-    from_cache = {"(runtime)"} if args.cc.split("=")[0] == "msvc" else set()
+    # (MSVC's runtime as a module is not in the shared cache: Driver.Build.runtime_cache_dir)
+    from_cache = {"(runtime)"} if args.cc.split("=")[0] == "msvc" and not headers else set()
     step("release without them: the program again, the runtime from the cache", everything | from_cache, env, py_env, ["--release"])
     step("back to dev (its cache kept)", set(), env, py_env)
     # an edit then concerns each profile's cache on its own
@@ -576,38 +584,36 @@ def main() -> int:
         def own(k: int) -> set[str]:
             return {f"uses_{k}.cpp", f"uses_{k}_main.cpp"}
 
-        shares = args.cc.split("=")[0] != "msvc"
         modules_of_std = {"bisect.cpp", "textwrap.cpp"}
         with ThreadPoolExecutor(2) as pool:
             both = list(pool.map(lambda k: std_build(k, f"std_{k}", std_env), [0, 1]))
         for k in (0, 1):
             compiled, wrong = both[k]
             failed += std_step(f"standard modules, two cold builds at once: program {k}", compiled - modules_of_std, wrong, own(k))
-        failed += std_step("standard modules: another program, in a new directory", *std_build(2, "std_2", std_env), own(2) | (set() if shares else modules_of_std))
-        if shares:
-            # one entry not used for 20 days goes when an object is put in, the others stay
-            # (of the two builds at once each made the runtime, so each may have entries: the one used last)
-            old = max((std_cache / "std").glob("bisect-*"), key=lambda d: max(f.stat().st_mtime for f in d.iterdir()))
-            for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
-                os.utime(f, (time.time() - 20 * 86400,) * 2)
-            for d in (std_cache / "std").glob("textwrap-*"):
-                shutil.rmtree(d)
-            failed += std_step("standard modules: an entry gone, another too old", *std_build(3, "std_3", std_env), own(3) | {"textwrap.cpp"})
-            left = sorted({d.name.split("-")[0] for d in (std_cache / "std").iterdir() if d.is_dir()})
-            if not old.exists():   # (used just now, so it is not too old any more)
-                failed += 1
-                print(f"FAIL standard modules: a used entry was pruned: {left}")
-            for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
-                os.utime(f, (time.time() - 20 * 86400,) * 2)
-            for d in (std_cache / "std").glob("textwrap-*"):
-                shutil.rmtree(d)
-            f = std / "uses_4.py"
-            f.write_text("import textwrap\n\nprint(textwrap.dedent(' a'))\n", encoding="utf-8")
-            programs.append((f, "a\n"))
-            failed += std_step("standard modules: a program that does not use the old entry", *std_build(4, "std_4", std_env), own(4) | {"textwrap.cpp"})
-            if old.exists():
-                failed += 1
-                print("FAIL standard modules: the entry of 20 days ago is still there")
+        failed += std_step("standard modules: another program, in a new directory", *std_build(2, "std_2", std_env), own(2))
+        # one entry not used for 20 days goes when an object is put in, the others stay
+        # (of the two builds at once each made the runtime, so each may have entries: the one used last)
+        old = max((std_cache / "std").glob("bisect-*"), key=lambda d: max(f.stat().st_mtime for f in d.iterdir()))
+        for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
+            os.utime(f, (time.time() - 20 * 86400,) * 2)
+        for d in (std_cache / "std").glob("textwrap-*"):
+            shutil.rmtree(d)
+        failed += std_step("standard modules: an entry gone, another too old", *std_build(3, "std_3", std_env), own(3) | {"textwrap.cpp"})
+        left = sorted({d.name.split("-")[0] for d in (std_cache / "std").iterdir() if d.is_dir()})
+        if not old.exists():   # (used just now, so it is not too old any more)
+            failed += 1
+            print(f"FAIL standard modules: a used entry was pruned: {left}")
+        for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
+            os.utime(f, (time.time() - 20 * 86400,) * 2)
+        for d in (std_cache / "std").glob("textwrap-*"):
+            shutil.rmtree(d)
+        f = std / "uses_4.py"
+        f.write_text("import textwrap\n\nprint(textwrap.dedent(' a'))\n", encoding="utf-8")
+        programs.append((f, "a\n"))
+        failed += std_step("standard modules: a program that does not use the old entry", *std_build(4, "std_4", std_env), own(4) | {"textwrap.cpp"})
+        if old.exists():
+            failed += 1
+            print("FAIL standard modules: the entry of 20 days ago is still there")
         # the runtime's objects and its precompiled header too: entries of 20 days ago go when another
         # is put in (other compiler flags make one), and a program built with them is built again,
         # though the header its own copy of the precompiled one was made from is gone
@@ -618,7 +624,7 @@ def main() -> int:
         other_env = {**std_env, "SNAKEHEAD_CLANG_FLAGS": (std_env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_LIMIT").strip()}
         failed += std_step("the runtime's cache: other flags", *std_build(0, "std_6", other_env), own(0) | modules_of_std)
         kept = [str(d) for ds in entries_before.values() for d in ds if d.exists()]
-        if shares and (kept or not entries_before["runtime"]):
+        if kept or not entries_before["runtime"]:
             failed += 1
             print(f"FAIL the runtime's cache: entries of 20 days ago are still there: {kept}")
         text = programs[2][0].read_text(encoding="utf-8")
@@ -637,7 +643,7 @@ def main() -> int:
     cleared_env = {**env, "SNAKEHEAD_CACHE_DIR": str(cleared)}
     one.write_text("print('a')\n", encoding="utf-8")
     build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
-    shutil.rmtree(cleared, ignore_errors=True)   # (MSVC keeps nothing there)
+    shutil.rmtree(cleared, ignore_errors=True)
     for what, text, expected in [("no change", "a", set()), ("an edit", "b", {"one.cpp"} if headers else {"one.cppm", "one.impl.cpp"})]:
         what = f"the shared cache deleted: {what}"
         one.write_text(f"print('{text}')\n", encoding="utf-8")
@@ -777,6 +783,37 @@ def main() -> int:
         if compiled - {"(runtime)"} != expected:
             failed += 1
             print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}")
+    # --cpu native: the keys hold the processor it stands for, not the word, so that a cache or a build directory
+    # that comes to another machine gives nothing of the first. A second processor is faked: a compiler that answers
+    # -### with $SNAKEHEAD_FAKE_CPU and otherwise is clang
+    if args.cc.split("=")[0] == "clang" and sys.platform != "win32":
+        real = args.cc.split("=", 1)[1] if "=" in args.cc else shutil.which("clang++")
+        asked = work / "asked"
+        fake = work / "fake-clang" / "clang++"
+        fake.parent.mkdir()
+        fake.write_text("#!/bin/sh\n"
+                        'for a in "$@"; do\n'
+                        '  [ "$a" = "-###" ] && { echo asked >> "$SNAKEHEAD_FAKE_ASKED"; '
+                        'echo " \\"clang\\" \\"-cc1\\" \\"-target-cpu\\" \\"$SNAKEHEAD_FAKE_CPU\\"" >&2; exit 0; }\n'
+                        "done\n"
+                        f'exec "{real}" "$@"\n', encoding="utf-8")
+        fake.chmod(0o755)
+        native = [*form, "--release", "--cpu", "native"]
+        for what, extra, cpu, again, times in (
+                ("--cpu native: a first build", native, "first", True, 1),
+                ("the same processor", native, "first", False, 1),
+                ("another processor", native, "second", True, 1),
+                ("a release build without --cpu", [*form, "--release"], "second", True, 0)):
+            asked.write_text("", encoding="utf-8")
+            fake_env = {**env, "SNAKEHEAD_FAKE_CPU": cpu, "SNAKEHEAD_FAKE_ASKED": str(asked)}
+            compiled, linked, exe, elapsed = build(args.snakehead, f"clang={fake}", chain_app, work / "build-cpu", fake_env, extra)
+            rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+            expected = named(chain_all) if again else set()
+            count = len(asked.read_text(encoding="utf-8").splitlines())
+            if compiled - {"(runtime)"} != expected or linked != again or count != times or (what == "another processor" and "(runtime)" not in compiled):
+                failed += 1
+                print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}; linked {linked}; "
+                      f"the compiler asked {count} times, expected {times}")
     # a compile that fails: every unit fails (a header clang does not find), and the build prints
     # the first failure of the serial order alone, as a serial build stops at it
     if args.cc.split("=")[0] == "clang":
@@ -784,7 +821,7 @@ def main() -> int:
         r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(work / "build-fail"), "--explain",
                             "-j", "3", *form], capture_output=True, text=True, env=bad_env)
         reported = r.stderr.count("snakehead_cache_test_missing.h' file not found")
-        lines = r.stdout.strip().splitlines()
+        lines = cache_lines(r.stdout)
         good = r.returncode != 0 and reported == 1 and len(lines) == 1 and lines[0].startswith(RUNTIME)
         rows.append(f"| every compile fails, -j 3 | {'the first failure alone' if good else 'NOT AS SERIAL'} | | |")
         if not good:

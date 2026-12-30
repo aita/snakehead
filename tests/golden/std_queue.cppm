@@ -14,10 +14,17 @@ export module std_queue;
 import snakehead;
 import queue;
 
+namespace snk::std_queue {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::std_queue
+
 export namespace snk::std_queue {
 
-inline ::snk::queue::Queue<snakehead::Int>* work{};
-inline ::snk::queue::Queue<snakehead::Int>* results{};
+inline ::snk::queue::Queue<Int>* work{};
+inline ::snk::queue::Queue<Int>* results{};
 
 // L7: def alone() -> None:
 void alone();
@@ -35,16 +42,17 @@ void worker();
 void threads();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, work);
-    snakehead::trace(snk_h_tracer, results);
+    py::trace(tracer, work);
+    py::trace(tracer, results);
 }
 
 // std_queue.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L2: import queue from queue import Empty

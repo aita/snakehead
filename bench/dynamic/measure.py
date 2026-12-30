@@ -102,7 +102,7 @@ def instructions(cmd: list[str], sizes: tuple[int, int], steps: Callable[[int], 
     return (got[1] - got[0]) / (steps(sizes[1]) - steps(sizes[0]))
 
 
-ENV = os.environ | {"PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
+ENV = os.environ | {"PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0", "SNAKEHEAD_HASH_SEED": "0"}
 
 
 def table(title: str, rows: dict[str, dict[str, float]], names: list[str], form: str) -> None:

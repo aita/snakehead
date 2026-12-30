@@ -24,7 +24,7 @@ for C in (P, Q): print(f(V(3), C))
 v = V(4)
 print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1) == P([v], 1))
 nan = float("nan")
-print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1))
+print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
 class L:
     def __init__(self, n): self.n = n
     def __eq__(self, o):
@@ -35,6 +35,6 @@ class N(NamedTuple):
     v: Any
     n: Any
 v = V(1)
-print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
+print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
 ps = [P(1, 2), P("a", v)]
 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))

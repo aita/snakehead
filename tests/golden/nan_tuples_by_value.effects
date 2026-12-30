@@ -3,11 +3,11 @@ sqrt: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
 [nan_tuples_by_value.py]
 nan: may raise ValueError; noalloc
-main: may raise ValueError, OverflowError; may allocate: line 19 allocates a list
+main: may raise ValueError, OverflowError; may allocate: line 20 allocates a list
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError; may allocate: line 38 calls main, which allocates a list (line 19)
-lambda (line 20): noraise; noalloc
-lambda (line 25): noraise; noalloc
-lambda (line 25): noraise; noalloc
+$start: may raise ValueError, OverflowError; may allocate: line 39 calls main, which allocates a list (line 20)
+lambda (line 21): noraise; noalloc
 lambda (line 26): noraise; noalloc
 lambda (line 26): noraise; noalloc
+lambda (line 27): noraise; noalloc
+lambda (line 27): noraise; noalloc

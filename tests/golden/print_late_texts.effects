@@ -1,0 +1,7 @@
+Loud.__init__: noraise; noalloc
+Loud.__str__: may raise ValueError; may allocate: line 13 allocates a str
+Own.__str__: may raise MemoryError, OverflowError, KeyError, IndexError; may allocate: line 19 allocates a list
+show: may raise TypeError, AttributeError, MemoryError, OverflowError, KeyError, IndexError; may allocate: line 28 calls Loud.__str__, which allocates a str (line 13)
+own: may raise TypeError, AttributeError, MemoryError, OverflowError, KeyError, IndexError; may allocate: line 42 calls Own.__str__, which allocates a list (line 19)
+$init: may raise TypeError, AttributeError, MemoryError, OverflowError, KeyError, IndexError, ValueError, NameError; may allocate: line 45 calls show, which allocates a list (line 29)
+$start: may raise TypeError, AttributeError, MemoryError, OverflowError, KeyError, IndexError, ValueError, NameError; may allocate: line 45 calls $init, which calls show, which allocates a list (line 29)

@@ -14,6 +14,12 @@ export module tuple_len_truth;
 
 import snakehead;
 
+namespace snk::tuple_len_truth {
+
+namespace py = snakehead;
+
+}  // namespace snk::tuple_len_truth
+
 export namespace snk::tuple_len_truth {
 
 // L4: def main() -> None:
@@ -22,7 +28,8 @@ SNK_SMALL void main();
 // tuple_len_truth.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tuple_len_truth.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tuple_len_truth.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L10: main()

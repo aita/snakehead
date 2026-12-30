@@ -13,40 +13,47 @@ export module decorated;
 
 import snakehead;
 
+namespace snk::decorated {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn;
+
+}  // namespace snk::decorated
+
 export namespace snk::decorated {
 
 struct K;
 
 // L21: @twice def local(x: int) -> int:
 struct _decorated_local_closure_0 {
-    snakehead::Int k;
-    snakehead::Int operator()(snakehead::Int x);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int k;
+    Int operator()(Int x);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: @classreg.register class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L20: def m(self, k: int) -> int:
-    snakehead::Int m(snakehead::Int k);
+    Int m(Int k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::fn<snakehead::Int(snakehead::Int)> a{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> b{};
+inline fn<Int(Int)> a{};
+inline fn<Int(Int)> b{};
 
 }  // namespace snk::decorated
 
 namespace snk::decorated {
 
 // L8: @twice def a(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x);
+SNK_SMALL Int _decorated_a(Int x);
 
 // L13: @decolib.twice def b(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x);
+SNK_SMALL Int _decorated_b(Int x);
 
 }  // namespace snk::decorated
 
@@ -56,16 +63,17 @@ export namespace snk::decorated {
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
 }
 
 // decorated.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorated.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorated.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L28: def main() -> None:

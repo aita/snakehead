@@ -1,0 +1,36 @@
+Source[int].get: noraise; noalloc
+Node[str].value: noraise; noalloc
+Node[str].next: noraise; noalloc
+Pipe[int].get: noraise; noalloc
+Pipe[int].put: noraise; noalloc
+Source[Color].get: noraise; noalloc
+Source[Source[int]].get: noraise; noalloc
+Source[int | None].get: noraise; noalloc
+Source[list[int]].get: noraise; noalloc
+IntPipe.get: noraise; noalloc
+IntPipe.more: noraise; noalloc
+Queue.__init__: noraise; may allocate: line 41 allocates a list
+Queue.get: may raise IndexError, KeyError; may allocate: line 45 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
+Queue.put: noraise; may allocate: line 49 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
+Queue.more: noraise; noalloc
+Link.__init__: noraise; noalloc
+Link.value: noraise; noalloc
+Link.next: may raise TypeError; may allocate: line 67 allocates a Node[of, str] object (it escapes: returned at line 67)
+Lists.get: noraise; may allocate: line 72 allocates a list
+Colors.get: noraise; noalloc
+Deep.get: noraise; may allocate: line 82 allocates a Queue object (it escapes: passed to Source[of, int](), which keeps it at line 84)
+Holder.__init__: noraise; noalloc
+Holder.both: may raise IndexError, KeyError, AttributeError; may allocate: line 93 calls Queue.get, which makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates (line 45)
+Maybe.__init__: noraise; noalloc
+Maybe.get: noraise; noalloc
+through: may raise IndexError, KeyError; may allocate: line 105 calls Queue.put, which makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates (line 49)
+two: may raise IndexError, KeyError; may allocate: line 111 calls Queue.get, which makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates (line 45)
+joined: may raise TypeError; may allocate: line 117 allocates a str
+color: noraise; may allocate: line 123 allocates a str
+deep: may raise IndexError, KeyError; may allocate: line 127 calls Deep.get, which allocates a Queue object (it escapes: passed to Source[of, int](), which keeps it at line 84) (line 82)
+maybe: noraise; may allocate: line 132 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
+apply: may raise IndexError, KeyError; may allocate: line 136 allocates a Source[of, int] object (its field obj is a Source[int])
+plus: may raise IndexError, KeyError; may allocate: line 140 calls Queue.get, which makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates (line 45)
+main: may raise IndexError, KeyError, TypeError, AttributeError, RuntimeError; may allocate: line 144 allocates a Queue object (it escapes: passed to Source[of, int](), which keeps it at line 150)
+$init: may raise IndexError, KeyError, TypeError, AttributeError, RuntimeError; may allocate: line 161 calls main, which allocates a Queue object (it escapes: passed to Source[of, int](), which keeps it at line 150) (line 144)
+$start: may raise IndexError, KeyError, TypeError, AttributeError, RuntimeError; may allocate: line 161 calls $init, which calls main, which allocates a Queue object (it escapes: passed to Source[of, int](), which keeps it at line 150) (line 144)

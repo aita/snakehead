@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file index_bool.cppm index_bool.py
+file index_bool.impl.cpp index_bool.py
+24 2 def answer(ok: bool) -> str:
+29 3 return "ny"[ok] + ["no", "yes"][ok] + ("off", "on")[ok]
+f 25 35 2 answer
+38 6 xs = [1, 2]
+43 7 xs[len(xs) > 1] = 5
+46 8 print(answer(True), answer(False), xs, b"ab"[xs == [1, 5]])
+f 39 53 1 <module>
+57 6 xs = [1, 2]

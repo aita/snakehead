@@ -1,0 +1,4 @@
+gc=mini                      options.py:2
+dynamic                      options.py:1, for that module
+pedantic                     options.py:1, for that module
+options.py: ok

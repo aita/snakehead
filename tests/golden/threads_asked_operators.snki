@@ -10,7 +10,7 @@ class W: heap
   def give(how: str) -> None: may allocate
   def __eq__(other: W) -> bool: may raise RecursionError; may allocate
   def __hash__() -> int: may raise RecursionError; may allocate
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may allocate
 def contains(xs: list[int], ws: list[W], w: W) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws, w
 def index(xs: list[int], ws: list[W], w: W) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws, w
 def made_a_set(xs: list[int], ws: list[W]) -> int: may raise Exception, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws
@@ -22,4 +22,4 @@ def list_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionEr
 def main() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
-cpp-interface 26f7f20f2a4c9f5aa5732327a4318016
+cpp-interface d9e40670d03a36d478d9e8ae995e5397

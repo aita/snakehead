@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file generic_constrained_bool_int.cppm generic_constrained_bool_int.py
-21 6 def same[T: (bool, int)](a: T, b: T) -> bool:
-26 7 return a == b
-f 22 27 6 same
-30 10 def both[T: (int, float)](a: T, b: T) -> T:
-35 11 return a + b
-f 31 36 10 both
+30 6 def same[T: (bool, int)](a: T, b: T) -> bool:
+34 7 return a == b
+f 31 35 6 same
+38 10 def both[T: (int, float)](a: T, b: T) -> T:
+42 11 return a + b
+f 39 43 10 both
 file generic_constrained_bool_int.impl.cpp generic_constrained_bool_int.py
-21 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))
-37 15 print(both(True, 2), both(1, 2.5), both(True, 0.5), both(2, 3))
-f 22 47 1 <module>
-50 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))
+25 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))
+36 15 print(both(True, 2), both(1, 2.5), both(True, 0.5), both(2, 3))
+f 26 41 1 <module>
+45 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))

@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file in_tuple_of_fields.cppm in_tuple_of_fields.py
+30 5 class Never:
+46 13 class H:
+file in_tuple_of_fields.impl.cpp in_tuple_of_fields.py
+28 6 def __eq__(self, o: object) -> bool:
+30 7 return False
+34 9 def __hash__(self) -> int:
+36 10 return 1
+40 14 def __init__(self, a: float, b: float, o: Never) -> None:
+42 15 self.a = a
+43 16 self.b = b
+44 17 self.o = o
+48 19 def one(self, p: Never) -> None:
+53 20 print(self.a in (self.b,), self.a not in (self.b, self.a), p in (self.o,))
+f 49 57 19 one
+60 23 n = float("nan")
+70 24 o = Never()
+71 25 H(n, n, o).one(o)
+73 26 H(1.0, 2.0, o).one(Never())
+f 61 75 1 <module>
+79 23 n = float("nan")

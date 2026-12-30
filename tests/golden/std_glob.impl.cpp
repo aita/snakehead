@@ -27,232 +27,156 @@ import snakehead_pattern;
 
 namespace snk::std_glob {
 
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::list, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_glob.py";
+
 // L15: def write(path: str) -> None:
-void write(snakehead::str path)
+void write(str path)
 {
-    static constexpr snakehead::Function fn_{"write", "std_glob.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("write", 15, void);
+    SNK_ROOTS(path, (str) dirname_1, (::snk::io::TextIOWrapper*) tmp_1,
+            (::snk::io::TextIOWrapper*) f);
+
     // L16: os.makedirs(os.path.dirname(path), exist_ok=True)
-    SNK_ROOTS(depth_.context(), decltype(path), snakehead::str, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*);
-    snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
-                                                        snakehead::str>{std::in_place_index<1>, path});
-    snakehead::shadow::root<1>(snk_roots_, dirname_1);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
-                        snakehead::str>{std::in_place_index<1>, dirname_1}, 511, true);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(16);
+    str dirname_1 = ::snk::os::path::dirname(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
+            SNK_KEEP(dirname_1); SNK_CHECK_GC(16);
+    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            dirname_1}, 511, true);  SNK_DROP(dirname_1); SNK_CHECK(16);
     // L17: with open(path, "w") as f:
     //          f.write(path)
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "w",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(17);
-    ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
-                                                                    "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 17, tmp_1, [&](::snk::io::TextIOWrapper* f) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<3>(snk_roots_, f);
-        f->write(path);
-        SNK_CHECK(18);
-    });
-    SNK_PASS
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, path}, "w", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(17);
+    ::snk::io::TextIOWrapper* tmp_1 =
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    SNK_WITH(tmp_1, 17, ::snk::io::TextIOWrapper* f) {
+                SNK_KEEP(f);
+        f->write(path);  SNK_CHECK(18);
+    } SNK_END_WITH  SNK_PASS();
 }
 
-// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None = None) -> None:
-void show(snakehead::str pattern, bool recursive, bool hidden, std::variant<snakehead::str,
-          std::monostate> root)
+// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
+//         None) -> None:
+void show(str pattern, bool recursive, bool hidden, Optional<str> root)
 {
-    static constexpr snakehead::Function fn_{"show", "std_glob.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::str> snk_h_comp_22_12;
-    // L22: [p.replace(os.sep, "/") for p in glob.glob(pattern, recursive=recursive, include_hidden=hidden, root_dir=root)]
-    SNK_ROOTS(depth_.context(), decltype(pattern), decltype(root), snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, pattern);
-    snakehead::shadow::root<1>(snk_roots_, root);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_22_12);
-    snakehead::list<snakehead::str> glob_1 = ::snk::glob::glob(pattern,
-                                                               std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, root),
-                                                               recursive, hidden);
-    snakehead::shadow::root<3>(snk_roots_, glob_1);
-    snakehead::shadow::root<1>(snk_roots_, root);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    for (snakehead::str snk_h_v_p_22_12 : glob_1) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_22_12);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(22);
-        snk_h_comp_22_12.append(snk_h_v_p_22_12.replace(::snk::os::path::sep, "/"));
+    SNK_DEF("show", 21, void);
+
+    list<str> comp;  SNK_ROOTS(pattern, root, comp, (list<str>) glob_1, (str) p, (list<str>) found);
+    // L22: [p.replace(os.sep, "/") for p in glob.glob(pattern, recursive=recursive,
+    //         include_hidden=hidden, root_dir=root)]
+    list<str> glob_1 = ::snk::glob::glob(pattern,
+            std::visit([](const auto& x) {
+             return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, root), recursive, hidden);
+            SNK_KEEP(glob_1); SNK_CHECK_GC(22);
+    for (str p : glob_1) {  SNK_KEEP(p); SNK_GC_POLL(22);
+        comp.append(p.replace(::snk::os::path::sep, "/"));
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::list<snakehead::str> found = snk_h_comp_22_12;
-    snakehead::shadow::root<5>(snk_roots_, found);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(pattern, recursive, hidden, ::snk::std_glob::union_text_(root),
-                     snakehead::sorted(found, false));
-    snakehead::shadow::root<5>(snk_roots_, found);
-    snakehead::shadow::root<0>(snk_roots_, pattern);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+            SNK_DROP(glob_1);
+    list<str> found = comp;  SNK_KEEP(found); SNK_DROP(comp);
+    py::print(pattern, recursive, hidden, std_glob::union_text_(root), py::sorted(found, false));
+            SNK_DROP(found, pattern, root); SNK_CHECK_GC(23);
 }
 
 // L26: def clean() -> None:
 void clean()
 {
-    static constexpr snakehead::Function fn_{"clean", "std_glob.py", 26};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item27_8 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
-    ::snk::os::walk* walk_1 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
-                                                               snakehead::str>{std::in_place_index<1>, ::snk::std_glob::ROOT},
-                                                               false, nullptr, false);
-    SNK_ROOTS(depth_.context(), std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>>, ::snk::os::walk*, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_item27_8);
-    snakehead::shadow::root<1>(snk_roots_, walk_1);
-    while (walk_1->snk_h_next(snk_h_item27_8)) {
-        snakehead::shadow::root<0>(snk_roots_, snk_h_item27_8);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(27);
-        auto snk_held_33 = snk_h_item27_8;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_33);
-        auto& [top, dirs, files] = snk_held_33;
-        for (snakehead::str f : files) {
-            snakehead::shadow::root<3>(snk_roots_, f);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(28);
-            ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
-                              snakehead::str>{std::in_place_index<1>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, top}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, f}})});
-            SNK_CHECK(29);
+    SNK_DEF("clean", 26, void);
+
+    std::tuple<str, list<str>, list<str>> item27_8 =
+            py::unset<std::tuple<str, list<str>, list<str>>>();
+    ::snk::os::walk* walk_1 = py::make<::snk::os::walk>(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            std_glob::ROOT}, false, nullptr, false);
+            SNK_ROOTS(item27_8, walk_1, (py::shadow::ErasedWide) held, (str) f, (str) d);
+    while (walk_1->snk_h_next(item27_8)) {  SNK_KEEP(item27_8); SNK_GC_POLL(27);
+        auto held = item27_8;  SNK_KEEP(held);
+        auto& [top, dirs, files] = held;
+        for (str f : files) {  SNK_KEEP(f); SNK_GC_POLL(28);
+            ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>,
+                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>, top},
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    f}})});  SNK_CHECK(29);
         }
-        for (snakehead::str d : dirs) {
-            snakehead::shadow::root<4>(snk_roots_, d);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(30);
-            ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*,
-                             snakehead::str>{std::in_place_index<1>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, top}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}})});
-            SNK_CHECK(31);
+        for (str d : dirs) {  SNK_KEEP(d); SNK_GC_POLL(30);
+            ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>,
+                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>, top},
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    d}})});  SNK_CHECK(31);
         }
     }
-    snakehead::shadow::root<0>(snk_roots_, snk_h_item27_8);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+            SNK_DROP(item27_8, walk_1); SNK_CHECK_GC(27);
     // L32: if os.path.isdir(ROOT):
     //          os.rmdir(ROOT)
-    bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
-                                           snakehead::Int,
-                                           snakehead::str>{std::in_place_index<2>, ::snk::std_glob::ROOT});
-    SNK_CHECK(32);
+    bool isdir_1 = ::snk::posixpath::isdir(
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+            std_glob::ROOT});  SNK_CHECK(32);
     if (isdir_1) {
-        ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*,
-                         snakehead::str>{std::in_place_index<1>, ::snk::std_glob::ROOT});
-        SNK_CHECK(33);
+        ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
+                std::in_place_index<1>, std_glob::ROOT});  SNK_CHECK(33);
     }
 }
 
 // L36: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_glob.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::str pat;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::Iterator<snakehead::str>*,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, pat);
+    SNK_DEF("main", 36, void);
+
+    str pat;
+            SNK_ROOTS(pat, (py::shadow::ErasedWide) held, (str) pat_item_1, (str) snk_u,
+                    (list<str>) comp, (py::shadow::ErasedWide) held_2, (str) n,
+                    (list<str>) filter_1, (list<str>) filterfalse_1,
+                    (py::shadow::ErasedWide) held_3, (str) name, (py::shadow::ErasedWide) held_4,
+                    (str) pattern, (py::shadow::ErasedWide) held_5, (str) escape_1,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) a,
+                    (py::shadow::ErasedWide) held_6, (str) pat_item_2, (str) translate_1,
+                    (str) translate_2, (str) translate_3, (str) translate_4, (str) escape_2,
+                    (Iterator<str>*) it, (str) tmp_1, (str) tmp_2);
     {
-        auto&& snk_held_34 = ::snk::std_glob::PATTERNS;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_34);
-        for (snakehead::str pat_item_1 : snk_held_34) {
-            snakehead::shadow::root<2>(snk_roots_, pat_item_1);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, pat = pat_item_1);
-            SNK_SAFEPOINT(37);
+        auto&& held = std_glob::PATTERNS;  SNK_KEEP(held);
+        for (str pat_item_1 : held) {  SNK_KEEP(pat_item_1); SNK_GC();
+            pat = pat_item_1;  SNK_KEEP(pat); SNK_POLL(37);
             // L38: print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-            snakehead::str snk_u = snakehead::repr(pat);
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
-            snakehead::shadow::root<0>(snk_roots_, pat);
-            snakehead::list<snakehead::str> snk_h_comp_38_25;
-            snakehead::shadow::root<4>(snk_roots_, snk_h_comp_38_25);
+            str snk_u = py::repr(pat);  SNK_KEEP(snk_u);
+            list<str> comp;  SNK_KEEP(comp);
             {
-                auto&& snk_held_35 = ::snk::std_glob::NAMES;
-                snakehead::shadow::root<5>(snk_roots_, snk_held_35);
-                for (snakehead::str snk_h_v_n_38_25 : snk_held_35) {
-                    snakehead::shadow::root<6>(snk_roots_, snk_h_v_n_38_25);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(38);
-                    // L38: [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-                    bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(snk_h_v_n_38_25, pat);
-                    SNK_CHECK(38);
+                auto&& held_2 = std_glob::NAMES;  SNK_KEEP(held_2);
+                for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(38);
+                    bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pat);  SNK_CHECK(38);
                     if (fnmatchcase_1) {
-                        snk_h_comp_38_25.append(snk_h_v_n_38_25);
+                        comp.append(n);
                     }
                 }
             }
-            snakehead::print(snk_u, snk_h_comp_38_25);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_comp_38_25);
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(38);
+            py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK(38);
         }
     }
-    // L39: print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
-    snakehead::list<snakehead::str> filter_1 = ::snk::fnmatch::filter(snakehead::iter_list(snakehead::list<snakehead::str>{"a.py", "b.txt", "c.py"}),
-                                                                      "*.py");
-    snakehead::shadow::root<7>(snk_roots_, filter_1);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> filterfalse_1 = ::snk::fnmatch::filterfalse(snakehead::iter_list(snakehead::list<snakehead::str>{"a.py", "b.txt"}),
-                                                                                "*.py");
-    snakehead::shadow::root<8>(snk_roots_, filterfalse_1);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    bool fnmatch_1 = ::snk::fnmatch::fnmatch("a.py", "a.*");
-    SNK_CHECK(39);
-    snakehead::print(filter_1, filterfalse_1, fnmatch_1);
-    snakehead::shadow::root<7>(snk_roots_, filter_1);
-    snakehead::shadow::root<8>(snk_roots_, filterfalse_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    ::snk::std_glob::clean();
-    SNK_CHECK(40);
+    // L39: print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py",
+    //         "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
+    list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(list<str>{"a.py", "b.txt", "c.py"}),
+            "*.py");  SNK_KEEP(filter_1); SNK_CHECK_GC(39);
+    list<str> filterfalse_1 = ::snk::fnmatch::filterfalse(py::iter_list(list<str>{"a.py", "b.txt"}),
+            "*.py");  SNK_KEEP(filterfalse_1); SNK_CHECK_GC(39);
+    bool fnmatch_1 = ::snk::fnmatch::fnmatch("a.py", "a.*");  SNK_CHECK(39);
+    py::print(filter_1, filterfalse_1, fnmatch_1);
+            SNK_DROP(filter_1, filterfalse_1); SNK_CHECK_GC(39);
+    std_glob::clean();  SNK_CHECK(40);
     {
-        auto&& snk_held_36 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_3 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "a.py",
                 "b.py",
                 "c.txt",
@@ -263,23 +187,20 @@ void main()
                 ".dot/g.py",
                 "[x]/h.py",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_36);
-        for (snakehead::str name : snk_held_36) {
-            snakehead::shadow::root<10>(snk_roots_, name);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(41);
-            ::snk::std_glob::write(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_glob::ROOT},
-                                                         snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                         snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}}));
-            SNK_CHECK(42);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_3);
+        for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(41);
+            std_glob::write(::snk::os::path::join(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    std_glob::ROOT},
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    name}}));  SNK_CHECK(42);
         }
     }
     {
-        auto&& snk_held_37 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_4 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "*.py",
                 "*",
                 ".*",
@@ -303,55 +224,36 @@ void main()
                 "sub/../*.txt",
                 "**/**/e.py",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<11>(snk_roots_, snk_held_37);
-        for (snakehead::str pattern : snk_held_37) {
-            snakehead::shadow::root<12>(snk_roots_, pattern);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(43);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_4);
+        for (str pattern : held_4) {  SNK_KEEP(pattern); SNK_GC_POLL(43);
             {
-                auto&& snk_held_38 = snakehead::list<bool>{false, true};
-                snakehead::shadow::root<13>(snk_roots_, snk_held_38);
-                for (bool recursive : snk_held_38) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(45);
-                    ::snk::std_glob::show(pattern, recursive, false, std::variant<snakehead::str,
-                                          std::monostate>{std::in_place_index<0>, ::snk::std_glob::ROOT});
-                    SNK_CHECK(46);
+                auto&& held_5 = list<bool>{false, true};  SNK_KEEP(held_5);
+                for (bool recursive : held_5) {  SNK_GC_POLL(45);
+                    std_glob::show(pattern, recursive, false,
+                            Optional<str>{py::some, std_glob::ROOT});  SNK_CHECK(46);
                 }
             }
         }
     }
-    ::snk::std_glob::show("**", true, true, std::variant<snakehead::str,
-                          std::monostate>{std::in_place_index<0>, ::snk::std_glob::ROOT});
-    SNK_CHECK(47);
-    ::snk::std_glob::show("**/*.py", true, true, std::variant<snakehead::str,
-                          std::monostate>{std::in_place_index<0>, ::snk::std_glob::ROOT});
-    SNK_CHECK(48);
-    ::snk::std_glob::show(::snk::std_glob::ROOT + "/*.py", false, false,
-                          std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    ::snk::std_glob::show(::snk::std_glob::ROOT + "/**/*.txt", true, false,
-                          std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+    std_glob::show("**", true, true, Optional<str>{py::some, std_glob::ROOT});  SNK_CHECK(47);
+    std_glob::show("**/*.py", true, true, Optional<str>{py::some, std_glob::ROOT});  SNK_CHECK(48);
+    std_glob::show(std_glob::ROOT + "/*.py", false, false, Optional<str>{py::nothing});
+            SNK_CHECK_GC(49);
+    std_glob::show(std_glob::ROOT + "/**/*.txt", true, false, Optional<str>{py::nothing});
+            SNK_CHECK_GC(50);
     // L51: show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
-    snakehead::str escape_1 = ::snk::glob::escape(::snk::std_glob::ROOT + "/[x]");
-    snakehead::shadow::root<14>(snk_roots_, escape_1);
-    snakehead::shadow::safe_point();
-    std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-                                                                                                                                        escape_1};
-    snakehead::shadow::root<15>(snk_roots_, a);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    ::snk::std_glob::show(::snk::os::path::join(a, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "*"}}),
-                          false, false, std::variant<snakehead::str,
-                          std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(51);
+    str escape_1 = ::snk::glob::escape(std_glob::ROOT + "/[x]");  SNK_KEEP(escape_1); SNK_GC();
+    std::variant<::snk::snakehead_files::PathLike*, str> a =
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, escape_1};
+            SNK_KEEP(a); SNK_DROP(escape_1);
+    std_glob::show(::snk::os::path::join(a,
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "*"}}),
+            false, false, Optional<str>{py::nothing});  SNK_CHECK(51);
     {
-        auto&& snk_held_39 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_6 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "*.py",
                 "**/*.py",
                 "a/**/b",
@@ -364,101 +266,55 @@ void main()
                 "x//y/",
                 "[a-c&&d]",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<16>(snk_roots_, snk_held_39);
-        for (snakehead::str pat_item_2 : snk_held_39) {
-            snakehead::shadow::root<17>(snk_roots_, pat_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, pat = pat_item_2);
-            SNK_SAFEPOINT(52);
-            // L53: print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_6);
+        for (str pat_item_2 : held_6) {  SNK_KEEP(pat_item_2); SNK_GC();
+            pat = pat_item_2;  SNK_KEEP(pat); SNK_POLL(52);
+            // L53: print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat,
+            //         recursive=True, seps="/\\"),
             //            glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-            snakehead::str translate_1 = ::snk::fnmatch::translate(pat);
-            snakehead::shadow::root<18>(snk_roots_, translate_1);
-            SNK_CHECK(53);
-            snakehead::str translate_2 = ::snk::glob::translate(pat, false, false,
-                                                                std::variant<snakehead::str,
-                                                                std::monostate>{std::in_place_index<0>, "/"});
-            snakehead::shadow::root<19>(snk_roots_, translate_2);
-            SNK_CHECK(53);
-            snakehead::str translate_3 = ::snk::glob::translate(pat, true, false,
-                                                                std::variant<snakehead::str,
-                                                                std::monostate>{std::in_place_index<0>, "/\\"});
-            snakehead::shadow::root<20>(snk_roots_, translate_3);
-            SNK_CHECK(53);
-            snakehead::str translate_4 = ::snk::glob::translate(pat, true, true,
-                                                                std::variant<snakehead::str,
-                                                                std::monostate>{std::in_place_index<0>, "/"});
-            snakehead::shadow::root<21>(snk_roots_, translate_4);
-            SNK_CHECK(54);
-            snakehead::print(translate_1, translate_2, translate_3,
-                    snakehead::line_arg(translate_4));
-            snakehead::shadow::root<18>(snk_roots_, translate_1);
-            snakehead::shadow::root<19>(snk_roots_, translate_2);
-            snakehead::shadow::root<20>(snk_roots_, translate_3);
-            snakehead::shadow::unroot<18>(snk_roots_);
-            snakehead::shadow::unroot<19>(snk_roots_);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            snakehead::shadow::unroot<21>(snk_roots_);
-            SNK_CHECK(54);
+            str translate_1 = ::snk::fnmatch::translate(pat);  SNK_KEEP(translate_1); SNK_CHECK(53);
+            str translate_2 = ::snk::glob::translate(pat, false, false,
+                    Optional<str>{py::some, "/"});  SNK_KEEP(translate_2); SNK_CHECK(53);
+            str translate_3 = ::snk::glob::translate(pat, true, false,
+                    Optional<str>{py::some, "/\\"});  SNK_KEEP(translate_3); SNK_CHECK(53);
+            str translate_4 = ::snk::glob::translate(pat, true, true, Optional<str>{py::some, "/"});
+                    SNK_KEEP(translate_4); SNK_CHECK(54);
+            py::print(translate_1, translate_2, translate_3,
+                    py::line_arg(translate_4));
+                    SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(54);
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_DROP(pat);
     // L55: print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
-    snakehead::str escape_2 = ::snk::glob::escape("a*b?[c]");
-    snakehead::shadow::root<22>(snk_roots_, escape_2);
-    snakehead::print(escape_2, ::snk::snakehead_pattern::has_magic("a*"),
-                     ::snk::snakehead_pattern::has_magic("a"));
-    snakehead::shadow::root<22>(snk_roots_, escape_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* it = snakehead::make<::snk::glob::iglob>("*.txt",
-                                                                                  std::variant<::snk::snakehead_files::PathLike*,
-                                                                                  snakehead::str,
-                                                                                  std::monostate>{std::in_place_index<1>, ::snk::std_glob::ROOT},
-                                                                                  false, false);
-    snakehead::shadow::root<23>(snk_roots_, it);
+    str escape_2 = ::snk::glob::escape("a*b?[c]");  SNK_KEEP(escape_2);
+    py::print(escape_2, ::snk::snakehead_pattern::has_magic("a*"),
+            ::snk::snakehead_pattern::has_magic("a"));  SNK_DROP(a, escape_2); SNK_CHECK_GC(55);
+    Iterator<str>* it = py::make<::snk::glob::iglob>("*.txt",
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<1>, std_glob::ROOT}, false, false);  SNK_KEEP(it);
     // L57: print(next(it), next(it, "end"))
-    snakehead::str tmp_1 = snakehead::next_or_stop(it);
-    snakehead::shadow::root<24>(snk_roots_, tmp_1);
-    snakehead::shadow::root<23>(snk_roots_, it);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = snakehead::next_or(it, "end");
-    snakehead::shadow::root<25>(snk_roots_, tmp_2);
-    snakehead::shadow::root<23>(snk_roots_, it);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, tmp_2);
-    snakehead::shadow::root<24>(snk_roots_, tmp_1);
-    snakehead::shadow::root<25>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    ::snk::std_glob::clean();
-    SNK_CHECK(58);
+    str tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+    str tmp_2 = py::next_or(it, "end");  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(57);
+    std_glob::clean();  SNK_CHECK(58);
 }
 
 // std_glob.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_glob.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::io::snk_h_init();
-    ::snk::fnmatch::snk_h_init();
-    snakehead::shadow::safe_point();
-    ::snk::glob::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::os::snk_h_init();
-    SNK_CHECK(5);
-    ::snk::std_glob::ROOT = snakehead::stored_global<snakehead::str>("build/std_glob.tmp");
-    ::snk::std_glob::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+
+    ::snk::fnmatch::snk_h_init();  SNK_GC();
+    ::snk::glob::snk_h_init();  SNK_CHECK(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(5);
+
+    std_glob::ROOT = py::stored_global<str>("build/std_glob.tmp");
+
+    std_glob::NAMES = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "a",
             "b",
@@ -479,10 +335,10 @@ void snk_h_top()
             "z9",
             "[a]",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
-    ::snk::std_glob::PATTERNS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    std_glob::PATTERNS = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "*",
             "?",
@@ -527,37 +383,45 @@ void snk_h_top()
             "[!!]",
             "[a-cx-z]?",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
-    ::snk::std_glob::main();
-    SNK_CHECK(61);
+
+    std_glob::main();  SNK_CHECK(61);
 }
 
-// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir.""" import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]", "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]", "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]", "[a-cx-z]?"] def write(path: str) -> None:
+// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+//         import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b",
+//         "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\",
+//         "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]",
+//         "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]",
+//         "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]",
+//         "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]",
+//         "[a-cx-z]?"] def write(path: str) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_glob::snk_h_init();
-    SNK_CHECK(1);
+
+    std_glob::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_glob

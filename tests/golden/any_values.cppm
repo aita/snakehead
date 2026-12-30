@@ -15,27 +15,34 @@ export module any_values;
 
 import snakehead;
 
+namespace snk::any_values {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::any_values
+
 export namespace snk::any_values {
 
 // L6: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L7: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L10: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
@@ -44,32 +51,32 @@ struct Square : Shape {
     // L19: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Slot:
-struct Slot : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any value{};
+struct Slot : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any value{};
 
     // L24: def __init__(self, value: Any) -> None:
-    SNK_SMALL void init_(snakehead::Any value);
+    SNK_SMALL void init_(Any value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def describe(v: Any) -> str:
-snakehead::str describe(snakehead::Any v);
+str describe(Any v);
 
 // L48: def first(xs: list[Any]) -> Any:
-SNK_SMALL snakehead::Any first(snakehead::list<snakehead::Any> xs);
+SNK_SMALL Any first(list<Any> xs);
 
 // L52: def total(xs: list[Any]) -> int:
-snakehead::Int total(snakehead::list<snakehead::Any> xs);
+Int total(list<Any> xs);
 
 // L60: def bump(v: Any) -> Any:
-SNK_SMALL snakehead::Any bump(snakehead::Any v);
+SNK_SMALL Any bump(Any v);
 
 // L66: def main() -> None:
 void main();

@@ -117,6 +117,8 @@ word from_i128(std::int64_t hi, std::uint64_t lo);
 // sign, prefix, underscore or space: the caller's parser took those): ValueError past 4300
 // digits in a base that is not a power of two, with CPython's text, counted before converting.
 SNAKEHEAD_RAISES word from_digits(std::string_view digits, int base, bool negative);
+word from_bytes(std::string_view data, bool little, bool is_signed);
+void to_bytes(word a, bool little, char* out, std::size_t size);   // (a fits: int_to_bytes has looked)
 // int(x) of a float: toward zero. OverflowError of an infinity, ValueError of a nan.
 SNAKEHEAD_RAISES word from_double(double x);
 

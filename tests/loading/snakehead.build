@@ -1,0 +1,3 @@
+"""The program that loads modules (tests/loading_test.py)."""
+
+build(register=["api"])

@@ -1,80 +1,79 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-65 26 class CacheInfo(NamedTuple):
+70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 47
+g 51
 file functools_cache_methods.cppm functools_cache_methods.py
-35 9 class Grid:
-75 31 class Node:
-103 48 class Leaf(Node):
+40 9 class Grid:
+77 31 class Node:
+106 48 class Leaf(Node):
 file functools_cache_methods.impl.cpp functools_cache_methods.py
-g 24
 g 30
-36 13 @cache
-43 15 if x >= self.w or y >= self.h:
-44 16 return 0
-50 17 if (x, y) == (self.w - 1, self.h - 1):
+g 36
+42 13 @cache
+47 15 if x >= self.w or y >= self.h:
+48 16 return 0
+51 17 if (x, y) == (self.w - 1, self.h - 1):
 52 18 return 1
 56 19 return self.ways(x + 1, y) + self.ways(x, y + 1)
-f 38 68 13 ways
-71 13 @cache
-f 72 87 13 ways
-90 21 @lru_cache(maxsize=2)
-102 23 print("name", self, p, n)
-109 24 return f"{p}{self.w}x{self.h}" * n
-f 92 123 21 name
-126 21 @lru_cache(maxsize=2)
-f 127 142 21 name
-145 26 @cache
-150 28 print("show", self.w)
-f 146 152 26 show
-155 26 @cache
-f 156 164 26 show
-176 32 def __init__(self, k: int) -> None:
-178 33 self.k = k
-179 34 self.runs = 0
-183 36 def __hash__(self) -> int:
-185 37 return self.k
-189 39 def __eq__(self, o: object) -> bool:
-191 40 return isinstance(o, Node) and o.k == self.k
-195 42 @cache
-197 44 self.runs += 1
-198 45 return self.k + n
-202 42 @cache
-f 203 216 42 total
-232 49 def go(self) -> int:
-240 50 return self.total(1) + self.total(n=1)
-f 233 251 49 go
-267 13 @cache
-335 21 @lru_cache(maxsize=2)
-417 26 @cache
-469 42 @cache
-533 53 def apply(f: Callable[[int], int], n: int) -> int:
-541 54 return f(n)
-f 534 547 53 apply
-550 57 def main() -> None:
-555 58 g = Grid(12, 12)
-562 59 print(g.ways(0, 0), Grid.ways.cache_info())
-577 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-583 60 print(
-613 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-623 60 print(
-625 63 print(Grid.name.cache_info())
-628 64 Grid.name.cache_clear()
-629 65 print(Grid.name.cache_info().currsize)
-632 66 g.show()
-634 67 g.show()
-637 68 Grid(1, 2).show()
-639 69 a, b = Node(1), Node(1)
-644 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
-677 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
-689 72 print(apply(a.total, 1), a.runs)
-f 551 698 57 main
-701 1 """functools.cache and lru_cache on methods: self is a part of the key."""
-706 13 @cache
-714 21 @lru_cache(maxsize=2)
-722 26 @cache
-728 42 @cache
-735 75 main()
-f 702 737 1 <module>
-740 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+f 43 61 13 ways
+64 13 @cache
+f 65 74 13 ways
+77 21 @lru_cache(maxsize=2)
+82 23 print("name", self, p, n)
+84 24 return f"{p}{self.w}x{self.h}" * n
+f 78 88 21 name
+91 21 @lru_cache(maxsize=2)
+f 92 101 21 name
+104 26 @cache
+108 28 print("show", self.w)
+f 105 109 26 show
+112 26 @cache
+f 113 119 26 show
+122 32 def __init__(self, k: int) -> None:
+124 33 self.k = k
+125 34 self.runs = 0
+129 36 def __hash__(self) -> int:
+131 37 return self.k
+135 39 def __eq__(self, o: object) -> bool:
+137 40 return isinstance(o, Node) and o.k == self.k
+141 42 @cache
+143 44 self.runs += 1
+144 45 return self.k + n
+148 42 @cache
+f 149 157 42 total
+160 49 def go(self) -> int:
+165 50 return self.total(1) + self.total(n=1)
+f 161 170 49 go
+173 13 @cache
+234 21 @lru_cache(maxsize=2)
+303 26 @cache
+356 42 @cache
+417 53 def apply(f: Callable[[int], int], n: int) -> int:
+422 54 return f(n)
+f 418 424 53 apply
+427 57 def main() -> None:
+431 58 g = Grid(12, 12)
+439 59 print(g.ways(0, 0), Grid.ways.cache_info())
+446 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+448 60 print(
+459 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+463 63 print(Grid.name.cache_info())
+464 64 Grid.name.cache_clear()
+465 65 print(Grid.name.cache_info().currsize)
+466 66 g.show()
+467 67 g.show()
+468 68 Grid(1, 2).show()
+469 69 a, b = Node(1), Node(1)
+473 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
+486 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
+490 72 print(apply(a.total, 1), a.runs)
+f 428 493 57 main
+496 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+500 13 @cache
+508 21 @lru_cache(maxsize=2)
+516 26 @cache
+524 42 @cache
+532 75 main()
+f 497 533 1 <module>
+537 1 """functools.cache and lru_cache on methods: self is a part of the key."""

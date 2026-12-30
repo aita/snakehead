@@ -1,0 +1,12 @@
+shrink: may raise KeyError, ValueError; may allocate: line 5 makes a function value, which allocates
+texts: may raise ValueError; may allocate: line 15 makes a function value, which allocates
+empty: may raise KeyError, ValueError; may allocate: line 25 allocates a list
+fails: may raise ValueError; may allocate: line 34 makes a function value, which allocates
+$init: may raise KeyError, ValueError; may allocate: line 46 allocates a list
+$start: may raise KeyError, ValueError; may allocate: line 46 calls $init, which allocates a list (line 46)
+key (line 5): noraise; may allocate: line 8 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+key (line 15): noraise; may allocate: line 17 allocates a str
+lambda (line 21): noraise; noalloc
+lambda (line 26): noraise; may allocate: line 26 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 28): noraise; may allocate: line 28 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+key (line 34): may raise KeyError; may allocate: line 35 appends to a list, which can allocate

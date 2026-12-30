@@ -1,0 +1,5 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 5a9d67b1db103f422a9383f573dedfb2

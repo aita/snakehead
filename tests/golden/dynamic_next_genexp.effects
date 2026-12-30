@@ -1,0 +1,24 @@
+T.__init__: noraise; noalloc
+T.find: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 makes a function value, which allocates
+T.first: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 makes a function value, which allocates
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 makes a function value, which allocates
+_genexpr_8_63_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 is a generator, whose call allocates its frame
+_genexpr_11_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 is a generator, whose call allocates its frame
+_genexpr_13_11_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 is a generator, whose call allocates its frame
+_genexpr_13_62_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 is a generator, whose call allocates its frame
+_genexpr_13_114_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 is a generator, whose call allocates its frame
+_genexpr_5_43_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 is a generator, whose call allocates its frame
+_genexpr_5_43_gen2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 is a generator, whose call allocates its frame
+_genexpr_6_32_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 is a generator, whose call allocates its frame
+_genexpr_17_9_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a list (line 7)
+_genexpr_8_63 (line 8): noraise; may allocate: line 8 creates a generator, which allocates its frame
+_genexpr_11_12 (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame
+_genexpr_13_11 (line 13): noraise; may allocate: line 13 creates a generator, which allocates its frame
+_genexpr_13_62 (line 13): noraise; may allocate: line 13 creates a generator, which allocates its frame
+_genexpr_13_114 (line 13): noraise; may allocate: line 13 creates a generator, which allocates its frame
+_genexpr_17_9 (line 17): noraise; may allocate: line 17 creates a generator, which allocates its frame
+_genexpr_5_43 (line 5): noraise; may allocate: line 5 creates a generator, which allocates its frame
+_genexpr_5_43 (line 5): noraise; may allocate: line 5 creates a generator, which allocates its frame
+_genexpr_6_32 (line 6): noraise; may allocate: line 6 creates a generator, which allocates its frame

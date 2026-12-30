@@ -276,20 +276,20 @@ file module_forms.cppm module_forms.py
 0 100 main()
 129 23 class P:
 146 29 class Q(t.NamedTuple):
-209 38 class C:
-228 62 class Clock:
-240 71 class Noted:
-252 78 class Named:
-262 49 def first(xs: t.Sequence[T]) -> T:
-267 50 return xs[0]
-f 263 270 49 first
-273 49 def first(xs: t.Sequence[T]) -> T:
-278 50 return xs[0]
-f 274 281 49 first
-296 83 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-301 84 return f"{r.run()} {u} {m} {u + 1}"
-f 297 305 83 go
-308 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+212 38 class C:
+231 62 class Clock:
+243 71 class Noted:
+255 78 class Named:
+265 49 def first(xs: t.Sequence[T]) -> T:
+270 50 return xs[0]
+f 266 273 49 first
+276 49 def first(xs: t.Sequence[T]) -> T:
+281 50 return xs[0]
+f 277 284 49 first
+299 83 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
+304 84 return f"{r.run()} {u} {m} {u + 1}"
+f 300 308 83 go
+311 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
 file module_forms.impl.cpp module_forms.py
 0 100 main()
 g 39
@@ -324,11 +324,11 @@ f 136 144 57 shadow
 176 89 e: deque[int] = d
 177 90 p = P([1, 2])
 179 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-192 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-201 93 k = Clock(4)
-202 94 print(k.t, Noted().note, Named.enum, Named.double)
-204 95 with C() as c:
-208 96 print(c.run())
-l 206 209
-211 95 with C() as c:
-f 158 212 87 main
+187 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+196 93 k = Clock(4)
+197 94 print(k.t, Noted().note, Named.enum, Named.double)
+199 95 with C() as c:
+203 96 print(c.run())
+l 201 204
+206 95 with C() as c:
+f 158 207 87 main

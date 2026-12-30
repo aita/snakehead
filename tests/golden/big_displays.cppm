@@ -14,23 +14,31 @@ export module big_displays;
 
 import snakehead;
 
+namespace snk::big_displays {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+}  // namespace snk::big_displays
+
 export namespace snk::big_displays {
 
-inline snakehead::dict<snakehead::Int, snakehead::str> NAMES = snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline dict<Int, str> NAMES = dict<Int, str>::of_object(nullptr);
 
 // L25: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NAMES);
+    py::trace(tracer, NAMES);
 }
 
 // big_displays.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (big_displays.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (big_displays.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L25: def main() -> None:

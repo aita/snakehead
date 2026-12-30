@@ -16,6 +16,12 @@ export module std_difflib;
 
 import snakehead;
 
+namespace snk::std_difflib {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_difflib
+
 export namespace snk::std_difflib {
 
 // L7: def main() -> None:
@@ -24,7 +30,8 @@ void main();
 // std_difflib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_difflib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_difflib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L7: def main() -> None:

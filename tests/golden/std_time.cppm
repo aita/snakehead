@@ -15,6 +15,12 @@ export module std_time;
 
 import snakehead;
 
+namespace snk::std_time {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_time
+
 export namespace snk::std_time {
 
 // L8: def main() -> None:

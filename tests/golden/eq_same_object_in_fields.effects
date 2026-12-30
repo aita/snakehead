@@ -1,0 +1,8 @@
+Never.__init__: noraise; noalloc
+Never.__eq__: noraise; noalloc
+Declines.__init__: noraise; noalloc
+Declines.__eq__: noraise; noalloc
+more: noraise; may allocate: line 91 allocates a Declines object (it escapes: passed to DD(), which keeps it at line 92)
+main: may raise ValueError; may allocate: line 103 calls more, which allocates a Declines object (it escapes: passed to DD(), which keeps it at line 92) (line 91)
+$init: may raise ValueError; may allocate: line 124 calls main, which calls more, which allocates a Declines object (it escapes: passed to DD(), which keeps it at line 92) (line 91)
+$start: may raise ValueError; may allocate: line 124 calls $init, which calls main, which calls more, which allocates a Declines object (it escapes: passed to DD(), which keeps it at line 92) (line 91)

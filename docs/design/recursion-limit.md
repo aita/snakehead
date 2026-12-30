@@ -27,14 +27,15 @@ crash, and `sys.setrecursionlimit` is safe.
   (lcg), 21% (entities), 15% (tiles), 4% (churn) and 2% (pool) more instructions in `bench/host_frames`, and 11% more time
   in tiles, 4% in lcg, 2% in entities.
 - **A function that calls nothing** counts nothing and tests nothing (`Effects.leaves`: numbers, strings, fields,
-  elements, an object made of its arguments; no function of the program, no host, no loop; a frame of at most
-  64 KiB by a count of its operations, below), so it raises no RecursionError and its callers need no test after it for one. No recursion passes
+  elements, an object made of its arguments, a built-in exception raised, other such functions called; no other function
+  of the program, no host, no loop; a frame of at most 64 KiB by a count of its operations, below, those of the functions
+  it calls in it), so it raises no RecursionError and its callers need no test after it for one. No recursion passes
   through it, and its caller keeps 256 KiB of stack free. Why: the count is one word in memory, and two small
   functions inlined into a loop's body (`at()` and the `inside()` it calls, twice a tile in `tiles` of
   `bench/host_frames`) added to it eight times a turn, each addition waiting for the last: 10% of the time at as many
   instructions. The alternative, a test of the limit that writes no count, brought the time back and kept the depth
   exact; counting nothing takes 4 to 9% more of the instructions away, for one activation more at the limit.
-- **The count of a frame** (`has_small_frame`): 640 bytes for each operation and three times its value's size. Without
+- **The count of a frame** (`Effects.frame_bytes`): 640 bytes for each operation and three times its value's size. Without
   optimisation the locals of every runtime function inlined into the body stay in its frame. Measured with 20 of each
   in a function, bytes for one, clang 18 (GCC 13): `xs[i] += k` 624 (184), `k ** k` 557 (172), `xs[i] = k` 304 (80),
   `k // k` 256 (56), `k + k` 176 (56), `xs[i]` 176 (49), an object of two fields 192 (72), a field read 16 (0). MSVC was not
@@ -54,8 +55,13 @@ crash, and `sys.setrecursionlimit` is safe.
 - **The runtime's recursions over nested values** (`==`, order, hash, `repr` in `dynamic.cpp`) test the
   stack alone (`nested_too_deep()`). `repr` cut what was nested deeper than 100 to `...`; it now shows it whole, and a
   list or dict that holds itself as `[...]` or `{...}`, as CPython does.
-- **WebAssembly**: the stack that runs out is V8's, which cannot be read. The limit under way is at most 200.
-- **The register VM** has 1001 frames in a fixed array: `frame_limit` is at most that, and its compiled code (the
+- **WebAssembly**: the stack that runs out is V8's, which cannot be read. The limit under way is at most 200, and the largest
+  functions of dynamic code count as more than one (`LargeFrame`, `runtime/src/dynamic.cpp`): `sorted()` with a key that
+  sorts again ran out of V8's stack at 85 rounds in the dev profile, 11.6 KB each, before the count came to 200.
+- **The register VM** has its frames in a fixed array: 1001 by default, and in a 64-bit VM room for 50,001 (`SNAKEHEAD_VM_MOST_FRAMES`) and 2,097,152
+  registers: 41 a frame at that depth, so a function of more locals and temporaries reaches its `RecursionError` sooner. That is 22 MB of zeros in
+  bss, which Linux and macOS give no memory for before a recursion gets there (`vm_jit_test.py` looks at what a program that does nothing holds). Windows counts it to what the process has
+  committed, 13 MB more than with the 524,288 registers there were at first, though it too gives no page before it is touched. `frame_limit` is at most that, and its compiled code (the
   JIT's) compares with `frame_last`. Its walks of nested values, which recurse in C++, test the stack.
 
 ## Why 1000

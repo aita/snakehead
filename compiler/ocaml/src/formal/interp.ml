@@ -1042,31 +1042,34 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   F.Local t
 
 (* The classes with a field of the name a Protocol's attribute has, the deepest first *)
-let protocol_classes env (f : field) =
-  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = f.fname) (layout k) in
+let protocol_classes env (name : string) =
+  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = name) (layout k) in
   List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) (List.filter has env.classes)
 
 (* A Protocol's attribute read: by the object's own class, each class with that field tested
    (the deepest first); a class answering it otherwise (a property, a class variable) stops. *)
-let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
+let protocol_read env ctx (pre : pre) (o : F.expr) (name : string) (call : F.expr -> F.expr option) =
   let o = spill ctx pre o in
   let t = fresh ctx in
-  let ks = protocol_classes env f in
   let cases = List.map (fun (k : cls) ->
-      let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
       let sub = ref [] in
-      let v = if may_be_unset k g then checked_field env ctx sub o k g else F.Field (o, cls_index env k, field_index k g) in
-      (class_test env k o, stmts_of sub @ [ F.Assign (t, v) ])) ks in
-  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
-  push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases stuck);
+      let v = match (if find_method k name <> None then call o else None) with
+        | Some v -> v
+        | None ->
+          let g = List.find (fun (g : field) -> g.fname = name) (layout k) in
+          if may_be_unset k g then checked_field env ctx sub o k g else F.Field (o, cls_index env k, field_index k g) in
+      (class_test env k o, stmts_of sub @ [ F.Assign (t, v) ])) (protocol_classes env name) in
+  let otherwise = match call o with Some v -> F.Assign (t, v) | None -> F.ExprStmt (F.Neg (F.Bool true)) in
+  push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases otherwise);
   F.Local t
+let protocol_field env ctx pre o (f : field) = protocol_read env ctx pre o f.fname (fun _ -> None)
 
 (* A Protocol's attribute stored: into the object's own class's field, each class with it tested *)
 let protocol_store env ctx (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   [ List.fold_right (fun (k : cls) rest ->
         let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
-        F.If (class_test env k o, set_field k (cls_index env k) o (field_index k g) g.fname v, [ rest ])) (protocol_classes env f) stuck ]
+        F.If (class_test env k o, set_field k (cls_index env k) o (field_index k g) g.fname v, [ rest ])) (protocol_classes env f.fname) stuck ]
 
 let store_field env ctx (c : cls) (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
   if (canon c).ckind = CKProtocol then protocol_store env ctx o f v else set_field c (cls_index env c) o (field_index c f) f.fname v
@@ -1616,7 +1619,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        let tup v = xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, ci, field_index c f)) f.fty) compared) in
        (* a subclass's object compared with its base's is not modelled (CPython: NotImplemented) *)
        push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PTypeName [ va ]; xp F.PTypeName [ vb ] ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
-       compare op (tup va) (tup vb)
+       if is_namedtuple c then compare op (tup va) (tup vb)
+       else
+         (* (one dataclass object is not less than itself, whatever its fields say) *)
+         F.IfExp (xp F.PIs [ va; vb ], F.Bool (op = Syntax.Ast.LtE || op = Syntax.Ast.GtE), compare op (tup va) (tup vb))
      | _ -> assert false)
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
@@ -1971,6 +1977,9 @@ and call env ctx pre (x : expr) callee args order =
   | Method m ->
     if m.mhost <> None then outside "a host method";
     if generated m then direct (KMeth m)
+    (* a Protocol's property: a field of the object's class, or a property of it *)
+    else if (canon m.mcls).ckind = CKProtocol && is_property m && List.length args = 1 && protocol_classes env m.mname <> [] then
+      protocol_read env ctx pre (expr env ctx pre (List.hd args)) m.mname (fun o -> Some (F.X (F.XInvoke (mname env m.mname), [ o ])))
     else if m.mvirtual || m.moverrides <> [] || (canon m.mcls).subclasses <> [] then
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)
@@ -2300,6 +2309,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let field = match e.ekind with EPlain -> 0 | (EIntEnum | EStrEnum | EFlag | EIntFlag) -> 1 in
     xp F.PHash [ F.Field (List.hd (vs ()), enum_index env e, field) ]
   | AnyBox, [ a ] -> expr env ctx pre a
+  | AnyIs (TLiteral (TInt, [])), [ a ] -> type_test env TInt (spill ctx pre (expr env ctx pre a))
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
   (* a NamedTuple held as an object is a tuple: here an object of its class, read as the tuple of its fields *)
   | AnyIs ((TTuple _ | TTupleOf _) as t), [ a ] ->
@@ -3081,6 +3091,9 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
    | _ -> ());
   F.Local r
 
+(* Two items of a container are the same nan or equal, as `in` asks it *)
+and same_item (a : F.expr) (b : F.expr) : F.expr = xp F.PContains [ a; xp F.PTuple [ b ] ]
+
 (* == of two values of type t that may hold objects with a user __eq__, as CPython's
    containers compare their items (PyObject_RichCompareBool: the same object is equal, else
    ==): lists by length first, tuples item by item, dicts by each key's value *)
@@ -3089,7 +3102,8 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
   let r = fresh ctx in
   let eqs t x y = let sub = ref [] in let e = deep_eq env ctx sub t x y in (List.rev !sub, e) in
   (match t with
-   | _ when not (user_eq t) -> push pre (F.Assign (r, xp (F.PCmp F.Eq0) [ a; b ]))
+   (* (an item: a nan is the same as a nan, as `in` takes it) *)
+   | _ when not (user_eq t) -> push pre (F.Assign (r, same_item a b))
    | TClass _ | TOptional (TClass _) ->
      (* the same object; None against an object: the object's __eq__ with None *)
      let sub = ref [] in
@@ -6099,15 +6113,15 @@ and translate_plain env (k : key) : F.func =
                         F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
   | KFlagOf e ->
     (* the value's member, or a new combination named by its members of one bit in the order
-       of their bits (bits no member has as a number); None when it has none of their bits *)
+       they are defined (bits no member has as a number); None when it has none of their bits *)
     let ci = enum_index env e in
     let d = F.Global (flags_global env ci) in
     let r = 1 and parts = 2 and rest = 3 in
-    let bits = List.sort (fun a b -> Z.compare (fst a) (fst b))
-        (List.filter_map (fun k -> let v = flag_value e k in
-                           (* the first member of that value *)
-                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
-                           then Some (v, fst (List.nth e.members k)) else None) (canonical_index e)) in
+    let bits =
+      List.filter_map (fun k -> let v = flag_value e k in
+                        (* the first member of that value *)
+                        if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
+                        then Some (v, fst (List.nth e.members k)) else None) (canonical_index e) in
     let band a b = xp (F.PBin F.BitAnd) [ a; b ] in
     let name = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (rest, F.Local 0) ]
                @ List.map (fun (bv, n) ->
@@ -6299,7 +6313,7 @@ and translate_plain env (k : key) : F.func =
         | TUnion _
         | TAny
         | TType _
-        | TLiteral _ | TMaybe _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
+        | TLiteral _ | TMaybe _ -> [ F.If (same_item x y, [], no) ] in
       F.If (xp F.PContains [ str f.fname; ka ],
             F.If (xp F.PContains [ str f.fname; kb ], [], no) :: same, []) in
     let checks = List.map check (layout c) in
@@ -6345,6 +6359,8 @@ and translate_plain env (k : key) : F.func =
         let by = read sub (F.Local 1) f in
         push sub (F.Assign (y, by));
         let eq = match f.fty with
+          (* (a NamedTuple is a tuple: its items are asked for the same object, or nan, first) *)
+          | t when is_namedtuple c -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TClass _ | TOptional (TClass _) when user_eq f.fty -> rich_eq env ctx sub ~ne:false f.fty f.fty (F.Local x) (F.Local y)
           | t when user_eq t -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TInt
@@ -6495,7 +6511,7 @@ let meta env (c : cls) : F.cmeta =
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
        them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
     m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
-    m_tuple = is_namedtuple c;
+    m_tuple = is_namedtuple c || c.value;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }

@@ -1,0 +1,1 @@
+main: may raise AttributeError; may allocate: line 5 allocates a ValueError

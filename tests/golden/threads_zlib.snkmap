@@ -1,268 +1,265 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-47 92 class Lock:
-86 577 class Thread:
-188 658 def run() -> None:
-200 659 function(a)
-211 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-213 658 def run() -> None:
-214 660 return run
+56 92 class Lock:
+96 577 class Thread:
+197 658 def run() -> None:
+210 659 function(a)
+220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+222 658 def run() -> None:
+223 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
-37 97 def __init__(self) -> None:
-39 98 self._state: int = 0
-46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-49 105 _check_timeout(blocking, timeout)
-52 106 return _lock_acquire(self, blocking, timeout)
-61 108 def release(self) -> None:
-64 113 _lock_release(self)
-70 115 def locked(self) -> bool:
-72 117 return _lock_locked(self)
-76 119 def __enter__(self) -> bool:
-80 120 return _lock_acquire(self, True, -1.0)
-86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-89 123 _lock_release(self)
+48 97 def __init__(self) -> None:
+50 98 self._state: int = 0
+57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+61 105 _check_timeout(blocking, timeout)
+63 106 return _lock_acquire(self, blocking, timeout)
+71 108 def release(self) -> None:
+75 113 _lock_release(self)
+80 115 def locked(self) -> bool:
+82 117 return _lock_locked(self)
+86 119 def __enter__(self) -> bool:
+91 120 return _lock_acquire(self, True, -1.0)
+97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+101 123 _lock_release(self)
 112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 116 593 self._target = target
 118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-136 596 self._ident: int = 0  # set before the thread runs
-137 597 self._started: int = 0
-138 598 self._done: int = 0
-146 600 def start(self) -> None:
-151 606 _thread_start(self, self.name, self.run)
-162 608 def run(self) -> None:
-166 615 target = self._target
-169 616 if target is not None:
-170 617 target()
-182 619 def join(self, timeout: float | None = None) -> None:
-187 626 if self._started == 0:
-189 627 raise RuntimeError("cannot join thread before it is started")
-192 628 if self._ident == get_ident():
-194 629 raise RuntimeError("cannot join current thread")
-197 630 if timeout is None:
-198 631 _thread_join(self, -1.0)
-201 633 _check_range(timeout)
-203 634 _thread_join(self, max(timeout, 0.0))
-211 637 def ident(self) -> int | None:
-213 639 ident = self._ident
-214 640 return ident if ident != 0 else None
-220 642 def is_alive(self) -> bool:
-222 644 return self._started != 0 and not _thread_done(self)
-245 34 def get_ident() -> int:
-255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-265 49 def _lock_release(lock: Lock) -> None: ...
-273 53 def _lock_locked(lock: Lock) -> bool: ...
-279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-297 70 def _thread_done(thread: Thread) -> bool: ...
-303 74 def _isnan(x: float) -> bool: ...
-309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-314 79 raise ValueError("Invalid value NaN (not a number)")
-317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-319 81 raise OverflowError("timestamp out of range for platform time_t")
-325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-328 85 _check_range(timeout)
-330 86 if not blocking and timeout != -1.0:
-332 87 raise ValueError("can't specify a timeout for a non-blocking call")
-335 88 if timeout < 0 and timeout != -1.0:
-337 89 raise ValueError("timeout value must be a non-negative number")
-343 567 def _newname(target: str) -> str:
-350 569 with _counter_lock:
-354 570 _counter += 1
-356 571 n = _counter
-l 353 358
-360 569 with _counter_lock:
-361 572 if target != "":
-363 573 return f"Thread-{n} ({target})"
-371 574 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 400 _counter_lock = Lock()
-387 401 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+126 596 self._ident: int = 0  # set before the thread runs
+127 597 self._started: int = 0
+128 598 self._done: int = 0
+136 600 def start(self) -> None:
+140 606 _thread_start(self, self.name, self.run)
+150 608 def run(self) -> None:
+154 615 target = self._target
+155 616 if target is not None:
+156 617 target()
+166 619 def join(self, timeout: float | None = None) -> None:
+170 626 if self._started == 0:
+172 627 raise RuntimeError("cannot join thread before it is started")
+175 628 if self._ident == get_ident():
+177 629 raise RuntimeError("cannot join current thread")
+180 630 if timeout is None:
+181 631 _thread_join(self, -1.0)
+183 633 _check_range(timeout)
+184 634 _thread_join(self, max(timeout, 0.0))
+190 637 def ident(self) -> int | None:
+192 639 ident = self._ident
+193 640 return ident if ident != 0 else None
+198 642 def is_alive(self) -> bool:
+200 644 return self._started != 0 and not _thread_done(self)
+206 34 def get_ident() -> int:
+216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+226 49 def _lock_release(lock: Lock) -> None: ...
+234 53 def _lock_locked(lock: Lock) -> bool: ...
+240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+258 70 def _thread_done(thread: Thread) -> bool: ...
+264 74 def _isnan(x: float) -> bool: ...
+270 77 def _check_range(timeout: float) -> None:
+274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+276 79 raise ValueError("Invalid value NaN (not a number)")
+279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+282 81 raise OverflowError("timestamp out of range for platform time_t")
+288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+292 85 _check_range(timeout)
+293 86 if not blocking and timeout != -1.0:
+295 87 raise ValueError("can't specify a timeout for a non-blocking call")
+298 88 if timeout < 0 and timeout != -1.0:
+300 89 raise ValueError("timeout value must be a non-negative number")
+306 567 def _newname(target: str) -> str:
+311 569 with _counter_lock:
+314 570 _counter += 1
+316 571 n = _counter
+l 313 317
+319 569 with _counter_lock:
+320 572 if target != "":
+322 573 return f"Thread-{n} ({target})"
+327 574 return f"Thread-{n}"
+336 30 TIMEOUT_MAX: float = 9223372036.0
+340 400 _counter_lock = Lock()
+342 401 _counter: int = 0
+347 30 TIMEOUT_MAX: float = 9223372036.0
 file zlib.cppm ../../stdlib/zlib.py
-53 131 class error(Exception):
-61 167 class _Compress:
-104 215 class _Decompress:
+59 131 class error(Exception):
+67 167 class _Compress:
+110 215 class _Decompress:
 file zlib.impl.cpp ../../stdlib/zlib.py
-55 168 def __init__(self, stream: Any) -> None:
-57 169 self._stream: Any = stream
-69 171 def compress(self, data: bytes, /) -> bytes:
-75 181 reply = _deflate(self._stream, data, Z_NO_FLUSH)
-78 182 _check(reply)
-81 183 return _data(reply)
-94 185 def flush(self, mode: int = 4, /) -> bytes:
-99 196 if _c_int(mode) == Z_NO_FLUSH:
-106 197 return b""
-108 198 reply = _deflate(self._stream, b"", mode)
-113 199 _check(reply)
-116 200 return _data(reply)
-123 202 def copy(self) -> _Compress:
-126 204 reply = _copy(self._stream)
-128 205 _check(reply)
-131 206 return _Compress(_made(reply))
-137 208 def __copy__(self) -> _Compress:
-143 209 return self.copy()
-149 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
-155 212 return self.copy()
-173 216 def __init__(self, stream: Any, zdict: bytes) -> None:
-175 217 self._stream: Any = stream
-176 218 self._zdict: bytes = zdict
-177 219 self.unused_data: bytes = b""
-179 220 self.unconsumed_tail: bytes = b""
-181 221 self.eof: bool = False
-186 223 def _save(self, data: bytes, reply: Any) -> None:
-194 225 left = _left(reply)
-198 226 if left < 0:
-199 227 return
-201 228 rest = data[len(data) - left:]
-211 229 if _ended(reply):
-216 232 if left:
-217 233 self.unused_data += rest
-220 234 left = 0
-222 235 if left or self.unconsumed_tail:
-223 239 self.unconsumed_tail = rest
-240 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
-245 255 if _c_ssize_t(max_length) < 0:
-255 256 raise ValueError("max_length must be non-negative")
-258 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
-265 258 self._save(data, reply)
-269 259 if _ended(reply):
-273 260 self.eof = True
-275 261 _check(reply)
-278 262 return _data(reply)
-289 264 def flush(self, length: int = 16384, /) -> bytes:
-294 270 if _c_ssize_t(length) <= 0:
-303 271 raise ValueError("length must be greater than zero")
-307 272 data = self.unconsumed_tail
-309 273 reply = _inflate(self._stream, data, b"", 0, True)
-314 274 self._save(data, reply)
-318 275 if _ended(reply):
-322 276 self.eof = True
-324 277 _check(reply)
-327 278 return _data(reply)
-335 280 def copy(self) -> _Decompress:
-340 282 reply = _copy(self._stream)
-342 283 _check(reply)
-345 284 other = _Decompress(_made(reply), self._zdict)
-349 285 other.unused_data = self.unused_data
-351 286 other.unconsumed_tail = self.unconsumed_tail
-353 287 other.eof = self.eof
-354 288 return other
-358 290 def __copy__(self) -> _Decompress:
-364 291 return self.copy()
-370 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
-376 294 return self.copy()
-404 44 def _failure(reply: Any) -> int: ...
-414 48 def _message(reply: Any) -> str: ...
-424 52 def _data(reply: Any) -> bytes: ...
-434 56 def _ended(reply: Any) -> bool: ...
-444 60 def _left(reply: Any) -> int: ...
-454 64 def _made(reply: Any) -> Any: ...
-464 68 def _compress(data: bytes, level: int, wbits: int) -> Any: ...
-471 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
-478 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
-486 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
-492 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
-503 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
-514 92 def _copy(stream: Any) -> Any: ...
-524 96 def _crc32(data: bytes, value: int) -> int: ...
-530 104 def _version(runtime: bool) -> str: ...
-537 139 def _check(reply: Any) -> None:
-540 141 failure = _failure(reply)
-542 142 if failure == 1:
-544 143 raise error(_message(reply))
-548 144 if failure == 2:
-550 145 raise ValueError(_message(reply))
-554 146 if failure == 3:
-556 147 raise MemoryError(_message(reply))
-563 150 def _c_int(value: int) -> int:
-566 151 if value > 2147483647 or value < -2147483648:
-568 152 raise OverflowError("Python int too large to convert to C int")
-571 153 return value
-575 156 def _c_ssize_t(value: int) -> int:
-578 157 if value > 9223372036854775807 or value < -9223372036854775808:
-580 158 raise OverflowError("Python int too large to convert to C ssize_t")
-583 159 return value
-587 162 def _check_zdict(zdict: bytes) -> None:
-590 163 if len(zdict) > 4294967295:
-592 164 raise OverflowError("zdict length does not fit in an unsigned int")
-610 352 def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
-615 362 reply = _compress(data, _c_int(level), _c_int(wbits))
-623 363 _check(reply)
-626 364 return _data(reply)
-640 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
-643 377 _c_int(wbits)
-647 378 if _c_ssize_t(bufsize) < 0:
-656 379 raise ValueError("bufsize must be non-negative")
-659 380 reply = _decompress(data, wbits, bufsize)
-665 381 _check(reply)
-668 382 return _data(reply)
-697 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
-701 411 _check_zdict(zdict)
-704 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
-716 413 _check(reply)
-719 414 return _Compress(_made(reply))
-732 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
-735 426 _check_zdict(zdict)
-738 427 reply = _open_inflate(_c_int(wbits), zdict)
-744 428 _check(reply)
-747 429 return _Decompress(_made(reply), zdict)
-759 432 def crc32(data: bytes, value: int = 0, /) -> int:
-764 440 return _crc32(data, value & 0xFFFFFFFF)
-769 127 ZLIB_VERSION: str = _version(False)
-773 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-778 127 ZLIB_VERSION: str = _version(False)
+50 168 def __init__(self, stream: Any) -> None:
+52 169 self._stream: Any = stream
+64 171 def compress(self, data: bytes, /) -> bytes:
+68 181 reply = _deflate(self._stream, data, Z_NO_FLUSH)
+69 182 _check(reply)
+71 183 return _data(reply)
+83 185 def flush(self, mode: int = 4, /) -> bytes:
+89 196 if _c_int(mode) == Z_NO_FLUSH:
+92 197 return b""
+94 198 reply = _deflate(self._stream, b"", mode)
+96 199 _check(reply)
+98 200 return _data(reply)
+104 202 def copy(self) -> _Compress:
+108 204 reply = _copy(self._stream)
+109 205 _check(reply)
+111 206 return _Compress(_made(reply))
+116 208 def __copy__(self) -> _Compress:
+121 209 return self.copy()
+126 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
+131 212 return self.copy()
+136 216 def __init__(self, stream: Any, zdict: bytes) -> None:
+138 217 self._stream: Any = stream
+139 218 self._zdict: bytes = zdict
+140 219 self.unused_data: bytes = b""
+141 220 self.unconsumed_tail: bytes = b""
+142 221 self.eof: bool = False
+147 223 def _save(self, data: bytes, reply: Any) -> None:
+151 225 left = _left(reply)
+152 226 if left < 0:
+153 227 return
+155 228 rest = data[len(data) - left:]
+163 229 if _ended(reply):
+165 232 if left:
+166 233 self.unused_data += rest
+169 234 left = 0
+171 235 if left or self.unconsumed_tail:
+172 239 self.unconsumed_tail = rest
+189 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
+195 255 if _c_ssize_t(max_length) < 0:
+199 256 raise ValueError("max_length must be non-negative")
+202 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
+204 258 self._save(data, reply)
+207 259 if _ended(reply):
+209 260 self.eof = True
+211 261 _check(reply)
+213 262 return _data(reply)
+222 264 def flush(self, length: int = 16384, /) -> bytes:
+228 270 if _c_ssize_t(length) <= 0:
+232 271 raise ValueError("length must be greater than zero")
+236 272 data = self.unconsumed_tail
+237 273 reply = _inflate(self._stream, data, b"", 0, True)
+239 274 self._save(data, reply)
+242 275 if _ended(reply):
+244 276 self.eof = True
+246 277 _check(reply)
+248 278 return _data(reply)
+254 280 def copy(self) -> _Decompress:
+258 282 reply = _copy(self._stream)
+259 283 _check(reply)
+261 284 other = _Decompress(_made(reply), self._zdict)
+263 285 other.unused_data = self.unused_data
+264 286 other.unconsumed_tail = self.unconsumed_tail
+266 287 other.eof = self.eof
+267 288 return other
+271 290 def __copy__(self) -> _Decompress:
+276 291 return self.copy()
+281 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
+286 294 return self.copy()
+295 44 def _failure(reply: Any) -> int: ...
+305 48 def _message(reply: Any) -> str: ...
+315 52 def _data(reply: Any) -> bytes: ...
+325 56 def _ended(reply: Any) -> bool: ...
+335 60 def _left(reply: Any) -> int: ...
+345 64 def _made(reply: Any) -> Any: ...
+355 68 def _compress(data: bytes, level: int, wbits: int) -> Any: ...
+361 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
+368 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
+375 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
+381 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
+391 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
+402 92 def _copy(stream: Any) -> Any: ...
+412 96 def _crc32(data: bytes, value: int) -> int: ...
+418 104 def _version(runtime: bool) -> str: ...
+425 139 def _check(reply: Any) -> None:
+429 141 failure = _failure(reply)
+430 142 if failure == 1:
+432 143 raise error(_message(reply))
+435 144 if failure == 2:
+437 145 raise ValueError(_message(reply))
+440 146 if failure == 3:
+442 147 raise MemoryError(_message(reply))
+448 150 def _c_int(value: int) -> int:
+452 151 if value > 2147483647 or value < -2147483648:
+454 152 raise OverflowError("Python int too large to convert to C int")
+457 153 return value
+461 156 def _c_ssize_t(value: int) -> int:
+465 157 if value > 9223372036854775807 or value < -9223372036854775808:
+468 158 raise OverflowError("Python int too large to convert to C ssize_t")
+471 159 return value
+475 162 def _check_zdict(zdict: bytes) -> None:
+479 163 if len(zdict) > 4294967295:
+481 164 raise OverflowError("zdict length does not fit in an unsigned int")
+499 352 def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
+504 362 reply = _compress(data, _c_int(level), _c_int(wbits))
+507 363 _check(reply)
+509 364 return _data(reply)
+522 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
+526 377 _c_int(wbits)
+529 378 if _c_ssize_t(bufsize) < 0:
+533 379 raise ValueError("bufsize must be non-negative")
+536 380 reply = _decompress(data, wbits, bufsize)
+537 381 _check(reply)
+539 382 return _data(reply)
+568 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
+572 411 _check_zdict(zdict)
+575 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
+581 413 _check(reply)
+583 414 return _Compress(_made(reply))
+595 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
+599 426 _check_zdict(zdict)
+601 427 reply = _open_inflate(_c_int(wbits), zdict)
+603 428 _check(reply)
+605 429 return _Decompress(_made(reply), zdict)
+616 432 def crc32(data: bytes, value: int = 0, /) -> int:
+620 440 return _crc32(data, value & 0xFFFFFFFF)
+624 127 ZLIB_VERSION: str = _version(False)
+627 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+632 127 ZLIB_VERSION: str = _version(False)
 file threads_zlib.cppm threads_zlib.py
 file threads_zlib.impl.cpp threads_zlib.py
-22 11 def pack(seed: int) -> None:
-31 12 for turn in range(4):
-38 13 data = bytes([(i * i * seed + turn) % 251 for i in range(3000)]) * 40
-56 14 packed = zlib.compress(data, 1 + turn * 2)
-60 15 d = zlib.decompressobj()
-64 16 out = d.decompress(packed, 50000)
-67 17 while not d.eof:
-71 18 out += d.decompress(d.unconsumed_tail, 50000)
-77 19 with lock:
-82 20 results.append(packed if out == data and zlib.crc32(data) == zlib.crc32(out) else b"")
-l 80 90
-95 19 with lock:
-f 23 98 11 pack
-101 23 def churn(rounds: int) -> None:
-110 24 for n in range(rounds):
-134 25 kept.append([str(n), str(n + 1)])
-143 26 if len(kept) > 50:
-144 27 kept.clear()
-151 24 for n in range(rounds):
-155 25 kept.append([str(n), str(n + 1)])
-157 26 if len(kept) > 50:
-158 27 kept.clear()
-f 102 163 23 churn
-166 34 def feed(n: int) -> None:
-172 35 for _ in range(200):
-178 38 part = shared.compress(b"%")
-181 39 shared.copy()
-183 40 with lock:
-187 41 pieces.append(part)
-l 186 188
-191 40 with lock:
-f 167 194 34 feed
-197 3 import threading
-213 4 import zlib
-214 6 results: list[bytes] = []
-217 7 kept: list[list[str]] = []
-220 8 lock = threading.Lock()
-223 30 shared = zlib.compressobj()
-232 31 pieces: list[bytes] = []
-236 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
-277 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
-309 46 for t in threads:
-321 47 t.start()
-328 48 for t in threads:
-340 49 t.join()
-349 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
-l 353 372
-l 373 378
-384 51 last = shared.flush()
-390 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
-f 198 403 1 <module>
-406 3 import threading
+28 11 def pack(seed: int) -> None:
+35 12 for turn in range(4):
+39 13 data = bytes([(i * i * seed + turn) % 251 for i in range(3000)]) * 40
+49 14 packed = zlib.compress(data, 1 + turn * 2)
+51 15 d = zlib.decompressobj()
+53 16 out = d.decompress(packed, 50000)
+54 17 while not d.eof:
+56 18 out += d.decompress(d.unconsumed_tail, 50000)
+61 19 with lock:
+66 20 results.append(packed if out == data and zlib.crc32(data) == zlib.crc32(out) else b"")
+l 63 74
+f 29 79 11 pack
+82 23 def churn(rounds: int) -> None:
+90 24 for n in range(rounds):
+105 25 kept.append([str(n), str(n + 1)])
+108 26 if len(kept) > 50:
+109 27 kept.clear()
+117 25 kept.append([str(n), str(n + 1)])
+119 26 if len(kept) > 50:
+120 27 kept.clear()
+f 83 125 23 churn
+128 34 def feed(n: int) -> None:
+132 35 for _ in range(200):
+135 38 part = shared.compress(b"%")
+137 39 shared.copy()
+138 40 with lock:
+141 41 pieces.append(part)
+l 140 142
+f 129 147 34 feed
+150 3 import threading
+164 4 import zlib
+166 6 results: list[bytes] = []
+168 7 kept: list[list[str]] = []
+170 8 lock = threading.Lock()
+175 30 shared = zlib.compressobj()
+181 31 pieces: list[bytes] = []
+186 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
+213 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
+231 46 for t in threads:
+240 47 t.start()
+244 48 for t in threads:
+253 49 t.join()
+259 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
+l 262 272
+l 273 276
+279 51 last = shared.flush()
+282 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
+f 151 290 1 <module>
+294 3 import threading

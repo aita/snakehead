@@ -1,0 +1,1 @@
+opt_release.py:1:14: error: release is no option of the source, as the same program is built both ways: give --release on the command line, or build(release=True) in snakehead.build

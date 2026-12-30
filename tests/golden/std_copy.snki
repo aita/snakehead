@@ -22,6 +22,6 @@ class Frozen: heap dataclass frozen
   field names: list[str]
   dataclass eq hash repr; init(size: int, names: list[str])
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def $init() -> None: may raise RecursionError; noalloc
+def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 94c52298875f0f5783e177046bda429c
+cpp-interface 210a18ff8d5cafa8c622c31541db0bb9

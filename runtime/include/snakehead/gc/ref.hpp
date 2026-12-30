@@ -34,6 +34,7 @@ public:
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
         publish_at(this, p);  /* T7's store entry (shared.hpp) */
 #endif
+        changed(this);
         p_ = p;
         shade(p);
         return *this;

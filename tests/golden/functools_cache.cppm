@@ -17,50 +17,62 @@ export module functools_cache;
 import snakehead;
 import functools;
 
+namespace snk::functools_cache {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::str;
+
+}  // namespace snk::functools_cache
+
 export namespace snk::functools_cache {
 
-snakehead::Int snk_h_cached_fib(snakehead::Int snk_h_how, snakehead::Int n);
+Int snk_h_cached_fib(Int snk_h_how, Int n);
 
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_fib = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_fib{};
-inline snakehead::Int snk_h_misses_fib{};
-inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str> snk_h_cache_small = snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_small{};
-inline snakehead::Int snk_h_misses_small{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool> snk_h_cache_say = snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_say{};
-inline snakehead::Int snk_h_misses_say{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_zero = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_zero{};
-inline snakehead::Int snk_h_misses_zero{};
-inline snakehead::dict<std::pair<snakehead::Int, double>, double> snk_h_cache_bad = snakehead::dict<std::pair<snakehead::Int, double>, double>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_bad{};
-inline snakehead::Int snk_h_misses_bad{};
-inline snakehead::Int i{};
+inline dict<std::pair<Int, Int>, Int> snk_h_cache_fib =
+        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_fib{};
+inline Int snk_h_misses_fib{};
+inline dict<std::tuple<Int, Int, str, double>, str> snk_h_cache_small =
+        dict<std::tuple<Int, Int, str, double>, str>::of_object(nullptr);
+inline Int snk_h_hits_small{};
+inline Int snk_h_misses_small{};
+inline dict<std::pair<Int, str>, bool> snk_h_cache_say =
+        dict<std::pair<Int, str>, bool>::of_object(nullptr);
+inline Int snk_h_hits_say{};
+inline Int snk_h_misses_say{};
+inline dict<std::pair<Int, Int>, Int> snk_h_cache_zero =
+        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_zero{};
+inline Int snk_h_misses_zero{};
+inline dict<std::pair<Int, double>, double> snk_h_cache_bad =
+        dict<std::pair<Int, double>, double>::of_object(nullptr);
+inline Int snk_h_hits_bad{};
+inline Int snk_h_misses_bad{};
+inline Int i{};
 inline bool snk_h_set_i{};
 inline double f{};
 inline bool snk_h_set_f{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> g{};
+inline fn<Int(Int)> g{};
 
 }  // namespace snk::functools_cache
 
 namespace snk::functools_cache {
 
 // L7: @cache def fib(n: int) -> int:
-snakehead::Int _decorated_fib(snakehead::Int n);
+Int _decorated_fib(Int n);
 
 }  // namespace snk::functools_cache
 
 export namespace snk::functools_cache {
 
 // L7: e def fib(n: int) -> int:
-snakehead::Int snk_h_cached_fib(snakehead::Int snk_h_how, snakehead::Int n);
+Int snk_h_cached_fib(Int snk_h_how, Int n);
 
 // L7: def fib(n: int) -> int:
-snakehead::Int snk_h_value_fib(snakehead::Int n);
+Int snk_h_value_fib(Int n);
 
 // L7: def fib(n: int) -> int:
-SNK_SMALL snakehead::Int fib(snakehead::Int n);
+SNK_SMALL Int fib(Int n);
 
 // L7: def fib(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fib();
@@ -73,21 +85,20 @@ void snk_h_clear_fib();
 namespace snk::functools_cache {
 
 // L12: @lru_cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-SNK_SMALL snakehead::str _decorated_small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
+SNK_SMALL str _decorated_small(Int x, str y = "a", double z = 1.0);
 
 }  // namespace snk::functools_cache
 
 export namespace snk::functools_cache {
 
 // L12: cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int x, snakehead::str y,
-                                  double z);
+str snk_h_cached_small(Int snk_h_how, Int x, str y, double z);
 
 // L12: ache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-snakehead::str snk_h_value_small(snakehead::Int x, snakehead::str y, double z);
+str snk_h_value_small(Int x, str y, double z);
 
 // L12: che(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-SNK_SMALL snakehead::str small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
+SNK_SMALL str small(Int x, str y = "a", double z = 1.0);
 
 // L12: he(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small();
@@ -100,20 +111,20 @@ void snk_h_clear_small();
 namespace snk::functools_cache {
 
 // L18: @functools.lru_cache def say(s: str) -> None:
-SNK_SMALL void _decorated_say(snakehead::str s);
+SNK_SMALL void _decorated_say(str s);
 
 }  // namespace snk::functools_cache
 
 export namespace snk::functools_cache {
 
 // L18: tools.lru_cache def say(s: str) -> None:
-void snk_h_cached_say(snakehead::Int snk_h_how, snakehead::str s);
+void snk_h_cached_say(Int snk_h_how, str s);
 
 // L18: ools.lru_cache def say(s: str) -> None:
-void snk_h_value_say(snakehead::str s);
+void snk_h_value_say(str s);
 
 // L18: ols.lru_cache def say(s: str) -> None:
-SNK_SMALL void say(snakehead::str s);
+SNK_SMALL void say(str s);
 
 // L18: ls.lru_cache def say(s: str) -> None:
 ::snk::functools::CacheInfo* snk_h_info_say();
@@ -126,20 +137,20 @@ void snk_h_clear_say();
 namespace snk::functools_cache {
 
 // L23: @lru_cache(maxsize=0) def zero(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_zero(snakehead::Int x);
+SNK_SMALL Int _decorated_zero(Int x);
 
 }  // namespace snk::functools_cache
 
 export namespace snk::functools_cache {
 
 // L23: cache(maxsize=0) def zero(x: int) -> int:
-snakehead::Int snk_h_cached_zero(snakehead::Int snk_h_how, snakehead::Int x);
+Int snk_h_cached_zero(Int snk_h_how, Int x);
 
 // L23: ache(maxsize=0) def zero(x: int) -> int:
-snakehead::Int snk_h_value_zero(snakehead::Int x);
+Int snk_h_value_zero(Int x);
 
 // L23: che(maxsize=0) def zero(x: int) -> int:
-SNK_SMALL snakehead::Int zero(snakehead::Int x);
+SNK_SMALL Int zero(Int x);
 
 // L23: he(maxsize=0) def zero(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_zero();
@@ -159,7 +170,7 @@ double _decorated_bad(double x);
 export namespace snk::functools_cache {
 
 // L29: e def bad(x: float) -> float:
-double snk_h_cached_bad(snakehead::Int snk_h_how, double x);
+double snk_h_cached_bad(Int snk_h_how, double x);
 
 // L29: def bad(x: float) -> float:
 double snk_h_value_bad(double x);
@@ -174,34 +185,36 @@ SNK_SMALL double bad(double x);
 void snk_h_clear_bad();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_fib);
-    snakehead::trace(snk_h_tracer, snk_h_hits_fib);
-    snakehead::trace(snk_h_tracer, snk_h_misses_fib);
-    snakehead::trace(snk_h_tracer, snk_h_cache_small);
-    snakehead::trace(snk_h_tracer, snk_h_hits_small);
-    snakehead::trace(snk_h_tracer, snk_h_misses_small);
-    snakehead::trace(snk_h_tracer, snk_h_cache_say);
-    snakehead::trace(snk_h_tracer, snk_h_hits_say);
-    snakehead::trace(snk_h_tracer, snk_h_misses_say);
-    snakehead::trace(snk_h_tracer, snk_h_cache_zero);
-    snakehead::trace(snk_h_tracer, snk_h_hits_zero);
-    snakehead::trace(snk_h_tracer, snk_h_misses_zero);
-    snakehead::trace(snk_h_tracer, snk_h_cache_bad);
-    snakehead::trace(snk_h_tracer, snk_h_hits_bad);
-    snakehead::trace(snk_h_tracer, snk_h_misses_bad);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, g);
+    py::trace(tracer, snk_h_cache_fib);
+    py::trace(tracer, snk_h_hits_fib);
+    py::trace(tracer, snk_h_misses_fib);
+    py::trace(tracer, snk_h_cache_small);
+    py::trace(tracer, snk_h_hits_small);
+    py::trace(tracer, snk_h_misses_small);
+    py::trace(tracer, snk_h_cache_say);
+    py::trace(tracer, snk_h_hits_say);
+    py::trace(tracer, snk_h_misses_say);
+    py::trace(tracer, snk_h_cache_zero);
+    py::trace(tracer, snk_h_hits_zero);
+    py::trace(tracer, snk_h_misses_zero);
+    py::trace(tracer, snk_h_cache_bad);
+    py::trace(tracer, snk_h_hits_bad);
+    py::trace(tracer, snk_h_misses_bad);
+    py::trace(tracer, i);
+    py::trace(tracer, g);
 }
 
 // functools_cache.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (functools_cache.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (functools_cache.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear().""" import functools from functools import cache
+// L1: """functools.cache and lru_cache: what is one key, maxsize, cache_info() and
+//         cache_clear().""" import functools from functools import cache
 void snk_h_start();
 
 }  // namespace snk::functools_cache

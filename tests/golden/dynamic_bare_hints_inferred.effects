@@ -1,0 +1,6 @@
+Bag.__init__: noraise; may allocate: line 8 allocates a dict
+total: noraise; may allocate: line 12 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+double: noraise; may allocate: line 15 allocates a list
+count: noraise; may allocate: line 17 allocates a dict
+$init: noraise; may allocate: line 21 allocates a list
+$start: noraise; may allocate: line 21 calls $init, which allocates a list (line 21)

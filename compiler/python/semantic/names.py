@@ -22,11 +22,6 @@ CPP_KEYWORDS = [
     "snakehead", "std", "state", "out", "descriptor", "type",
     # functions it calls unqualified, which a member would hide
     "repr_text", "to_text",
-    # the test macros (snakehead/check.hpp)
-    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL",
-    "SNK_LARGE_FRAME", "SNK_LARGE_FRAME_END",
-    "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
-    "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has
     "gc_type", "trace_fields",
     # a function of the C library that no macro covers
@@ -66,6 +61,7 @@ ESCAPE_PREFIX = "snk_u_"
 
 
 def is_cpp_keyword(name: str) -> bool:
+    # (SNK_...: the macros of generated code, snakehead/check.hpp)
     return name in ESCAPED or name.startswith("SNK_")
 
 
@@ -83,14 +79,31 @@ def reserved(name: str) -> bool:
     return len(name) >= 2 and name[0] == "_" and (name[1] == "_" or is_upper(name[1]))
 
 
+# (what an instance of a generic Protocol has in its name, `Source[int]`, after the first three)
+SPELLED = {"<": "Zf", ">": "Zg", "Z": "ZZ", "$": "Zd", ".": "Zp", "[": "Zl", "]": "Zr", ",": "Zc", "|": "Zo", "(": "Zi", ")": "Zj", "*": "Zm", "'": "Zq", '"': "Zq", " ": ""}
+
+
 def spell(s: str) -> str:
     """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`; a $ is
-    "Zd", and a . (of a class defined inside another, `A.B`) "Zp"."""
+    "Zd", a . (of a class defined inside another, `A.B`) "Zp", and the < and > of `f.<locals>.C` "Zf" and "Zg"."""
     out: list[str] = []
     last = "_"
     for c in s:
-        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zp" if c == "." else "Zu" if c == "_" and last == "_" else c)
+        out.append("Zu" if c == "_" and last == "_" else SPELLED.get(c, c))
         last = c
+    return "".join(out)
+
+
+def instance(name: str) -> str:
+    """The C++ name of an instance of a generic Protocol: Source_int_ of `Source[int]`, where its parts have no underscore."""
+    if not is_upper(name[0]) or any(not (c.isascii() and c.isalnum()) and c not in "[], |" for c in name):
+        return escape(name)
+    out: list[str] = []
+    for c in name:
+        if c not in "[], |":
+            out.append(c)
+        elif out[-1] != "_":
+            out.append("_")
     return "".join(out)
 
 
@@ -110,6 +123,8 @@ def join(a: str, b: str) -> str:
 
 def cpp(name: str) -> str:
     """The C++ name of a Python name, one to one."""
+    if "[" in name:
+        return instance(name)
     if is_hidden(name):
         return HIDDEN_PREFIX + spell(name[1:])
     stem = name.strip("_")
@@ -133,3 +148,15 @@ def type_cpp(name: str, hidden_types: dict[str, bool]) -> str:
     the program has too."""
     n = cpp(name)
     return f"{HIDDEN_PREFIX}type_{spell(name)}" if n in hidden_types else n
+
+
+SET_FLAG = "$is_set_"
+
+
+def set_flag(name: str) -> str:
+    """The flag of a local that may be read before it is set (semantic/unset_locals.ml)."""
+    return SET_FLAG + name
+
+
+def is_set_flag(name: str) -> bool:
+    return name.startswith(SET_FLAG)

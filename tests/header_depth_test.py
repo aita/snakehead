@@ -15,9 +15,9 @@ compiled alone, first in an otherwise empty source (`-fsyntax-only`).
 
 --layout CC checks which functions the generated header holds (the header form's layout, COMPILER.md
 "The header form"): a class's member functions are defined out of line, in the module's source,
-in a dev build and in a release build with link-time optimisation, and stay inside the class, in
-the header, in a release build without it. GCC's release builds have no link-time optimisation, so
-`--layout gcc` checks both; it is skipped where the compiler is not found.
+in a dev build, in a release build with link-time optimisation and in one with --separate-methods, and
+stay in the header, inline, in another release build. GCC's release builds have no link-time
+optimisation, and clang's have it where it finds ld.lld; it is skipped where the compiler is not found.
 
     python tests/header_depth_test.py [--snakehead PATH] [-n MODULES] [--cc clang|gcc|msvc]
     python tests/header_depth_test.py [--snakehead PATH] --layout gcc
@@ -109,25 +109,29 @@ def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[s
 def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
     """Where the member functions of a class are defined in the header form with [cc]: out of
     line (declared in the header, defined in the source) in a dev build, and inside the class, in
-    the header, in a release build without link-time optimisation (Toolchain.lto: GCC's)."""
+    the header, in a release build without link-time optimisation (Toolchain.lto: GCC's, and clang's without
+    lld) unless --separate-methods asks for the source."""
     if compilers(cc) is None:
         print(f"skip: no C++ driver of {cc} on PATH")
         return []
     main_py = generate(work / "src", 2)
     problems = []
-    for profile, inside in (("--dev", False), ("--release", True)):
-        out = work / f"build{profile}"
-        r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, "-o", str(out)],
+    for profile, options in (("--dev", []), ("--release", []), ("--release", ["--separate-methods"])):
+        out = work / f"build{profile}{''.join(options)}"
+        r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, *options, "-o", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             problems.append(f"snakehead build {profile} --cc {cc}:\n{(r.stdout + r.stderr)[-1500:]}")
             continue
+        # (clang's build says where it found no lld)
+        plain = cc.startswith("gcc") or "without link-time optimisation" in r.stdout + r.stderr
+        inside = profile == "--release" and not options and plain
         hpp = next(out.rglob("mod_1.hpp")).read_text(encoding="utf-8")
         cpp = next(out.rglob("mod_1.cpp")).read_text(encoding="utf-8")
         # (the body opens with its frame: a Function and the SNK_ macros, before the return)
         body_in_header = re.search(r"depth\(\)[^;{]*\{(?:[^{}]|\{[^{}]*\})*?return 1;", hpp) is not None
         defined_in_source = re.search(r"Link1::depth\(\)", cpp) is not None
-        what = (f"{profile} --cc {cc}: Link1::depth is " + ("in the header" if body_in_header else "not in the header")
+        what = (f"{' '.join([profile, *options])} --cc {cc}: Link1::depth is " + ("in the header" if body_in_header else "not in the header")
                 + (" and defined in the source" if defined_in_source else " and not defined in the source"))
         good = body_in_header == inside and defined_in_source != inside
         print(f"{'ok' if good else 'FAIL'}: {what}")

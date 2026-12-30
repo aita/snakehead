@@ -7,4 +7,4 @@ def take(n: int, out: list[int]) -> None: may raise ValueError, OverflowError, K
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, MemoryError, RecursionError; may allocate
 def $init() -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, RecursionError; may allocate
 def $start() -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, RecursionError, KeyboardInterrupt, RuntimeError, AssertionError, KeyError; may allocate
-cpp-interface 1d07998cd0b72e5147e37084755706f3
+cpp-interface 8a5551b7d617a880f279758303832de3

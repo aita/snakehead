@@ -3,8 +3,10 @@ I.__index__: noraise; noalloc
 tries: noraise; may allocate: line 20 runs a dynamic operation, which may do anything
 change: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 26 allocates a list
 steps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 allocates a list
-ends: may raise TypeError, IndexError, KeyError, ValueError; may allocate: line 66 makes the text it prints, which allocates
+ends: may raise TypeError, IndexError, KeyError; may allocate: line 66 makes the text it prints, which allocates
 _genexpr_47_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 is a generator, whose call allocates its frame
+_genexpr_47_12_gen2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 73 allocates a T object (it escapes: stored in a module variable at line 73)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 73 calls $init, which allocates a T object (it escapes: stored in a module variable at line 73) (line 73)
+_genexpr_47_12 (line 47): noraise; may allocate: line 47 creates a generator, which allocates its frame
 _genexpr_47_12 (line 47): noraise; may allocate: line 47 creates a generator, which allocates its frame

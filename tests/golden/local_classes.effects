@@ -1,0 +1,16 @@
+[../../stdlib/functools.py]
+[local_classes.py]
+total.<locals>.Sum.add: noraise; may allocate: line 13 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+total: noraise; may allocate: line 17 calls total.<locals>.Sum.add, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 13)
+Shelf.sizes.<locals>.Book.__init__: noraise; noalloc
+Shelf.sizes.<locals>.Book.__repr__: noraise; may allocate: line 28 allocates a str
+Shelf.sizes: may raise IndexError; may allocate: line 30 allocates a list
+squares.<locals>.Square._cached_local_classes_23_squares.<locals>.Square_of: noraise; may allocate: line 39 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+squares.<locals>.Square.of: may raise KeyError; may allocate: line 36 calls $cached_squares.<locals>.Square$_of, which makes an int that has no range (`$hits_squares.<locals>.Square$_of` is a module variable), which may be a big int, which allocates (line 36)
+$cached_squares.<locals>.Square$_of: may raise KeyError; may allocate: line 36 makes an int that has no range (`$hits_squares.<locals>.Square$_of` is a module variable), which may be a big int, which allocates
+$value_squares.<locals>.Square$_of: may raise KeyError; may allocate: line 36 calls $cached_squares.<locals>.Square$_of, which makes an int that has no range (`$hits_squares.<locals>.Square$_of` is a module variable), which may be a big int, which allocates (line 36)
+$info_squares.<locals>.Square$_of: noraise; may allocate: line 36 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_squares.<locals>.Square$_of: noraise; noalloc
+squares: may raise KeyError; may allocate: line 41 allocates a squares.<locals>.Square object (it escapes: passed to $cached_squares.<locals>.Square$_of, which keeps it at line 42)
+$init: may raise KeyError, IndexError; may allocate: line 36 allocates a dict
+$start: may raise KeyError, IndexError; may allocate: line 1 calls $init, which allocates a dict (line 36)

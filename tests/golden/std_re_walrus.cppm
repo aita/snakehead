@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A match bound where it is tested: `if m := re.match(...)`, in a loop's test and a comprehension's.
+// A match bound where it is tested: `if m := re.match(...)`, in a loop's test and a
+//         comprehension's.
 module;
 
 #include <variant>
@@ -14,16 +15,23 @@ export module std_re_walrus;
 
 import snakehead;
 
+namespace snk::std_re_walrus {
+
+namespace py = snakehead;
+using py::list, py::str;
+
+}  // namespace snk::std_re_walrus
+
 export namespace snk::std_re_walrus {
 
 // L6: def key(line: str) -> str:
-snakehead::str key(snakehead::str line);
+str key(str line);
 
 // L12: def words(s: str) -> list[str]:
-snakehead::list<snakehead::str> words(snakehead::str s);
+list<str> words(str s);
 
 // L22: def last(lines: list[str]) -> list[str]:
-snakehead::list<snakehead::str> last(snakehead::list<snakehead::str> lines);
+list<str> last(list<str> lines);
 
 // L26: def main() -> None:
 SNK_SMALL void main();
@@ -31,7 +39,8 @@ SNK_SMALL void main();
 // std_re_walrus.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_walrus.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_re_walrus.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L26: def main() -> None:

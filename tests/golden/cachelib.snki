@@ -24,4 +24,4 @@ def $value_Shape$_area($self: Shape, k: int) -> int: may raise KeyError, ValueEr
 def $info_Shape$_area() -> CacheInfo: may allocate
 def $clear_Shape$_area() -> None: noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 86e999fc78f9ef877c000339ebb03bb7
+cpp-interface 44bbb537d58ba2ae38df4a5ebdc61de4

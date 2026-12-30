@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info, collect_for).
+// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info,
+//         collect_for).
 module;
 
 #include "snakehead/check.hpp"
@@ -14,26 +15,33 @@ export module heap_figures;
 import snakehead;
 import _snakehead_heap;
 
+namespace snk::heap_figures {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::heap_figures
+
 export namespace snk::heap_figures {
 
 // L8: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Node> next{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def build(n: int) -> Node:
-Node* build(snakehead::Int n);
+Node* build(Int n);
 
 // L23: def total(node: Node | None) -> int:
-snakehead::Int total(Node* node);
+Int total(Node* node);
 
 // L31: @noalloc
 // L32: def sound(h: HeapInfo) -> bool:
@@ -41,7 +49,7 @@ SNK_SMALL bool sound(const ::snk::_snakehead_heap::HeapInfo& h);
 
 // L36: def kept_over(us: int) -> int:
 // What a frame holds stays, in a statement with others too.
-SNK_SMALL snakehead::Int kept_over(snakehead::Int us);
+SNK_SMALL Int kept_over(Int us);
 
 // L43: def main() -> None:
 void main();

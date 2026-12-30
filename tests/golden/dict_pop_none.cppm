@@ -17,13 +17,19 @@ export module dict_pop_none;
 
 import snakehead;
 
+namespace snk::dict_pop_none {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::dict_pop_none
+
 export namespace snk::dict_pop_none {
 
 // L8: class Colour(Enum):
 enum class Colour { RED };
-inline constexpr snakehead::Descriptor Colour_type_{"Colour", nullptr, nullptr, "__main__",
-                                                    snakehead::type_id("__main__", "Colour"),
-                                                    snakehead::Kind::Enum};
+inline constexpr py::Descriptor Colour_type_{"Colour", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Colour"), py::Kind::Enum};
 
 inline constexpr std::array<Colour, 1> enum_members_(Colour)
 {
@@ -36,14 +42,14 @@ inline const char* enum_name_(Colour c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Colour c)
+inline Int enum_value_(Colour c)
 {
     constexpr std::int64_t values[] = {1};
     return values[static_cast<int>(c)];
 }
 
 // Colour(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Colour, snakehead::Int value)
+inline int enum_index_(Colour, Int value)
 {
     for (Colour c : enum_members_(Colour{}))
         if (enum_value_(c) == value)
@@ -53,15 +59,15 @@ inline int enum_index_(Colour, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Colour, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Colour, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Colour";
+    message = py::to_text(value) + " is not a valid Colour";
     return message.c_str();
 }
 
 // Colour[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Colour, const snakehead::str& name)
+inline int enum_name_index_(Colour, const str& name)
 {
     for (Colour c : enum_members_(Colour{}))
         if (name == enum_name_(c))
@@ -73,11 +79,10 @@ inline std::string to_text(Colour c) { return std::string("Colour.") + enum_name
 
 inline std::string repr_text(Colour c)
 {
-    return std::string("<Colour.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
-">";
+    return std::string("<Colour.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Colour c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Colour c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Colour a, Colour b) { return a == b; }
 
 }  // namespace snk::dict_pop_none
@@ -88,7 +93,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -100,7 +105,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -113,39 +118,39 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dict_pop_none {
 
 // L12: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L21: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L26: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L30: def missing() -> str:
-SNK_SMALL snakehead::str missing();
+SNK_SMALL str missing();
 
 // L35: def values() -> None:
 void values();
@@ -164,9 +169,9 @@ void keys();
 
 // L94: int
 struct lambda_closure_0 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L93: def collections() -> None:
@@ -178,7 +183,8 @@ void main();
 // dict_pop_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_pop_none.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_pop_none.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: from collections import Counter

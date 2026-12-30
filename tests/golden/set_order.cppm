@@ -14,28 +14,35 @@ export module set_order;
 
 import snakehead;
 
+namespace snk::set_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::set;
+
+}  // namespace snk::set_order
+
 export namespace snk::set_order {
 
 // L4: class Rng:
-struct Rng : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Rng : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // L5: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(snakehead::Int seed);
+    SNK_SMALL void init_(Int seed);
 
     // L8: def below(self, n: int) -> int:
-    SNK_SMALL snakehead::Int below(snakehead::Int n);
+    SNK_SMALL Int below(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def digest(s: set[int]) -> int:
-snakehead::Int digest(snakehead::set<snakehead::Int> s);
+Int digest(set<Int> s);
 
 // L20: def run(seed: int, span: int, steps: int) -> None:
-void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps);
+void run(Int seed, Int span, Int steps);
 
 // L62: def main() -> None:
 void main();
@@ -43,7 +50,8 @@ void main();
 // set_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (set_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (set_order.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L67: main()

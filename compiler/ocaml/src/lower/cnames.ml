@@ -126,6 +126,10 @@ let qualify md name =
    too (a method's member of the same name would hide the unqualified name). *)
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
 
+(* A `T | None` of a type parameter T, whose representation the instance's T decides: made, tested and read by the runtime *)
+let open_optional (t : ty) = match base_ty t with TUnion [ (TVar _ as v); TNone ] -> Some v | _ -> None
+let is_union (t : ty) = match t with TUnion _ -> open_optional t = None | _ -> false
+
 (* a call of the module's helper for a union's text, qualified: argument-dependent lookup would
    also find the helper of the module that the union's classes come from *)
 let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_mod name), [ c ])
@@ -152,7 +156,7 @@ let note_hidden_types ~host (p : program) =
       | IClass c when c.chost = None && not (host && c.host_export) ->
         Hashtbl.replace types (N.cpp c.cname) ();
         (* a Protocol's wrapper class (Types.wrapper_of) *)
-        if is_protocol c then Hashtbl.replace types (N.cpp (c.cname ^ "_of")) ()
+        if is_protocol c then Hashtbl.replace types (N.cpp (Semantic.Types.wrapper_name c)) ()
       | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
       | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
       | _ -> ());
@@ -218,7 +222,7 @@ and cty ?(q = "") (t : ty) =
   | TBytes -> "snakehead::bytes"
   | TByteArray -> "snakehead::bytearray"
   | TArray t -> "snakehead::array<" ^ cty ~q t ^ ">"
-  | TNone -> "void"
+  | TNone -> "snakehead::NoneType"   (* as a value, held in a dict or a field; a function's result: ret_cty *)
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
   | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"
   | TTuple [ a; b ] -> need "utility"; "std::pair<" ^ cty ~q a ^ ", " ^ cty ~q b ^ ">"
@@ -228,10 +232,10 @@ and cty ?(q = "") (t : ty) =
   | TClass c when c.cbuiltin -> "snakehead::" ^ c.cname ^ "*"
   | TClass c -> q ^ cls_cpp c ^ if c.value then "" else "*"
   | TOptional t -> cty ~q t
-  | TIter t -> "snakehead::Iterator<" ^ targ ~q t ^ ">*"
-  | TGen (y, s, r) -> "snakehead::Generator<" ^ targ ~q y ^ ", " ^ targ ~q s ^ ", " ^ targ ~q r ^ ">*"
-  | TCoro t -> "snakehead::Coroutine<" ^ targ ~q t ^ ">*"
-  | TJob t -> "snakehead::Future<" ^ targ ~q t ^ ">*"
+  | TIter t -> "snakehead::Iterator<" ^ cty ~q t ^ ">*"
+  | TGen (y, s, r) -> "snakehead::Generator<" ^ cty ~q y ^ ", " ^ cty ~q s ^ ", " ^ cty ~q r ^ ">*"
+  | TCoro t -> "snakehead::Coroutine<" ^ cty ~q t ^ ">*"
+  | TJob t -> "snakehead::Future<" ^ cty ~q t ^ ">*"
   | TExecutor -> "snakehead::Executor*"
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TDictView (w, k, v) -> "snakehead::" ^ dview_name w ^ "<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
@@ -243,17 +247,18 @@ and cty ?(q = "") (t : ty) =
   | TFixed k -> fixed_cty k
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
-    "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+    "snakehead::fn<" ^ ret_cty ~q r ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
   | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
   | TMaybe t -> cty ~q (or_none t)
+  | TUnion [ (TVar _ as t); TNone ] -> "snakehead::Optional<" ^ cty ~q t ^ ">"   (* the runtime chooses what holds it *)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
 
-(* A type as a template argument: None is snakehead::NoneType there. *)
-and targ ?(q = "") (t : ty) = if t = TNone then "snakehead::NoneType" else cty ~q t
+(* The type of a function's result *)
+and ret_cty ?(q = "") (t : ty) = if t = TNone then "void" else cty ~q t
 
 and fixed_cty k =
   match k with
@@ -317,7 +322,7 @@ let type_desc (t : ty) =
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TNone -> "snakehead::NoneType" | TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 (* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
    when it is stored. *)
@@ -333,7 +338,6 @@ let field_ty (t : ty) =
 (* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then raw_int ()
-  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 
@@ -367,6 +371,7 @@ let rec error_value (t : ty) : C.expr option =
 (* -- literals --------------------------------------------------------------------- *)
 
 let c_string s =
+  let s = Syntax.Own_member.written s in
   let b = Buffer.create (String.length s + 2) in
   Buffer.add_char b '"';
   (* a lone surrogate's 3 bytes (ED A0..BF xx, which a str may hold) as octal escapes: raw, they
@@ -391,6 +396,7 @@ let c_string s =
 (* A str literal of one character as a char32_t ('(' is U'('), or none: what s[i] == "(" compares
    the code point at i with (snakehead::str::code_at). *)
 let code_point_literal s =
+  let s = Syntax.Own_member.written s in
   let n = String.length s in
   if n = 0 then None
   else begin
@@ -411,6 +417,7 @@ let code_point_literal s =
 
 (* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
 let text_with_nul s =
+  let s = Syntax.Own_member.written s in
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 

@@ -15,6 +15,7 @@
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -406,6 +407,88 @@ TEST(gc_time_box_churns_in_test_mode)
     snakehead::gc::set_test_mode(false);
 }
 
+/* When a mark is due (SNAKEHEAD_GC_PACE not set): after twice what is live; of a heap with little in it, after 1 MiB,
+ * or 2 MiB in the program's own heap. */
+TEST(gc_mark_is_due_at_twice_what_is_live)
+{
+    const auto until_due = [] {
+        for (int i = 0; i < 10000 && snakehead::gc::step_due(); ++i)   /* (the sweep's rest, and the next mark planned) */
+            if (snakehead::gc::collect_step() != Status::ok)
+                return std::uint64_t{0};
+        const std::uint64_t before = snakehead::gc::allocated_bytes();
+        while (!snakehead::gc::step_due())
+            if (make_node(0) == nullptr)
+                return std::uint64_t{0};
+        return snakehead::gc::allocated_bytes() - before;
+    };
+    const auto near = [](std::uint64_t got, std::uint64_t want) { return got + 4096 >= want && got <= want + 4096; };
+    CHECK(snakehead::gc::collect() == Status::ok);
+    CHECK(near(until_due(), std::max<std::uint64_t>(2 << 20, 2 * snakehead::gc::stats().live_bytes)));
+    CHECK(snakehead::gc::collect() == Status::ok);
+    Heap heap;
+    Heap::Scope here(heap);
+    CHECK(near(until_due(), 1 << 20));
+    Node *kept = nullptr;
+    CHECK(snakehead::gc::add_root_tracer(&trace_head, &kept) == Status::ok);
+    CHECK(make_chain(&kept, 3 * CHAIN));
+    CHECK(snakehead::gc::collect() == Status::ok);
+    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    CHECK(live >= 2 * 1024 * 1024);
+    CHECK(near(until_due(), 2 * live));
+    snakehead::gc::remove_root_tracer(&trace_head, &kept);
+}
+
+namespace {
+
+struct Large : Object {
+    static const Type info;
+    char bytes[200'000];
+};
+const Type Large::info{sizeof(Large), nullptr, nullptr, false, 9};
+
+bool make_large() noexcept
+{
+    void *p = nullptr;
+    if (snakehead::gc::allocate(sizeof(Large), &p) != Status::ok)
+        return false;
+    const Type *type = &Large::info;
+    std::memcpy(p, &type, sizeof type);
+    return snakehead::gc::adopt(p, static_cast<Object *>(p)) == Status::ok;
+}
+
+}  // namespace
+
+/* A host that takes steps while the heap is over its limit comes to an end, whatever the limit: also below the
+ * three times what is live at which a mark starts by itself, and with freed large objects kept as spares. */
+TEST(gc_steps_bring_the_heap_under_its_limit)
+{
+    for (const int chain : {0, 3 * CHAIN})
+        for (const double limit : {1.0, 1.5, 2.5, 3.0, 4.0})
+            for (const bool large : {false, true}) {
+                Heap heap;
+                Heap::Scope here(heap);
+                Settings cfg = snakehead::gc::settings();
+                cfg.heap_limit = limit;
+                snakehead::gc::set_settings(cfg);
+                Node *kept = nullptr;
+                CHECK(snakehead::gc::add_root_tracer(&trace_head, &kept) == Status::ok);
+                CHECK(make_chain(&kept, chain));
+                for (int round = 0; round < 4; ++round) {
+                    while (!snakehead::gc::over_heap_limit()) {
+                        CHECK(make_node(0) != nullptr);
+                        CHECK(!large || make_large());
+                    }
+                    int steps = 0;
+                    while (snakehead::gc::over_heap_limit() && steps < 1'000'000) {
+                        CHECK(snakehead::gc::collect_step() == Status::ok);
+                        ++steps;
+                    }
+                    CHECK(steps < 1'000'000);
+                }
+                snakehead::gc::remove_root_tracer(&trace_head, &kept);
+            }
+}
+
 /* Over heap_limit times what is live (at least 1 MiB): over_heap_limit(), and
  * heap_pressure() above 1, until a collection. */
 TEST(gc_heap_limit_and_pressure)
@@ -413,11 +496,11 @@ TEST(gc_heap_limit_and_pressure)
     Heap heap;
     Heap::Scope here(heap);
     Settings cfg = snakehead::gc::settings();
-    CHECK_EQ(cfg.heap_limit, 3);
+    CHECK_EQ(cfg.heap_limit, 4);
     CHECK(!snakehead::gc::over_heap_limit());
     CHECK(snakehead::gc::heap_pressure() < 1.0);
-    /* 3.5 MiB of garbage, never collected: over 3 x 1 MiB (the least live) */
-    for (std::size_t i = 0; i < 7 * 512 * 1024 / sizeof(Node); ++i)
+    /* 4.5 MiB of garbage, never collected: over 4 x 1 MiB (the least live) */
+    for (std::size_t i = 0; i < 9 * 512 * 1024 / sizeof(Node); ++i)
         CHECK(make_node(0) != nullptr);
     CHECK(snakehead::gc::over_heap_limit());
     CHECK(snakehead::gc::heap_pressure() > 1.0);

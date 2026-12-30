@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and reflected.
+// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and
+//         reflected.
 module;
 
 #include <utility>
@@ -14,16 +15,23 @@ export module value_operators;
 
 import snakehead;
 
+namespace snk::value_operators {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::value_operators
+
 export namespace snk::value_operators {
 
 // L7: @dataclass(frozen=True)
 // L8: class M:
 struct M {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // L11: def __matmul__(self, o: "M") -> "M":
     SNK_SMALL M snk_u_ZuZumatmul_Zu(const M& o) const;
@@ -38,7 +46,7 @@ struct M {
     SNK_SMALL double snk_u_ZuZumod_Zu(double k) const;
 
     // L23: def __pow__(self, k: int) -> "M":
-    SNK_SMALL M snk_u_ZuZupow_Zu(snakehead::Int k) const;
+    SNK_SMALL M snk_u_ZuZupow_Zu(Int k) const;
 
     // L26: def __and__(self, o: "M") -> bool:
     SNK_SMALL bool snk_u_ZuZuand_Zu(const M& o) const;
@@ -50,10 +58,10 @@ struct M {
     SNK_SMALL bool snk_u_ZuZuxor_Zu(const M& o) const;
 
     // L35: def __lshift__(self, k: int) -> "M":
-    SNK_SMALL M snk_u_ZuZulshift_Zu(snakehead::Int k) const;
+    SNK_SMALL M snk_u_ZuZulshift_Zu(Int k) const;
 
     // L38: def __rshift__(self, k: int) -> "M":
-    SNK_SMALL M snk_u_ZuZurshift_Zu(snakehead::Int k) const;
+    SNK_SMALL M snk_u_ZuZurshift_Zu(Int k) const;
 
     // L41: def __rmatmul__(self, k: float) -> "M":
     SNK_SMALL M snk_u_ZuZurmatmul_Zu(double k) const;
@@ -61,20 +69,20 @@ struct M {
     // L44: def __radd__(self, k: float) -> "M":
     SNK_SMALL M snk_u_ZuZuradd_Zu(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     M m{};
-    snakehead::list<M> ms{};
+    list<M> ms{};
 
     // L49: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: def main() -> None:
@@ -83,7 +91,8 @@ void main();
 // value_operators.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (value_operators.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (value_operators.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L66: main()

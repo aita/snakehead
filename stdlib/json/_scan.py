@@ -33,14 +33,30 @@ _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
 
 
+# the first byte of s's UTF-8 from `at` on that is a quote, a backslash or, with `controls`, a control
+# character; the number of its bytes where there is none
+@cpp("snakehead::re::json_plain_end", raises=False, allocates=None)
+def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
+
+
+# the byte of s's UTF-8 at `at`, or 0 past its end
+@cpp("snakehead::re::byte_or_none", raises=False, allocates=None)
+def _at(s: str, at: i64, /) -> i64: ...
+
+
+# part_of(s, a, b), the same str for the same characters: `names` holds them
+@cpp("snakehead::re::json_name", raises=False, allocates="allocates a str")
+def _name(s: str, a: i64, b: i64, names: list[str], /) -> str: ...
+
+
 class ScanError(Exception):
     """The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
     value starts at pos (CPython's StopIteration, whose message its caller gives)."""
 
-    def __init__(self, msg: str, pos: int) -> None:
+    def __init__(self, msg: str, pos: i64) -> None:
         super().__init__(msg)
         self.msg = msg
-        self.pos = pos
+        self.pos = int(pos)
 
 
 def _hex_digit(c: int) -> int:
@@ -59,54 +75,75 @@ class Scanner:
         self.data = text.encode("utf-8", "surrogatepass")
         self.strict = strict
         self.ascii = len(self.data) == len(text)
-        self.size = len(self.data)
-        # each key that was read, so that one read again is the same str
-        self.keys: dict[str, str] = {}
+        self.size = i64(len(self.data))
+        # each key that was read, so that one read again is the same str (_name's table)
+        self.names = [""] * (16 if self.size < 512 else 128)
         # the place after what was scanned last
-        self.end = 0
+        self.end = i64(0)
+
+    # -- what json.decoder calls, whose places are characters' (an error's a byte's)
+
+    def document(self) -> Any:
+        """The value that is the whole text, white space around it."""
+        value = self.value(self.space(i64(0)))
+        stop = self.space(self.end)
+        if stop != self.size:
+            raise ScanError("Extra data", stop)
+        return value
+
+    def value_from(self, place: int) -> Any:
+        return self.value(self.byte_at(place))
+
+    def string_from(self, place: int) -> str:
+        return self.string(self.byte_at(place))
+
+    def stop(self) -> int:
+        """The place after what was scanned last."""
+        return self.place(int(self.end))
 
     def place(self, pos: int) -> int:
         """The character at byte pos: how many start before it."""
+        size = int(self.size)
         if self.ascii:
             return pos
         n = 0
-        for i in range(min(pos, self.size)):
+        for i in range(min(pos, size)):
             if self.data[i] & 0xC0 != 0x80:
                 n += 1
-        return n + max(pos - self.size, 0)
+        return n + max(pos - size, 0)
 
-    def byte_at(self, place: int) -> int:
+    def byte_at(self, place: int) -> i64:
         """The byte where character `place` starts."""
         if self.ascii:
-            return place
+            return i64(place)
         n = 0
-        for i in range(self.size):
+        size = int(self.size)
+        for i in range(size):
             if self.data[i] & 0xC0 != 0x80:
                 if n == place:
-                    return i
+                    return i64(i)
                 n += 1
-        return self.size + place - n
+        return i64(size + place - n)
 
-    def slice(self, start: int, stop: int) -> str:
+    def slice(self, start: i64, stop: i64) -> str:
         """The characters of the bytes from start to stop."""
-        return _part_of(self.text, i64(start), i64(stop))
+        return _part_of(self.text, start, stop)
 
-    def space(self, pos: int) -> int:
+    def space(self, pos: i64) -> i64:
         """The first place from pos on that holds no white space."""
-        data = self.data
-        while pos < self.size:
-            c = data[pos]
+        text = self.text
+        while True:
+            c = _at(text, pos)
             if c != 32 and c != 10 and c != 13 and c != 9:
-                break
+                return pos
             pos += 1
-        return pos
 
-    def value(self, pos: int, missing: str = "") -> Any:
+    def value(self, pos: i64, missing: str = "") -> Any:
         """The value that starts at pos; self.end is then the place after it. missing is the error's
         message where none starts there."""
         if pos >= self.size:
             raise ScanError(missing, pos)
-        c = self.data[pos]
+        c = _at(self.text, pos)
         if c == 34:   # "
             return self.string(pos + 1)
         if c == 123:   # {
@@ -115,86 +152,90 @@ class Scanner:
             return self.array(pos + 1)
         if c == 45 or 48 <= c <= 57:
             return self.number(pos, missing)
-        if c == 110 and self.data.startswith(b"null", pos):
+        if c == 110 and self.data.startswith(b"null", int(pos)):
             self.end = pos + 4
             return None
-        if c == 116 and self.data.startswith(b"true", pos):
+        if c == 116 and self.data.startswith(b"true", int(pos)):
             self.end = pos + 4
             return True
-        if c == 102 and self.data.startswith(b"false", pos):
+        if c == 102 and self.data.startswith(b"false", int(pos)):
             self.end = pos + 5
             return False
-        if c == 78 and self.data.startswith(b"NaN", pos):
+        if c == 78 and self.data.startswith(b"NaN", int(pos)):
             self.end = pos + 3
             return float("nan")
-        if c == 73 and self.data.startswith(b"Infinity", pos):
+        if c == 73 and self.data.startswith(b"Infinity", int(pos)):
             self.end = pos + 8
             return float("inf")
         raise ScanError(missing, pos)
 
-    def digits(self, pos: int) -> int:
-        data = self.data
-        while pos < self.size and 48 <= data[pos] <= 57:
+    def digits(self, pos: i64) -> i64:
+        text = self.text
+        while 48 <= _at(text, pos) <= 57:
             pos += 1
         return pos
 
-    def number(self, start: int, missing: str) -> Any:
-        data = self.data
-        size = self.size
+    def number(self, start: i64, missing: str) -> Any:
+        text = self.text
         pos = start
-        if data[pos] == 45:
+        if _at(text, pos) == 45:
             pos += 1
-            if self.data.startswith(b"Infinity", pos):
+            if self.data.startswith(b"Infinity", int(pos)):
                 self.end = pos + 8
                 return float("-inf")
-        if pos >= size or not 48 <= data[pos] <= 57:
+        if not 48 <= _at(text, pos) <= 57:
             raise ScanError(missing, start)
-        pos = pos + 1 if data[pos] == 48 else self.digits(pos)
+        pos = pos + 1 if _at(text, pos) == 48 else self.digits(pos)
         real = False
-        if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
+        if _at(text, pos) == 46 and 48 <= _at(text, pos + 1) <= 57:
             real = True
             pos = self.digits(pos + 1)
-        if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
+        if _at(text, pos) == 101 or _at(text, pos) == 69:
             at = pos + 1
-            if data[at] == 43 or data[at] == 45:
+            if _at(text, at) == 43 or _at(text, at) == 45:
                 at += 1
-            if at < size and 48 <= data[at] <= 57:
+            if 48 <= _at(text, at) <= 57:
                 real = True
                 pos = self.digits(at)
         self.end = pos
         if not real and pos - start <= _DIGITS:
-            n = 0
-            for i in range(start, pos):
-                if data[i] != 45:
-                    n = n * 10 + (data[i] - 48)
-            return -n if data[start] == 45 else n
-        text = self.slice(start, pos)
+            n = i64(0)
+            at = start + 1 if _at(text, start) == 45 else start
+            while at < pos:
+                n = n * 10 + (_at(text, at) - 48)
+                at += 1
+            return int(-n if _at(text, start) == 45 else n)
+        digits = self.slice(start, pos)
         if real:
-            return float(text)
-        return int(text)
+            return float(digits)
+        return int(digits)
 
-    def string(self, pos: int) -> str:
+    def string(self, pos: i64) -> str:
         """The string whose first character is at pos, after its quote."""
-        stop = self.plain(pos, pos - 1)
-        if self.data[stop] == 34:
+        stop = _plain_end(self.text, pos, self.strict)
+        if _at(self.text, stop) == 34:
             self.end = stop + 1
-            return self.slice(pos, stop)
-        return self.escaped(pos, stop)
+            return _part_of(self.text, pos, stop)
+        return self.escaped(pos, self.plain(pos, pos - 1))
 
-    def plain(self, pos: int, begin: int) -> int:
+    def key(self, pos: i64) -> str:
+        """The key whose first character is at pos, after its quote."""
+        stop = _plain_end(self.text, pos, self.strict)
+        if _at(self.text, stop) == 34:
+            self.end = stop + 1
+            return _name(self.text, pos, stop, self.names)
+        return self.escaped(pos, self.plain(pos, pos - 1))
+
+    def plain(self, pos: i64, begin: i64) -> i64:
         """The first quote or backslash from pos on, in the string whose quote is at begin."""
-        data = self.data
-        size = self.size
-        while pos < size:
-            c = data[pos]
-            if c == 34 or c == 92:
-                return pos
-            if c < 32 and self.strict:
+        pos = _plain_end(self.text, pos, self.strict)
+        if pos < self.size:
+            if self.data[pos] < 32:
                 raise ScanError("Invalid control character at", pos)
-            pos += 1
+            return pos
         raise ScanError("Unterminated string starting at", begin)
 
-    def escaped(self, start: int, stop: int) -> str:
+    def escaped(self, start: i64, stop: i64) -> str:
         """The string from start on, whose first backslash is at stop."""
         begin = start - 1
         chunks: list[str] = []
@@ -208,7 +249,7 @@ class Scanner:
             start = self.end
             stop = self.plain(start, begin)
 
-    def escape(self, pos: int, begin: int) -> str:
+    def escape(self, pos: i64, begin: i64) -> str:
         """What the escape sequence after the backslash before pos is; self.end is after it."""
         data = self.data
         if pos >= self.size:
@@ -243,7 +284,7 @@ class Scanner:
         self.end = pos
         return chr(code)
 
-    def hex4(self, pos: int) -> int:
+    def hex4(self, pos: i64) -> int:
         """The four hexadecimal digits after the u at pos, which are not the document's end."""
         if pos + 5 >= self.size:
             raise ScanError("Invalid \\uXXXX escape", pos)
@@ -255,70 +296,98 @@ class Scanner:
             code = code * 16 + d
         return code
 
-    def array(self, pos: int) -> list[Any]:
-        data = self.data
-        size = self.size
+    def array(self, pos: i64) -> list[Any]:
+        text = self.text
         values: list[Any] = []
         pos = self.space(pos)
-        if pos < size and data[pos] == 93:
+        c = _at(text, pos)
+        if c == 93:
             self.end = pos + 1
             return values
         while True:
             # (an array or an object in it called here: one call a level counts towards the recursion limit)
-            c = data[pos] if pos < size else 0
-            if c == 91:
+            if c == 34:
+                values.append(self.string(pos + 1))
+            elif c == 91:
                 values.append(self.array(pos + 1))
             elif c == 123:
                 values.append(self.object(pos + 1))
             else:
                 values.append(self.value(pos, "Expecting value"))
-            pos = self.space(self.end)
-            c = data[pos] if pos < size else 0
+            pos = self.end
+            c = _at(text, pos)
+            if c <= 32:
+                pos = self.space(pos)
+                c = _at(text, pos)
             if c == 93:
                 self.end = pos + 1
                 return values
             if c != 44:
                 raise ScanError("Expecting ',' delimiter", pos)
             comma = pos
-            pos = self.space(pos + 1)
-            if pos < size and data[pos] == 93:
+            pos += 1
+            c = _at(text, pos)
+            if c == 32:
+                pos += 1
+                c = _at(text, pos)
+            if c <= 32:
+                pos = self.space(pos)
+                c = _at(text, pos)
+            if c == 93:
                 raise ScanError("Illegal trailing comma before end of array", comma)
 
-    def object(self, pos: int) -> dict[str, Any]:
-        data = self.data
-        size = self.size
+    def object(self, pos: i64) -> dict[str, Any]:
+        text = self.text
         pairs: dict[str, Any] = {}
         pos = self.space(pos)
-        c = data[pos] if pos < size else 0
+        c = _at(text, pos)
         if c == 125:
             self.end = pos + 1
             return pairs
         if c != 34:
             raise ScanError("Expecting property name enclosed in double quotes", pos)
         while True:
-            key = self.string(pos + 1)
-            key = self.keys.setdefault(key, key)
-            pos = self.space(self.end)
-            if pos >= size or data[pos] != 58:
-                raise ScanError("Expecting ':' delimiter", pos)
-            pos = self.space(pos + 1)
-            c = data[pos] if pos < size else 0
-            if c == 91:
+            key = self.key(pos + 1)
+            pos = self.end
+            if _at(text, pos) != 58:
+                pos = self.space(pos)
+                if _at(text, pos) != 58:
+                    raise ScanError("Expecting ':' delimiter", pos)
+            pos += 1
+            c = _at(text, pos)
+            if c == 32:
+                pos += 1
+                c = _at(text, pos)
+            if c <= 32:
+                pos = self.space(pos)
+                c = _at(text, pos)
+            if c == 34:
+                pairs[key] = self.string(pos + 1)
+            elif c == 91:
                 pairs[key] = self.array(pos + 1)
             elif c == 123:
                 pairs[key] = self.object(pos + 1)
             else:
                 pairs[key] = self.value(pos, "Expecting value")
-            pos = self.space(self.end)
-            c = data[pos] if pos < size else 0
+            pos = self.end
+            c = _at(text, pos)
+            if c <= 32:
+                pos = self.space(pos)
+                c = _at(text, pos)
             if c == 125:
                 self.end = pos + 1
                 return pairs
             if c != 44:
                 raise ScanError("Expecting ',' delimiter", pos)
             comma = pos
-            pos = self.space(pos + 1)
-            c = data[pos] if pos < size else 0
+            pos += 1
+            c = _at(text, pos)
+            if c == 32:
+                pos += 1
+                c = _at(text, pos)
+            if c <= 32:
+                pos = self.space(pos)
+                c = _at(text, pos)
             if c == 125:
                 raise ScanError("Illegal trailing comma before end of object", comma)
             if c != 34:

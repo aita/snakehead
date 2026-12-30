@@ -1,54 +1,54 @@
 snakehead-sourcemap 1
 file eq_optional.cppm eq_optional.py
-20 7 class T:
-36 18 class U(T):
-45 23 class V:
-56 30 class Holder:
+27 7 class T:
+44 18 class U(T):
+53 23 class V:
+64 30 class Holder:
 file eq_optional.impl.cpp eq_optional.py
-20 8 def __init__(self, n: int = 0) -> None:
-22 9 self.n = n
-26 11 def __eq__(self, other: object) -> bool:
-31 14 print("eq", self.n)
-33 15 return self.n == other.n
-f 27 34 11 __eq__
-61 26 def __eq__(self, other: object) -> bool:
-63 27 return isinstance(other, V) and self.x % 10 == other.x % 10
-75 31 def __init__(self, t: T | None) -> None:
-77 32 self.t = t
-81 34 def same(self, other: "Holder") -> bool:
-87 35 return self.t == other.t
-f 82 109 34 same
-124 38 def make(n: int) -> T | None:
-131 39 print("make", n)
-135 40 if n < 0:
-136 41 return None
-138 42 return T(n)
-f 125 139 38 make
-142 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
-160 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
-258 47 print(x == u, u == y)
-f 143 313 45 compare
-316 64 def values(a: V | None, b: V | None) -> None:
-322 65 print(a == b, a != b, a == V(12), a == None)
-f 317 366 64 values
-369 50 compare(T(), T(), None)
-413 51 compare(None, T(), None)
-416 52 compare(T(1), None, None)
-419 53 compare(None, None, None)
-421 54 compare(T(1), T(1), None)
-425 55 compare(T(2), None, U(2))
-430 56 print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
-498 58 Holder(None).same(Holder(None)),
-502 59 Holder(T(3)).same(Holder(T(3))),
-506 60 Holder(T(3)).same(Holder(None)),
-510 57 print(
-511 58 Holder(None).same(Holder(None)),
-512 59 Holder(T(3)).same(Holder(T(3))),
-513 60 Holder(T(3)).same(Holder(None)),
-515 68 values(V(2), V(12))
-518 69 values(None, V(2))
-521 70 values(None, None)
-526 71 if make(5) == T(5) and make(-1) == None:
-559 72 print("done")
-f 370 563 1 <module>
-566 50 compare(T(), T(), None)
+26 8 def __init__(self, n: int = 0) -> None:
+28 9 self.n = n
+32 11 def __eq__(self, other: object) -> bool:
+36 14 print("eq", self.n)
+37 15 return self.n == other.n
+f 33 38 11 __eq__
+41 26 def __eq__(self, other: object) -> bool:
+43 27 return isinstance(other, V) and self.x % 10 == other.x % 10
+47 31 def __init__(self, t: T | None) -> None:
+49 32 self.t = t
+53 34 def same(self, other: "Holder") -> bool:
+58 35 return self.t == other.t
+f 54 70 34 same
+73 38 def make(n: int) -> T | None:
+77 39 print("make", n)
+78 40 if n < 0:
+79 41 return None
+81 42 return T(n)
+f 74 82 38 make
+85 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
+99 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
+157 47 print(x == u, u == y)
+f 86 184 45 compare
+187 64 def values(a: V | None, b: V | None) -> None:
+192 65 print(a == b, a != b, a == V(12), a == None)
+f 188 215 64 values
+218 50 compare(T(), T(), None)
+249 51 compare(None, T(), None)
+250 52 compare(T(1), None, None)
+251 53 compare(None, None, None)
+252 54 compare(T(1), T(1), None)
+254 55 compare(T(2), None, U(2))
+257 56 print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
+296 58 Holder(None).same(Holder(None)),
+298 59 Holder(T(3)).same(Holder(T(3))),
+301 60 Holder(T(3)).same(Holder(None)),
+304 57 print(
+305 58 Holder(None).same(Holder(None)),
+306 59 Holder(T(3)).same(Holder(T(3))),
+307 60 Holder(T(3)).same(Holder(None)),
+309 68 values(V(2), V(12))
+310 69 values(None, V(2))
+311 70 values(None, None)
+314 71 if make(5) == T(5) and make(-1) == None:
+331 72 print("done")
+f 219 334 1 <module>
+338 50 compare(T(), T(), None)

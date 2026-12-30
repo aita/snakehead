@@ -39,6 +39,7 @@ from hir.hir import (
     TGen,
     TIter,
     TNone,
+    ToFloat,
     Try,
     Ty,
     Unpack,
@@ -49,7 +50,7 @@ from hir.hir import (
     YieldFrom,
     children,
 )
-from vm.image import Unsupported, u8, u16, u32, u64, ztext
+from vm.image import Unsupported, float_bits, u8, u16, u32, u64, ztext
 from vm.vm_ops import FORGT, JFEQI, MOV
 from vm.vm_types import INT_MAX, INT_MIN, Gen, global_index, param_word, type_index
 
@@ -150,10 +151,15 @@ class Code:
     def word(self, w: int) -> None:
         self.words.append(w & 0xFFFFFFFF)
 
+    # (a call without arguments at the top of the registers gives its result there: a register of the function's too)
     def abc(self, op: int, a: int, b: int, c: int) -> None:
+        if a >= self.maxreg:
+            self.maxreg = a + 1
         self.words.append((op | a << 8 | b << 16 | c << 24) & 0xFFFFFFFF)
 
     def abx(self, op: int, a: int, bx: int) -> None:
+        if a >= self.maxreg:
+            self.maxreg = a + 1
         self.words.append(op | a << 8 | (bx & 0xFFFF) << 16)
 
     def move(self, d: int, r: int) -> None:
@@ -380,6 +386,9 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
         case FloatLit(_, bits):
             u8(b, 5)
             u64(b, bits)
+        case ToFloat(Expr(e=IntLit(n))) if INT_MIN <= n <= INT_MAX:
+            u8(b, 5)
+            u64(b, float_bits(n))
         case Neg(Expr(e=FloatLit(_, bits))):
             u8(b, 5)
             u64(b, bits ^ 1 << 63)
@@ -396,7 +405,7 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
 
 
 # DYNTO's C, and a parameter's: what becomes of the list a typed one is made of
-LENT = ["keep", "read", "hold", "back", "refuse"]
+LENT = ["keep", "read", "hold", "back", "refuse", "bytes"]
 
 
 def param_kind(kind: str) -> int:

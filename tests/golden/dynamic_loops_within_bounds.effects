@@ -1,0 +1,10 @@
+through: noraise; may allocate: line 16 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
+after: noraise; may allocate: line 29 makes an int that has no range (`i` has no range), which may be a big int, which allocates
+steps: noraise; may allocate: line 39 makes an int that has no range (`acc` has no range), which may be a big int, which allocates
+glob: noraise; may allocate: line 52 makes an int that has no range (`i` has no range), which may be a big int, which allocates
+ranged: noraise; may allocate: line 60 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+drain: may raise IndexError, KeyError; may allocate: line 72 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+made: may raise OverflowError, ValueError; may allocate: line 84 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+pixels: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 93 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise OverflowError, ValueError, ZeroDivisionError, MemoryError, IndexError, NameError, KeyError; may allocate: line 99 calls made, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 84)
+$start: may raise OverflowError, ValueError, ZeroDivisionError, MemoryError, IndexError, NameError, KeyError; may allocate: line 7 calls $init, which calls made, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 84)

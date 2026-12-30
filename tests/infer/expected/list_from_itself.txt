@@ -1,0 +1,6 @@
+tests/infer/list_from_itself.py:11: def make(n: int) -> list[W]
+tests/infer/list_from_itself.py:12: ws: list[W]
+tests/infer/list_from_itself.py:19: def halves(n: int) -> float
+tests/infer/list_from_itself.py:20: xs: list[float]
+tests/infer/list_from_itself.py:26: def count(n: int) -> int
+tests/infer/list_from_itself.py:27: xs: list[int]

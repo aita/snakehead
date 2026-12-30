@@ -112,16 +112,16 @@ class _Names:
     "A read-only list of names (CPython's are computed for the locale)"
 
     def __init__(self, names):
-        self._names = names
+        self._snk_names = names
 
     def __getitem__(self, i: Any) -> Any:
-        return self._names[i]
+        return self._snk_names[i]
 
     def __len__(self):
-        return len(self._names)
+        return len(self._snk_names)
 
     def __iter__(self):
-        return iter(self._names)
+        return iter(self._snk_names)
 
 
 # Full and abbreviated names of weekdays
@@ -230,7 +230,7 @@ class Calendar:
         for y, m, d in self.itermonthdays3(year, month):
             yield datetime.date(y, m, d)
 
-    def _weeks_of_dates(self, year, month):
+    def _snk_weeks_of_dates(self, year, month):
         dates = [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
         return [ dates[i:i+7] for i in range(0, len(dates), 7) ]
 
@@ -287,7 +287,7 @@ class Calendar:
         Return a matrix (list of lists) representing a month's calendar.
         Each row represents a week; week entries are datetime.date values.
         """
-        return self._weeks_of_dates(year, month)
+        return self._snk_weeks_of_dates(year, month)
 
     def monthdays2calendar(self, year: int, month: int) -> list[Any]:
         """
@@ -314,7 +314,7 @@ class Calendar:
         Each month contains between 4 and 6 weeks and each week contains 1-7
         days. Days are datetime.date objects.
         """
-        months = [self._weeks_of_dates(year, m) for m in range(1, 13)]
+        months = [self._snk_weeks_of_dates(year, m) for m in range(1, 13)]
         return [months[i:i+width] for i in range(0, len(months), width) ]
 
     def yeardays2calendar(self, year: int, width: int = 3) -> list[Any]:

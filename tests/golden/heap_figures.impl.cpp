@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info, collect_for).
+// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info,
+//         collect_for).
 module;
 
 #include <cstdint>
@@ -17,63 +18,49 @@ import _snakehead_heap;
 
 namespace snk::heap_figures {
 
+namespace py = snakehead;
+using py::Int, py::list, py::none;
+
+constexpr const char* snk_file_ = "heap_figures.py";
+
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    next = nullptr;
+    this->n = py::stored<Int>(this, n);
+    this->next = nullptr;
 }
-
-void Node::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->next);
-}
-
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L14: def build(n: int) -> Node:
-Node* build(snakehead::Int n)
+Node* build(Int n)
 {
-    static constexpr snakehead::Function fn_{"build", "heap_figures.py", 14};
-    SNK_FRAME(Node*);
-    SNK_ENTER();
-    Node* first = snakehead::init(snakehead::make<Node>(), 0);
+    SNK_DEF("build", 14, Node*);
+
+    Node* first = py::init(py::make<Node>(), 0);
     // L16: for i in range(1, n):
     //          node = Node(i)
     //          node.next = first
     //          first = node
-    snakehead::Int i_from_1 = snakehead::Int(1);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(1);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point_with(first, i_range_1);
-        snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::safe_point_with(first, i_range_1, i_big_1);
-            SNK_SAFEPOINT(16);
-            Node* node = snakehead::init(snakehead::make<Node>(), i_big_1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(first, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(first, i_range_1, i_big_1); SNK_POLL(16);
+            Node* node = py::init(py::make<Node>(), i_big_1);
             node->next = first;
             first = node;
         }
-        snakehead::shadow::safe_point_with(first);
+                SNK_GC_WITH(first);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point_with(first);
-            SNK_SAFEPOINT(16);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point_with(first);
-                Node* node = snakehead::init(snakehead::make<Node>(), i);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(first); SNK_POLL(16);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(first);
+                Node* node = py::init(py::make<Node>(), i);
                 node->next = first;
                 first = node;
             }
@@ -83,16 +70,13 @@ Node* build(snakehead::Int n)
 }
 
 // L23: def total(node: Node | None) -> int:
-snakehead::Int total(Node* node)
+Int total(Node* node)
 {
-    static constexpr snakehead::Function fn_{"total", "heap_figures.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int t = 0;
-    while (node != nullptr) {
-        snakehead::shadow::safe_point_with(node, t);
-        SNK_SAFEPOINT(25);
-        t = snakehead::own::add<1>(t, node->n);
+    SNK_DEF("total", 23, Int);
+
+    Int t = 0;
+    while (node != none) {  SNK_GC_WITH(node, t); SNK_POLL(25);
+        t = py::own::add<1>(t, node->n);
         node = node->next;
     }
     return t;
@@ -103,118 +87,81 @@ snakehead::Int total(Node* node)
 SNK_SMALL bool sound(const ::snk::_snakehead_heap::HeapInfo& h)
 {
     return 0 <= h.live_bytes && h.live_bytes <= h.used_bytes &&
-           (0.0 <= h.last_pause_us && h.last_pause_us <= h.longest_pause_us);
+            (0.0 <= h.last_pause_us && h.last_pause_us <= h.longest_pause_us);
 }
 
 // L36: def kept_over(us: int) -> int:
 // What a frame holds stays, in a statement with others too.
-SNK_SMALL snakehead::Int kept_over(snakehead::Int us)
+SNK_SMALL Int kept_over(Int us)
 {
-    static constexpr snakehead::Function fn_{"kept_over", "heap_figures.py", 36};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(us), Node*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, us);
-    Node* kept = ::snk::heap_figures::build(300);
-    snakehead::shadow::root<1>(snk_roots_, kept);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
+    SNK_DEF("kept_over", 36, Int);  SNK_ROOTS(us, (Node*) kept, (Int) total_1);
+
+    Node* kept = heap_figures::build(300);  SNK_KEEP(kept); SNK_CHECK_GC(38);
     // L39: seen = [total(build(20)), int(collect_for(us)) * 0, total(kept)]
-    Node* build_1 = ::snk::heap_figures::build(20);
-    SNK_CHECK(39);
-    snakehead::Int total_1 = ::snk::heap_figures::total(build_1);
-    snakehead::shadow::root<2>(snk_roots_, total_1);
-    SNK_CHECK(39);
-    bool tmp_1 = snakehead::collect_for(us);
-    snakehead::shadow::root<0>(snk_roots_, us);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    std::int64_t tmp_2 = snakehead::Int(tmp_1).value() * 0;
-    snakehead::Int total_2 = ::snk::heap_figures::total(kept);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::list<snakehead::Int> seen{total_1, tmp_2, total_2};
-    return snakehead::list_sum(seen);
+    Node* build_1 = heap_figures::build(20);  SNK_CHECK(39);
+    Int total_1 = heap_figures::total(build_1);  SNK_KEEP(total_1); SNK_CHECK(39);
+    bool tmp_1 = py::collect_for(us);  SNK_DROP(us); SNK_CHECK_GC(39);
+    std::int64_t tmp_2 = Int(tmp_1).value() * 0;
+    Int total_2 = heap_figures::total(kept);  SNK_DROP(kept); SNK_CHECK(39);
+    list<Int> seen{total_1, tmp_2, total_2};
+    return py::list_sum(seen);
 }
 
 // L43: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "heap_figures.py", 43};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 43, void);
+
     ::snk::_snakehead_heap::HeapInfo before = ::snk::_snakehead_heap::heap_info();
-    SNK_ROOTS(depth_.context(), ::snk::_snakehead_heap::HeapInfo, Node*,
-              ::snk::_snakehead_heap::HeapInfo, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, before);
-    snakehead::print(::snk::heap_figures::sound(before), before.collections >= 0);
-    snakehead::shadow::safe_point();
-    Node* keep = ::snk::heap_figures::build(2000);
-    snakehead::shadow::root<1>(snk_roots_, keep);
-    SNK_CHECK(46);
-    for (std::int64_t frame = 0; frame < 20000; frame++) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(48);
-        ::snk::heap_figures::build(500);
-        SNK_CHECK(49);
-        snakehead::collect_for(200);
-        SNK_CHECK(50);
+            SNK_ROOTS(before, (Node*) keep, (::snk::_snakehead_heap::HeapInfo) after,
+                    (Int) kept_over_1, (Int) kept_over_2, (Int) kept_over_3);
+    py::print(heap_figures::sound(before), before.collections >= 0);  SNK_GC();
+    Node* keep = heap_figures::build(2000);  SNK_KEEP(keep); SNK_CHECK(46);
+    for (std::int64_t frame = 0; frame < 20000; frame++) {  SNK_GC_POLL(48);
+        heap_figures::build(500);  SNK_CHECK(49);
+        py::collect_for(200);  SNK_CHECK(50);
         if (frame >= 200 && ::snk::_snakehead_heap::heap_info().collections > before.collections) {
             break;
         }
     }
-    for (std::int64_t _ = 0; _ < 1000; _++) {
-        snakehead::shadow::safe_point();
+    for (std::int64_t _ = 0; _ < 1000; _++) {  SNK_GC();
         // L55: if collect_for(1000):
         //          break
-        bool tmp_1 = snakehead::collect_for(1000);
-        SNK_CHECK(55);
+        bool tmp_1 = py::collect_for(1000);  SNK_CHECK(55);
         if (tmp_1) {
             break;
         }
     }
-    ::snk::_snakehead_heap::HeapInfo after = ::snk::_snakehead_heap::heap_info();
-    snakehead::shadow::root<2>(snk_roots_, after);
+    ::snk::_snakehead_heap::HeapInfo after = ::snk::_snakehead_heap::heap_info();  SNK_KEEP(after);
     // L58: print(sound(after), after.collections > before.collections, total(keep))
-    bool snk_u = ::snk::heap_figures::sound(after);
-    snakehead::Int total_1 = ::snk::heap_figures::total(keep);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::print(snk_u, after.collections > before.collections, total_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+    bool snk_u = heap_figures::sound(after);
+    Int total_1 = heap_figures::total(keep);  SNK_DROP(keep); SNK_CHECK(58);
+    py::print(snk_u, after.collections > before.collections, total_1);
+            SNK_DROP(before); SNK_CHECK_GC(58);
     // L59: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
-    snakehead::Int kept_over_1 = ::snk::heap_figures::kept_over(0);
-    snakehead::shadow::root<3>(snk_roots_, kept_over_1);
-    SNK_CHECK(59);
-    snakehead::Int kept_over_2 = ::snk::heap_figures::kept_over(-5);
-    snakehead::shadow::root<4>(snk_roots_, kept_over_2);
-    SNK_CHECK(59);
-    snakehead::Int kept_over_3 = ::snk::heap_figures::kept_over(100);
-    snakehead::shadow::root<5>(snk_roots_, kept_over_3);
-    SNK_CHECK(59);
-    snakehead::Int kept_over_4 = ::snk::heap_figures::kept_over(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                   4,
-                                                                                                                                   4,
-                                                                                                                                   {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(59);
-    snakehead::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);
-    snakehead::shadow::root<3>(snk_roots_, kept_over_1);
-    snakehead::shadow::root<4>(snk_roots_, kept_over_2);
-    snakehead::shadow::root<5>(snk_roots_, kept_over_3);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    bool ended = snakehead::collect_for(0);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::type_attr_name(&snakehead::bool_type),
-                     snakehead::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),
-                     after.collections == after.collections);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    Int kept_over_1 = heap_figures::kept_over(0);  SNK_KEEP(kept_over_1); SNK_CHECK(59);
+    Int kept_over_2 = heap_figures::kept_over(-5);  SNK_KEEP(kept_over_2); SNK_CHECK(59);
+    Int kept_over_3 = heap_figures::kept_over(100);  SNK_KEEP(kept_over_3); SNK_CHECK(59);
+    Int kept_over_4 = heap_figures::kept_over(
+            (
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()));
+            SNK_CHECK(59);
+    py::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);  SNK_CHECK_GC(59);
+    bool ended = py::collect_for(0);  SNK_CHECK_GC(61);
+    py::print(py::type_attr_name(&py::bool_type),
+            py::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),
+            after.collections == after.collections);  SNK_DROP(after); SNK_CHECK_GC(62);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Node::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->next);
+}
+
+SNK_CLASS_TABLES(Node, "Node", "__main__");
 
 }  // namespace snk::heap_figures

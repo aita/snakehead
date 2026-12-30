@@ -103,6 +103,14 @@ let is_str_registration t =
 let record_mark = "// The module's public functions and classes by name, for a host (snakehead/program.hpp)."
 let is_record_definition t = String.starts_with ~prefix:record_mark t
 
+(* The names of a class for dynamic code (Lowering.Dyn_tables), which start with this comment and end with their
+   registration: nothing else names them, so they are the source's or the implementation unit's, and no
+   importer compiles them again. *)
+let is_dynamic_table t = String.starts_with ~prefix:"// the names of class " t && contains t " for dynamic code (snakehead::dyn::ClassTable)"
+let own_table t =
+  let line l = if List.exists (fun prefix -> String.starts_with ~prefix l) [ "inline const "; "inline snakehead::dyn::PickledClass " ] then "static" ^ String.sub l 6 (String.length l - 6) else l in
+  String.concat "\n" (List.map line (String.split_on_char '\n' t))
+
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest
   | d :: rest -> d :: collapse_blanks rest
@@ -248,6 +256,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
   | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
   | DText t when is_descriptor_definition t -> ([], [ d ])
   | DText t when (is_str_registration t || is_record_definition t) -> ([], [ d ])
+  | DText t when is_dynamic_table t -> ([], [ DBlank; DText (own_table t) ])
   | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when is_ffi_declaration t -> ([ d ], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
@@ -262,6 +271,30 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
     ((if hs = [] then [] else [ DNamespace (n, false, hs) ]), if ss = [] then [] else [ DNamespace (n, false, ss) ])
   | DComment _ | DText _ | DStruct _ | DBlank -> ([ d ], [])
 
+(* What the collector and reflection read of the classes, and no line of the program's: a source has it at its end. *)
+let is_table = function
+  | DText t -> not (String.starts_with ~prefix:"template" t) && (is_gc_type_definition t || is_descriptor_definition t || is_str_registration t || is_dynamic_table t)
+  | DFunc f -> f.prefix = "" && String.ends_with ~suffix:"::trace_fields" f.name
+  | _ -> false
+
+let tables_last (ds : decl list) =
+  let inside = List.concat_map (function DNamespace (_, _, ds) -> List.filter is_table ds | _ -> []) ds in
+  if inside = [] then ds
+  else begin
+    (* (one blank line before each class's) *)
+    let spaced = List.concat_map (function DFunc _ as d -> [ DBlank; d; DBlank ] | d -> [ d ]) inside in
+    let tables = [ DBlank; DComment [ "---- The classes' tables: for the collector and for reflection ----" ]; DBlank ] @ spaced in
+    let rec go = function
+      | DNamespace (n, e, ds) :: rest ->
+        let own = List.filter (fun d -> not (is_table d)) ds in
+        if List.exists (function DNamespace _ -> true | _ -> false) rest then
+          (match trim own with [] -> go rest | own -> DNamespace (n, e, own) :: go rest)
+        else DNamespace (n, e, trim (own @ tables)) :: rest
+      | d :: rest -> d :: go rest
+      | [] -> [] in
+    go ds
+  end
+
 (* [f], a module's C++ (its module form), as its header and its source. [header_name] is the
    header's file name; [imports] are the headers of the program's modules it imports, and
    [closure] those of its whole import closure, each after the ones it includes: the source
@@ -274,7 +307,7 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
                         local_includes = ("snakehead/snakehead.hpp" :: f.local_includes) @ imports;
                         decls = List.concat hs } in
   let source = { header = f.header; pragma_once = false; includes = []; local_includes = closure @ [ header_name ];
-                 module_name = None; imports = []; decls = List.concat ss } in
+                 module_name = None; imports = []; decls = tables_last (List.concat ss); names = [] } in
   (header, source)
 
 (* -- the module form: interface and implementation units (COMPILER.md "Build speed", S2) ------ *)
@@ -310,7 +343,7 @@ let rec split_module_decl ~templates d : decl list * decl list =
    imports. *)
 let split_module ?(templates = true) (f : file) : file * file =
   let hs, ss = List.split (List.map (split_module_decl ~templates) f.decls) in
-  ({ f with decls = List.concat hs }, { f with decls = List.concat ss })
+  ({ f with decls = List.concat hs }, { f with decls = tables_last (List.concat ss) })
 
 (* The generated entry point, which includes the first module's header instead of importing
    the modules, after the headers of its import closure ([closure], as [split]'s). *)

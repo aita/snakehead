@@ -1,0 +1,15 @@
+snakehead-interface 1
+module memoryview_cast (memoryview_cast.py)
+imports snakehead_memoryview
+def error(what: str, f: Callable[[], Any]) -> None: may raise ZeroDivisionError, RecursionError, KeyboardInterrupt, NotImplementedError, Exception, UnicodeEncodeError, ValueError; may allocate
+def store(v: memoryview, i: int, x: int) -> int: may raise ValueError, TypeError, ZeroDivisionError, IndexError, RecursionError; may allocate; escapes i, x
+def put(v: memoryview, x: bytes | memoryview) -> int: may raise ValueError, TypeError, ZeroDivisionError, IndexError, RecursionError; may allocate; escapes x
+def kinds(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+def parts(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, Exception, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
+def errors(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate; escapes v
+def stores(a: bytearray) -> None: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError, IndexError, Exception, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes a
+def equal() -> None: may raise ValueError, MemoryError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+def main() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
+def $init() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
+cpp-interface 4b25620e5781bc51d6b06ee3b57c4d07

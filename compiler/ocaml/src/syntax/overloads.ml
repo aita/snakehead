@@ -19,6 +19,8 @@ let is_overload (d : A.expr) = match d.desc with
 (* by module and the place of the implementation: the overloads, in order *)
 let of_methods : (string * A.loc, A.stmt list) Hashtbl.t = Hashtbl.create 8
 
+let single (s : A.stmt) n = Diag.error s.sloc "Single overload definition, multiple required: write %s without @overload, or another one" n
+
 let class_body ~md (body : A.stmt list) =
   let stub (s : A.stmt) = match s.s with A.FunctionDef f when List.exists is_overload f.decorators -> Some f.fname | _ -> None in
   if not (List.exists (fun s -> stub s <> None) body) then body
@@ -40,6 +42,12 @@ let class_body ~md (body : A.stmt list) =
 
 (* The def of the [k]-th overload of [n]: the first keeps the name *)
 let variant k n = if k = 0 then n else Printf.sprintf "$ov%d_%s" k n
+
+(* ... of [n], a def's name: which one it is, and of what *)
+let variant_of n =
+  if not (String.starts_with ~prefix:"$ov" n) then None
+  else Option.bind (String.index_opt n '_') (fun i ->
+      Option.map (fun k -> (k, String.sub n (i + 1) (String.length n - i - 1))) (int_of_string_opt (String.sub n 3 (i - 3))))
 
 (* What goes with [n] where the program reaches it: the defs of its other overloads *)
 let parts n = if n <> "" && n.[0] = '$' then [] else List.init 9 (fun k -> variant (k + 1) n)
@@ -206,6 +214,9 @@ let variants (body : A.stmt list) =
         | s :: rest when (match stub s with Some f -> f.fname = name | None -> false) -> take ((s, Option.get (stub s)) :: acc) rest
         | rest -> (List.rev acc, rest) in
       let stubs, rest = take [] all in
+      (match stubs, rest with
+       | [ (only, _) ], { s = A.FunctionDef g; _ } :: _ when g.fname = name -> single only name
+       | _ -> ());
       match rest with
       | ({ A.s = A.FunctionDef g; _ } as impl) :: after when g.fname = name && (is_generic g || List.exists (fun (_, f) -> is_generic f) stubs) -> (
         match make impl g stubs with

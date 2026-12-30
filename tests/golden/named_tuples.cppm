@@ -20,16 +20,23 @@ export module named_tuples;
 
 import snakehead;
 
+namespace snk::named_tuples {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::named_tuples
+
 export namespace snk::named_tuples {
 
 // L10: class Point(NamedTuple):
 struct Point {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y = 0;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point& snk_h_other) const;
@@ -47,50 +54,49 @@ struct Point {
     bool ge_(const Point& snk_h_other) const;
 
     // L14: def norm1(self) -> int:
-    SNK_SMALL snakehead::Int norm1() const;
+    SNK_SMALL Int norm1() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
-inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<Int, Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Point& o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-                      const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L18: class Person(NamedTuple):
-struct Person : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int age{};
-    snakehead::list<snakehead::str> tags{};
+struct Person : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int age{};
+    list<str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags);
+    void init_(str name, Int age, list<str> tags);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Person* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
-                                                                                                                        o->age,
-                                                                                                                        o->tags}; }
+inline std::tuple<str, Int, list<str>> as_tuple_(const Person* o) {
+         return {o->name, o->age, o->tags}; }
 
 // L24: class Grade(NamedTuple):
-struct Grade : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str subject{};
-    snakehead::Int score{};
+struct Grade : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str subject{};
+    Int score{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str subject, snakehead::Int score);
+    void init_(str subject, Int score);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (tuple order: the first field that differs decides)
     bool lt_(const Grade* snk_h_other) const;
@@ -98,23 +104,22 @@ struct Grade : snakehead::Object {
     // (tuple order: the first field that differs decides)
     bool gt_(const Grade* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
-                                                                                     o->score}; }
-inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<str, Int> as_tuple_(const Grade* o) { return {o->subject, o->score}; }
+inline std::uint64_t hash_key(const Grade* o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Grade* a,
-                      const Grade* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Grade* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L29: @dataclass(frozen=True, order=True)
 // L30: class Marked:
 struct Marked {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     Point at;
-    snakehead::Int rank = 0;
+    Int rank = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Marked& snk_h_other) const;
@@ -131,16 +136,15 @@ struct Marked {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Marked& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
-inline std::int64_t tuple_hash(const Marked& o) { return snakehead::detail::hash_of_fields(o.at,
-                                                                                           o.rank); }
-inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const Marked& o) { return py::hash_fields(o.at, o.rank); }
+inline std::int64_t tuple_hash(const Marked& o) { return py::detail::hash_of_fields(o.at, o.rank); }
+inline bool key_equal(const Marked& a, const Marked& b) { return py::py_eq(a, b); }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-SNK_SMALL Point shift(const Point& p, snakehead::Int dx);
+SNK_SMALL Point shift(const Point& p, Int dx);
 
 // L39: def main() -> None:
 void main();

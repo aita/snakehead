@@ -1,0 +1,6 @@
+tests/infer/deepcopy_by_name.py:6: def N.__init__(self, n: int) -> None
+tests/infer/deepcopy_by_name.py:9: def N.__deepcopy__(self, memo: object) -> N
+tests/infer/deepcopy_by_name.py:13: def N.__copy__(self) -> N
+tests/infer/deepcopy_by_name.py:18: def go(n: int) -> N
+tests/infer/deepcopy_by_name.py:23: def deep(f: Callable[[], N]) -> None
+../../stdlib/copy.py: 80 names without hints: 80 are Any (parameters 28 of 28, results 11 of 11, locals 38 of 38, module variables 3 of 3), 0 hold Any items

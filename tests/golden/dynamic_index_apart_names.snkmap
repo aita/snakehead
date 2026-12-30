@@ -1,0 +1,45 @@
+snakehead-sourcemap 1
+file dynamic_index_apart_names.cppm dynamic_index_apart_names.py
+27 8 class Own(object):
+38 19 class A(object):
+52 27 class B(A):
+file dynamic_index_apart_names.impl.cpp dynamic_index_apart_names.py
+25 20 def __init__(self, k):
+29 21 self.v = [k]
+30 22 self.text = [k]
+31 23 if k < 5:
+32 24 self.late = [k]
+f 26 36 20 __init__
+39 28 def __init__(self, k):
+43 29 self.v = "b"
+44 30 self.text = "t"
+45 31 if k < 5:
+46 32 self.late = "l"
+f 40 49 28 __init__
+52 9 def __getitem__(self, i):
+58 10 if isinstance(i, tuple):
+64 11 return "an int"
+66 12 return "no int"
+f 53 67 9 __getitem__
+70 35 def which(o):
+76 37 case B(v=x):
+85 38 return x
+90 39 return "no B"
+f 71 91 35 which
+94 0 
+113 5 tuple = int
+119 15 own = Own()
+121 16 print(own[1], own[1, 2])
+129 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
+152 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
+169 44 print(A(1).late[0] + 1, B(1).late + "c")
+182 45 try:
+184 46 print(B(7).late)
+l 183 188
+190 48 print(e)
+l 189 192
+f 95 193 1 <module>
+197 0 
+g 255
+g 272
+g 289

@@ -28,8 +28,8 @@ line 29, in asserted: n: [0, 99]; tagged (by a fact)
 line 33, in looped: local i: none; `i = n` on line 33 has none: `n` is a parameter of plain int
 line 35, in looped: i // 2: none (at least 0); `i` has no range
 line 35, in looped: i: none (at least 1); `i` has no range (by a fact)
-line 36, in looped: local k: none (at most 10); `k += 1` on line 38 is in a loop without a bound (a while, or a for over a generator)
-line 38, in looped: k += 1: none (at most 10); `k` has no range
+line 36, in looped: local k: [0, 10]; 64 bits (rule 3)
+line 38, in looped: k += 1: [1, 10]; 64 bits
 line 39, in looped: local m: none; `m = n` on line 39 has none: `n` is a parameter of plain int
 line 41, in looped: m: none (at most 999); `m` has no range (by a fact)
 line 43, in looped: m + 1: none (at most 1000); `m` has no range
@@ -37,7 +37,7 @@ line 43, in looped: m: none (at most 999); `m` has no range (by a fact)
 line 44, in looped: i + k + m: none; `i` has no range
 line 44, in looped: i + k: none (at most 10); `i` has no range
 line 44, in looped: i: none (at most 0); `i` has no range (by a fact)
-line 44, in looped: k: [10, 10]; tagged (by a fact)
+line 44, in looped: k: [10, 10]; 64 bits (by a fact)
 line 48, in dropped: local b: none; `b = a` on line 48 has none: `a` is a parameter of plain int
 line 51, in dropped: local c: none; `c = b * 2` on line 51 has none: `b` has no range
 line 51, in dropped: b * 2: none; `b` has no range

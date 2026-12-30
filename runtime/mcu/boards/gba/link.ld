@@ -21,6 +21,12 @@ SECTIONS
     {
         KEEP(*(.header))
         KEEP(*(.text.reset))
+        /* what of the collector runs at the start, or seldom: not worth the fast RAM */
+        *mini.rt-*.o(.text.*add_arena* .text.*4grow* .text.*set_port* .text.*set_arena* .text.*set_large_arena*
+                     .text.*set_roots_known* .text.*set_test_mode* .text.*set_settings* .text.*set_clock* .text.*root_tracer*
+                     .text.*exclude_range* .text.*figures* .text.*settings* .text.*collect_until* .text.*collect_within*
+                     .text.*7collectEv* .text.*drop_mark* .text.*restart_partial* .text.*now_ns* .text.*next_keeper*
+                     .text.*status_text* .text.*5stats*)
     } > ROM
 
     /* what is worth the fast RAM, before .text takes the rest: 32 bits wide with no wait states,
@@ -61,12 +67,14 @@ SECTIONS
     .init_array : { PROVIDE_HIDDEN(__init_array_start = .); KEEP(*(SORT(.init_array.*))) KEEP(*(.init_array*)) PROVIDE_HIDDEN(__init_array_end = .); } > ROM
     .fini_array : { PROVIDE_HIDDEN(__fini_array_start = .); KEEP(*(SORT(.fini_array.*))) KEEP(*(.fini_array*)) PROVIDE_HIDDEN(__fini_array_end = .); } > ROM
 
-    /* the VM's tables, registers and frames: with them the fast RAM would leave the stack no room */
+    /* the VM's tables, registers and frames, and the bytes objects of one byte (4 KiB): with them the fast RAM would leave
+       the stack no room */
     .slow_data :
     {
         . = ALIGN(8);
         __slow_data_start = .;
         *vm.vm-*.o(.data .data.*)
+        *(.data.*one_bytes*)
         . = ALIGN(8);
         __slow_data_end = .;
     } > EWRAM AT > ROM

@@ -13,46 +13,55 @@ export module eq_asked;
 
 import snakehead;
 
+namespace snk::eq_asked {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional;
+
+}  // namespace snk::eq_asked
+
 export namespace snk::eq_asked {
 
 // L3: class V:
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L7: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V* other);
 
     // L17: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L7: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(V* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(V* a, V* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(V* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(V* a, V* b) { return py::py_eq(a, b); }
 
 inline V* v{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, v);
+    py::trace(tracer, v);
 }
 
 // eq_asked.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_asked.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_asked.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L21: v = V(1) print(v == 1, 1 == v, v != 1, 2 != v, v == 1.5, 1.0 == v, v == True, True == v, v == "a", "a" == v, v != "a", v == None,)
+// L21: v = V(1) print(v == 1, 1 == v, v != 1, 2 != v, v == 1.5, 1.0 == v, v == True, True == v, v
+//         == "a", "a" == v, v != "a", v == None,)
 void snk_h_start();
 
 }  // namespace snk::eq_asked

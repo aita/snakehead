@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file dict_pop_none_calls.cppm dict_pop_none_calls.py
-49 5 class K:
-68 31 def grow() -> None:
-76 38 def empty() -> None:
+53 5 class K:
+72 31 def grow() -> None:
+80 38 def empty() -> None:
 file dict_pop_none_calls.impl.cpp dict_pop_none_calls.py
-33 6 def __init__(self, x: int) -> None:
-35 7 self.x = x
-39 9 def __hash__(self) -> int:
-44 10 print("hash", self.x, end="; ")
-46 11 return 1
-f 40 47 9 __hash__
-50 13 def __eq__(self, other: object) -> bool:
-59 16 print("eq", self.x, other.x, end="; ")
-62 17 if ACT:
-63 18 ACT.pop()()
-67 19 return self.x == other.x
-f 51 68 13 __eq__
-70 31 def grow() -> None:
-75 32 for i in range(10, 20):
-81 33 d[K(i)] = i
-f 71 85 31 grow
-92 38 def empty() -> None:
-97 39 d.clear()
-f 93 98 38 empty
-106 25 def main() -> None:
-118 26 d: dict[K, int] = {}
-122 27 print(d.pop(K(1), None), d.pop(K(1), 5))
-137 28 d = {K(1): 1, K(2): 2, K(3): 3}
-144 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-164 31 def grow() -> None:
-165 35 ACT.append(grow)
-168 36 print(d.pop(K(3), None), len(d))
-181 38 def empty() -> None:
-182 41 ACT.append(empty)
-185 42 print(d.pop(K(15), None), len(d))
-f 107 199 25 main
-202 22 ACT: list[Callable[[], None]] = []
-209 45 main()
-f 203 211 1 <module>
-214 22 ACT: list[Callable[[], None]] = []
+27 6 def __init__(self, x: int) -> None:
+29 7 self.x = x
+33 9 def __hash__(self) -> int:
+37 10 print("hash", self.x, end="; ")
+38 11 return 1
+f 34 39 9 __hash__
+42 13 def __eq__(self, other: object) -> bool:
+47 16 print("eq", self.x, other.x, end="; ")
+48 17 if ACT:
+49 18 ACT.pop()()
+51 19 return self.x == other.x
+f 43 52 13 __eq__
+54 31 def grow() -> None:
+58 32 for i in range(10, 20):
+61 33 d[K(i)] = i
+f 55 64 31 grow
+66 38 def empty() -> None:
+70 39 d.clear()
+f 67 71 38 empty
+74 25 def main() -> None:
+82 26 d: dict[K, int] = {}
+84 27 print(d.pop(K(1), None), d.pop(K(1), 5))
+89 28 d = {K(1): 1, K(2): 2, K(3): 3}
+93 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
+101 31 def grow() -> None:
+103 35 ACT.append(grow)
+105 36 print(d.pop(K(3), None), len(d))
+110 38 def empty() -> None:
+112 41 ACT.append(empty)
+114 42 print(d.pop(K(15), None), len(d))
+f 75 118 25 main
+121 22 ACT: list[Callable[[], None]] = []
+127 45 main()
+f 122 128 1 <module>
+132 22 ACT: list[Callable[[], None]] = []

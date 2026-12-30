@@ -27,6 +27,7 @@ CPython's NULL pointers; tuples built with a helper, and slice assignment and fo
 loops.
 """
 
+import sys
 from collections.abc import Callable, Iterable, Iterator
 from typing import Final
 
@@ -40,6 +41,17 @@ __all__ = [
 
 def _as_tuple[T](*items: T) -> tuple[T, ...]:
     return items
+
+
+def _fits(n: int) -> bool:
+    """Whether a C integer holds n (a Py_ssize_t)."""
+    return -sys.maxsize - 1 <= n <= sys.maxsize
+
+
+def _size(n: int) -> int:
+    if not _fits(n):
+        raise OverflowError("Python int too large to convert to C ssize_t")
+    return n
 
 
 # -- infinite iterators -------------------------------------------------------------------
@@ -81,7 +93,7 @@ def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
         while True:
             yield object
     else:
-        for _ in range(times):
+        for _ in range(_size(times)):
             yield object
 
 
@@ -123,7 +135,7 @@ def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterat
     If "strict" is True, raises a ValueError if the final batch is shorter
     than n.
     """
-    if n < 1:
+    if _size(n) < 1:
         raise ValueError("n must be at least one")
     return _batched(iter(iterable), n, strict)
 
@@ -236,7 +248,7 @@ class _GroupBy[T: Ordered]:
 
     def same_key(self) -> bool:
         """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
-        return self.same or self.tgtkey[0] == self.currkey[0]
+        return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
 
     def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
         while True:
@@ -318,16 +330,16 @@ def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
     start: int | None = None if count == 1 else args[0]
     stop: int | None = args[0] if count == 1 else args[1]
     step: int | None = None if count < 3 else args[2]
-    if stop is not None and stop < 0:
+    if stop is not None and (stop < 0 or not _fits(stop)):
         # CPython 3.14's messages: -1 (its internal "not given") says Stop, the rest say Indices
-        if stop == -1:
+        if stop == -1 or not _fits(stop):
             raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
     first = 0 if start is None else start
     by = 1 if step is None else step
-    if first < 0:
+    if first < 0 or not _fits(first):
         raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-    if by < 1:
+    if by < 1 or not _fits(by):
         raise ValueError("Step for islice() must be a positive integer or None.")
     return _islice(iter(iterable), first, -1 if stop is None else stop, by)
 
@@ -395,11 +407,24 @@ def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
     """Returns a tuple of n independent iterators."""
     if n < 0:
         raise ValueError("n must be >= 0")
-    shared = _TeeData(iter(iterable))
     its: list[Iterator[T]] = []
-    for _ in range(n):
-        its.append(shared.reader())
+    if n > 0:
+        it = iter(iterable)
+        reader = _TeeData(it).reader()
+        # one that tee() gave: copies of it, which leave it where it is
+        copy = _copied(it, reader)
+        its.append(reader if copy is None else copy)
+        for _ in range(n - 1):
+            more = _copied(its[0], reader)
+            if more is not None:
+                its.append(more)
     return _as_tuple(*its)
+
+
+def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+    """A copy of the generator `it`, or None if another function made it than `like` (the
+    compiler calls the runtime's in its place)."""
+    return None
 
 
 class _TeeData[T]:
@@ -410,10 +435,17 @@ class _TeeData[T]:
         self.it = it
         self.values: list[T] = []
         self.done = False
+        self.running = False
 
     def fill(self, i: int) -> bool:
         while len(self.values) <= i and not self.done:
-            got = _take(self.it)
+            if self.running:
+                raise RuntimeError("cannot re-enter the tee iterator")
+            self.running = True
+            try:
+                got = _take(self.it)
+            finally:
+                self.running = False
             if len(got) == 0:
                 self.done = True
             else:
@@ -445,7 +477,7 @@ def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ..
     product('ab', range(3)) --> ('a',0) ('a',1) ('a',2) ('b',0) ('b',1) ('b',2)
     product((0,1), (0,1), (0,1)) --> (0,0,0) (0,0,1) (0,1,0) (0,1,1) (1,0,0) ...
     """
-    if repeat < 0:
+    if _size(repeat) < 0:
         raise ValueError("repeat argument cannot be negative")
     pools: list[list[T]] = []
     for it in iterables:
@@ -474,6 +506,8 @@ def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tup
 
     permutations(range(3), 2) --> (0,1), (0,2), (1,0), (1,2), (2,0), (2,1)
     """
+    if r is not None:
+        _size(r)
     pool = [x for x in iterable]
     n = len(pool)
     k = n if r is None else r
@@ -517,7 +551,7 @@ def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 
     combinations(range(4), 3) --> (0,1,2), (0,1,3), (0,2,3), (1,2,3)
     """
-    if r < 0:
+    if _size(r) < 0:
         raise ValueError("r must be non-negative")
     return _combinations([x for x in iterable], r)
 
@@ -547,7 +581,7 @@ def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[
 
     combinations_with_replacement('ABC', 2) --> ('A','A'), ('A','B'), ('A','C'), ('B','B'), ('B','C'), ('C','C')
     """
-    if r < 0:
+    if _size(r) < 0:
         raise ValueError("r must be non-negative")
     return _combinations_with_replacement([x for x in iterable], r)
 

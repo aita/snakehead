@@ -22,11 +22,14 @@ import os;
 
 namespace snk::os_files {
 
+namespace py = snakehead;
+using py::OSError, py::Object, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,48 +53,44 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_files {
 
-snakehead::str name_of(::snk::os::DirEntry* entry);
-
-}  // namespace snk::os_files
-
-export namespace snk::os_files {
+str name_of(::snk::os::DirEntry* entry);
 
 // L10: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    snakehead::str snk_u_ZuZufspath_Zu();
+    str snk_u_ZuZufspath_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str ROOT{};
+inline str ROOT{};
 
 // L18: def fails(what: str, e: OSError) -> None:
-SNK_SMALL void fails(snakehead::str what, snakehead::OSError* e);
+SNK_SMALL void fails(str what, OSError* e);
 
 // L22: def clear(top: str) -> None:
-void clear(snakehead::str top);
+void clear(str top);
 
 // L37: def put(name: str, text: str) -> str:
-snakehead::str put(snakehead::str name, snakehead::str text);
+str put(str name, str text);
 
 // L84: lambda e:
 struct lambda_closure_0 {
-    snakehead::str operator()(::snk::os::DirEntry* e);
+    str operator()(::snk::os::DirEntry* e);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L84: lambda e:
 struct lambda_closure_1 {
-    snakehead::str operator()(::snk::os::DirEntry* e);
+    str operator()(::snk::os::DirEntry* e);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L44: def directories() -> None:
@@ -99,9 +98,9 @@ void directories();
 
 // L98: lambda e:
 struct lambda_closure_2 {
-    void operator()(snakehead::OSError* e);
+    void operator()(OSError* e);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L88: def walking() -> None:
@@ -117,24 +116,26 @@ void descriptors();
 void environment();
 
 // L164: def name_of(entry: os.DirEntry[str]) -> str:
-SNK_SMALL snakehead::str name_of(::snk::os::DirEntry* entry);
+SNK_SMALL str name_of(::snk::os::DirEntry* entry);
 
 // L168: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
+    py::trace(tracer, ROOT);
 }
 
 // os_files.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_files.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_files.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """os: directories, files by path and by descriptor, stat, links, walk, the environment.""" import errno import os import stat ROOT = "build/os_files.tmp" class Named:
+// L1: """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+//         import errno import os import stat ROOT = "build/os_files.tmp" class Named:
 void snk_h_start();
 
 }  // namespace snk::os_files

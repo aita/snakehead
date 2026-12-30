@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+import ctypes
 import io
 import json
 import os
@@ -34,6 +35,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
@@ -756,6 +758,31 @@ def edge(rng: random.Random, bits: int) -> int:
     return low + rng.randint(0, 5) if rng.random() < 0.5 else high - rng.randint(0, 5)
 
 
+def raise_in(thread: int, what: type[BaseException] | None) -> None:
+    """[what] in [thread] at its next bytecode, as a signal's handler has it (Windows has no SIGALRM); None: no more."""
+    ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(thread), None if what is None else ctypes.py_object(what))
+
+
+limited = False
+
+
+def memory_limit(size: int) -> None:
+    """At most [size] bytes for this process on Windows, which has no setrlimit: a job object of its own."""
+    global limited
+    if sys.platform != "win32" or limited:
+        return
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    job = ctypes.c_void_p(kernel.CreateJobObjectW(None, None))
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION, of 144 bytes: LimitFlags at 16, ProcessMemoryLimit at 112
+    limits = (ctypes.c_uint64 * 18)()
+    limits[2], limits[14] = 0x100, size   # JOB_OBJECT_LIMIT_PROCESS_MEMORY
+    if not kernel.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)) \
+            or not kernel.AssignProcessToJobObject(job, ctypes.c_void_p(kernel.GetCurrentProcess())):
+        raise ctypes.WinError(ctypes.get_last_error())
+    limited = True
+
+
 def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
     """One random program: (its seed, what is wrong with it or "", tests made, operations proven, functions
     whose certificates are not all there)."""
@@ -786,10 +813,15 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
         raise Stop
 
     # an int shifted or a list doubled many times over: the run ends, not this process
+    timer = None
     if resource is not None:
         resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
         signal.signal(signal.SIGALRM, late)
         signal.setitimer(signal.ITIMER_REAL, 2)
+    else:
+        memory_limit(1 << 30)
+        timer = threading.Timer(2, raise_in, (threading.get_ident(), Stop))
+        timer.start()
     try:
         env = tested(source, answers, "program", wraps)
         env.update(run.names(wraps))
@@ -815,7 +847,10 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
         wrong = str(e)
     except Stop:
         pass
-    if resource is not None:
+    if timer is not None:
+        timer.cancel()
+        raise_in(threading.get_ident(), None)
+    else:
         signal.setitimer(signal.ITIMER_REAL, 0)
     made = run.made
     if not wrong and not keep:

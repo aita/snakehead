@@ -7,7 +7,8 @@ and the machine arithmetic they choose.
 Each program has F functions of nested loops, tests that narrow (comparisons, chains, `and`, `or`),
 constants near 2**31, 2**62, 2**63, masks, shifts, // and %, min, max, abs and len, called with values
 near the same limits. It is built with --assert-ranges (a wrong proof is a fatal error naming its
-line) and without, and what it prints must be CPython's. A program that differs is kept in
+line) and without, and what it prints must be CPython's. SNAKEHEAD_TYPED_LOOPS=all has every loop written a second time for ints
+within a bound that can be (compiler/ocaml/src/opt/bounds.ml). A program that differs is kept in
 build/ranges_random, with the first function that differs.
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "ranges_random"
 CONSTANTS = [0, 1, 2, 3, 5, 7, 8, 10, 63, 64, 100, 255, 256, 1000, 65535, 2**31 - 1, 2**31, 2**32 - 1, 2**32, 2**53, 2**61, 2**62 - 1, 2**62,
              2**62 + 1, 2**63 - 1, 2**63, 2**64 - 1, 2**64, 2**70]
-ARGS = [0, 1, -1, 2, 5, -7, 63, 100, 2**31, -(2**31) - 1, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, 2**63, -(2**63), -(2**63) - 1, 2**64, 10**30]
+ARGS = [0, 1, -1, 2, 5, -7, 63, 100, 2**24, 2**24 + 1, -(2**30) - 1, 2**30, 2**31, 2**47, 2**47 + 1, -(2**47), 2**58, 2**61, -(2**61) - 1, -(2**31) - 1, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, 2**63, -(2**63), -(2**63) - 1, 2**64, 10**30]
 
 
 class Gen:
@@ -125,7 +126,17 @@ class Gen:
     def loop(self, ind: int, depth: int) -> None:
         r = self.r
         n = f"i{self.loops}"
-        kind = r.randrange(5)
+        kind = r.randrange(6)
+        if kind == 5:   # a while whose condition changes what it reads
+            self.put(ind, f"{n} = 1")
+            self.put(ind, f"l{n} = [0, 3, {self.const()}, 5, 1, 2, 4]")
+            self.put(ind, f"while l{n}.pop() != 0:")
+            self.counters.append(n)
+            self.block(ind + 1, depth - 1, True)
+            self.put(ind + 1, f"{n} += len(l{n})")
+            self.counters.pop()
+            self.put(ind, f"{self.r.choice(self.locals)} += len(l{n})")
+            return
         if kind == 4:   # a while with a counter of its own, which the body may read
             self.put(ind, f"{n} = {r.choice(['0', '20', '-3', str(2**62 - 5), str(2**63 - 4)])}")
             self.put(ind, f"w{n} = 0")
@@ -206,6 +217,7 @@ def main() -> int:
     ap.add_argument("--no-assert", action="store_true", help="only the build without --assert-ranges")
     args = ap.parse_args()
     require_oracle("ranges_random_test")
+    os.environ["SNAKEHEAD_TYPED_LOOPS"] = "all"
     build = BUILD / f"{args.cc.split('=')[0]}{'-release' if args.release else ''}"
     build.mkdir(parents=True, exist_ok=True)
 

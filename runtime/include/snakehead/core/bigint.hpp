@@ -66,6 +66,10 @@ SNK_OUT snk_word snk_int_from_u64(uint64_t v);
 SNK_OUT snk_word snk_int_from_i128(int64_t hi, uint64_t lo);
 // `size` digits at `text`, each checked to be below `base`: SNK_ERR_TOO_MANY_DIGITS.
 SNK_OUT snk_int_result snk_int_from_digits(const char* text, size_t size, int base, bool negative);
+// int.from_bytes and to_bytes, in time by the size: the bytes from the least significant on (`little`) or from the
+// other end. The second writes the low `size` bytes of a's two's complement: the caller has seen that a fits.
+SNK_OUT snk_int_result snk_int_from_bytes(const char* data, size_t size, bool little, bool is_signed);
+SNK_OUT void snk_int_to_bytes(snk_word a, bool little, char* out, size_t size);
 // SNK_ERR_INFINITY, SNK_ERR_NAN.
 SNK_OUT snk_int_result snk_int_from_double(double x);
 

@@ -3,12 +3,11 @@ file assert_nul_message.cppm assert_nul_message.py
 0 14 main()
 file assert_nul_message.impl.cpp assert_nul_message.py
 0 14 main()
-20 5 def main() -> None:
-26 6 try:
-29 7 assert False, "a\x00b"
-l 27 33
-37 9 print(repr(str(e)))
-47 10 print(len(str(e)))
-l 34 54
-55 6 try:
-f 21 56 5 main
+26 5 def main() -> None:
+30 6 try:
+31 7 assert False, "a\x00b"
+l 31 32
+34 9 print(repr(str(e)))
+37 10 print(len(str(e)))
+l 33 39
+f 27 40 5 main

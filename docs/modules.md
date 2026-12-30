@@ -1,6 +1,9 @@
 # Programs of several modules
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+How a program of several files is put together. In short: give the compiler the first module, and it finds
+what that imports beside it, as CPython does ([tutorial](tutorial.md#2-several-files)). Packages, relative
+imports and `from m import *` work. A module elsewhere is found through `build(paths=[...])` or
+`SNAKEHEADPATH`. The rest of this page is the rules in detail.
 
 A program is its first module, the file given (or a package directory's `__main__.py`, which
 CPython runs as `python -m package`: the package's `__init__.py` runs first, as that command
@@ -20,6 +23,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   are), the first that has the module winning. A module from another directory is named in
   tracebacks and the source map by its path from the program's directory (`../shared/m.py`);
   `tests/modules/shelf` finds `tests/modules/shared/measures.py` so, and CPython on PYTHONPATH.
+- **`import typing as t`**, and `dataclasses`, `enum`, `types` and `collections.abc` (`from collections import abc` too), at
+  a module's top (`tests/cases/module_forms.py`): their names stand for something when compiling, and these modules are
+  no values. `Syntax.Module_forms` imports what the module reads of one (`t.Optional`) by its own name, before the
+  passes that look for the names. So a module that has another `Optional` where `t.Optional` is read is rejected
+  ("give the other one another name"), and so is a read of the module itself (`print(t)`). In dynamic code these modules
+  are values.
 - **`from m import *`** binds what m's `__all__` lists, or else every name of m that does not
   start with `_`: its definitions and what its own imports bind (also `from typing import
   Final` there, repeated in the importing module). A name the star import binds that the module
@@ -77,6 +86,21 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
   types from.
+- **`hasattr(m, "name")`** of a module `m` with a constant name is a bool constant. Of a standard module it says
+  what CPython 3.14's has (`semantic/module_names.ml`, and for Windows `module_names_windows.ml`, written by `tools/module_names.py`), also where Snakehead does not
+  have the name yet. Of the program's own it is True where the module's top always binds the name. A test made of these
+  (with `not`, `and`, `or`) leaves out the branch that never runs, so that one may use names that are not there:
+  `if hasattr(time, "ticks_ms"): t = time.ticks_ms()`. It is a compile error where the answer is not known when
+  compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
+  Windows alone (`os.startfile`), and, compiling on another system than Linux and Windows, the names of `os`, `sys`, `errno`, `mmap`,
+  `subprocess`, `time` and `stat`.
+- In a module's top-level `try: import m ... except ImportError: ...`, such a test may follow the import:
+  `if not hasattr(m, "x"): raise ImportError(...)`. Which way it goes is decided when compiling, and the except clause then
+  stands for the `try`; `m` has run all the same, as in CPython (`tests/modules/importraise`).
+- **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
+  CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
+  name that Snakehead lacks, `from m import x` of a missing `x`, and typed code stay errors. What a dynamic module
+  imports, others may take from it (`from .host import board`), without `as` or `__all__`.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import
@@ -101,7 +125,8 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - **Scopes as Python's.** A parameter, local, comprehension or lambda variable named like an
   imported module hides the module in its scope (`def f(tools: list[int])` after `import
   tools`): the loader follows Python's rule that a name assigned anywhere in a function is its
-  local. A module itself as a value (`print(m)`, `x = m`, `f(m)`) is rejected: its type,
+  local. A module itself as a value (`print(m)`, `x = m`, `f(m)`) is rejected in typed code
+  (dynamic code has an object for it: [differences.md](differences.md)): its type,
   `types.ModuleType`, says nothing of its names, so the subset cannot type it; use `m.name` or
   `import pkg.m as m`.
 
@@ -173,7 +198,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - An annotation types it. Without one, its first assignment does, and a body checked before the initialisation would need the annotation.
     - `X: Final = v` is X inferred from v, and `X: Final[T] = v` is `X: T = v`.
     - Its contents can change (`REGISTRY.append(p)`), and so can its binding: at the top, and in a function that declares it `global`.
-    - A bare `x: int` is rejected: it binds nothing.
+    - A bare `x: int` is the type of a variable that a later statement of the top assigns (`tests/cases/module_var_declared.py`). Where none does it is rejected: it binds nothing.
   - **Who reads it.** Functions and methods of the module, and other modules through `m.x` and `from m import x`.
   - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `snk_h_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
     - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), its assignments and its other statements, in source order.
@@ -205,7 +230,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - The first module's main guard: one that only calls a function (`if __name__ == "__main__": main()`) is the start's call, as before, unless statements of the initialisation follow it: then the call runs where the guard is. One with any other body runs where it is, inside the initialisation (`Ast_walk.main_block`). Another module's main guard does not run.
     - A `with` whose target is a module variable stores the guard's parameter into it first, so the variable keeps the value after the block, as in CPython.
     - What stays rejected at the top: `del` of a name (of an item or a slice it is accepted) and `global` ("this statement at module level is not supported"), a bare `x: int` ("module variable x has no value: give it one"), and an import inside an `if`, loop, `with` or a `try` without an `except ImportError` (with one it is decided when compiling: `Front.decided_imports`).
-    - **A variable the top assigns only on some paths** (in one branch of an `if`, in a loop's body or as its target, in a `try`), then read by a function: a run-time difference resolved as CPython's. Where the top may leave it unassigned when a function reads it (a call at the top after the statement, the main guard's call, or any later call where the top's end does not assign it on every path: `Check.check_init_order`, following Defassign's paths), the variable has a flag, a bool module variable the top sets where it assigns it, and each read from a function tests it (`snakehead::module_var`): not set, CPython's `NameError: name 'S' is not defined` as a fault at the read, or `AttributeError: module 'm' has no attribute 'S'` for another module's (CPython raises ImportError at `from m import S` instead; here the fault is at the read). A variable every path assigns before any call can read it has no flag and costs nothing. A read in the top itself is still checked when compiling ("S may be used before it is assigned"; a compile-time difference: CPython raises NameError there only on the path that runs).
+    - **A variable the top assigns only on some paths** (in one branch of an `if`, in a loop's body or as its target, in a `try`), then read by a function: a run-time difference resolved as CPython's. Where the top may leave it unassigned when a function reads it (a call at the top after the statement, the main guard's call, or any later call where the top's end does not assign it on every path: `Check.check_init_order`, following Defassign's paths), the variable has a flag, a bool module variable the top sets where it assigns it, and each read from a function tests it (`snakehead::module_var`): not set, CPython's `NameError: name 'S' is not defined` as a fault at the read, or `AttributeError: module 'm' has no attribute 'S'` for another module's (CPython raises ImportError at `from m import S` instead; here the fault is at the read). A variable every path assigns before any call can read it has no flag and costs nothing. The optimiser keeps the assignment of a flagged variable in code that never runs (`x: int`, then `if False: x = 3`), whose statement declares the C++ variable and its flag (`Simplify.keeps_variables`). A read in the top itself is still checked when compiling ("S may be used before it is assigned"; a compile-time difference: CPython raises NameError there only on the path that runs).
   - **`global`** (SPEC.md 3.4). `global x` in a function, a method, a generator or a nested function makes `x` the module's variable there: read and assigned where it is (`Check.make_scope`).
     - `x` must be a variable of the function's own module, given a value at the module's top, which types it. A name the top does not assign, a `Final` constant, and a function, class or import are rejected when compiling (`tests/rejects/global_*.py`); CPython would create the global, but it would have no declared type.
     - A call may now rebind a module variable, so a read of one that some function rebinds is not stable against a call: the lowering evaluates it into a temporary where a later call could change it (`Hir.rebound_vars`, `Cpp_shape.stable`), keeping Python's order.

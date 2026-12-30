@@ -1,0 +1,6 @@
+inc: noraise; may allocate: line 6 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+apply: noraise; may allocate: line 9 is a generator, whose call allocates its frame
+must: may raise TypeError; may allocate: line 18 is a generator, whose call allocates its frame
+echo: noraise; may allocate: line 23 is a generator, whose call allocates its frame
+$init: may raise TypeError, StopIteration, ValueError; may allocate: line 32 creates a generator, which allocates its frame
+$start: may raise TypeError, StopIteration, ValueError; may allocate: line 32 calls $init, which creates a generator, which allocates its frame (line 32)

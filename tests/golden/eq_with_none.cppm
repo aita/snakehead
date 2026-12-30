@@ -11,37 +11,44 @@ export module eq_with_none;
 
 import snakehead;
 
+namespace snk::eq_with_none {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::eq_with_none
+
 export namespace snk::eq_with_none {
 
 // L4: @dataclass
 // L5: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: def get(k: int) -> A | None:
-SNK_SMALL A* get(snakehead::Int k);
+SNK_SMALL A* get(Int k);
 
 // L17: def getp(k: int) -> P | None:
-SNK_SMALL P* getp(snakehead::Int k);
+SNK_SMALL P* getp(Int k);
 
 // L21: def main() -> None:
 void main();
@@ -49,7 +56,8 @@ void main();
 // eq_with_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L33: main()

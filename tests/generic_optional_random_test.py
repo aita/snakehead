@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Random generic functions over `T | None`, against CPython.
 
-    python tests/generic_optional_random_test.py [--seeds A:B] [--vm] [--keep DIR]
+    python tests/generic_optional_random_test.py [--seeds A:B] [--vm] [--stress] [--keep DIR]
 
 Each function takes values of its type parameter and stores them where a `T | None` is: a local, a list, a dict, a tuple, a field, a
 variable of a closure; it tests, narrows and reads them back, passes them to other generics, and takes them from next(), a generator and
 `yield from`. The program calls each with T = int | None, C | None, int | str | None, C, int and str, so that T's own None and the None
-of `T | None` meet. Compiled to C++; with --vm on the register VM too.
+of `T | None` meet. Compiled to C++; with --vm on the register VM too; with --stress
+collecting at every safe point, freed cells poisoned (corpus_test.py --stress).
 
 One thing is left out for C | None: a field that was given a T, read back as a T. In C++ that and a C are one type, and a None there is a
 TypeError (SPEC.md 4.3 row 11), where CPython goes on.
@@ -76,6 +77,16 @@ def some[T](x: T, y: T | None) -> Iterator[T | None]:
     yield x
 
 
+def late[T](xs: list[T | None]) -> Iterator[T | None]:
+    last: T | None
+    n = len(xs)
+    last = None
+    for x in xs:
+        yield last
+        last = x if n % 2 else None
+    yield last
+
+
 def shown[T](x: T | None, f: Callable[[T], str]) -> str:
     if x is None:
         return "-"
@@ -104,6 +115,11 @@ class Box[T]:
         old = self.v
         self.v = x
         return old
+
+    def walk(self, xs: list[T | None]) -> Iterator[T | None]:
+        for x in xs:
+            yield x
+            yield self.v
 
     def get_or(self, d: T) -> T:
         if self.v is not None:
@@ -178,6 +194,10 @@ class Body:
              "next(one(b), None)", "f_get()"]
         )
 
+    def a_generator(self) -> str:
+        """One that yields T | None"""
+        return self.r.choice([f"some({self.a_t()}, {self.an_opt()})", "late(xs)", "late(xs[:1])", "box.walk(xs)", f"box.walk([{self.an_opt()}])"])
+
     def block(self, n: int) -> set[str]:
         """The statements of a block; the locals it assigns"""
         before = len(self.lines)
@@ -227,7 +247,7 @@ class Body:
                 self.add(f"pair = ({self.an_opt()}, len(out))")
                 self.add("out.append(str(pair[0] is None))")
             case 15:
-                self.add(f"out.append(str([shown(e, show) for e in some({self.a_t()}, {self.an_opt()})]))")
+                self.add(f"out.append(str([shown(e, show) for e in {self.a_generator()}]))")
             case 16 | 17 | 18:
                 v = r.choice(sorted({"x", "y", "z"} - self.known) or ["w"])
                 if v == "w":
@@ -319,7 +339,7 @@ def program(seed: int) -> str:
     return HEAD + "\n".join(out) + TAIL + "\n".join(calls) + "\n"
 
 
-def check(seed: int, where: Path, vm: bool) -> tuple[str, str]:
+def check(seed: int, where: Path, vm: bool, env: dict[str, str]) -> tuple[str, str]:
     """(same, skipped or FAIL, why)"""
     source = where / f"optional{seed}.py"
     source.write_text(program(seed), encoding="utf-8")
@@ -333,7 +353,7 @@ def check(seed: int, where: Path, vm: bool) -> tuple[str, str]:
         commands.append(["vm", "--run", str(source), "-o", str(source.with_suffix(".shbc"))])
     for command in commands:
         got = subprocess.run(
-            [str(SNAKEHEAD), *command], check=False, capture_output=True, text=True, timeout=600
+            [str(SNAKEHEAD), *command], check=False, capture_output=True, text=True, timeout=600, env=env
         )
         refused = re.search(r"optional\d+\.py:\d+:\d+: error: (.*)", got.stderr)
         if refused and not got.stdout:
@@ -353,14 +373,19 @@ def main() -> int:
     )
     parser.add_argument("--seeds", default="0:20")
     parser.add_argument("--vm", action="store_true", help="on the register VM too")
+    parser.add_argument("--stress", action="store_true", help="collect at every safe point")
     parser.add_argument("--keep", type=Path)
     args = parser.parse_args()
+    env = dict(os.environ)
+    if args.stress:
+        flags = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1"
+        env |= {"SNAKEHEAD_SHADOW_STACK": "check", "SNAKEHEAD_NO_CACHE": "1", "SNAKEHEAD_CLANG_FLAGS": f"{env.get('SNAKEHEAD_CLANG_FLAGS', '')} {flags}".strip()}
     a, b = map(int, args.seeds.split(":"))
     with tempfile.TemporaryDirectory() as tmp:
         where = args.keep or Path(tmp)
         where.mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(os.cpu_count()) as pool:
-            results = list(pool.map(lambda s: check(s, where.resolve(), args.vm), range(a, b)))
+            results = list(pool.map(lambda s: check(s, where.resolve(), args.vm, env), range(a, b)))
     counts = {k: sum(1 for how, _ in results if how == k) for k in ("same", "skipped", "FAIL")}
     for seed, (how, why) in zip(range(a, b), results, strict=True):
         if how != "same":

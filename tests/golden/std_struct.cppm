@@ -13,29 +13,37 @@ export module std_struct;
 import snakehead;
 import struct_;
 
+namespace snk::std_struct {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::std_struct
+
 export namespace snk::std_struct {
 
-inline snakehead::str prefix{};
+inline str prefix{};
 inline bool snk_h_set_prefix{};
-inline snakehead::str codes{};
+inline str codes{};
 inline bool snk_h_set_codes{};
-inline snakehead::str f{};
+inline str f{};
 inline bool snk_h_set_f{};
 inline ::snk::struct_::Struct* s{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, prefix);
-    snakehead::trace(snk_h_tracer, codes);
-    snakehead::trace(snk_h_tracer, f);
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, prefix);
+    py::trace(tracer, codes);
+    py::trace(tracer, f);
+    py::trace(tracer, s);
 }
 
 // std_struct.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_struct.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_struct.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: import struct for prefix in ["", "@", "=", "<", ">", "!"]:

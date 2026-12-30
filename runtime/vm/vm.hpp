@@ -7,13 +7,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 namespace snakehead::vm {
 
 struct Image;
 
 // The version of the images this VM runs, and no other (compiler/ocaml/src/vm/vmgen.ml writes it).
-constexpr std::uint16_t image_version = 32;
+constexpr std::uint16_t image_version = 33;
 
 // Loads an image (its bytes must stay where they are while it is loaded: in flash, or a
 // buffer the caller keeps) and links it to what earlier images defined (the REPL's
@@ -46,6 +47,9 @@ std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
 // exception left it (pending). An exception pending at the call (a cancel) is thrown in where it
 // waits.
 int resume(std::uint64_t gen, std::uint64_t* out);
+// Why the bytes may not be loaded as the module (or the package) `name`, or an empty text: the check of an image
+// from outside the program (docs/design/loading.md, 3), where the VM is built to load modules (else: that it is not).
+std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name);
 // The register file's size in slots (a frame's registers are a window into it).
 std::size_t register_slots();
 

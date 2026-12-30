@@ -1,0 +1,28 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const pi: float
+const e: float
+def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
+def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def acos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def fabs(x: float) -> float: noalloc
+def isfinite(x: float) -> bool: noalloc
+def _bit_length(n: int) -> int: noalloc; escapes n
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface d5af39a30c9d82f413a5e59a7e7a4f42

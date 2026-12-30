@@ -1,0 +1,10 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+collect: may raise ValueError; noalloc
+[gc_long_lists.py]
+Item.__init__: noraise; noalloc
+total: noraise; may allocate: line 13 allocates a list
+nest: may raise IndexError; may allocate: line 23 allocates a list
+main: may raise IndexError, ValueError; may allocate: line 30 calls nest, which allocates a list (line 23)
+$init: may raise IndexError, ValueError; may allocate: line 16 allocates a list
+$start: may raise IndexError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 16)

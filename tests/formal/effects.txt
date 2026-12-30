@@ -1,3 +1,4 @@
+type parameters: 2 instances of generic code, 0 operations on their values
 int ranges: 11 functions verified (0 locals with a range, 30 expressions)
 empty: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 made: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified

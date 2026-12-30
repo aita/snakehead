@@ -1,63 +1,58 @@
 snakehead-sourcemap 1
 file generator_send_type.cppm generator_send_type.py
-24 8 def running_total() -> Generator[int, int, None]:
-48 15 def adder() -> Generator[int, int, None]:
-72 21 def maybe() -> Generator[str, str | None, None]:
-95 30 def plain() -> Iterator[int]:
+32 8 def running_total() -> Generator[int, int, None]:
+57 15 def adder() -> Generator[int, int, None]:
+82 21 def maybe() -> Generator[str, str | None, None]:
+106 30 def plain() -> Iterator[int]:
 file generator_send_type.impl.cpp generator_send_type.py
-38 9 total = 0
-39 10 while True:
-46 11 x = yield total
-60 12 total += x
-c 26 65 8 running_total
-122 16 t = 0
-123 17 while True:
-130 18 t += yield t
-c 110 149 15 adder
-204 22 while True:
-211 23 x = yield "ready"
-221 24 if x is None:
-222 25 print("got None")
-224 27 print("got", x)
-c 192 235 21 maybe
-290 31 yield 1
-301 32 yield 2
-c 277 314 30 plain
-352 35 def main() -> None:
-357 36 g = running_total()
-367 37 print(next(g))
-377 38 print(g.send(3), g.send(4))
-392 39 try:
-395 40 next(g)
-l 393 399
-401 42 print("TypeError from next()")
-l 400 403
-404 39 try:
-405 44 a = adder()
-408 45 print(next(a))
-418 46 print(a.send(5), a.send(6))
-433 47 try:
-436 48 next(a)
-l 434 440
-442 50 print("TypeError from next() in t += yield t")
-l 441 444
-446 47 try:
-449 52 try:
-452 53 for v in running_total():
-458 54 print("loop", v)
-464 53 for v in running_total():
-l 450 465
-467 56 print("TypeError from a for loop")
-l 466 469
-470 52 try:
-471 58 m = maybe()
-474 59 print(next(m))
-485 60 print(m.send("a"))
-498 61 print(next(m))
-509 62 print(m.send(None))
-521 64 for v in plain():
-527 65 print("value", v)
-532 64 for v in plain():
-f 353 533 35 main
-536 68 main()
-f 537 544 1 <module>
+42 9 total = 0
+43 10 while True:
+45 11 x = yield total
+50 12 total += x
+c 33 55 8 running_total
+94 16 t = 0
+95 17 while True:
+97 18 t += yield t
+c 85 107 15 adder
+146 22 while True:
+148 23 x = yield "ready"
+153 24 if x is None:
+154 25 print("got None")
+156 27 print("got", x)
+c 137 162 21 maybe
+202 31 yield 1
+212 32 yield 2
+c 192 224 30 plain
+251 35 def main() -> None:
+255 36 g = running_total()
+262 37 print(next(g))
+265 38 print(g.send(3), g.send(4))
+268 39 try:
+269 40 next(g)
+l 269 270
+271 42 print("TypeError from next()")
+l 271 272
+274 44 a = adder()
+276 45 print(next(a))
+279 46 print(a.send(5), a.send(6))
+282 47 try:
+283 48 next(a)
+l 283 284
+285 50 print("TypeError from next() in t += yield t")
+l 285 286
+289 52 try:
+290 53 for v in running_total():
+293 54 print("loop", v)
+l 290 296
+297 56 print("TypeError from a for loop")
+l 297 298
+300 58 m = maybe()
+303 59 print(next(m))
+306 60 print(m.send("a"))
+310 61 print(next(m))
+313 62 print(m.send(None))
+317 64 for v in plain():
+321 65 print("value", v)
+f 252 324 35 main
+327 68 main()
+f 328 332 1 <module>

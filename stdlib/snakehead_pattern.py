@@ -94,6 +94,11 @@ class Pattern:
         self._pieces: list[Piece] = []
         if fold:
             pattern = pattern.lower()
+        # a pattern of one * and nothing else special: what a name begins and ends with
+        self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
+        before, _, after = pattern.partition("*")
+        self._before = before
+        self._after = after
         none: list[tuple[str, str]] = []
         i = 0
         n = len(pattern)
@@ -125,6 +130,8 @@ class Pattern:
     def matches(self, name: str) -> bool:
         if self._fold:
             name = name.lower()
+        if self._ends:
+            return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
         pieces = self._pieces
         n = len(name)
         m = len(pieces)

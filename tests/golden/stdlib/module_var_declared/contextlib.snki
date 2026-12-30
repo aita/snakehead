@@ -1,0 +1,9 @@
+snakehead-interface 1
+module contextlib (../../stdlib/contextlib.py)
+imports 
+class nullcontext: heap
+  field enter_result: T
+  def __init__(enter_result: T) -> None: noalloc; escapes enter_result
+  def __enter__() -> T: noalloc
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: noalloc
+cpp-interface 393eaef4b4f31e098168062e12ffdc95

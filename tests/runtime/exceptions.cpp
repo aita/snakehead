@@ -301,7 +301,7 @@ Int lib_twice(Int n)
     SNK_LIB_FRAME(Int);
     if (n.value() < 0) {
         raise_text<ValueError>("negative");
-        SNK_PASS
+        SNK_PASS();
     }
     return n + n;
 }
@@ -448,7 +448,14 @@ void fatal_status()
            "a fatal error under run_main exits with status 1");
     expect(status_of([] { fatal(Fatal::memory, "memory (test)"); }) == 1,
            "a fatal error with no entry exits with status 1");
+    // a field that only counts: to the last small int, and not past it
+    expect(status_of([] { (void)counted(bigint::small_max, 1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_max - 255, 256, "C.n"); }) == 1
+               && status_of([] { (void)counted(bigint::small_min, -1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_min + 255, -256, "C.n"); }) == 1,
+           "a counter past 62 bits is a fatal error");
 #endif
+    constexpr std::int64_t most = bigint::small_max, least = bigint::small_min;
+    expect(counted(most - 256, 256, "C.n") == most && counted(least + 256, -256, "C.n") == least && counted(most, 0, "C.n") == most && counted(least, 1, "C.n") == least + 1
+               && counted(most, -1, "C.n") == most - 1, "a counter up to the edge");
 }
 
 }  // namespace
@@ -459,14 +466,14 @@ void fatal_status()
 // (shadow::HeldException, the handled exception it set aside).
 void frames_then_raise(int n)
 {
-    SNK_ROOTS(snakehead::ctx(), Object*);
+    SNK_ROOT_SLOTS(snakehead::ctx(), Object*);
     if (n == 0)
         return raise_kind(FaultKind::IndexError, "deep");
     frames_then_raise(n - 1);
 }
 void frames_then_fatal(int n)
 {
-    SNK_ROOTS(snakehead::ctx(), Object*);
+    SNK_ROOT_SLOTS(snakehead::ctx(), Object*);
     if (n == 0)
         fatal(Fatal::value, "a value the subset cannot represent (test)");
     frames_then_fatal(n - 1);
@@ -475,7 +482,7 @@ void frames_then_fatal(int n)
 void shadow_frames()
 {
     Outcome o = enter([] {
-        SNK_ROOTS(snakehead::ctx(), Object*);
+        SNK_ROOT_SLOTS(snakehead::ctx(), Object*);
         void* const outer = ctx().shadow_frames;
         expect(outer == static_cast<snakehead::shadow::Frame*>(&snk_roots_), "a frame is the head while it is pushed");
         int caught = 0;
@@ -501,7 +508,7 @@ void shadow_frames()
     o = enter([] { frames_then_raise(3); });
     expect(!o && ctx().shadow_frames == nullptr, "an exception that reaches the entry leaves no frame");
     o = enter([] {
-        SNK_ROOTS(snakehead::ctx(), Object*);
+        SNK_ROOT_SLOTS(snakehead::ctx(), Object*);
         try_finally([] { frames_then_fatal(3); }, [] {});
     });
     expect(o.stopped == Fatal::value && ctx().shadow_frames == nullptr, "a fatal error leaves no frame");

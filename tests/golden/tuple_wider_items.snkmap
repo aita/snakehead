@@ -1,0 +1,75 @@
+snakehead-sourcemap 1
+file tuple_wider_items.cppm tuple_wider_items.py
+32 9 class Animal:
+47 17 class Dog(Animal):
+59 23 class Record:
+84 66 def keys(n: int) -> Iterator[tuple[object, ...]]:
+file tuple_wider_items.impl.cpp tuple_wider_items.py
+32 10 def __init__(self, name: str) -> None:
+34 11 self.name = name
+38 13 def sound(self) -> str:
+40 14 return "..."
+44 18 def sound(self) -> str:
+46 19 return "woof"
+69 67 pair = (n, n + 1)
+71 68 yield pair
+c 60 84 66 keys
+111 28 def shown(t: tuple[object, ...]) -> str:
+116 29 out = str(len(t))
+118 30 for x in t:
+119 31 if isinstance(x, bool):
+121 32 out += f" bool {x}"
+123 33 elif isinstance(x, int):
+125 34 out += f" int {x + 1}"
+128 35 elif isinstance(x, str):
+130 36 out += f" str {x!r}"
+133 37 elif isinstance(x, Animal):
+135 38 out += f" {x.sound()}"
+141 39 return out
+f 112 142 28 shown
+145 42 def total(t: tuple[Any, ...]) -> int:
+149 43 n = 0
+150 44 for x in t:
+151 45 if isinstance(x, int):
+153 46 n += x
+157 47 return n
+f 146 158 42 total
+161 50 def sounds(pack: tuple[Animal, ...]) -> list[str]:
+165 51 return [a.sound() for a in pack]
+f 162 172 50 sounds
+175 54 def first(pair: tuple[Animal, object]) -> str:
+179 55 return pair[0].name
+f 176 180 54 first
+183 58 def ints(t: tuple[int | str, ...]) -> int:
+188 59 return sum(1 for x in t if isinstance(x, int))
+f 184 195 58 ints
+198 62 def some(t: tuple[int | None, ...] | None) -> int:
+203 63 return -1 if t is None else sum(1 for x in t if x is not None)
+f 199 219 62 some
+222 71 def wide(n: int) -> tuple[object, ...]:
+226 72 pair = (n, "n")
+227 73 return pair
+f 223 228 71 wide
+231 76 def made() -> tuple[int, int]:
+235 77 print("made")
+236 78 return 5, 6
+f 232 237 76 made
+240 81 ii = (1, 2)
+245 82 mixed = (1, "a", True)
+247 83 rex = Dog("rex")
+248 84 dogs = (rex, Dog("fido"))
+250 85 many: tuple[Dog, ...] = (rex, rex, rex)
+252 86 run: tuple[int, ...] = (4, 5, 6)
+278 87 print(shown(ii), "|", shown(mixed), "|", shown(dogs), "|", shown(run), "|", shown(many), "|", shown(()))
+312 88 print(total(ii), total((1, "a")), total(run), total(made()), shown(made()))
+345 89 print(sounds(dogs), sounds(many), first((rex, 3)), first(dogs))
+371 90 print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
+408 91 record = Record(ii, (3, "x"))
+413 92 key: tuple[object, ...] = mixed
+418 93 print(len(record.key), record.note, len(key), [len(k) for k in keys(3)], shown(wide(7)))
+432 94 held: list[tuple[object, ...]] = []
+434 95 held.append(ii)
+437 96 held.append(run)
+447 97 print([shown(t) for t in held], ii, mixed)
+f 241 457 1 <module>
+461 81 ii = (1, 2)

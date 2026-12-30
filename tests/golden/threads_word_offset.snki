@@ -1,0 +1,7 @@
+snakehead-interface 1
+module threads_word_offset (threads_word_offset.py)
+imports threading struct_
+def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+cpp-interface 65051e66bd37fe2ca682778b7949c48e

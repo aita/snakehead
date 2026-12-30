@@ -1,0 +1,9 @@
+outer: may raise ValueError; may allocate: line 7 makes a function value, which allocates
+g_gen: noraise; may allocate: line 7 is a generator, whose call allocates its frame
+h_gen: may raise ValueError; may allocate: line 11 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 18 calls outer, which makes a function value, which allocates (line 7)
+$start: may raise ValueError; may allocate: line 18 calls $init, which calls outer, which makes a function value, which allocates (line 7)
+lambda (line 9): noraise; noalloc
+g (line 7): noraise; may allocate: line 7 creates a generator, which allocates its frame
+lambda (line 13): noraise; noalloc
+h (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame

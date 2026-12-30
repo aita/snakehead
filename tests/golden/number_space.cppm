@@ -14,19 +14,26 @@ export module number_space;
 
 import snakehead;
 
+namespace snk::number_space {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::number_space
+
 export namespace snk::number_space {
 
 // L5: def as_int(s: str) -> str:
-snakehead::str as_int(snakehead::str s);
+str as_int(str s);
 
 // L12: def as_base(s: str, base: int) -> str:
-snakehead::str as_base(snakehead::str s, snakehead::Int base);
+str as_base(str s, Int base);
 
 // L19: def as_float(s: str) -> str:
-snakehead::str as_float(snakehead::str s);
+str as_float(str s);
 
 // L26: def show(c: str) -> None:
-void show(snakehead::str c);
+void show(str c);
 
 // L34: def main() -> None:
 void main();
@@ -34,7 +41,8 @@ void main();
 // number_space.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (number_space.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_space.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L40: main()

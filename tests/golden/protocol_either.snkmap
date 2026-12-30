@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file protocol_either.cppm protocol_either.py
+126 14 class G:
+137 19 class H:
+152 28 class Held:
+170 41 def one(a: Source[int], b: Source[int], c: bool) -> int:
+175 42 x = a if c else b
+178 43 return x.next() + x.next()
+f 172 181 41 one
+184 46 def two(a: S, b: S, c: bool) -> S:
+188 47 return a if c else b
+f 185 189 46 two
+file protocol_either.impl.cpp protocol_either.py
+20 15 def next(self) -> int:
+22 16 return 1
+26 20 def __init__(self, n: int) -> None:
+28 21 self.n = n
+32 23 def next(self) -> int:
+34 24 self.n += 1
+35 25 return self.n
+39 29 def __init__(self, s: S) -> None:
+41 30 self.s = s
+45 32 def other(self, o: S, c: bool) -> S:
+47 33 return self.s if c else o
+51 36 def pick(c: bool) -> S:
+55 37 s: S = G() if c else H(5)
+57 38 return s
+f 52 58 36 pick
+61 50 def main() -> None:
+68 51 h = H(1)
+70 52 print(pick(True).next(), pick(False).next())
+76 53 print(one(G(), h, True), one(G(), h, False), h.n)
+81 54 print(two(G(), h, True).next(), two(G(), h, False).next(), h.n)
+86 55 held = Held(G())
+89 56 print(held.other(h, True).next(), held.other(h, False).next(), h.n)
+92 57 xs: list[S] = [G() if h.n > 4 else h, h if h.n > 4 else G()]
+97 58 print([x.next() for x in xs])
+f 62 104 50 main
+107 61 main()
+f 108 112 1 <module>

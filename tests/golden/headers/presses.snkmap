@@ -1,133 +1,130 @@
 snakehead-sourcemap 1
 file presses.hpp presses.py
 0 154 main()
-22 38 class Combo(Button):
-36 44 class Plain(Button):
-82 112 f: Callable[[float | list[float], float], float] = total
+26 38 class Combo(Button):
+40 44 class Plain(Button):
+85 112 f: Callable[[float | list[float], float], float] = total
 file presses.cpp presses.py
 0 154 main()
-14 39 def __init__(self, keys: list[str]) -> None:
-19 40 super().__init__("combo", keys, hold=2.0)
-22 41 self.size = len(keys)
-f 15 23 39 __init__
-42 47 def twice(self) -> str:
-50 48 return self.text() * 2
-f 43 61 47 twice
-79 10 def name(i: int) -> str:
-86 11 return "key" + str(i)
-f 80 91 10 name
-94 14 def logged(text: str, log: list[str]) -> str:
-96 15 log.append(text)
-97 16 return text
-101 19 def either(flag: bool) -> str | list[str]:
-106 20 if flag:
-107 21 return "one"
-110 22 return ["two", "three"]
-f 102 112 19 either
-115 25 def grow(xs: list[str], x: str) -> str:
-117 26 xs.append(x)
-118 27 return "g" + x
-122 30 def forward(controls: Controls, *keys: str, pad: str = "") -> str:
-135 31 return controls.button(*keys, "x", pad=pad).text() + controls.button("y", *keys).text() + controls.button(*keys).text()
-f 124 191 30 forward
-194 34 def add_up(*ns: int) -> int:
-200 35 return sum(0, *ns, 2**40)
-f 195 204 34 add_up
-209 52 def level(xs: list[float]) -> float:
-215 54 t = total(xs) + total(0.5, 2.0) + total([1.0, 2.0])
-227 55 if held("space", "w", pad="a") and not held("x", pad=[]):
-237 56 t += 1.0
-240 57 return t
-f 210 241 52 level
-244 60 def buttons() -> None:
-249 61 controls = Controls()
-269 62 print(controls.button("space", "w", pad="a").text())
-291 63 print(controls.button("x", pad=["b", "r2"], mouse="left").text())
-314 64 print(controls.button().text(), controls.button(mouse=["left"]).text(), controls.button("q", pad=[]).text())
-367 65 names = ["up", "down"]
-370 66 print(controls.button(*names, pad=names).text())
-391 67 print(controls.button("first", *names, "last", *[name(i) for i in range(20)]).text())
-432 68 print(controls.button(name(1), name(2), pad=name(3), mouse=[name(4), "m" + name(5)]).text())
-470 69 print(controls.button(pad=either(True), mouse=either(False)).text(), controls.made())
-504 70 pair = ("left", "right")
-508 71 print(controls.button(*pair, "up").text())
-528 72 log: list[str] = []
-531 73 b = controls.button(logged("a", log), logged("b", log), mouse=logged("c", log), pad=[logged("d", log), logged("e", log)])
-554 74 print(b.text(), log)   # evaluated in the order written
-565 75 big = [name(i) for i in range(40)]
-583 76 print(len(controls.button(*big).text()), len(controls.button(pad=big).text()))
-623 77 one = controls.button("x")
-634 78 best = controls.longest(one, controls.button("a long name"), controls.button("y"))
-662 79 print(best.text() if best is not None else "none", controls.longest() is None)
-688 80 print([controls.button(k, pad=k + "!").text() for k in names])
-f 245 769 60 buttons
-772 83 def constructors() -> None:
-783 84 print(Button().text(), Button("jump", "space").text(), Button("run", ["shift", "r"], hold=0.5).text())
-828 85 b = Button("fire", keys=["f"], hold=1.5)
-836 86 print(b.text(), b.hold())
-850 87 combo = Combo(["down", "punch"])
-855 88 print(combo.text(), combo.hold(), combo.size)
-870 89 keys = [name(k) for k in range(2)]
-888 90 print(Plain("p", keys).twice(), Plain(name(3), name(4), hold=1.0).text(), Plain().text())
-f 773 956 83 constructors
-959 93 def numbers() -> None:
-966 94 print(total([1.0, 2.5]), total(4.0), total([1.0], scale=3.0), total([]))
-984 95 print(sum(1), sum(1, 2, 3), sum(0, *[10 * k for k in range(30)]), sum(5, *[1, 2], 3))
-1012 96 print(weigh(i32(1), i32(2), i32(3)), weigh(*[i32(7), i32(8)]))
-1024 97 print(count(True, False, True), count(*[k % 3 == 0 for k in range(10)]))
-1044 98 print(clamp(5), clamp(500), clamp(-5, low=-3), clamp(50, high=10, low=1))
-1060 99 print(level([1.0, 2.0, 3.0]))
-f 960 1064 93 numbers
-1066 112 f: Callable[[float | list[float], float], float] = total
-f 1069 1079 112 <lambda>
-1085 102 def spreads() -> None:
-1090 104 controls = Controls()
-1099 105 print(forward(controls, "a", "b", pad="p"), forward(controls))
-1116 106 print(add_up(1, 2, 3))
-1123 107 names = ["up", "down"]
-1126 108 print(controls.button(*names, grow(names, "z")).text(), names)
-1154 109 print(controls.button("s", *names, pad=grow(names, "y")).text())
-1182 110 print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read after the keywords
-1206 111 print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is passed as itself
-1248 112 f: Callable[[float | list[float], float], float] = total
-1252 113 print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
-f 1086 1264 102 spreads
-1267 116 def errors() -> None:
-1273 117 try:
-1277 118 print(find("a", "", "b"))
-l 1274 1285
-1289 120 print("ValueError:", e)
-l 1286 1298
-1299 117 try:
-1300 121 try:
-1304 122 print(sum(1, 2, 2**70))
-l 1301 1312
-1316 124 print("OverflowError:", e)
-l 1313 1325
-1326 121 try:
-1327 125 try:
-1331 126 print(sum(1, *[2**70, 1]))
-l 1328 1339
-1343 128 print("OverflowError:", e)
-l 1340 1352
-1353 125 try:
-1355 129 print(sum(1, 2**62))
-f 1268 1362 116 errors
-1366 132 def derived() -> None:
-1371 134 c = Controls()
-1372 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
-1400 136 for more in (0, 20):
-1408 137 combos += [Combo(["up"]) for _ in range(more)]
-1461 138 best = c.longest(*combos)
-1467 139 print(best is combos[1], best.text() if best is not None else "none")
-1491 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
-1515 141 print(best.text() if best is not None else "none")
-f 1367 1541 132 derived
-1544 144 def main() -> None:
-1549 145 buttons()
-1552 146 constructors()
-1554 147 numbers()
-1556 148 derived()
-1558 149 spreads()
-1560 150 errors()
-f 1545 1562 144 main
+19 39 def __init__(self, keys: list[str]) -> None:
+23 40 super().__init__("combo", keys, hold=2.0)
+25 41 self.size = len(keys)
+f 20 26 39 __init__
+29 47 def twice(self) -> str:
+34 48 return self.text() * 2
+f 30 38 47 twice
+41 10 def name(i: int) -> str:
+46 11 return "key" + str(i)
+f 42 48 10 name
+51 14 def logged(text: str, log: list[str]) -> str:
+53 15 log.append(text)
+54 16 return text
+58 19 def either(flag: bool) -> str | list[str]:
+62 20 if flag:
+63 21 return "one"
+65 22 return ["two", "three"]
+f 59 66 19 either
+69 25 def grow(xs: list[str], x: str) -> str:
+71 26 xs.append(x)
+72 27 return "g" + x
+76 30 def forward(controls: Controls, *keys: str, pad: str = "") -> str:
+84 31 return controls.button(*keys, "x", pad=pad).text() + controls.button("y", *keys).text() + controls.button(*keys).text()
+f 77 109 30 forward
+112 34 def add_up(*ns: int) -> int:
+117 35 return sum(0, *ns, 2**40)
+f 113 121 34 add_up
+126 52 def level(xs: list[float]) -> float:
+131 54 t = total(xs) + total(0.5, 2.0) + total([1.0, 2.0])
+140 55 if held("space", "w", pad="a") and not held("x", pad=[]):
+148 56 t += 1.0
+151 57 return t
+f 127 152 52 level
+155 60 def buttons() -> None:
+159 61 controls = Controls()
+181 62 print(controls.button("space", "w", pad="a").text())
+191 63 print(controls.button("x", pad=["b", "r2"], mouse="left").text())
+203 64 print(controls.button().text(), controls.button(mouse=["left"]).text(), controls.button("q", pad=[]).text())
+226 65 names = ["up", "down"]
+228 66 print(controls.button(*names, pad=names).text())
+238 67 print(controls.button("first", *names, "last", *[name(i) for i in range(20)]).text())
+258 68 print(controls.button(name(1), name(2), pad=name(3), mouse=[name(4), "m" + name(5)]).text())
+274 69 print(controls.button(pad=either(True), mouse=either(False)).text(), controls.made())
+289 70 pair = ("left", "right")
+291 71 print(controls.button(*pair, "up").text())
+300 72 log: list[str] = []
+303 73 b = controls.button(logged("a", log), logged("b", log), mouse=logged("c", log), pad=[logged("d", log), logged("e", log)])
+315 74 print(b.text(), log)   # evaluated in the order written
+318 75 big = [name(i) for i in range(40)]
+329 76 print(len(controls.button(*big).text()), len(controls.button(pad=big).text()))
+346 77 one = controls.button("x")
+351 78 best = controls.longest(one, controls.button("a long name"), controls.button("y"))
+365 79 print(best.text() if best is not None else "none", controls.longest() is None)
+379 80 print([controls.button(k, pad=k + "!").text() for k in names])
+f 156 399 60 buttons
+402 83 def constructors() -> None:
+413 84 print(Button().text(), Button("jump", "space").text(), Button("run", ["shift", "r"], hold=0.5).text())
+434 85 b = Button("fire", keys=["f"], hold=1.5)
+438 86 print(b.text(), b.hold())
+443 87 combo = Combo(["down", "punch"])
+446 88 print(combo.text(), combo.hold(), combo.size)
+451 89 keys = [name(k) for k in range(2)]
+463 90 print(Plain("p", keys).twice(), Plain(name(3), name(4), hold=1.0).text(), Plain().text())
+f 403 484 83 constructors
+487 93 def numbers() -> None:
+492 94 print(total([1.0, 2.5]), total(4.0), total([1.0], scale=3.0), total([]))
+502 95 print(sum(1), sum(1, 2, 3), sum(0, *[10 * k for k in range(30)]), sum(5, *[1, 2], 3))
+516 96 print(weigh(i32(1), i32(2), i32(3)), weigh(*[i32(7), i32(8)]))
+526 97 print(count(True, False, True), count(*[k % 3 == 0 for k in range(10)]))
+536 98 print(clamp(5), clamp(500), clamp(-5, low=-3), clamp(50, high=10, low=1))
+542 99 print(level([1.0, 2.0, 3.0]))
+f 488 544 93 numbers
+546 112 f: Callable[[float | list[float], float], float] = total
+f 548 556 112 <lambda>
+560 102 def spreads() -> None:
+564 104 controls = Controls()
+573 105 print(forward(controls, "a", "b", pad="p"), forward(controls))
+579 106 print(add_up(1, 2, 3))
+581 107 names = ["up", "down"]
+583 108 print(controls.button(*names, grow(names, "z")).text(), names)
+595 109 print(controls.button("s", *names, pad=grow(names, "y")).text())
+608 110 print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read after the keywords
+620 111 print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is passed as itself
+634 112 f: Callable[[float | list[float], float], float] = total
+636 113 print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
+f 561 642 102 spreads
+645 116 def errors() -> None:
+649 117 try:
+651 118 print(find("a", "", "b"))
+l 650 654
+655 120 print("ValueError:", e)
+l 655 656
+657 121 try:
+659 122 print(sum(1, 2, 2**70))
+l 658 668
+669 124 print("OverflowError:", e)
+l 669 670
+671 125 try:
+673 126 print(sum(1, *[2**70, 1]))
+l 672 682
+683 128 print("OverflowError:", e)
+l 683 684
+686 129 print(sum(1, 2**62))
+f 646 691 116 errors
+695 132 def derived() -> None:
+699 134 c = Controls()
+700 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
+718 136 for more in (0, 20):
+722 137 combos += [Combo(["up"]) for _ in range(more)]
+754 138 best = c.longest(*combos)
+758 139 print(best is combos[1], best.text() if best is not None else "none")
+776 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+788 141 print(best.text() if best is not None else "none")
+f 696 799 132 derived
+802 144 def main() -> None:
+806 145 buttons()
+807 146 constructors()
+808 147 numbers()
+809 148 derived()
+810 149 spreads()
+811 150 errors()
+f 803 812 144 main

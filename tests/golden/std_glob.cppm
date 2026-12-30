@@ -19,11 +19,14 @@ import snakehead;
 
 namespace snk::std_glob {
 
+namespace py = snakehead;
+using py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,17 +50,17 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_glob {
 
-inline snakehead::str ROOT{};
-inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> PATTERNS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str ROOT{};
+inline list<str> NAMES = list<str>::of_object(nullptr);
+inline list<str> PATTERNS = list<str>::of_object(nullptr);
 
 // L15: def write(path: str) -> None:
-void write(snakehead::str path);
+void write(str path);
 
-// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None = None) -> None:
-void show(snakehead::str pattern, bool recursive = false, bool hidden = false,
-          std::variant<snakehead::str, std::monostate> root = std::variant<snakehead::str,
-          std::monostate>{std::in_place_index<1>});
+// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
+//         None) -> None:
+void show(str pattern, bool recursive = false, bool hidden = false,
+        Optional<str> root = Optional<str>{py::nothing});
 
 // L26: def clean() -> None:
 void clean();
@@ -66,20 +69,28 @@ void clean();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, NAMES);
-    snakehead::trace(snk_h_tracer, PATTERNS);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, NAMES);
+    py::trace(tracer, PATTERNS);
 }
 
 // std_glob.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir.""" import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]", "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]", "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]", "[a-cx-z]?"] def write(path: str) -> None:
+// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+//         import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b",
+//         "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\",
+//         "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]",
+//         "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]",
+//         "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]",
+//         "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]",
+//         "[a-cx-z]?"] def write(path: str) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_glob

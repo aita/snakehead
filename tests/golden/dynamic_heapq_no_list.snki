@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_heapq_no_list (dynamic_heapq_no_list.py)
+imports heapq _dyn_heapq
+def attempt(f: Any, _dyn_args: tuple[Any, ...]) -> Any: may raise ValueError, RecursionError; may allocate; escapes f, _dyn_args
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface f051f6b207760fad02ef2190e3746571

@@ -3,6 +3,7 @@
 // modules that imports sqlite3.
 module;
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <cstddef>
 #include <cstdint>

@@ -1,0 +1,6 @@
+maybe: noraise; may allocate: line 11 allocates a str
+last: noraise; noalloc
+Box.pick: noraise; may allocate: line 26 allocates a list
+alone: noraise; noalloc
+$init: noraise; may allocate: line 44 calls maybe, which allocates a str (line 11)
+$start: noraise; may allocate: line 43 calls $init, which calls maybe, which allocates a str (line 11)

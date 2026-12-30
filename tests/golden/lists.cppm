@@ -15,6 +15,12 @@ export module lists;
 
 import snakehead;
 
+namespace snk::lists {
+
+namespace py = snakehead;
+
+}  // namespace snk::lists
+
 export namespace snk::lists {
 
 // L7: def main() -> None:

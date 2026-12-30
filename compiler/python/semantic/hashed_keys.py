@@ -318,7 +318,7 @@ class Text:
 
 class HashedClasses:
     """A dataclass hashed by its fields hashes them as CPython's tuple of them would, which the runtime can do for ints,
-    strs, bools, Enums and objects hashed so themselves (a float's nan CPython finds only as the same object)."""
+    floats, strs, bools, Enums and objects hashed so themselves."""
 
     def __init__(self, p: Program) -> None:
         self.p = p
@@ -355,7 +355,7 @@ class HashedClasses:
     def field(self, t: Ty) -> bool:
         """Whether a field of the type can be hashed; the dataclasses it holds are hashed too."""
         match t:
-            case TInt() | TStr() | TBool() | TEnum():
+            case TInt() | TFloat() | TStr() | TBool() | TEnum():
                 return True
             case TClass(i):
                 k = self.types.cls(i)
@@ -402,7 +402,7 @@ class HashedClasses:
             takes_part = f.in_compare if f.in_hash is None else f.in_hash
             if takes_part and not f.init_var and not self.field(f.ty):
                 what = f"{c.name} is a dict key or set element, hashed by its fields, but its field {f.name}"
-                why = "not supported yet (int, str, bool, Enum and hashable objects are)"
+                why = "not supported yet (int, float, str, bool, Enum and hashable objects are)"
                 place = Loc(f.loc[0], f.loc[1], f.loc[0], f.loc[1])
                 raise SourceError(place, f"{what} is a {ty_name(self.p, f.ty)}: {why}")
         self.mark_compared(TClass(c.index))

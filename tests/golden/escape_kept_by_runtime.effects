@@ -5,8 +5,8 @@ R.__init__: noraise; noalloc
 R.__repr__: noraise; may allocate: line 27 appends to a list, which can allocate
 T.__init__: noraise; noalloc
 T.__str__: noraise; may allocate: line 36 appends to a list, which can allocate
-use: may raise IndexError, KeyError, ValueError; may allocate: line 41 allocates a K object (it escapes: looked up by a __hash__ or an __eq__ that keeps it at line 41)
+use: may raise IndexError, KeyError; may allocate: line 41 allocates a K object (it escapes: looked up by a __hash__ or an __eq__ that keeps it at line 41)
 burn: noraise; may allocate: line 72 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-main: may raise ValueError, IndexError, KeyError; may allocate: line 78 allocates a K object (it escapes: passed to a built-in at line 78)
-$init: may raise ValueError, IndexError, KeyError; may allocate: line 4 allocates a list
-$start: may raise ValueError, IndexError, KeyError; may allocate: line 4 calls $init, which allocates a list (line 4)
+main: may raise IndexError, KeyError; may allocate: line 78 allocates a K object (it escapes: passed to a built-in at line 78)
+$init: may raise IndexError, KeyError; may allocate: line 4 allocates a list
+$start: may raise IndexError, KeyError; may allocate: line 4 calls $init, which allocates a list (line 4)

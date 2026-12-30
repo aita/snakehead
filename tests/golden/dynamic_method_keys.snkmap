@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file dynamic_method_keys.cppm dynamic_method_keys.py
+28 6 class A:
+43 25 class B:
+file dynamic_method_keys.impl.cpp dynamic_method_keys.py
+26 7 def m(self):
+28 8 return 1
+32 10 def n(self):
+34 11 return 2
+38 26 def m(self):
+40 27 return 3
+44 14 def of_class(c, d):
+76 16 c.m == c.m,
+79 17 c.m != c.n,
+82 18 c.m == d.m,
+85 19 {c.m: 1}.get(c.m),
+91 20 c.m in [c.n, c.m],
+95 21 len({c.m, c.n, c.m}),
+103 15 print(
+f 45 105 14 of_class
+108 33 def of_values(xs, ys, o, n):
+143 35 xs.append == xs.append,
+146 36 xs.append == ys.append,
+149 37 {xs.append: 1}.get(xs.append),
+155 38 {o.m: 2}.get(o.m),
+162 34 print(
+168 41 n.bit_length == n.bit_length,
+173 42 (6).bit_length == n.bit_length,
+178 43 len({xs.append, ys.append, xs.append, xs.pop}),
+188 40 print(
+189 41 n.bit_length == n.bit_length,
+190 42 (6).bit_length == n.bit_length,
+191 43 len({xs.append, ys.append, xs.append, xs.pop}),
+f 109 192 33 of_values
+195 30 of_class(A, B)
+216 47 of_values([], [], A(), 5)
+221 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+251 48 print(
+f 196 252 1 <module>
+256 30 of_class(A, B)
+g 295
+296 30 of_class(A, B)
+g 298
+299 30 of_class(A, B)
+g 310
+311 30 of_class(A, B)

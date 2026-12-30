@@ -41,6 +41,27 @@ let in_dir path =
     let d = norm d ^ "/" and p = norm path in
     String.length p > String.length d && String.sub p 0 (String.length d) = d
 
+(* Whether the name [m] is a module's of the standard library, imported or not *)
+let has m =
+  List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
+  || List.exists (fun d ->
+      let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
+      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+
+(* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
+   why that is not known: the table is Linux's, with Windows' own for the modules whose names are the
+   system's (tools/module_names.py, which reads of_the_system). *)
+let of_the_system = [ "os"; "sys"; "errno"; "mmap"; "subprocess"; "time"; "stat" ]
+let windows_only = [ ("os", "startfile"); ("os", "O_BINARY"); ("sys", "getwindowsversion"); ("sys", "winver") ]
+let defines m x =
+  let names = if Sys.win32 && List.mem m of_the_system then Module_names_windows.names else Module_names.names in
+  match List.assoc_opt m names with
+  | None -> Error "its names are not known when compiling"
+  | Some _ when List.mem (m, x) windows_only -> Error (x ^ " is there on Windows alone")
+  | Some _ when List.mem m of_the_system && not (Sys.win32 || Sys.file_exists "/proc/version") ->
+    Error "its names differ between systems, and those of this one are not known when compiling"
+  | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
+
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
@@ -156,7 +177,19 @@ let missing_abstract (c : Hir.cls) =
       Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
               (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
 
-let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+(* The methods that a class leaves out of a Protocol it names among its bases, by the same key: the Protocol's name (Decl.leave_out) *)
+let left_out : (string, string) Hashtbl.t = Hashtbl.create 8
+
+let check_instantiable loc (c : Hir.cls) =
+  let rec whose (k : Hir.cls) n = match Hashtbl.find_opt left_out (abstract_key k n), k.base with
+    | Some p, _ -> Some p
+    | None, Some b -> whose b n
+    | None, None -> None in
+  match unimplemented (match c.origin with Some g -> g | None -> c) with
+  | n :: _ when whose c n <> None ->
+    Syntax.Diag.error loc "%s cannot be made: it has no %s of its own, which the Protocol %s among its bases leaves without a body (as mypy; CPython makes the object, whose %s gives None)"
+      c.cname n (Option.get (whose c n)) n
+  | _ -> Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
 
 (* Whether CPython checks it too: [c] derives from abc.ABC. *)
 let rec checks_abstract (c : Hir.cls) =
@@ -175,6 +208,10 @@ let trivial_abstract_body (body : A.stmt list) =
         msg := m; true
       | _ -> false) body in
   if ok then Some !msg else None
+
+(* Whether it only returns None, as CPython runs it: docstring, `...` and pass *)
+let gives_none (body : A.stmt list) =
+  List.for_all (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true | _ -> false) body
 
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 
@@ -197,7 +234,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap" ]
 let files_allowed = ref true
 
 (* What a build without files finds first: posixpath with the functions that read the string alone. *)

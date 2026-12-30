@@ -1,6 +1,48 @@
 # The language: built-in types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for operators, built-in types and built-in functions. It also says how they are built in C++;
+you can pass over those parts.
+
+## In short
+
+| Supported | Differs or is missing |
+|---|---|
+| `int` of any size, `float`, `bool`, `str`, `bytes`, `bytearray` | |
+| `list`, `tuple`, `dict` (in the order of insertion), `set` | a set is iterated only as `sorted(s)` |
+| comprehensions, f-strings, slices, unpacking | a generator expression only as an argument of `sum`, `max`, `sorted`, `str.join` and the like |
+| the common built-in functions | `eval`, `exec`, `globals`; `str.format` of a template that is not a literal |
+
+<!-- from: examples/builtins_tour.py -->
+```python
+def main() -> None:
+    print(2**100)
+    words = "the cat sat on the mat".split()
+    counts: dict[str, int] = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    print(counts)
+    print(sorted(set(words)))
+    print(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:2])
+    print([(i, w.upper()) for i, w in enumerate(words) if w.endswith("at")])
+    low, *rest = sorted(len(w) for w in words)
+    print(low, rest, f"{sum(rest) / len(rest):.3f}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/builtins_tour.out -->
+```
+1267650600228229401496703205376
+{'the': 2, 'cat': 1, 'sat': 1, 'on': 1, 'mat': 1}
+['cat', 'mat', 'on', 'sat', 'the']
+[('the', 2), ('cat', 1)]
+[(1, 'CAT'), (2, 'SAT'), (5, 'MAT')]
+2 [3, 3, 3, 3, 3] 3.000
+```
+
+What follows is the detail.
 
 ## Operators, assert and comprehensions
 
@@ -66,6 +108,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   put right), and Python's signed one otherwise.
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
 - `abs()` of an int or a float; with `--int 64`, `abs()` of the most negative int wraps to itself.
+- A built-in type called with nothing gives its empty value: `str()`, `int()`, `float()`, `bool()`, `bytes()`, `list()`,
+  `dict()`, `set()`, `tuple()`..., and so does one with its type written, `list[int]()`, `dict[str, int]()`
+  (`tests/cases/empty_constructors.py`).
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError with CPython's message, and
   with `--int 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."
@@ -180,7 +225,7 @@ their fields ([classes.md](classes.md), "Classes").
   the lengths do (`snakehead::list`'s operators, `runtime/include/snakehead/dict.hpp`). The items
   are what a key may give, or lists of those (below), so a list of lists sorts, and `min()` and
   `max()` take lists (`max([a, b])`, `max(a, b)`). A float item is one of the
-  container-comparison warnings (a nan compares by value; "Warnings").
+  container-comparison warnings (a nan is itself by its bits; "Warnings").
   `tests/cases/list_order.py`.
 
 - Slices: `xs[a:b]`, and with a step `xs[a:b:c]`, `xs[::-1]` (bounds and step as CPython's
@@ -200,7 +245,7 @@ their fields ([classes.md](classes.md), "Classes").
   (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
   `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
   nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
-  compares by value (below). This settles SPEC.md 4.3 row 9 (the nan sort).
+  is below. This settles SPEC.md 4.3 row 9 (the nan sort).
 - `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
   each and in order, while the list is empty (CPython empties it during a sort: a key that looks
   at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
@@ -208,12 +253,9 @@ their fields ([classes.md](classes.md), "Classes").
   or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
   struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
   float key sorts in CPython's order (above). A tuple holding a nan, as an element or a key, for
-  `min()` and `max()` too, compares by value with no error (SPEC.md 4.3 row 8, V1): under
-  C++20, `std::pair` and `std::tuple` compare through `<=>`, which stops at the first item that
-  is not equal, an unordered nan included, so their `<` and `==` compare by value (`(nan, 1) <
-  (nan, 2)` is False, as CPython answers for two nan objects; `tests/runtime/nan_by_value.cpp`).
-  Only CPython's identity shortcut (the same nan object equal to itself) is left out, which is
-  8.1 item 13.
+  `min()` and `max()` too, is compared as CPython compares it, the first items that are not the same deciding, and a nan is the
+  same as one of its bits (SPEC.md 4.3 row 8; `snakehead::detail::ordered`, `py_lt`; `tests/cases/nan_order.py`,
+  `tests/runtime/nan_by_value.cpp`). Tuples with no float compare through `std::pair`'s and `std::tuple`'s own operators.
 - `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
@@ -333,7 +375,7 @@ checked then (CPython's ValueError and message).
 
 `bytes` and `bytearray` follow CPython 3.14's behaviour and messages. A `bytes` is an
 immutable heap object laid out as a str is (`snakehead::BytesObject`: its length, then its bytes
-and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one is a null
+and a NUL, so a `char *` of snakehead.ffi can point into it; the empty one is a null
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
@@ -347,12 +389,14 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
 - **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
   CPython's errors (`snakehead::int_to_bytes`). `int.from_bytes(b, byteorder="big", *, signed=False)` of a
-  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`).
+  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`). Of a slice
+  `b[i : i + n]` of a bytes, `n` 1 to 8 and the order a constant, it is one read of the word where the bytes are all there
+  (`Bytes_check.word`; a test that goes where it is proven: design/hir-opt.md), and the call as written elsewhere.
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
   left operand's type), `*` by an int on either side, truth, `hash` of a bytes (CPython's
-  SipHash13 of the bytes, so `hash(b"abc")` equals CPython's under `PYTHONHASHSEED=0`; a bytearray
+  SipHash13 of the bytes, with the process's secret as a str's, below; a bytearray
   is unhashable, an error), `repr`, `str` and `print` (`b'...'`, `bytearray(b'...')`, quotes
   chosen as CPython chooses them), `!r` and `{}` in f-strings, `list(b)`.
 - **bytearray changes**: item assignment (`set()`: an int outside `range(256)` is the ValueError
@@ -425,9 +469,24 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
+**memoryview** of a `bytes`, a `bytearray`, an `mmap` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
+[design/span.md](design/span.md), section 3).
+- Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
+  `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.
+  Results and messages are CPython 3.14's (`tests/cases/memoryview_bytes.py`).
+- Taken where a bytes-like object is: `bytes(v)`, `ba += v`, `ba[a:b] = v`, `b.find(v)`, `int.from_bytes(v)`. That copies the bytes of a
+  bytearray's view.
+- A view of a bytearray follows it when it is resized, where CPython raises `BufferError` ([differences.md](differences.md)).
+- `cast` between bytes and ints of a size (`b B h H i I l L q Q n N`), in one dimension: `v[i]` is an `int`. A view of floats, characters or bools
+  raises `NotImplementedError` (`tests/cases/memoryview_cast.py`).
+- `struct`'s `unpack`, `unpack_from` and `pack_into`: of a view of a `bytes` in place, of a bytearray's view the format's bytes are copied first
+  (`tests/cases/struct_memoryview.py`).
+- A file's `write()` and `readinto()`, `os.write`, `os.pwrite`, `Path.write_bytes`, and the data of `hashlib`, `zlib`, `gzip`, `bz2`, `lzma` and
+  `binascii`: a `bytearray` or a view is taken where a `bytes` is, and copied at the call (`tests/cases/io_memoryview.py`).
+- Not yet: a slice with a step, a view of an `array.array`, `iter_unpack`, and dynamic code.
+
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
-  lends a bytearray's bytes to C without a copy);
+- the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);
 - the other error handlers, codecs other than the three (above);
 - a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
   bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be
@@ -541,18 +600,15 @@ equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant exp
 `set(d)` of a dict sizes the table for its keys first (`set_of_keys`), calling each key's
 `__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
 order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of
-1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes as under `PYTHONHASHSEED=0`
-(Built-in functions), so a set of strs prints in the order CPython gives it then (but where CPython
-builds a set constant anew because one of its strs is interned already, whose order can be another:
-the same elements collide in another turn); CPython's own changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes with a random
+secret, as CPython's (Built-in functions), so a set of strs prints in another order at each run, and printing one warns (`cpython-may-diff`). Under one seed for both it is the order
+CPython gives it (but where CPython builds a set constant anew because one of its strs is interned already, whose order can be another:
+the same elements collide in another turn). A set of plain Enum
 members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
-or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
-compiled code cannot tell; dynamic code and the VM raise it
-where a nan would be stored, and look one up as CPython does in a table that holds none: not found
-(`nan_elements_dynamic.py`). The check is inlined in each dict and set method that takes a key,
-so the fault is reported at the Python line.
+or in a tuple) is found by its bits, as PyPy finds it: CPython finds one only as the same float object, which
+compiled code cannot tell (`snakehead::detail::same_float`; `nan_containers.py`, `nan_containers_dynamic.py`).
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
 `d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
@@ -606,8 +662,9 @@ project file; SPEC.md 5.2 B13–B16).
 
 `==` and `!=` on lists, dicts and tuples compare item by item, on sets by their elements (the
 same size, and each element of one in the other), as CPython compares them
-(`snakehead::py_eq`). A float nan item makes two containers unequal even when CPython finds the same
-float object in both (its identity check), as for dataclass fields.
+(`snakehead::py_eq`). Two items are compared as CPython's identity check and `==` do (`snakehead::item_eq`), a nan
+by its bits: `[x] == [x]` is True of a nan `x`, and so is `[float("nan")] == [float("nan")]`, in PyPy too, where CPython has two objects.
+`in`, `index()`, `count()` and `remove()` take a nan so too.
 
 ## Built-in functions
 
@@ -662,17 +719,16 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   `2 ** 61 - 1` with their sign, floats by their exact value (`hash(2.0) == hash(2)`), infinities
   +-314159, tuples by CPython's xxHash-based combination, frozensets by its shuffled exclusive
   or, a plain Enum member by its name's hash, an IntEnum or StrEnum member by its value's, an
-  object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is a
-  ValueError, `cannot hash a nan` (SPEC.md 4.3 row 7): CPython hashes the float object's
-  identity, which compiled code has not; a nan as a dict key or a set element is `cannot use a
-  nan as a dict key or a set element`.
-  **A str is hashed as CPython hashes it under `PYTHONHASHSEED=0`** (SipHash-1-3 of its code
-  points as CPython stores them, one, two or four bytes each, with a key of zeros): CPython's
-  own key is random per process, so a program printing a str's hash gives another number
-  under CPython each run unless PYTHONHASHSEED is set; Snakehead gives the one fixed answer
-  CPython gives with the seed 0. `tests/corpus_test.py` runs CPython with `PYTHONHASHSEED=0`.
-  These are the hashes `hash()` gives; dicts and sets keep their own (they need only agree
-  with equality, Dicts and sets).
+  object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is
+  made of its bits (SPEC.md 4.3 row 7): CPython hashes the float object's
+  identity, which compiled code has not.
+  **A str and a bytes are hashed as CPython hashes them** (SipHash-1-3, of a str's code
+  points as CPython stores them, one, two or four bytes each), **with a secret that is random for each process**: a
+  program printing a str's hash gives another number each run, here and there. `SNAKEHEAD_HASH_SEED=N` (0 to
+  4294967295) gives the values CPython gives under `PYTHONHASHSEED=N`, and `snakehead build --hash-seed N` builds the
+  seed in ([Options](options.md#the-seed-of-the-hashes)). `tests/corpus_test.py` runs both with the seed 0. A microcontroller's and a WebAssembly build have that seed.
+  These are the hashes `hash()` gives, and sets; a dict of plain keys keeps its own, of another secret, which no
+  program sees ([design/core-tables.md](design/core-tables.md)).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
 - **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
@@ -712,7 +768,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
     (Effects: resuming a map's iterator may raise what its function's type may).
   - `zip()` (`snakehead::zip_iter`) gives tuples of its sources' elements, taken in order, and
     stops at the first source that ends (an element taken before it from an earlier source is
-    dropped, as in CPython); `strict=` is not supported yet. `enumerate()`
+    dropped, as in CPython); `strict=` is for dynamic code
+    alone yet. `enumerate()`
     (`snakehead::enumerate_iter`) gives `(count, element)` pairs, its `start` (positional or
     `start=`) an int. **`for t in enumerate(xs, start)`**, in a loop or a comprehension, makes no
     iterator: it is a loop over `xs` itself (any `for` source: a range, a dict's view, a

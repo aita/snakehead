@@ -1,9 +1,0 @@
-snakehead-interface 1
-module loop_else_print (loop_else_print.py)
-imports io
-def find(xs: list[int], x: int) -> int: may raise IndexError, KeyboardInterrupt, ValueError, RecursionError; noalloc; escapes x
-def first_square_above(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise IndexError, KeyboardInterrupt, ValueError, RecursionError; may allocate
-def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface 2c79dc21dfd356582d9dee99ae5be6fb

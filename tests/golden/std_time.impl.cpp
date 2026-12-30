@@ -19,62 +19,40 @@ import time;
 
 namespace snk::std_time {
 
+namespace py = snakehead;
+using py::Int, py::fn;
+
+constexpr const char* snk_file_ = "std_time.py";
+
 // L8: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_time.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::fn<double()>);
-    double a = snakehead::time::perf_counter();
-    snakehead::shadow::safe_point();
-    snakehead::Int b = snakehead::time::perf_counter_ns();
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    double m = snakehead::time::perf_counter();
-    snakehead::shadow::safe_point();
-    snakehead::Int n = snakehead::time::perf_counter_ns();
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::safe_point();
-    snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.02});
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 8, void);  SNK_ROOTS((Int) b, (Int) n, (Int) ns, (fn<double()>) clock);
+
+    double a = py::time::perf_counter();  SNK_GC();
+    Int b = py::time::perf_counter_ns();  SNK_KEEP(b); SNK_GC();
+    double m = py::time::perf_counter();  SNK_GC();
+    Int n = py::time::perf_counter_ns();  SNK_KEEP(n); SNK_GC();
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});  SNK_CHECK_GC(13);
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(14);
     // L15: print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
-    bool snk_u = snakehead::time::perf_counter() - a >= 0.015;
-    snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::time::perf_counter_ns() - b >= 15000000;
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1);
-    snakehead::shadow::safe_point();
+    bool snk_u = py::time::perf_counter() - a >= 0.015;  SNK_GC();
+    bool snk_u_1 = py::time::perf_counter_ns() - b >= 15000000;  SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_GC();
     // L16: print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
-    bool snk_u_2 = snakehead::time::perf_counter() - m >= 0.015;
-    snakehead::shadow::safe_point();
-    bool snk_u_3 = snakehead::time::perf_counter_ns() >= n;
-    snakehead::shadow::safe_point();
-    bool snk_u_4 = snakehead::time::perf_counter() >= m;
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4);
-    snakehead::shadow::safe_point();
-    double t = snakehead::time::time();
-    snakehead::shadow::safe_point();
-    snakehead::Int ns = snakehead::time::time_ns();
-    snakehead::shadow::root<2>(snk_roots_, ns);
-    snakehead::shadow::safe_point();
+    bool snk_u_2 = py::time::perf_counter() - m >= 0.015;  SNK_GC();
+    bool snk_u_3 = py::time::perf_counter_ns() >= n;  SNK_GC();
+    bool snk_u_4 = py::time::perf_counter() >= m;  SNK_GC();
+    py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
+    double t = py::time::time();  SNK_GC();
+    Int ns = py::time::time_ns();  SNK_KEEP(ns); SNK_GC();
     // L19: print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(ns, value_1), 19);
-    snakehead::print(t > 1.7e9, ns > std::int64_t{1700000000000000000},
-                     snakehead::abs(value_1 / 1e9 - t) < 60.0);
-    snakehead::shadow::safe_point();
-    snakehead::fn<double()> clock = ::snk::time::perf_counter;
-    snakehead::shadow::root<3>(snk_roots_, clock);
-    snakehead::print(clock() >= a);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::to_float(ns, value_1), 19);
+    py::print(t > 1.7e9, ns > std::int64_t{1700000000000000000}, py::abs(value_1 / 1e9 - t) < 60.0);
+            SNK_GC();
+    fn<double()> clock = ::snk::time::perf_counter;  SNK_KEEP(clock);
+    py::print(clock() >= a);  SNK_DROP(clock); SNK_GC();
 }
 
 }  // namespace snk::std_time

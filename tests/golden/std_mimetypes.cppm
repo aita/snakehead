@@ -19,11 +19,13 @@ import snakehead;
 
 namespace snk::std_mimetypes {
 
+namespace py = snakehead;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,10 +55,12 @@ void main();
 // std_mimetypes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes import os def main() -> None:
+// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes
+//         import os def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::std_mimetypes

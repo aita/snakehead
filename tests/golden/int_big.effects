@@ -1,11 +1,11 @@
 [../../stdlib/math.py]
-factorial: may raise ValueError, OverflowError; may allocate: line 678 may make an int outside the small range ([1, 2**63]), a big int, which allocates
-_gcd2: noraise; may allocate: line 684 makes an int that has no range (`def _gcd2(a: int, b: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-gcd: noraise; may allocate: line 692 makes an int that has no range (`_gcd2(g, a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-lcm: may raise ZeroDivisionError; may allocate: line 707 allocates the tuple of *args
+factorial: may raise ValueError, OverflowError; may allocate: line 692 may make an int outside the small range ([1, 2**63]), a big int, which allocates
+_gcd2: noraise; may allocate: line 698 makes an int that has no range (`def _gcd2(a: int, b: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+gcd: noraise; may allocate: line 706 makes an int that has no range (`_gcd2(g, a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lcm: may raise ZeroDivisionError; may allocate: line 721 allocates the tuple of *args
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 723 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError; may allocate: line 753 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 737 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError; may allocate: line 767 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [int_big.py]
 factorial: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

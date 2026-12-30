@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file unhashable_below_hashed.cppm unhashable_below_hashed.py
+28 3 class A:
+39 8 class H:
+52 13 class E(H):
+70 28 class F(H):
+78 32 class G(E):
+file unhashable_below_hashed.impl.cpp unhashable_below_hashed.py
+26 4 def __add__(self, o: int) -> "A":
+28 5 return self
+32 9 def __hash__(self) -> int:
+34 10 return 1
+38 14 def __eq__(self, o: object) -> bool:
+40 15 return True
+44 14 def __eq__(self, o: object) -> bool:
+f 45 51 14 __hash__
+54 33 def __hash__(self) -> int:
+56 34 return 5
+60 18 try:
+70 19 print(len({E(): 1}))
+l 69 73
+74 21 print("no key")
+l 74 75
+76 22 try:
+78 23 print(hash(E()))
+l 77 80
+82 25 print(e)
+l 81 84
+86 37 hs: list[H] = [H(), E(), F(), G()]
+88 38 for h in hs:
+93 39 try:
+95 40 print(hash(h), end=" ")
+99 41 print(len({h}))
+l 94 103
+105 43 print(e)
+l 104 107
+f 61 110 1 <module>
+114 18 try:

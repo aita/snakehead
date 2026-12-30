@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-35 22 class ABC:
-60 30 def abstractmethod[F](funcobj: F, /) -> F:
-62 49 return funcobj
+43 22 class ABC:
+68 30 def abstractmethod[F](funcobj: F, /) -> F:
+70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file std_abc.cppm std_abc.py
 0 62 main()
-20 8 class Shape(ABC):
-38 21 class Square(Shape):
-57 33 class Circle(Shape):
-75 43 class Named(abc.ABC):
-86 48 class Tag(Named):
+27 8 class Shape(ABC):
+45 21 class Square(Shape):
+64 33 class Circle(Shape):
+82 43 class Named(abc.ABC):
+93 48 class Tag(Named):
 file std_abc.impl.cpp std_abc.py
 0 62 main()
-20 10 def area(self) -> float: ...
-f 21 27 10 area
-31 13 def name(self) -> str:
-f 32 40 13 name
-43 17 def describe(self) -> str:
-49 18 return f"{self.name()} of area {self.area():.2f}"
-f 44 56 17 describe
-73 22 def __init__(self, side: float) -> None:
-75 23 self.side = side
-79 25 def area(self) -> float:
-81 26 return self.side * self.side
-85 28 def name(self) -> str:
-87 29 return "square"
-111 36 def area(self) -> float:
-113 37 return 3.14159 * self.r * self.r
-117 39 def name(self) -> str:
-119 40 return "circle"
-137 45 def label(self) -> str: ...
-f 138 144 45 label
-161 49 def label(self) -> str:
-163 50 return "tag"
-180 53 def main() -> None:
-188 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-192 55 for s in shapes:
-197 56 print(s.describe())
-202 57 print(Tag().label())
-205 58 print(isinstance(shapes[0], ABC))
-f 181 208 53 main
+25 10 def area(self) -> float: ...
+f 26 31 10 area
+35 13 def name(self) -> str:
+f 36 43 13 name
+46 17 def describe(self) -> str:
+51 18 return f"{self.name()} of area {self.area():.2f}"
+f 47 54 17 describe
+57 22 def __init__(self, side: float) -> None:
+59 23 self.side = side
+63 25 def area(self) -> float:
+65 26 return self.side * self.side
+69 28 def name(self) -> str:
+71 29 return "square"
+81 36 def area(self) -> float:
+83 37 return 3.14159 * self.r * self.r
+87 39 def name(self) -> str:
+89 40 return "circle"
+93 45 def label(self) -> str: ...
+f 94 99 45 label
+102 49 def label(self) -> str:
+104 50 return "tag"
+108 53 def main() -> None:
+114 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+116 55 for s in shapes:
+118 56 print(s.describe())
+121 57 print(Tag().label())
+122 58 print(isinstance(shapes[0], ABC))
+f 109 123 53 main

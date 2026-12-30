@@ -16,31 +16,41 @@ export module io_large;
 import snakehead;
 import io;
 
+namespace snk::io_large {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::io_large
+
 export namespace snk::io_large {
 
-inline snakehead::str path{};
+inline str path{};
 inline ::snk::io::BufferedWriter* w{};
 inline ::snk::io::BufferedReader* f{};
-inline snakehead::bytes d{};
+inline bytes d{};
 inline ::snk::io::TextIOWrapper* t{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, path);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, f);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, path);
+    py::trace(tracer, w);
+    py::trace(tracer, f);
+    py::trace(tracer, d);
+    py::trace(tracer, t);
 }
 
 // io_large.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_large.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_large.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """A file read whole into its own bytes (io.FileIO._whole), and bytes(n).""" import os os.makedirs("build", exist_ok=True) path = "build/io_large.tmp" with open(path, "wb") as w:
+// L1: """A file read whole into its own bytes (io.FileIO._whole), and bytes(n).""" import os
+//         os.makedirs("build", exist_ok=True) path = "build/io_large.tmp" with open(path, "wb") as
+//         w:
 void snk_h_start();
 
 }  // namespace snk::io_large

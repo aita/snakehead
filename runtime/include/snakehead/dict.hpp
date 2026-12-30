@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // snakehead::dict<K, V> and snakehead::set<T>: handles to tables on the script heap, as
 // list<T> is to a list. Keys and elements are Int, double, str, bool, an Enum, or a tuple of
-// them (a nan raises: key_ok).
+// them (a nan by its bits: detail::same_float).
 //
 // A dict keeps insertion order, as CPython's does, and iterating over one that
 // gains or loses a key faults as CPython raises RuntimeError. A set keeps CPython's table
@@ -39,18 +39,6 @@ class bytes;       // (bytes.hpp; py_eq of a union of the two)
 class bytearray;
 
 namespace detail {
-
-// The type of a V or None (d.get(k)'s), and a V as one
-template <class V>
-struct or_none {
-    using type = std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>;
-    SNAKEHEAD_INLINE static type of(const V& v) { return v; }
-};
-template <class... Ts>
-struct or_none<std::variant<Ts...>> {
-    using type = std::variant<Ts..., std::monostate>;
-    SNAKEHEAD_INLINE static type of(const std::variant<Ts...>& v) { return widen_union<type>(v); }
-};
 
 struct NoValue {
     inline void trace_fields(Tracer&) const {}
@@ -95,7 +83,7 @@ std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t,
 // A key whose hash and equality are the runtime's own: no code of the program runs, and nothing
 // raises.
 template <class K>
-constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>;
+constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str> || std::is_same_v<K, bytes>;
 template <class A, class B>
 constexpr bool plain_key<std::pair<A, B>> = plain_key<A> && plain_key<B>;
 template <class... Ts>
@@ -974,6 +962,22 @@ bool same_key(const K& a, const K& b)
         return false;
 }
 
+// The hash of a dict's key in its table. A dict's order is that of its insertions, so nothing shows this one: an
+// object of a class that hashes by identity has its address here, mixed, where the collector moves nothing. A set's
+// order comes of the hash, and hash() and id() print it: they keep the collector's number (element_hash), which is the
+// same in each run, as an address is not. (Code that shares its tables with the VM hashes as the VM does.)
+template <class K>
+SNAKEHEAD_INLINE std::int64_t place_hash(const K& key)
+{
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_VM_BORDER)
+    if constexpr (requires { hashes_by_identity(key); }) {
+        const std::uint64_t h = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(key)) * 0x9e3779b97f4a7c15ULL;
+        return static_cast<std::int64_t>(h ^ (h >> 32));
+    } else
+#endif
+        return element_hash(key);
+}
+
 // The table under a dict whose keys may run the program's __hash__ and __eq__: CPython 3.14's
 // (Objects/dictobject.c), so that the calls are CPython's. The hash is taken once an operation
 // and kept with the entry, and __eq__ is called only of a key of the same hash that is not the
@@ -1010,7 +1014,7 @@ struct HashedTable {
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
     {
-        const std::int64_t h = element_hash(key);   // (of an empty dict too: a __hash__ runs)
+        const std::int64_t h = place_hash(key);   // (of an empty dict too: a __hash__ runs)
         return raised() ? -1 : find(key, h);
     }
     std::int64_t find(const K& key, std::int64_t h) const
@@ -1072,7 +1076,7 @@ struct HashedTable {
     template <class Lock, class F>
     void locked(const K& key, F&& f, Asked = {})
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (!raised())
             locked_hashed<Lock>(key, static_cast<std::uint64_t>(h), f);
     }
@@ -1157,7 +1161,7 @@ struct HashedTable {
     // Insert or replace (a replaced key keeps its position)
     void insert(const K& key, V value)
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (!raised())
             insert(key, std::move(value), h);
     }
@@ -1178,7 +1182,7 @@ struct HashedTable {
     // exception pending
     std::int64_t find_or_insert(const K& key, V value)
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (raised())
             return -1;
         const std::int64_t at = find(key, h);
@@ -1500,6 +1504,21 @@ public:
         return Int::of_size(static_cast<std::size_t>(o_->table.used));
     }
 
+    // The first entry at i or after it, and i past it: the walk of repr(d), which a change of the dict meanwhile does not end
+    bool entry_from(std::size_t& i, std::pair<K, V>& out) const
+    {
+        const LockedRead hold(o_);
+        const auto& entries = o_->table.entries;
+        while (i < entries.size() && !entries[i].live)
+            ++i;
+        if (i >= entries.size())
+            return false;
+        out.first = entries[i].key;
+        out.second = entries[i].value;
+        ++i;
+        return true;
+    }
+
     // This dict, or, when another thread may change it, a copy as it is now (list::stable).
     dict stable() const
     {
@@ -1536,8 +1555,6 @@ public:
     SNAKEHEAD_INLINE bool item(const K& key, V& out) const { return item_asked({}, key, out); }
     SNAKEHEAD_INLINE bool item_asked([[maybe_unused]] Asked asked, const K& key, V& out) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return false;
         if constexpr (atomic_operations) {
             std::optional<V> v = read(key, asked);
             if (!v) [[unlikely]]
@@ -1556,8 +1573,6 @@ public:
     // d[key] = value
     SNAKEHEAD_INLINE void set(const K& key, V value, [[maybe_unused]] Asked asked = {}) const
     {
-        if (!key_ok(key)) [[unlikely]]
-            return;
         if constexpr (atomic_operations)
             write(key, std::move(value), asked);
         else
@@ -1580,8 +1595,6 @@ public:
             set(key, op(old, x));
             return !failed();
         }
-        if (!lookup_ok(key)) [[unlikely]]
-            return false;
         if constexpr (atomic_operations) {
             if (!detail::plain_key<K> || detail::apart_now()) {
                 bool found = false;
@@ -1610,8 +1623,6 @@ public:
     SNAKEHEAD_INLINE void add_or(const K& key, const V& otherwise, const V& x, [[maybe_unused]] Asked asked = {}) const
         requires(detail::plain_key<K>)
     {
-        if (!key_ok(key)) [[unlikely]]
-            return;
         if constexpr (atomic_operations) {
             const auto published = [&](V v) { return asked.unshared ? detail::only_shaded(v) : stored(o_, v); };
             if (asked.unshared)
@@ -1640,8 +1651,6 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return false;
         if constexpr (atomic_operations)
             return has(key, asked);
         return o_->table.find(key) >= 0;
@@ -1668,8 +1677,6 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise, [[maybe_unused]] Asked asked = {}) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return otherwise;
         if constexpr (atomic_operations)
             return read(key, asked).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
@@ -1679,28 +1686,14 @@ public:
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
     // itself); a value's is a std::variant with std::monostate (as a `T | None` union is), a
     // union's the same variant with it as one member more.
-    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> typename detail::or_none<V>::type
+    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> Optional<V>
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return {};
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(o_->table.entries[static_cast<std::size_t>(at)].value);
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(o_->table.entries[static_cast<std::size_t>(at)].value);
     }
 
     // d.copy(): a new dict with the same entries
@@ -1817,8 +1810,6 @@ public:
     // d.pop(key): a KeyError when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return unfilled<V>();
         if constexpr (atomic_operations) {
             const std::optional<V> v = take_out(key);
             if (!v) [[unlikely]]
@@ -1832,8 +1823,6 @@ public:
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return otherwise;
         if constexpr (atomic_operations)
             return take_out(key).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
@@ -1842,33 +1831,25 @@ public:
     // d.pop(key, None) where V has no None of its own: get_or_none()'s result
     SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return {};
         if constexpr (atomic_operations) {
-            std::optional<V> v = take_out(key);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            const std::optional<V> v = take_out(key);
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : take(at);
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(take(at));
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(take(at));
+    }
+    // d.pop(key) of dynamic code: the value, which may be None, or nothing where the key is absent
+    SNAKEHEAD_INLINE std::optional<V> pop_found(const K& key) const
+    {
+        if constexpr (atomic_operations)
+            return take_out(key);
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
+        return at < 0 ? std::optional<V>() : std::optional<V>(take(at));
     }
 
     // del d[key]: a KeyError when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        if (!lookup_ok(key)) [[unlikely]]
-            return;
         if constexpr (atomic_operations) {
             if (!take_out(key, false)) [[unlikely]]
                 (void)missing(key);
@@ -1900,6 +1881,9 @@ public:
         return unfilled<std::pair<K, V>>();
     }
 
+    // the value of the key taken out, none where it is not there
+    std::optional<V> taken(const K& key) const { return take_out(key, false); }
+
     // the first item removed (functools.lru_cache's oldest); O(1) amortised
     void drop_first() const
     {
@@ -1911,8 +1895,6 @@ public:
     // key's entry, if it is there, made the last (functools.lru_cache in a program with threads: a use)
     void to_end(const K& key) const
     {
-        if (!key_ok(key)) [[unlikely]]
-            return;
         const auto move = [&](std::int64_t at, std::uint64_t h) {
             if (at < 0 || static_cast<std::size_t>(at) + 1 == o_->table.entries.size())
                 return;
@@ -1932,8 +1914,6 @@ public:
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
-        if (!key_ok(key)) [[unlikely]]
-            return otherwise;
         if constexpr (atomic_operations) {
             (void)stored(o_, key);
             (void)stored(o_, otherwise);
@@ -2242,11 +2222,20 @@ Int len(const dict<K, V>& d)
 template <class K, class V>
 std::string to_text(const dict<K, V>& given)
 {
-    const dict<K, V> d = given.stable();
+    const detail::text_guard<K, V> guard(given.object());
+    if (guard.running())
+        return "{...}";
+    const dict<K, V> d = given;   // (itself, with threads too: each step takes one entry under its lock)
     const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
     bool first = true;
-    for (const std::pair<K, V> e : d.items()) {   // (no [key, value]: cl loses the names where a module's template is made within itself)
+    std::size_t at = 0;
+    std::pair<K, V> e{};
+    shadow::Roots<K, V> roots{ctx()};   // (a __repr__ may take the entry out)
+    const shadow::Unlink unlink{ctx(), roots.prev};
+    while (d.entry_from(at, e)) {   // (... or add some, which are shown too)
+        shadow::root<0>(roots, e.first);
+        shadow::root<1>(roots, e.second);
         if (!first)
             out += ", ";
         if (!detail::add_repr(out, e.first))
@@ -2525,8 +2514,6 @@ public:
     // SetTable::locked lets it go while a key's own __eq__ runs.)
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
-        if (!key_ok(item)) [[unlikely]]
-            return false;
         if constexpr (atomic_operations) {
             bool found = false;
             o_->table.locked(item, [&](const typename detail::SetTable<T>::Seek& s, std::int64_t) { found = s.what == s.Found; });
@@ -2537,8 +2524,6 @@ public:
     }
     SNAKEHEAD_INLINE void add(T item) const
     {
-        if (!key_ok(item)) [[unlikely]]
-            return;
         if constexpr (atomic_operations) {
             (void)stored(o_, item);   // (published before the lock is taken)
             o_->table.locked(item, [&](const typename detail::SetTable<T>::Seek& s, std::int64_t h) {
@@ -2556,16 +2541,13 @@ public:
     // s.remove(item): a KeyError when absent
     SNAKEHEAD_INLINE void remove(const T& item) const
     {
-        if (!key_ok(item)) [[unlikely]]
-            return;
         if (!take_out(item) && !o_->table.failed()) [[unlikely]]
             detail::raise_key_of(item);
     }
 
     SNAKEHEAD_INLINE void discard(const T& item) const
     {
-        if (key_ok(item)) [[likely]]
-            (void)take_out(item);
+        (void)take_out(item);
     }
 
     void clear() const
@@ -2590,7 +2572,7 @@ public:
     {
         std::vector<T> items;
         each_([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
+        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
@@ -2797,6 +2779,9 @@ std::string to_text(const set<T>& s)
 {
     if (s.size() == 0)
         return "set()";
+    const detail::text_guard<T> guard(s.object());
+    if (guard.running())
+        return "set(...)";
     std::string out = "{";
     bool first = true, whole = true;
     s.each_([&](const T& item) {
@@ -3024,12 +3009,14 @@ template <class K, class V>
 bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
 template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
+// The same of two items of a container (or of a dict's values), where one nan equals itself, in a union or beside a None
+// too; py_eq of two floats is their ==.
+template <class T>
+bool item_eq(const T& a, const T& b);
 
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    if (!lookup_ok(kv.first)) [[unlikely]]
-        return false;
     if constexpr (atomic_operations) {
         std::optional<V> v;
         o_->table.template locked<Locked>(kv.first, [&](std::int64_t at, std::uint64_t) {
@@ -3039,10 +3026,10 @@ bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
         if (!v)
             return false;
         const shadow::Kept<V> kept(*v);
-        return py_eq(*v, kv.second);
+        return item_eq(*v, kv.second);
     }
     const std::int64_t at = o_->table.find(kv.first);
-    return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
+    return at >= 0 && item_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
 }
 template <class... Ts>
 bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
@@ -3100,6 +3087,8 @@ bool key_equal(T* a, T* b)
 
 // The values of a Protocol are compared as the objects they were made from: two values of one object are not one
 // (each store as a Protocol makes a wrapper).
+template <class T>
+bool objects_eq(T* a, T* b);
 namespace detail {
 template <class T>
 concept protocol_value = requires(const T* p, Object* o) { p->snk_equal_(o, false); };
@@ -3116,7 +3105,7 @@ int object_equal(T* obj, Object* y, bool right)
     } else if constexpr (detail::object_has_eq<T>) {
         if (y == nullptr || is<T>(y)) {
             T* const other = static_cast<T*>(y);
-            return right ? py_eq(other, obj) : py_eq(obj, other);
+            return right ? objects_eq(other, obj) : objects_eq(obj, other);
         }
         if constexpr (!requires { obj->eq_(obj); } && requires { obj->eq_(box(obj)); }) {   // (it takes any object)
             Asking asking;
@@ -3138,12 +3127,14 @@ bool protocol_values_eq(T* a, T* b)
     return y != nullptr && b->snk_equal_(x, true) > 0;
 }
 
+// a == b of two objects, or None: the class's __eq__, asked of one object and itself too. (A container, a tuple among
+// them, asks whether the two are one object first: py_eq.)
 template <class T>
-bool py_eq(T* a, T* b)
+bool objects_eq(T* a, T* b)
 {
     if constexpr (detail::protocol_value<T>)
         return protocol_values_eq(a, b);
-    if (a == b)
+    if (a == nullptr && b == nullptr)
         return true;
     if (a == nullptr || b == nullptr) {
         // None and an object, on either side: CPython calls the object's __eq__ with None
@@ -3164,7 +3155,7 @@ bool py_eq(T* a, T* b)
         else if constexpr (requires { x->eq_(box(y)); })
             return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
         else
-            return false;
+            return x == y;
     };
     // b's method first where its class is a proper subclass of a's, in a class with subclasses
     // and an __eq__ of its own (the compiler marks it: Decls.reflects_marker). The
@@ -3175,6 +3166,29 @@ bool py_eq(T* a, T* b)
         if (reflected_first(a, b))
             return eq(b, a);
     return eq(a, b);
+}
+
+template <class T>
+bool objects_eq(const member<T>& a, const member<T>& b)
+{
+    return objects_eq(static_cast<T*>(a), static_cast<T*>(b));
+}
+// (held differently, or of a class and one it derives from: as py_eq below)
+template <class A, class B>
+    requires (!std::is_same_v<A, B>)
+bool objects_eq(const A& a, const B& b)
+{
+    using X = decltype(detail::raw_object(a));
+    using Y = decltype(detail::raw_object(b));
+    if constexpr (std::is_convertible_v<X, Y>)
+        return objects_eq(static_cast<Y>(detail::raw_object(a)), detail::raw_object(b));
+    else
+        return objects_eq(detail::raw_object(a), static_cast<X>(detail::raw_object(b)));
+}
+template <class T>
+bool py_eq(T* a, T* b)
+{
+    return a == b || objects_eq(a, b);
 }
 
 // the same of two operands held differently (a local's pointer and a field's member<T>), or of a
@@ -3211,7 +3225,10 @@ bool py_eq(const list<T>& given_a, const list<T>& given_b)
         if (!x || !y)
             return !x && !y;
         const detail::KeptItem<T> kept_x(*x), kept_y(*y);
-        if (!py_eq(*x, *y))
+        if constexpr (std::is_floating_point_v<T>)
+            if (*x == *y) [[likely]]   // (what most pairs are, asked first)
+                continue;
+        if (!item_eq(*x, *y))
             return false;
     }
 }
@@ -3225,8 +3242,7 @@ bool py_eq(const tuple_of<T>& a, const tuple_of<T>& b)
 
 // < <= > >= of two lists (two tuple[T, ...]s: a tuple_of is a list) as CPython's list_richcompare
 // orders them: the first position whose items are not equal decides, by the operator on those
-// items; when one list is a prefix of the other, the lengths do. (CPython's identity test before
-// == is not made: a float nan item compares by value, SPEC.md 4.3 row 8a.)
+// items; when one list is a prefix of the other, the lengths do.
 namespace detail {
 enum class ListOrder { Lt, Le, Gt, Ge };
 template <class T>
@@ -3241,7 +3257,7 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
         if (!at_a || !at_b)
             break;
         const KeptItem<T> kept_x(*at_a), kept_y(*at_b);
-        if (!py_eq(*at_a, *at_b)) {
+        if (!item_eq(*at_a, *at_b)) {
             if (!hashes_on<T>()) [[unlikely]]
                 return false;
             break;
@@ -3259,10 +3275,10 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
     const T &x = *at_a, &y = *at_b;
     const KeptItem<T> kept_x(x), kept_y(y);
     switch (op) {
-    case ListOrder::Lt: return x < y;
-    case ListOrder::Le: return x <= y;
-    case ListOrder::Gt: return x > y;
-    case ListOrder::Ge: return x >= y;
+    case ListOrder::Lt: return py_lt(x, y);
+    case ListOrder::Le: return py_le(x, y);
+    case ListOrder::Gt: return py_gt(x, y);
+    case ListOrder::Ge: return py_ge(x, y);
     }
     return false;
 }
@@ -3307,7 +3323,7 @@ bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
             if (!other)
                 return false;
             const detail::KeptItem<V> kept_other(*other);
-            if (!py_eq(e->value, *other))
+            if (!item_eq(e->value, *other))
                 return false;
         }
         return true;
@@ -3324,7 +3340,7 @@ bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
             at = b.object()->table.find(key);
         else
             at = b.object()->table.find(key, of_a.entries[i].hash);
-        if (at < 0 || !py_eq(value, V(b.object()->table.entries[static_cast<std::size_t>(at)].value)))
+        if (at < 0 || !item_eq(value, V(b.object()->table.entries[static_cast<std::size_t>(at)].value)))
             return false;
     }
     return true;
@@ -3333,14 +3349,14 @@ bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
 template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b)
 {
-    return py_eq(a.first, b.first) && py_eq(a.second, b.second);
+    return item_eq(a.first, b.first) && item_eq(a.second, b.second);
 }
 
 template <class... Ts>
 bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
 {
     return [&]<std::size_t... I>(std::index_sequence<I...>) {
-        return (py_eq(std::get<I>(a), std::get<I>(b)) && ...);
+        return (item_eq(std::get<I>(a), std::get<I>(b)) && ...);
     }(std::index_sequence_for<Ts...>{});
 }
 
@@ -3350,13 +3366,13 @@ bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
 template <class A>
 bool py_contains(const std::pair<A, A>& t, std::type_identity_t<A> x)
 {
-    return py_eq(t.first, x) || (detail::hashes_on<A>() && py_eq(t.second, x));
+    return item_eq(t.first, x) || (detail::hashes_on<A>() && item_eq(t.second, x));
 }
 
 template <class A, class... Ts>
 bool py_contains(const std::tuple<A, Ts...>& t, std::type_identity_t<A> x)
 {
-    return std::apply([&](const auto&... e) { return (false || ... || (detail::hashes_on<A>() && py_eq(e, x))); }, t);
+    return std::apply([&](const auto&... e) { return (false || ... || (detail::hashes_on<A>() && item_eq(e, x))); }, t);
 }
 
 // sets: the same size, and each element of one in the other (by its hash and equality)
@@ -3413,6 +3429,26 @@ bool py_eq(const T& a, const T& b)
         return a == b;
 }
 
+template <class T>
+bool param_same(const T& a, const T& b)
+{
+    return py_eq(a, b);
+}
+
+template <class T>
+bool item_eq(const T& a, const T& b)
+{
+    if constexpr (std::is_floating_point_v<T>)
+        return detail::same_float(a, b);
+    else if constexpr (std::is_same_v<T, std::optional<double>>)
+        return a && b ? detail::same_float(*a, *b) : a.has_value() == b.has_value();
+    else if constexpr (detail::union_with_float<T>) {
+        const double *x = std::get_if<double>(&a), *y = std::get_if<double>(&b);
+        return x != nullptr && y != nullptr ? detail::same_float(*x, *y) : py_eq(a, b);
+    } else
+        return py_eq(a, b);
+}
+
 namespace detail {
 // The first position from i on whose element equals x, or -1. The element is kept while its __eq__ runs,
 // which may give the list to another thread.
@@ -3424,7 +3460,7 @@ std::int64_t first_equal(const list<T>& xs, std::int64_t i, const T& x)
         if (!at)
             return -1;
         const KeptItem<T> kept(*at);
-        const bool same = py_eq(*at, x);
+        const bool same = item_eq(*at, x);
         if (!hashes_on<T>()) [[unlikely]]   // (its __eq__ raised)
             return -1;
         if (same)
@@ -3488,7 +3524,7 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
         }
     } else {
         for (std::int64_t i = 0; i < xs.size().value() && detail::hashes_on<T>(); i++)
-            if (py_eq(xs.unchecked(i), x) && detail::hashes_on<T>())
+            if (item_eq(xs.unchecked(i), x) && detail::hashes_on<T>())
                 return xs.erase_at(i);
     }
     if (!raised())

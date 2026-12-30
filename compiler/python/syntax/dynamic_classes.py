@@ -11,9 +11,11 @@ the module's statements and gives them.
 from __future__ import annotations
 
 from syntax.ast_map import Mapper, map_block
-from syntax.ast_names import Names, add_all, pattern_names
-from syntax.ast_walk import blocks, children, own_exprs, target_names
+from syntax.ast_names import Names, add_all, assigned_names
+from syntax.ast_walk import children, target_names
 from syntax.ctxmgr import is_doc
+from syntax.dynamic_enums import FlagsByName, is_made
+from syntax.dynamic_forms import Bound
 from syntax.made import CLASS_ATTR, DEFAULT, made
 from syntax.pyast import (
     NO_LOC,
@@ -23,11 +25,11 @@ from syntax.pyast import (
     Arguments,
     Assign,
     Attribute,
-    AugAssign,
     BinOp,
     Call,
     ClassDef,
     Compare,
+    Comprehension,
     Constant,
     Dict,
     DictComp,
@@ -47,9 +49,7 @@ from syntax.pyast import (
     List,
     ListComp,
     Loc,
-    Match,
     Name,
-    NamedExpr,
     Return,
     Set,
     SetComp,
@@ -64,6 +64,7 @@ from syntax.pyast import (
     UnaryOp,
     While,
     With,
+    YieldFrom,
     name_expr,
 )
 
@@ -82,8 +83,34 @@ BUILT_INS = (
     "abs all any bin callable chr divmod getattr hasattr hash hex id isinstance iter len max min next oct ord pow print "
     "repr round setattr sorted sum"
 ).split(" ")
+# those that are types, each by a value of its own
+TYPES = "tuple list dict str int float bool".split(" ")
+# what `max = max` is asked of (own_built_ins)
+OWN_BUILT_INS = (
+    "abs all any ascii bin bool bytearray bytes callable chr dict dir divmod enumerate filter float format frozenset getattr "
+    "hasattr hash hex id input int isinstance issubclass iter len list map max min next object oct open ord pow print range "
+    "repr reversed round set setattr slice sorted str sum tuple type vars zip"
+).split(" ")
+# the special methods that may be given as a class attribute, by how many parameters each has after self; and those that may not
+SPECIAL = [
+    (
+        "str repr len hash bool iter next enter neg pos invert abs int float index reversed trunc floor ceil bytes fspath"
+    ).split(" "),
+    "eq ne lt le gt ge contains getitem delitem format divmod rdivmod".split(" "),
+    ["setitem"],
+    ["exit"],
+]
+BINARY = "add sub mul matmul truediv floordiv mod pow lshift rshift and or xor".split(" ")
+NOT_GIVEN = (
+    "init new post_init getattr getattribute setattr delattr del init_subclass set_name class_getitem get set delete round "
+    "missing copy deepcopy"
+).split(" ")
 BIND_NAME = "_dyn_bind"
 BIND_KEYWORD = "<bind>"
+DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
+FROM_NAME = "<yield from>"
+VARS_NAME = "_dyn_vars_of"  # vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict
+VARS_SORTED_NAME = "_dyn_vars_to_sort"
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -238,6 +265,44 @@ def made_tuple(s: Stmt, makers: Names) -> Stmt:
             return s
 
 
+def is_body(s: Stmt) -> bool:
+    """Not `__slots__ = ()` or `pass`"""
+    match s.s:
+        case Assign([Expr(e=Name("__slots__"))], Expr(e=Tuple([]) | List([]))) | Simple("Pass"):
+            return False
+        case _:
+            return True
+
+
+def derived_tuple(s: Stmt, makers: Names) -> Stmt:
+    """class P(namedtuple("P", "x y")): the fields and its own body in one class; P = namedtuple(...) as made_tuple."""
+    match s.s:
+        case ClassDef(name, [Expr(e=Call(f, args, kws), loc=loc)], keywords, body, decorators, params) if (
+            len(args) > 0 and makes_tuple(f, makers)
+        ):
+            named = Expr(Constant("str", name.encode("utf-8")), loc)
+            call = Expr(Call(f, [named] + args[1:], kws), loc)
+            made = made_tuple(Stmt(Assign([name_expr(name, loc)], call), s.loc), makers)
+            match made.s:
+                case ClassDef(bases=bases, body=given):
+                    fields: list[Stmt] = []
+                    for i, b in enumerate([b for b in given if is_body(b)]):
+                        at = b.loc
+                        fields.append(Stmt(b.s, Loc(at.line, at.col + i + 1, at.end_line, at.end_col)))
+                    own = [b for b in body if is_body(b)]
+                    if len(own) == 0 and len(fields) == 0:
+                        own = given
+                    elif len(own) > 0 and is_doc(own[0]):
+                        own = [own[0]] + fields + own[1:]
+                    else:
+                        own = fields + own
+                    return Stmt(ClassDef(name, bases, keywords, own, decorators, params), s.loc)
+                case _:
+                    return s
+        case _:
+            return made_tuple(s, makers)
+
+
 def tuple_members(c: ClassDef, fields: list[tuple[str, Expr]], loc: Loc) -> list[Stmt]:
     """What a NamedTuple's class gets beside its own: _fields, _make and, where a field may be anything, __repr__."""
     m = At(loc)
@@ -294,7 +359,7 @@ def named_tuples(ss: list[Stmt]) -> tuple[list[Stmt], bool]:
     out: list[Stmt] = []
     any_made = False
     for given in body:
-        s = made_tuple(given, makers)
+        s = derived_tuple(given, makers)
         match s.s:
             case ClassDef(name, [Expr(e=Name(base)) as b], keywords, inside, decorators, params) as c if (
                 base == MADE_BASE or (typed and base == "NamedTuple")
@@ -323,6 +388,86 @@ def tuple_fields(ss: list[Stmt]) -> list[tuple[str, Expr]]:
 
 
 # -- Enums --------------------------------------------------------------------------------------------------------------
+
+
+MADE_AUTO = "<auto>"  # MADE_AUTO(start): the value of a member that a call names without one
+
+
+def bad_enum(at: Loc) -> SourceError:
+    what = "an Enum made by a call takes the name it is assigned to and its members' names, both written here, and start="
+    return SourceError(at, what)
+
+
+def only_literals(x: Expr) -> bool:
+    match x.e:
+        case Constant():
+            return True
+        case UnaryOp(_, y):
+            return only_literals(y)
+        case Tuple(xs) | List(xs):
+            return all(only_literals(y) for y in xs)
+        case _:
+            return False
+
+
+def is_member_name(n: str) -> bool:
+    if n == "" or n == "mro" or n.startswith("__") or n[0] in "0123456789" or (n[0] == "_" and n[-1] == "_"):
+        return False
+    return all(c == "_" or ord(c) >= 128 or (c.isalnum() and c.isascii()) for c in n)
+
+
+def made_members(at: Loc, more: list[Expr], kws: list[Keyword]) -> list[tuple[str, Expr, Expr]]:
+    """Each member that a call names, where its name is, and its value."""
+    start = At(at).e(Constant("int", b"1"))
+    names = more[0] if len(more) == 1 else None
+    for k in kws:
+        match k.value.e:
+            case Constant("int", _) if k.arg == "start":
+                start = k.value
+            case _ if k.arg == "names" and len(more) == 0:
+                names = k.value
+            case _:
+                raise bad_enum(k.loc)
+    if names is None:
+        raise bad_enum(at)
+    out: list[tuple[str, Expr, Expr]] = []
+
+    def add(n: str | None, x: Expr, value: Expr | None) -> None:
+        if n is None:
+            raise bad_enum(x.loc)
+        if value is None:
+            m = At(x.loc)
+            value = m.call(m.name(MADE_AUTO), [start])
+        elif not only_literals(value):  # (read in the module, where the class body's names are its members)
+            raise bad_enum(value.loc)
+        out.append((n, x, value))
+
+    match names.e:
+        case Constant("str", text):
+            spaced = text.decode("utf-8").replace(",", " ").replace("\t", " ").replace("\n", " ")
+            for n in spaced.split(" "):
+                if n != "":
+                    add(n, names, None)
+        case List([Expr(e=List() | Tuple()), *_] as xs) | Tuple([Expr(e=List() | Tuple()), *_] as xs):
+            for x in xs:
+                match x.e:
+                    case List([named, value]) | Tuple([named, value]):
+                        add(text_of(named), named, value)
+                    case _:
+                        raise bad_enum(x.loc)
+        case List(xs) | Tuple(xs):
+            for x in xs:
+                add(text_of(x), x, None)
+        case Dict(keys, values) if all(k is not None for k in keys):
+            for key, v in zip(keys, values):
+                if key is not None:
+                    add(text_of(key), key, v)
+        case _:
+            raise bad_enum(names.loc)
+    for n, x, _ in out:
+        if not is_member_name(n):
+            raise SourceError(x.loc, f'"{n}" as an Enum\'s member is not supported')
+    return out
 
 
 class Enums:
@@ -364,8 +509,6 @@ class Enums:
             case Name(n):
                 return n in self.known or n in self.names
             case Attribute(Expr(e=Name(m)), kind) if m in self.modules:
-                if kind == "Flag" or kind == "IntFlag":
-                    raise SourceError(b.loc, f"{m}.{kind}: write `from enum import {kind}`")
                 return kind in OWN_ENUMS
             case _:
                 return False
@@ -378,17 +521,44 @@ class Enums:
                 return False
 
     def module(self, ss: list[Stmt]) -> list[Stmt]:
-        body = self.imports(ss)
+        body = self.imports(FlagsByName(ss).module(ss))
         if len(self.names) == 0 and len(self.modules) == 0:
             return body
         out: list[Stmt] = []
-        for s in body:
+        for given in body:
+            s = self.called(given)
             match s.s:
                 case ClassDef() as c if any(self.is_base(b) for b in c.bases):
                     out.extend(self.enum(c, s.loc))
                 case _:
                     out.append(s)
         return out
+
+    def memberless(self, f: Expr) -> bool:
+        if not self.is_base(f):
+            return False
+        match f.e:
+            case Name(n):
+                return n not in self.has_members
+            case _:
+                return True
+
+    def called(self, s: Stmt) -> Stmt:
+        """The class statement for E = Enum("E", names); another statement as it is."""
+        match s.s:
+            case Assign([Expr(e=Name(target)) as t], Expr(e=Call(f, [Expr(e=Constant("str", text)) as first, *more], kws))):
+                if (len(more) == 0 and len(kws) == 0) or not self.memberless(f):
+                    return s
+                n = text.decode("utf-8")
+                if n != target:
+                    what = f'Enum("{n}", ...) assigned to {target}: another name than its own is not supported yet'
+                    raise SourceError(first.loc, what)
+                body = [Stmt(Assign([name_expr(m, x.loc)], v), x.loc) for m, x, v in made_members(t.loc, more, kws)]
+                if len(body) == 0:
+                    body.append(Stmt(Simple("Pass"), s.loc))
+                return Stmt(ClassDef(target, [f], [], body, [], []), s.loc)
+            case _:
+                return s
 
     def enum(self, c: ClassDef, loc: Loc) -> list[Stmt]:
         for b in c.bases:
@@ -422,6 +592,7 @@ class EnumClass:
         self.name = name
         self.has_init = has_init
         self.scope: list[Loc] = []
+        self.making = ""  # the member whose value is written
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -434,11 +605,11 @@ class EnumClass:
     def stmt(self, s: Stmt) -> list[Stmt]:
         """What stays of a statement in the class: its members are made after it."""
         match s.s:
-            case Assign([Expr(e=Name(n))], v) if self.is_member(n):
+            case Assign([Expr(e=Name(n))], v) if self.is_member(n) and not is_made(v):
                 self.members.append((n, v, s.loc))
                 return []
             case AnnAssign(Expr(e=Name(n)), _, given) if self.is_member(n):
-                if given is None:
+                if given is None or is_made(given):
                     return [s]
                 self.members.append((n, given, s.loc))
                 return []
@@ -483,11 +654,19 @@ class EnumClass:
             case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
                 return m.attribute(m.name(class_attr(self.name, n)), "_value_")
             case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
-                return m.call(m.attribute(m.name(self.name), "_auto_"), [m.name(class_attr(self.name, MEMBERS))])
+                return self.auto(m, m.e(Constant("int", b"1")))
+            case Call(Expr(e=Name(made)), [start], []) if made == MADE_AUTO:
+                return self.auto(m, start)
             case _:
                 return x
 
+    def auto(self, m: At, start: Expr) -> Expr:
+        """The value of auto(), `start` where it is the first."""
+        given = [m.name(class_attr(self.name, MEMBERS)), m.text(self.making), start]
+        return m.call(m.attribute(m.name(self.name), "_auto_"), given)
+
     def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
+        self.making = n
         self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
         if n in self.seen:
@@ -518,81 +697,191 @@ class EnumClass:
         return m.call(add, [m.name(class_attr(self.name, MEMBERS)), member])
 
 
+# -- `max = max` at a module's top ------------------------------------------------------------------------------------
+
+
+def own_built_in(s: Stmt) -> str:
+    """max of `max = max`, or ""."""
+    match s.s:
+        case Assign([Expr(e=Name(n))], Expr(e=Name(m))) if n == m and n in OWN_BUILT_INS:
+            return n
+        case _:
+            return ""
+
+
+def own_built_ins(ss: list[Stmt]) -> list[Stmt]:
+    """`max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement."""
+    if all(own_built_in(s) == "" for s in ss):
+        return ss
+    others = [s for s in ss if own_built_in(s) == ""]
+    bound = assigned_names(others)
+    for s in others:
+        match s.s:
+            case ClassDef(name):
+                bound[name] = True
+            case _:
+                pass
+    out: list[Stmt] = []
+    for s in ss:
+        n = own_built_in(s)
+        out.append(s if n == "" or n in bound else Stmt(Simple("Pass"), s.loc))
+    return out
+
+
+# -- special methods given as class attributes ------------------------------------------------------------------------
+
+
+def special_attr(n: str) -> str:
+    return "_snk_special_" + n
+
+
+def special_params(loc: Loc, n: str) -> int:
+    """How many parameters the special method takes after self; -1: any; -2: the name is no special method's."""
+    if len(n) <= 4 or not n.startswith("__") or not n.endswith("__"):
+        return -2
+    m = n[2:-2]
+    if m in NOT_GIVEN:
+        raise SourceError(loc, f"{n} given as a class attribute is not supported yet: write a def")
+    for i, names in enumerate(SPECIAL):
+        if m in names:
+            return i
+    if m == "call":
+        return -1
+    return 1 if m in BINARY or (m[:1] in ["r", "i"] and m[1:] in BINARY) else -2
+
+
+def special_def(loc: Loc, n: str) -> Stmt | None:
+    """A special method given as a class attribute (__eq__ = same, __len__ = lambda self: self.n): the value is held under a
+    second name, and the method is a def that calls it as the object's own."""
+    k = special_params(loc, n)
+    if k == -2:
+        return None
+    m = At(loc)
+    value = m.attribute(m.name("self"), special_attr(n))
+    names = [f"a{i}" for i in range(k)]
+    call = Call(value, [m.name(x) for x in names], [])
+    more: Arg | None = None
+    keywords: Arg | None = None
+    if k < 0:
+        call = Call(value, [m.e(Starred(m.name("a")))], [Keyword(None, m.name("k"), loc)])
+        more, keywords = Arg("a", None, loc), Arg("k", None, loc)
+    params = Arguments([], [Arg(x, None, loc) for x in ["self"] + names], more, [], [], keywords, [])
+    result = m.e(call)
+    body = m.s(ExprStmt(result)) if n in ["__setitem__", "__delitem__"] else m.s(Return(result))
+    return m.s(FunctionDef(n, params, [body], [], None, [], False))
+
+
 # -- built-in functions as values ----------------------------------------------------------------------------------------
+
+
+def named_vars(x: Expr) -> Expr | None:
+    match x.e:
+        case Call(Expr(e=Name(n)) as f, args, []) if n == VARS_NAME:
+            return Expr(Call(name_expr(VARS_SORTED_NAME, f.loc), args, []), x.loc)
+        case _:
+            return None
+
+
+def over_vars(x: Expr) -> Expr | None:
+    match x.e:
+        case Call(Expr(e=Attribute(o, "keys" | "items" as n)) as f, [], []):
+            held = named_vars(o)
+            return None if held is None else Expr(Call(Expr(Attribute(held, n), f.loc), [], []), x.loc)
+        case _:
+            return named_vars(x)
+
+
+def runs_nothing(x: Expr) -> bool:
+    match x.e:
+        case Name() | Constant():
+            return True
+        case Tuple(xs):
+            return all(runs_nothing(y) for y in xs)
+        case _:
+            return False
+
+
+def flat_names(t: Expr) -> bool:
+    match t.e:
+        case Tuple(xs):
+            return all(isinstance(x.e, Name) for x in xs)
+        case _:
+            return isinstance(t.e, Name)
+
+
+def first_name(x: Expr) -> str | None:
+    match x.e:
+        case Name(n):
+            return n
+        case Tuple(xs) if len(xs) > 0:
+            return first_name(xs[0])
+        case _:
+            return None
+
+
+def sorted_items(x: Expr, g: Comprehension) -> Comprehension | None:
+    n = first_name(x)
+    # (no more: what an item runs, it runs in their order)
+    if n is None or n != first_name(g.target) or not runs_nothing(x) or not flat_names(g.target) or len(g.ifs) > 0:
+        return None
+    held = over_vars(g.iter)
+    return None if held is None else Comprehension(g.target, held, [])
+
+
+def vars_to_sort(a: Expr) -> Expr | None:
+    """What sorted() is given alone, where it goes over the names of an object's attributes, or tuples that begin with
+    them: their order does not show, as no two are equal."""
+    match a.e:
+        case GeneratorExp(x, [g]):
+            of = sorted_items(x, g)
+            return None if of is None else Expr(GeneratorExp(x, [of]), a.loc)
+        case ListComp(x, [g]):
+            of = sorted_items(x, g)
+            return None if of is None else Expr(ListComp(x, [of]), a.loc)
+        case _:
+            return over_vars(a)
 
 
 class BuiltIns:
     """`f = max` as `f = _dyn_builtins.max_`: not where one is called, nor a name the module binds anywhere."""
 
-    def __init__(self, known: list[str]) -> None:
-        self.bound: Names = {}
-        add_all(self.bound, known)
+    def __init__(self, known: list[str], std: bool) -> None:
+        """`std`: a module of our own standard library, or a REPL's: vars() and __dict__ stay."""
+        self.names = Bound()
+        self.names.add(known)
+        self.bound = self.names.times
+        self.std = std
+        self.vars = False
+        self.sorts = False
         self.used = 0
         self.binds = False
-
-    def params(self, a: Arguments) -> None:
-        add_all(self.bound, [x.name for x in a.all_args()])
-
-    def expr(self, x: Expr) -> None:
-        match x.e:
-            case Lambda(a, _):
-                self.params(a)
-            case NamedExpr(t, _):
-                add_all(self.bound, target_names(t))
-            case ListComp(_, gs) | SetComp(_, gs) | GeneratorExp(_, gs) | DictComp(_, _, gs):
-                for g in gs:
-                    add_all(self.bound, target_names(g.target))
-            case _:
-                pass
-        for y in children(x):
-            self.expr(y)
-
-    def block(self, ss: list[Stmt]) -> None:
-        for s in ss:
-            self.stmt(s)
-
-    def stmt(self, s: Stmt) -> None:
-        for x in own_exprs(s):
-            self.expr(x)
-        match s.s:
-            case FunctionDef(name, args, body):
-                self.bound[name] = True
-                self.params(args)
-                self.block(body)
-            case ClassDef(name, _, _, body):
-                self.bound[name] = True
-                self.block(body)
-            case Import(names):
-                add_all(self.bound, [a.name.split(".")[0] if a.asname is None else a.asname for a in names])
-            case ImportFrom(_, names):
-                add_all(self.bound, [shown(a) for a in names])
-            case Assign(ts, _):
-                for t in ts:
-                    add_all(self.bound, target_names(t))
-            case AnnAssign(t) | AugAssign(t) | For(t):
-                add_all(self.bound, target_names(t))
-            case With(items, _):
-                for i in items:
-                    if i.target is not None:
-                        add_all(self.bound, target_names(i.target))
-            case Try(_, hs):
-                add_all(self.bound, [h.name for h in hs if h.name is not None])
-            case Match(_, cases):
-                for k in cases:
-                    add_all(self.bound, pattern_names(k.pattern))
-            case _:
-                pass
-        for b in blocks(s):
-            self.block(b)
+        self.delegates = False
+        self.named_late = False  # for the first value of a built-in's name alone (first_value)
 
     def one(self, x: Expr) -> Expr:
         match x.e:
             case Name(n) if n in BUILT_INS and n not in self.bound:
                 self.used += 1
                 return Expr(Attribute(name_expr(BUILT_INS_MODULE, x.loc), n + "_"), x.loc)
+            # print(*a, **k), print(*a): the function (sys.stdout and sys.stderr are no values here)
+            case Call(Expr(e=Attribute(Expr(e=Name(m)) as b, "print_")) as f, args, kws) if m == BUILT_INS_MODULE and (
+                any(k.arg is None for k in kws) or any(is_starred(a) for a in args)
+            ):
+                files = [standard_file(k) for k in kws]
+                others = [k for k, file in zip(kws, files) if file == ""]
+                if len(kws) - len(others) != 1:
+                    return x
+                if "stderr" in files:
+                    return Expr(Call(Expr(Attribute(b, "print_err_"), f.loc), args, others), x.loc)
+                return Expr(Call(f, args, others), x.loc)
             # (an expression's parts come first: a callee goes back to what it was)
             case Call(Expr(e=Attribute(Expr(e=Name(m)), n)) as f, args, kws) if m == BUILT_INS_MODULE:
                 self.used -= 1
+                if n == "sorted_" and len(args) == 1 and len(kws) == 0:
+                    alone = vars_to_sort(args[0])
+                    if alone is not None:
+                        self.sorts = True
+                        return Expr(Call(name_expr("sorted", f.loc), [alone], []), x.loc)
                 return Expr(Call(name_expr(n[:-1], f.loc), args, kws), x.loc)
             # super().m(*args) binds its arguments with the module's bind_, which the call names in a keyword of its own
             case Call(Expr(e=Attribute(Expr(e=Call(Expr(e=Name("super")))), _)) as f, args, kws) if (
@@ -600,11 +889,22 @@ class BuiltIns:
             ):
                 self.binds = True
                 return Expr(Call(f, args, kws + [Keyword(BIND_KEYWORD, name_expr(BIND_NAME, x.loc), x.loc)]), x.loc)
+            case Attribute(y, "__dict__") if not self.std:
+                self.vars = True
+                return Expr(Call(name_expr(VARS_NAME, x.loc), [y], []), x.loc)
+            case Call(Expr(e=Name("vars")) as f, [y], []) if not self.std and "vars" not in self.bound and not is_starred(y):
+                self.vars = True
+                return Expr(Call(name_expr(VARS_NAME, f.loc), [y], []), x.loc)
+            # `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other
+            case YieldFrom(g):
+                self.delegates = True
+                both = Call(name_expr(FROM_NAME, g.loc), [g, name_expr(DELEGATE_NAME, g.loc)], [])
+                return Expr(YieldFrom(Expr(both, g.loc)), x.loc)
             case _:
                 return x
 
     def module(self, ss: list[Stmt]) -> list[Stmt]:
-        self.block(ss)
+        self.names.block(ss)
         return map_block(self.one, ss)
 
     def imports(self) -> list[Stmt]:
@@ -613,7 +913,51 @@ class BuiltIns:
             out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
+        if self.vars:
+            names = [Alias("object_dict", VARS_NAME, NO_LOC)]
+            if self.sorts:
+                names.append(Alias("attributes_to_sort", VARS_SORTED_NAME, NO_LOC))
+            out.append(Stmt(ImportFrom("_dyn_vars", names, 0), NO_LOC))
+        if self.delegates:
+            out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
+        if self.named_late:
+            out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         return out
+
+
+def has_first_value(n: str) -> bool:
+    return n in BUILT_INS or n in TYPES
+
+
+def first_value(at: Loc, n: str) -> Expr:
+    """A built-in as a value, where the module's top has a variable of its name, which begins with it (early_names.py)."""
+    match n:
+        case "tuple":
+            shown = Expr(Tuple([]), at)
+        case "list":
+            shown = Expr(List([]), at)
+        case "dict":
+            shown = Expr(Dict([], []), at)
+        case "str":
+            shown = Expr(Constant("str", b""), at)
+        case "int":
+            shown = Expr(Constant("int", b"0"), at)
+        case "float":
+            shown = Expr(Constant("float", b"0.0"), at)
+        case "bool":
+            shown = Expr(Constant("bool", b"0"), at)
+        case _:
+            return Expr(Attribute(name_expr(BUILT_INS_MODULE, at), n + "_"), at)
+    return Expr(Call(name_expr("type", at), [shown], []), at)
+
+
+def standard_file(k: Keyword) -> str:
+    """Which file of sys `file=sys.stdout` gives, or ""."""
+    match k.value.e:
+        case Attribute(Expr(e=Name("sys")), "stdout" | "stderr" as n) if k.arg == "file":
+            return n
+        case _:
+            return ""
 
 
 def is_starred(x: Expr) -> bool:
@@ -759,7 +1103,8 @@ class Defaults:
                     self.needs_field = True
                     m = At(d.loc)
                     var = default_var(path, c.name, x)
-                    before.append(m.assign(var, d))
+                    # (of the field's type, so that every object gets one value, made once)
+                    before.append(m.assign(var, d) if c.type_params else Stmt(AnnAssign(m.name(var), ann, d, True), d.loc))
                     factory = m.e(Lambda(Arguments([], [], None, [], [], None, []), m.name(var)))
                     made_by = m.e(Call(m.name("field"), [], [Keyword("default_factory", factory, d.loc)]))
                     body.append(Stmt(AnnAssign(t, ann, made_by, simple), s.loc))

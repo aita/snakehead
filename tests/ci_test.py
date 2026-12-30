@@ -49,6 +49,9 @@ def first(outputs: dict[str, str]) -> set[str]:
 
 
 def sets(tmp: Path) -> None:
+    sys.path.insert(0, str(CI))
+    import ci
+
     push, full = plan(tmp, "0.4", "x"), plan(tmp, "work", "x\n\nCI-Jobs: full")
     every = first(full)
     part = {n for n in first(push) if n.startswith("sample-")}   # (their programs are in the other jobs, with all others)
@@ -60,7 +63,10 @@ def sets(tmp: Path) -> None:
     expect(first(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")) == first(push), "on a release branch no push has less than the push set")
     expect(first(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")) == {"corpus-gcc"}, "on another branch a job by name")
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
-    expect(first(push) - part | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
+    week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
+    expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
+    expect(week == {"boards", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -172,14 +178,14 @@ def samples(tmp: Path) -> None:
     shutil.copytree(ROOT / ".github", tree / ".github", dirs_exist_ok=True)
     for f in (ROOT / "tests").glob("*.py"):
         shutil.copy(f, tree / "tests")
-    program = tree / "tests" / "cases" / "ints.py"
+    program = tree / "tests" / "cases" / "bytes_words.py"
     program.write_bytes(program.read_bytes() + b"\n# (changed by ci_test.py)\n")
     r = subprocess.run([sys.executable, str(tree / ".github" / "ci" / "ci.py"), "sample"], cwd=tree, env={**env, "CI_BRANCH": "0.4"}, capture_output=True, text=True)
     number, changed = 0, []
     if r.returncode == 0:
         got = json.loads((tree / "build" / "ci-plan" / "plan.json").read_text(encoding="utf-8"))
         number, changed = got["number"], got["changed"]
-    expect(number == 12 and "ints" in changed and len(changed) < 20,
+    expect(number == 12 and "bytes_words" in changed and len(changed) < 20,
            f"push 12 of 0.4 takes the program that changed since the last green push: {number}, {changed}\n{r.stdout}{r.stderr[-2000:]}")
     sys.path[:0] = [str(CI), str(ROOT / "tests")]
     import ci
@@ -231,7 +237,7 @@ def keys(tmp: Path) -> None:
             expect(changed(path)[0] == every, f"every job sees {path}")
         for path in ("runtime/src/core.cpp", "compiler/ocaml/src/driver/build.ml", "tests/corpus_test.py", "tests/reports.py", "a_new_directory/file", "stdlib/snakehead_system_build.py"):
             expect(changed(path)[1] == every, f"the programs' results depend on {path}")
-        for path in ("compiler/ocaml/src/semantic/check.ml", "tests/cases/ints.py", "stdlib/re/_engine.py"):
+        for path in ("compiler/ocaml/src/semantic/check.ml", "tests/cases/bytes_words.py", "stdlib/re/_engine.py"):
             expect(changed(path)[1] == set(), f"{path} is in the programs' own keys, not in what they have in common")
         expect("corpus-gcc" not in changed("docs/build.md")[0] and "docs" in changed("docs/build.md")[0], "the documents are seen by few")
         opam = base["snakehead.opam"]

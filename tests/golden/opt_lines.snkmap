@@ -1,74 +1,73 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-91 78 class FrameSummary:
+96 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-63 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-68 104 self.filename = filename
-69 105 self.lineno = lineno
-70 106 self.name = name
-71 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-86 112 elif lineno is not None:
-87 113 text = ""
-90 114 self.line = text
-96 116 def __eq__(self, other: object) -> bool:
-98 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-102 123 def __repr__(self) -> str:
-109 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-139 49 def _tb_name(tb: TracebackType, /) -> str:
-146 55 def _tb_filename(tb: TracebackType, /) -> str:
-153 61 def _tb_source(tb: TracebackType, /) -> str:
-175 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-179 143 frames: list[FrameSummary] = []
-186 144 while tb is not None:
-188 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-210 146 tb = tb.tb_next
-214 147 if limit is not None:
-215 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-219 149 return frames
-223 45 _RECURSIVE_CUTOFF = 3
-226 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-227 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-231 45 _RECURSIVE_CUTOFF = 3
+70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 104 self.filename = filename
+75 105 self.lineno = lineno
+76 106 self.name = name
+77 109 text: str | None = None
+79 110 if line is not None:
+81 111 text = line.split("\n", 1)[0].strip()
+83 112 elif lineno is not None:
+84 113 text = ""
+86 114 self.line = text
+92 116 def __eq__(self, other: object) -> bool:
+94 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+99 123 def __repr__(self) -> str:
+105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+116 49 def _tb_name(tb: TracebackType, /) -> str:
+123 55 def _tb_filename(tb: TracebackType, /) -> str:
+130 61 def _tb_source(tb: TracebackType, /) -> str:
+152 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+156 143 frames: list[FrameSummary] = []
+159 144 while tb is not None:
+162 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+169 146 tb = tb.tb_next
+172 147 if limit is not None:
+173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+177 149 return frames
+181 45 _RECURSIVE_CUTOFF = 3
+185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+193 45 _RECURSIVE_CUTOFF = 3
 file opt_lines.cppm opt_lines.py
 file opt_lines.impl.cpp opt_lines.py
-25 7 def bad(x: int) -> int:
-30 8 if x > 1:
-32 9 raise ValueError("bad")
-35 10 return x
-f 26 36 7 bad
-39 13 def one(k: int, xs: list[int]) -> None:
-49 14 if k == 0:
-54 15 print(sum([
-60 16 bad(x)
-66 15 print(sum([
-70 19 elif k == 1:
-75 20 print(min([
-80 21 bad(x)
-91 20 print(min([
-101 24 elif k == 2:
-106 25 print(len([
-109 26 bad(x)
-113 25 print(len([
-116 29 elif k == 3:
-122 30 print(sum([
-130 32 bad(x)
-132 31 0 +
-133 32 bad(x)
-135 30 print(sum([
-138 35 elif k == 4:
-143 36 print(sorted([
-150 37 bad(x)
-154 36 print(sorted([
-f 40 162 13 one
-165 4 import traceback
-172 42 for k in range(5):
-180 43 try:
-184 44 one(k, [1, 2])
-l 181 187
-191 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 188 204
-205 43 try:
-f 166 208 1 <module>
-211 4 import traceback
+30 7 def bad(x: int) -> int:
+34 8 if x > 1:
+36 9 raise ValueError("bad")
+38 10 return x
+f 31 39 7 bad
+42 13 def one(k: int, xs: list[int]) -> None:
+48 14 if k == 0:
+53 15 print(sum([
+56 16 bad(x)
+59 15 print(sum([
+60 19 elif k == 1:
+65 20 print(min([
+68 21 bad(x)
+76 20 print(min([
+80 24 elif k == 2:
+85 25 print(len([
+87 26 bad(x)
+90 25 print(len([
+91 29 elif k == 3:
+97 30 print(sum([
+101 32 bad(x)
+102 31 0 +
+103 32 bad(x)
+105 30 print(sum([
+106 35 elif k == 4:
+111 36 print(sorted([
+114 37 bad(x)
+117 36 print(sorted([
+f 43 120 13 one
+123 4 import traceback
+129 42 for k in range(5):
+136 43 try:
+138 44 one(k, [1, 2])
+l 137 140
+142 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 141 150
+f 124 153 1 <module>
+157 4 import traceback

@@ -1,30 +1,28 @@
 snakehead-sourcemap 1
 file assert_empty_text.cppm assert_empty_text.py
 file assert_empty_text.impl.cpp assert_empty_text.py
-17 6 def SNK_LOW(SNK_EMPTY_MEMBER: int) -> int:
-19 7 SNK_ENTER = SNK_EMPTY_MEMBER + 1
-20 8 return SNK_ENTER
-24 11 def check(ok: bool, text: str) -> None:
-31 12 try:
-34 13 assert ok, text
-40 14 assert ok
-45 15 print("held")
-l 32 47
-51 17 print(repr(e), len(e.args), str(e) == text)
-l 48 69
-70 12 try:
-f 25 71 11 check
-74 2 SNK_OUT = 3
-80 3 SNK_ROOTS = 4
-82 20 check(False, "")
-85 21 check(False, "text")
-87 22 check(True, "")
-89 23 try:
-93 24 raise ValueError("")
-l 90 95
-99 26 print(repr(e), len(e.args))
-l 96 108
-109 23 try:
-110 27 print(SNK_OUT + SNK_ROOTS, SNK_LOW(5))
-f 75 114 1 <module>
-117 2 SNK_OUT = 3
+23 6 def SNK_LOW(SNK_EMPTY_MEMBER: int) -> int:
+25 7 SNK_ENTER = SNK_EMPTY_MEMBER + 1
+26 8 return SNK_ENTER
+30 11 def check(ok: bool, text: str) -> None:
+34 12 try:
+35 13 assert ok, text
+38 14 assert ok
+41 15 print("held")
+l 35 42
+44 17 print(repr(e), len(e.args), str(e) == text)
+l 43 48
+f 31 49 11 check
+52 2 SNK_OUT = 3
+57 3 SNK_ROOTS = 4
+59 20 check(False, "")
+60 21 check(False, "text")
+61 22 check(True, "")
+62 23 try:
+64 24 raise ValueError("")
+l 63 65
+67 26 print(repr(e), len(e.args))
+l 66 69
+70 27 print(SNK_OUT + SNK_ROOTS, SNK_LOW(5))
+f 53 72 1 <module>
+76 2 SNK_OUT = 3

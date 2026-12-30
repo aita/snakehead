@@ -18,32 +18,39 @@ export module skipped;
 import snakehead;
 import parts;
 
+namespace snk::skipped {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::skipped
+
 export namespace snk::skipped {
 
 // L9: class Maybe(Part):
 struct Maybe : ::snk::parts::Part {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ready{};
 
     // L10: def __init__(self, n: int, ready: bool) -> None:
-    SNK_SMALL void init_(snakehead::Int n, bool ready);
+    SNK_SMALL void init_(Int n, bool ready);
 
     // L15: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe() override;
+    SNK_SMALL str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Own(Part):
 struct Own : ::snk::parts::Part {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def main() -> None:

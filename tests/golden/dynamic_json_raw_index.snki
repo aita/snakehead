@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_json_raw_index (dynamic_json_raw_index.py)
+imports json
+def of(text: str, idx: int) -> Any: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json._encode._Other, KeyboardInterrupt, LookupError, MemoryError, ValueError, OverflowError, json.decoder.JSONDecodeError; may allocate; escapes text, idx
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, MemoryError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, MemoryError, KeyboardInterrupt; may allocate
+cpp-interface c090b5a7bcf364b5c33f552f98262ce6

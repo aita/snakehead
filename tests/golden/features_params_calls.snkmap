@@ -1,129 +1,129 @@
 snakehead-sourcemap 1
 file features_params_calls.cppm features_params_calls.py
-23 85 class Greeter:
-38 94 class Plain:
-72 44 def step(by: int) -> int:
-83 53 return lambda x: x + n
-94 57 return lambda x: f(g(x))
-107 63 def inner(x: int) -> int:
-119 74 def go(k: int, acc: int = 1) -> int:
-141 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
-148 133 def deep(y: int) -> int:
-156 132 def nested(x: int) -> int:
-163 138 f: Callable[[int], int] = lambda x: x - 1
-170 139 mul: Callable[[int, int], int] = lambda a, b: a * b
+31 85 class Greeter:
+46 94 class Plain:
+79 44 def step(by: int) -> int:
+90 53 return lambda x: x + n
+101 57 return lambda x: f(g(x))
+113 63 def inner(x: int) -> int:
+125 74 def go(k: int, acc: int = 1) -> int:
+145 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
+152 133 def deep(y: int) -> int:
+160 132 def nested(x: int) -> int:
+167 138 f: Callable[[int], int] = lambda x: x - 1
+174 139 mul: Callable[[int, int], int] = lambda a, b: a * b
 file features_params_calls.impl.cpp features_params_calls.py
-23 86 def __init__(self, prefix: str) -> None:
-25 87 self.prefix = prefix
-29 89 def greet(self, name: str, *, loud: bool = False) -> str:
-36 90 text = self.prefix + " " + name
-39 91 return text.upper() if loud else text
-f 30 40 89 greet
-55 95 def __init__(self, n: int) -> None:
-57 96 self.n = n
-61 98 def add(self, x: int) -> int:
-63 99 return self.n + x
-79 11 def bump(step: int = 1) -> int:
-81 13 COUNTER += step
-83 14 return COUNTER
-87 17 def set_label(text: str) -> str:
-89 19 LABEL = text
-90 20 return LABEL
-94 23 def sum_all(*xs: int, start: int = 0) -> int:
-99 24 total = start
-100 25 for x in xs:
-102 26 total += x
-105 27 return total
-f 95 106 23 sum_all
-109 30 def tag(name: str, *values: str, sep: str = ",", prefix: str = "#", end: str = "!") -> str:
-116 31 return prefix + name + sep + sep.join([v for v in values]) + end
-f 111 133 30 tag
-136 34 def divide(a: int, b: int, /, mode: str = "text") -> str:
-146 35 q, r = divmod(a, b)
-153 36 if mode == "text":
-155 37 return str(q) + "r" + str(r)
-163 38 return str(a / b)
-f 137 168 34 divide
-170 44 def step(by: int) -> int:
-172 46 count += by
-173 47 return count
-182 41 def make_counter(start: int) -> Callable[[int], int]:
-188 42 count = start
-189 44 def step(by: int) -> int:
-190 49 return step
-f 183 191 41 make_counter
-193 53 return lambda x: x + n
-204 52 def make_adder(n: int) -> Callable[[int], int]:
-209 53 return lambda x: x + n
-f 205 210 52 make_adder
-212 57 return lambda x: f(g(x))
-f 213 229 57 <lambda>
-238 56 def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
-244 57 return lambda x: f(g(x))
-f 240 245 56 compose
-247 63 def inner(x: int) -> int:
-249 65 acc += x * n
-250 66 return acc
-260 60 def outer(n: int) -> int:
-266 61 acc = 0
-267 63 def inner(x: int) -> int:
-273 68 for i in [1, 2, 3]:
-280 69 inner(i)
-285 70 return acc
-f 261 286 60 outer
-288 74 def go(k: int, acc: int = 1) -> int:
-293 75 if k <= 1:
-294 76 return acc
-300 77 return go(k - 1, acc * k)
-f 289 307 74 go
-315 73 def fact(n: int) -> int:
-322 74 def go(k: int, acc: int = 1) -> int:
-330 78 return go(n)
-f 316 338 73 fact
-341 81 def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
-343 82 return x * scale + offset
-347 102 def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
-353 103 return [f(x) for x in xs]
-f 349 370 102 apply
-373 106 def order(tag_name: str) -> int:
-378 107 print("eval", tag_name)
-380 108 return len(tag_name)
-f 374 381 106 order
-383 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
-390 133 def deep(y: int) -> int:
-392 134 return y + x
-400 132 def nested(x: int) -> int:
-405 133 def deep(y: int) -> int:
-409 135 return deep(10)
-f 401 415 132 nested
-419 138 f: Callable[[int], int] = lambda x: x - 1
-426 139 mul: Callable[[int, int], int] = lambda a, b: a * b
-434 111 def main() -> None:
-456 112 print(bump(), bump(2), COUNTER, bump())
-464 113 print(set_label("new"), LABEL)
-469 114 print(sum_all(), sum_all(1, 2, 3), sum_all(1, 2, start=10), sum_all(*[4, 5]), sum_all(1, *[2, 3]))
-497 115 print(tag("t"), tag("t", "a", "b"), tag("t", "a", sep="|", prefix="@", end="?"), tag("u", *["a", "b"]))
-527 116 print(divide(17, 5), divide(17, 5, "float"), divide(17, 5, mode="text"))
-542 117 c = make_counter(10)
-546 118 print(c(1), c(5), c(1), make_counter(0)(3))
-574 119 add5 = make_adder(5)
-578 120 print(add5(1), compose(add5, make_adder(2))(10))
-599 121 print(outer(2), fact(5), defaults(3), defaults(3, offset=0), defaults(3, 2))
-612 122 g = Greeter("hello")
-616 123 print(g.greet("bob"), g.greet("bo", loud=True))
-627 124 p = Plain(5)
-629 125 method = p.add
-634 126 print(method(2), p.add(3))
-645 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
-660 130 print(order("a") + order("bb"))
-669 132 def nested(x: int) -> int:
-672 137 print(nested(5))
-681 138 f: Callable[[int], int] = lambda x: x - 1
-683 139 mul: Callable[[int, int], int] = lambda a, b: a * b
-686 140 print(f(1), mul(3, 4))
-f 435 701 111 main
-704 7 COUNTER = 0
-710 8 LABEL = "start"
-711 143 main()
-f 705 714 1 <module>
-717 7 COUNTER = 0
+29 86 def __init__(self, prefix: str) -> None:
+31 87 self.prefix = prefix
+35 89 def greet(self, name: str, *, loud: bool = False) -> str:
+39 90 text = self.prefix + " " + name
+40 91 return text.upper() if loud else text
+f 36 41 89 greet
+44 95 def __init__(self, n: int) -> None:
+46 96 self.n = n
+50 98 def add(self, x: int) -> int:
+52 99 return self.n + x
+56 11 def bump(step: int = 1) -> int:
+58 13 COUNTER += step
+60 14 return COUNTER
+64 17 def set_label(text: str) -> str:
+66 19 LABEL = text
+67 20 return LABEL
+71 23 def sum_all(*xs: int, start: int = 0) -> int:
+75 24 total = start
+76 25 for x in xs:
+77 26 total += x
+79 27 return total
+f 72 80 23 sum_all
+83 30 def tag(name: str, *values: str, sep: str = ",", prefix: str = "#", end: str = "!") -> str:
+88 31 return prefix + name + sep + sep.join([v for v in values]) + end
+f 84 94 30 tag
+97 34 def divide(a: int, b: int, /, mode: str = "text") -> str:
+102 35 q, r = divmod(a, b)
+104 36 if mode == "text":
+106 37 return str(q) + "r" + str(r)
+111 38 return str(a / b)
+f 98 114 34 divide
+116 44 def step(by: int) -> int:
+118 46 count += by
+119 47 return count
+123 41 def make_counter(start: int) -> Callable[[int], int]:
+128 42 count = start
+130 44 def step(by: int) -> int:
+132 49 return step
+f 124 133 41 make_counter
+135 53 return lambda x: x + n
+141 52 def make_adder(n: int) -> Callable[[int], int]:
+145 53 return lambda x: x + n
+f 142 146 52 make_adder
+148 57 return lambda x: f(g(x))
+f 149 156 57 <lambda>
+159 56 def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
+163 57 return lambda x: f(g(x))
+f 160 164 56 compose
+166 63 def inner(x: int) -> int:
+168 65 acc += x * n
+169 66 return acc
+173 60 def outer(n: int) -> int:
+178 61 acc = 0
+180 63 def inner(x: int) -> int:
+183 68 for i in [1, 2, 3]:
+188 69 inner(i)
+191 70 return acc
+f 174 192 60 outer
+194 74 def go(k: int, acc: int = 1) -> int:
+198 75 if k <= 1:
+199 76 return acc
+203 77 return go(k - 1, acc * k)
+f 195 206 74 go
+209 73 def fact(n: int) -> int:
+214 74 def go(k: int, acc: int = 1) -> int:
+217 78 return go(n)
+f 210 219 73 fact
+222 81 def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
+224 82 return x * scale + offset
+228 102 def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
+232 103 return [f(x) for x in xs]
+f 229 239 102 apply
+242 106 def order(tag_name: str) -> int:
+246 107 print("eval", tag_name)
+247 108 return len(tag_name)
+f 243 248 106 order
+250 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
+255 133 def deep(y: int) -> int:
+257 134 return y + x
+260 132 def nested(x: int) -> int:
+264 133 def deep(y: int) -> int:
+266 135 return deep(10)
+f 261 268 132 nested
+270 138 f: Callable[[int], int] = lambda x: x - 1
+275 139 mul: Callable[[int, int], int] = lambda a, b: a * b
+281 111 def main() -> None:
+295 112 print(bump(), bump(2), COUNTER, bump())
+301 113 print(set_label("new"), LABEL)
+305 114 print(sum_all(), sum_all(1, 2, 3), sum_all(1, 2, start=10), sum_all(*[4, 5]), sum_all(1, *[2, 3]))
+317 115 print(tag("t"), tag("t", "a", "b"), tag("t", "a", sep="|", prefix="@", end="?"), tag("u", *["a", "b"]))
+327 116 print(divide(17, 5), divide(17, 5, "float"), divide(17, 5, mode="text"))
+333 117 c = make_counter(10)
+335 118 print(c(1), c(5), c(1), make_counter(0)(3))
+343 119 add5 = make_adder(5)
+345 120 print(add5(1), compose(add5, make_adder(2))(10))
+352 121 print(outer(2), fact(5), defaults(3), defaults(3, offset=0), defaults(3, 2))
+357 122 g = Greeter("hello")
+359 123 print(g.greet("bob"), g.greet("bo", loud=True))
+362 124 p = Plain(5)
+363 125 method = p.add
+365 126 print(method(2), p.add(3))
+368 127 print(apply(add5, [1, 2, 3]), apply(lambda x: x * x, [1, 2, 3]))
+375 130 print(order("a") + order("bb"))
+379 132 def nested(x: int) -> int:
+382 137 print(nested(5))
+384 138 f: Callable[[int], int] = lambda x: x - 1
+385 139 mul: Callable[[int, int], int] = lambda a, b: a * b
+387 140 print(f(1), mul(3, 4))
+f 282 390 111 main
+393 7 COUNTER = 0
+398 8 LABEL = "start"
+400 143 main()
+f 394 401 1 <module>
+405 7 COUNTER = 0

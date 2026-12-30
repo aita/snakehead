@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file generator_iterable.cppm generator_iterable.py
+37 7 class Tree:
+51 18 class Odd(Tree):
+69 25 def lines(text: str) -> Iterable[tuple[int, str]]:
+101 31 def pairs[T](xs: list[T]) -> Iterable[tuple[T, T]]:
+146 32 for i in range(0, len(xs) - 1, 2):
+149 33 yield xs[i], xs[i + 1]
+c 135 161 31 pairs
+204 43 def none() -> Iterable[str]:
+227 12 def walk(self) -> Iterable[int]:
+256 19 def walk(self) -> Iterable[int]:
+file generator_iterable.impl.cpp generator_iterable.py
+39 26 for i, line in enumerate(text.split("\n")):
+59 27 if line:
+61 28 yield i, line
+c 30 71 25 lines
+110 44 return
+113 45 yield ""
+c 101 125 43 none
+165 13 yield self.value
+174 14 for kid in self.kids:
+180 15 yield from kid.walk()
+c 155 192 12 Tree_walk
+228 20 for n in super().walk():
+232 21 if n % 2:
+234 22 yield n
+c 222 253 19 Odd_walk
+267 20 for n in super().walk():
+c 257 289 19 Odd_walk
+323 8 def __init__(self, value: int, kids: "list[Tree]") -> None:
+325 9 self.value = value
+326 10 self.kids = kids
+330 12 def walk(self) -> Iterable[int]:
+f 331 335 12 walk
+338 19 def walk(self) -> Iterable[int]:
+f 339 343 19 walk
+346 36 def total(xs: Iterable[int]) -> int:
+350 37 n = 0
+351 38 for x in xs:
+352 39 n += x
+354 40 return n
+f 347 355 36 total
+358 36 def total(xs: Iterable[int]) -> int:
+362 37 n = 0
+363 38 for x in xs:
+364 39 n += x
+366 40 return n
+f 359 367 36 total
+370 36 def total(xs: Iterable[int]) -> int:
+374 37 n = 0
+378 38 for x in xs:
+380 39 n += x
+383 40 return n
+f 371 384 36 total
+387 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])
+407 49 print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
+l 412 416
+l 417 418
+l 424 428
+l 429 430
+l 440 449
+l 450 451
+457 50 for i, line in lines("a\n\nb"):
+467 51 print(i, line)
+474 52 print(dict(lines("x\ny")), [a + b for a, b in pairs([1, 2, 3, 4, 5])], list(none()), sorted(tree.walk(), reverse=True))
+l 506 510
+l 511 512
+517 53 held = tree.walk()
+520 54 print([n * 2 for n in held], ",".join(line for _, line in lines("p\nq")))
+f 388 538 1 <module>
+542 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])

@@ -1,0 +1,13 @@
+Source[int].next: noraise; noalloc
+S.next: noraise; noalloc
+G.next: noraise; noalloc
+H.__init__: noraise; noalloc
+H.next: noraise; may allocate: line 24 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Held.__init__: noraise; noalloc
+Held.other: noraise; noalloc
+pick: noraise; may allocate: line 37 allocates a G object (it escapes: passed to S_of(), which keeps it at line 37)
+one: noraise; may allocate: line 42 allocates a Source[of, int] object (its field obj is a Source[int])
+two: noraise; may allocate: line 47 allocates a S_of object (its field obj is a S)
+main: noraise; may allocate: line 51 allocates a H object (it escapes: passed to one, which keeps it at line 53)
+$init: noraise; may allocate: line 61 calls main, which allocates a H object (it escapes: passed to one, which keeps it at line 53) (line 51)
+$start: noraise; may allocate: line 61 calls $init, which calls main, which allocates a H object (it escapes: passed to one, which keeps it at line 53) (line 51)

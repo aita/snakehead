@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file min_max_key_changes_list.cppm min_max_key_changes_list.py
+28 5 def key(x: int) -> int:
+39 15 def key(w: str) -> str:
+47 21 print(min(ws, key=lambda w: len(w)), ws)
+57 26 print(max(xs, key=lambda x: -x, default=3))
+64 28 print(min(xs, key=lambda x: -x))
+74 34 def key(x: int) -> int:
+file min_max_key_changes_list.impl.cpp min_max_key_changes_list.py
+25 5 def key(x: int) -> int:
+29 6 if len(xs) > 2:
+30 7 xs.pop()
+32 8 return -x
+f 26 33 5 key
+36 4 def shrink(xs: list[int]) -> None:
+40 5 def key(x: int) -> int:
+43 10 print(max(xs, key=key), xs)
+46 11 print(min(xs, key=key, default=7), xs)
+f 37 48 4 shrink
+50 15 def key(w: str) -> str:
+52 16 if len(ws) < 5:
+53 17 ws.append(w + "z")
+55 18 return w
+58 21 print(min(ws, key=lambda w: len(w)), ws)
+64 14 def texts(ws: list[str]) -> None:
+68 15 def key(w: str) -> str:
+71 20 print(max(ws, key=key), ws)
+74 21 print(min(ws, key=lambda w: len(w)), ws)
+f 65 76 14 texts
+78 26 print(max(xs, key=lambda x: -x, default=3))
+83 28 print(min(xs, key=lambda x: -x))
+89 24 def empty() -> None:
+93 25 xs: list[int] = []
+95 26 print(max(xs, key=lambda x: -x, default=3))
+97 27 try:
+99 28 print(min(xs, key=lambda x: -x))
+l 98 101
+103 30 print(e)
+l 102 105
+f 90 106 24 empty
+108 34 def key(x: int) -> int:
+112 35 xs.append(x)
+113 36 if x == 2:
+115 37 raise KeyError("two")
+117 38 return x
+f 109 118 34 key
+121 33 def fails(xs: list[int]) -> None:
+125 34 def key(x: int) -> int:
+127 40 try:
+128 41 max(xs, key=key)
+l 128 129
+131 43 print(e, xs)
+l 130 133
+f 122 134 33 fails
+137 46 shrink([5, 1, 4, 0, 9])
+142 47 texts(["b", "a"])
+143 48 empty()
+144 49 fails([1, 2, 3])
+f 138 145 1 <module>
+149 46 shrink([5, 1, 4, 0, 9])

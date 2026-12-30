@@ -16,82 +16,91 @@ export module match_or_tested;
 
 import snakehead;
 
+namespace snk::match_or_tested {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::match_or_tested
+
 export namespace snk::match_or_tested {
 
 // L6: @dataclass
 // L7: class Neg:
-struct Neg : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int of{};
+struct Neg : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int of{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int of);
+    void init_(Int of);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: @dataclass
 // L12: class Test:
-struct Test : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str kind{};
-    snakehead::Int of{};
+struct Test : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str kind{};
+    Int of{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str kind, snakehead::Int of);
+    void init_(str kind, Int of);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: @dataclass
 // L18: class Leaf:
-struct Leaf : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Leaf : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n);
+    void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: @dataclass
 // L26: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<Leaf*, Neg*, Test*> e{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Leaf*, Neg*, Test*> e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<std::variant<Leaf*, Neg*, Test*>> nodes = snakehead::list<std::variant<Leaf*, Neg*, Test*>>::of_object(nullptr);
+inline list<std::variant<Leaf*, Neg*, Test*>> nodes =
+        list<std::variant<Leaf*, Neg*, Test*>>::of_object(nullptr);
 
 // L30: def last(h: Holder) -> int:
-snakehead::Int last(Holder* h);
+Int last(Holder* h);
 
 // L40: def first(e: Node) -> int:
-snakehead::Int first(std::variant<Leaf*, Neg*, Test*> e);
+Int first(std::variant<Leaf*, Neg*, Test*> e);
 
 // L50: def three(e: Node | None) -> int:
-snakehead::Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e);
+Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, nodes);
+    py::trace(tracer, nodes);
 }
 
 // match_or_tested.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L60: nodes:

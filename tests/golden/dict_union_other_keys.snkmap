@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file dict_union_other_keys.cppm dict_union_other_keys.py
 file dict_union_other_keys.impl.cpp dict_union_other_keys.py
-18 2 def main() -> None:
-23 3 d = {(1, "a"): 1, (2, "b"): 2}
-25 4 e = {(2, "b"): 5, (3, "c"): 3}
-40 5 print(d | e, {**d, (9, "z"): 0, **e}, {**d})
-73 6 f = d
-75 7 f |= e
-77 8 print(d, f, e)
-85 9 xs = [d]
-88 10 xs[0] |= {(7, "q"): 7}
-96 11 print(d, len(xs[0]))
-f 19 102 2 main
-105 14 main()
-f 106 113 1 <module>
+24 2 def main() -> None:
+28 3 d = {(1, "a"): 1, (2, "b"): 2}
+31 4 e = {(2, "b"): 5, (3, "c"): 3}
+41 5 print(d | e, {**d, (9, "z"): 0, **e}, {**d})
+53 6 f = d
+54 7 f |= e
+55 8 print(d, f, e)
+56 9 xs = [d]
+58 10 xs[0] |= {(7, "q"): 7}
+62 11 print(d, len(xs[0]))
+f 25 63 2 main
+66 14 main()
+f 67 71 1 <module>

@@ -1,0 +1,44 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+44 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../stdlib/functools.py
+file local_classes.cppm local_classes.py
+35 9 class Sum:
+50 23 class Book:
+65 21 class Shelf:
+76 35 class Square:
+file local_classes.impl.cpp local_classes.py
+34 12 def add(self, other: "Sum") -> "Sum":
+39 13 return Sum(self.n + other.n)
+43 24 def __init__(self, name: str) -> None:
+45 25 self.name = name
+49 27 def __repr__(self) -> str:
+54 28 return f"<{self.name}>"
+f 50 55 27 __repr__
+58 22 def sizes(self, names: list[str]) -> list[str]:
+62 30 books: list[Book] = [Book(n) for n in names]
+76 31 return [repr(b) for b in books] + [type(books[0]).__name__]
+f 59 84 22 sizes
+87 36 @cache
+92 38 print("of", x)
+93 39 return x * x
+f 89 94 36 of
+97 36 @cache
+f 98 106 36 of
+109 7 def total(xs: list[int]) -> int:
+119 15 out: Sum = Sum()
+121 16 for x in xs:
+122 17 out = out.add(Sum(x))
+124 18 return out.n
+f 110 125 7 total
+128 36 @cache
+186 34 def squares(n: int) -> int:
+190 41 s = Square()
+193 42 return s.of(n) + s.of(n)
+f 187 199 34 squares
+202 1 """Classes defined in the functions of typed code."""
+208 36 @cache
+215 45 print(total([1, 2, 3]), squares(3))
+219 46 print(Shelf().sizes(["a", "bc"]))
+f 203 222 1 <module>
+226 1 """Classes defined in the functions of typed code."""

@@ -798,8 +798,7 @@ bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
     }, a);
 }
 
-// A float: -0.0 and 0.0 are one key, hashed alike. A nan equals nothing, and CPython finds
-// one only as the same float object, which compiled code cannot tell: key_ok refuses it.
+// A float: -0.0 and 0.0 are one key, hashed alike. A nan is found by its bits (detail::same_float).
 inline std::uint64_t hash_key(double v)
 {
     if (v == 0.0)
@@ -808,7 +807,13 @@ inline std::uint64_t hash_key(double v)
     std::memcpy(&bits, &v, sizeof bits);
     return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(bits)));
 }
-inline bool key_equal(double a, double b) { return a == b; }
+inline bool key_equal(double a, double b)
+{
+    std::uint64_t x, y;   // (what is found mostly has the same bits: detail::same_float, but for the order of its tests)
+    std::memcpy(&x, &a, sizeof x);
+    std::memcpy(&y, &b, sizeof y);
+    return x == y || (x | y) << 1 == 0;   // (the two zeros)
+}
 
 // A fixed-width number (snakehead.i8 ... u64, f32): as the int or float it reads as.
 template <class T>
@@ -826,7 +831,7 @@ template <class T>
     requires(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, double>)
 bool key_equal(T a, T b)
 {
-    return a == b;
+    return detail::same_item(a, b);
 }
 
 // Tuples, nested too: declared before any is defined, so that each finds the others.
@@ -911,33 +916,6 @@ bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
     }(std::index_sequence_for<Ts...>{});
 }
 
-// Whether a key or element may be stored (key_ok) or looked up (lookup_ok): a nan, alone or in a tuple,
-// may be neither, its ValueError left pending. Of dynamic code's keys (AnyKey, which has both of its own) a
-// nan may be looked up, and is found nowhere, as no table holds one.
-namespace detail {
-template <class K>
-SNAKEHEAD_INLINE bool holds_nan(const K& k)
-{
-    if constexpr (std::is_floating_point_v<K>)
-        return k != k;
-    else if constexpr (requires { std::tuple_size<K>::value; })
-        return std::apply([](const auto&... xs) { return (holds_nan(xs) || ...); }, k);
-    else
-        return false;
-}
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_nan_key();
-}  // namespace detail
-template <class K>
-[[nodiscard]] SNAKEHEAD_INLINE bool key_ok(const K& key)
-{
-    if (!detail::holds_nan(key)) [[likely]]
-        return true;
-    detail::raise_nan_key();
-    return false;
-}
-template <class K>
-[[nodiscard]] SNAKEHEAD_INLINE bool lookup_ok(const K& key) { return key_ok(key); }
-
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);
 std::string to_text(std::int64_t v);
@@ -972,6 +950,7 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+inline std::string to_text(NoneType) { return "None"; }            // ... held in a dict or a field
 // a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
 inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 
@@ -1002,6 +981,8 @@ template <class A, class B>
 std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v);
 template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
@@ -1088,6 +1069,18 @@ std::string str_text(const T& v)
         return to_text(v);
 }
 
+// a union (a type parameter's, in generic code): its member's
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
 namespace detail {
 // v's repr put after `out`, and whether the text goes on: a __repr__ (or an int of more than 4300 digits) may
 // raise, and nothing more of the program's runs then
@@ -1128,10 +1121,26 @@ std::string to_text(const std::tuple<Ts...>& t)
     return out;
 }
 
+namespace detail {
+// Whether the text of a container of such items may come to the container again: only through an object's __repr__ or a
+// container inside it. repr_guard then keeps it by its identity, and it is CPython's [...] there.
+template <class T>
+inline constexpr bool text_comes_back = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
+struct no_guard {
+    SNAKEHEAD_INLINE explicit no_guard(const void*) {}
+    SNAKEHEAD_INLINE static constexpr bool running() { return false; }
+};
+template <class... Ts>
+using text_guard = std::conditional_t<(text_comes_back<Ts> || ...), repr_guard, no_guard>;
+}  // namespace detail
+
 // print([1, 'a'])
 template <class T>
 std::string to_text(const list<T>& given)
 {
+    const detail::text_guard<T> guard(given.object());
+    if (guard.running())
+        return "[...]";
     // (an element's own __repr__ may change the list, as CPython's repr sees)
     constexpr bool runs = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
     const list<T> xs = given.template walked<runs>();
@@ -1154,6 +1163,9 @@ std::string to_text(const list<T>& given)
 template <class T>
 std::string to_text(const tuple_of<T>& xs)
 {
+    const detail::text_guard<T> guard(xs.object());
+    if (guard.running())
+        return "(...)";
     std::string out = "(";
     bool first = true;
     for (const T& x : xs) {
@@ -1170,6 +1182,9 @@ std::string to_text(const tuple_of<T>& xs)
 
 // str(x)
 inline str to_str(const str& s) { return s; }
+// repr(x) of a type parameter's value or a `T | None` of one, whatever the instance's type is
+template <class T>
+str repr_of(const T& v) { return str(repr_text(v)); }
 // str(x) of a `T | None`: None, or its __str__ (str_text)
 template <class T>
 str to_str(T* object) { return str(str_text(object)); }
@@ -1269,13 +1284,58 @@ void escape_marks(bool on) noexcept;
 // pending, that one or what making the piece raised, the earlier writes written.
 bool print_piece(Stream stream, std::string& text, const std::string& piece);
 
+// An argument of print() whose text code of the program's may make, which may print itself or raise: an object
+// (text_of) that print() asks for the text when it comes to it, what is before it written.
+template <class T>
+struct StrOf {
+    using LateText = void;
+    T* of;
+    str text() const { return of->str_(); }
+};
+template <class T>
+    requires requires(T* o) { o->str_(); }
+StrOf<T> text_of(T* o) { return {o}; }
+
+void write_text(Stream stream, const std::string& text);
+// [turn]: of print_in_turn(), whose every argument is as such an object, but a number or a str.
+template <bool turn = false, class T>
+bool print_argument(Stream stream, std::string& text, const T& arg)
+{
+    constexpr bool late = requires { typename T::LateText; };
+    if constexpr (late || (turn && !std::is_array_v<T> && !detail::is_plain_part<T>)) {
+        if (!text.empty()) {
+            write_text(stream, text);
+            text.clear();
+            if constexpr (turn)
+                shadow::safe_point();   // (the arguments are in slots of the caller's frame: compiler/ocaml/src/lower/shadow.ml)
+        }
+    }
+    if constexpr (late) {
+        const str made = arg.text();
+        return !raised() && print_piece(stream, text, std::string(made.view()));
+    } else {
+        return print_piece(stream, text, str_text(arg));
+    }
+}
+
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
 void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    if (((first ? void() : void(line += ' '), first = false, print_piece(Stream::out, line, str_text(args))) && ...))
+    if (((first ? void() : void(line += ' '), first = false, print_argument(Stream::out, line, args)) && ...))
+        write_line(Stream::out, line);
+}
+
+// The same where the texts of several arguments may run code of the program's, which may print or raise: each text is
+// made once what is before it is written, and none after one that raised.
+template <class... Args>
+void print_in_turn(const Args&... args)
+{
+    std::string line;
+    bool first = true;
+    if (((first ? void() : void(line += ' '), first = false, print_argument<true>(Stream::out, line, args)) && ...))
         write_line(Stream::out, line);
 }
 
@@ -1285,7 +1345,7 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    if (((first ? void() : void(line += ' '), first = false, print_piece(Stream::err, line, str_text(args))) && ...))
+    if (((first ? void() : void(line += ' '), first = false, print_argument(Stream::err, line, args)) && ...))
         write_line(Stream::err, line);
 }
 
@@ -1309,6 +1369,12 @@ namespace detail {
 void write_report(std::string_view text, bool last = false);
 // Before the process ends without its exit functions (std::_Exit): both outputs, no lock waited for.
 void flush_last();
+// What is printed, kept or sent to the other stream (bytes.hpp, push_output)
+std::int64_t open_kept();
+void close_kept(std::int64_t number);
+std::string take_kept(std::int64_t number);
+void push_redirect(Stream stream, std::int64_t to);
+void pop_redirect(Stream stream, std::int64_t to);
 // The VM's marks (docs/design/repl.md): bytes to the standard output that escape_marks() leaves alone.
 void write_mark(std::string_view bytes);
 }  // namespace detail
@@ -1327,13 +1393,13 @@ extern bool stand_alone;
 void flush_partial_lines();
 
 // print(a, b, ..., sep=s, end=e)
-template <class S, class E, class... Args>
+template <bool turn = false, class S, class E, class... Args>
 void print_to(Stream stream, const S& sep, const E& end, const Args&... args)
 {
     const std::string between = str_text(sep);
     std::string text;
     bool first = true;
-    if ((((first || print_piece(stream, text, between)) && (first = false, print_piece(stream, text, str_text(args)))) && ...)
+    if ((((first || print_piece(stream, text, between)) && (first = false, print_argument<turn>(stream, text, args))) && ...)
         && print_piece(stream, text, str_text(end)))
         write_text(stream, text);
 }
@@ -1346,6 +1412,16 @@ template <class S, class E, class... Args>
 void print_stderr_with(const S& sep, const E& end, const Args&... args)
 {
     print_to(Stream::err, sep, end, args...);
+}
+template <class S, class E, class... Args>
+void print_in_turn_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to<true>(Stream::out, sep, end, args...);
+}
+template <class S, class E, class... Args>
+void print_stderr_in_turn_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to<true>(Stream::err, sep, end, args...);
 }
 
 // A host function's `X | None` of a value type X (int, float, bool, a fixed-width type, str) is

@@ -3,6 +3,6 @@ Key.__init__: noraise; noalloc
 Key.__eq__: noraise; may allocate: line 20 makes an int that has no range (`LOG.eqs` is a field of plain int), which may be a big int, which allocates
 Key.__hash__: may raise ValueError; may allocate: line 24 makes an int that has no range (`LOG.hashes` is a field of plain int), which may be a big int, which allocates
 counts: noraise; noalloc
-main: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 37 allocates a dict
-$init: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 12 allocates a Log object (it escapes: stored in a module variable at line 12)
-$start: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 12 calls $init, which allocates a Log object (it escapes: stored in a module variable at line 12) (line 12)
+main: may raise ValueError, IndexError, KeyError, Exception; may allocate: line 37 allocates a dict
+$init: may raise ValueError, IndexError, KeyError, Exception; may allocate: line 12 allocates a Log object (it escapes: stored in a module variable at line 12)
+$start: may raise ValueError, IndexError, KeyError, Exception; may allocate: line 12 calls $init, which allocates a Log object (it escapes: stored in a module variable at line 12) (line 12)

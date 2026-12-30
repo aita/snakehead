@@ -13,44 +13,52 @@ export module decolib;
 
 import snakehead;
 
+namespace snk::decolib {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+}  // namespace snk::decolib
+
 export namespace snk::decolib {
 
-inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::fn<snakehead::Int(snakehead::Int)> inc{};
+inline list<str> log = list<str>::of_object(nullptr);
+inline fn<Int(Int)> inc{};
 
 // L10: def wrapper(x: int) -> int:
 struct wrapper_closure_0 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> twice(fn<Int(Int)> f);
 
 }  // namespace snk::decolib
 
 namespace snk::decolib {
 
 // L16: @twice def inc(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x);
+SNK_SMALL Int _decorated_inc(Int x);
 
 }  // namespace snk::decolib
 
 export namespace snk::decolib {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, log);
-    snakehead::trace(snk_h_tracer, inc);
+    py::trace(tracer, log);
+    py::trace(tracer, inc);
 }
 
 // decolib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decolib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decolib.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::decolib

@@ -9,14 +9,22 @@ Changes: merge() keeps its iterators' values in the heap's entries and takes the
 """
 
 
+def _no_list(what, x):
+    return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
+
+
 def heappush(heap, item, /):
     """Push item onto heap, maintaining the heap invariant."""
+    if not isinstance(heap, list):
+        raise _no_list("heappush() argument 1", heap)
     heap.append(item)
     _siftdown(heap, 0, len(heap)-1)
 
 
 def heappop(heap, /):
     """Pop the smallest item off the heap, maintaining the heap invariant."""
+    if not isinstance(heap, list):
+        raise _no_list("heappop() argument", heap)
     if not heap:
         raise IndexError("index out of range")
     lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
@@ -39,6 +47,8 @@ def heapreplace(heap, item, /):
         if item > heap[0]:
             item = heapreplace(heap, item)
     """
+    if not isinstance(heap, list):
+        raise _no_list("heapreplace() argument 1", heap)
     if not heap:
         raise IndexError("index out of range")
     returnitem = heap[0]    # raises appropriate IndexError if heap is empty
@@ -49,6 +59,8 @@ def heapreplace(heap, item, /):
 
 def heappushpop(heap, item, /):
     """Fast version of a heappush followed by a heappop."""
+    if not isinstance(heap, list):
+        raise _no_list("heappushpop() argument 1", heap)
     if heap and heap[0] < item:
         if not heap:
             raise IndexError("index out of range")  # (emptied by the comparison)
@@ -59,6 +71,8 @@ def heappushpop(heap, item, /):
 
 def heapify(x, /):
     """Transform list into a heap, in-place, in O(len(x)) time."""
+    if not isinstance(x, list):
+        raise _no_list("heapify() argument", x)
     n = len(x)
     # Transform bottom-up.  The largest index there's any point to looking at
     # is the largest with a child index in-range, so must have 2*i + 1 < n,
@@ -227,6 +241,8 @@ def nlargest(n, iterable, key=None):
 
 def heappop_max(heap, /):
     """Maxheap version of a heappop."""
+    if not isinstance(heap, list):
+        raise _no_list("heappop_max() argument", heap)
     if not heap:
         raise IndexError("index out of range")
     lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
@@ -240,6 +256,8 @@ def heappop_max(heap, /):
 
 def heapreplace_max(heap, item, /):
     """Maxheap version of a heappop followed by a heappush."""
+    if not isinstance(heap, list):
+        raise _no_list("heapreplace_max() argument 1", heap)
     if not heap:
         raise IndexError("index out of range")
     returnitem = heap[0]    # raises appropriate IndexError if heap is empty
@@ -250,12 +268,16 @@ def heapreplace_max(heap, item, /):
 
 def heappush_max(heap, item, /):
     """Maxheap version of a heappush."""
+    if not isinstance(heap, list):
+        raise _no_list("heappush_max() argument 1", heap)
     heap.append(item)
     _siftdown_max(heap, 0, len(heap)-1)
 
 
 def heappushpop_max(heap, item, /):
     """Maxheap fast version of a heappush followed by a heappop."""
+    if not isinstance(heap, list):
+        raise _no_list("heappushpop_max() argument 1", heap)
     if heap and item < heap[0]:
         if not heap:
             raise IndexError("index out of range")  # (emptied by the comparison)
@@ -266,6 +288,8 @@ def heappushpop_max(heap, item, /):
 
 def heapify_max(x, /):
     """Transform list into a maxheap, in-place, in O(len(x)) time."""
+    if not isinstance(x, list):
+        raise _no_list("heapify_max() argument", x)
     n = len(x)
     for i in range(n // 2 - 1, -1, -1):
         _siftup_max(x, i)

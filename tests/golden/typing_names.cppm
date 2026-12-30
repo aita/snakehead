@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Names of typing and types: a result of Never or NoReturn, assert_type, NoneType, the old names of the built-in types,
+// Names of typing and types: a result of Never or NoReturn, assert_type, NoneType, the old names of
+//         the built-in types,
 // isinstance() with a union, ReadOnly, a Generator with its defaults left out.
 module;
 
@@ -15,88 +16,93 @@ export module typing_names;
 
 import snakehead;
 
+namespace snk::typing_names {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::Optional, py::dict, py::frozenset, py::list, py::set,
+        py::str, py::tuple_of;
+
+}  // namespace snk::typing_names
+
 export namespace snk::typing_names {
 
 // L17: class Parser:
-struct Parser : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Parser : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L18: def __init__(self, text: str) -> None:
-    SNK_SMALL void init_(snakehead::str text);
+    SNK_SMALL void init_(str text);
 
     // L21: def fail(self, why: str) -> NoReturn:
-    void fail(snakehead::str why);
+    void fail(str why);
 
     // L24: def number(self) -> int:
-    SNK_SMALL snakehead::Int number();
+    SNK_SMALL Int number();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L59: class Row(TypedDict):
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::str b{};
-    snakehead::KeyOrder<2> keys_;
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    str b{};
+    py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Row(snakehead::KeyOrder<2> snk_h_keys, snakehead::Int a, snakehead::str b);
+    Row(py::KeyOrder<2> snk_h_keys, Int a, str b);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def numbers() -> Generator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     numbers();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def stop(why: str) -> Never:
-void stop(snakehead::str why);
+void stop(str why);
 
 // L12: def again(why: str) -> NoReturn:
-SNK_SMALL void again(snakehead::str why);
+SNK_SMALL void again(str why);
 
 // L30: def positive(x: int | None) -> int:
-snakehead::Int positive(std::variant<snakehead::Int, std::monostate> x);
+Int positive(Optional<Int> x);
 
-// L39: def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-snakehead::list<snakehead::str> old(snakehead::list<snakehead::Int> a,
-                                    snakehead::dict<snakehead::str, snakehead::Int> b,
-                                    snakehead::tuple_of<snakehead::Int> c,
-                                    snakehead::set<snakehead::Int> d,
-                                    const snakehead::Descriptor* e,
-                                    snakehead::frozenset<snakehead::Int> g, snakehead::str h);
+// L39: def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser],
+//         g: FrozenSet[int], h: Text) -> List[str]:
+list<str> old(list<Int> a, dict<str, Int> b, tuple_of<Int> c, set<Int> d, const py::Descriptor* e,
+        frozenset<Int> g, str h);
 
 // L43: def literal(q: LiteralString) -> str:
-SNK_SMALL snakehead::str literal(snakehead::str q);
+SNK_SMALL str literal(str q);
 
 // L47: def kind(x: int | str | None | float) -> str:
-SNK_SMALL snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str,
-                              std::monostate> x);
+SNK_SMALL str kind(std::variant<double, Int, str, std::monostate> x);
 
 // L55: def some(x: int | str | None) -> bool:
-SNK_SMALL bool some(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL bool some(std::variant<Int, str, std::monostate> x);
 
 // L69: def main() -> None:
 void main();
@@ -104,7 +110,8 @@ void main();
 // typing_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (typing_names.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (typing_names.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L88: main()

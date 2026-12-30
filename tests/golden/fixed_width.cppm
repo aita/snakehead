@@ -18,15 +18,22 @@ export module fixed_width;
 
 import snakehead;
 
+namespace snk::fixed_width {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::fixed_width
+
 export namespace snk::fixed_width {
 
 constexpr std::int32_t LIMIT = static_cast<std::int32_t>(1000);
 
 // L15: @dataclass
 // L16: class Pixel:
-struct Pixel : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Pixel : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::uint8_t r{};
     std::uint8_t g{};
     std::uint8_t b{};
@@ -34,58 +41,58 @@ struct Pixel : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
-               float alpha = static_cast<float>(1.0));
+            float alpha = static_cast<float>(1.0));
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: @dataclass(frozen=True)
 // L24: class Cell:
 struct Cell {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     std::int16_t x;
     std::int16_t y;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Unit:
-struct Unit : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Unit : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int32_t hp{};
     float speed{};
     double mass{};
 
     // L30: def __init__(self, hp: int) -> None:
-    SNK_SMALL void init_(snakehead::Int hp);
+    SNK_SMALL void init_(Int hp);
 
     // L35: def hit(self, damage: int) -> None:
-    SNK_SMALL void hit(snakehead::Int damage);
+    SNK_SMALL void hit(Int damage);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def channel(v: u8, by: int) -> u8:
-SNK_SMALL std::uint8_t channel(std::uint8_t v, snakehead::Int by);
+SNK_SMALL std::uint8_t channel(std::uint8_t v, Int by);
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
-Pixel* brighter(Pixel* p, snakehead::Int by);
+Pixel* brighter(Pixel* p, Int by);
 
 // L49: def total(xs: list[i32]) -> int:
-snakehead::Int total(snakehead::list<std::int32_t> xs);
+Int total(list<std::int32_t> xs);
 
 // L56: def halve(v: u16) -> u16:
 SNK_SMALL std::uint16_t halve(std::uint16_t v);
 
 // L60: def big(n: int) -> i64:
-SNK_SMALL std::int64_t big(snakehead::Int n);
+SNK_SMALL std::int64_t big(Int n);
 
 // L64: def main() -> None:
 void main();

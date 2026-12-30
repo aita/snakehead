@@ -12,6 +12,9 @@
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX   // (threads.hpp, below, names std::min)
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 #if defined(__EMSCRIPTEN__)
@@ -21,6 +24,9 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#if defined(SNAKEHEAD_THREADS)
+#include "snakehead/threads.hpp"
+#endif
 #if defined(SNAKEHEAD_HOST_TRACE)
 // trace.hpp's two this file calls (its header, through str.hpp, does not stand <windows.h>'s min)
 namespace snakehead::host_trace {
@@ -105,6 +111,10 @@ bool detail::safepoint_slow()
     host_trace::safepoint_seen();
 #endif
     const std::uint32_t state = interrupt_state.load(std::memory_order_acquire);
+#if defined(SNAKEHEAD_THREADS)
+    if ((state & interrupt_pass) != 0)
+        threading::at_safe_point();
+#endif
     // the request is taken by one safe point of a thread that takes them: the first to clear the
     // bit raises
     if ((state & interrupt_requested) != 0 && interrupt_taker

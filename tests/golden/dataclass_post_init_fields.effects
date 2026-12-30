@@ -1,0 +1,14 @@
+Post.__post_init__: noraise; may allocate: line 14 allocates a str
+Branches.__post_init__: may raise ValueError, OverflowError; noalloc
+ByMethod.__post_init__: noraise; may allocate: line 41 calls ByMethod.make_key, which allocates a str (line 47)
+ByMethod.make_key: noraise; may allocate: line 47 allocates a str
+Base.__post_init__: noraise; may allocate: line 57 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Derived.__post_init__: may raise AttributeError; may allocate: line 66 calls Base.__post_init__, which makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates (line 57)
+Early.__post_init__: noraise; may allocate: line 80 calls Early.note, which allocates a str (line 86)
+Early.note: noraise; may allocate: line 86 allocates a str
+Order.__post_init__: noraise; noalloc
+Ranked.__post_init__: noraise; may allocate: line 115 makes a function value, which allocates
+$init: may raise AttributeError, TypeError, NameError, OverflowError, ValueError; may allocate: line 118 calls Post.__post_init__, which allocates a str (line 14)
+$start: may raise AttributeError, TypeError, NameError, OverflowError, ValueError; may allocate: line 118 calls $init, which calls Post.__str__, which allocates a str (line 8)
+lambda (line 135): noraise; noalloc
+lambda (line 115): noraise; may allocate: line 115 makes an int that has no range (`self.rank` is a field of plain int), which may be a big int, which allocates

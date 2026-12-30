@@ -28,6 +28,13 @@ type global =
    built-in exceptions). *)
 type menv = { globals : (string, global) Hashtbl.t }
 
+(* In a program built for its tests (`snakehead test`; Driver.Tests), the names that the test files mention: a private name
+   of a module of the program that is one of them is kept and compiled as a public one. None: another program. Lifetime: one command. *)
+let test_names : string list option ref = ref None
+
+(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__ *)
+let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> false
+
 (* A class record of the compiler's own (a built-in exception, a host class from a stub
    before its details are filled in). *)
 let builtin_class name base =
@@ -283,6 +290,9 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
+  (* what a call that gives nothing gives as a value of dynamic code, where it is: a statement may hold several *)
+  let none_result loc = part "none" loc
+
   (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
   let genexp_stop loc = part "stop" loc
   let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
@@ -297,6 +307,8 @@ module Hidden = struct
   let matched_alt (loc : A.loc) = h (Printf.sprintf "matched_alt_%d_%d" loc.line loc.col)
 
   let is_matched_alt name = String.starts_with ~prefix:(h "matched_alt_") name
+
+  let is_broke name = let p = h "broke" in String.length name > String.length p && String.starts_with ~prefix:p name && (match name.[String.length p] with '0' .. '9' -> true | _ -> false)
 
   let is_matched name = String.starts_with ~prefix:(h "matched_") name
 
@@ -320,11 +332,13 @@ type comp_state = {
   cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
+  cs_hinted : bool;  (** these are a hint's of the source *)
   cs_name : string;
   cs_loc : A.loc;
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
           an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
@@ -337,6 +351,7 @@ type fscope = {
   in_init : bool;
   gen_elt : ty option;
   local_names : (string, unit) Hashtbl.t;  (** every name assigned in the body *)
+  function_scope : bool;   (** a function's, not a module's top *)
   cells : (string, unit) Hashtbl.t;
       (** the locals a nested function writes with `nonlocal`, found before the body is checked
           so that every read (even one before the nested def in source order) knows the cell *)
@@ -357,6 +372,8 @@ type fscope = {
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
   mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
   mutable nonlocals : string list;  (** a closure's `nonlocal` names *)
+  mutable bound_methods : (string * (string * string)) list;
+      (** a local that names a method of a built-in object (add = xs.append): the local that holds the object, the method *)
   mutable local_funcs : (int * param list) list;  (** nested functions with defaults: their variable, parameters *)
 }
 
@@ -532,10 +549,22 @@ let rec lookup_local fs name =
           Some v
         | None -> None)))
 
+(* Whether a name that has no variable yet is this function's own, or that of a function around it (which assigns it below the
+   closure that reads it), and so not the module's of that name. The module's top is no such function. *)
+let hidden_global fs n =
+  Hashtbl.mem fs.local_names n
+  || (let rec around s = match s.outer with
+      | Some o -> o.function_scope && Hashtbl.mem o.local_names n || around o
+      | None -> false in
+      around fs)
+
 (* What a name stands for where no local of the function (or of one around it) hides it: the
    module's global of that name. *)
 let global_of fs n =
-  if lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) then Hashtbl.find_opt fs.menv.globals n else None
+  if lookup_local fs n = None && not (hidden_global fs n) then Hashtbl.find_opt fs.menv.globals n else None
 
 (* A name that is neither a local nor a global: a builtin's (print, len...) or an unknown one. *)
-let builtin_name fs n = lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && not (Hashtbl.mem fs.menv.globals n)
+let builtin_name fs n = lookup_local fs n = None && not (hidden_global fs n) && not (Hashtbl.mem fs.menv.globals n)
+
+(* the built-in function [n] for a call that the checker writes, where the program has a name [n] too *)
+let own_builtin fs n = if builtin_name fs n then n else Hidden.builtin n

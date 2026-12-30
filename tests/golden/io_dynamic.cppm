@@ -14,32 +14,41 @@ export module io_dynamic;
 
 import snakehead;
 
+namespace snk::io_dynamic {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::io_dynamic
+
 export namespace snk::io_dynamic {
 
-inline snakehead::str place{};
+inline str place{};
 
 // L7: def write(p, text):
-snakehead::Int write(snakehead::str p, snakehead::str text);
+Int write(str p, str text);
 
 // L11: def read(p):
-snakehead::str read(snakehead::str p);
+str read(str p);
 
 // L15: def attempt(p, mode):
-snakehead::str attempt(snakehead::str p, snakehead::str mode);
+str attempt(str p, str mode);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, place);
+    py::trace(tracer, place);
 }
 
 // io_dynamic.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_dynamic.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_dynamic.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs.""" import os def write(p, text):
+// L2: """open() and os in dynamic code: a path that is an Any, and a mode known when the program
+//         runs.""" import os def write(p, text):
 void snk_h_start();
 
 }  // namespace snk::io_dynamic

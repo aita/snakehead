@@ -3,4 +3,4 @@ module fast (fast.py)
 imports 
 def twice(n: int) -> int: may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface c9a5d635c06da5a2891ca300a4a3b6ea
+cpp-interface 5e7c298c4b83b5ef13e95744458ac0b0

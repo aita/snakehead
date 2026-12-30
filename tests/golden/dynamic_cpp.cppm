@@ -11,19 +11,26 @@ export module dynamic_cpp;
 
 import snakehead;
 
+namespace snk::dynamic_cpp {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str;
+
+}  // namespace snk::dynamic_cpp
+
 export namespace snk::dynamic_cpp {
 
 // L7: def area(w, h):
-SNK_SMALL snakehead::Any area(snakehead::Any w, snakehead::Any h);
+SNK_SMALL double area(Int w, double h);
 
 // L11: def describe(v):
-SNK_SMALL snakehead::Any describe(snakehead::Any v);
+SNK_SMALL str describe(Any v);
 
 // L19: def total(xs):
-snakehead::Any total(snakehead::Any xs);
+Int total(list<Int> xs);
 
 // L26: def words(text):
-snakehead::Any words(snakehead::Any text);
+Any words(str text);
 
 // L37: def main():
 void main();
@@ -31,7 +38,8 @@ void main();
 // dynamic_cpp.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dynamic_cpp.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dynamic_cpp.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L124: main()

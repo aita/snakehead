@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file dynamic_bare_local.cppm dynamic_bare_local.py
+35 28 for read in [lambda: n, lambda: s, lambda: l]:
+file dynamic_bare_local.impl.cpp dynamic_bare_local.py
+25 7 def outside():
+27 9 return a
+31 12 def never():
+35 13 a: int
+36 14 try:
+38 15 print(a)
+l 37 40
+42 17 print(e)
+l 41 44
+f 32 45 12 never
+47 28 for read in [lambda: n, lambda: s, lambda: l]:
+f 48 54 28 <lambda>
+f 57 63 28 <lambda>
+f 66 72 28 <lambda>
+f 75 81 28 <lambda>
+f 84 90 28 <lambda>
+f 93 99 28 <lambda>
+102 20 def sometimes(c):
+109 21 n: int
+114 24 if c:
+115 25 n = 1
+116 26 s = "a"
+117 27 l = [n]
+124 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 128
+129 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 134
+135 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 140
+141 28 for read in [lambda: n, lambda: s, lambda: l]:
+145 29 try:
+147 30 print(read())
+l 146 149
+150 32 print(type(e).__name__)
+l 150 151
+154 33 try:
+156 34 print(n, s, l)
+l 155 160
+162 36 print(e)
+l 161 164
+f 103 165 20 sometimes
+168 39 def hint_only():
+172 40 x: int
+173 41 return 1
+f 169 174 39 hint_only
+177 4 a = 5
+183 44 print(outside())
+184 45 never()
+185 46 sometimes(True)
+186 47 sometimes(False)
+188 48 print(hint_only())
+f 178 190 1 <module>
+194 4 a = 5

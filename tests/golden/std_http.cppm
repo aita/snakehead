@@ -16,11 +16,13 @@ import snakehead;
 
 namespace snk::std_http {
 
+namespace py = snakehead;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -32,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,7 +52,8 @@ void show();
 // std_http.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_http.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_http.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L2: import http from http import HTTPMethod

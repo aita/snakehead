@@ -14,43 +14,32 @@ import snakehead;
 
 namespace snk::aug_mult_wide {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list;
+
+constexpr const char* snk_file_ = "aug_mult_wide.py";
+
 // L3: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "aug_mult_wide.py", 3};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    v = 3;
-    d = snakehead::stored<snakehead::dict<snakehead::Int, snakehead::Int>>(this,
-                                                                           snakehead::dict<snakehead::Int,
-                                                                           snakehead::Int>{{1, 3}});
+    SNK_DEF("__init__", 3, void);
+
+    this->v = 3;
+    this->d = py::stored<dict<Int, Int>>(this, dict<Int, Int>{{1, 3}});
 }
 
 // L7: def wide(self) -> int:
-SNK_SMALL snakehead::Int C::wide()
+SNK_SMALL Int C::wide()
 {
-    v = 5;
+    this->v = 5;
     return std::int64_t{8589934592};
 }
-
-void C::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->d);
-}
-
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0,
-                                   &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "C"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<C>};
 
 // L15: def g() -> None:
 SNK_SMALL void g()
 {
-    ::snk::aug_mult_wide::G *= std::int64_t{1099511627776};
-    ::snk::aug_mult_wide::G = snakehead::stored_global<snakehead::Int>(::snk::aug_mult_wide::G);
+    aug_mult_wide::G *= std::int64_t{1099511627776};
+    aug_mult_wide::G = py::stored_global<Int>(aug_mult_wide::G);
 }
 
 void inner_closure_0::operator()()
@@ -59,117 +48,103 @@ void inner_closure_0::operator()()
     k->value *= std::int64_t{1099511627776};
 }
 
-void inner_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->k);
-}
-
 // L20: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "aug_mult_wide.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::stack<C>, C*,
-              snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
-              snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::stack<C> c_obj;
-    snakehead::shadow::root<1>(snk_roots_, c_obj);
-    C* c = snakehead::init_rooted(c_obj.make());
-    snakehead::shadow::root<2>(snk_roots_, c);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 20, void);
+
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();
+            SNK_ROOTS(k, (py::stack<C>) c_obj, (C*) c, (list<Int>) xs, (dict<Int, Int>) d,
+                    (fn<void()>) inner, (list<Int>) acc);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(21);
     c->v *= std::int64_t{1099511627776};
-    snakehead::list<snakehead::Int> xs{3, -1};
-    snakehead::shadow::root<3>(snk_roots_, xs);
+    list<Int> xs{3, -1};  SNK_KEEP(xs);
     xs.set_unchecked(0, xs.unchecked(0) * std::int64_t{1099511627776});
     xs.set_unchecked(1, xs.unchecked(1) * -std::int64_t{4294967296});
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1,
-                                                                                                         3}};
-    snakehead::shadow::root<4>(snk_roots_, d);
+    dict<Int, Int> d = dict<Int, Int>{{1, 3}};  SNK_KEEP(d);
     // L27: d[1] *= 2**40
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(d.item(1, item_1), 27);
     d.set(1, item_1 * std::int64_t{1099511627776});
     // L28: c.d[1] *= 2**33 + 1
-    snakehead::dict<snakehead::Int, snakehead::Int> target_1 = c->d;
-    snakehead::Int item_2{};
+    dict<Int, Int> target_1 = c->d;
+    Int item_2{};
     SNK_REQUIRE(target_1.item(1, item_2), 28);
     target_1.set(1, item_2 * std::int64_t{8589934593});
     std::int64_t n = 3;
     n *= std::int64_t{1099511627776};
     k->value = 0;
-    snakehead::fn<void()> inner = inner_closure_0{k};
-    snakehead::shadow::root<5>(snk_roots_, inner);
-    inner();
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::aug_mult_wide::g();
-    snakehead::print(c->v, xs, d, c->d, n, k->value, ::snk::aug_mult_wide::G);
-    snakehead::shadow::root<4>(snk_roots_, d);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
+
+    fn<void()> inner = inner_closure_0{k};  SNK_KEEP(inner);
+
+    inner();  SNK_DROP(inner); SNK_GC();
+    aug_mult_wide::g();
+    py::print(c->v, xs, d, c->d, n, k->value, aug_mult_wide::G);  SNK_DROP(k); SNK_CHECK_GC(40);
     std::int64_t big = std::int64_t{1099511627776};
-    for (std::int64_t i = big; i < big + 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(42);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, big + 2, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
+    std::int64_t i;
+    for (std::int64_t i = big; i < big + 2; ) {  SNK_GC_POLL(42);
+        const std::int64_t i_end_1 = py::range_block_end(i, big + 2, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L43: xs[0] *= i
-            snakehead::Int item_3{};
+            Int item_3{};
             SNK_REQUIRE(xs.item(0, item_3), 43);
             SNK_REQUIRE(xs.put(0, item_3 * i), 43);
             c->v *= i;
-            SNK_REQUIRE(d.update(1, snakehead::aug_mul{}, i), 45);
+            SNK_REQUIRE(d.update(1, py::aug_mul{}, i), 45);
         }
     }
     // L46: c.v *= c.wide()
-    snakehead::Int old_1 = c->v;
-    snakehead::Int wide_1 = c->wide();
+    Int old_1 = c->v;
+    Int wide_1 = c->wide();
     c->v = old_1 * wide_1;
-    snakehead::print(c->v, xs, d);
-    snakehead::shadow::root<4>(snk_roots_, d);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
+    py::print(c->v, xs, d);  SNK_DROP(c, d, xs); SNK_CHECK_GC(47);
+    for (std::int64_t i = std::int64_t{1099511627776}; i < std::int64_t{1099511627778}; i++) {
+                SNK_GC();
+        list<Int> ys{3};
+        ys.set_unchecked(0, ys.unchecked(0) * i);
+        py::print(ys);  SNK_CHECK(52);
+    }
+    list<Int> acc{1};  SNK_KEEP(acc);
+    for (std::int64_t _ = 0; _ < 5; _++) {  SNK_GC();
+        acc.set_unchecked(0, acc.unchecked(0) * std::int64_t{2147483648});
+        py::print(acc.unchecked(0));  SNK_CHECK(56);
+    }
+    acc = list<Int>{-1};  SNK_KEEP(acc);
+    for (std::int64_t i = std::int64_t{2147483648}; i < std::int64_t{2147483651}; i++) {  SNK_GC();
+        acc.set_unchecked(0, acc.unchecked(0) * i);
+        acc.set_unchecked(0, acc.unchecked(0) * -1);
+        py::print(acc.unchecked(0));  SNK_CHECK(61);
+    }
 }
 
 // aug_mult_wide.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "aug_mult_wide.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::aug_mult_wide::G = 3;
-    ::snk::aug_mult_wide::main();
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    aug_mult_wide::G = 3;
+
+    aug_mult_wide::main();  SNK_CHECK_GC(64);
 }
 
-// The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -177,8 +152,23 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::aug_mult_wide::snk_h_init();
-    SNK_CHECK(12);
+
+    aug_mult_wide::snk_h_init();  SNK_CHECK(12);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void C::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+    py::trace(t, this->d);
+}
+
+SNK_CLASS_TABLES(C, "C", "__main__");
+
+void inner_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->k);
 }
 
 }  // namespace snk::aug_mult_wide

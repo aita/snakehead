@@ -3,4 +3,4 @@ module time (../../stdlib/time.py)
 imports 
 def monotonic() -> float: noalloc
 def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; noalloc
-cpp-interface e6f968015f84276ef0c9b764469d876b
+cpp-interface b867107e53f1b0f3ecf31d3fa9f84cf3

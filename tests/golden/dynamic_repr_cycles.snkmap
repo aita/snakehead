@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_repr_cycles.cppm dynamic_repr_cycles.py
-18 2 class X(Exception):
-g 55
-56 2 class X(Exception):
+26 2 class X(Exception):
 file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
-19 3 def __str__(self):
-21 4 return "X!"
-37 7 def f(n):
-45 8 xs = [1]
-59 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
-64 10 xs.append(b)
-68 11 xs.append(b)
-73 12 print(repr(b))
-83 13 print(str(b))
-93 14 print(b, [b], xs)
-108 15 d = {"a": 1}
-117 16 d["d"] = d
-121 17 print(d, ValueError(d))
-143 18 t = (1, xs)
-146 19 xs.append(t)
-148 20 print(t)
-152 21 print(xs)
-158 22 print(repr(ValueError(t)))
-170 23 print(str(ValueError(X("a"))))
-179 24 return b
-f 38 180 7 f
-183 27 f(1)
-193 28 e = f(2)
-197 29 c = ValueError("in")
-199 30 for i in range(150):
-203 31 c = ValueError(c)
-206 32 print(repr(c), str(c))
-f 184 221 1 <module>
-224 27 f(1)
+26 3 def __str__(self):
+28 4 return "X!"
+32 7 def f(n):
+39 8 xs = [1]
+45 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
+47 10 xs.append(b)
+48 11 xs.append(b)
+50 12 print(repr(b))
+53 13 print(str(b))
+56 14 print(b, [b], xs)
+58 15 d = {"a": 1}
+60 16 d["d"] = d
+62 17 print(d, ValueError(d))
+65 18 t = (1, xs)
+66 19 xs.append(t)
+67 20 print(t)
+68 21 print(xs)
+70 22 print(repr(ValueError(t)))
+74 23 print(str(ValueError(X("a"))))
+78 24 return b
+f 33 79 7 f
+82 27 f(1)
+88 28 e = f(2)
+90 29 c = ValueError("in")
+92 30 for i in range(150):
+95 31 c = ValueError(c)
+99 32 print(repr(c), str(c))
+f 83 102 1 <module>
+106 27 f(1)
+g 149
+150 27 f(1)

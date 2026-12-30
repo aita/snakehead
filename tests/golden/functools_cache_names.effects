@@ -1,9 +1,9 @@
 [../../stdlib/functools.py]
 [functools_cache_names.py]
 _decorated_f: noraise; may allocate: line 9 makes an int that has no range (`len` is a parameter of plain int), which may be a big int, which allocates
-$cached_f: may raise IndexError, KeyError, ValueError; may allocate: line 7 makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates
-$value_f: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $cached_f, which makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates (line 7)
-f: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $cached_f, which makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates (line 7)
+$cached_f: may raise IndexError, KeyError; may allocate: line 7 makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates
+$value_f: may raise IndexError, KeyError; may allocate: line 7 calls $cached_f, which makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates (line 7)
+f: may raise IndexError, KeyError; may allocate: line 7 calls $cached_f, which makes an int that has no range (`$hits_f` is a module variable), which may be a big int, which allocates (line 7)
 $info_f: noraise; may allocate: line 7 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_f: noraise; noalloc
 _decorated_h: noraise; noalloc
@@ -16,5 +16,5 @@ len: noraise; noalloc
 g: may raise KeyError; noalloc
 local: noraise; may allocate: line 26 allocates a list
 C.__init__: noraise; noalloc
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 7 allocates a dict
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 1 calls $init, which allocates a dict (line 7)
+$init: may raise IndexError, KeyError; may allocate: line 7 allocates a dict
+$start: may raise IndexError, KeyError; may allocate: line 1 calls $init, which allocates a dict (line 7)

@@ -78,20 +78,20 @@ let frame_bytes ?(whole = true) (params : param list) (body : stmt list) =
     List.iter (List.iter st) (sub_blocks s) in
   List.iter st body;
   !n
-let has_small_frame params body = frame_bytes ~whole:false params body <= small_frame
 
 (* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
    strings and the fields, elements and lengths of what it holds, each of which the runtime does
    without calling the program or a host. Such a function counts no depth, as library
    code does not (SPEC.md 4.3), so a call of it raises no RecursionError. A list of what is known to call nothing, so a new
    kind of expression or statement is not among them until it is added. No loop: it has a
-   safe point, which a function that counts nothing has not (polls). *)
-let begins_nothing (b : stmt list) =
+   safe point, which a function that counts nothing has not (polls). [known]: whether a function called is one that counts
+   nothing itself (find_leaves). *)
+let begins_nothing ~known (b : stmt list) =
   let rec plain = function   (* its comparison, truth and arithmetic call nothing *)
     | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
     | TLiteral (t, _) -> plain t
     | _ -> false in
-  let sequence = function TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
+  let sequence = function TList _ | TArray _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
   (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
   let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
@@ -118,17 +118,26 @@ let begins_nothing (b : stmt list) =
     | IfExp (c, a, b) -> e c && e a && e b
     | Index (a, i) -> sequence a.ty && e a && e i
     | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
+    | Call (callee, xs, _) when known callee -> all e xs
     | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
     | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
+    | Call (Builtin { bk = AnyGet t; _ }, [ a ], _) -> plain t && e a
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> e a   (* (abs() of an int) *)
     | _ -> false in
-  let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
+  let list_place (a : expr) i = (match a.ty with TList _ | TArray _ -> true | _ -> false) && e a && e i in
+  (* (a built-in exception of no arguments, or of numbers and strings) *)
+  let raised (x : expr) = match x.e with
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc f; _ } }, xs, _) ->
+      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> plain a.ty && e a) xs
+    | _ -> false in
   let rec st (s : stmt) = match s.s with
-    | Assign (_, a) | ExprStmt a -> e a
+    | Assign (_, a) | Unpack (_, a) | ExprStmt a -> e a
+    | Raise (Some x, _) -> raised x
     | SetField (o, c, _, a) -> own c && e o && e a
     | AugField (o, c, f, _, a) -> own c && plain f.fty && plain a.ty && e o && e a
     | SetIndex (a, i, v) -> list_place a i && e v
-    | AugIndex (a, i, _, v) -> (match a.ty with TList t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
+    | AugIndex (a, i, _, v) -> (match a.ty with TList t | TArray t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
     | AugLocal (v, _, a) -> plain v.vty && plain a.ty && e a
     | If (c, a, b) -> e c && all st a && all st b
     | Return a -> Option.fold ~none:true ~some:e a
@@ -145,12 +154,55 @@ let find_leaves (p : program) =
   Hashtbl.reset leaves;
   largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
   (* the copies of a constrained generic share its key: a leaf where each of them is one *)
-  let decide key bodies = if List.for_all (fun (ps, b) -> begins_nothing b && has_small_frame ps b) bodies then Hashtbl.replace leaves key () in
+  let bodies = Hashtbl.create 256 and every = Hashtbl.create 256 in   (* (every: the generators' too) *)
   let of_func (f : func) = (f.fsig.params, f.body) and of_meth (m : meth) = (m.msig.params, m.mbody) in
   List.iter (fun (f : func) ->
-      if f.extern = None && f.generator = None then decide (func_key f) (of_func f :: List.map (fun (_, g) -> of_func g) f.mono)) (program_funcs p);
+      let all = of_func f :: List.map (fun (_, g) -> of_func g) f.mono in
+      Hashtbl.replace every (func_key f) all;
+      if f.extern = None && f.generator = None then Hashtbl.replace bodies (func_key f) all) (program_funcs p);
   List.iter (fun (m : meth) ->
-      if m.mhost = None && not (is_default_text m) then decide (meth_key m) (of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono)) (program_meths p)
+      let all = of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono in
+      Hashtbl.replace every (meth_key m) all;
+      if m.mhost = None && not (is_default_text m) then Hashtbl.replace bodies (meth_key m) all) (program_meths p);
+  (* the room of each: its own frame and those of all that it calls. None: it counts, or is being asked about (a recursion counts) *)
+  let rooms = Hashtbl.create 256 in
+  let called = function
+    | Func f -> Some (func_key f)
+    | Method m when not m.mvirtual && m.mhost = None -> Some (meth_key m)
+    | _ -> None in
+  (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
+     a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
+  let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
+  let value (x : expr) = match x.e with
+    | Closure f | FuncRef f | GenericRef (f, _) -> Hashtbl.replace given (func_key f) ()
+    | BoundMethod (_, m) -> Hashtbl.replace given (meth_key m) ()
+    | Call (Builtin { bk = Dyn n; _ }, _, _) when String.starts_with ~prefix:"getattr:" n -> Hashtbl.replace got (String.sub n 8 (String.length n - 8)) ()
+    | _ -> () in
+  Hashtbl.iter (fun _ all ->
+      List.iter (fun ((ps : param list), b) ->
+          List.iter (fun (p : param) -> Option.iter (iter_expr value) p.pdefault) ps;
+          List.iter (iter_stmt (fun s -> List.iter (iter_expr value) (stmt_exprs s))) b) all) every;
+  List.iter (fun (m : meth) ->
+      if Hashtbl.mem got m.mname || List.mem m.mname [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__"; "__hash__" ] then
+        Hashtbl.replace given (meth_key m) ()) (program_meths p);
+  let rec room key = match Hashtbl.find_opt rooms key with
+    | Some r -> r
+    | None ->
+      Hashtbl.replace rooms key None;
+      let r = match Hashtbl.find_opt bodies key with
+        | None -> None
+        | Some all ->
+          List.fold_left (fun most (ps, b) ->
+              let below = ref 0 in
+              let known callee = not (Hashtbl.mem given key) && match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
+              match most with
+              | Some n when begins_nothing ~known b ->
+                let own = frame_bytes ~whole:false ps b + !below in
+                if own <= small_frame then Some (max n own) else None
+              | _ -> None) (Some 0) all in
+      Hashtbl.replace rooms key r;
+      r in
+  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies
 
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
@@ -158,7 +210,7 @@ let find_leaves (p : program) =
    one can raise RecursionError. Library code counts nothing (a module of stdlib/, the host's
    functions and methods, what the compiler makes, such as $start), but for a function of
    stdlib/ on a cycle of calls, which counts as before rather than run out of native stack; nor
-   does one that begins no other activation (leaves): no recursion passes through it. *)
+   does one that begins no activation that counts (leaves): no recursion passes through it. *)
 let counts_func (f : func) =
   let r =
     f.extern = None
@@ -415,6 +467,11 @@ let resumed_raises (g : expr) =
    type (a generic function calls whatever it is passed). *)
 let fn_raises : (ty * cls list) list ref = ref []
 
+(* Whether the program loads modules while it runs (importlib.import_module): a function value may then be a module's,
+   and an operation on an Any may run a module's code, which raises whatever it likes (docs/design/vm-in-programs.md, 3).
+   Set by Front. Lifetime: one program. *)
+let loads = ref false
+
 (* The whole-program raise tables a lowering reads through a value's type or a generator's
    resumption: recorded as one digest each, since a record re-derived later reads the same
    tables (B6). *)
@@ -427,7 +484,8 @@ let note_raise_tables () =
 
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+  let r = if !loads then [ Exceptions.base_exc ] else [] in
+  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
   Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
@@ -454,7 +512,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" | "snakehead::heap::freeze" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -475,10 +533,10 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
-  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error ]
   | "snakehead::int_text" -> []   (* (past 4300 digits it leaves at once: int_text_site) *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
-  | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
+  | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error ]
   | "remove" -> [ value_error; key_error ]
   | "clear" -> []
   | "popitem" -> [ key_error ]
@@ -486,7 +544,6 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
   | "snakehead::sorted_by" | "sort_by" | "snakehead::sorted_less" | "sort_less" -> [ value_error ]   (* list modified during sort *)
-  | "snakehead::frozenset_of" | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
   | "snakehead::py_contains" | "snakehead::py_count" -> []
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
@@ -495,11 +552,15 @@ and runtime_raises_ (call : bcpp) =
      or an array of another item; a change of length while ffi.from_buffer lends it *)
   | _ when prefix "snakehead::array_" ->
     [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
+  (* a library opened while the program runs (ffi.dlopen): ffi.error is an Exception of cffi's own *)
+  | _ when prefix "snakehead::ffi::dlopen" -> [ find "OSError"; type_error; unicode_encode; find "MemoryError" ]
+  | "snakehead::ffi::dlclose" -> [ exc ]
+  | _ when prefix "snakehead::ffi::library_function" -> [ exc; find "MemoryError" ]
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
      handler (LookupError), a NUL in either (ValueError) *)
-  | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
+  | "decode_named" -> [ unicode_decode; unicode_encode; find "LookupError"; value_error ]
   | "snakehead::encode_named" -> [ unicode_encode; find "LookupError"; value_error ]
   | _ when prefix "decode_" -> [ unicode_decode ]
   | _ when prefix "snakehead::encode_" -> [ unicode_encode ]
@@ -594,8 +655,8 @@ let rec builtin_raises (b : builtin) =
     | RoundDigits TFloat -> [ overflow ]
     | Ord -> [ type_error ]
     | DivMod _ -> [ zero_division ]
-    | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
-    | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
+    | DelItem -> [ index_error; key_error ]
+    | Hash _ | FrozenSetOf -> []
     | AnyGet _ -> [ type_error; attribute_error ]
     (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
        the program and raise what CPython's operations raise; a conversion, a TypeError *)
@@ -603,7 +664,7 @@ let rec builtin_raises (b : builtin) =
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
-              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] own
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads then base_exc :: own else own)
     | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)
@@ -764,6 +825,14 @@ let with_ranges (params : param list) (body : stmt list) k =
     Fun.protect ~finally:(fun () -> cur_ranges := saved) k
   end
 
+(* Whether x <= y wherever the body [with_ranges] was given evaluates them, by their ranges *)
+let always_le (x : expr) (y : expr) =
+  match !cur_ranges with
+  | None -> false
+  | Some r ->
+    let of_ (e : expr) = Ranges.of_expr (Lazy.force r) e in
+    Ranges.bcmp (of_ x).hi (of_ y).lo <= 0
+
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
 (* At most how many bits an int expression's value has, where its form alone says so (a constant,
@@ -875,18 +944,6 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
 
-(* Whether a dict key or set element of type [t] may be a nan, which the runtime refuses to hash
-   (check_key: ValueError, Snakehead's own); a type variable may be float. *)
-let rec hashes_float (t : ty) =
-  match t with
-  | TFloat | TVar _ -> true
-  | TTuple xs | TUnion xs -> List.exists hashes_float xs
-  | TTupleOf x | TOptional x | TMaybe x -> hashes_float x
-  | _ -> false
-
-let keyed_by_float (t : ty) =
-  match t with TDict (k, _) | TSet k | TFrozenSet k -> hashes_float k | _ -> false
-
 (* xs * n where one operand is a literal (a list display, a str or bytes constant) and the other a
    constant count small enough that neither CPython's size check nor 2**60 bytes is near: nothing
    raised, as for a constant shift count ([0.1] * 10 under @noraise). *)
@@ -969,7 +1026,7 @@ let rec holds_any = function
   | _ -> false
 
 (* What a built-in raises for its arguments' values, its own table apart (runtime_raises): the text of an int
-   past 4300 digits, an int past the machine's, a nan as a key. *)
+   past 4300 digits, an int past the machine's. *)
 let argument_raises (e : expr) (b : builtin) (xs : expr list) =
   let open Exceptions in
   let long (x : expr) = !Syntax.Int_mode.bigint && int_in_text x.ty && not (is_int_result x.ty && short_text x) in
@@ -996,11 +1053,7 @@ let argument_raises (e : expr) (b : builtin) (xs : expr list) =
   union (if shown then args_text else []) @@
   union (if text then [ too_long ] else if unprinted then [ unwritten ] else if logged then [ unordered ] else [])
     (union formatted
-       (union (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else [])
-          (match xs with
-           | { ty; _ } :: _ :: _ when keyed_by_float ty -> [ value_error ]
-           | _ :: _ when keyed_by_float e.ty -> [ value_error ]
-           | _ -> [])))
+       (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else []))
 
 (* A module variable its module's top may leave unassigned (Hir.var.vmaybe), whose flag each read tests: CPython's
    NameError, or AttributeError for another module's *)
@@ -1059,7 +1112,7 @@ let op_raises (e : expr) =
   | Index (a, _) when index_ok a -> []
   | Index (a, _) -> (
     match a.ty with
-    | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
+    | TDict _ -> [ key_error ]
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
@@ -1074,8 +1127,6 @@ let op_raises (e : expr) =
   | NotNone (_, (Passed | Raises _)) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
-  (* (a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a literal, a constructor,
-     taken of any built-in on such a receiver or making such a result) *)
   | Call (Builtin b, xs, _) -> argument_raises e b xs
   | Format ps ->
     let shows found = List.exists (function FValue y -> found y | FLit _ | FFixed _ -> false) ps in
@@ -1177,7 +1228,8 @@ let note_held_texts (bodies : stmt list list) =
     | Call (Ctor (c, _), xs, _), _ when is_exc (generic_of c) -> List.iter arg xs
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
-    | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::set_exception_args" | "snakehead::exception_set_value"); _ }; _ }, _ :: xs, _), _ ->
+      List.iter arg xs
     (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
     | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
     | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
@@ -1254,7 +1306,9 @@ let result_tested (e : expr) =
   | _ -> false
 
 (* A change of a list of Anys: a TypeError where typed code holds a copy of it (Hir.lent) *)
-let change_raises (t : ty) = if t = TList TAny && Hashtbl.length Types.dynamic_mods > 0 then [ Exceptions.type_error ] else []
+let change_raises (t : ty) = match t with
+  | TList (TAny | TVar _) when Hashtbl.length Types.dynamic_mods > 0 -> [ Exceptions.type_error ]   (* (a generic function's T may be Any) *)
+  | _ -> []
 
 (* What a call leaves pending: what its callee raises, what its arguments' values do (argument_raises), and what
    the runtime runs of the program's code in it. Tested after it. *)
@@ -1279,11 +1333,11 @@ let stmt_op_raises (s : stmt) =
   | ForRange (v, a, b, _, _) when range_may_cut v a b -> [ overflow ]
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (_, v) -> (v, [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
-    | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
+    | TDict _ -> dunders_raises key_dunders k
     | TList _ when index_ok l -> []
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
@@ -2071,6 +2125,8 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
+     (* gc.collect() and gc.freeze(): the cleanups of the generators that it finds dropped *)
+     | Call (Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ }, _, _) -> add (S resumed_by_call)
       | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
       (* ffi.release: a destructor, which may call the program as any C function *)
       | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
@@ -2599,7 +2655,7 @@ and callee_steps (c : callee) =
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
   (* the collector's work itself *)
-  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect"); _ }; _ } -> true
+  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -2727,7 +2783,7 @@ let claims_and_rules (p : program) =
        | _ -> ());
       if formatted then
         match format_method c with
-        | Some m when (not (is_default_text m)) || m.moverrides <> [] ->
+        | Some m when (not (is_default_text m)) || List.exists (fun (o : meth) -> subclass o.mcls c) m.moverrides ->
           Syntax.Diag.error loc "a union or a `T | None` holding a %s is formatted by the runtime, which does not call __format__: not supported yet (narrow it first)" c.cname
         | _ -> ()) (List.rev !runtime_text);
   (* an override of a host class's virtual method may raise (SPEC.md 5.2 B5, H1): the

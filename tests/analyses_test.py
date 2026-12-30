@@ -2,7 +2,7 @@
 """The ports of the whole-program analyses after the checker (compiler/python/semantic/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
-and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
+and where a local is declared; field_ranges.py: the int fields that hold small ints alone; restrictions.py: what the lowering cannot write; names.py: C++ names;
 allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/ocaml/src/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
@@ -237,8 +237,8 @@ def main() -> int:
                     continue
                 same = differ = 0
                 for p, want, got in zip(docs, wants, texts):
-                    if what == ["--claims"] and len(want) == 1 and not want[0].startswith("claims: ") and p.suffix == ".moved":
-                        continue   # (a read moved to where no program has it: Defassign's error, before the claims)
+                    if what == ["--claims"] and len(want) == 1 and not want[0].startswith("claims: ") and (p.suffix == ".moved" or p in rejected):
+                        continue   # (Defassign's error, before the claims: a read moved to where no program has it, a reject of dynamic code)
                     wrong = [i for i in range(max(len(want), len(got))) if want[i:i + 1] != got[i:i + 1]]
                     same += len(want) - len(wrong)
                     differ += len(wrong)

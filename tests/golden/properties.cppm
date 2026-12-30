@@ -19,11 +19,14 @@ import snakehead;
 
 namespace snk::properties {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,9 +52,9 @@ export namespace snk::properties {
 
 // L6: @dataclass
 // L7: class Rect:
-struct Rect : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Rect : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double w{};
     double h{};
 
@@ -59,74 +62,75 @@ struct Rect : snakehead::Object {
     void init_(double w, double h);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L12: def area(self) -> float:
     SNK_SMALL double area();
 
     // L16: def label(self) -> str:
-    virtual snakehead::str label();
+    virtual str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Square(Rect):
 struct Square : Rect {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L21: def __init__(self, s: float) -> None:
     SNK_SMALL void init_(double s);
 
     // L25: def label(self) -> str:
-    SNK_SMALL snakehead::str label() override;
+    SNK_SMALL str label() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> items{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> items{};
 
     // L30: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L34: def total(self) -> int:
-    SNK_SMALL snakehead::Int total();
+    SNK_SMALL Int total();
 
     // L38: def first(self) -> int | None:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> first();
+    SNK_SMALL Optional<Int> first();
 
     // L42: def last(self) -> int:
-    SNK_SMALL snakehead::Int last();
+    SNK_SMALL Int last();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Rect*> shapes = snakehead::list<Rect*>::of_object(nullptr);
+inline list<Rect*> shapes = list<Rect*>::of_object(nullptr);
 inline Rect* s{};
 inline bool snk_h_set_s{};
 inline Counter* c{};
 inline Counter* c2{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, shapes);
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, c2);
+    py::trace(tracer, shapes);
+    py::trace(tracer, s);
+    py::trace(tracer, c);
+    py::trace(tracer, c2);
 }
 
 // properties.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (properties.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (properties.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L46: shapes:

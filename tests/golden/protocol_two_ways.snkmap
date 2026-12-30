@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file protocol_two_ways.cppm protocol_two_ways.py
-18 6 class Bag:
-34 15 class Rope:
-110 31 def measure(xs: list[Sized2], extra: Sized2) -> int:
-117 32 return sum(x.size() for x in xs) + extra.size()
-f 112 129 31 measure
-132 35 def units(xs: list[Sized2], extra: Sized2) -> str:
-142 36 for x in xs:
-146 37 x.unit += "s"
-149 38 return " ".join([x.unit for x in xs] + [extra.unit])
-f 134 159 35 units
-162 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
-169 42 return (xs[0].size(), xs[0].unit)
-f 164 174 41 first
-177 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-184 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-f 179 194 45 larger
+29 6 class Bag:
+45 15 class Rope:
+115 31 def measure(xs: list[Sized2], extra: Sized2) -> int:
+120 32 return sum(x.size() for x in xs) + extra.size()
+f 116 127 31 measure
+130 35 def units(xs: list[Sized2], extra: Sized2) -> str:
+134 36 for x in xs:
+135 37 x.unit += "s"
+138 38 return " ".join([x.unit for x in xs] + [extra.unit])
+f 131 144 35 units
+147 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
+153 42 return (xs[0].size(), xs[0].unit)
+f 149 157 41 first
+160 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
+166 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
+f 162 173 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
-18 7 def __init__(self, items: list[int]) -> None:
-20 8 self.items = items
-21 9 self.unit = "item"
-25 11 def size(self) -> int:
-27 12 return len(self.items)
-44 16 def __init__(self, text: str) -> None:
-46 17 self.pad = 7
-47 18 self.text = text
-48 19 self.unit = "metre"
-52 21 def size(self) -> int:
-54 22 return len(self.text) * 2
-75 49 def main() -> None:
-92 50 b = Bag([1, 2])
-95 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
-116 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
-133 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
-150 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
-f 76 163 49 main
-166 57 main()
-f 167 174 1 <module>
+23 7 def __init__(self, items: list[int]) -> None:
+25 8 self.items = items
+26 9 self.unit = "item"
+30 11 def size(self) -> int:
+32 12 return len(self.items)
+36 16 def __init__(self, text: str) -> None:
+38 17 self.pad = 7
+39 18 self.text = text
+40 19 self.unit = "metre"
+44 21 def size(self) -> int:
+46 22 return len(self.text) * 2
+53 49 def main() -> None:
+65 50 b = Bag([1, 2])
+68 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
+81 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
+91 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
+99 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
+f 54 105 49 main
+108 57 main()
+f 109 113 1 <module>

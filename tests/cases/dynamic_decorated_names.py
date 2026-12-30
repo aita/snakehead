@@ -1,43 +1,49 @@
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""A decorated function's __name__, __qualname__ and repr() without hints: its own."""
+"""A decorated function is known to its decorator by its own name."""
+
+log = []
 
 
-def told(fn):
-    def inner(*args):
-        print("call", fn.__name__)
-        return fn(*args)
-    return inner
-@told
-def area(w, h):
-    return w * h
-print(area(2, 3), area.__name__)
-def outer():
-    @told
-    def nested(x): return x
-    return nested(3), nested.__name__
-print(outer())
-def plain(fn): return fn
-@plain
-def same(x): return x
-print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+def logged(prefix="", *, times=1):
+    def deco(f):
+        def inner(*a, **k):
+            for _ in range(times):
+                log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+            return f(*a, **k)
+
+        return inner
+
+    return deco
 
 
-def names(fn):
-    def inner(*args):
-        return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-    return inner
-@names
-def size(w, h): return w * h
-print(size(2, 3))
-def around():
-    @names
-    def nested(x): return x
-    return nested(3)
-print(around())
-class C:
-    @staticmethod
-    def s(): return 1
-def a():
-    def b(): return 1
-    return b
-print(a().__qualname__, a().__name__, names(a())())
+registry = {}
+
+
+def register(f):
+    registry[f.__name__] = f
+    print(f.__qualname__)
+    return f
+
+
+@logged("> ")
+def add(a, b=2, *c, d=1):
+    return a + b + sum(c) + d
+
+
+@logged(times=2)
+def neg(a):
+    return -a
+
+
+@register
+def one():
+    return 1
+
+
+print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+print(log)
+try:
+    neg()
+except TypeError as e:
+    print(e)

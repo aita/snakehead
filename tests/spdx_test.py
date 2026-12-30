@@ -3,7 +3,7 @@
 
 The line is the file's first, or its second after a `#!` line:
 `# SPDX-License-Identifier: MIT` in Python and shell, `// ...` in C and C++, `(* ... *)` in
-OCaml, Menhir and Rocq. Snakehead's own code is MIT (LICENSE). A file adapted from CPython, as
+OCaml and Rocq. Snakehead's own code is MIT (LICENSE). A file adapted from CPython, as
 runtime/THIRD-PARTY-NOTICES.txt and formal/THIRD-PARTY-NOTICES.txt list them, is `MIT AND PSF-2.0`; the Unicode tables are
 `MIT AND Unicode-3.0`; the binary-trees benchmark, after the Benchmarks Game's program, is
 `MIT AND BSD-3-Clause`; a C library's licence that a program with the library in it carries

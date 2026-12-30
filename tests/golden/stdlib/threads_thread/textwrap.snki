@@ -2,4 +2,4 @@ snakehead-interface 1
 module textwrap (../../stdlib/textwrap.py)
 imports 
 def dedent(text: str) -> str: may raise ValueError, IndexError; may allocate
-cpp-interface 1df3b343d092ff8954df0884e0dc46bd
+cpp-interface 21fa1b5f41e6688fc6b7339f9d59fd51

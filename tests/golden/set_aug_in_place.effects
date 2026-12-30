@@ -1,8 +1,8 @@
 C.__init__: noraise; may allocate: line 33 allocates a set
-local: may raise ValueError; may allocate: line 76 allocates a set
+local: noraise; may allocate: line 76 allocates a set
 Box.__init__: noraise; may allocate: line 100 allocates a set
 rebind_set: noraise; may allocate: line 109 allocates a set
 rebind_list: noraise; may allocate: line 114 allocates a list
 rebind_dict: noraise; may allocate: line 119 allocates a dict
-$init: may raise IndexError, ValueError, MemoryError, KeyError; may allocate: line 1 allocates a set
-$start: may raise IndexError, ValueError, MemoryError, KeyError; may allocate: line 1 calls $init, which allocates a set (line 1)
+$init: may raise IndexError, MemoryError, KeyError; may allocate: line 1 allocates a set
+$start: may raise IndexError, MemoryError, KeyError; may allocate: line 1 calls $init, which allocates a set (line 1)

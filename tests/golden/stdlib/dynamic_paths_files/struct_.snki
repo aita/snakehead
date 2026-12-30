@@ -1,0 +1,5 @@
+snakehead-interface 1
+module struct_ (../../stdlib/struct.py)
+imports 
+def $init() -> None: may allocate
+cpp-interface 8254d21421107dbd4c219cbec83b2054

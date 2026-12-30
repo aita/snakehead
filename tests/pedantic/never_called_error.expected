@@ -1,0 +1,11 @@
+$ (no option)
+tests/pedantic/never_called_error.py:9:5: warning: never called: nothing in the program calls Held.__exit__, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+tests/pedantic/never_called_error.py:14:10: error: Held is not a context manager (__enter__ and __exit__)
+exit 1
+
+$ --pedantic
+tests/pedantic/never_called_error.py:9:5: warning: never called: nothing in the program calls Held.__exit__, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+tests/pedantic/never_called_error.py:14:10: error: Held is not a context manager (__enter__ and __exit__)
+exit 1

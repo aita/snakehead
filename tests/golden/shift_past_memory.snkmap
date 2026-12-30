@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file shift_past_memory.cppm shift_past_memory.py
+file shift_past_memory.impl.cpp shift_past_memory.py
+26 4 def f(n: int, k: int) -> int:
+30 5 if k == 0:
+32 6 return (5 << n) & 7
+36 7 if k == 1:
+38 8 return 5 << n
+42 9 if k == 2:
+44 10 return 0 << n
+48 11 if k == 3:
+50 12 return -5 << n
+54 13 if k == 4:
+56 14 power: int = 2 ** n
+59 15 return power
+62 16 return 5 >> n
+f 27 65 4 f
+68 19 for n in [2**62, 2**63, 2**70, 2**45]:
+90 20 for k in range(6):
+97 21 if k == 4 or k == 0:
+104 22 continue
+106 23 try:
+108 24 print(n, k, f(n, k))
+l 107 114
+116 26 print(n, k, type(e).__name__)
+l 115 119
+f 69 124 1 <module>
+128 19 for n in [2**62, 2**63, 2**70, 2**45]:

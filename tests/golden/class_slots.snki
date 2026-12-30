@@ -21,7 +21,7 @@ class Empty: heap
   classvar LIMIT: int = 3
   def f() -> int: noalloc
 class Shape(abc.ABC): heap
-  def area() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_slots.Square
+  def area() -> int: virtual; may raise NotImplementedError; noalloc; overridden in class_slots.Square
 class Square(Shape): heap
   field side: int
   def __init__(side: int) -> None: noalloc; escapes side
@@ -41,4 +41,4 @@ class Err(Exception): heap
 def main() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 61d486478bebe06d31f80a3b31629e6c
+cpp-interface 82d0563b423fe915c0a6eb2f91af13b7

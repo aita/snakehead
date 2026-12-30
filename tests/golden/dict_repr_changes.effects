@@ -1,0 +1,4 @@
+K.__init__: noraise; noalloc
+K.__repr__: noraise; may allocate: line 12 allocates a K object (it escapes: passed to a built-in at line 12)
+$init: noraise; may allocate: line 21 allocates a K object (it escapes: passed to a built-in at line 21)
+$start: noraise; may allocate: line 21 calls $init, which allocates a K object (it escapes: passed to a built-in at line 21) (line 21)

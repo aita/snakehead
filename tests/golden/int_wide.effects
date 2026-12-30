@@ -1,0 +1,12 @@
+Box.__init__: noraise; noalloc
+one: noraise; may allocate: line 17 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+several: may raise ZeroDivisionError; may allocate: line 23 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+back: noraise; may allocate: line 33 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+constants: noraise; may allocate: line 39 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+small: noraise; may allocate: line 47 may make an int outside the small range ([0, 1208925819612430151450625]), a big int, which allocates
+held: noraise; may allocate: line 52 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+triangle: may raise ZeroDivisionError; may allocate: line 67 may make an int outside the small range ([0, 316912650057055661524315537410]), a big int, which allocates
+huge: noraise; may allocate: line 72 may make an int outside the small range ([0, 2**63 - 1]), a big int, which allocates
+main: may raise ZeroDivisionError; may allocate: line 80 allocates a list
+$init: may raise ZeroDivisionError; may allocate: line 94 calls main, which allocates a list (line 80)
+$start: may raise ZeroDivisionError; may allocate: line 94 calls $init, which calls main, which allocates a list (line 80)

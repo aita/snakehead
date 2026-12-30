@@ -1,0 +1,173 @@
+snakehead-sourcemap 1
+file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
+38 22 def inner(*args, **kwds):
+47 12 class GeneratorContextManager:
+75 77 def helper(*args, **kwds):
+file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
+33 15 def __init__(self, func, args, kwds):
+38 16 self.gen = func(*args, **kwds)
+41 17 self.func = func
+42 18 self.args = args
+43 19 self.kwds = kwds
+47 21 def __call__(self, func):
+51 22 def inner(*args, **kwds):
+55 26 return inner
+g 62
+63 26 return inner
+69 28 def __enter__(self):
+76 29 try:
+78 30 return next(self.gen)
+l 77 81
+84 32 raise RuntimeError("generator didn't yield") from None
+l 82 87
+88 29 try:
+94 34 def __exit__(self, typ, value, traceback):
+104 35 if typ is None:
+105 36 try:
+106 37 next(self.gen)
+l 106 107
+108 39 return False
+l 108 110
+111 36 try:
+113 40 try:
+115 41 raise RuntimeError("generator didn't stop")
+l 114 116
+117 43 self.gen.close()
+l 117 118
+120 44 try:
+121 45 self.gen.throw(value)
+l 121 122
+123 50 return exc is not value
+l 123 125
+126 53 if exc is value:
+127 54 return False
+133 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
+136 59 return False
+142 60 raise
+l 126 143
+144 65 if exc is not value:
+146 66 raise
+148 67 return False
+l 144 150
+151 44 try:
+153 68 try:
+155 69 raise RuntimeError("generator didn't stop after throw()")
+l 154 157
+158 71 self.gen.close()
+l 158 159
+160 68 try:
+164 22 def inner(*args, **kwds):
+180 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+185 24 return func(*args, **kwds)
+l 183 191
+195 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+200 77 def helper(*args, **kwds):
+208 78 return GeneratorContextManager(func, args, kwds)
+216 74 def contextmanager(func):
+220 77 def helper(*args, **kwds):
+224 80 return helper
+g 231
+232 80 return helper
+238 0 
+244 84 _snk_which = 1
+247 116 _snk_which = 2
+253 0 
+g 319
+g 322
+g 325
+g 328
+file contextlib.cppm ../../stdlib/contextlib.py
+61 276 class suppress:
+file contextlib.impl.cpp ../../stdlib/contextlib.py
+49 292 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 293 self._exceptions = exceptions
+55 295 def __enter__(self) -> None:
+59 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+61 300 if exctype is None:
+62 301 return False
+64 302 for e in self._exceptions:
+65 303 if issubclass(exctype, e):
+66 304 return True
+69 305 return False
+g 96
+97 305 return False
+g 99
+100 305 return False
+file time.cppm ../../stdlib/time.py
+file time.impl.cpp ../../stdlib/time.py
+file dynamic_contextmanager.cppm dynamic_contextmanager.py
+29 16 class R:
+59 4 @contextlib.contextmanager
+98 23 @contextlib.contextmanager
+134 18 @contextlib.contextmanager
+file dynamic_contextmanager.impl.cpp dynamic_contextmanager.py
+38 7 try: yield x * 2
+c 32 57 4 cd
+70 6 log.append(x)
+78 7 try: yield x * 2
+86 8 finally: log.append("out")
+92 7 try: yield x * 2
+c 61 101 4 cd
+146 25 try: yield
+c 140 159 23 sup
+182 26 except ValueError: print("swallowed")
+c 163 189 23 sup
+240 19 def hold(self): self.n += 1; yield self; self.n -= 1
+c 231 272 18 R__contextmanager_hold
+299 17 def __init__(self): self.n = 0
+f 300 304 17 __init__
+307 18 @contextlib.contextmanager
+f 308 312 18 _contextmanager_hold
+315 19 def hold(self): self.n += 1; yield self; self.n -= 1
+f 316 332 19 hold
+335 2 """@contextmanager functions and methods without hints."""
+372 0 
+379 4 @contextlib.contextmanager
+g 389
+390 4 @contextlib.contextmanager
+394 9 l = []
+395 10 with cd(3, l) as y: print(y)
+l 403 408
+l 409 421
+l 402 422
+l 423 427
+428 11 with cd("a", l) as y: print(y)
+l 436 441
+l 442 454
+l 435 455
+l 456 460
+461 12 try:
+462 13 with cd([1], l): raise KeyError("k")
+l 469 471
+l 472 484
+l 468 485
+l 486 490
+l 462 491
+492 14 except KeyError as e: print("caught", e)
+l 492 493
+494 15 print(l)
+496 20 r = R()
+498 21 with r.hold() as q: print(q.n, r is q)
+l 505 515
+l 516 528
+l 504 529
+l 530 534
+536 22 print(r.n)
+542 23 @contextlib.contextmanager
+g 549
+550 23 @contextlib.contextmanager
+554 27 with sup(): raise ValueError
+l 560 562
+l 563 575
+l 559 576
+l 577 581
+582 28 with contextlib.suppress(KeyError): {}["a"]
+l 585 590
+f 336 593 1 <module>
+597 2 """@contextmanager functions and methods without hints."""
+g 680
+681 2 """@contextmanager functions and methods without hints."""
+g 683
+684 2 """@contextmanager functions and methods without hints."""
+g 686
+687 2 """@contextmanager functions and methods without hints."""

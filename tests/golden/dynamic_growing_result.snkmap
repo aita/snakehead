@@ -1,0 +1,13 @@
+snakehead-sourcemap 1
+file dynamic_growing_result.cppm dynamic_growing_result.py
+file dynamic_growing_result.impl.cpp dynamic_growing_result.py
+24 6 def nest(n):
+28 7 if n:
+30 8 return (nest(n - 1), 1)
+34 9 return None
+f 25 35 6 nest
+38 12 def main() -> None:
+43 13 print(nest(3))
+f 39 45 12 main
+48 16 main()
+f 49 53 1 <module>

@@ -11,21 +11,30 @@ export module dyn_int_of_bool;
 
 import snakehead;
 
+namespace snk::dyn_int_of_bool {
+
+namespace py = snakehead;
+using py::Any, py::str;
+
+}  // namespace snk::dyn_int_of_bool
+
 export namespace snk::dyn_int_of_bool {
 
 // L3: def f(a):
-snakehead::Any f(snakehead::Any a);
+Any f(Any a);
 
 // L9: def g(a):
-SNK_SMALL snakehead::str g(snakehead::Any a);
+SNK_SMALL str g(Any a);
 
 // dyn_int_of_bool.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x")) print(g(True), g(False), g(7), g(2.0))
+// L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x")) print(g(True), g(False), g(7),
+//         g(2.0))
 void snk_h_start();
 
 }  // namespace snk::dyn_int_of_bool

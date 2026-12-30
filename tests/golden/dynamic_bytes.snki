@@ -8,8 +8,8 @@ class Rec: heap dataclass
   field n: int
   dataclass eq repr; init(tag: bytes, buf: bytearray, opt: bytes | None = <bytes | None>, n: int = 0)
 class Free: heap
-  field data: Any
-  field parts: Any
+  field data: bytes
+  field parts: list[Any]
   def __init__(data: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes data
 class Ix: heap
   field i: Any
@@ -26,10 +26,10 @@ def join_typed(xs: list[bytes]) -> bytes: may raise RecursionError; may allocate
 def opt(x: bytes | None) -> str: may raise RecursionError; may allocate
 def either(x: bytes | int | str) -> str: may raise ValueError, RecursionError; may allocate
 def pair(x: tuple[bytes, int]) -> str: may raise ValueError, RecursionError; may allocate
-def rest(xs: tuple[bytes, ...]) -> int: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
-def make(k: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes k
+def rest(xs: tuple[bytes, ...]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def make(k: int) -> bytes: may raise ValueError, RecursionError; may allocate; escapes k
 def parts() -> list[bytes]: may raise ValueError, RecursionError; may allocate
 def run(b: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes b
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 25928850f9f4d599a9c60b5c3964b70c
+cpp-interface 94c147c36513fa7572f8cd27d9e61ee8

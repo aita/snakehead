@@ -97,6 +97,21 @@ same run; a statement that still fails is left out, and one that reads what it w
 nothing. A function that no call reaches is checked as one that anything calls (`Implicit.run_unseen`), one after the
 other, since each may call others with types. The next load writes the set into the trees.
 
+**What nothing can call says nothing.** Such a function has `Any`s for parameters, and what it stores would decide the
+types of fields. In a program that is seen whole, one whose name nothing that runs mentions is left out of the tree
+before types are looked for, as an ordinary module leaves out a function without hints that is never called
+(`Unreached`). A name is mentioned as a name, an attribute, an import, in a class pattern, or by a str that is it
+(`getattr(o, "x")`); what a function mentions counts once the function itself is mentioned; a special method is its
+class's. Every function is kept where a name may be computed (`getattr(o, n)`, `vars()`, `dir()`, `__dict__`), and in a
+program with a host, `register=`, or modules that it loads.
+
+**A record met again in the same run** (an empty list, dict or set, or a `None`, that a later statement fills). Since a run of
+dynamic code goes on past what it records, it may come to a second use of the same place with another class:
+`items.append(Special(1))` after `items.append(Item(1))`. The record is then what both are, their nearest common base class
+(`T | None` with None), as where values join elsewhere, and not the last one's type, which the first statement would fail
+against in the next run and make the list and what is read of it `Any`s. Types with nothing in common leave the last one's, and the
+error that follows adds the `Any`s. An ordinary module is as before: its first use settles the type (mypy's rule), another class is the error.
+
 While the set grows (`Anys.trial`) a load takes what the inference of the one before settled, the parsed files, and which
 names are reached, and runs only the analyses that can add to the set. The load whose result counts starts from nothing, so the result
 depends on the set alone. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
@@ -106,13 +121,37 @@ Else the first of these that adds any (`Anys.widen`):
 
 1. the names the statement gives a value; before them, where the error is deeper in the statement, what the expression at its place reads;
 2. what the statement reads;
-3. the results and the parameters of the functions it names;
+3. the results of the functions it names; then the displays in it, each made as dynamic code's object (a tuple whose
+   identity shows is one object from the display on); then those inside others and the calls of `set()`, `dict()` and
+   `frozenset()`, for an error about an expression with no name in it (`{"a": 1}[s]`, `set() == set()`); then the
+   parameters of those functions;
 4. every name without a hint in the function;
-5. in the module.
+5. in the functions around it: those it names, that name it or are of its class, then those around them;
+6. in the program.
+
+A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
+tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
+such question is met after that, the program is loaded again with every tuple held as one object.
 
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. There are places too where only the operation is dynamic, and the types stay: a method the object's class
-lacks, a comparison of types that have none, a display whose items have no one type (a `list[Any]`), the None of a call.
+finitely many names. Of 444 programs of the tests without hints, it is reached by 14 (`tests/types_lost.py`). A name that only a
+def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
+
+A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with
+constraints); where its body does not check in one, the next is taken before any name is added.
+
+There are places too where only the operation is dynamic, or converts its operand, and the types stay:
+
+- a method the object's class lacks, a comparison of types that have none, a display or a list comprehension whose items have
+  no one type (a `list[Any]`), the None of a call;
+- an `Any` as an index or a slice's bound of a typed list, tuple, str, bytes or bytearray, or as a byte stored: the int it is,
+  what its `__index__` gives, or CPython's TypeError;
+- a built-in of typed values (`min(a, b)` of two ints, `sorted(xs)`, `sum(xs)`, `round(x, 2)`) is typed code's, its result
+  typed; where typed code refuses them (`min(1, 2.5)`, which gives back the object itself) it runs on boxed ones;
+- a loop over a typed tuple, and `*t` in a call or a display, read its items: the tuple is no object for it.
+
+A default that is no constant is the value of a variable set where the def runs (`Def_defaults`), and a parameter without a hint
+has that variable's type.
 
 **A type the module cannot name.** `def move(s): s.x += 1` in a module that does not import the class of `s`: the type is
 found, and the module gets the import a hint would need, for the types alone (`if TYPE_CHECKING: from shapes import Ship`,
@@ -132,6 +171,33 @@ stay. This is the commonest shape in programs that keep objects in fields. Not b
 **Several types.** A function called with an int here and a float there has one version for each, as inference
 already makes them (a type parameter with constraints), where its body allows it; else the parameter is an `Any`.
 
+**Constants through a call** (`Const_params`). What `struct.unpack()` gives has a type where the format is known when
+compiling: `struct.unpack_from("<hh", d, i)` is a `tuple[int, int]`, read in place where `d` is a bytes, a bytearray, a
+view or an array, and by the module's own function where that is not known. Where only counts are computed (`"<%dH" % n`,
+`f"<{n}H"`), it is a `tuple[int, ...]`. A format is known too where it is a local that one statement binds, one of
+two (`"<hhi" if big else "<hhI"`, where both give one type), or an f-string of constants; and a field's `struct.Struct` where one
+statement of the whole program stores an attribute of that name and none is stored by a computed name. A function without hints that gives a parameter to `struct` as the format, or to
+`getattr(o, name)` as the name, has a copy for each constant that a call passes there: `rows(data, "<hh", 4)` calls one
+whose result is a `list[tuple[int, int]]`, and `field(p, "x")` one that reads `p.x`. A call that passes what is computed
+calls the function as it is written, and so does a call past the eighth copy of a function, or the 64th of the
+program. It is one call deep: a function that passes its parameter on as part of another format has no copies of its own.
+A method has copies where one class alone defines its name; one called on an `Any` keeps its written form for all calls.
+The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
+without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
+
+**What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
+dynamic module an attribute, a method call, an index, a call or an operator on one is that operation of T behind one test of
+None (`Hir.NotNone`), which raises CPython's error where CPython does: once the index, the arguments of a function
+or the other operand are evaluated. So no name becomes an `Any` for it; typed code keeps asking for the test. An operator
+whose operand is of a class stays as it was where the class's own method would be given the None, and a value of more
+types than `T | None` is not one of these. So is an item of `[None] * n`, `[None, None]` or `[None for _ in range(n)]`:
+the first store of another value says T. A field that is None first and `[]`, `{}` or one of these in another method is that
+list or dict, or None.
+
+**What says nothing of a result** (`Check.given_by_family`). A method whose body only raises, and an abstract one without a
+body that no subclass asks `super()` for, gives what the first method below it gives, or else the one above. No object of a
+class that leaves the abstract one so can be made, which the checker says already.
+
 ## 3. What the program does not show
 
 Inference is sound for the values that reach a name through code the compiler sees. The rest:
@@ -150,6 +216,56 @@ A list of typed items cannot become an `Any` without a copy, nor an iterator tha
 becomes a new object each time (`is` tells), so a name that would is an `Any` too, and so is a function's
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
+
+### Attributes that no `__init__` sets
+
+`self.color = c` in another method, `square.used = False` in a function: the class says nothing of them, so an object keeps them in a
+dictionary of its own, and every name that meets one is an `Any`. Where all the values that a run of the search stores into such an
+attribute have one type, the next load declares it a field of the class (`semantic/late_fields.ml`), as `color: int` in the class's body
+does: one that may be read before it is set, which is CPython's `AttributeError`. What is put into an empty list, set or dict in it
+says what its items are. What that run had made an `Any` for want of the field is a name with a type again.
+
+It is a guess that the next load judges: a statement that speaks of the attribute and fails takes the declaration away before anything
+else is made an `Any` for it. Left alone are a name that a class above or below sets in its `__init__` or has in its body, an attribute with values of several types, one that a computed `setattr()` may store
+into, one with the name of a method, and every attribute of a program that asks for all of an object's (`vars(o)`, `o.__dict__`), whose order only
+the dictionary has. `SNAKEHEAD_LATE_FIELDS=0` leaves it out, for a comparison.
+
+go of pyperformance: 158 of 161 names were `Any`s, 9 of 154 are; 324 ms -> 59 (CPython 384). The engine of section 9: 830 `Any`s -> 737, 3% fewer
+instructions, 2.5 s more of the checker's time.
+
+### Functions kept in one place
+
+`self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.
+
+- A call of the value may be of any of them, so each function of the group gets the types of the arguments, as if it were called
+  by its name, and the call gives the join of their results.
+- The groups are found in the inference runs and kept from one to the next. A function that comes to its group after a call of it is
+  checked with that call's types once every module has been.
+- Functions that have no one type (another number of parameters, results that do not join) end as before: the checker finds the
+  error, and its names are Anys.
+
+### An attribute that one class has
+
+`o.pending` of an Any `o` gives an Any, which spreads to all that it is stored in. Where the whole program shows what the name can be, it has a type:
+
+- **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
+  holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
+  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+- **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
+  one alone. A built-in type's names count for nothing there.
+- **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
+  asks for the few classes first (`Known_classes.read_as`), reads the field itself, and else goes by `attr_as` or `object_attr`.
+- **What a read proves** (`Check.prove`): once `d.control` has been read of a local `d` of a class above, `d` is an object of the class that defines
+  the name, for the rest of the function or until it is bound again, as after `isinstance`. Only where no store of the program may give the
+  name to an object of another class (`Whose.given`, asked when the whole program has been checked: a proof that is none is taken back and the program
+  loaded again), and only of a read that is done whatever the values are.
+- **A store** (`o.pending = v`) settles the field's type as one to an object of the class does. An object of another class may be given
+  the name too: `v` is of the type, or the fields of the name are Anys (`Anys.Set`), and then the reads are.
+- **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
+  the call gives its result.
+
+`tests/whose_random_test.py` compares random classes, holders and functions with CPython, and `tests/class_proof_random_test.py` programs that
+give a name to an object of another class wherever a proof may be thought of it.
 
 ## 4. Containers
 
@@ -193,9 +309,84 @@ by copying. A copy that anything else can see is a wrong program. So:
    thread that came upon the old one, empty, is done again. In the VM typed code works on the object as it is (`with_strs`), whose
    header type then says that it takes strs only. Typed code that only reads the dict (`LRead`) takes a copy, or the object in
    the VM, and nothing changes.
-6. Sets are not converted: typed code takes no set of dynamic code.
+6. Typed dicts and sets go both ways as one object ([typed-tables.md](typed-tables.md)).
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
+
+### `for` over a value of unknown type
+
+`for x in v` is a `snakehead::dyn::Loop` in the function's frame, and `loop.next(x)` each step. A list, a tuple, a set and
+a range are read by place, as they are at that step (a list that grows is walked to its new end, a set whose size changed
+is CPython's RuntimeError); anything else by the iterator that `iter(v)` gives. A generator with a `yield` in the loop's
+body keeps an iterator object in its own.
+
+### Sets
+
+A slot of a set's table is 24 bytes, so that a new set's 8 slots are an object of the collector's small sizes. Where the
+elements that share a hash are small ints or the same str, a search, `<=`, `-` and `&` ask none of the program's code. The
+order of the elements is CPython's.
+
+### `list(range(...))`
+
+One call, `snakehead::range_list`, or `snakehead::dyn::range_list`, which raises first what CPython raises for more than a list
+can hold. The analyses, and the VM, have it as the loop it is.
+
+### A test of the class where the compiler knows the few
+
+`lower/known_classes.ml`, on the C++ path. At `x.step(k)`, `x.link` or `x.link = v` of an `Any`, the classes of the program that are the first of their
+line to have the name are known. Where they are three at most, the place asks for each and does the thing itself; any other value takes the way by name:
+
+```c++
+Any r = py::dyn::is_exactly_plainly<Ball>(ball) ? py::box(py::dyn::as_a<Ball>(ball)->step()) : py::dyn::callmethod(site_step_1, ball, {});
+Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr(site_link_1, t);
+```
+
+- **Against a constant**: C++ then sees which method is called and puts it in place, and folds a second test. The record of a place
+  (section 3) holds its class in memory, which hides both.
+- **A family, not a class**: `is_a` is asked of a class with others below it, which share the field, or whose methods are one virtual function. A class
+  below that has the name for another thing (a class attribute, a property, a field) takes the family out.
+- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators (or with `@abstractmethod` alone, which changes nothing of the call: a class below has the one that runs; DeltaBlue 1,103M instructions a round to 1,020M) whose parameters are all `Any`s, called with as many arguments by position; no
+  special name; `plainly`: the object has no attribute of its own set later, which would hide the method. A field is there from the start (not
+  one that may be unset) and of any type; a store is into one that is an `Any`, of a class that is not frozen.
+- **Not** in a program with threads, whose reads of fields are atomic, nor of a class that the module does not import. The VM has no such test.
+
+Measured (instructions, time): a method called on 100 objects of a `[None] * 100`: 242M to 162M, 16.4 to 10.9 ms; pyperformance's richards 1196M to 827M,
+76 to 54 ms; the engine of section 9 57.8M to 57.3M a frame. Machine code: 0.3% more for the engine, 1.5% for richards.
+
+### `for x in range(...)`
+
+A loop over `range(a, b)` counts ints whatever the types of the bounds: each bound is held as it is evaluated, then asked for its int in turn, as
+CPython's `range()` does (`Check.check_for_known`), so that no range object and no iterator is made. A step that is no constant still makes them.
+
+### Methods whose name the program stores
+
+`self.run()` of an object whose class is known calls the class's method, and so does the test above. In CPython the call finds first a property of
+the class, then the object's own attribute, then what the class or its nearest base has, a method or not. The two agree unless the program gives
+the name another value, so the names it stores are collected before anything is checked (`Dynamic.note_stores`): `o.run = f` of any `o`,
+`run = f`, `run: T` or `class run` in a class body, `setattr(o, "run", f)`. Each module of dynamic code counts.
+
+- **A method of such a name** is called and read by the whole look-up, whatever is known of the object (`Check.stored_over`). Any other method is
+  called directly: one name costs, the rest of the program nothing. So is one of a class that the stores do not reach (`Dynamic.given`): `self.run = f`
+  and `run = f` are of their class and of those above and below it, `o.run = f` of every class whose objects take attributes: dynamic code's,
+  and typed code's where dynamic code derives from it.
+- **Typed code** calls such a method by the look-up too, with the arguments as they are written, and takes the result for the method's type. Where
+  that is not possible yet it is an error: arguments or a result that no `Any` holds, the method read as a value, an object given as a
+  Protocol that has the method. For a name that only a computed `setattr` may be, the method itself is taken there (docs/differences.md).
+- **`setattr` with a computed name**, or `setattr` as a value, may store any name: then every method is looked up. argparse's own such stores count
+  only where the program gives `parse_args` an object of its own. The prompt, which has not seen what comes, looks every method up.
+- **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
+- **A function as a class attribute** (`take = other`, `take = lambda self, q: q`) is a method of the class's objects; a built-in or a class is not. The
+  runtimes bind it where it is read (`of_class`), and a call passes the object without making the method object.
+- **A special method as a class attribute** (`__eq__ = same`): the class gets a def of the name that calls the value (`Dynamic.special_def`), so
+  that operators find it as any other. `__init__`, `__new__`, `__getattr__` and the like given so are errors.
+- **A field with the name of a method** of its own class (`self.run = f` beside `def run`) is no field of the C++ class: the object keeps it with the
+  attributes set later (`Dynamic.fields`). Where the field is a base's, a read asks as it runs which of the two the object has.
+- **Errors, not guesses**: `super().run()` where a class between has `run` as a class attribute; `cls.make()` where a class below has one;
+  a name that a class body binds to a value after its `def`; such a field of an exception's class.
+- **A method that the object lacks**: `o.nothing(f())` of any name raises the AttributeError before `f` runs. Where the arguments do something, the
+  receiver goes through `method_there(o)`, which gives it back; its place keeps the type that it found to have the method.
+
+`tests/stored_methods_random_test.py` compares random classes with CPython.
 
 ## 5. Tested entries
 
@@ -217,6 +408,61 @@ an entry is not built either; a program that wants it writes the hint on the lis
 
 A second body is made only where the typed one has a loop or an operation the types make faster, and while the
 function is under a size limit, since code size is itself a cost here.
+
+**Over bytes** the answer is another one, as an item of a bytes is an int. With hints on every parameter and local of the three
+functions (nothing else changed), the engine with bytes takes 57 million instructions a frame for 99, of which the three functions
+are 24 million for 58. In `flat_col` without hints 38% of the instructions are the tests of the operations and their
+results' two words, 18% the arithmetic, 12% values put into their roots, 7% the test for an exception after each operation.
+
+### Loops written twice
+
+`semantic/typed_loops.ml`, called by the rewrite of a dynamic module, writes an innermost loop twice: with typed locals, taken where the values
+that come into the loop have those types, and as it is.
+
+```python
+if type(i) is int and type(n) is int and type(data) in (bytes, bytearray):   # (in the tree, not in the source)
+    i2: int = i
+    while i2 < n2: ...
+    i = i2
+else:
+    while i < n: ...
+```
+
+The copy is ordinary typed code on the syntax tree, so the checker, every later pass and both back ends take it as it is. There is one test, at the
+loop's head and not at the function's entry: a function whose loop comes after a local of its own needs that, and the general loop behind
+it is the same code either way.
+
+- **The kinds** are int, float, bool, bytes or bytearray that is only read, and bytearray that is stored into. They are guessed from what the
+  loop does, the surest evidence first: what is shifted, masked, an index of bytes or a `range()`'s stop is an int; then what meets a float
+  is one; then what meets an int. A name whose every assignment in the loop does not give its kind has none, and stays the `Any` it was in the copy too. A
+  wrong guess costs the copy, never a result: a bool, an Enum's member, an object, an int where a float was guessed all take the
+  general loop. The test for an int is `type(x) is int` (`Hir.AnyIs` of a Literal of int without a value), as a member would leave the loop as a plain int.
+- **The names** come back at each way out. One that the loop reads before it sets it is tested, held in the typed local, and given its value
+  after the loop (the end, `break`, `else`); a `return` or an exception leaves the function, so nothing reads it. One that the loop is the first
+  to bind is given its value at each assignment, so that after no round it is unbound as before; only names read outside the loop need any of this.
+- **Not written twice**: a loop in a `try` or a `with`, whose way out may be an exception that the function goes on after; one with a nested
+  function, a comprehension, a `yield` or a `:=` in it; a loop of fewer than 6 operations on typed names, or of more than 600 nodes. A name that
+  a nested function or class speaks of, at any depth, keeps its `Any`; a built-in's name that the module binds anywhere is not taken for the built-in.
+- **An error of the checker** in a copy takes that copy away: the loop itself is checked in its place, and the program is loaded once more
+  without all such copies (`SNAKEHEAD_DYNAMIC_WHY=1` prints them).
+- **The compiler's time**: the copies of a module may have a sixth of its nodes, or 600 of a small one's, a third of that for loops in another loop. The
+  relation prover (relations.md) leaves the copies out: it took more time there than everything else, for a test of an instruction or two. A file of
+  160 functions of one loop each compiles in 1.1 to 1.2 times the time without copies, for the VM in up to 1.5 times; the worst seen, small files of
+  loops in one another where no copy is dropped, in 1.2 to 1.5 times (`cpp`, up to 0.45 s more) and 1.4 to 2.4 times (the VM, up to 0.5 s more).
+- **A bytearray's length** is asked at each access, as the loop may call what changes it.
+- **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
+  not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).
+- `SNAKEHEAD_TYPED_LOOPS=0` makes no copy, `=all` one of every loop that can have one, for a test.
+
+**Measured** on the engine: 99.2 million instructions a frame become 59.1, near the 57 of the hints by hand; five loops are written twice, 0.8% more
+machine code, 0.9% more of the VM's image, 6% more time of the compiler before C++. Of the 326 dynamic programs of the tests two change.
+`tests/typed_loops_random_test.py` compares random loops with CPython.
+
+**For ints within a bound**: the copy's ints are machine integers where the range pass can prove them, by a second test at its head
+([hir-opt.md](hir-opt.md), "bounds").
+
+**What it does not reach**: a loop whose values come out of lists, attributes or calls (`fannkuch`, `nbody`, `chaos` of pyperformance): nothing that comes
+in at the head says what those are, so they stay `Any`s. That needs a test where the value is read.
 
 ## 6. The VM
 
@@ -255,14 +501,40 @@ What stays an `Any` runs these. Each common operation is a function of its own (
 them"), its operands and result in registers:
 
 - ints of the small range are added, subtracted and compared inline, and floats; the bit operations and mixed numbers first thing in the call;
-- an item of a list by an int in its range is read and written at the place; `[a, b] * n` and `list(xs)` copy blocks;
-- a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers are
-  made once for a class and a name, never changed, and read without a lock;
+- the commonest operands are asked for first: an item of a list by an int in its range is read and written at the place, one of a
+  bytes or a bytearray one call deep, in a function that saves no register (written at the place too, the engine of section 9 took 3%
+  fewer instructions, no less time, and 45 KB more); a class's method, an Enum's value and an error come after
+  all of the runtime's own types; `[a, b] * n` and `list(xs)` copy blocks;
+- a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers
+  (`Answer`) are made once for a class and a name, never changed, and read without a lock: one word, so that a thread never pairs one class
+  with another's offset. A place is 24 bytes, an answer 104, one for each class and name that meet;
+- a field (of a frozen class too) is read, one of an ordinary class written, and a method called, by one comparison at the place, where the object's
+  class says it all; an object that may have attributes of its own is asked for them in the call;
+- an operator, `len()`, an item, a comparison, a call of an object and the like (`dunder`) find the method of the program's class by the same answers,
+  one place for each name in the runtime. Nothing is cached under conditions of its own: an answer is made by the lookup that would be done each time;
+- a method, a function or a class called with every argument by position binds nothing;
 - a dict is read and written by a str or a small int in one lookup that runs no code of the program (`place_of`);
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
-- a `range()` loop with a body that is not small is written once.
+- a `range()` loop with a body that is not small is written once;
+- `a is b` and `a is not b` are `dyn::is_same(a, b)` and `dyn::is_not_same(a, b)`: an object of a class is itself alone, so two of
+  them are compared by their addresses at the place; a function, a list read from a typed field, a dict of strs, a number and the empty
+  tuple go one call deep (`is_same_other`). It was the general operation by its number, with a boxed bool for its result: a fifth of
+  DeltaBlue's instructions, whose containers ask `it is obj` of each item (one iteration 1,423M to 1,079M; Havlak 6,729M to 6,436M;
+  Storage, which has none, 3,445M to 3,432M);
+- an item of a list of `Any`s is given any value at the place, by the list's own store of an element (`list<Any>::store_element`), which
+  tells the collector and takes the lock of a list that another thread reaches. Only an int or a float was stored at the place before, and an
+  object went three calls deep: Storage, which builds a tree of lists, 3,432M to 3,047M a round, Havlak 6,436M to 6,085M with the next
+  point; DeltaBlue the same to 2% either way, by the build. Not a list that typed code has lent, nor an index outside the list, which go
+  the way they went;
+- `len()` of a list of `Any`s or of a tuple is read at the place;
+- `a == b` and `a != b` of two objects whose classes have no `__eq__` are `is`, with no look for the method. The class's descriptor says so
+  (`DescFlags::identity_eq`): neither the class nor one above it has an `__eq__` or an `__ne__`, written or made by `@dataclass`. None
+  comes later: a store into a class (`C.__eq__ = f`, a `setattr` of a class) does not run in the compiled program, and the day it does it
+  must take the mark off the class and those below it. The mark is read from the classes alone, so the HIR read back gives the same. Both operands must have
+  the mark: an object of a class with an `__eq__` is asked, from either side. Havlak 6,036M instructions a round to 5,633M. In the C++ the
+  usual class's `SNK_CLASS_TABLES` has the mark, a class below another shows it in its descriptor, and one with an `__eq__` is written out.
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of
@@ -301,15 +573,15 @@ row, so the whole of a step is the sum of two:
 | read an attribute | 37 | 307 | 41 | 368 | 14 |
 | write an attribute | 14 | 193 | 73 | 376 | 22 |
 | read a class attribute | 33 | 1874 | 46 | 599 | 25 |
-| call a method | 259 | 224 | 230 | 943 | 78 |
-| call a method with arguments | 341 | 248 | 288 | 1160 | 106 |
-| call a function value | 221 | 306 | 306 | 407 | 73 |
-| make an object | 1046 | 490 | 547 | 92 | 83 |
+| call a method | 259 | 224 | 230 | 943 | 62 |
+| call a method with arguments | 341 | 248 | 288 | 1160 | 91 |
+| call a function value | 221 | 306 | 306 | 407 | 64 |
+| make an object | 1046 | 490 | 547 | 92 | 76 |
 | `a[1]` of a list | 57 | 105 | 136 | 261 | 15 |
 | `a[1] = i` | 32 | 116 | 138 | 185 | 24 |
 | `a.append(i)` | 201 | 405 | 44 | 321 | 27 |
 | make a list | 302 | 830 | 759 | 253 | 258 |
-| `d["b"]` | 120 | 615 | 186 | 755 | 84 |
+| `d["b"]` | 120 | 615 | 186 | 755 | 86 |
 | `d["b"] = i` | 158 | 496 | 186 | 774 | 102 |
 | `x, y = t` | 82 | 448 | 258 | 323 | 50 |
 | str == str | 127 | 368 | 195 | 266 | 108 |
@@ -319,6 +591,46 @@ row, so the whole of a step is the sum of two:
 
 C++ takes fewer than CPython in every row but one, an attribute that is written. In about half of the rows the VM's own instructions
 are more than CPython's; with the loop's they are for three: a new list, `x, y = t` and `str + str`.
+
+The same of objects of the program's own class and of a frozen one, in C++, before their places and special methods had answers (section 8) and after:
+
+| | CPython | before | C++ |
+|---|---:|---:|---:|
+| read a field of a frozen class | 37 | 83 | 14 |
+| `o + i` | 567 | 949 | 153 |
+| `o += i`, by `__add__` | 591 | 1596 | 157 |
+| `o == i` | 592 | 1247 | 460 |
+| `o < o` | 538 | 1575 | 387 |
+| `o[1]` | 235 | 902 | 134 |
+| `o[1] = i` | 552 | 884 | 206 |
+| `len(o)` | 559 | 810 | 238 |
+| truth of `o`, by `__bool__` | 524 | 873 | 271 |
+| `i in o` | 509 | 1046 | 376 |
+| `o(i)` | 739 | 839 | 62 |
+| `c(i, i)`, c a class held as a value | 1016 | 1756 | 431 |
+
+What comes before the commonest case, the same way (before: as above, with the order of tests that `eval()` has):
+
+| | CPython | before | C++ |
+|---|---:|---:|---:|
+| `b[1]` of a bytes | 144 | 413 | 13 |
+| ... of a bytearray | 164 | 407 | 19 |
+| `b[1] = 65` | 156 | 504 | 10 |
+| `s[1]` | 72 | 432 | 116 |
+| int * 3 | 71 | 8 | 9 |
+| int + 0.5 | 197 | 63 | 12 |
+| int < 0.5 | 293 | 58 | 11 |
+| `min(x, 1.5)` | 407 | 1339 | 8 |
+| `len(s)` | 110 | 157 | 14 |
+| truth of a str | 60 | 115 | 25 |
+| truth of a float | 102 | 102 | 18 |
+| `2 in xs`, the second of three | 265 | 434 | 266 |
+| `"b" in d` | 171 | 249 | 153 |
+| `for x in xs`, of one item | 299 | 468 | 383 |
+| `for j in range(a, b)`, of one step | 895 | 1355 | 625 |
+
+`tests/corpus/aobench.py` with every value written `Any`, at `128 2`: 2.40 s before, 0.97 s after (CPython 11.3 s). Two thirds of the
+instructions left are the program's own code (its frames, its arithmetic), and no part of the runtime that a cache could shorten is 3%.
 
 A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 
@@ -332,9 +644,9 @@ A str that is all ASCII keeps its hash, as CPython's do (in the word of its leng
 | fields | 44 | 32 |
 | module variables | 55 | 18 |
 
-Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 72 to 96 frames/s
-in five runs, where 0.2.5 ran it at 14 (`--release --no-debug`; CPython runs the original of it at 23 to 28), and 120 million instructions a
-frame for 699 million. The reasons for the `Any`s are not errors of the inference:
+Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 0.2.5 ran it at 14 frames/s.
+The same engine with its pixels, textures and palette in bytes and bytearrays, as its author wrote it: 153 to 157 frames/s and 99 million instructions a
+frame, where it was 40 to 46 and 339 million while a byte was read through `eval()` (CPython: 23; a typed engine of the same algorithm: 674). The reasons for the `Any`s are not errors of the inference:
 
 - its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
   computed from an `Any` is one;
@@ -343,7 +655,13 @@ frame for 699 million. The reasons for the `Any`s are not errors of the inferenc
 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
-Checking it takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
+The tests' programs with every hint taken out (428 compile in dynamic mode): of 9,966 names without hints 2,242 are `Any`s,
+and 2,614 were before a name's blame stopped at its operation (0.4). A canvas that draws columns, boxes and blends into a
+bytearray (`tests/cases/dynamic_canvas.py`): 1 of 55, and 42 of 60 before.
+
+Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s). Most of it is loading the
+program again: each round of the search for its `Any`s (section 2) checks every module from its tree, 22 times for a 10,000-line game,
+at 0.45 s each. A round that checks only the functions that a new `Any` can reach is left to do.
 
 ## 10. What the classes' tables hold in the program (open)
 

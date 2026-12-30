@@ -99,9 +99,9 @@ let fresh_stem base =
   (* a hidden name's (a trampoline $dflt_f called) is its C++ form: snk_h_dflt_f *)
   let base = if Semantic.Names.is_hidden base then Semantic.Names.cpp base else base in
   (* (nor a "$" within: a decorated function's, _decorated_f$_2) *)
-  let base = String.concat "" (String.split_on_char '$' base) in
-  (* (nor a "." within: an inner class's, A.B) *)
-  let base = String.map (fun c -> if c = '.' then '_' else c) base in
+  let base = String.concat "" (String.split_on_char '$' (Syntax.Own_member.written base)) in
+  (* (nor a "." within: an inner class's, A.B; nor what an instance of a Protocol has, Source[int]) *)
+  let base = String.map (fun c -> if String.contains ".[], |()*'\"" c then '_' else c) base in
   let b = Buffer.create (String.length base) in
   String.iteri (fun i c -> if not (c = '_' && i > 0 && base.[i - 1] = '_') then Buffer.add_char b c) base;
   let s = Buffer.contents b in
@@ -223,14 +223,14 @@ let rec escapes (body : stmt list) ~in_loop =
 let uses_tests = ref false
 
 (* A loop's safe point (SPEC.md 4.6), the first statement of its body, where Effects.polls says
-   it polls: SNK_SAFEPOINT at the loop's line in a function with a frame, elsewhere (a
-   generator's body) a test of SNK_POLL() that leaves as an exception does. *)
+   it polls: SNK_POLL at the loop's line in a function with a frame, elsewhere (a
+   generator's body) a test of SNK_POLLED() that leaves as an exception does. *)
 let polled fx sx (s : stmt) (body : C.stmt list) =
   if not (Semantic.Effects.polls s) then body
   else begin
     uses_tests := true;
     let sp = if fx.framed then C.s (C.Test (C.TSafepoint s.sloc.line))
-      else when_ (C.Un ("!", C.Call (C.Id "SNK_POLL", []))) (exit_stmt fx sx) in
+      else when_ (C.Un ("!", C.Call (C.Id "SNK_POLLED", []))) (exit_stmt fx sx) in
     { sp with C.src = Some s.id } :: body
   end
 

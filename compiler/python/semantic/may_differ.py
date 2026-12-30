@@ -74,6 +74,7 @@ SEARCHES = {
 TRACEBACK_TEXTS = ["format_exception", "format_exc", "format_tb", "extract_tb", "print_exception", "print_exc"]
 
 COMPARE_THEMSELVES = "compare the floats themselves, testing math.isnan() first"
+NEEDS_A_SEED = "needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
 
 
 @dataclass(frozen=True)
@@ -179,19 +180,19 @@ class MayDiffer:
                 return False
 
     def tuples(self, line: int, col: int) -> None:
-        what = "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal"
+        what = "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only"
         self.warn(line, col, f"{what} (SPEC.md 4.3 row 8)", COMPARE_THEMSELVES)
 
     def floats(self, x: Expr) -> None:
-        what = "comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+        what = "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
         self.warn(x.line, x.col, what, COMPARE_THEMSELVES)
 
     def containers(self, x: Expr) -> None:
-        what = "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal"
+        what = "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only"
         self.warn(x.line, x.col, f"{what} (SPEC.md 4.3 rows 8, 8a)", COMPARE_THEMSELVES)
 
     def member(self, x: Expr) -> None:
-        what = "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+        what = "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
         self.warn(x.line, x.col, what, COMPARE_THEMSELVES)
 
     def fractional(self, power: Expr) -> bool:
@@ -213,9 +214,8 @@ class MayDiffer:
 
     def set_text(self, x: Expr, shown: list[Expr]) -> None:
         if any(str_set(y.ty) for y in shown):
-            again = "CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
-            what = "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0"
-            self.warn(x.line, x.col, what, f"print sorted(s); {again}", "str-set-order")
+            what = "a set of strs prints in an order that changes from run to run, as CPython's does"
+            self.warn(x.line, x.col, what, f"print sorted(s); one order {NEEDS_A_SEED}", "str-set-order")
 
     def expr(self, x: Expr) -> None:
         match x.e:
@@ -280,10 +280,11 @@ class MayDiffer:
 
     def hash(self, x: Expr, t: Ty, args: list[Expr]) -> None:
         if has_str(t):
-            hint = "do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
-            self.warn(x.line, x.col, "hash() of a str is not CPython's value", hint, "str-hash")
+            what = "hash() of a str changes from run to run, as CPython's does"
+            hint = f"do not keep or print the hash of a str; one value {NEEDS_A_SEED}"
+            self.warn(x.line, x.col, what, hint, "str-hash")
         elif t == TFloat() and len(args) == 1 and self.folding.const_float(args[0]) is None:
-            what = "hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7)"
+            what = "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
             self.warn(x.line, x.col, what, "test math.isnan(x) first")
 
     def runtime(self, x: Expr, b: Builtin, args: list[Expr]) -> None:

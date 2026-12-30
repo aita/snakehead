@@ -1,0 +1,538 @@
+snakehead-sourcemap 1
+file copy.cppm ../../stdlib/copy.py
+95 66 class Error(Exception):
+108 129 class _Nothing:
+file copy.impl.cpp ../../stdlib/copy.py
+82 73 def copy(x: Any) -> Any:
+92 74 """Shallow copy operation on arbitrary Python objects.
+98 78 cls = type(x)
+102 80 if cls is list or cls is dict or cls is set:
+117 81 return x.copy()
+120 82 if isinstance(x, BaseException):
+123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+129 84 module = cls.__module__
+132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+135 86 return __clone__(x)
+140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+143 88 return x.copy()
+147 90 copier = getattr(x, "__copy__", None)
+148 91 if copier is not None:
+150 92 return copier()
+154 94 rv = _reduced(x, "shallow")
+155 95 if rv is None:
+157 96 return __clone__(x)
+160 97 if isinstance(rv, str):
+161 98 return x
+164 99 return _reconstruct(x, None, *rv)
+g 174
+175 99 return _reconstruct(x, None, *rv)
+192 102 def _reduced(x, how):
+210 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+215 104 reductor = getattr(x, "__reduce_ex__", None)
+216 105 if reductor is not None:
+218 106 return reductor(4)
+221 107 reductor = getattr(x, "__reduce__", None)
+222 108 if reductor is not None:
+224 109 return reductor()
+233 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+238 112 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+245 113 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+252 114 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+259 115 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
+274 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+275 116 if name is not None:
+278 117 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+287 118 return None
+298 121 def deepcopy(x: Any, memo: Any = None) -> Any:
+303 126 return _deepcopy(x, {} if memo is None else memo)
+320 136 def _deepcopy(x, memo):
+325 137 cls = type(x)
+335 139 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+358 140 return x
+361 142 d = id(x)
+362 143 y = memo.get(d, _nil)
+365 144 if y is not _nil:
+367 145 return y
+382 147 if cls is list:
+385 148 y = _deepcopy_list(x, memo)
+397 149 elif cls is dict:
+400 150 y = _deepcopy_dict(x, memo)
+410 151 elif cls is tuple:
+413 152 y = _deepcopy_tuple(x, memo)
+421 153 elif cls is set:
+425 154 y = set([_deepcopy(a, memo) for a in x])
+440 155 elif cls is frozenset:
+445 156 y = frozenset([_deepcopy(a, memo) for a in x])
+457 158 y = _deepcopy_other(x, cls, memo)
+472 161 if y is not x:
+474 162 memo[d] = y
+475 163 _keep_alive(x, memo) # Make sure x lives at least as long as d
+477 164 return y
+481 167 def _deepcopy_other(x, cls, memo):
+489 168 if isinstance(x, BaseException):
+497 169 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+504 170 module = cls.__module__
+507 171 if module == "builtins":   # a range, a function ...: itself
+510 172 return __clone__(x)
+516 173 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+519 174 return _deepcopy_dict(x, memo)
+522 175 copier = getattr(x, "__deepcopy__", None)
+523 176 if copier is not None:
+525 177 return copier(memo)
+529 178 rv = _reduced(x, "deep")
+530 179 if rv is None:
+532 180 return _deepcopy_object(x, memo)
+536 181 if isinstance(rv, str):
+537 182 return x
+541 183 return _reconstruct(x, memo, *rv)
+g 551
+552 183 return _reconstruct(x, memo, *rv)
+567 186 def _deepcopy_list(x, memo):
+571 187 y: list = []
+577 188 memo[id(x)] = y
+586 189 for a in x:
+589 190 cls = type(a)
+592 192 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+620 193 return y
+624 196 def _deepcopy_tuple(x, memo):
+628 197 for a in x:
+648 198 cls = type(a)
+651 199 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+670 200 break
+675 197 for a in x:
+676 202 return x
+678 203 y = [_deepcopy(a, memo) for a in x]
+691 206 if id(x) in memo:
+695 207 return memo[id(x)]
+703 208 for k, j in zip(x, y):
+712 209 if k is not j:
+715 210 return tuple(y)
+721 211 return x
+725 214 def _deepcopy_dict(x, memo):
+730 215 y = {}
+737 216 memo[id(x)] = y
+742 217 for key, value in x.items():
+750 218 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+755 219 return y
+759 222 def _deepcopy_object(x, memo):
+764 223 y = __clone__(x)
+775 224 memo[id(x)] = y
+796 225 for name in __fields__(y):
+818 226 if hasattr(y, name):
+822 227 held = getattr(y, name)
+839 228 if type(held) is list and __alias__(y, name, y, name):
+851 231 key = ("field", id(held))
+854 232 first = memo.get(key)
+856 233 if first is None:
+857 234 __put__(y, name, [])
+859 235 memo[key] = (y, name)
+862 236 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+874 238 __alias__(y, name, first[0], first[1])
+884 240 __put__(y, name, _deepcopy(held, memo))
+894 241 return y
+898 244 def _keep_alive(x, memo):
+905 245 """Keeps a reference to the object x in the memo.
+908 254 kept = memo.get(id(memo), _nil)
+917 255 if kept is not _nil:
+919 256 kept.append(x)
+922 259 memo[id(memo)]=[x]
+929 262 def _reconstruct(x, memo, func, args,
+940 264 deep = memo is not None
+958 265 if deep and args:
+962 266 args = [_deepcopy(arg, memo) for arg in args]
+974 267 y = func(*args)
+980 268 if deep:
+983 269 memo[id(x)] = y
+987 271 if state is not None:
+990 272 if deep:
+992 273 state = _deepcopy(state, memo)
+1007 274 if hasattr(y, '__setstate__'):
+1011 275 y.__setstate__(state)
+1017 277 if isinstance(state, tuple) and len(state) == 2:
+1025 278 state, slotstate = state
+1030 280 slotstate = None
+1032 281 if state is not None:
+1036 282 for key, value in state.items():
+1044 283 __put__(y, key, value)
+1049 284 if slotstate is not None:
+1053 285 for key, value in slotstate.items():
+1062 286 __put__(y, key, value)
+1072 288 if listiter is not None:
+1080 289 if deep:
+1086 290 for item in listiter:
+1089 291 item = _deepcopy(item, memo)
+1090 292 y.append(item)
+1097 294 for item in listiter:
+1100 295 y.append(item)
+1106 296 if dictiter is not None:
+1115 297 if deep:
+1122 298 for key, value in dictiter:
+1128 299 key = _deepcopy(key, memo)
+1129 300 value = _deepcopy(value, memo)
+1130 301 y[key] = value
+1137 303 for key, value in dictiter:
+1143 304 y[key] = value
+1149 305 return y
+1157 308 def replace(obj: Any, /, **changes: Any) -> Any:
+1161 309 """Return a new object replacing specified fields with new values.
+1163 314 func = getattr(obj, '__replace__', None)
+1165 315 if func is None:
+1167 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1173 317 return func(**changes)
+1181 0 
+1187 68 error = Error   # backward compatibility
+1189 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1194 0 
+file field_ranges.cppm field_ranges.py
+0 346 main()
+27 7 class Edges:
+53 30 class Turned:
+70 41 class Ball:
+87 61 class Counter:
+102 72 class Stopped(Exception):
+111 76 class Halfway:
+147 122 class Pair:
+165 145 class Base:
+186 161 class Below(Base):
+198 169 class Operations:
+220 196 class Constant:
+239 224 class Late:
+257 239 def steps(b: Base) -> Iterator[int]:
+280 246 def add(k: int) -> int:
+file field_ranges.impl.cpp field_ranges.py
+0 346 main()
+26 10 def __init__(self) -> None:
+28 11 self.top = 9223372036854775807
+29 12 self.low = -(2**63)
+30 13 self.past = 9223372036854775807
+31 14 self.below = -(2**63)
+33 15 self.small = 2**62 - 1
+34 16 self.least = -(2**62)
+35 17 self.next = 2**62 - 1
+36 18 self.last = -(2**62)
+40 20 def step(self) -> None:
+42 21 self.past = 2**63
+46 22 self.below = -(2**63) - 1
+50 23 self.next += 1
+51 24 self.last -= 1
+55 26 def flip(self) -> int:
+57 27 return -self.low + self.top
+61 33 def __init__(self) -> None:
+63 34 self.v = -(2**63)
+64 35 self.w = 0
+68 37 def turn(self) -> None:
+70 38 self.w = abs(self.v)
+74 44 def __init__(self, seed: int) -> None:
+76 45 self.x = seed % 500
+77 46 self.vx = seed % 300 - 150
+81 48 def move(self) -> bool:
+83 49 self.x += self.vx
+84 50 if self.x > 500:
+85 51 self.x = 500
+86 52 self.vx = -abs(self.vx)
+87 53 return True
+89 54 if self.x < 0:
+90 55 self.x = 0
+91 56 self.vx = abs(self.vx)
+92 57 return True
+94 58 return False
+98 64 def __init__(self) -> None:
+100 65 self.n = 9223372036854775805
+104 67 def count(self) -> int:
+106 68 self.n += 1
+107 69 return self.n
+111 79 def __init__(self) -> None:
+115 80 self.a = 0
+116 81 self.b = 0
+117 82 self.c = 0
+118 83 self.d = 0
+119 84 self.e = 0
+120 85 self.seen: list[int] = []
+f 112 121 79 __init__
+124 87 def raises(self, stop: bool) -> None:
+128 88 self.a += 2**61
+129 89 if stop:
+131 90 raise Stopped
+133 91 self.a = min(self.a, 100)
+f 125 134 87 raises
+137 93 def divides(self, by: int) -> int:
+141 94 self.b += 2**61
+143 95 n = 7 // by
+146 96 self.b = min(self.b, 100)
+147 97 return n
+f 138 148 93 divides
+151 99 def returns(self, early: bool) -> int:
+155 100 self.c += 2**61
+156 101 if early:
+157 102 return self.c
+159 103 self.c = min(self.c, 100)
+160 104 return self.c
+f 152 161 99 returns
+164 106 def look(self) -> None:
+166 107 self.seen.append(self.d)
+167 108 if self.d < 2**65:
+171 109 self.d += self.d
+176 111 def shows(self) -> None:
+180 112 self.d += 2**61
+181 113 self.look()
+182 114 self.d = min(self.d, 100)
+f 177 183 111 shows
+186 116 def loops(self, n: int) -> None:
+192 117 for _ in range(n):
+203 118 self.e += 2**61
+214 119 self.e = min(self.e, 100)
+f 187 215 116 loops
+218 125 def __init__(self) -> None:
+220 126 self.n = 1
+224 128 def both(self, other: "Pair") -> None:
+228 129 self.n = 2**62
+229 130 other.n = 5
+230 131 self.n += self.n
+231 132 other.n += 2**62
+232 133 self.n = min(self.n, 9)
+233 134 other.n = min(other.n, 9)
+f 225 234 128 both
+237 136 def twice(self, other: "Pair") -> int:
+239 137 if self.n < 100:
+240 138 other.n = 2**62
+241 139 r = self.n + self.n
+242 140 other.n = 1
+243 141 return r
+245 142 return 0
+249 146 def __init__(self) -> None:
+251 147 self.kept = 3
+252 148 self.shared = 3
+253 149 self.own = 0
+257 151 def change(self) -> None:
+259 152 self.kept = (self.kept * 5) & 255
+263 154 def around(self) -> int:
+267 155 self.own += 1
+268 156 self.change()
+269 157 self.own = min(self.own, 4)
+270 158 return self.own
+f 264 271 154 around
+274 164 def change(self) -> None:
+276 165 self.shared = 2**70
+280 166 self.own *= 2**40
+284 172 def __init__(self) -> None:
+286 173 self.v = 1000
+290 175 def run(self, k: int) -> None:
+294 176 self.v &= 4095
+295 177 self.v //= 3
+296 178 self.v %= 97
+297 179 self.v <<= 5
+298 180 self.v ^= 21
+299 181 self.v >>= 2
+300 182 self.v **= 2
+301 183 self.v -= 5000
+302 184 self.v %= k
+f 291 305 175 run
+308 186 def shift(self, k: int) -> None:
+313 187 self.v = (self.v >> k) & 1023
+f 309 316 186 shift
+319 189 def big(self, k: int) -> None:
+323 190 self.v = 3
+324 191 self.v %= 10**30 + k
+332 192 self.v &= 2**80 - 1 if k == 0 else 2**64 - 1
+340 193 self.v %= 1000
+f 320 341 189 big
+344 199 def __init__(self) -> None:
+346 200 self.v = 1000
+350 202 def run(self, up: int) -> int:
+354 203 self.v &= 4095
+355 204 self.v //= -3
+356 205 self.v %= 97
+357 206 self.v <<= 5
+358 207 self.v ^= 21
+359 208 self.v >>= 2
+360 209 self.v **= 2
+361 210 self.v -= 5000
+362 211 self.v *= 2**40
+363 212 self.v //= 2**38
+364 213 self.v += up % 7
+365 214 self.v = -self.v if self.v < 0 else min(self.v, 10**6)
+367 215 self.v += self.half() & 7
+370 216 self.v = max(self.v % 4001, 3)
+371 217 return self.v
+f 351 372 202 run
+375 219 def half(self) -> int:
+377 220 self.v = self.v // 2 % 5000
+378 221 return self.v
+382 227 def __init__(self, early: bool) -> None:
+384 228 self.first = 1
+385 229 if early:
+386 230 return
+388 231 self.late = 7
+392 233 def bump(self) -> int:
+397 234 self.late = (self.late + 1) % 100
+403 235 self.late += 1
+406 236 return self.late
+f 393 408 233 bump
+423 240 while b.kept != 0:
+424 241 b.kept -= 1
+426 242 yield b.kept
+c 414 434 239 steps
+460 246 def add(k: int) -> int:
+462 247 b.n = (b.n + k) % 1000
+463 248 return b.n
+467 245 def adder(b: Pair) -> Callable[[int], int]:
+471 246 def add(k: int) -> int:
+473 250 return add
+f 468 474 245 adder
+477 253 def attempt(h: Halfway, what: int) -> None:
+481 254 try:
+482 255 if what == 0:
+483 256 h.raises(True)
+484 257 elif what == 1:
+485 258 h.divides(0)
+487 260 h.returns(True)
+l 482 489
+490 262 print(type(e).__name__)
+l 490 491
+f 478 492 253 attempt
+495 265 def swapped(e: Edges) -> None:
+497 266 e.top, e.low = e.low, e.top
+504 269 def local(balls: list[Ball]) -> int:
+508 271 total = 0
+509 272 for ball in balls:
+510 273 ball.x += 1000
+511 274 if ball.x > 500:
+512 275 ball.x = 500
+514 276 x = ball.x + ball.vx
+515 277 if x < 0:
+516 278 x = 0
+518 279 ball.x = x
+519 280 total += ball.x
+520 281 ball.x = min(ball.x, 500)
+522 282 return total
+f 505 523 269 local
+526 285 def main() -> None:
+554 286 e = Edges()
+555 287 print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
+557 288 e.step()
+558 289 print(e.small, e.least, e.next, e.last, e.small + 1 == e.next, e.least - 1 == e.last, -e.least, e.small * e.least, abs(e.least))
+561 290 print(e.past, e.below, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
+564 291 swapped(e)
+567 292 print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
+581 293 t = Turned()
+582 294 t.turn()
+583 295 print(t.v, t.w, t.w - 1)
+584 296 balls = [Ball(74755 * k) for k in range(5)]
+594 297 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
+618 298 c = Counter()
+620 299 print([c.count() for _ in range(5)])
+630 300 h = Halfway()
+631 301 for _ in range(6):
+634 302 for what in range(3):
+637 303 attempt(h, what)
+640 304 h.shows()
+641 305 h.loops(1)
+644 306 print(h.a, h.b, h.c, h.d, h.e, h.seen)
+645 307 h.raises(False)
+646 308 h.loops(9)
+648 309 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
+653 310 p, q = Pair(), Pair()
+656 311 p.both(q)
+657 312 print(p.n, q.n)
+658 313 p.both(p)
+660 314 print(p.n, p.twice(p), p.twice(q), q.n)
+664 315 add = adder(p)
+666 316 print([add(k) for k in (1, 998, 2**70)], p.n)
+679 317 b, d = Base(), Below()
+684 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
+704 319 d.kept = 3
+706 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
+723 321 o = Operations()
+724 322 for k in (7, 1000, 2**65, 0):
+731 323 try:
+732 324 o.run(k)
+733 325 print(o.v)
+l 732 734
+736 327 print("ZeroDivisionError", z, o.v)
+l 735 739
+742 328 try:
+743 329 o.shift(3)
+744 330 o.shift(-1)
+l 743 745
+747 332 print("ValueError", v, o.v)
+l 746 749
+750 333 o.big(0)
+751 334 print(o.v)
+752 335 con = Constant()
+754 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
+772 337 late = Late(False)
+774 338 print(late.bump(), late.bump())
+777 339 try:
+779 340 print(Late(True).bump())
+l 778 782
+784 342 print(a)
+l 783 786
+f 527 787 285 main
+790 3 import copy
+f 791 795 1 <module>
+813 285 def main() -> None:
+818 346 main()
+g 969
+970 346 main()
+g 972
+973 346 main()
+g 975
+976 346 main()
+g 995
+996 346 main()
+g 998
+999 346 main()
+g 1015
+1016 346 main()
+g 1019
+1020 346 main()
+g 1038
+1039 346 main()
+g 1041
+1042 346 main()
+g 1090
+1091 346 main()
+g 1093
+1094 346 main()
+g 1097
+1098 346 main()
+g 1101
+1102 346 main()
+g 1105
+1106 346 main()
+g 1108
+1109 346 main()
+g 1111
+1112 346 main()
+g 1131
+1132 346 main()
+g 1134
+1135 346 main()
+g 1138
+1139 346 main()
+g 1162
+1163 346 main()
+g 1165
+1166 346 main()
+g 1168
+1169 346 main()
+g 1180
+1181 346 main()
+g 1200
+1201 346 main()
+g 1203
+1204 346 main()
+g 1207
+1208 346 main()
+g 1211
+1212 346 main()
+g 1230
+1231 346 main()
+g 1233
+1234 346 main()
+g 1237
+1238 346 main()
+g 1260
+1261 346 main()
+g 1264
+1265 346 main()

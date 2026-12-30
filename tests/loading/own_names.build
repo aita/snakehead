@@ -1,0 +1,3 @@
+"""The program of tests/loading/own_names_app.py."""
+
+build(register=["own_names"])

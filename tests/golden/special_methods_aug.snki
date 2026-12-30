@@ -33,8 +33,8 @@ def drop() -> None: noalloc
 def truth() -> str: may raise ValueError, RecursionError; may allocate
 def get(b: Bag | None) -> Bag | None: may raise RecursionError; noalloc; escapes b
 def once() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError; may allocate
-def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
-def main() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-def $init() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-def $start() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-cpp-interface 73d9a44a75de8db85139904e1fcd65ce
+def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyError, KeyboardInterrupt, OverflowError, IndexError, UnicodeEncodeError; may allocate
+def main() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, OverflowError, TypeError; may allocate
+def $init() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+cpp-interface 114aef997bf1a64bdcccbef722d29f09

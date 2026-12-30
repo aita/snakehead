@@ -92,13 +92,33 @@ SNAKEHEAD_INLINE std::uint64_t array_load(const ArrayObject* o, std::int64_t i)
     default: return as(std::uint64_t{});
     }
 }
+// The same where the program knows what the elements are (T): most often of eight bytes, and a float's or a double's alone
+template <class T>
+SNAKEHEAD_INLINE std::uint64_t array_load_as(const ArrayObject* o, std::int64_t i)
+{
+    if (o->shift == 3) [[likely]] {
+        std::uint64_t bits;
+        std::memcpy(&bits, o->items.begin() + i * 8, 8);
+        return bits;
+    }
+    if constexpr (std::is_same_v<T, double>) {
+        std::uint32_t bits;
+        std::memcpy(&bits, o->items.begin() + i * 4, 4);
+        return bits;
+    } else {
+        return array_load(o, i);
+    }
+}
 SNAKEHEAD_INLINE void array_save(std::uint8_t* p, std::uint8_t shift, std::int64_t i, std::uint64_t bits)
 {
+    if (shift == 3) [[likely]] {
+        std::memcpy(p + i * 8, &bits, 8);
+        return;
+    }
     switch (shift) {
     case 0: p[i] = static_cast<std::uint8_t>(bits); break;
     case 1: { const auto v = static_cast<std::uint16_t>(bits); std::memcpy(p + i * 2, &v, 2); break; }
-    case 2: { const auto v = static_cast<std::uint32_t>(bits); std::memcpy(p + i * 4, &v, 4); break; }
-    default: std::memcpy(p + i * 8, &bits, 8);
+    default: { const auto v = static_cast<std::uint32_t>(bits); std::memcpy(p + i * 4, &v, 4); }
     }
 }
 // A value from its bits
@@ -198,7 +218,7 @@ public:
     inline str typecode() const { return str(std::string_view(&o_->code, 1)); }
 
     // the element at a position already checked
-    SNAKEHEAD_INLINE T unchecked(std::int64_t i) const { return detail::array_value<T>(o_->code, detail::array_load(o_, i)); }
+    SNAKEHEAD_INLINE T unchecked(std::int64_t i) const { return detail::array_value<T>(o_->code, detail::array_load_as<T>(o_, i)); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         T out{};
@@ -215,10 +235,9 @@ public:
         std::uint64_t bits = 0;
         {
             const Locked hold(o_);
-            const std::int64_t i = position(given);
-            there = i >= 0;
+            there = position(given);
             if (there) [[likely]]
-                bits = detail::array_load(o_, i);
+                bits = detail::array_load_as<T>(o_, given);
         }
         if (!there) [[unlikely]] {
             raise_kind(FaultKind::IndexError, "array index out of range");
@@ -238,10 +257,9 @@ public:
         bool there = false;
         {
             const LockedWrite hold(o_);
-            const std::int64_t i = position(given);
-            there = i >= 0;
+            there = position(given);
             if (there && f.why == nullptr) [[likely]]
-                detail::array_save(o_->items.begin(), o_->shift, i, bits);
+                detail::array_save(o_->items.begin(), o_->shift, given, bits);
         }
         if (!there) [[unlikely]]
             f = {"array assignment index out of range", FaultKind::IndexError};
@@ -465,7 +483,7 @@ public:
             const Locked hold(o_);
             if (i_ >= o_->count())
                 return false;
-            bits_ = detail::array_load(o_, i_);
+            bits_ = detail::array_load_as<T>(o_, i_);
             return true;
         }
         inline void trace_fields(Tracer& t) const { t.edge(o_); }
@@ -481,18 +499,32 @@ public:
     inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline ArrayObject* object() const { return o_; }
 
+#if !defined(SNAKEHEAD_THREADS)
+    // The items as they lie, for the quick copy of a loop (quick_items)
+    SNAKEHEAD_INLINE bool quick(double*& items, std::int64_t& n) const
+        requires std::is_same_v<T, double>
+    {
+        if (o_->code != 'd') [[unlikely]]
+            return false;
+        items = reinterpret_cast<double*>(o_->items.begin());
+        n = static_cast<std::int64_t>(o_->items.size() >> 3);
+        return true;
+    }
+    inline const ArrayObject* quick_object() const { return o_; }
+#endif
+
 private:
     inline array(ArrayObject* o, int) : o_(o) {}
     template <class U>
     friend class array;
 
-    // the place index names, or -1 (the array's lock held)
-    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
+    // whether there is an element at index i, which becomes its place (the array's lock held)
+    SNAKEHEAD_INLINE bool position(std::int64_t& i) const
     {
         const std::int64_t n = o_->count();
         if (i < 0)
             i += n;
-        return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;
+        return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n);
     }
     inline std::int64_t find(T value, std::int64_t start, std::int64_t stop) const
     {
@@ -564,6 +596,41 @@ private:
 
 template <class T>
 SNAKEHEAD_INLINE Int len(const array<T>& a) { return a.size(); }
+#if !defined(SNAKEHEAD_THREADS)
+// For the quick copy of a loop (compiler/ocaml/src/lower/quick.ml): the items of an array('d') and how many there are, good until
+// the next safe point; false for an array('f')
+SNAKEHEAD_INLINE bool quick_items(const array<double>& a, double*& items, std::int64_t& n) { return a.quick(items, n); }
+// The same of the array at an index of a list; false where the list has none there, or the index counts from its end
+SNAKEHEAD_INLINE bool quick_row(const list<array<double>>& rows, std::int64_t i, double*& items, std::int64_t& n)
+{
+    const std::optional<array<double>> a = rows.at_now(i);
+    return a && a->quick(items, n);
+}
+// An array of ints; false for one of unsigned longs, whose items may be past 63 bits
+struct QuickInts {
+    const ArrayObject* of = nullptr;
+    const std::uint8_t* items = nullptr;
+    std::int64_t size = 0;
+    char code = 0;
+};
+SNAKEHEAD_INLINE bool quick_ints(const array<Int>& a, QuickInts& out)
+{
+    const ArrayObject* const o = a.quick_object();
+    if (o->code == 'Q' || o->code == 'L') [[unlikely]]
+        return false;
+    out = {o, o->items.begin(), o->count(), o->code};
+    return true;
+}
+SNAKEHEAD_INLINE std::int64_t quick_int_item(const QuickInts& a, std::int64_t i)
+{
+    if (a.code == 'i') [[likely]] {
+        std::int32_t v;
+        std::memcpy(&v, a.items + i * 4, 4);
+        return v;
+    }
+    return static_cast<std::int64_t>(detail::array_load(a.of, i));
+}
+#endif
 template <class T>
 inline str repr(const array<T>& a) { return str(detail::array_text(a.object())); }
 template <class T>

@@ -6,9 +6,9 @@ class Lines: heap
   def __init__() -> None: may raise RecursionError; may allocate
   def write(s: str) -> int: may allocate; escapes s
 def work(k: int, n: int) -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes k
-def apart(k: int, out: list[int]) -> None: may raise KeyboardInterrupt, RecursionError, TypeError, IndexError, KeyError, ValueError; may allocate
+def apart(k: int, out: list[int]) -> None: may raise KeyboardInterrupt, RecursionError, TypeError, IndexError, KeyError; may allocate
 def changes(done: Event) -> None: may raise RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
-cpp-interface 363b0966654f2318d47a4b3e6229466d
+def main() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
+cpp-interface 8d58ce038e1ea0e91906b42a410add1e

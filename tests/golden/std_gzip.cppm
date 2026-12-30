@@ -13,14 +13,21 @@ export module std_gzip;
 
 import snakehead;
 
+namespace snk::std_gzip {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
+}  // namespace snk::std_gzip
+
 export namespace snk::std_gzip {
 
 // L9: def tried(data: bytes) -> str:
-snakehead::str tried(snakehead::bytes data);
+str tried(bytes data);
 
 // L20: def member(data: bytes, flag: int, extra: bytes) -> bytes:
 // a member whose header has the fields of flag
-snakehead::bytes member(snakehead::bytes data, snakehead::Int flag, snakehead::bytes extra);
+bytes member(bytes data, Int flag, bytes extra);
 
 // L27: def main() -> None:
 void main();
@@ -28,7 +35,8 @@ void main();
 // std_gzip.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_gzip.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_gzip.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import gzip import random import struct import zlib def tried(data: bytes) -> str:

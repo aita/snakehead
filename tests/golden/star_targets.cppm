@@ -17,60 +17,67 @@ export module star_targets;
 
 import snakehead;
 
+namespace snk::star_targets {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::star_targets
+
 export namespace snk::star_targets {
 
 // L8: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::list<snakehead::Int> b{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    list<Int> b{};
 
     // L9: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    void init_(list<Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    Int n;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
 
-    explicit gen(snakehead::Int n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def lists(xs: list[int]) -> None:
-void lists(snakehead::list<snakehead::Int> xs);
+void lists(list<Int> xs);
 
 // L31: def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-void others(snakehead::tuple_of<snakehead::Int> t, std::tuple<snakehead::Int, snakehead::str,
-            double> u, snakehead::dict<snakehead::str, snakehead::Int> d);
+void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d);
 
 // L53: def targets() -> None:
 void targets();
 
 // L68: def short(xs: list[int]) -> None:
-void short_(snakehead::list<snakehead::Int> xs);
+void short_(list<Int> xs);
 
 // L76: def main() -> None:
 void main();
@@ -78,7 +85,8 @@ void main();
 // star_targets.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (star_targets.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (star_targets.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L87: main()

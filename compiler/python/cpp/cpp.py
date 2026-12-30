@@ -8,9 +8,15 @@ without arguments is a dataclass without fields."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TypeAlias
+from typing import Final, TypeAlias
 
 # -- expressions ------------------------------------------------------------------------------
+
+
+# The marks of the lowering's that say what the types do (cpp.ml): on a None (a null pointer, or the number of the member in a
+# test of a union's index()), and on the read of the value of an Optional.
+MARK_NONE: Final = -9
+MARK_OPTIONAL: Final = -10
 
 
 @dataclass
@@ -358,6 +364,7 @@ class Func:
     body: list[Stmt]
     src: int | None
     prefix: str  # "explicit "
+    fields: list[str]  # a method's: the fields of its object that the body names alone, printed this->x
 
 
 @dataclass
@@ -425,6 +432,16 @@ Decl: TypeAlias = DComment | DText | DStruct | DFunc | DNamespace | DBlank
 
 
 @dataclass
+class Names:
+    """The short names a file may use in a namespace (spelling.py)."""
+
+    ns: str
+    alias: bool  # py for snakehead
+    bare: set[str]  # the runtime's types that stand alone
+    own: bool  # a name of the module's own with the last part of its namespace alone
+
+
+@dataclass
 class File:
     header: list[str]  # comment lines at the top
     pragma_once: bool  # a header (the header form: split.py)
@@ -433,3 +450,4 @@ class File:
     module_name: str | None
     imports: list[str]
     decls: list[Decl]
+    names: list[Names]

@@ -13,79 +13,88 @@ export module score;
 
 import snakehead;
 
+namespace snk::score {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::score
+
 export namespace snk::score {
 
 // L37: class Board:
-struct Board : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Board : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     SNK_SMALL void reset();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int SCORE{};
-inline snakehead::list<snakehead::Int> HISTORY = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::str NAME{};
-inline snakehead::Int TICKS{};
+inline Int SCORE{};
+inline list<Int> HISTORY = list<Int>::of_object(nullptr);
+inline str NAME{};
+inline Int TICKS{};
 
 // L21: def ticker(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct ticker final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct ticker final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int _;
-    snakehead::Int _from_1;
-    snakehead::Int _to_1;
-    snakehead::RangeLoop<true> _range_1;
+    Int n;
+    Int _;
+    Int _from_1;
+    Int _to_1;
+    py::RangeLoop<true> _range_1;
 
-    explicit ticker(snakehead::Int n);
+    explicit ticker(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def add(n: int) -> None:
-SNK_SMALL void add(snakehead::Int n);
+SNK_SMALL void add(Int n);
 
 // L16: def rename(s: str) -> None:
-SNK_SMALL void rename(snakehead::str s);
+SNK_SMALL void rename(str s);
 
 // L29: def bump() -> None:
 struct bump_closure_0 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: def counter() -> int:
-snakehead::Int counter();
+Int counter();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SCORE);
-    snakehead::trace(snk_h_tracer, HISTORY);
-    snakehead::trace(snk_h_tracer, NAME);
-    snakehead::trace(snk_h_tracer, TICKS);
+    py::trace(tracer, SCORE);
+    py::trace(tracer, HISTORY);
+    py::trace(tracer, NAME);
+    py::trace(tracer, TICKS);
 }
 
 // score.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (score.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (score.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::score

@@ -1,3 +1,4 @@
+type parameters: 16 instances of generic code, 0 operations on their values
 int ranges: 4 functions verified (0 locals with a range, 28 expressions)
 pick[list[str]]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 wrap[int]: accepted, raise set verified, frame placement verified, pure verified

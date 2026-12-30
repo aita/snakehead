@@ -15,8 +15,13 @@ import snakehead;
 
 namespace snk::fast {
 
+namespace py = snakehead;
+using py::Int;
+
+constexpr const char* snk_file_ = "fast.py";
+
 // L6: def twice(n: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int n)
+SNK_SMALL Int twice(Int n)
 {
     return n * 2;
 }
@@ -24,23 +29,23 @@ SNK_SMALL snakehead::Int twice(snakehead::Int n)
 // fast.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "fast.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("fast is loaded");
+    SNK_DEF("<module>", 1, void);
+
+    py::print("fast is loaded");
 }
 
-// The module's initialisation (fast.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fast.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

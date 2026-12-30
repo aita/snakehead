@@ -98,6 +98,10 @@ b.strip
 b.to_list
 b.translate
 b.upper
+binascii.base64_data = snakehead::binascii::base64_data
+binascii.base64_text = snakehead::binascii::base64_text
+binascii.hex_data = snakehead::binascii::hex_data
+binascii.hex_text = snakehead::binascii::hex_text
 bit_count = enum_bit_count_
 bytearray.fromhex
 bytearray.new = snakehead::bytearray
@@ -111,6 +115,7 @@ bytes.of_count
 bytes.of_ints
 bytes.of_view
 chr
+decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
 decline = snakehead::decline
 dict.clear
@@ -157,6 +162,10 @@ exc.report_str = snakehead::exception_report_str
 exc.repr = snakehead::exception_repr
 exc.repr_or_none = snakehead::exception_repr_or_none
 exc.reraise
+exc.set_cause = snakehead::exception_set_cause
+exc.set_context = snakehead::exception_set_context
+exc.set_suppress = snakehead::exception_set_suppress_context
+exc.set_value = snakehead::exception_set_value
 exc.setargs = snakehead::set_exception_args
 exc.str_or_none = snakehead::exception_str_or_none
 exc.suppress_context = snakehead::exception_suppress_context
@@ -176,17 +185,21 @@ flag.members
 flag.name_t
 flag.of
 flush = snakehead::flush_printed
+fn.typed
 format_bool = snakehead::format_bool
 format_float = snakehead::format_float
 format_int = snakehead::format_int snakehead::format_u64
 format_str = snakehead::format_str
 free_var
 gen.check_sent
+gen.copy
 hash
 hash_result = snakehead::hash_result
 heap.collect = snakehead::heap::collect
 heap.collect_for = snakehead::collect_for
 heap.collections = snakehead::heap::collections
+heap.freeze = snakehead::heap::freeze
+heap.frozen = snakehead::heap::frozen
 heap.held = snakehead::heap::held
 heap.hold = snakehead::heap::hold
 heap.last_pause = snakehead::heap::last_pause
@@ -194,8 +207,14 @@ heap.live_bytes = snakehead::heap::live_bytes
 heap.longest_pause = snakehead::heap::longest_pause
 heap.shared_bytes = snakehead::heap::shared_bytes
 heap.shared_collections = snakehead::heap::shared_collections
+heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
+import.first = snakehead::loading::import_first
+import.from = snakehead::loading::import_from
+import.module = snakehead::loading::import_module
+import.path = snakehead::loading::search_path
+import.refused = snakehead::loading::refused
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
@@ -352,6 +371,11 @@ ose.strerror
 ose.winerror
 percent_chr = snakehead::percent_chr
 percent_spec = snakehead::percent_spec
+pickle.blank = snakehead::pickle::blank
+pickle.classes = snakehead::pickle::classes
+pickle.facts = snakehead::pickle::facts
+pickle.plain_dumps = snakehead::pickle::plain_dumps
+pickle.plain_loads = snakehead::pickle::plain_loads
 pow_mod
 put_aside = snakehead::put_aside
 put_back = snakehead::put_back
@@ -363,6 +387,7 @@ range_count
 range_last
 re.after
 re.before
+re.byte_or_none
 re.bytes_start
 re.code_at
 re.find_byte
@@ -372,6 +397,11 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_name
+re.json_plain_end
+re.json_put
+re.json_quote
+re.json_text
 re.load
 re.lower
 re.lower_char
@@ -387,6 +417,7 @@ re.str_start
 re.text_of_bytes
 re.text_of_str
 re.upper_char
+re.xml_plain
 reflect.fields
 reflect.get
 reflect.get_dict
@@ -494,12 +525,17 @@ sys.setrecursionlimit = snakehead::sys::setrecursionlimit
 sys:$buffer = snakehead::ffi::buffer
 sys:$buffer_bytes = snakehead::ffi::buffer_bytes
 sys:$check_signals = snakehead::check_signals
+sys:$close_kept_output = snakehead::close_kept_output
 sys:$fill = snakehead::ffi::memmove
 sys:$flush_output = snakehead::flush_output
 sys:$of_bytes = snakehead::ffi::of_bytes
+sys:$open_kept_output = snakehead::open_kept_output
 sys:$output_lines = snakehead::output_lines
 sys:$platform = snakehead::sys_platform
+sys:$pop_output = snakehead::pop_output
 sys:$program_file = snakehead::program_file
+sys:$push_output = snakehead::push_output
+sys:$take_kept_output = snakehead::take_kept_output
 sys:$write_output = snakehead::write_output
 tb.filename = snakehead::traceback_filename
 tb.lineno = snakehead::traceback_lineno
@@ -542,7 +578,18 @@ ue.end
 ue.reason
 ue.start
 undeclined = snakehead::undeclined
+view.copied = snakehead::views::copied
 view.dict
+view.fill_from = snakehead::views::fill_from
+view.item = snakehead::views::item
+view.last_use = snakehead::views::last_use
 view.new
+view.put = snakehead::views::put
+view.put_into = snakehead::views::put_into
+view.readers = snakehead::views::wait_for_readers
+view.store = snakehead::views::store
+view.store_word = snakehead::views::store_word
+view.word = snakehead::views::word
+view.word_there = snakehead::views::word_there
 vm.collect = snakehead::request_collection
 vm.live_bytes

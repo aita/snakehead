@@ -1,1 +1,1 @@
-main: may raise ValueError, KeyError; may allocate: line 7 allocates a list
+main: may raise KeyError; may allocate: line 7 allocates a list

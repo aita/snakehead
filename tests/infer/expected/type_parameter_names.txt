@@ -1,0 +1,9 @@
+tests/infer/type_parameter_names.py:19: def parameter[W](x: W, T: int) -> list[W]
+tests/infer/type_parameter_names.py:24: def local[W](x: W) -> list[W]
+tests/infer/type_parameter_names.py:30: def of_class[W](x: W) -> W
+tests/infer/type_parameter_names.py:35: def of_hint[W](x: W, t: T) -> W
+tests/infer/type_parameter_names.py:40: def of_variable[W, X](x: W, y: X) -> X
+tests/infer/type_parameter_names.py:45: def nested[W](x: W) -> list[W]
+tests/infer/type_parameter_names.py:53: def looped[W](x: W) -> W
+tests/infer/type_parameter_names.py:62: def Holder.kept[W](self, x: W, T: int) -> W
+tests/infer/type_parameter_names.py:66: def Holder.made[W](self, x: W) -> list[W]

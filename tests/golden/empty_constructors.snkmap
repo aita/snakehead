@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file empty_constructors.cppm empty_constructors.py
+30 8 class Totals:
+71 50 make: Callable[[], str] = str
+file empty_constructors.impl.cpp empty_constructors.py
+g 35
+g 41
+47 13 def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:
+52 14 return f"{name!r} {n} {on}"
+f 48 55 13 label
+58 17 def joined(parts: list[str]) -> str:
+63 18 out = str()
+65 19 for p in parts:
+66 20 out += p
+68 21 return out
+f 59 69 17 joined
+72 24 def mean(xs: list[float]) -> float:
+76 25 total = float()
+77 26 for x in xs:
+78 27 total += x
+80 28 return total / len(xs) if xs else float()
+f 73 81 24 mean
+83 50 make: Callable[[], str] = str
+89 13 def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:
+105 31 print(repr(str()), int(), float(), bool(), bytes(), bytearray())
+106 32 xs: list[int] = list()
+107 33 d: dict[str, int] = dict()
+108 34 s: set[int] = set()
+109 35 t: tuple[int, ...] = tuple()
+110 36 f: frozenset[int] = frozenset()
+112 37 xs.append(1)
+113 38 d["a"] = int() + 1
+114 39 print(xs, d, s, t, f, len(str()), len(tuple()))
+116 40 print(list[int](), dict[str, int](), set[int](), tuple[int, ...](), frozenset[int]())
+118 41 ys = list[int]()
+119 42 ys.append(3)
+120 43 table = dict[str, list[int]]()
+122 44 table["x"] = ys
+123 45 seen = set[str]()
+124 46 seen.add("q")
+126 47 print(ys, table, seen, label(), label("b", 2, True))
+133 48 print(joined(["a", "b"]), repr(joined([])), mean([1.0, 2.0]), mean([]))
+141 49 print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
+155 50 make: Callable[[], str] = str
+158 51 print(repr(make()), not bool())
+f 90 159 1 <module>
+163 13 def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:

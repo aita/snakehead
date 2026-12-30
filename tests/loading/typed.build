@@ -1,0 +1,3 @@
+"""The program of callbacks.py."""
+
+build(register=["typed"])

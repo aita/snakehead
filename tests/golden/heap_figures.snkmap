@@ -1,66 +1,65 @@
 snakehead-sourcemap 1
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
-23 15 class HeapInfo:
+32 15 class HeapInfo:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
-39 29 def _live_bytes() -> int: ...
-45 33 def _used_bytes() -> int: ...
-51 37 def _collections() -> int: ...
-57 41 def _shared_bytes() -> int: ...
-63 45 def _shared_collections() -> int: ...
-69 49 def _last_pause() -> float: ...
-75 53 def _longest_pause() -> float: ...
-86 56 def heap_info() -> HeapInfo:
-90 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
-106 63 def collect_for(us: int) -> bool:
+25 29 def _live_bytes() -> int: ...
+31 33 def _used_bytes() -> int: ...
+37 37 def _collections() -> int: ...
+43 41 def _shared_bytes() -> int: ...
+49 45 def _shared_collections() -> int: ...
+55 49 def _last_pause() -> float: ...
+61 53 def _longest_pause() -> float: ...
+72 56 def heap_info() -> HeapInfo:
+77 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
+94 63 def collect_for(us: int) -> bool:
 file heap_figures.cppm heap_figures.py
 0 66 main()
-20 8 class Node:
+28 8 class Node:
 file heap_figures.impl.cpp heap_figures.py
 0 66 main()
-21 9 def __init__(self, n: int) -> None:
-23 10 self.n = n
-24 11 self.next: Node | None = None
-41 14 def build(n: int) -> Node:
-46 15 first = Node(0)
-51 16 for i in range(1, n):
-64 17 node = Node(i)
-65 18 node.next = first
-66 19 first = node
-72 16 for i in range(1, n):
-76 17 node = Node(i)
-77 18 node.next = first
-78 19 first = node
-82 20 return first
-f 42 83 14 build
-86 23 def total(node: Node | None) -> int:
-91 24 t = 0
-92 25 while node is not None:
-95 26 t += node.n
-96 27 node = node.next
-98 28 return t
-f 87 99 23 total
-103 32 def sound(h: HeapInfo) -> bool:
-105 33 return 0 <= h.live_bytes <= h.used_bytes and 0.0 <= h.last_pause_us <= h.longest_pause_us
-111 36 def kept_over(us: int) -> int:
-118 38 kept = build(300)
-123 39 seen = [total(build(20)), int(collect_for(us)) * 0, total(kept)]
-138 40 return sum(seen)
-f 112 139 36 kept_over
-142 43 def main() -> None:
-147 44 before = heap_info()
-151 45 print(sound(before), before.collections >= 0)
-153 46 keep = build(2000)
-156 48 for frame in range(20000):
-159 49 build(500)
-161 50 collect_for(200)
-163 51 if frame >= 200 and heap_info().collections > before.collections:
-164 52 break
-167 54 for _ in range(1000):
-171 55 if collect_for(1000):
-174 56 break
-177 57 after = heap_info()
-180 58 print(sound(after), after.collections > before.collections, total(keep))
-189 59 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
-209 61 ended = collect_for(0)
-212 62 print(type(ended).__name__, type(after).__name__, after.collections == after.collections)
-f 143 218 43 main
+27 9 def __init__(self, n: int) -> None:
+29 10 self.n = n
+30 11 self.next: Node | None = None
+34 14 def build(n: int) -> Node:
+38 15 first = Node(0)
+43 16 for i in range(1, n):
+54 17 node = Node(i)
+55 18 node.next = first
+56 19 first = node
+63 17 node = Node(i)
+64 18 node.next = first
+65 19 first = node
+69 20 return first
+f 35 70 14 build
+73 23 def total(node: Node | None) -> int:
+77 24 t = 0
+78 25 while node is not None:
+79 26 t += node.n
+80 27 node = node.next
+82 28 return t
+f 74 83 23 total
+87 32 def sound(h: HeapInfo) -> bool:
+89 33 return 0 <= h.live_bytes <= h.used_bytes and 0.0 <= h.last_pause_us <= h.longest_pause_us
+95 36 def kept_over(us: int) -> int:
+99 38 kept = build(300)
+101 39 seen = [total(build(20)), int(collect_for(us)) * 0, total(kept)]
+107 40 return sum(seen)
+f 96 108 36 kept_over
+111 43 def main() -> None:
+115 44 before = heap_info()
+118 45 print(sound(before), before.collections >= 0)
+119 46 keep = build(2000)
+120 48 for frame in range(20000):
+121 49 build(500)
+122 50 collect_for(200)
+123 51 if frame >= 200 and heap_info().collections > before.collections:
+124 52 break
+127 54 for _ in range(1000):
+130 55 if collect_for(1000):
+132 56 break
+135 57 after = heap_info()
+137 58 print(sound(after), after.collections > before.collections, total(keep))
+142 59 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
+151 61 ended = collect_for(0)
+152 62 print(type(ended).__name__, type(after).__name__, after.collections == after.collections)
+f 112 155 43 main

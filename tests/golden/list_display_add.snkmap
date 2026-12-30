@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file list_display_add.cppm list_display_add.py
-23 8 class A:
-38 13 class B:
-56 35 class H:
+31 8 class A:
+46 13 class B:
+64 35 class H:
 file list_display_add.impl.cpp list_display_add.py
-g 22
 g 28
-g 48
-g 54
-72 36 def __init__(self) -> None:
-79 37 self.xs: list[A | B] = []
-f 73 83 36 __init__
-98 17 def f(xs: list[A | B]) -> list[A | B]:
-103 18 return xs + [A(1)]
-f 99 105 17 f
-108 21 def g(xs: list[A | B]) -> list[A | B]:
-115 22 return [B("0")] + xs + [A(1), B("2")]
-f 109 117 21 g
-120 25 xs: list[A | B] = [A(0)]
-132 26 print(f(xs), g(xs))
-143 27 xs += [B("z")]
-147 28 xs.extend([A(4)])
-150 29 ys: list[int | None] = [1]
-152 30 print(xs, ys + [None], [None] + ys)
-159 31 n = 3
-161 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
-188 40 h = H()
-195 41 h.xs += [A(1)]
-198 42 h.xs = [B("q")] + h.xs
-202 43 d: dict[str, list[A | B]] = {"k": []}
-207 44 d["k"] += [B("v")]
-216 45 zs: list[tuple[str, int | None]] = []
-220 46 zs += [("a", None)]
-225 47 zs = zs + [("b", 1)]
-229 48 fl: list[float] = [1.5] + [2.5]
-231 49 print(h.xs, d, zs, fl)
-f 121 235 1 <module>
-238 25 xs: list[A | B] = [A(0)]
+g 34
+g 46
+g 52
+58 36 def __init__(self) -> None:
+62 37 self.xs: list[A | B] = []
+f 59 63 36 __init__
+66 17 def f(xs: list[A | B]) -> list[A | B]:
+70 18 return xs + [A(1)]
+f 67 71 17 f
+74 21 def g(xs: list[A | B]) -> list[A | B]:
+78 22 return [B("0")] + xs + [A(1), B("2")]
+f 75 82 21 g
+85 25 xs: list[A | B] = [A(0)]
+95 26 print(f(xs), g(xs))
+99 27 xs += [B("z")]
+103 28 xs.extend([A(4)])
+105 29 ys: list[int | None] = [1]
+107 30 print(xs, ys + [None], [None] + ys)
+111 31 n = 3
+113 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
+126 40 h = H()
+128 41 h.xs += [A(1)]
+130 42 h.xs = [B("q")] + h.xs
+133 43 d: dict[str, list[A | B]] = {"k": []}
+136 44 d["k"] += [B("v")]
+143 45 zs: list[tuple[str, int | None]] = []
+145 46 zs += [("a", None)]
+149 47 zs = zs + [("b", 1)]
+152 48 fl: list[float] = [1.5] + [2.5]
+154 49 print(h.xs, d, zs, fl)
+f 86 156 1 <module>
+160 25 xs: list[A | B] = [A(0)]

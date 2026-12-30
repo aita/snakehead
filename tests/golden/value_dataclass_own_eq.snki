@@ -45,4 +45,4 @@ def signed() -> None: may raise ValueError, RecursionError; may allocate
 def point() -> None: may raise KeyError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, KeyError, RecursionError; may allocate
-cpp-interface 09f0c6ba841c67b0fd4638283a46c3c6
+cpp-interface 4c6d520e13bd192645629ed080ab37f9

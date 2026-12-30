@@ -3,4 +3,4 @@ module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def len_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes obj
 def max_(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes _dyn_args, _dyn_kwds
-cpp-interface cd914ba1ec2f786e140a2035c44c7919
+cpp-interface 53d071fc78235cbc32c9e1a856547855

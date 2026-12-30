@@ -1,0 +1,7 @@
+snakehead-interface 1
+module defaultdict_inside (defaultdict_inside.py)
+imports collections
+def factory() -> int: may raise IndexError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyError, IndexError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyError, IndexError, RecursionError; may allocate
+cpp-interface 6623154c1a427796aa022249d495a9b4

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def prod[T](iterable: Iterator[T], start: T) -> T: may raise ValueError; may allocate; escapes start
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 87c762994dc95e9ffe67f54ee17a6820

@@ -1,6 +1,47 @@
 # The language: generators, coroutines and jobs
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+## In short
+
+| You write | Support |
+|---|---|
+| generators, `yield`, `yield from`, generator methods | yes; some forms are [not yet](differences.md#not-yet) |
+| `threading`, `concurrent.futures.ThreadPoolExecutor` | compiled programs; threads share the program's objects, with no global lock |
+| `InterpreterPoolExecutor` | jobs: each has its own heap, and gets copies |
+| `async def`, `await` | only with a C++ host that runs the coroutines; there is no `asyncio` |
+
+The register VM runs one thread: it has no `threading` and no pool.
+
+<!-- from: examples/pool.py -->
+```python
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+
+
+def chunks(limit: int, size: int) -> Iterator[tuple[int, int]]:
+    for start in range(0, limit, size):
+        yield start, min(start + size, limit)
+
+
+def total(part: tuple[int, int]) -> int:
+    start, end = part
+    return sum(range(start, end))
+
+
+def main() -> None:
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        print(sum(pool.map(total, chunks(1_000_000, 100_000))))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/pool.out -->
+```
+499999500000
+```
+
+**The rest of this page is the detail**, including how each is built, for those who need it.
 
 ## Generators
 
@@ -203,6 +244,14 @@ scheduler (`tests/hosts/tasks`).
   waiters of one failed or cancelled task getting one object, a cancel caught by the task and
   one an `except Exception` does not catch, a fetch that fails, a task spawned by a task, and with and
   try/finally around awaits.
+
+## Coroutines without a host, in dynamic code
+
+A module of dynamic code that calls something's `send()` drives its `async def`s itself (`compiler/ocaml/src/syntax/coroutines.ml`,
+`stdlib/_dyn_coroutines.py`; `tests/cases/dynamic_coroutines_driven.py`): `coro.send(None)` until its `StopIteration`, `throw()` and `close()`, `await` of a coroutine
+and of an object with `__await__`, in functions, methods and nested functions, with CPython's errors. Each `async def` becomes a generator function and one that
+puts an object `coroutine` around what a call of it gives. Not there: async generators, `async for`, `async with`, `cr_frame` and the like,
+and CPython's `RuntimeWarning` of a coroutine that was never awaited.
 
 ## Thread pools
 

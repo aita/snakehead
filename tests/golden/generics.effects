@@ -3,11 +3,11 @@ last: may raise IndexError; noalloc
 map_list: noraise; may allocate: line 25 allocates a list
 keep: noraise; may allocate: line 32 allocates a list
 swap: noraise; noalloc
-get_or: may raise ValueError, KeyError; noalloc
+get_or: may raise KeyError; noalloc
 repeat: noraise; may allocate: line 51 allocates a list
 ends: may raise IndexError; may allocate: line 58 allocates a list
 reversed_copy: noraise; may allocate: line 62 allocates a list
-main: may raise IndexError, ValueError, KeyError; may allocate: line 71 allocates a list
+main: may raise IndexError, KeyError; may allocate: line 71 allocates a list
 lambda (line 73): noraise; may allocate: line 73 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 73): noraise; may allocate: line 73 allocates a str
 lambda (line 74): noraise; noalloc

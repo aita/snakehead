@@ -105,6 +105,9 @@ Definition is_data (p : program) (c : nat) : bool :=
 Definition is_eqdata (p : program) (c : nat) : bool :=
   match meta_of p c with Some m => m_eq m | None => false end.
 
+Definition is_tuple (p : program) (c : nat) : bool :=
+  match meta_of p c with Some m => m_tuple m | None => false end.
+
 (** The depth containers nest to in [==] and orderings. *)
 Definition depth : nat := 200.
 
@@ -135,14 +138,34 @@ Definition cmp_mixed (p : program) (a b : value) : option (option comparison) :=
   | _, _ => None
   end.
 
+(** Two nans. An item of a container, a key and an element are found by identity before [==]:
+    CPython's float objects, of which Snakehead tells two by their bits, as PyPy does (SPEC.md 4.3
+    rows 7 to 8a). A [float] here has one nan (its axioms make all nans equal), so that here a nan is
+    the same as any other: the model does not tell two nans of different bits. *)
+Definition same_nan (a b : value) : bool :=
+  match a, b with
+  | VFloat x, VFloat y => negb (PrimFloat.eqb x x) && negb (PrimFloat.eqb y y)
+  | _, _ => false
+  end.
+
+(** [a == b]. The items of a tuple, a list, a set and a dict are the same nan or equal; the fields of a
+    NamedTuple too, and of a dataclass held by value, which has nothing else to be told by; another
+    dataclass's are equal alone (its generated [__eq__] asks [==] of each). *)
 Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
   match d with
   | O => false
   | S d' =>
+    let same (x y : value) : bool := same_nan x y || veq p d' h x y in
     let fix eqs (xs ys : list value) : bool :=
         match xs, ys with
         | [], [] => true
-        | x :: xs', y :: ys' => veq p d' h x y && eqs xs' ys'
+        | x :: xs', y :: ys' => same x y && eqs xs' ys'
+        | _, _ => false
+        end in
+    let fix fields_eq (xs ys : list value) : bool :=
+        match xs, ys with
+        | [], [] => true
+        | x :: xs', y :: ys' => veq p d' h x y && fields_eq xs' ys'
         | _, _ => false
         end in
     match bytes_of h a, bytes_of h b with
@@ -158,12 +181,12 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
       match oget h l, oget h m with
       | Some (OList _, xs), Some (OList _, ys) => eqs xs ys
       | Some (OSet, xs), Some (OSet, ys) =>
-        Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (veq p d' h x) ys) xs
+        Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (same x) ys) xs
       | Some (ODict _, xs), Some (ODict _, ys) =>
         Nat.eqb (length xs) (length ys) &&
-        forallb (fun kv => existsb (fun kv' => veq p d' h (fst kv) (fst kv') && veq p d' h (snd kv) (snd kv'))
+        forallb (fun kv => existsb (fun kv' => same (fst kv) (fst kv') && same (snd kv) (snd kv'))
                                    (pairs ys)) (pairs xs)
-      | Some (OClass c, xs), Some (OClass c', ys) => Nat.eqb c c' && is_eqdata p c && eqs xs ys
+      | Some (OClass c, xs), Some (OClass c', ys) => Nat.eqb c c' && is_eqdata p c && (if is_tuple p c then eqs xs ys else fields_eq xs ys)
       | _, _ => false
       end
     | _, _ =>
@@ -180,6 +203,10 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
 
 Definition veqd (p : program) (h : heap) (a b : value) : bool := veq p depth h a b.
 
+(** An item, a key or an element [b] is [a]: what [in], [index()], [count()], [remove()], a dict's
+    lookup and a set ask. *)
+Definition vsame (p : program) (h : heap) (a b : value) : bool := same_nan a b || veqd p h a b.
+
 (** [a < b] (and the other orderings) of two values, as CPython's: [None] when they do not
     compare (a [TypeError]). *)
 Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : option comparison :=
@@ -191,7 +218,7 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
         | [], [] => Some Datatypes.Eq
         | [], _ => Some Datatypes.Lt
         | _, [] => Some Datatypes.Gt
-        | x :: xs', y :: ys' => if veq p d' h x y then cmps xs' ys' else vcmp p d' h x y
+        | x :: xs', y :: ys' => if same_nan x y || veq p d' h x y then cmps xs' ys' else vcmp p d' h x y
         end in
     match bytes_of h a, bytes_of h b with
     | Some x, Some y => Some (str_cmp x y)
@@ -275,14 +302,14 @@ Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bo
 
 (** CPython's ordering [a op b]: tuples and lists at their first unequal items (by [op] there),
     else by their lengths; with a float, a nan makes it false; [None] for values it cannot order
-    (TypeError). Each nan is taken as its own object, as [veq] takes it. *)
+    (TypeError). An item that is the same nan is passed over, as [==] of the two takes it. *)
 Fixpoint vord (p : program) (d : nat) (h : heap) (op : cmpop) (a b : value) {struct d} : option bool :=
   match d with
   | O => None
   | S d' =>
     let fix seq (xs ys : list value) : option bool :=
         match xs, ys with
-        | x :: xs', y :: ys' => if veq p d' h x y then seq xs' ys' else vord p d' h op x y
+        | x :: xs', y :: ys' => if same_nan x y || veq p d' h x y then seq xs' ys' else vord p d' h op x y
         | _, _ => Some (cmp_holds op (Nat.compare (length xs) (length ys)))
         end in
     let scalar :=
@@ -390,7 +417,7 @@ Definition picks {A : Type} (xs : list A) (ps : list nat) : list A :=
 
 Fixpoint dfind (p : program) (h : heap) (k : value) (kvs : list value) (i : nat) : option nat :=
   match kvs with
-  | k' :: _ :: r => if veqd p h k k' then Some i else dfind p h k r (S (S i))
+  | k' :: _ :: r => if vsame p h k k' then Some i else dfind p h k r (S (S i))
   | _ => None
   end.
 
@@ -433,7 +460,7 @@ Definition not_iterable {A : Type} (p : program) (h : heap) (v : value) : outcom
 Fixpoint dedup (p : program) (h : heap) (acc xs : list value) : list value :=
   match xs with
   | [] => rev acc
-  | x :: r => if existsb (veqd p h x) acc then dedup p h acc r else dedup p h (x :: acc) r
+  | x :: r => if existsb (vsame p h x) acc then dedup p h acc r else dedup p h (x :: acc) r
   end.
 
 Definition dict_put (p : program) (h : heap) (kvs : list value) (k v : value) : list value :=
@@ -537,7 +564,7 @@ Definition hash_z (n : Z) : Z :=
   let r := Z.modulo (Z.abs n) hash_mod in hash_fix (if Z.ltb n 0 then - r else r).
 
 (** a finite float's: the rational m / 2^k it is, m times 2^-k modulo the prime (2^61 is 1
-    there); infinities 314159 and its negation; a nan's is its object's, not modelled *)
+    there); infinities 314159 and its negation; a nan's is made of its bits: of the one nan here, 0 *)
 Fixpoint float_frac (p : program) (fuel : nat) (f : float) (k : Z) : option (Z * Z) :=
   match fuel with
   | O => None
@@ -549,7 +576,7 @@ Fixpoint float_frac (p : program) (fuel : nat) (f : float) (k : Z) : option (Z *
     end
   end.
 Definition hash_float (p : program) (f : float) : option Z :=
-  if negb (PrimFloat.eqb f f) then None
+  if negb (PrimFloat.eqb f f) then Some 0
   else if PrimFloat.eqb f (PrimFloat.div (float_of_z (rt p) 1) fzero) then Some 314159
   else if PrimFloat.eqb f (PrimFloat.div (float_of_z (rt p) (-1)) fzero) then Some (-314159)
   else match float_frac p 1200%nat f 0 with
@@ -1014,7 +1041,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | _, VRef l, VRef m =>
     match oget h l, oget h m with
     | Some (OSet, xs), Some (OSet, ys) =>
-      let inn x zs := existsb (veqd p h x) zs in
+      let inn x zs := existsb (vsame p h x) zs in
       match op with
       | BitOr => newv h (OSet, dedup p h [] (xs ++ ys))
       | BitAnd => newv h (OSet, filter (fun x => inn x ys) xs)
@@ -1208,7 +1235,7 @@ Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * he
 Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
   let generic :=
       match items_of h c with
-      | Some xs => Ok (existsb (veqd p h x) xs)
+      | Some xs => Ok (existsb (vsame p h x) xs)
       | None => errm TypeError (msg "argument of type '" ++ type_name p h c ++ msg "' is not iterable") h
       end in
   match bytes_of h c with
@@ -1440,7 +1467,7 @@ Definition floats_of (p : program) (vs : list value) : option (list float) :=
 
 Definition opt_int (v : value) (dflt : Z) : Z := match as_int v with Some n => n | None => dflt end.
 
-Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) : outcome (value * heap) :=
+Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : outcome (value * heap) :=
   match op, vs with
   | PTuple, _ => Ok (VTuple vs, h)
   | PList, _ => newv h (OList TNone, vs)
@@ -1791,7 +1818,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   | PRemove, [c; x] =>
     match seq_obj h c with
     | Some (l, t, xs) =>
-      match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
+      match find (fun ix => vsame p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
       | Some (i, _) => Ok (VNone, put h l (t, remove_at xs i))
       | None => match t with
                 | OBytes => err ValueError "value not found in bytearray" h
@@ -1814,7 +1841,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
       | None =>
       match items_of h c with
       | Some xs =>
-        match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
+        match find (fun ix => vsame p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
         | Some (i, _) => Ok (VInt (Z.of_nat i), h)
         | None => match c with
                   | VTuple _ => err ValueError "tuple.index(x): x not in tuple" h
@@ -1828,7 +1855,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   | PCount, [c; x] =>
     match c, x with
     | VStr s, VStr t => Ok (VInt (Z.of_nat (match t with [] => S (length s) | _ => count_sub (S (length s)) t s end)), h)
-    | _, _ => match items_of h c with Some xs => Ok (VInt (Z.of_nat (length (filter (veqd p h x) xs))), h) | None => Stuck end
+    | _, _ => match items_of h c with Some xs => Ok (VInt (Z.of_nat (length (filter (vsame p h x) xs))), h) | None => Stuck end
     end
   | PClear, [c] =>
     match c, obj_at h c with
@@ -1929,15 +1956,15 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     end
   (* sets *)
   | PAdd, [s; x] => match set_obj h s with
-                    | Some (l, xs) => Ok (VNone, if existsb (veqd p h x) xs then h else put h l (OSet, xs ++ [x]))
+                    | Some (l, xs) => Ok (VNone, if existsb (vsame p h x) xs then h else put h l (OSet, xs ++ [x]))
                     | None => Stuck
                     end
   | PDiscard, [s; x] => match set_obj h s with
-                        | Some (l, xs) => Ok (VNone, put h l (OSet, filter (fun y => negb (veqd p h x y)) xs))
+                        | Some (l, xs) => Ok (VNone, put h l (OSet, filter (fun y => negb (vsame p h x y)) xs))
                         | None => Stuck
                         end
   | PSRemove, [s; x] => match set_obj h s with
-                        | Some (l, xs) => if existsb (veqd p h x) xs then Ok (VNone, put h l (OSet, filter (fun y => negb (veqd p h x y)) xs))
+                        | Some (l, xs) => if existsb (vsame p h x) xs then Ok (VNone, put h l (OSet, filter (fun y => negb (vsame p h x y)) xs))
                                           else key_error p x h
                         | None => Stuck
                         end
@@ -1947,12 +1974,12 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   | PSymDiff, [a; b] => bin_op p h BitXor a b
   | PSubset, [a; b] =>
     match items_of h a, items_of h b with
-    | Some xs, Some ys => Ok (VBool (forallb (fun x => existsb (veqd p h x) ys) xs), h)
+    | Some xs, Some ys => Ok (VBool (forallb (fun x => existsb (vsame p h x) ys) xs), h)
     | _, _ => Stuck
     end
   | PDisjoint, [a; b] =>
     match items_of h a, items_of h b with
-    | Some xs, Some ys => Ok (VBool (forallb (fun x => negb (existsb (veqd p h x) ys)) xs), h)
+    | Some xs, Some ys => Ok (VBool (forallb (fun x => negb (existsb (vsame p h x) ys)) xs), h)
     | _, _ => Stuck
     end
   (* strs *)
@@ -2115,70 +2142,6 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     | _ => Stuck
     end
   | _, _ => Stuck
-  end.
-
-(** A nan, Snakehead's way where CPython's answer hangs on which floats are the same object
-    (SPEC.md 4.3): compared inside containers by value, a nan equal to nothing, itself included
-    (rows 8 and 8a), which [eval_prim_raw] does already; a nan as a dict key or a set element,
-    alone or in a tuple (the runtime's check_key), and [hash()] of one, a [ValueError] (row 7). *)
-Fixpoint key_nan (d : nat) (v : value) {struct d} : bool :=
-  match d with
-  | O => false
-  | S d' =>
-    match v with
-    | VFloat f => negb (PrimFloat.eqb f f)
-    | VTuple xs => existsb (key_nan d') xs
-    | _ => false
-    end
-  end.
-
-Definition is_keyed (h : heap) (v : value) : bool :=
-  match v with VRef l => match oget h l with Some (ODict _, _) | Some (OSet, _) => true | _ => false end | _ => false end.
-
-Definition dict_keys_of (h : heap) (v : value) : list value :=
-  match v with
-  | VRef l => match oget h l with Some (ODict _, xs) => map fst (pairs xs) | _ => match items_of h v with Some xs => xs | None => [] end end
-  | _ => match items_of h v with Some xs => xs | None => [] end
-  end.
-
-Definition any_key_nan (xs : list value) : bool := existsb (key_nan depth) xs.
-
-(** the keys an operation looks up or stores, when one of them is a nan *)
-Definition nan_key (h : heap) (op : prim) (vs : list value) : bool :=
-  match op, vs with
-  | PDict, _ => any_key_nan (map fst (pairs vs))
-  | PSet, _ => any_key_nan vs
-  | PSetOf, [a] => match items_of h a with Some xs => any_key_nan xs | None => false end
-  | PContains, [x; c] => is_keyed h c && key_nan depth x
-  | (PAdd | PSetItem | PSetDefault | PGetItem | PDGet | PDPop | PDelItem | PDiscard | PSRemove), c :: k :: _ =>
-    is_keyed h c && key_nan depth k
-  | (PUnion | PInter | PDiff | PSymDiff | PSubset | PDisjoint), [a; b] =>
-    is_keyed h a && any_key_nan (dict_keys_of h b)
-  | _, _ => false
-  end.
-
-Definition nan_key_error {A : Type} (h : heap) : outcome A :=
-  err ValueError "cannot use a nan as a dict key or a set element" h.
-
-(** the items before the first nan: what [s.update(xs)] adds before it raises *)
-Fixpoint before_nan (xs : list value) : list value :=
-  match xs with
-  | [] => []
-  | x :: rest => if key_nan depth x then [] else x :: before_nan rest
-  end.
-
-Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : outcome (value * heap) :=
-  match op, vs with
-  | PHash, [v] => if key_nan depth v then err ValueError "cannot hash a nan" h else eval_prim_raw p op vs h
-  | PUpdate, [d; e] =>
-    (* a set updated from items holding a nan: those before it added, then the error *)
-    match set_obj h d, items_of h e with
-    | Some (l, xs), Some ys =>
-      if any_key_nan ys then nan_key_error (put h l (OSet, dedup p h [] (xs ++ before_nan ys)))
-      else eval_prim_raw p op vs h
-    | _, _ => eval_prim_raw p op vs h
-    end
-  | _, _ => if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
   end.
 
 (** ** What the interpreter's [X] cases use *)

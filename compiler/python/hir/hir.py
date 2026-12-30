@@ -1125,6 +1125,25 @@ def own_exprs(body: list[Stmt]) -> list[Expr]:
     return out
 
 
+def or_none(t: Ty, by_value: bool, maybe: bool = False) -> Ty:
+    """`t | None` as an annotation of it is held, for a t put in place of a type parameter (hir.ml's); by_value: t is a class
+    held by value."""
+    match t:
+        case TAny() | TNone():
+            return t
+        case TOptional(u):
+            return TOptional(u)
+        case TUnion(ts):
+            members: list[Ty] = [*ts, TNone()]
+            return TUnion(ts if TNone() in ts else tuple(members))
+        case TClass() if not by_value:
+            return TOptional(t, maybe)
+        case TIter() | TGen() | TCoro() | TJob() | TFunc() | TType() | TPlain():
+            return TOptional(t, maybe)
+        case _:
+            return TUnion((t, TNone()), maybe)
+
+
 # -- classes ----------------------------------------------------------------------------------
 
 

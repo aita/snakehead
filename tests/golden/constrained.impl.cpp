@@ -19,112 +19,61 @@ import boxes;
 
 namespace snk::constrained {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
+constexpr const char* snk_file_ = "constrained.py";
+
 // L8: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "constrained.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::boxes::Box<snakehead::Int>>,
-              snakehead::stack<::snk::boxes::Box<double>>,
-              snakehead::stack<::snk::boxes::Grid<snakehead::Int, snakehead::Int>>,
-              snakehead::stack<::snk::boxes::Grid<double, snakehead::Int>>,
-              ::snk::boxes::Box<snakehead::Int>*, snakehead::Int, snakehead::Int, snakehead::Int,
-              ::snk::boxes::Box<double>*, ::snk::boxes::Grid<snakehead::Int, snakehead::Int>*,
-              ::snk::boxes::Grid<double, snakehead::Int>*, snakehead::Int,
-              ::snk::boxes::Point<snakehead::Int>, ::snk::boxes::Point<double>, snakehead::Int,
-              snakehead::Int);
-    snakehead::stack<::snk::boxes::Box<snakehead::Int>> box_obj;
-    snakehead::shadow::root<0>(snk_roots_, box_obj);
-    snakehead::stack<::snk::boxes::Box<double>> box_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, box_obj_1);
-    snakehead::stack<::snk::boxes::Grid<snakehead::Int, snakehead::Int>> grid_obj;
-    snakehead::shadow::root<2>(snk_roots_, grid_obj);
-    snakehead::stack<::snk::boxes::Grid<double, snakehead::Int>> grid_obj_1;
-    snakehead::shadow::root<3>(snk_roots_, grid_obj_1);
-    ::snk::boxes::local_use();
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
-    ::snk::boxes::Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
-    snakehead::shadow::root<4>(snk_roots_, b);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 8, void);
+    SNK_ROOTS((py::stack<::snk::boxes::Box<Int>>) box_obj,
+            (py::stack<::snk::boxes::Box<double>>) box_obj_1,
+            (py::stack<::snk::boxes::Grid<Int, Int>>) grid_obj,
+            (py::stack<::snk::boxes::Grid<double, Int>>) grid_obj_1, (::snk::boxes::Box<Int>*) b,
+            (Int) snk_u, (Int) snk_u_1, (Int) bump_1, (::snk::boxes::Box<double>*) f,
+            (::snk::boxes::Grid<Int, Int>*) g, (::snk::boxes::Grid<double, Int>*) h, (Int) scale_1,
+            (::snk::boxes::Point<Int>) p, (::snk::boxes::Point<double>) q, (Int) scaled_1,
+            (Int) tagged_1);
+
+    py::stack<::snk::boxes::Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<::snk::boxes::Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<::snk::boxes::Grid<Int, Int>> grid_obj;  SNK_KEEP(grid_obj);
+    py::stack<::snk::boxes::Grid<double, Int>> grid_obj_1;  SNK_KEEP(grid_obj_1);
+    ::snk::boxes::local_use();  SNK_CHECK_GC(9);
+    ::snk::boxes::Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
     // L11: print(b.x, b.twice(), b.bump([1, 2]), b.label())
-    snakehead::Int snk_u = b->x;
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::Int snk_u_1 = b->twice();
-    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
-    snakehead::Int bump_1 = b->bump<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                     2});
-    snakehead::shadow::root<7>(snk_roots_, bump_1);
-    SNK_CHECK(11);
-    snakehead::print(snk_u, snk_u_1, bump_1, b->label());
-    snakehead::shadow::root<7>(snk_roots_, bump_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    ::snk::boxes::Box<double>* f = snakehead::init(box_obj_1.make(), 1.5);
-    snakehead::shadow::root<8>(snk_roots_, f);
-    snakehead::shadow::safe_point();
+    Int snk_u = b->x;  SNK_KEEP(snk_u);
+    Int snk_u_1 = b->twice();  SNK_KEEP(snk_u_1);
+    Int bump_1 = b->bump<list<Int>>(list<Int>{1, 2});  SNK_KEEP(bump_1); SNK_CHECK(11);
+    py::print(snk_u, snk_u_1, bump_1, b->label());  SNK_DROP(b); SNK_CHECK_GC(11);
+    ::snk::boxes::Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_KEEP(f); SNK_GC();
     // L13: print(f.x, f.twice(), f.bump(7), f.bump("t"))
     double snk_u_2 = f->x;
     double snk_u_3 = f->twice();
-    double bump_2 = f->bump<snakehead::Int>(7);
-    SNK_CHECK(13);
-    double bump_3 = f->bump<snakehead::str>("t");
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::print(snk_u_2, snk_u_3, bump_2, bump_3);
-    snakehead::shadow::safe_point();
-    ::snk::boxes::Grid<snakehead::Int, snakehead::Int>* g = snakehead::init(grid_obj.make(), 2, 3);
-    snakehead::shadow::root<9>(snk_roots_, g);
-    snakehead::shadow::safe_point();
-    ::snk::boxes::Grid<double, snakehead::Int>* h = snakehead::init(grid_obj_1.make(), 0.5, 4);
-    snakehead::shadow::root<10>(snk_roots_, h);
-    snakehead::shadow::safe_point();
+    double bump_2 = f->bump<Int>(7);  SNK_CHECK(13);
+    double bump_3 = f->bump<py::str>("t");  SNK_DROP(f); SNK_CHECK(13);
+    py::print(snk_u_2, snk_u_3, bump_2, bump_3);  SNK_GC();
+    ::snk::boxes::Grid<Int, Int>* g = py::init(grid_obj.make(), 2, 3);  SNK_KEEP(g); SNK_GC();
+    ::snk::boxes::Grid<double, Int>* h = py::init(grid_obj_1.make(), 0.5, 4);
+            SNK_KEEP(h); SNK_GC();
     // L16: print(g.total(), h.total())
-    double total_1 = g->total();
-    SNK_CHECK(16);
-    double total_2 = h->total();
-    SNK_CHECK(16);
-    snakehead::print(total_1, total_2);
-    snakehead::shadow::safe_point();
+    double total_1 = g->total();  SNK_CHECK(16);
+    double total_2 = h->total();  SNK_CHECK(16);
+    py::print(total_1, total_2);  SNK_GC();
     // L17: print(g.scale([1]), h.scale("s"))
-    snakehead::Int scale_1 = g->scale<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1});
-    snakehead::shadow::root<11>(snk_roots_, scale_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(17);
-    double scale_2 = h->scale<snakehead::str>("s");
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::print(scale_1, scale_2);
-    snakehead::shadow::root<11>(snk_roots_, scale_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    ::snk::boxes::Point<snakehead::Int> p{2};
-    snakehead::shadow::root<12>(snk_roots_, p);
-    ::snk::boxes::Point<double> q{5};
-    snakehead::shadow::root<13>(snk_roots_, q);
+    Int scale_1 = g->scale<list<Int>>(list<Int>{1});  SNK_KEEP(scale_1); SNK_DROP(g); SNK_CHECK(17);
+    double scale_2 = h->scale<py::str>("s");  SNK_DROP(h); SNK_CHECK(17);
+    py::print(scale_1, scale_2);  SNK_CHECK_GC(17);
+    ::snk::boxes::Point<Int> p{2};  SNK_KEEP(p);
+    ::snk::boxes::Point<double> q{5};  SNK_KEEP(q);
     // L20: print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-    snakehead::Int scaled_1 = p.scaled(3);
-    snakehead::shadow::root<14>(snk_roots_, scaled_1);
-    SNK_CHECK(20);
-    snakehead::Int tagged_1 = p.tagged<snakehead::str>("x", 4);
-    snakehead::shadow::root<15>(snk_roots_, tagged_1);
-    SNK_CHECK(20);
-    double scaled_2 = q.scaled(0.5);
-    SNK_CHECK(20);
-    double tagged_2 = q.tagged<snakehead::Int>(4, 1.5);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::print(p, scaled_1, tagged_1, scaled_2, tagged_2);
-    snakehead::shadow::root<12>(snk_roots_, p);
-    snakehead::shadow::root<14>(snk_roots_, scaled_1);
-    snakehead::shadow::root<15>(snk_roots_, tagged_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    Int scaled_1 = p.scaled(3);  SNK_KEEP(scaled_1); SNK_CHECK(20);
+    Int tagged_1 = p.tagged<py::str>("x", 4);  SNK_KEEP(tagged_1); SNK_CHECK(20);
+    double scaled_2 = q.scaled(0.5);  SNK_CHECK(20);
+    double tagged_2 = q.tagged<Int>(4, 1.5);  SNK_DROP(q); SNK_CHECK(20);
+    py::print(p, scaled_1, tagged_1, scaled_2, tagged_2);  SNK_DROP(p); SNK_CHECK_GC(20);
 }
 
 }  // namespace snk::constrained

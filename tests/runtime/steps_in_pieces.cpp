@@ -293,7 +293,8 @@ template <class F>
 void bounded(const char* what, F round)
 {
     CHECK(snakehead::collect());
-    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    std::uint64_t live = snakehead::gc::stats().live_bytes;   // (then with the results a mark met, which it keeps)
+    const std::uint64_t whole = live;
     const std::uint64_t first = snakehead::gc::stats().collections;
     std::uint64_t seen = first, at = snakehead::gc::allocated_bytes(), most = 0;
     for (int i = 0; i < 400; ++i) {
@@ -304,9 +305,10 @@ void bounded(const char* what, F round)
         if (snakehead::gc::stats().collections != seen) {
             seen = snakehead::gc::stats().collections;
             at = now;
+            live = std::max(live, snakehead::gc::stats().live_bytes);
         }
     }
-    if (seen < first + 10 || most > 4 * live) {
+    if (seen < first + 10 || live > 3 * whole || most > 4 * live) {
         std::fprintf(stderr, "%s: %llu collections, %llu bytes allocated in one of them, %llu live\n", what,
                      static_cast<unsigned long long>(seen - first), static_cast<unsigned long long>(most),
                      static_cast<unsigned long long>(live));

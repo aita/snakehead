@@ -1,2 +1,3 @@
 (library
- (name cppgen))
+ (name cppgen)
+ (libraries semantic))

@@ -428,7 +428,7 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
         // L219: raise OverflowError("leaf_size is too large")
         SNK_RAISE(py::exception_with<OverflowError>(py::box(str("leaf_size is too large"))), 219);
     }
-    if (py::rshift(py::rshift(node_offset, big ? Int(32) : Int(16)), Int(32)) > 0) {
+    if (py::rshift(node_offset, big ? Int(64) : Int(48)) != 0) {
         // L221: raise OverflowError("node_offset is too large")
         SNK_RAISE(py::exception_with<OverflowError>(py::box(str("node_offset is too large"))), 221);
     }
@@ -607,6 +607,7 @@ void Hash_::trace_fields(py::Tracer& t) const
 const py::GcType Hash_::gc_type{sizeof(Hash_), &py::trace_object<Hash_>, nullptr, false, 0,
         &Hash_::descriptor};
 const py::Descriptor Hash_::descriptor{"hashlib._Hash", nullptr, &Hash_::gc_type, "hashlib",
-        py::type_id("hashlib", "_Hash"), py::Kind::Class, 0, py::object_offset_of<Hash_>};
+        py::type_id("hashlib", "_Hash"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Hash_>};
 
 }  // namespace snk::hashlib

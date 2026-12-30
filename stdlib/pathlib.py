@@ -82,6 +82,9 @@ class PurePath:
         empty: list[str] = []
         self._tail = empty
         windows = self._is_windows()
+        self._windows = windows
+        if not args:
+            return
         path = ""
         first = True
         for arg in args:
@@ -91,7 +94,6 @@ class PurePath:
                 first = False
             else:
                 path = ntpath.join(path, piece) if windows else posixpath.join(path, piece)
-        self._windows = windows
         drv = ""
         root = ""
         rel = path
@@ -539,6 +541,13 @@ class Path(PurePath):
         with FileIO(self._str, "rb") as f:
             return f.read()
 
+    def open(self, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+             newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+        """Open the file pointed to by this path and return a file object, as
+        the built-in open() function does."""
+        # (of a path whose type is known when it runs: a call of a Path's is _snk_method_open's)
+        return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+
     def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
         """Open the file in text mode, read it, and close the file."""
         with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
@@ -554,6 +563,19 @@ class Path(PurePath):
         with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
             return f.write(data)
 
+    def _child(self, name: str) -> Self:
+        """The path of the entry `name` of this directory, a name of one part"""
+        cls = type(self)
+        if cls is not Path and cls is not PosixPath and cls is not WindowsPath:   # a class whose __init__ may take other arguments
+            return self._made(name if self._str == "." else os.path.join(self._str, name))
+        made = cls()
+        made._drv = self._drv
+        made._root = self._root
+        made._tail = [*self._tail, name]
+        shown = self._str
+        made._str = name if shown == "." else shown + name if not self._tail else shown + os.path.sep + name
+        return made
+
     def iterdir(self) -> Iterator["Path"]:
         """Yield path objects of the directory contents.
 
@@ -561,7 +583,7 @@ class Path(PurePath):
         special entries '.' and '..' are not included."""
         found: list[Path] = []
         for name in os.listdir(self._str):
-            found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
+            found.append(self._child(name))
         return iter(found)
 
     def _pattern_parts(self, pattern: str) -> list[str]:
@@ -583,6 +605,10 @@ class Path(PurePath):
         # a stated case is looked for among the names, as the file system's own is not known
         globber = Globber(os.path.sep, self._folds(case_sensitive), case_sensitive is not None, recurse_symlinks)
         start = os.path.join(self._str, "")
+        if len(parts) == 1 and parts[0] and parts[0] != "**" and parts[0] != "..":
+            for path in globber.select(start, parts, 0, False):
+                yield self._child(path[len(start):])
+            return
         for path in globber.select(start, parts, 0, False):
             yield self._made(path[2:] if self._str == "." else path)
 

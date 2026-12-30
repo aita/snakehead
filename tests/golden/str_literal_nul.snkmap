@@ -1,40 +1,37 @@
 snakehead-sourcemap 1
 file str_literal_nul.cppm str_literal_nul.py
 file str_literal_nul.impl.cpp str_literal_nul.py
-21 4 def f(s: str) -> None:
-28 5 print(
-37 13 print(f"a\0b{s}")
-f 22 42 4 f
-45 19 def g(s: str) -> str:
-51 20 out = ""
-56 21 for i in range(3):
-58 22 out += "\0"
-61 23 out += f"a\0{s}"
-65 24 out += "x\0y" + s
-70 25 return out
-f 46 71 19 g
-74 16 f("x")
-85 28 print(len(g("k")), repr(g("k")))
-98 29 print("p\0q", 1, sep="\0", end="\0\n")
-102 30 try:
-106 31 raise ValueError("a\0b")
-l 103 108
-112 33 print(len(str(e)))
-l 109 119
-120 30 try:
-121 34 try:
-125 35 raise ValueError(f"a\0b{len('x')}")
-l 122 127
-131 37 print(len(str(e)))
-l 128 138
-139 34 try:
-140 38 d = {"a\0b": 1, "a": 2}
-153 39 print(
-155 41 d["a\0b"],
-160 42 "a\0b".split("\0"),
-165 39 print(
-166 41 d["a\0b"],
-167 42 "a\0b".split("\0"),
-171 39 print(
-f 75 173 1 <module>
-176 16 f("x")
+26 4 def f(s: str) -> None:
+30 5 print(
+35 13 print(f"a\0b{s}")
+f 27 36 4 f
+39 19 def g(s: str) -> str:
+44 20 out = ""
+46 21 for i in range(3):
+47 22 out += "\0"
+48 23 out += f"a\0{s}"
+49 24 out += "x\0y" + s
+52 25 return out
+f 40 53 19 g
+56 16 f("x")
+65 28 print(len(g("k")), repr(g("k")))
+69 29 print("p\0q", 1, sep="\0", end="\0\n")
+71 30 try:
+73 31 raise ValueError("a\0b")
+l 72 74
+76 33 print(len(str(e)))
+l 75 78
+79 34 try:
+81 35 raise ValueError(f"a\0b{len('x')}")
+l 80 82
+84 37 print(len(str(e)))
+l 83 86
+87 38 d = {"a\0b": 1, "a": 2}
+99 39 print(
+100 41 d["a\0b"],
+103 42 "a\0b".split("\0"),
+105 39 print(
+106 41 d["a\0b"],
+107 42 "a\0b".split("\0"),
+f 57 113 1 <module>
+117 16 f("x")

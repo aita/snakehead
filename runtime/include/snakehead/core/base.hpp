@@ -15,8 +15,10 @@
 // call (6% more instructions in one that only draws random numbers).
 #if defined(_MSC_VER) && !defined(__clang__)
 #define SNK_OUT __declspec(noinline)
+#define SNK_NOT_INLINE __declspec(noinline)
 #else
 #define SNK_OUT [[gnu::cold]] [[gnu::noinline]]
+#define SNK_NOT_INLINE [[gnu::noinline]]   // (called often enough to be made for speed)
 #endif
 
 extern "C" {
@@ -37,7 +39,8 @@ enum snk_status : int32_t {
     SNK_ERR_SYNTAX,             // a text that is not what is parsed
     SNK_ERR_RANGE,              // a value past the type it is parsed into
     SNK_ERR_BASE,               // a base that is not 0 or 2 to 36
-    SNK_ERR_ODD_LENGTH          // hexadecimal digits that are not in pairs
+    SNK_ERR_ODD_LENGTH,         // hexadecimal digits that are not in pairs
+    SNK_ERR_MEMORY              // an integer larger than any machine's memory (a terabyte)
 };
 
 // -- what the core asks of the runtime around it ---------------------------------------------

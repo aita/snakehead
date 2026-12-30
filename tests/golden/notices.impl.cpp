@@ -19,31 +19,23 @@ import snakehead;
 
 namespace snk::notices {
 
+namespace py = snakehead;
+using py::list, py::str;
+
+constexpr const char* snk_file_ = "notices.py";
+
 // L11: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "notices.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>);
-    snakehead::str text = snakehead::third_party_notices();
-    snakehead::shadow::root<0>(snk_roots_, text);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> lines = text.split("\n");
-    snakehead::shadow::root<1>(snk_roots_, lines);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::print(lines.unchecked(0));
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(text.contains("UNICODE LICENSE V3"));
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(text) > 1000);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 11, void);  SNK_ROOTS((str) text, (list<str>) lines);
+
+    str text = py::third_party_notices();  SNK_KEEP(text); SNK_GC();
+    list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_CHECK_GC(13);
+    py::print(lines.unchecked(0));  SNK_CHECK_GC(14);
+    py::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
+            SNK_DROP(lines); SNK_GC();
+    py::print(text.contains("UNICODE LICENSE V3"));  SNK_GC();
+    py::print(py::len(text) > 1000);  SNK_DROP(text); SNK_GC();
 }
 
 }  // namespace snk::notices

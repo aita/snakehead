@@ -1,0 +1,7 @@
+Ref.__init__: noraise; noalloc
+Box.__init__: noraise; may allocate: line 11 allocates a list
+Box.walk: noraise; may allocate: line 13 creates a generator, which allocates its frame
+latest: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+Box_walk: noraise; may allocate: line 13 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 27 allocates a Box object (it escapes: stored in a module variable at line 27)
+$start: may raise ValueError; may allocate: line 27 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 27) (line 27)

@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file dynamic_index_apart_places.cppm dynamic_index_apart_places.py
+53 4 class Pair(object):
+68 14 class Body(object):
+84 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+file dynamic_index_apart_places.impl.cpp dynamic_index_apart_places.py
+28 5 def __getitem__(self, i):
+30 7 return "pair"
+34 5 def __getitem__(self, i):
+36 8 return i
+40 19 def matched(m, x):
+42 21 case 1 if m[0] == 0:
+43 22 return "zero"
+45 24 return m[1, 1]
+49 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 50 57 30 <lambda>
+f 60 69 30 <lambda>
+g 81
+82 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 72 87 30 <lambda>
+90 0 
+99 11 p = Pair()
+102 15 x = p[2] + 1
+105 16 y = p[1, 1]
+110 27 print(Body.x, Body.y, matched(p, 1), matched(p, 2))
+119 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 91 145 1 <module>
+149 0 
+g 204

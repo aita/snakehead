@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file dynamic_init_again.cppm dynamic_init_again.py
-17 4 class A:
-31 10 class B(A):
-g 57
-58 10 class B(A):
+25 4 class A:
+39 10 class B(A):
 file dynamic_init_again.impl.cpp dynamic_init_again.py
-18 5 def __init__(self, x, y=2):
-20 6 self.x = x
-21 7 self.y = y
-51 14 def main():
-64 15 for c in (A, B):
-79 16 o = [c][0](1)
-95 17 o.z = 5
-97 18 o.__init__(7, y=8)
-103 19 print(o.x, o.y, o.z)
-117 20 f = o.__init__
-120 21 f(3)
-124 22 print(o.x, o.y)
-133 23 try:
-136 24 o.__init__()
-l 134 138
-142 26 print(e)
-l 139 146
-147 23 try:
-f 52 150 14 main
-153 29 main()
-f 154 161 1 <module>
+24 5 def __init__(self, x, y=2):
+29 6 self.x = x
+32 7 self.y = y
+f 25 34 5 __init__
+37 14 def main():
+49 15 for c in (A, B):
+58 16 o = [c][0](1)
+75 17 o.z = 5
+76 18 o.__init__(7, y=8)
+79 19 print(o.x, o.y, o.z)
+85 20 f = o.__init__
+86 21 f(3)
+88 22 print(o.x, o.y)
+93 23 try:
+94 24 o.__init__()
+l 94 95
+97 26 print(e)
+l 96 99
+f 38 102 14 main
+105 29 main()
+f 106 110 1 <module>
+g 168
+169 29 main()

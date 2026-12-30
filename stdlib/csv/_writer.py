@@ -18,18 +18,18 @@ class Writer:
     """Writes CSV rows to an object with write()."""
 
     def __init__(self, f: Any, dialect: Dialect) -> None:
-        self._file = f
-        self._dialect = dialect
+        self._snk_file = f
+        self._snk_dialect = dialect
 
     def writerow(self, row: Any) -> Any:
         """Construct and write a CSV record from an iterable of fields."""
-        how = self._dialect.quoting
+        how = self._snk_dialect.quoting
         fields: list[str] = []
         if how == 0 or how == 1 or how == 3:
             # (these quotings ask nothing of a value's type)
             for value in row:
                 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-            return self._file.write(join_strs(fields, self._dialect))
+            return self._snk_file.write(join_strs(fields, self._snk_dialect))
         quoted: list[bool] = []
         nulls: list[bool] = []
         for value in row:
@@ -46,12 +46,12 @@ class Writer:
             fields.append(text)
             quoted.append(wrap)
             nulls.append(null)
-        return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+        return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
 
     def writerows(self, rows: list[list[str]]) -> None:
         """Write a list of rows of strs (a row of other values: writerow())."""
-        write = self._file.write
-        dialect = self._dialect
+        write = self._snk_file.write
+        dialect = self._snk_dialect
         for row in rows:
             write(join_strs(row, dialect))
 

@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_contextlib (../../stdlib/_dyn_contextlib.py)
+imports 
+def $init() -> None: noalloc
+cpp-interface 75bdbc24c9e1f2bf344155021b169963

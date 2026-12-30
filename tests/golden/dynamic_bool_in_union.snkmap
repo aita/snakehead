@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file dynamic_bool_in_union.cppm dynamic_bool_in_union.py
+file dynamic_bool_in_union.impl.cpp dynamic_bool_in_union.py
+27 5 def after(v: int | str) -> int:
+29 6 if isinstance(v, str):
+30 7 return 0
+32 8 return v + 1
+36 11 def kind(v: int | float | None) -> str:
+40 12 if v is None:
+41 13 return "None"
+44 14 if isinstance(v, int):
+46 15 return f"int {v * 2}"
+50 16 return f"float {v}"
+f 37 51 11 kind
+54 19 def many(vs, n):
+58 20 total = 0
+62 21 for _ in range(n):
+76 22 for v in vs:
+78 23 total += after(v)
+90 24 return total
+f 55 91 19 many
+94 27 for x in [1, True, False]:
+111 28 print(after(x), kind(x))
+132 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 95 144 1 <module>
+148 27 for x in [1, True, False]:

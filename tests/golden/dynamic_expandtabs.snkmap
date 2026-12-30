@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file dynamic_expandtabs.cppm dynamic_expandtabs.py
+file dynamic_expandtabs.impl.cpp dynamic_expandtabs.py
+29 6 def expanded(s, size):
+35 7 try:
+37 8 return s.expandtabs(size)
+l 36 40
+42 10 return type(e).__name__, str(e)
+l 41 46
+47 7 try:
+f 30 48 6 expanded
+51 13 for text in ("a\tb", b"a\tb", bytearray(b"a\tb")):
+67 14 for size in (2**70, -(2**70), 2**40, -5, 3, True, "a", None):
+87 15 print(expanded(text, size))
+f 52 95 1 <module>
+99 13 for text in ("a\tb", b"a\tb", bytearray(b"a\tb")):

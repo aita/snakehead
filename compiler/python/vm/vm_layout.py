@@ -6,24 +6,22 @@ from __future__ import annotations
 
 from base.not_ported import NotPorted
 from hir.hir import (
-    BaseInit,
-    Call,
     Cls,
-    CMethod,
     Expr,
-    ExprStmt,
     FieldRec,
-    Leaf,
+    Local,
     Meth,
-    SetField,
-    Stmt,
+    Program,
     TClass,
     TOptional,
     Ty,
     find_method,
     generic_of,
-    stmt_blocks,
 )
+from hir.private_names import NAMES
+from hir.type_ops import field_owner
+from syntax.made import DEFAULT
+from syntax.own_member import IN_TEXTS, MARK, MET, meet
 from vm.image import Unsupported
 from vm.vm_types import Gen, base_of, class_link, generic_class, inst
 
@@ -91,9 +89,64 @@ def refuse_hosts(c: Cls) -> None:
 # -- links ----------------------------------------------------------------------------------------------
 
 
+# The modules of the program that are stdlib/'s
+STD: dict[str, bool] = {}
+
+
+def note_std(p: Program) -> None:
+    STD.clear()
+    for m in p.modules:
+        if m.path.replace("\\", "/").endswith((f"/stdlib/{m.name.replace('.', '/')}.py", f"/stdlib/{m.name.replace('.', '/')}/__init__.py")):
+            STD[m.name] = True
+
+
+def note_own(p: Program) -> None:
+    """The members that the program has by the name of a private one of the standard library's."""
+    MET.clear()
+    for marked, plain in IN_TEXTS.items():
+        MET[marked] = plain
+    for c in p.classes:
+        for f in [*c.fields, *c.dfields]:
+            meet(f.name)
+        for m in c.methods:
+            meet(m.name)
+        for v in c.class_vars:
+            meet(v.name)
+        for name, _ in c.class_values:
+            meet(name)
+
+
+def is_ours(c: Cls, name: str) -> bool:
+    """Whether a member of the class is a private one of our own standard library's, which CPython's class has not."""
+    return name.startswith("_") and c.module in STD and name in NAMES.get(f"{c.module}.{generic_of(c).name}", "").split(" ")
+
+
+def ours_at(c: Cls, owner: Cls, name: str) -> bool:
+    """The same of a member that c has from the class owner: that says so, or a class between them (GzipFile has no _fp in CPython, LZMAFile has)."""
+    c = generic_of(c)
+    return is_ours(c, name) or (c is not generic_of(owner) and c.base is not None and ours_at(c.base, owner, name))
+
+
+def beside(c: Cls, name: str) -> bool:
+    """Whether what the class has by this name is not found by it: such a member, or one that the program has one of its own beside."""
+    for own in (name + MARK, name):
+        k = field_owner(c, own)
+        if k is None:
+            m = find_method(c, own)
+            k = None if m is None else m.cls
+        if k is not None:
+            return own != name or ours_at(c, k, name)
+    return False
+
+
+def link_name(m: Meth) -> str:
+    """A method's name in its link: one of our own is found by no text that a program has."""
+    return f"<{m.name}>" if is_ours(m.cls, m.name) else m.name
+
+
 def meth_link(m: Meth) -> str:
     g = generic_of(m.cls)
-    return f"{m.cls.module}.{g.name}.{m.name}"
+    return f"{m.cls.module}.{g.name}.{link_name(m)}"
 
 
 def instance_above(g: Gen, c: Cls, generic: Cls) -> Cls:
@@ -111,7 +164,7 @@ def mlink(g: Gen, receiver: Cls, m: Meth) -> str:
     the receiver's chain."""
     if not generic_class(m.cls):
         return meth_link(m)
-    return f"{class_link(g, instance_above(g, receiver, generic_of(m.cls)))}.{m.name}"
+    return f"{class_link(g, instance_above(g, receiver, generic_of(m.cls)))}.{link_name(m)}"
 
 
 def link_on(g: Gen, x: Expr, m: Meth) -> str:
@@ -153,25 +206,6 @@ def own_init(c: Cls) -> Meth | None:
     return None
 
 
-def is_self(x: Expr) -> bool:
-    match x.e:
-        case Leaf("self"):
-            return True
-        case _:
-            return False
-
-
-def is_base_init(s: Stmt) -> bool:
-    """super().__init__(...), or a call of a base's __init__ on self."""
-    match s.s:
-        case BaseInit():
-            return True
-        case ExprStmt(Expr(e=Call(CMethod(m), args))):
-            return m.name == "__init__" and len(args) > 0 and is_self(args[0])
-        case _:
-            return False
-
-
 def has_table(c: Cls) -> bool:
     if any(f.name in c.object_values for f in c.fields):
         return False
@@ -186,89 +220,6 @@ def closed(c: Cls) -> bool:
             return False
         k = k.base
     return True
-
-
-class Names:
-    """Names in the order they were first added."""
-
-    def __init__(self) -> None:
-        self.names: list[str] = []
-
-    def add(self, name: str) -> None:
-        if name not in self.names:
-            self.names.append(name)
-
-    def add_all(self, names: list[str]) -> None:
-        for name in names:
-            self.add(name)
-
-
-class InitOrder:
-    """The order in which making an object of a class first assigns its fields (Unset.vars_order)."""
-
-    def __init__(self, c: Cls, nested: bool) -> None:
-        self.cls = c
-        self.nested = nested
-        self.out = Names()
-
-    def base_order(self) -> None:
-        b = self.cls.base
-        if b is not None:
-            self.out.add_all(vars_order(b, self.nested))
-
-    def inner(self, s: Stmt) -> None:
-        """A statement below the top level: its base __init__ call and its writes of base fields."""
-        match s.s:
-            case SetField(o, _, _, f) if is_self(o) and all(x.name != f.name for x in self.cls.fields):
-                self.out.add(f.name)
-            case _:
-                if is_base_init(s):
-                    self.base_order()
-                else:
-                    self.blocks(s)
-
-    def blocks(self, s: Stmt) -> None:
-        for block in stmt_blocks(s):
-            for t in block:
-                self.inner(t)
-
-    def body(self, ss: list[Stmt]) -> None:
-        for s in ss:
-            match s.s:
-                case SetField(o, _, _, f) if is_self(o):
-                    self.out.add(f.name)
-                case _:
-                    if is_base_init(s):
-                        self.base_order()
-                    elif self.nested:
-                        self.blocks(s)
-
-
-def tabled_fields(c: Cls) -> list[str]:
-    b = c.base
-    above = tabled_fields(b) if b is not None and has_table(b) else []
-    return above + [f.name for f in c.fields]
-
-
-def vars_order(c: Cls, nested: bool = False) -> list[str]:
-    m = own_init(c)
-    if m is not None:
-        order = InitOrder(c, nested)
-        order.body(m.body)
-        names = order.out.names
-        if not nested and (c.skips_base_init or len(c.maybe_unset) > 0):
-            # (a field no path of the construction sets comes last)
-            every = tabled_fields(c)
-            if len(names) < len(every):
-                full = Names()
-                full.add_all(vars_order(c, True))
-                full.add_all(every)
-                return full.names
-        return names
-    if c.dataclass:
-        return [f.name for f in dc_fields(c)]
-    b = c.base
-    return vars_order(b, nested) if b is not None and has_table(b) else []
 
 
 # -- dataclasses ------------------------------------------------------------------------------------------
@@ -306,8 +257,18 @@ def ordered_by_fields(c: Cls) -> bool:
     return True
 
 
-def class_default_of(c: Cls, name: str) -> FieldRec | None:
-    """The class attribute a read of a field not set finds: the field record that holds the default."""
+def computed_default(f: FieldRec) -> bool:
+    """Whether the default is no constant, in dynamic code: a variable, computed where the class is, holds it."""
+    match f.factory:
+        case Expr(e=Local(v)):
+            return v.is_global and v.name.startswith(DEFAULT)
+        case _:
+            return False
+
+
+def class_default_of(c: Cls, name: str, computed: bool = False) -> FieldRec | None:
+    """The class attribute a read of a field not set finds: the field record that holds the default (`computed`: one that
+    is no constant too, what the class itself has of the field)."""
     for k in chain(c):
         for f in k.dfields:
             if f.name == name and not f.init_var:
@@ -317,7 +278,7 @@ def class_default_of(c: Cls, name: str) -> FieldRec | None:
                     return None
                 b = k.base
                 inherited = b is not None and any(h is f for h in generic_of(b).dfields)
-                if not inherited and f.default is not None and f.factory is None:
+                if not inherited and ((f.default is not None and f.factory is None) or (computed and computed_default(f))):
                     return f
                 break
     return None

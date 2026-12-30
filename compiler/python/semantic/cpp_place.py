@@ -56,6 +56,7 @@ from hir.hir import (
     Ty,
     Unpack,
     Var,
+    While,
     With,
     Yield,
     YieldFrom,
@@ -66,8 +67,8 @@ from hir.hir import (
     sub_blocks,
 )
 from hir.type_names import ty_key
-from semantic.names import cpp, escape, join
-from semantic.range_walk import Analysis
+from semantic.names import cpp, escape, is_set_flag, join, set_flag
+from semantic.range_walk import Analysis, FieldRange, Info
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
 
@@ -209,20 +210,45 @@ class Place:
     "header" by a loop, "param" as the value parameter of a with; with that statement's id. `run` also marks the
     machine integers (Var.raw) and their loops."""
 
-    def __init__(self, ranges: Ranges, enums: list[Enum], params: list[Var], generator: bool, body: list[Stmt]) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        enums: list[Enum],
+        params: list[Var],
+        generator: bool,
+        body: list[Stmt],
+        fields: FieldRange | None = None,
+    ) -> None:
         self.ranges = ranges
+        self.fields = fields
         self.enums = enums
         self.params = params
         self.generator = generator
         self.body = body
         self.given = {v.id: True for v in params}
         self.analysed: Analysis | None = None
+        self.alone: Analysis | None = None
         self.stmts: dict[int, Stmt] = {}
         self.vars: dict[int, Var] = {}
         self.paths: dict[int, list[list[Step]]] = {}
         self.decisions: dict[int, tuple[str, int]] = {}
         self.raw_loops: dict[int, bool] = {}
+        self.flags: list[tuple[str, int]] = []
         self.walk([], 0, body)
+        # a variable with a flag that says whether it is set is one all through the function, as the flag is: declared where
+        # that is first given a value
+        for s in body:
+            match s.s:
+                case Assign(f, Expr(e=Leaf("bool", bit))) if bit == 0 and is_set_flag(f.name):
+                    self.flags.append((f.name, s.id))
+                case _:
+                    pass
+        if self.flags:
+            for i, v in self.vars.items():
+                for name, at in self.flags:
+                    if name == set_flag(v.name):
+                        self.paths[i].append([Step(at, 0)])
+                        break
         for i in self.paths:
             self.decisions[i] = self.decide(i)
 
@@ -251,7 +277,26 @@ class Place:
             k += 1
         return (first[k - 1].id, False)
 
+    def in_loop(self, path: list[Step], at: int) -> bool:
+        """Whether the statement `at` of the path is in a loop's body."""
+        for t in path:
+            if t.id == at:
+                return False
+            match self.stmts[t.id].s:
+                case While() | ForRange() | ForList() | ForIter():
+                    return True
+                case _:
+                    pass
+        return False
+
     def decide(self, i: int) -> tuple[str, int]:
+        how, at = self.first_place(i)
+        # (in a function with a flag, whatever a loop's body has set on some paths alone where it is read)
+        if how == "before" and self.flags and self.in_loop(self.paths[i][-1], at):
+            return ("before", self.flags[0][1])
+        return (how, at)
+
+    def first_place(self, i: int) -> tuple[str, int]:
         at, parted = self.shared(self.paths[i])
         match self.stmts[at].s:
             case Assign(v, _) if v.id == i:
@@ -269,7 +314,7 @@ class Place:
 
     def analysis(self) -> Analysis:
         if self.analysed is None:
-            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
+            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.fields)
             self.analysed = made
             return made
         return self.analysed
@@ -382,13 +427,21 @@ class Place:
         if not self.ranges.ints.big:
             return
         assigned = self.only_assigned()
-        words: dict[int, bool] | None = None
+        words: dict[int, Info] | None = None
         for i, v in self.vars.items():
             if not v.raw and v.ty == TInt() and not v.boxed and v.forward_flag is None and assigned.get(i, False):
                 if words is None:
-                    words = {r.var.id: r.info.held == WORD for r in self.analysis().locals}
-                if words.get(i, False):
+                    words = {r.var.id: r.info for r in self.analysis().locals}
+                info = words.get(i)
+                if info is not None and info.held == WORD and (self.ranges.small(info.range) or self.by_itself(v)):
                     v.raw = True
+
+    def by_itself(self, v: Var) -> bool:
+        """Whether the body alone, without the ranges of the program's fields, says that the local is a machine integer: one
+        past the small ints makes a big int where an int is wanted, which Effects knows of these alone."""
+        if self.alone is None:
+            self.alone = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
+        return any(r.var is v and r.info.held == WORD for r in self.alone.locals)
 
 
 # -- generators -------------------------------------------------------------------------------
@@ -420,6 +473,8 @@ def generator_of(m: Meth) -> Func | None:
             match r.e:
                 case Call(CFunc(f), _) if f.generator:
                     return f
+                case Call(CGeneric(f, _), _) if f.generator and f.name == generic_of(m.cls).name + "_" + m.name:
+                    return f  # (its own, not a function of the module, which may be private to it)
                 case _:
                     return None
         case _:

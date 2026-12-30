@@ -1,0 +1,13 @@
+Node.__init__: noraise; noalloc
+Node.flip: noraise; noalloc
+Node.kind: noraise; noalloc
+Node.still: noraise; noalloc
+Tree.__init__: noraise; noalloc
+Tree.clear: noraise; noalloc
+Tree.by_isinstance: noraise; noalloc
+Tree.by_none: noraise; noalloc
+shared: noraise; may allocate: line 53 makes a function value, which allocates
+in_loop: may raise IndexError; may allocate: line 66 allocates a list
+$init: may raise IndexError; may allocate: line 76 allocates a Node object (its field v is a int | str)
+$start: may raise IndexError; may allocate: line 76 calls $init, which allocates a Node object (its field v is a int | str) (line 76)
+swap (line 53): noraise; noalloc

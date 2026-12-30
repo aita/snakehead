@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file codec_name_surrogate.cppm codec_name_surrogate.py
+file codec_name_surrogate.impl.cpp codec_name_surrogate.py
+27 4 def tell(data: bytes, text: str, encoding: str, errors: str) -> None:
+33 5 try:
+35 6 print(text.encode(encoding, errors))
+l 34 37
+39 8 print(type(e).__name__, e)
+l 38 41
+42 9 try:
+44 10 print(data.decode(encoding, errors))
+l 43 46
+48 12 print(type(e).__name__, e)
+l 47 51
+f 28 52 4 tell
+55 15 def main() -> None:
+59 16 tell(b"abc", "abc", "utf-8\udce2\udc80\udc9d", "strict")
+61 17 tell(b"abc", "abc", "\ud800", "strict")
+63 18 tell(b"abc", "abc", "ascii", "stri\udc80ct")
+65 19 tell(b"abc", "abc", "utf\x00-8", "strict")
+67 20 tell(b"abc", "abc", "utf-8", "strict")
+f 56 69 15 main
+72 23 main()
+f 73 77 1 <module>

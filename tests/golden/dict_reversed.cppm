@@ -16,39 +16,47 @@ export module dict_reversed;
 import snakehead;
 import collections;
 
+namespace snk::dict_reversed {
+
+namespace py = snakehead;
+using py::Int, py::Iterator, py::dict, py::list, py::str;
+
+}  // namespace snk::dict_reversed
+
 export namespace snk::dict_reversed {
 
-inline snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::str k{};
+inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
+inline str k{};
 inline bool snk_h_set_k{};
-inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> e = snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline snakehead::Int n{};
+inline dict<Int, list<Int>> e = dict<Int, list<Int>>::of_object(nullptr);
+inline Int n{};
 inline bool snk_h_set_n{};
-inline snakehead::Iterator<snakehead::Int>* it{};
-inline ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* c{};
+inline Iterator<Int>* it{};
+inline ::snk::collections::defaultdict<str, Int>* c{};
 
 // L23: int
 struct lambda_closure_0 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, it);
-    snakehead::trace(snk_h_tracer, c);
+    py::trace(tracer, d);
+    py::trace(tracer, k);
+    py::trace(tracer, e);
+    py::trace(tracer, n);
+    py::trace(tracer, it);
+    py::trace(tracer, c);
 }
 
 // dict_reversed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_reversed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_reversed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: from collections import defaultdict d = {"a": 1, "b": 2, "c": 3} for k in reversed(d):

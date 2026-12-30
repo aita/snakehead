@@ -632,7 +632,7 @@ Result = tuple[object, str, str]  # exit status, stdout, stderr
 
 
 def run(cmd: list[str], cwd: Path, timeout: int = 10) -> Result:
-    env = dict(os.environ, PYTHONHASHSEED="0", PYTHONPATH=str(ROOT / "cpython-compat"))
+    env = dict(os.environ, PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0", PYTHONPATH=str(ROOT / "cpython-compat"))
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     # (a dropped statement may leave a loop that never ends and takes memory: the program is
     # stopped past MAX_RSS, where the system tells it)

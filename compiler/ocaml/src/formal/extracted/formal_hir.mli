@@ -984,15 +984,21 @@ val is_data : program -> int -> bool
 
 val is_eqdata : program -> int -> bool
 
+val is_tuple : program -> int -> bool
+
 val depth : int
 
 val cmp_int_float : program -> Big_int_Z.big_int -> float -> comparison option
 
 val cmp_mixed : program -> value -> value -> comparison option option
 
+val same_nan : value -> value -> bool
+
 val veq : program -> int -> heap -> value -> value -> bool
 
 val veqd : program -> heap -> value -> value -> bool
+
+val vsame : program -> heap -> value -> value -> bool
 
 val vcmp : program -> int -> heap -> value -> value -> comparison option
 
@@ -1285,23 +1291,6 @@ val floats_of : program -> value list -> float list option
 
 val opt_int : value -> Big_int_Z.big_int -> Big_int_Z.big_int
 
-val eval_prim_raw :
-  program -> prim -> value list -> heap -> (value * heap) outcome
-
-val key_nan : int -> value -> bool
-
-val is_keyed : heap -> value -> bool
-
-val dict_keys_of : heap -> value -> value list
-
-val any_key_nan : value list -> bool
-
-val nan_key : heap -> prim -> value list -> bool
-
-val nan_key_error : heap -> 'a1 outcome
-
-val before_nan : value list -> value list
-
 val eval_prim :
   program -> prim -> value list -> heap -> (value * heap) outcome
 
@@ -1350,6 +1339,16 @@ val fact_eqb : fact -> fact -> bool
 
 val forget : int -> fact list -> fact list
 
+val kind_ok : fact list -> int -> kind -> bool
+
+val all_kinds : kind list
+
+val dead : fact list -> bool
+
+val holds : fact list -> fact -> bool
+
+val fmem : fact -> fact list -> bool
+
 val meet : fact list -> fact list -> fact list
 
 val narrow : bool -> expr -> fact list
@@ -1360,25 +1359,23 @@ val tkinds : ty -> kind list
 
 val kind_ty : kind -> ty option
 
-val kind_ok : fact list -> int -> kind -> bool
-
 val compat : fact list -> int -> ty -> bool
 
 val live_from : kind list -> int -> fact list -> fact list -> fact list
 
 val live : kind list -> int -> fact list -> fact list
 
-val all_kinds : kind list
-
-val dead : fact list -> bool
-
-val holds : fact list -> fact -> bool
+val is_class : ty -> bool
 
 val shown : int -> ty -> fact list
 
 val told : int -> ty -> ty -> fact list
 
 val assign_narrow : int -> ty -> ty -> fact list -> fact list
+
+val breaks : stmt -> bool
+
+val while_out : expr -> stmt list -> fact list -> fact list
 
 val assigned_stmt : stmt -> int list
 
@@ -1401,8 +1398,6 @@ val join : ty -> ty -> ty option
 val mem : int -> int list -> bool
 
 val inter_nat : int list -> int list -> int list
-
-val fmem : fact -> fact list -> bool
 
 val incl_b : fact list -> fact list -> bool
 
@@ -2143,7 +2138,7 @@ val defs : stm -> int list
 
 val leaves : stm -> bool
 
-val breaks : stm -> bool
+val breaks0 : stm -> bool
 
 val range_var : range -> range -> Big_int_Z.big_int -> range
 
@@ -2482,7 +2477,7 @@ val without0 : int list -> int -> lterm option list -> lterm option list
 
 val forget0 : st -> changes -> st
 
-type after_ = { normal : st option; breaks0 : st list; conts : st list;
+type after_ = { normal : st option; breaks1 : st list; conts : st list;
                 failed : int list }
 
 type tested = { yes : st option; no : st option; cfailed : int list }

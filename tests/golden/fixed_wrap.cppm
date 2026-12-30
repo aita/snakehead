@@ -26,6 +26,9 @@ import snakehead;
 
 namespace snk::fixed_wrap {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "white\000black\000occupied\000armour\000";
 
@@ -36,14 +39,14 @@ export namespace snk::fixed_wrap {
 constexpr std::uint64_t FILE_A = static_cast<std::uint64_t>(72340172838076673);
 constexpr std::uint64_t FILE_H = std::uint64_t{9259542123273814144ULL};
 constexpr std::uint64_t RANK_8 = std::uint64_t{18374686479671623680ULL};
-constexpr std::uint64_t ALL = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
-                                                                  static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
+constexpr std::uint64_t ALL = py::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
+        static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
 
 // L21: @dataclass
 // L22: class Board:
-struct Board : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Board : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::uint64_t white{};
     std::uint64_t black{};
 
@@ -51,71 +54,72 @@ struct Board : snakehead::Object {
     void init_(std::uint64_t white, std::uint64_t black);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L26: def occupied(self) -> u64:
     SNK_SMALL std::uint64_t occupied();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Board's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Board_types_[] = {{snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Board_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Board_types_[0], static_cast<std::uint32_t>(offsetof(Board, white) - snakehead::object_offset_of<Board>), 0, 0, 0, 0, nullptr},
-                                                       {6, snakehead::MemberKind::Field, 1039, &Board_types_[1], static_cast<std::uint32_t>(offsetof(Board, black) - snakehead::object_offset_of<Board>), 0, 0, 0, 0, nullptr},
-                                                       {12, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType Board_types_[] =
+        {{py::Kind::Fixed, 7, false, 0, nullptr, nullptr},
+        {py::Kind::Fixed, 7, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Board_members_[] =
+        {{0, py::MemberKind::Field, 1039, &Board_types_[0],
+        static_cast<std::uint32_t>(offsetof(Board, white) - py::object_offset_of<Board>), 0, 0, 0,
+        0, nullptr}, {6, py::MemberKind::Field, 1039, &Board_types_[1],
+        static_cast<std::uint32_t>(offsetof(Board, black) - py::object_offset_of<Board>), 0, 0, 0,
+        0, nullptr}, {12, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Board_by_name_[] = {1, 2, 0};
-inline constexpr snakehead::MemberRef Board_fields_[] = {{0, 0}, {0, 1}};
-inline constexpr snakehead::MemberRef Board_vars_[] = {{0, 0}, {0, 1}};
-inline constexpr snakehead::TypeTable Board_table_{reflect_pool_, Board_members_, Board_by_name_, 3,
-                                                   nullptr, nullptr, Board_fields_, 2, Board_vars_,
-                                                   2, 5};
+inline constexpr py::MemberRef Board_fields_[] = {{0, 0}, {0, 1}};
+inline constexpr py::MemberRef Board_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable Board_table_{reflect_pool_, Board_members_, Board_by_name_, 3,
+        nullptr, nullptr, Board_fields_, 2, Board_vars_, 2, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L30: @dataclass
 // L31: class Drone:
-struct Drone : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Drone : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int32_t armour{};
 
     // (the __init__ @dataclass generates)
     void init_(std::int32_t armour = static_cast<std::int32_t>(5));
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Drone's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Fixed, 2, false, 0,
-                                                         nullptr, nullptr}};
-inline constexpr snakehead::Member Drone_members_[] = {{21, snakehead::MemberKind::Field, 1039,
-                                                        &Drone_types_[0],
-                                                        static_cast<std::uint32_t>(offsetof(Drone, armour) - snakehead::object_offset_of<Drone>),
-                                                        0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType Drone_types_[] = {{py::Kind::Fixed, 2, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Drone_members_[] =
+        {{21, py::MemberKind::Field, 1039, &Drone_types_[0],
+        static_cast<std::uint32_t>(offsetof(Drone, armour) - py::object_offset_of<Drone>), 0, 0, 0,
+        0, nullptr}};
 inline constexpr std::uint16_t Drone_by_name_[] = {0};
-inline constexpr snakehead::MemberRef Drone_fields_[] = {{0, 0}};
-inline constexpr snakehead::MemberRef Drone_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_, Drone_by_name_, 1,
-                                                   nullptr, nullptr, Drone_fields_, 1, Drone_vars_,
-                                                   1, 5};
+inline constexpr py::MemberRef Drone_fields_[] = {{0, 0}};
+inline constexpr py::MemberRef Drone_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable Drone_table_{reflect_pool_, Drone_members_, Drone_by_name_, 1,
+        nullptr, nullptr, Drone_fields_, 1, Drone_vars_, 1, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -130,17 +134,17 @@ SNK_SMALL std::uint64_t east(std::uint64_t bb);
 SNK_SMALL std::uint64_t west(std::uint64_t bb);
 
 // L47: def popcount(bb: u64) -> int:
-snakehead::Int popcount(std::uint64_t bb);
+Int popcount(std::uint64_t bb);
 
 // L55: def lsb(bb: u64) -> int:
 // The index of the lowest set bit: bb & -bb isolates it.
-snakehead::Int lsb(std::uint64_t bb);
+Int lsb(std::uint64_t bb);
 
 // L65: def squares(bb: u64) -> list[int]:
-snakehead::list<snakehead::Int> squares(std::uint64_t bb);
+list<Int> squares(std::uint64_t bb);
 
 // L73: def king_moves(sq: int) -> u64:
-std::uint64_t king_moves(snakehead::Int sq);
+std::uint64_t king_moves(Int sq);
 
 // L80: def pick(c: bool) -> u8:
 SNK_SMALL std::uint8_t pick(bool c);

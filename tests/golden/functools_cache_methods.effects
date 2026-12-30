@@ -3,15 +3,15 @@
 Grid._cached_functools_cache_methods_4_Grid_ways: may raise KeyError; may allocate: line 17 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
 Grid.ways: may raise KeyError; may allocate: line 13 calls $cached_Grid$_ways, which makes an int that has no range (`$hits_Grid$_ways` is a module variable), which may be a big int, which allocates (line 13)
 Grid._cached_functools_cache_methods_4_Grid_name: may raise MemoryError, OverflowError; may allocate: line 23 makes the text it prints, which allocates
-Grid.name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError; may allocate: line 21 calls $cached_Grid$_name, which makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates (line 21)
+Grid.name: may raise IndexError, KeyError, MemoryError, OverflowError; may allocate: line 21 calls $cached_Grid$_name, which makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates (line 21)
 Grid._cached_functools_cache_methods_4_Grid_show: noraise; noalloc
 Grid.show: noraise; may allocate: line 26 calls $cached_Grid$_show, which makes an int that has no range (`$hits_Grid$_show` is a module variable), which may be a big int, which allocates (line 26)
 $cached_Grid$_ways: may raise KeyError; may allocate: line 13 makes an int that has no range (`$hits_Grid$_ways` is a module variable), which may be a big int, which allocates
 $value_Grid$_ways: may raise KeyError; may allocate: line 13 calls $cached_Grid$_ways, which makes an int that has no range (`$hits_Grid$_ways` is a module variable), which may be a big int, which allocates (line 13)
 $info_Grid$_ways: noraise; may allocate: line 13 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_Grid$_ways: noraise; noalloc
-$cached_Grid$_name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError; may allocate: line 21 makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates
-$value_Grid$_name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError; may allocate: line 21 calls $cached_Grid$_name, which makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates (line 21)
+$cached_Grid$_name: may raise IndexError, KeyError, MemoryError, OverflowError; may allocate: line 21 makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates
+$value_Grid$_name: may raise IndexError, KeyError, MemoryError, OverflowError; may allocate: line 21 calls $cached_Grid$_name, which makes an int that has no range (`$hits_Grid$_name` is a module variable), which may be a big int, which allocates (line 21)
 $info_Grid$_name: noraise; may allocate: line 21 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_Grid$_name: noraise; noalloc
 $cached_Grid$_show: noraise; may allocate: line 26 makes an int that has no range (`$hits_Grid$_show` is a module variable), which may be a big int, which allocates
@@ -29,6 +29,6 @@ $info_Node$_total: noraise; may allocate: line 42 allocates a CacheInfo object (
 $clear_Node$_total: noraise; noalloc
 Leaf.go: may raise KeyError; may allocate: line 50 calls $cached_Node$_total, which makes an int that has no range (`$hits_Node$_total` is a module variable), which may be a big int, which allocates (line 42)
 apply: may raise KeyError; may allocate: line 54 calls a function value, which may do anything
-main: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError; may allocate: line 59 calls $cached_Grid$_ways, which makes an int that has no range (`$hits_Grid$_ways` is a module variable), which may be a big int, which allocates (line 13)
-$init: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError; may allocate: line 13 allocates a dict
-$start: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError; may allocate: line 1 calls $init, which allocates a dict (line 13)
+main: may raise KeyError, IndexError, MemoryError, OverflowError; may allocate: line 59 calls $cached_Grid$_ways, which makes an int that has no range (`$hits_Grid$_ways` is a module variable), which may be a big int, which allocates (line 13)
+$init: may raise KeyError, IndexError, MemoryError, OverflowError; may allocate: line 13 allocates a dict
+$start: may raise KeyError, IndexError, MemoryError, OverflowError; may allocate: line 1 calls $init, which allocates a dict (line 13)

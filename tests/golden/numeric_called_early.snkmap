@@ -1,65 +1,63 @@
 snakehead-sourcemap 1
 file numeric_called_early.cppm numeric_called_early.py
-23 5 class K:
-43 26 class Later:
-55 37 class V[T: Numeric]:
-96 6 def go[T: Numeric](self, x: T) -> T:
-101 7 return self.go2(x) + 1
-f 97 102 6 go
+34 5 class K:
+54 26 class Later:
+66 37 class V[T: Numeric]:
 104 6 def go[T: Numeric](self, x: T) -> T:
-109 7 return self.go2(x) + 1
-f 105 110 6 go
-112 9 def go2[T: Numeric](self, x: T) -> T:
-114 10 return x * 2
-117 9 def go2[T: Numeric](self, x: T) -> T:
-119 10 return x * 2
-122 12 def lo[T: (int, float)](self, x: T) -> T:
-127 13 return self.lo2(x) + 1
-f 123 128 12 lo
-130 12 def lo[T: (int, float)](self, x: T) -> T:
-135 13 return self.lo2(x) + 1
-f 131 136 12 lo
-138 15 def lo2[T: (int, float)](self, x: T) -> T:
-140 16 return x * 2
-143 15 def lo2[T: (int, float)](self, x: T) -> T:
-145 16 return x * 2
-149 22 def after[T: Numeric](self, x: T) -> T:
-151 23 return x - 1
-154 27 def go3[T: Numeric](self, x: T) -> T:
-159 28 return self.go4(x) * 2
-f 155 160 27 go3
-162 30 def go4[T: Numeric](self, x: T) -> T:
-164 31 return x + 1
-181 48 def f[T: Numeric](x: T) -> T:
-186 49 return g(x) + 1
-f 182 187 48 f
-189 48 def f[T: Numeric](x: T) -> T:
-194 49 return g(x) + 1
-f 190 195 48 f
-199 52 def g[T: Numeric](x: T) -> T:
-201 53 return x * 3
-204 52 def g[T: Numeric](x: T) -> T:
-206 53 return x * 3
+108 7 return self.go2(x) + 1
+f 105 109 6 go
+111 6 def go[T: Numeric](self, x: T) -> T:
+115 7 return self.go2(x) + 1
+f 112 116 6 go
+118 9 def go2[T: Numeric](self, x: T) -> T:
+120 10 return x * 2
+123 9 def go2[T: Numeric](self, x: T) -> T:
+125 10 return x * 2
+128 12 def lo[T: (int, float)](self, x: T) -> T:
+132 13 return self.lo2(x) + 1
+f 129 133 12 lo
+135 12 def lo[T: (int, float)](self, x: T) -> T:
+139 13 return self.lo2(x) + 1
+f 136 140 12 lo
+142 15 def lo2[T: (int, float)](self, x: T) -> T:
+144 16 return x * 2
+147 15 def lo2[T: (int, float)](self, x: T) -> T:
+149 16 return x * 2
+153 22 def after[T: Numeric](self, x: T) -> T:
+155 23 return x - 1
+158 27 def go3[T: Numeric](self, x: T) -> T:
+162 28 return self.go4(x) * 2
+f 159 163 27 go3
+165 30 def go4[T: Numeric](self, x: T) -> T:
+167 31 return x + 1
+184 48 def f[T: Numeric](x: T) -> T:
+188 49 return g(x) + 1
+f 185 189 48 f
+191 48 def f[T: Numeric](x: T) -> T:
+195 49 return g(x) + 1
+f 192 196 48 f
+200 52 def g[T: Numeric](x: T) -> T:
+202 53 return x * 3
+205 52 def g[T: Numeric](x: T) -> T:
+207 53 return x * 3
 file numeric_called_early.impl.cpp numeric_called_early.py
-36 19 def plain(self) -> float:
-42 20 return self.after(2.0) + self.go(1) + later.go3(4)
-f 37 52 19 plain
-55 38 def __init__(self, x: T) -> None:
-57 39 self.x = x
-61 38 def __init__(self, x: T) -> None:
-63 39 self.x = x
-67 41 def a(self) -> T:
-72 42 return self.b() + 1
-f 68 73 41 a
-76 41 def a(self) -> T:
-81 42 return self.b() + 1
-f 77 82 41 a
-85 44 def b(self) -> T:
-87 45 return self.x * 2
-91 44 def b(self) -> T:
-93 45 return self.x * 2
-97 34 later = Later()
-109 56 k = K()
-111 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
-f 98 140 1 <module>
-143 34 later = Later()
+24 19 def plain(self) -> float:
+29 20 return self.after(2.0) + self.go(1) + later.go3(4)
+f 25 37 19 plain
+40 38 def __init__(self, x: T) -> None:
+42 39 self.x = x
+46 38 def __init__(self, x: T) -> None:
+48 39 self.x = x
+52 41 def a(self) -> T:
+54 42 return self.b() + 1
+58 41 def a(self) -> T:
+60 42 return self.b() + 1
+64 44 def b(self) -> T:
+66 45 return self.x * 2
+70 44 def b(self) -> T:
+72 45 return self.x * 2
+76 34 later = Later()
+87 56 k = K()
+90 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
+f 77 100 1 <module>
+104 34 later = Later()

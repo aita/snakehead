@@ -1,4 +1,4 @@
-# error: 32:10: log takes a ParamSpec
+# error: 39:10: this statement in a class body would run at import time; it is not supported
 from collections.abc import Callable
 
 

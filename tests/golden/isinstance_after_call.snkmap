@@ -1,0 +1,67 @@
+snakehead-sourcemap 1
+file isinstance_after_call.cppm isinstance_after_call.py
+30 5 class Node:
+51 28 class Tree:
+72 53 def swap() -> None:
+file isinstance_after_call.impl.cpp isinstance_after_call.py
+28 6 def __init__(self, v: int | str) -> None:
+30 7 self.v = v
+34 9 def flip(self) -> None:
+36 10 self.v = 1
+41 12 def kind(self) -> str:
+43 13 if isinstance(self.v, int):
+44 14 return "int"
+46 15 self.flip()
+47 16 if isinstance(self.v, str):
+48 17 return "str"
+50 18 return "changed"
+54 20 def still(self) -> str:
+56 21 if isinstance(self.v, int):
+57 22 return "int"
+59 24 return "str"
+61 25 return "?"
+65 29 def __init__(self, kid: "Tree | None") -> None:
+67 30 self.kid = kid
+71 32 def clear(self) -> None:
+73 33 self.kid = None
+77 35 def by_isinstance(self) -> str:
+79 36 if self.kid is None:
+80 37 return "none"
+82 38 self.clear()
+83 39 if isinstance(self.kid, Tree):
+84 40 return "tree"
+86 41 return "cleared"
+90 43 def by_none(self) -> str:
+92 44 if self.kid is None:
+93 45 return "none"
+95 46 self.clear()
+96 47 if self.kid is not None:
+97 48 return "tree"
+99 49 return "cleared"
+102 53 def swap() -> None:
+104 55 v = "s" if isinstance(v, int) else 1
+110 52 def shared(v: int | str) -> str:
+116 53 def swap() -> None:
+118 57 if isinstance(v, int):
+119 58 return "int"
+122 59 swap()
+123 60 if isinstance(v, str):
+124 61 return "str"
+126 62 return "swapped"
+f 111 127 52 shared
+130 65 def in_loop(nodes: list[Node]) -> list[str]:
+134 66 out: list[str] = []
+136 67 first = nodes[0]
+139 68 if isinstance(first.v, int):
+140 69 return out
+142 70 for n in nodes:
+143 71 out.append("str" if isinstance(first.v, str) else "int")
+144 72 n.flip()
+146 73 return out
+f 131 147 65 in_loop
+150 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
+167 77 print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
+174 78 print(shared("a"), shared(1))
+181 79 print(in_loop([Node("a"), Node("b")]))
+f 151 187 1 <module>
+191 76 print(Node("a").kind(), Node("a").still(), Node(1).still())

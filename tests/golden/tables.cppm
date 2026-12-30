@@ -18,63 +18,71 @@ export module tables;
 
 import snakehead;
 
+namespace snk::tables {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::tables
+
 export namespace snk::tables {
 
 // L14: @dataclass(frozen=True)
 // L15: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Walker:
-struct Walker : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Walker : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Vec at{};
 
     SNK_SMALL void init_();
 
-    SNK_SMALL snakehead::str where();
+    SNK_SMALL str where();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Vec ORIGIN{};
-inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline std::pair<snakehead::Int, snakehead::Int> SIZES{};
+inline list<str> NAMES = list<str>::of_object(nullptr);
+inline std::pair<Int, Int> SIZES{};
 inline double SCALE{};
-inline snakehead::dict<snakehead::str, snakehead::Int> LOOKUP = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> _hidden = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int START{};
+inline dict<str, Int> LOOKUP = dict<str, Int>::of_object(nullptr);
+inline list<Int> _hidden = list<Int>::of_object(nullptr);
+inline Int START{};
 
 // L37: def area() -> int:
-SNK_SMALL snakehead::Int area();
+SNK_SMALL Int area();
 
 // L41: def counted() -> int:
-SNK_SMALL snakehead::Int counted();
+SNK_SMALL Int counted();
 
 // L47: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ORIGIN);
-    snakehead::trace(snk_h_tracer, NAMES);
-    snakehead::trace(snk_h_tracer, SIZES);
-    snakehead::trace(snk_h_tracer, LOOKUP);
-    snakehead::trace(snk_h_tracer, _hidden);
-    snakehead::trace(snk_h_tracer, START);
+    py::trace(tracer, ORIGIN);
+    py::trace(tracer, NAMES);
+    py::trace(tracer, SIZES);
+    py::trace(tracer, LOOKUP);
+    py::trace(tracer, _hidden);
+    py::trace(tracer, START);
 }
 
 // tables.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tables.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tables.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L47: def main() -> None:

@@ -42,6 +42,8 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   let shown = ref [] in
   (* the first field of a dataclass on the way that has no text, for the message *)
   let blamed = ref None in
+  (* the classes on the way that no class gives a text: object's (Class_consts.print_plain) *)
+  let plain = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> true
     | TLiteral (b, _) -> ok b
@@ -51,6 +53,8 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
       if List.exists has_type_var c.targs then ignore (Type_args.show ());
       Type_args.print loc c;
       true
+    | TClass c when (not c.dataclass) && not c.cbuiltin && c.chost = None && c.ckind = CKPlain && c.base = None && not (Stdmods.is_std_module c.cmod) ->
+      plain := generic_of c :: !plain; false
     | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
       (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
       (match c.base with Some b -> ok (TClass b) | None -> false)
@@ -112,6 +116,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
     List.iter mark k.subclasses in
   (* asked once: a class it has seen counts as printable the second time *)
   let fine = t = TAny || ok_top t in
+  if not (fine || try_) then Class_consts.print_plain !plain;
   if fine || not try_ then List.iter mark !shown;
   if t = TAny then any_use loc "printing it"
   else if fine then ()
@@ -142,9 +147,8 @@ let builtin_const k ty loc v =
   let name = match k with SysArgv -> "sys.argv" | HostValue q -> q in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
-(* What a key function may give: values compared with < as CPython compares them. A tuple
-   holding a float compares by value (snakehead::detail::py_lt, SPEC.md 4.3 row 8: CPython takes
-   the same nan object as equal to itself first). A type parameter bound by snakehead.Ordered
+(* What a key function may give: values compared with < as CPython compares them. Of a tuple
+   holding a float a nan is the same as one of its bits (snakehead::detail::ordered, SPEC.md 4.3 row 8). A type parameter bound by snakehead.Ordered
    stands for one of those (or a fixed-width number). *)
 let key_comparable =
   let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
@@ -206,6 +210,28 @@ let runtime_text loc ~formatted (t : ty) =
    TracebackType | None, its jumps' frames resolved at the first read). *)
 let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__"; "__traceback__" ]
 
+(* Whether an object of [c] has the attribute [f] in its built-in base's own place, which a store sets (no field of the class:
+   where a class of the program has a method, a property or a value of the name, the store is of another) *)
+let held_by_exception (c : cls) f =
+  subclass c Exceptions.base_exc
+  && (match f with
+      | "args" | "__cause__" | "__context__" | "__suppress_context__" | "__traceback__" -> true
+      | "code" -> subclass c (Exceptions.find "SystemExit")
+      | "value" -> subclass c Exceptions.stop_iteration
+      | "errno" | "strerror" | "filename" | "filename2" -> subclass c (Exceptions.find "OSError")
+      | _ -> false)
+  && find_method c f = None && const_owner c f = None
+
+(* The built-in class above [c] whose str() shows its own attribute [f], which is not held here: a field of the name would not
+   be in that text *)
+let shown_by_exception (c : cls) f =
+  let of_ names n = if List.mem f names && subclass c (Exceptions.find n) then Some n else None in
+  let unicode = [ "encoding"; "object"; "start"; "end"; "reason" ] in
+  if not (subclass c Exceptions.exc) || find_method c f <> None then None
+  else List.find_map Fun.id
+      [ of_ [ "msg" ] "ImportError"; of_ [ "msg"; "filename"; "lineno" ] "SyntaxError"; of_ unicode "UnicodeDecodeError";
+        of_ unicode "UnicodeEncodeError"; of_ unicode "UnicodeTranslateError" ]
+
 (* An exception class's (or None's), for str(e) and repr(e) *)
 let exc_class (t : ty) =
   match t with
@@ -232,9 +258,13 @@ let exc_text ~repr loc (x : expr) =
   (* the __repr__ @dataclass generates is not made for an exception class: Ex(code=1), which the
      runtime would write Ex(1) *)
   let generated (c : cls) = repr && find_method c name = None && List.exists (fun (k : cls) -> k.dataclass && k.drepr) (c :: strict_ancestors c) in
+  let simple = match x.e with Local _ | Self -> true | _ -> false in
   match x.ty with
   | (TClass c | TOptional (TClass c)) when generated c ->
     error loc "repr() of %s, an exception class made by @dataclass, is not supported yet: write its __repr__" c.cname
+  (* (dynamic code: the object tells) *)
+  | TOptional (TClass c) when dynamic_now () && (find_method c name <> None || below c <> []) -> dyn (if repr then "repr" else "str") TStr loc [ x ]
+  | TClass c when dynamic_now () && not simple && find_method c name = None && below c <> [] -> dyn (if repr then "repr" else "str") TStr loc [ x ]
   | TClass c -> (
     match find_method c name with
     | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr loc
@@ -480,7 +510,7 @@ let get_optional ?(what = "get() with one argument") loc (v : ty) =
   if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
   else
     match v with
-    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ | TVar _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
     (* a union without None (one with it: Check.container_method_call gives None as the default) *)
     | TUnion ts when not (List.mem TNone ts) -> union_ty loc [ (loc, v); (loc, TNone) ]
@@ -585,7 +615,11 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | _ -> name in
   method_fact ~allocates ~writes ~fails cpp
 
-let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
+let base_exception menv =
+  (* (by one below it where the program has a BaseException of its own) *)
+  let rec root c = match c.base with Some b -> root b | None -> c in
+  let known n = match Hashtbl.find_opt menv.globals n with Some (GClass c) when c.cbuiltin -> Some (root c) | _ -> None in
+  Option.get (List.find_map known [ "BaseException"; "Exception"; "KeyboardInterrupt"; "SystemExit"; "GeneratorExit"; "ValueError"; "OSError" ])
 
 (* -- the builtins of one value, checked --------------------------------------------- *)
 
@@ -705,9 +739,7 @@ let fixed_cast loc n (x : expr) =
     let x = match (x.e, const_float x) with
       | (Float _ | Neg { e = Float _; _ }), _ | _, None -> x
       | _, Some v ->
-        let lit a =
-          let t = Printf.sprintf "%.17g" a in
-          mk (Float (a, if String.exists (fun c -> c = '.' || c = 'e') t then t else t ^ ".0")) TFloat x.loc in
+        let lit a = mk (Float (a, Syntax.Float_text.literal a)) TFloat x.loc in
         if v < 0.0 || (v = 0.0 && 1.0 /. v < 0.0) then mk (Neg (lit (Float.neg v))) TFloat x.loc else lit v in
     (* a literal beyond float's range: CPython would raise OverflowError *)
     (match x.e with

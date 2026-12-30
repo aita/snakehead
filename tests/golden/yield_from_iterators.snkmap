@@ -1,0 +1,86 @@
+snakehead-sourcemap 1
+file yield_from_iterators.cppm yield_from_iterators.py
+40 4 def outer[T](g: Iterator[T]) -> Generator[T, None, None]:
+82 5 yield from g
+c 72 97 4 outer
+138 8 def gen() -> Iterator[int]:
+169 42 return map(lambda x: x * 2, [1, 2, 3])
+176 44 return map(lambda x: x * 2, gen())
+186 66 doubled = map(lambda x: x * 2, source)
+file yield_from_iterators.impl.cpp yield_from_iterators.py
+37 9 yield 1
+47 10 yield 2
+57 11 yield 3
+c 27 69 8 gen
+96 14 def looped(g: Iterator[int]) -> int:
+101 15 for x in outer(g):
+105 16 break
+l 104 108
+l 109 110
+112 17 return next(g, -1)
+f 97 114 14 looped
+117 20 def closed(g: Iterator[int]) -> int:
+121 21 o = outer(g)
+123 22 next(o)
+124 23 o.close()
+126 24 return next(g, -1)
+f 118 128 20 closed
+131 27 def thrown(g: Iterator[int]) -> int:
+135 28 o = outer(g)
+137 29 next(o)
+138 30 try:
+139 31 o.throw(ValueError("v"))
+l 139 140
+141 33 print("ValueError", e, end=" ")
+l 141 142
+144 34 return next(g, -1)
+f 132 146 27 thrown
+148 42 return map(lambda x: x * 2, [1, 2, 3])
+153 44 return map(lambda x: x * 2, gen())
+159 37 def one(k: int) -> Iterator[int]:
+163 39 case 0:
+164 40 return iter([1, 2, 3])
+165 41 case 1:
+167 42 return map(lambda x: x * 2, [1, 2, 3])
+169 43 case 2:
+171 44 return map(lambda x: x * 2, gen())
+174 45 case 3:
+175 46 return reversed([1, 2, 3])
+176 47 case 4:
+177 48 return filter(None, [1, 2, 3])
+178 49 case 5:
+179 50 return iter({1: "a", 2: "b"}.keys())
+181 52 return gen()
+f 160 183 37 one
+185 66 doubled = map(lambda x: x * 2, source)
+191 55 for k in range(7):
+210 56 print(k, looped(one(k)), closed(one(k)), thrown(one(k)))
+223 57 pairs = zip([1, 2], ["a", "b"])
+226 58 for p in outer(pairs):
+232 59 break
+l 230 235
+l 236 237
+239 60 print(next(pairs))
+242 61 numbered = enumerate(["a", "b"])
+245 62 for p in outer(numbered):
+251 63 break
+l 249 254
+l 255 256
+258 64 print(next(numbered))
+261 65 source = gen()
+264 66 doubled = map(lambda x: x * 2, source)
+268 67 for x in outer(doubled):
+274 68 break
+l 272 277
+l 278 279
+281 69 print(next(doubled), next(source))
+284 70 try:
+287 71 for x in outer(one(0)):
+294 72 raise KeyError(x)
+l 291 298
+l 299 300
+l 285 301
+302 74 print("KeyError", e)
+l 302 303
+f 192 304 1 <module>
+308 55 for k in range(7):

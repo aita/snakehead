@@ -81,8 +81,11 @@ def copy(x: Any) -> Any:
         return x.copy()
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-    if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+    module = cls.__module__
+    if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
         return __clone__(x)
+    if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+        return x.copy()
 
     copier = getattr(x, "__copy__", None)
     if copier is not None:
@@ -104,9 +107,14 @@ def _reduced(x, how):
     reductor = getattr(x, "__reduce__", None)
     if reductor is not None:
         return reductor()
-    for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-        if hasattr(x, name):
-            raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+    # (getattr(): hasattr() knows the one that every object has; each name is written here: a class that has none is asked once)
+    name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+            else "__setstate__" if getattr(x, "__setstate__", None) is not None
+            else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+            else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+            else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
+    if name is not None:
+        raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None
 
 
@@ -118,6 +126,13 @@ def deepcopy(x: Any, memo: Any = None) -> Any:
     return _deepcopy(x, {} if memo is None else memo)
 
 
+class _Nothing:
+    pass
+
+
+_nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+
+
 def _deepcopy(x, memo):
     cls = type(x)
 
@@ -125,10 +140,9 @@ def _deepcopy(x, memo):
         return x
 
     d = id(x)
-    if d in memo:
-        return memo[d]
-    if isinstance(x, BaseException):
-        raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+    y = memo.get(d, _nil)
+    if y is not _nil:
+        return y
 
     if cls is list:
         y = _deepcopy_list(x, memo)
@@ -140,20 +154,8 @@ def _deepcopy(x, memo):
         y = set([_deepcopy(a, memo) for a in x])
     elif cls is frozenset:
         y = frozenset([_deepcopy(a, memo) for a in x])
-    elif cls.__module__ == "builtins":   # a range, a function ...: itself
-        y = __clone__(x)
     else:
-        copier = getattr(x, "__deepcopy__", None)
-        if copier is not None:
-            y = copier(memo)
-        else:
-            rv = _reduced(x, "deep")
-            if rv is None:
-                y = _deepcopy_object(x, memo)
-            elif isinstance(rv, str):
-                y = x
-            else:
-                y = _reconstruct(x, memo, *rv)
+        y = _deepcopy_other(x, cls, memo)
 
     # If is its own copy, don't memoize.
     if y is not x:
@@ -162,16 +164,42 @@ def _deepcopy(x, memo):
     return y
 
 
+def _deepcopy_other(x, cls, memo):
+    if isinstance(x, BaseException):
+        raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+    module = cls.__module__
+    if module == "builtins":   # a range, a function ...: itself
+        return __clone__(x)
+    if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+        return _deepcopy_dict(x, memo)
+    copier = getattr(x, "__deepcopy__", None)
+    if copier is not None:
+        return copier(memo)
+    rv = _reduced(x, "deep")
+    if rv is None:
+        return _deepcopy_object(x, memo)
+    if isinstance(rv, str):
+        return x
+    return _reconstruct(x, memo, *rv)
+
+
 def _deepcopy_list(x, memo):
-    y = []
+    y: list = []
     memo[id(x)] = y
-    append = y.append
     for a in x:
-        append(_deepcopy(a, memo))
+        cls = type(a)
+        # (what is its own copy needs no call)
+        y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
     return y
 
 
 def _deepcopy_tuple(x, memo):
+    for a in x:
+        cls = type(a)
+        if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+            break
+    else:
+        return x
     y = [_deepcopy(a, memo) for a in x]
     # We're not going to put the tuple in the memo, but it's still important we
     # check for it, in case the tuple contains recursive mutable structures.
@@ -223,9 +251,10 @@ def _keep_alive(x, memo):
     normally not be used unless someone tries to deepcopy
     the memo itself...
     """
-    try:
-        memo[id(memo)].append(x)
-    except KeyError:
+    kept = memo.get(id(memo), _nil)
+    if kept is not _nil:
+        kept.append(x)
+    else:
         # aha, this is the first one :-)
         memo[id(memo)]=[x]
 

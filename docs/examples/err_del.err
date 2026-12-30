@@ -1,0 +1,1 @@
+err_del.py:2:5: error: __del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)

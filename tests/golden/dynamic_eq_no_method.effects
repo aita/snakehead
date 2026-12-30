@@ -1,0 +1,10 @@
+Plain.__init__: noraise; noalloc
+WithEq.__init__: noraise; noalloc
+WithEq.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 22 runs a dynamic operation, which may do anything
+Loud.__eq__: noraise; noalloc
+OnlyNe.__ne__: noraise; noalloc
+eq: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 51 runs a dynamic operation, which may do anything
+ne: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 55 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 59 allocates a Plain object (it escapes: stored in a literal at line 59)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 72 calls main, which allocates a Plain object (it escapes: stored in a literal at line 59) (line 59)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Failed; may allocate: line 72 calls $init, which calls main, which allocates a Plain object (it escapes: stored in a literal at line 59) (line 59)

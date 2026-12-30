@@ -40,25 +40,28 @@ from hir.hir import (
     generic_of,
     is_default_text,
 )
+from semantic.unset import vars_order
+from syntax.own_member import MARK
 from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
 from vm.vm_expr import expr
 from vm.vm_layout import (
+    beside,
     chain,
     class_default_of,
     closed,
     dc_fields,
     dc_init_fields,
+    dc_link,
     family_tracked,
     field_index,
     mlink,
     nearest_dataclass,
     refuse_hosts,
     tracked,
-    vars_order,
     vtable_names,
 )
-from vm.vm_ops import CALL, MOV, RET0, SETF, SETFS
+from vm.vm_ops import CALL, MOV, RET, RET0, SETF, SETFS
 from vm.vm_types import (
     ANY,
     BOOL,
@@ -125,7 +128,13 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         for f in inits:
             kind = "keyword_only" if f.keyword_only else "positional"
             var = Var(-1, f.ty, False, False, False, f.name)
-            params.append(Param(f.name, f.ty, kind, f.default if f.factory is None else f.factory, var))
+            params.append(Param(f.name.removesuffix(MARK), f.ty, kind, f.default if f.factory is None else f.factory, var))
+        # (... which this function of the image makes, a new one each call)
+        for f in inits:
+            if f.factory is not None:
+                make = Code()
+                make.abc(RET, expr(g, make, f.factory), 0, 0)
+                emit_func(g, Frame(f"{class_link(g, c)}.__init__.$make_{f.name}", "$make", "$make", file, line, 0, [], f.ty), make)
     frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), params, NONE)
     frame.types = [f.ty for f in inits]
     emit_func(g, frame, code)
@@ -230,19 +239,42 @@ def carries_attrs(g: Gen, c: Cls) -> bool:
     one more field: an Any, a dict of them once one is set."""
     k: Cls | None = c
     while k is not None and not k.builtin:
-        if g.dynamic_modules.get(k.module, False) and not generic_of(k).dataclass and is_plain(k):
+        o = generic_of(k)
+        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k) and has_dict(k):
             return True
         k = k.base
     return False
 
 
+def has_dict(c: Cls) -> bool:
+    """Whether an object of c has a __dict__: a class above it, or it, says no slots (a Protocol and abc's ABC do)."""
+    k: Cls | None = c
+    while k is not None:
+        g = generic_of(k)
+        bare = g.kind == "protocol" or (g.name == "ABC" and g.module == "abc")
+        if g.host or g.builtin or not (g.dslots or bare):
+            return True
+        k = g.base
+    return False
+
+
 def is_plain(c: Cls) -> bool:
+    """A class with none of the built-in ones above it but the exceptions."""
     k: Cls | None = c
     while k is not None:
         if k.builtin:
-            return False
+            return is_exception(k)
         k = k.base
     return True
+
+
+def is_exception(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "BaseException":
+            return True
+        k = k.base
+    return False
 
 
 def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
@@ -335,8 +367,8 @@ def nearest_named_tuple(c: Cls) -> Cls | None:
 @dataclass
 class Member:
     name: str
-    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property
-    value: tuple[int, Ty] | None
+    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar or a field with a class default, 4 one without, 5 a property, 6 a static or class method, 9 a field that an object may lack
+    value: tuple[int, Ty | None] | None  # (no type: the name of the __init__ that has it as its parameter's default)
 
 
 def members_of(g: Gen, c: Cls) -> list[Member]:
@@ -347,7 +379,7 @@ def members_of(g: Gen, c: Cls) -> list[Member]:
         own: list[tuple[str, int, Expr | None]] = []
         for m in k.methods:
             if not m.name.startswith("__") and not m.name.startswith("$"):
-                own.append((m.name, 5 if m.user_property else 1, None))
+                own.append((m.name, 5 if m.user_property else 6 if m.class_level else 1, None))
         for f in k.dfields:
             if f.init_var:
                 own.append((f.name, 4 if f.default is None else 3, f.default))
@@ -357,11 +389,26 @@ def members_of(g: Gen, c: Cls) -> list[Member]:
             moved = [v.value for v in k.class_vars if v.name == name]
             own.append((name, 2, moved[0] if len(moved) > 0 else None))
         for name, kind, x in own:
-            value = None if x is None else constant(g, x)
+            value: tuple[int, Ty | None] | None = None
+            found = None if x is None else constant(g, x)
+            if found is not None:
+                value = (found[0], found[1])
             if name not in seen:
                 seen[name] = True
                 out.append(Member(name, kind, value))
     return out
+
+
+def class_value_of(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None] | None:
+    """What the class has of a field, its default: a constant, or the name of the __init__ that has it as its parameter's."""
+    k = None if f.default is None else constant(g, f.default)
+    if k is not None:
+        return (k[0], k[1])
+    for base in chain(c):
+        d = generic_of(base)
+        if d.dataclass and d.dinit is not None and any(x is f for x in dc_init_fields(d)):
+            return (1 + g.image.str_const(dc_link(g, c, base).encode("utf-8")), None)
+    return None
 
 
 def default_constant(g: Gen, c: Cls, f: FieldRec) -> int:
@@ -405,7 +452,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     fields = class_fields(g, c)
     u32(b, len(fields))
     for name, ty in fields:
-        ztext(b, name.encode("utf-8"))
+        ztext(b, (f"<{name}>" if beside(c, name) else name).encode("utf-8"))
         u32(b, ty)
     index: dict[str, int] = {}
     for i, (name, _) in enumerate(fields):
@@ -428,7 +475,9 @@ def emit_class(g: Gen, c: Cls) -> None:
         hashed = (e.dhash or e.kind == "named_tuple") and generated(c, "__hash__") is not None
     facts = field_facts(g, c)
     listing = nearest_dataclass(c)
-    facts_needed = g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    facts_needed = (listing is not None and g.dynamic_modules.get("_dyn_dataclasses", False)) or (
+        g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    )
     names = vars_order(d)
     ordered = sorted(names) == sorted([name for name, _ in fields if not name.startswith("<")])
     u8(
@@ -454,7 +503,20 @@ def emit_class(g: Gen, c: Cls) -> None:
         put_indices(b, 0, [index_of(name) for name in names])
     if facts_needed:
         put_facts(g, b, c, listing, facts, len(fields), index)
-    members = members_of(g, c)
+    members = [m for m in members_of(g, c) if not beside(c, m.name)]
+    if any(m.dynamic for m in g.program.modules):
+        # each field that the class itself has a default of
+        named = {m.name for m in members}
+        for name, _ in fields:
+            f = None if name.startswith("<") or name in named or beside(c, name) else class_default_of(c, name, True)
+            if f is not None:
+                members.append(Member(name, 3, class_value_of(g, c, f)))
+    if g.dynamic_modules.get("pickle", False):
+        # ... and each that an object may lack
+        lacking = {name for k in chain(c) for name in k.maybe_unset}
+        for name, _ in fields:
+            if name in lacking:
+                members.append(Member(name, 9, None))
     u32(b, len(members))
     for m in members:
         text(b, m.name.encode("utf-8"))
@@ -466,7 +528,8 @@ def emit_class(g: Gen, c: Cls) -> None:
                 u32(b, NO_TYPE)
             else:
                 u32(b, value[0])
-                u32(b, type_index(g, value[1], line))
+                of = value[1]
+                u32(b, NO_TYPE if of is None else type_index(g, of, line))
     # the class defaults a read of a field not set finds
     defaults: list[tuple[int, int]] = []
     if tracked(c):

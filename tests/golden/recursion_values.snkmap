@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file recursion_values.cppm recursion_values.py
 0 60 main()
-25 28 class Shape:
-36 33 class Square(Shape):
-51 41 class Circle(Shape):
+33 28 class Shape:
+44 33 class Square(Shape):
+59 41 class Circle(Shape):
 file recursion_values.impl.cpp recursion_values.py
 0 60 main()
-21 29 def area(self) -> int:
-23 30 return 0
-36 34 def __init__(self, side: int) -> None:
-38 35 self.side = side
-42 37 def area(self) -> int:
-50 38 return apply_int(inc, self.side) * self.side
-f 43 56 37 area
-73 42 def area(self) -> int:
-80 43 return apply_int(callback, 3)
-f 74 86 42 area
-102 7 def inc(n: int) -> int:
-104 8 return n + 1
-108 11 def shout(s: str) -> str:
-110 12 return s + "!"
-114 15 def apply_int(f: Callable[[int], int], x: int) -> int:
-123 16 return f(x)
-f 116 129 15 apply_int
-132 19 def apply_str(f: Callable[[str], str], x: str) -> str:
-140 20 return f(x)
-f 134 141 19 apply_str
-144 23 def callback(n: int) -> int:
-152 25 return len(apply_str(shout, "x")) + n
-f 145 158 23 callback
-161 46 def total(shapes: list[Shape]) -> int:
-166 47 n = 0
-170 48 for s in shapes:
-175 49 n += s.area()
-179 50 return n
-f 162 180 46 total
-183 53 def main() -> None:
-190 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-202 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-205 56 print(total(shapes))
-f 184 210 53 main
+27 29 def area(self) -> int:
+29 30 return 0
+33 34 def __init__(self, side: int) -> None:
+35 35 self.side = side
+39 37 def area(self) -> int:
+44 38 return apply_int(inc, self.side) * self.side
+f 40 47 37 area
+50 42 def area(self) -> int:
+55 43 return apply_int(callback, 3)
+f 51 58 42 area
+61 7 def inc(n: int) -> int:
+63 8 return n + 1
+67 11 def shout(s: str) -> str:
+69 12 return s + "!"
+73 15 def apply_int(f: Callable[[int], int], x: int) -> int:
+78 16 return f(x)
+f 74 80 15 apply_int
+83 19 def apply_str(f: Callable[[str], str], x: str) -> str:
+87 20 return f(x)
+f 84 88 19 apply_str
+91 23 def callback(n: int) -> int:
+96 25 return len(apply_str(shout, "x")) + n
+f 92 99 23 callback
+102 46 def total(shapes: list[Shape]) -> int:
+106 47 n = 0
+107 48 for s in shapes:
+109 49 n += s.area()
+112 50 return n
+f 103 113 46 total
+116 53 def main() -> None:
+121 54 print(apply_int(callback, 1), apply_str(shout, "a"))
+125 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+127 56 print(total(shapes))
+f 117 129 53 main

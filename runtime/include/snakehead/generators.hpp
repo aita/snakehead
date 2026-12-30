@@ -18,6 +18,9 @@ struct IteratorBase : Object {
     // (SPEC.md 5.2 A8; close_dropped_generators, close_suspended_generators). A generator that
     // closes overrides it with close_generator (and its gc_type's keep is keep_suspended).
     virtual inline void close_dropped() {}
+    // Whether it has a close() and a throw(), which `yield from` passes on: not a built-in iterator (iter(), map(), zip()...),
+    // which goes on where the generator that delegates to it is closed.
+    virtual inline bool closes() const { return true; }
 };
 
 inline constexpr int running_state = -2;
@@ -40,6 +43,10 @@ struct Iterator : IteratorBase {
     // The args of the StopIteration its end gives next(): a generator's return value, (value,),
     // where it returned one that is not None; null (()) otherwise.
     virtual Object* stop_args() { return nullptr; }
+    // The exception a suspended generator is handling, or null (throw_into)
+    virtual BaseException* handled() const { return nullptr; }
+    // Whether its yields give what send() passes (a send type other than None)
+    virtual bool takes_sent() const { return false; }
 };
 
 namespace detail {
@@ -48,49 +55,10 @@ template <class R>
 Object* return_args(const R& r);
 }  // namespace detail
 
-namespace detail {
-template <class T>
-inline constexpr bool is_variant_v = false;
-template <class... Ts>
-inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
-
-// S | None as the compiler spells it (Cnames.cty of the union): S itself where it holds None
-// already (a pointer, a union with None, None), otherwise a std::variant with std::monostate last.
-template <class S>
-struct SentSlot {
-    using type = std::variant<S, std::monostate>;
-};
-template <>
-struct SentSlot<NoneType> {
-    using type = NoneType;
-};
-template <class T>
-struct SentSlot<T*> {
-    using type = T*;
-};
-template <class... Ts>
-struct SentSlot<std::variant<Ts...>> {
-    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
-                                    std::variant<Ts..., std::monostate>>;
-};
-}  // namespace detail
-
 // What `x = yield v` takes for a generator of send type S: S | None (SPEC.md 7.4), None when
 // next() resumed it.
 template <class S>
-using sent_slot_t = typename detail::SentSlot<S>::type;
-
-// None as a value of T (a type that holds it: NoneType, a pointer, a union with None).
-template <class T>
-T none_value()
-{
-    if constexpr (std::is_same_v<T, NoneType>)
-        return T{};
-    else if constexpr (std::is_pointer_v<T>)
-        return nullptr;
-    else
-        return T{std::in_place_type<std::monostate>};
-}
+using sent_slot_t = Optional<S>;
 
 namespace detail {
 template <class T>
@@ -106,19 +74,19 @@ To slot_as(const From& v)
 {
     if constexpr (std::is_same_v<To, From>) {
         return v;
-    } else if constexpr (detail::is_variant_v<From>) {
+    } else if constexpr (is_variant_v<From>) {
         return std::visit([](const auto& x) -> To {
             using X = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<X, std::monostate>) {
-                if constexpr (std::is_same_v<To, NoneType> || std::is_pointer_v<To> || detail::holds_none_v<To>)
+                if constexpr (detail::holds_none_v<To>)
                     return none_value<To>();
                 else
-                    return To{};   // (an S that cannot hold None: take_sent tested it first)
+                    return To{};   // (None, or an S that cannot hold None: take_sent tested it first)
             } else {
                 return slot_as<To>(x);
             }
         }, v);
-    } else if constexpr (std::is_pointer_v<From> && detail::is_variant_v<To>) {
+    } else if constexpr (std::is_pointer_v<From> && is_variant_v<To>) {
         if (v == nullptr)
             return none_value<To>();
         return To{v};
@@ -155,6 +123,8 @@ struct Generator : Iterator<Y> {
         else
             return detail::return_args(returned);
     }
+    BaseException* handled() const override { return exc_; }
+    bool takes_sent() const override { return !std::is_same_v<S, NoneType>; }
 };
 
 // What a coroutine waits on: a host object whose result the coroutine reads once it is
@@ -433,6 +403,32 @@ inline StopIteration* stop_iteration(Object* args)
 }
 }  // namespace detail
 
+// A copy of the suspended generator g, which goes on where g is, if the function that made
+// `like` made g too, otherwise null (itertools.tee of an iterator that tee gave). The frame is
+// its fields, and what they refer to is the collector's: the bytes are the copy.
+template <class Y>
+Iterator<Y>* copy_generator(Iterator<Y>* g, Iterator<Y>* like)
+{
+    const GcType* const type = type_of(g)->type;
+    if (type != type_of(like)->type)
+        return nullptr;
+    if (g->state == running_state) {
+        detail::already_executing();
+        return nullptr;
+    }
+#if defined(SNAKEHEAD_THREADS)
+    if (elsewhere(g)) {
+        detail::made_elsewhere(g, false);
+        return nullptr;
+    }
+#endif
+    void* p = allocate(type->size);
+    std::memcpy(p, static_cast<const void*>(g), type->size);
+    auto* copy = static_cast<Iterator<Y>*>(p);
+    detail::adopt(p, copy);
+    return copy;
+}
+
 template <class Y>
 Y next_or_stop(Iterator<Y>* g)
 {
@@ -448,15 +444,11 @@ Y next_or_stop(Iterator<Y>* g)
 // next(g, default): the next value, or the default when the generator has finished. A
 // default of another type comes as the union of the two (`int | None`), which is returned.
 template <class Y, class D>
-std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
+std::conditional_t<is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
 {
     Y out{};
-    if (g->next(out)) {
-        if constexpr (std::is_same_v<D, std::variant<Y, std::monostate>>)
-            return optional_of<Y>(out);   // (a Y that holds None itself: its None is the union's)
-        else
-            return out;
-    }
+    if (g->next(out))
+        return out;
     if (raised())
         return out;
     if constexpr (std::is_same_v<Y, NoneType>)   // (an Iterator[None]: its default is None too)
@@ -481,6 +473,9 @@ bool is_none_value(const T& v)
     else
         return false;
 }
+
+template <class F>
+bool is_none_value(const fn<F>& f) { return f == nullptr; }
 
 // The TypeError of a yield whose value must be an S that cannot hold None, resumed with None.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void sent_none(const char* type_name);
@@ -539,8 +534,8 @@ Y send(Generator<Y, NoneType, R>* g, std::nullptr_t)
 // value it yields next, or StopIteration if it finishes, or e (or what its handlers raise)
 // pending. A generator that has not started finishes at once, and e is pending; so for one
 // that has finished. A running one raises ValueError.
-template <class Y, class S, class R>
-Y throw_into(Generator<Y, S, R>* g, BaseException* e)
+template <class Y>
+Y throw_into(Iterator<Y>* g, BaseException* e)
 {
     Y out{};
     if (elsewhere(g)) [[unlikely]] {
@@ -557,7 +552,7 @@ Y throw_into(Generator<Y, S, R>* g, BaseException* e)
     // a link back to e cut)
     Context& c = ctx();
     BaseException* const caller = c.handling;
-    c.handling = g->state > 0 ? g->exc_ : nullptr;
+    c.handling = g->state > 0 ? g->handled() : nullptr;
     raise(e);
     c.handling = caller;
     if (g->state <= 0) {
@@ -586,9 +581,7 @@ Y element_of(Iterator<Y>*);
 template <class Target, class E>
 Target as_element(const E& v)
 {
-    if constexpr (std::is_same_v<Target, std::variant<E, std::monostate>>)
-        return optional_of<E>(v);   // (a generic's T as its `T | None`)
-    else if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
+    if constexpr (is_variant_v<E> && !std::is_same_v<E, Target>)
         return widen_union<Target>(v);   // the inner members are among the outer ones
     else
         return v;
@@ -597,6 +590,8 @@ Target as_element(const E& v)
 template <class G, class Y>
 bool delegate(G* sub, Y& out)
 {
+    if (raised() && !sub->closes()) [[unlikely]]   // (thrown in, or closed: nothing to pass it to)
+        return false;
     if (raised_is<GeneratorExit>()) {
         BaseException* e = take_raised();
         const Unrooted held;   // (e is in no root while the subgenerator closes)

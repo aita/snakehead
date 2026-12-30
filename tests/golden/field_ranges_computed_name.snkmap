@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file field_ranges_computed_name.cppm field_ranges_computed_name.py
+30 5 class Box:
+file field_ranges_computed_name.impl.cpp field_ranges_computed_name.py
+25 6 def __init__(self):
+27 7 self.plain = 1
+28 8 self.other = 2
+32 10 def turn(self):
+34 11 self.plain = (self.plain * 31 + 7) & 65535
+36 12 return self.plain + self.other
+40 15 b = Box()
+46 16 print(b.turn())
+49 17 for n in ("plain", "other"):
+55 18 setattr(b, n, 2**70 + len(n))
+67 19 print(b.plain, b.other, b.turn(), b.turn())
+f 41 72 1 <module>
+76 15 b = Box()

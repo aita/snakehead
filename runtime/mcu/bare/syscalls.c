@@ -22,11 +22,12 @@ int __aeabi_unwind_cpp_pr0(void) { return 9; /* _URC_FAILURE */ }
 #endif
 
 uint8_t *snakehead_heap_top = __heap_start;
+uint8_t *snakehead_heap_end = __heap_end;
 
 void *_sbrk(ptrdiff_t incr)
 {
     uint8_t *prev = snakehead_heap_top;
-    if (incr > __heap_end - prev) {
+    if (incr > snakehead_heap_end - prev) {
         errno = ENOMEM;
         return (void *)-1;
     }

@@ -21,11 +21,14 @@ import snakehead;
 
 namespace snk::tuple_of_unions {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,61 +55,61 @@ export namespace snk::tuple_of_unions {
 // L8: @dataclass(frozen=True)
 // L9: class A:
 struct A {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    static const py::Descriptor descriptor;
+    Int x;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: @dataclass(frozen=True)
 // L14: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str y{};
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str y);
+    void init_(str y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L19: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: class Sub(Base):
 struct Sub : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L24: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-SNK_SMALL std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>> pair(snakehead::Int k);
+SNK_SMALL std::pair<str, Optional<Int>> pair(Int k);
 
 // L34: def show(t: tuple[str, A | B | None]) -> str:
-SNK_SMALL snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate>> t);
+SNK_SMALL str show(std::pair<str, std::variant<A, B*, std::monostate>> t);
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-SNK_SMALL std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate> maybe(snakehead::Int k);
+SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(Int k);
 
 // L43: def main() -> None:
 void main();

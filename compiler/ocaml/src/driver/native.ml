@@ -280,7 +280,9 @@ let unpacked l ~store =
     let tmp = Toolchain.unique_tmp dir in
     Toolchain.mkdir_p tmp;
     let tar = if Sys.win32 then "tar.exe" else "tar" in
-    Toolchain.run_exn tar [ "-xzf"; file; "-C"; tmp ];
+    (* (without the sources' tests, where nothing of the library is: zstd's have symbolic links, which
+       Windows makes only for some users, and tar then fails) *)
+    Toolchain.run_exn tar [ "-xzf"; file; "-C"; tmp; "--exclude"; s.top ^ "/tests" ];
     (try Sys.rename (Filename.concat tmp s.top) dir with Sys_error _ when Sys.file_exists dir -> ());
     (try Sys.rmdir tmp with Sys_error _ -> ())
   end;

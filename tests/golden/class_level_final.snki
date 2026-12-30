@@ -23,11 +23,11 @@ class Low(Mid): heap
 class Shape(abc.ABC): heap
   def unit() -> Self: may raise TypeError, RecursionError; may allocate
   def another() -> Self: may raise TypeError, RecursionError; may allocate
-  def sides() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_level_final.Square
+  def sides() -> int: virtual; may raise NotImplementedError; noalloc; overridden in class_level_final.Square
   def $new_1_Shape_0() -> Shape: virtual; may raise TypeError, RecursionError; noalloc; overridden in class_level_final.Square
 class Square(Shape): heap
   def sides() -> int: noalloc
   def $new_1_Shape_0() -> Shape: may allocate
 def $init() -> None: may raise ValueError, RecursionError, TypeError, NotImplementedError, NameError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, RecursionError, TypeError, NotImplementedError, NameError, KeyboardInterrupt; may allocate
-cpp-interface f6676443df94efbcfd07837ce598ceee
+cpp-interface 65a9b2f0213ec709f9b539c35afa66e5

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
 // The runtime's core, hash(): CPython 3.14's values on a 64-bit platform, on every one
-// (docs/design/c-core.md). A str's and a bytes' are those under PYTHONHASHSEED=0.
+// (docs/design/c-core.md). A str's and a bytes' take the process's secret, as CPython's do (below).
 //
 // Adapted from CPython 3.14: the numbers' from Python/pyhash.c, the tuples' from Objects/tupleobject.c
 // (tuple_hash) and Include/internal/pycore_tuple.h (its constants), the frozensets' from Objects/setobject.c
@@ -31,10 +31,29 @@ inline int64_t snk_hash_i64(int64_t v)
 // A float's, equal to that of an int of the same value; a nan gives 0.
 int64_t snk_hash_double(double v);
 
-// SipHash-1-3 of n bytes with a key of zeros, 0 for none.
+// The secret of the hashes of texts and bytes (docs/design/core-tables.md, "The hashes, and their secret"): one of
+// a process, drawn when the first of them is hashed, and never changed after. Nobody who chooses a program's keys
+// can so make many of one hash. The two parts are independent, as a program may show its hash().
+struct snk_hash_secret {
+    uint64_t dict[4];   // of snk_hash_key_bytes: each has its top bit set, so the first tells whether there is a secret
+    uint64_t sip[2];    // of snk_hash_bytes and snk_hash_text: SipHash's key
+};
+// The secret of a seed: hash() is then CPython's under PYTHONHASHSEED=seed.
+snk_hash_secret snk_hash_secret_of_seed(uint32_t seed);
+// The process's secret from here on. The host calls it once, from snk_rt_hash_secret and with its lock held. (Not
+// there where the seed is a constant of the build.)
+bool snk_hash_has_secret();
+void snk_hash_set_secret(snk_hash_secret s);
+// Asked of the host: to draw the secret (snk_hash_set_secret), unless another thread just did.
+void snk_rt_hash_secret();
+
+// hash(): SipHash-1-3 of n bytes, 0 for none.
 int64_t snk_hash_bytes(const char* s, size_t n);
 // The same of a text's code points as CPython keeps them, in one, two or four bytes each by the largest.
 int64_t snk_hash_text(const char* t, size_t n);
+// Of n bytes as a plain dict's key, every bit of it mixed. No program sees it, in a value or in an order, so another
+// function may take its place.
+uint64_t snk_hash_key_bytes(const char* s, size_t n);
 
 // A tuple's: each element's hash in turn, from snk_hash_tuple_start on, then how many there were.
 inline constexpr uint64_t snk_hash_tuple_start = 2870177450012600261u;

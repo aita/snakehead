@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Host functions that take several values (controls.hpp): *args, `T | list[T]` parameters, one value
+// Host functions that take several values (controls.hpp): *args, `T | list[T]` parameters, one
+//         value
 // or a list of them, and keyword-only ones.
 #pragma once
 
@@ -18,56 +19,58 @@
 
 namespace snk::presses {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 // L38: class Combo(Button):
 struct Combo : controls::Button {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int size{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int size{};
     using snk_host_ = controls::Button;
 
     // L39: def __init__(self, keys: list[str]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::str> keys);
+    SNK_SMALL void init_(list<str> keys);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: class Plain(Button):
 // One that takes the host class's constructor over.
 struct Plain : controls::Button {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     using controls::Button::Button;   // the host class's constructors (its __init__)
     using snk_host_ = controls::Button;
 
     // L47: def twice(self) -> str:
-    SNK_SMALL snakehead::str twice();
+    SNK_SMALL str twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def name(i: int) -> str:
-SNK_SMALL snakehead::str name(snakehead::Int i);
+SNK_SMALL str name(Int i);
 
 // L14: def logged(text: str, log: list[str]) -> str:
-SNK_SMALL snakehead::str logged(snakehead::str text, snakehead::list<snakehead::str> log);
+SNK_SMALL str logged(str text, list<str> log);
 
 // L19: def either(flag: bool) -> str | list[str]:
-SNK_SMALL std::variant<snakehead::list<snakehead::str>, snakehead::str> either(bool flag);
+SNK_SMALL std::variant<list<str>, str> either(bool flag);
 
 // L25: def grow(xs: list[str], x: str) -> str:
-SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x);
+SNK_SMALL str grow(list<str> xs, str x);
 
 // L30: def forward(controls: Controls, *keys: str, pad: str = "") -> str:
-snakehead::str forward(controls::Controls* controls, snakehead::tuple_of<snakehead::str> keys,
-                       snakehead::str pad = "");
+str forward(controls::Controls* controls, tuple_of<str> keys, str pad = "");
 
 // L34: def add_up(*ns: int) -> int:
-SNK_SMALL snakehead::Int add_up(snakehead::tuple_of<snakehead::Int> ns);
+SNK_SMALL Int add_up(tuple_of<Int> ns);
 
 // L51: @noalloc
 // L52: def level(xs: list[float]) -> float:
 // Written-out values and a list of floats are seen in place: nothing is made.
-double level(snakehead::list<double> xs);
+double level(list<double> xs);
 
 // L60: def buttons() -> None:
 void buttons();
@@ -80,10 +83,10 @@ void numbers();
 
 // L112: total print(f([1.0, 2.0], 2.0), f(4.0, 0.5)) def errors() -> None:
 struct lambda_closure_0 {
-    double operator()(std::variant<double, snakehead::list<double>> snk_u_ZuZusnakehead_a0,
-                      double snk_u_ZuZusnakehead_a1);
+    double operator()(std::variant<double, list<double>> snk_u_ZuZusnakehead_a0,
+            double snk_u_ZuZusnakehead_a1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L102: def spreads() -> None:

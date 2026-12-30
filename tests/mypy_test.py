@@ -56,6 +56,11 @@ def system_stub() -> str:
     return "\n".join([*lines, "", "lib: _Lib", "ffi = FFI", ""])
 
 
+# hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
+# program without hints and without the marker, on purpose
+NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name"}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("files", nargs="*", type=Path, help="only what holds these files")
@@ -65,10 +70,10 @@ def main() -> int:
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
-        ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
+        ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
         # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
-        ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p)), ROOT, []),
+        ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)
     # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)
@@ -80,8 +85,8 @@ def main() -> int:
                        # these programs are checked by the compiler and the corpus, not here
         if any(is_dynamic(p) for p in d.rglob("*.py")) or any("dynamic=True" in p.read_text() for p in d.rglob("snakehead.build")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
-        if d.name == "madelater":
-            continue   # without hints, for inference across modules (infer_test.py checks what it writes)
+        if d.name in ("madelater", "uncalled", "hasnames", "hastypes", "importraise"):
+            continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)
@@ -104,7 +109,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "setattr_hides_method.py")], d, [d, *stubs]))   # (without hints)
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py")], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]

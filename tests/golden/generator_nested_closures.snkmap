@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file generator_nested_closures.cppm generator_nested_closures.py
+22 7 def g(k: int) -> Iterator[Callable[[], int]]:
+51 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+90 9 yield lambda: x
+98 7 def g(k: int) -> Iterator[Callable[[], int]]:
+105 13 yield lambda: x
+113 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+file generator_nested_closures.impl.cpp generator_nested_closures.py
+37 8 for x in range(k):
+43 9 yield lambda: x
+c 27 52 7 g_gen
+88 12 for x in xs:
+94 13 yield lambda: x
+c 82 112 11 h_gen
+127 12 for x in xs:
+c 116 142 11 h_gen
+179 9 yield lambda: x
+184 7 def g(k: int) -> Iterator[Callable[[], int]]:
+f 185 189 7 g
+191 13 yield lambda: x
+196 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+f 197 201 11 h
+204 6 def outer(n: int) -> list[int]:
+208 7 def g(k: int) -> Iterator[Callable[[], int]]:
+210 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+213 15 return [f() for f in g(n)] + [f() for f in h(iter([5, 6]))]
+l 223 229
+l 230 231
+l 240 246
+l 247 248
+f 205 250 6 outer
+253 18 print(outer(3))
+f 254 261 1 <module>

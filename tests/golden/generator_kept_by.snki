@@ -32,4 +32,4 @@ class Holds(Base): heap
 class Below(Holds): heap
 def $init() -> None: may raise KeyError, RecursionError, ValueError, KeyboardInterrupt, TypeError, StopIteration, IndexError; may allocate
 def $start() -> None: may raise KeyError, RecursionError, ValueError, KeyboardInterrupt, TypeError, StopIteration, IndexError; may allocate
-cpp-interface 583a9af8ab5a4e2f782c549f47bcd729
+cpp-interface 79f314ea15e763946c631ef0cb2889db

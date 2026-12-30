@@ -1,9 +1,82 @@
 # The language: classes
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for classes: what is supported, and the rules. It also says how it is built in C++; you can
+pass over those parts.
+
+## In short
+
+| Supported | Not supported |
+|---|---|
+| classes with one base, `super()`, abstract classes | multiple inheritance, metaclasses |
+| `@dataclass`, `@property`, `@classmethod`, `@staticmethod`, class attributes, `__slots__` | a property's deleter |
+| `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__setattr__`, `__del__`; `__getattr__` and `__init_subclass__` but in dynamic code |
+| exceptions of your own | printing an object that has no `__repr__` or `__str__` |
+
+<!-- from: examples/classes_tour.py -->
+```python
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+
+class Account(ABC):
+    def __init__(self, owner: str) -> None:
+        self.owner = owner
+        self.cents = 0
+
+    @abstractmethod
+    def fee(self) -> int: ...
+
+    def pay(self, cents: int) -> None:
+        self.cents += cents - self.fee()
+
+    @property
+    def balance(self) -> float:
+        return self.cents / 100
+
+    def __str__(self) -> str:
+        return f"{self.owner}: {self.balance:.2f}"
+
+
+class Basic(Account):
+    def fee(self) -> int:
+        return 5
+
+
+@dataclass(order=True)
+class Version:
+    major: int
+    minor: int
+
+    @classmethod
+    def parse(cls, text: str) -> "Version":
+        major, minor = text.split(".")
+        return cls(int(major), int(minor))
+
+
+def main() -> None:
+    account = Basic("Ada")
+    account.pay(1005)
+    print(account)
+    print(max(Version.parse("1.9"), Version.parse("1.10")))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/classes_tour.out -->
+```
+Ada: 10.00
+Version(major=1, minor=10)
+```
+
+What follows is the full rules.
 
 ## Classes
 
+- A name that is both a method (a property) and a value or a field of one class (`x = 1` or `self.x = 1` beside `def x`), or a method
+  by the name of a base class's field, is not supported yet: a compile error with both lines (`Class_consts.one_meaning`, `Check.one_name`): CPython keeps
+  the later one, and an object's field hides a method.
 - A method defined twice in one class body (two `def m` with no `@overload`) is a compile
   error at the second, which names the first's line (`Decl`, as the class is declared): CPython
   keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
@@ -34,6 +107,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic type and every virtual call the base's version.
   - The rule has no exception and no trigger analysis: a class whose `__init__` only sets
     fields is made the same way (one more inlined call per object).
+  - Every path through `__init__` must assign every new field: at its top level, or in both branches of
+    an `if`, in a `try` and in its handlers, in every case of a `match` that covers its subject, in a
+    `with` (`Defassign.check_meth`; `tests/cases/init_fields_in_branches.py`). A path that raises
+    makes no object, and one that returns may leave fields unset (below). In a program that reads
+    `vars()`, a class whose paths assign fields in different orders records the order on each object.
   - Until every new field is assigned, `__init__` uses `self` only for the fields it has assigned
     already, and to give a field the object itself (`self.next = self`, a ring of one).
   - A field may then be read before it is set: one a subclass's `__init__` assigns after
@@ -78,20 +156,32 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
     class deriving from a host class is allocated with the host class's default constructor
     (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+  - An ordinary class is held by value too where nothing in the program can tell its objects from copies of them
+    (docs/design/value-classes.md): its `__init__` only copies its parameters into fields of their names, all of them
+    values; it has no base, subclass or decorator; no field is assigned later; nothing compares its objects by identity or
+    looks for one in a container, shows their default text or takes one as an `Any`, an `object` or a dict's key. It may have
+    32 bytes, or 64 where only locals and parameters hold its objects. `snakehead check --values` lists each class with what became
+    of it and why, and so does `snakehead build --explain`. Only the speed differs: a store added anywhere makes such a class an
+    object again. One that must stay a value is written `@dataclass(frozen=True)`, for which the store is an error. Not in a program with a
+    host, dynamic code or threads, nor in `stdlib/`, nor on the VM.
   - A value struct goes to a function by reference (`const V&`) and its method runs on the place the object is in, while Python
     gives both the object itself. So where the callee may store (`Levels`), an argument read from a module variable, an object's
     field, an optional or a closure's shared variable is copied for the call (`f(V(g))`, `Lexpr.own_value`), and a method that may store,
     or in which a collection may run while its object has ints, begins with a copy of its own (`const V self = *this;`,
     `Decls.owns_self`). `tests/modules/valueplaces`.
 - An override may have another signature than its base's, where mypy takes it: a result of a
-  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), parameters of wider types,
-  and more parameters, with defaults. C++ needs one signature for a virtual function, so such an
+  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), or any where the base gives an `object`;
+  parameters of wider types, `object` too; and more parameters, with defaults or as a `*args`. Not an `int` where the
+  base gives a `float`: CPython keeps the int. C++ needs one signature for a virtual function, so such an
   override is two methods (`Decl.make_bridge`, `Hir.bridges`): a bridge of the base's name and
   signature, which a call through the base's type reaches and no traceback shows, and the method
   itself under a hidden name, which the bridge calls and every other call names
-  (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
+  (`Hir.find_method`). An override that takes the same parameters in another order is an error, as in mypy, and so is a call through the base
+  that gives one by its name where a class below names it otherwise (`Decl.check_protocol_calls`; CPython reads the names of the object's
+  class). A class below overrides the latter, with a bridge of its own where its
   defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
-  an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
+  an override of an overloaded method. Tests: `tests/cases/override_wider.py`,
+  `override_more_forms.py`.
   A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
@@ -105,6 +195,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   A typed module's `-> None` stays as its hint says, and dynamic code looks a call of such a method up by
   name. At the REPL's prompt, where a later chunk may override any, the properties, static and class methods
   that give None alone give an Any. Tests: `tests/modules/dynnone`.
+- In dynamic code an `__init__` may use `self` (call a method, pass it on) before it has assigned every field. Such a
+  class is `init_skipped` (`Decl.init_shape`; below): each of its fields has a bit, and a read of one that is not there
+  yet is CPython's AttributeError: a test of the bit at every read of a field of that class, and a store of it at every
+  write. A class whose `__init__` assigns its fields first pays nothing, and in typed code
+  the use of `self` stays an error (`tests/cases/dyn_init_calls_method.py`).
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
@@ -223,9 +318,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the constructor, from its default or from a factory that builds a literal only (an empty
     `list`, `dict` or `set`, a lambda giving a literal). The effects and escape analyses see
     the factory's value where it is made: a factory allocates. A mutable default
-    (`xs: list[int] = []`) is CPython's ValueError, rejected; so are `default=` with
-    `default_factory=` and a field with `init=False` and no default. `metadata=` is a dict
-    literal of constants (Reflection).
+    (`xs: list[int] = []`) is CPython's ValueError, rejected; so is `default=` with
+    `default_factory=`. `metadata=` is a dict literal of constants (Reflection).
+  - A field with `init=False` and neither (`slug: str = field(init=False)`) is assigned by `__post_init__`
+    itself, on every path, else it is an error at the field (`Defassign.check_meth`); one of a method that
+    `__post_init__` calls does not count, as for `__init__`. A subclass's `__post_init__` calls
+    `super().__post_init__()` or assigns the fields itself. Where `self` may be seen before the field is
+    there (`self.key = self.make_key()`), a read raises CPython's `AttributeError` until then
+    (`Unset.post_late`). `tests/cases/dataclass_post_init_fields.py`.
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
     added, which the subset never does (`vars()` of such an object is an error). A class pattern's
@@ -261,9 +361,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - Hashing: a dataclass with `eq` and `frozen` (or `unsafe_hash=True`) and no `__hash__` of
     its own hashes the fields `__eq__` compares (or those with `hash=True`) as CPython's tuple
     of them would agree: it is a dict key and set element (`hash_key` beside the class calls
-    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, strs,
-    bools, Enums, objects hashable themselves, or unions and tuples of those; a float field is rejected yet (CPython finds
-    a nan only as the same object). An explicit `__hash__` with `unsafe_hash=True` is
+    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, floats, strs,
+    bools, Enums, objects hashable themselves, or unions and tuples of those. An explicit `__hash__` with `unsafe_hash=True` is
     CPython's TypeError.
   - `replace(obj, **changes)` checks the keywords against the fields in `__init__` (a field
     with `init=False` is CPython's ValueError, as is a missing InitVar without a default) and
@@ -318,8 +417,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
   - `abs(o)`, `round(o)`, `round(o, n)`, `int(o)`, `float(o)`, `divmod(o, p)`: `__abs__`, `__round__`,
-    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`
-    (`Check.special_result`; `tests/cases/number_methods.py`). Not yet: `__rdivmod__`, `math.floor()`,
+    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`, or p's `__rdivmod__`
+    (`Check.special_result`; `tests/cases/number_methods.py`, `divmod_reflected.py`). Not yet: `math.floor()`,
     `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
   - `o == v` of a `v` of a type no object of o's class has (an int, a str, an object of an unrelated
     class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
@@ -384,12 +483,22 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
   fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
-  `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
+  `eq_`) beside the class, written for
   the classes some key or element type reaches (`cls.hashed`).
 - `__str__`, `__repr__` and `__format__` of one's own (`def __str__(self) -> str`,
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **A field declared in the class body**, `x: T` with no value (`tests/cases/class_declared_fields.py`), in an ordinary
+  or an exception class: the field's type, whichever code gives it its value. `__init__` may then assign it without an
+  annotation. A field that `__init__` does not assign, or of a class that has none (a base that only says what its
+  subclasses have, dataclasses too), may be read before it is set: such a read is CPython's `AttributeError`
+  (`Unset.late_fields`). A subclass that declares it again, in the same type, has the one field; in another type, an error.
+  With its value after it in the same body (`x: int`, then `x = 3`) it is a constant with a hint. Otherwise a name is not
+  both: a field declared here that this class or one above it has as a constant, a method or a property, and a constant,
+  method or property of a class below the one that declares it, are errors (`tests/rejects/class_declared_*.py`), since a
+  read of the field does not look in the classes (`Decl.no_declared_twice`). Give it a value where it is declared, `n: int = 0`, for
+  subclasses to set `n = 5`.
 - **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
   name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
   a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic
@@ -441,7 +550,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
     (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
     error: CPython would give the class an attribute of its own.
-  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is: nothing would call it.
+  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is but in dynamic code: nothing would call it.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
@@ -483,6 +592,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class (on an object of it works), a static or class method overriding another kind, either in
     a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
+- **A name that is private to our own standard library** (built, 2026-12-26, for 0.4; `tests/corpus/own_private_names.py`, `own_private_places.py`, their
+  dynamic copies, `own_private_names_threads.py`, `tests/modules/ownnames`). `random.Random` here has an `_index` that CPython's has not, so in a class below it
+  `self._index = 3` must be a member of its own. `semantic/private_names.ml` lists those names by class (`tools/private_names.py`
+  writes it). Where a class of the program gives itself one of them (`Decl.private_clashes`), the name is noted, the rest of the
+  program is checked to meet the others, and the program is loaded again: `syntax/own_member.ml` then spells the name with a mark
+  in the program's own modules, right after `Mangle`, and never in `stdlib/`. So all that follows sees two names. A person sees the
+  one that was written: in messages, tracebacks, reprs, `fields()`, `vars()`, `__match_args__`, a dataclass's keyword
+  arguments; and it is the text by which `getattr()` and a format field (`"{0._index}"`) find the member. In a class's body a name read is the
+  member once a statement before has bound it, and the module's until then. A module's name, a TypedDict's key and a class defined in
+  another keep the name as written. In the C++ it is `_index_`. Every class of such a program has the marked name;
+  a class whose member of that name comes from a class above it where the name is CPython's too, or a host's, finds that one (`Hir.member_of`).
+  Our private members are not there for a program: `random.Random()._index` is "has no attribute" in typed code and an `AttributeError`
+  in dynamic code, `hasattr()` and `getattr()` with a constant name and a format field see none, and `vars()` leaves them out.
+  The standard library's own code always reaches them: a program that stores a name made as it runs (`setattr(x, name, v)`) may store any name,
+  but never one of these, since what it stores by such a name is a member of its own (`Types.own_value_over`, `tests/corpus/stored_names_std.py`).
+  One is still seen: of a `GzipFile` in dynamic code, compiled to C++, `hasattr(f, "_fp")` is True, since our `LZMAFile` and `BZ2File`, which
+  have a `_fp` in CPython too, keep it in the same base class. But eight that the compiler writes into a program's own code can still be read in typed code, by a program that
+  names them: `_as_dict`, `_shown`, `_whole`, `_several`, `_findall_texts`, `_findall_groups`, `_split_texts` and `_taken`.
+  A program without such a pair is loaded once, as ever. A module loaded at run time makes no pair (its classes derive only from its
+  own); it finds the program's members by the names as written (`tests/loading/own_names_app.py`).
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker
   (`Types.self_class`: an instance of the class, below it), so a Self is a `Shape` and a `Shape` is no
@@ -546,6 +675,18 @@ dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic
 - **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict, a Protocol or a generic
   class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
   the method's own; one name for the class and something else in the body; a class inside a function.
+
+## Classes defined inside functions
+
+`def f(): class C: ...` (`compiler/ocaml/src/syntax/local_classes.ml`; `tests/cases/local_classes.py`, `dynamic_local_classes.py`), in
+functions, methods and functions of functions, in typed and in dynamic code. The class becomes one of the module, right before what holds
+the function, by the name CPython calls it: `__qualname__` is `f.<locals>.C`.
+
+CPython makes a new class each time the statement runs; here it is one for all the calls, so `is` and `isinstance` take the classes of two
+calls for the same ([differences.md](differences.md)). A class of which more could be seen is an error at compile time: one that reads a
+variable of the function, whose body computes a value (`xs = []`, a call; a dataclass's `field()` may), or whose own attributes the
+function stores (`C.n += 1`). So are: a class in an `if`, a loop, a `with` or a `try` of the function; an Enum, a NamedTuple, a TypedDict or a Protocol; type parameters; a
+class inside the class; a base that the module defines after the function; and the class's name used for anything else in the function.
 
 ## Runtime type information
 
@@ -758,8 +899,8 @@ index) pairs into the classes of the object's display.
 - `closed`: a generated class or dataclass whose bases are all closed; not an exception class, a
   NamedTuple, a generic class or a script class deriving from a host class (CPython gives those
   attributes no table lists). Only a closed class answers "absent".
-- `maybe_unset` and `complete`: the checker already makes `__init__` assign every new field at
-  its top level before `self` is used (`Decl.init_shape`). So a field may be unset where
+- `maybe_unset` and `complete`: the checker already makes `__init__` assign every new field on
+  every path before `self` is used (`Decl.init_shape`, `Defassign.check_meth`). So a field may be unset where
   reflection reads it only when it is assigned after `super().__init__()` and the base's
   construction lets `self` be seen (a method called on it, `self` passed on, a dataclass's
   `__post_init__`), or after a `return` in `__init__` (`Unset.classes`; such a field's direct
@@ -812,7 +953,7 @@ for a name a class that is not closed may have (row 14) and for a dunder name (r
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
 class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
-name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.4) is a
+name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.3.x) is a
 `TypeError` that says so (rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
 name whose type reflection does not box, and a field kind reflection does not read or write
 (a typed container, a union, a value

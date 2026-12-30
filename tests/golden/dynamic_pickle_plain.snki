@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_pickle_plain (dynamic_pickle_plain.py)
+imports datetime pickle
+def digest(value: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, KeyboardInterrupt, EOFError; may allocate; escapes value
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, UnicodeEncodeError, BaseException, KeyboardInterrupt, EOFError, MemoryError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, UnicodeEncodeError, BaseException, KeyboardInterrupt, EOFError, MemoryError; may allocate
+cpp-interface f1f2f937cbc2946d8030c300befb557f

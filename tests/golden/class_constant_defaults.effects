@@ -1,0 +1,5 @@
+Walk.pick: may raise IndexError; noalloc
+Walk.last: may raise IndexError; noalloc
+Walk.scale: may raise OverflowError; noalloc
+$init: may raise IndexError, OverflowError; may allocate: line 24 allocates a Walk object (it escapes: stored in a module variable at line 24)
+$start: may raise IndexError, OverflowError; may allocate: line 24 calls $init, which allocates a Walk object (it escapes: stored in a module variable at line 24) (line 24)

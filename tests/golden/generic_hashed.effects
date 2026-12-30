@@ -1,9 +1,9 @@
-uniq: may raise ValueError; may allocate: line 31 allocates a set
-inner: may raise ValueError; may allocate: line 38 allocates a dict
-outer: may raise ValueError; may allocate: line 43 calls inner, which allocates a dict (line 38)
+uniq: noraise; may allocate: line 31 allocates a set
+inner: noraise; may allocate: line 38 allocates a dict
+outer: noraise; may allocate: line 43 calls inner, which allocates a dict (line 38)
 Repo.__init__: noraise; may allocate: line 48 allocates a dict
-Repo.put: may raise ValueError; may allocate: line 51 stores into a dict, which can allocate
+Repo.put: noraise; may allocate: line 51 stores into a dict, which can allocate
 Bag.__init__: noraise; may allocate: line 69 allocates a list
-Bag.add: may raise ValueError; may allocate: line 72 appends to a list, which can allocate
-$init: may raise ValueError; may allocate: line 76 allocates a list
-$start: may raise ValueError; may allocate: line 76 calls $init, which allocates a list (line 76)
+Bag.add: noraise; may allocate: line 72 appends to a list, which can allocate
+$init: noraise; may allocate: line 76 allocates a list
+$start: noraise; may allocate: line 76 calls $init, which allocates a list (line 76)

@@ -1,60 +1,53 @@
 snakehead-sourcemap 1
 file dynamic_properties.cppm dynamic_properties.py
-17 2 class P:
-36 39 class Q(P):
-g 77
-78 39 class Q(P):
-g 90
-91 39 class Q(P):
+25 2 class P:
+44 39 class Q(P):
 file dynamic_properties.impl.cpp dynamic_properties.py
-17 3 def __init__(self, x):
-19 4 self.x = x
-23 7 def double(self):
-25 8 return self.x * 2
-29 11 def bad(self):
-35 12 raise AttributeError("nope")
-f 30 37 11 bad
-53 40 def __init__(self, x):
-58 41 super().__init__(x)
-f 54 59 40 __init__
-62 44 def triple(self):
-64 45 return self.x * 3
-80 15 def f(o):
-88 16 return o.double + 1
-f 81 98 15 f
-101 0 
-121 19 print(f(P(4)))
-130 20 print(P(2).double)
-133 21 p = P(3)
-137 22 print(getattr(p, "double"))
-147 23 print(hasattr(p, "double"), hasattr(p, "bad"))
-163 24 print(getattr(p, "bad", "dflt"))
-172 25 try:
-175 26 p.double = 5
-l 173 179
-183 28 print(e)
-l 180 192
-193 25 try:
-194 29 try:
-197 30 setattr(p, "double", 5)
-l 195 201
-205 32 print(e)
-l 202 214
-215 29 try:
-216 33 try:
-220 34 print(p.bad)
-l 217 226
-230 36 print("caught", e)
-l 227 239
-240 33 try:
-242 48 q = Q(5)
-249 49 print(q.double, q.triple, f(q))
-265 50 print(hasattr(q, "double"), getattr(q, "triple"))
-291 51 try:
-294 52 q.double = 1
-l 292 298
-302 54 print(e)
-l 299 311
-312 51 try:
-f 102 313 1 <module>
-316 0 
+23 3 def __init__(self, x):
+25 4 self.x = x
+29 7 def double(self):
+31 8 return self.x * 2
+35 11 def bad(self):
+40 12 raise AttributeError("nope")
+f 36 41 11 bad
+44 40 def __init__(self, x):
+48 41 super().__init__(x)
+f 45 49 40 __init__
+52 44 def triple(self):
+54 45 return self.x * 3
+58 15 def f(o):
+60 16 return o.double + 1
+64 0 
+81 19 print(f(P(4)))
+82 20 print(P(2).double)
+83 21 p = P(3)
+85 22 print(getattr(p, "double"))
+89 23 print(hasattr(p, "double"), hasattr(p, "bad"))
+95 24 print(getattr(p, "bad", "dflt"))
+99 25 try:
+100 26 p.double = 5
+l 100 101
+103 28 print(e)
+l 102 105
+106 29 try:
+107 30 setattr(p, "double", 5)
+l 107 110
+112 32 print(e)
+l 111 114
+115 33 try:
+117 34 print(p.bad)
+l 116 119
+120 36 print("caught", e)
+l 120 121
+124 48 q = Q(5)
+127 49 print(q.double, q.triple, f(q))
+136 50 print(hasattr(q, "double"), getattr(q, "triple"))
+144 51 try:
+145 52 q.double = 1
+l 145 146
+148 54 print(e)
+l 147 150
+f 65 151 1 <module>
+155 0 
+g 210
+g 233

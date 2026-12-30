@@ -11,6 +11,10 @@ class Point:
     y: int
 
 
+def single(x: int) -> tuple[int]:
+    return (x,)
+
+
 def main() -> None:
     xs = [3, 1, 2]
     t = tuple(xs)
@@ -40,6 +44,7 @@ def main() -> None:
     f = (1.5, 2.5)
     g = (1.5, 3.5)
     print(f < g, f <= f, g > f)
+    print(single(3), single(4)[0] + 1)
 
 
 if __name__ == "__main__":

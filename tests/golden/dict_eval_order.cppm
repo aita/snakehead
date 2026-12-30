@@ -12,35 +12,45 @@ export module dict_eval_order;
 
 import snakehead;
 
+namespace snk::dict_eval_order {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::list;
+
+}  // namespace snk::dict_eval_order
+
 export namespace snk::dict_eval_order {
 
-inline snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::Int> e = snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> f = snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline dict<Int, Int> d = dict<Int, Int>::of_object(nullptr);
+inline dict<Int, Int> e = dict<Int, Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
+inline dict<Int, list<Int>> f = dict<Int, list<Int>>::of_object(nullptr);
 
 // L3: def k(n: int) -> int:
-SNK_SMALL snakehead::Int k(snakehead::Int n);
+SNK_SMALL Int k(Int n);
 
 // L6: def v(n: int) -> int:
-SNK_SMALL snakehead::Int v(snakehead::Int n);
+SNK_SMALL Int v(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, d);
+    py::trace(tracer, e);
+    py::trace(tracer, xs);
+    py::trace(tracer, f);
 }
 
 // dict_eval_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_eval_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_eval_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L9: d = {k(i): v(i + 10) for i in range(2)} print(d) e = {k(1): v(2), k(3): v(4)} e[k(5)] = v(6) xs = [0, 0] xs[k(1)] = v(7) xs[k(0)] += v(8) e[k(1)] += v(1) print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2))) f:
+// L9: d = {k(i): v(i + 10) for i in range(2)} print(d) e = {k(1): v(2), k(3): v(4)} e[k(5)] = v(6)
+//         xs = [0, 0] xs[k(1)] = v(7) xs[k(0)] += v(8) e[k(1)] += v(1) print(e, xs, k(1) + v(2),
+//         k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2))) f:
 void snk_h_start();
 
 }  // namespace snk::dict_eval_order

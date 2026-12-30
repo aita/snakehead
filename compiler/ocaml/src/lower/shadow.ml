@@ -53,7 +53,8 @@ let scalar t =
   let t = if String.length t > 6 && String.sub t 0 6 = "const " then String.sub t 6 (String.length t - 6) else t in
   (* an int: a big one refers to its Big on the heap (a local proven 64-bit is a std::int64_t) *)
   (t = "snakehead::Int" && not !Syntax.Int_mode.bigint) ||
-  List.mem t [ "double"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
+  (* (a quick copy's place in an array, read again after each safe point) *)
+  List.mem t [ "double"; "double*"; "snakehead::QuickInts"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
                "std::int32_t"; "std::int64_t"; "std::uint8_t"; "std::uint16_t"; "std::uint32_t"; "std::uint64_t";
                "const snakehead::Descriptor*"; "snakehead::Traceback*"; "const bool";
                "const double"; "static bool" ]
@@ -75,6 +76,14 @@ let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_n
 
 (* A C++ type that is one name: a type parameter, or a class of the module's own *)
 let bare_name t = t <> "" && String.for_all Syntax.Lexer.is_ident_char t && not (List.mem t [ "bool"; "double"; "float"; "int" ])
+
+(* A type that is a raw pointer for some arguments of a type parameter, which C++ leaves unset where no value is given: a T, or its
+   `T | None` (snakehead::Optional<T>) *)
+let maybe_pointer t =
+  let p = "snakehead::Optional<" in
+  bare_name t
+  || (String.starts_with ~prefix:p t && String.ends_with ~suffix:">" t
+      && bare_name (String.sub t (String.length p) (String.length t - String.length p - 1)))
 
 (* An object in its function's frame (snakehead::stack<T>, SPEC.md 5.1): its storage is a slot
    from its declaration on, whatever the liveness of the locals that point to it. *)
@@ -186,23 +195,26 @@ type reach = Quiet | Steps | Bulk
 
 let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
-    [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
-      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "holds_value"; "value_of"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
-      "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
+    [ "len"; "Octets"; "within"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step"; "range_bounds";
+      "structs::read_uint"; "structs::read_int"; "structs::read_bool"; "structs::read_float"; "structs::write_int";
+      "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "abs64"; "counted"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_row"; "quick_ints"; "quick_int_item"; "quick_inside"; "quick_room";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
-      "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
+      "init"; "Int"; "Int::from_u64"; "add64"; "sub64"; "mul64"; "Wide"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
 (* Those of them, and of the methods, that allocate nothing, whatever their arguments; an exception one raises
    (div, mod64) ends the loop, or a try in the step has it, which counts as allocating. A dict's [set], which may
    run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
 let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
-    [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
-      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "holds_value"; "value_of"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
-      "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+    [ "len"; "Octets"; "within"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step";
+      "structs::read_bool"; "structs::read_float"; "structs::write_int"; "abs64"; "counted"; "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_inside"; "quick_room";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
 let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set"; "put" ]
@@ -210,7 +222,10 @@ let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "cont
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
-      "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
+      "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod"; "ipow"; "delegate" ]
+(* The runtime's other functions that write a local given by name, wherever it stands among the arguments *)
+let writes_args = Hashtbl.create 16
+let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace"; "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_row"; "quick_ints" ]
 let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
@@ -227,17 +242,20 @@ let reads_item f = let f = bare f in f = "snakehead::item_u64" || f = "snakehead
 (* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
    allocate any amount has its safe point inside. These do neither. *)
 let dyn_prefix = "snakehead::dyn::"
-let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "defined"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
+let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "defined"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str"; "is_tuple_value" ]
 let is_dyn_operation f =
   starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
-      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getattr"; "setattr"; "callmethod"; "call"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
+      "len"; "neg"; "absolute"; "is_in"; "eq_pair"; "zip_of"; "is_not_in"; "str_text"; "repr_text"; "plain_text"; "type_of"; "id_of"; "getattr_or"; "hasattr_of"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
+
+(* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
+let filled = "::filled"
 
 let reach_of (g : C.expr) =
   match g with
-  | C.Id f when List.mem f dyn_quiet -> Quiet
-  | C.Id f when is_dyn_operation f -> Steps
+  | C.Id f when List.mem f dyn_quiet || starts "snakehead::dyn::is_a" f || starts "snakehead::dyn::is_exactly" f || starts "snakehead::dyn::as_a<" f -> Quiet
+  | C.Id f when is_dyn_operation f || starts "snakehead::dyn::attr_as<" f || starts "snakehead::dyn::object_attr<" f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
@@ -245,7 +263,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::unset<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
-  | C.Id f when is_access f -> Quiet
+  | C.Id f when is_access f || String.ends_with ~suffix:filled f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps
@@ -299,6 +317,8 @@ let rec allocates_any (e : C.expr) =
   | C.Call (C.Dot (C.Lined (k, _), _), _) | C.Index (C.Lined (k, _), _) when k = C.mark_text -> true
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
+  (* (eight bytes may be a big int) *)
+  | C.Call (C.Id ("snakehead::structs::read_uint" | "snakehead::structs::read_int"), ([ _; _; C.Id ("1" | "2" | "4"); _ ] as xs)) -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -383,6 +403,8 @@ let rec stmt_allocates (x : C.stmt) = own_allocates x || List.exists stmt_alloca
 let rec stmt_collects (x : C.stmt) =
   List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
   || (match x.st with C.Test (C.TSafepoint _) -> !Syntax.Threads.on | _ -> false)
+(* A loop over tuples unpacked, whose body is [a]: does it hold each tuple in a local of its own beside the names? *)
+let holds_value (a : C.stmt list) = List.exists (fun x -> stmt_collects x || stmt_allocates x) a
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -391,6 +413,8 @@ let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      (* (print() that makes its arguments' texts one after the other keeps none of them itself: str.hpp) *)
+      | C.Call (C.Id ("snakehead::print_in_turn" | "snakehead::print_in_turn_with" | "snakehead::print_stderr_in_turn_with"), _) -> 2
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if opaque s then 2 else 0
       | C.Line _ | C.Rows _ -> 0
@@ -526,7 +550,7 @@ let hoist (x : C.stmt) : C.stmt list =
   (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
      collection may run in the body, which may have let go of it (d[k] = ...) *)
   let parts (x : C.stmt) = match x.st with
-    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && List.exists (fun x -> stmt_collects x || stmt_allocates x) a ->
+    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && holds_value a ->
       let v = fresh_held () in
       { x with st = C.ForEach ("auto", v, r, C.s (C.Decl ("auto&", n, C.Eq (C.Id v))) :: a) }
     | _ -> x in
@@ -692,7 +716,7 @@ type scope = { mutable names : string list; mutable rest : C.stmt list; around :
 
 (* Functions of the runtime that may take any room but run no code of the program's or a host's (read one by one:
    any.hpp, builtins.hpp, int.hpp, str.hpp), so that no collection runs in them *)
-let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "snakehead::i128"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
+let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
                      "snakehead::exception_with"; "snakehead::box"; "snakehead::unreachable"; "snakehead::parse_int"; "snakehead::ipow" ]
 
 let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : C.stmt list option =
@@ -747,6 +771,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
           (* what no value was given yet is null until it has one *)
           | C.Decl (t, v, C.NoInit) when slotted v && pointer t -> C.Decl (t, v, C.Eq (C.Id "nullptr"))
           | C.Decl (t, v, C.NoInit) when slotted v && bare_name t -> C.Decl (t, v, C.Brace [])
+          | C.Decl (t, v, C.NoInit) when slotted v && maybe_pointer t -> C.Decl (t, v, Cnames.unset_value t)
           | C.If (c, a, d) -> C.If (c, sub a, sub d)
           | C.Check (c, s) -> C.Check (c, one scopes s)
           | C.While (c, a) -> C.While (c, loop a)
@@ -957,11 +982,47 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | _ -> () in
       let rec bindings (xs : C.stmt list) = List.iter (fun x -> binding x; bindings (sub_stmts x)) xs in
       bindings body;
+      (* A value whose method changes it in place, held in its slot by value: a range() loop's
+         snakehead::RangeLoop, whose next() moves its counter (a big integer past the edge) *)
+      let in_place v =
+        match Hashtbl.find_opt slots v with
+        | Some (_, t) -> String.length t >= 20 && String.sub t 0 20 = "snakehead::RangeLoop"
+        | None -> false in
+      (* The locals that one call writes: those it is given by name as out parameters (a generator's next into `out`, a
+         division's result), and a RangeLoop its next() moves. The check mode has the C++ compiler refuse a call that
+         would write another (ex). *)
+      let written (e : C.expr) : string list =
+        let named (a : C.expr) = match a with C.Id v | C.Un ("&", C.Id v) -> [ v ] | _ -> [] in
+        let addressed (a : C.expr) = match a with C.Un ("&", C.Id v) -> [ v ] | _ -> [] in
+        let last xs = match List.rev xs with a :: _ -> named a | [] -> [] in
+        match e with
+        (* an element read into the last argument *)
+        | C.Call (C.Dot (_, ("item" | "item_asked" | "item_proven")), xs) -> last xs
+        | C.Call (C.Id f, xs) when reads_item f -> last xs
+        | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), _)
+        | C.Call (C.Id "snakehead::text_has", _) -> []
+        (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
+        | C.Call (C.Id f, _) when starts "std::get_if<" f -> []
+        | C.Call (C.Dot (C.Id v, _), xs) when in_place v -> v :: List.concat_map named xs
+        (* a generator's next, a host's method, a loop's next over a value of dynamic code *)
+        | C.Call (C.Dot (_, "next"), xs) -> List.concat_map named xs
+        | C.Call (C.Arrow _, xs) -> List.concat_map named xs
+        | C.Call (C.Id f, xs) when Hashtbl.mem result_last (bare f) -> last xs
+        | C.Call (C.Id f, xs) when Hashtbl.mem writes_args (bare f) -> List.concat_map named xs
+        | C.Call (_, xs) -> List.concat_map addressed xs
+        | _ -> [] in
       let rec ex (e : C.expr) : C.expr =
         match e with
         | C.Bin (op, (C.Id name as l), r) when assigns op && slotted name -> root (index name) (C.Bin (op, l, ex r))
         | C.Id _ | C.Line _ | C.Rows _ -> e
-        | C.Call (g, xs) -> C.Call (ex g, List.map ex xs)
+        | C.Call (g, xs) ->
+          (* (the check mode: the C++ compiler refuses a call that writes an argument not among them) *)
+          (* (a character's code, put into its last argument, is a small int: no root) *)
+          let own = match g with C.Id f -> starts "::snk::" f || is_root_fn f | C.Lined _ | C.Dot (_, "code") -> true | _ -> false in
+          let out = if Lazy.force checked && not own then written e else [] in
+          C.Call (ex g, List.map (fun (a : C.expr) -> match a with
+              | C.Id v when Lazy.force checked && not own && v <> "this" && slotted v && not (List.mem v out) -> C.Call (C.Id "std::as_const", [ a ])
+              | _ -> ex a) xs)
         | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
         | C.Un (op, a) -> C.Un (op, ex a)
         | C.Dot (a, f) -> C.Dot (ex a, f)
@@ -972,42 +1033,16 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.Post (op, a) -> C.Post (op, ex a)
         | C.Lined (id, a) -> C.Lined (id, ex a) in
       let store name = C.s (C.ExprS (root (index name) (C.Id name))) in
-      (* the locals an expression passes to a call by name, which the callee may write (an
-         out parameter: a generator's next into `out`): stored again after it. Also a value
-         whose method changes it in place, held in its slot by value: a range() loop's
-         snakehead::RangeLoop, whose next() moves its counter (a big integer past the edge) *)
-      let in_place v =
-        match Hashtbl.find_opt slots v with
-        | Some (_, t) -> String.length t >= 20 && String.sub t 0 20 = "snakehead::RangeLoop"
-        | None -> false in
+      (* the locals an expression passes to a call that writes them: stored again after it *)
       let outs (e : C.expr) =
         let acc = ref [] in
         let add v = if v <> "this" && slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
-          (* an element read into the last argument *)
-          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id _) as g), xs) when (match g with C.Id f -> reads_item f | _ -> true) ->
-            (match g with C.Dot (s, _) -> go s | _ -> ());
-            List.iter go xs;
-            (match List.rev xs with C.Id v :: _ -> add v | _ -> ())
-          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
-          | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
-            add v;
-            List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
-          (* a function of the program takes its parameters by value, and an object's
-             construction does not write its arguments *)
-          | C.Call (C.Id f, xs) when starts "::snk::" f || is_dyn_operation f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
-          | C.Call (C.Lined (k, g), xs) when k < 0 -> go g; List.iter go xs
-          (* the runtime's operations write no argument but the last, where that takes the result;
-             not so replace(v, now) and range_bounds, as any other call below *)
-          | C.Call ((C.Id f | C.Dot (_, f)) as g, xs)
-            when reach_of g = Quiet && not (List.mem f [ "snakehead::range_bounds"; "snakehead::replace"; "snakehead::drop" ]) ->
-            (match g with C.Dot (a, _) -> go a | _ -> ());
-            List.iter go xs;
-            (match List.rev xs with (C.Id v | C.Un ("&", C.Id v)) :: _ when Hashtbl.mem result_last (bare f) -> add v | _ -> ())
           | C.Call (g, xs) ->
-            go g;
-            List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
+            List.iter add (written e);
+            (match g with C.Id _ -> () | _ -> go g);
+            List.iter go xs
           | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
@@ -1070,7 +1105,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
          which its declaration would leave unset (what the stack held), and its slot takes the
          local's value at the declaration *)
       let valued (x : C.stmt) = match x.st with
-        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, Cnames.unset_value t) }
+        | C.Decl (t, name, C.NoInit) when slotted name && maybe_pointer t -> { x with st = C.Decl (t, name, Cnames.unset_value t) }
         | _ -> x in
       (* A slot whose local is not used again holds an object the program no longer reaches (a
          large structure, for as long as the function runs: a tree that main() built, walked and
@@ -1147,6 +1182,14 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
               | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
             let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
+            (* (no store of a local whose slot is emptied right after it) *)
+            let x = if gone = [] then x else List.filter_map (fun (s : C.stmt) -> match s.st with
+                | C.ExprS (C.Call (C.Id f, [ C.Id _; v ])) when starts root_fn f -> (
+                  match v with
+                  | C.Id n when List.mem n gone && slotted n -> None
+                  | C.Bin (_, C.Id n, _) when List.mem n gone && slotted n -> Some { s with C.st = C.ExprS v }
+                  | _ -> Some s)
+                | _ -> Some s) x in
             x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
@@ -1169,9 +1212,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.ExprS e -> { x with st = C.ExprS (ex e) } :: restore [ e ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> let r = restore [ c ] in
-          let a = blk a in
-          let d = blk d in
-          [ { x with st = C.If (ex c, r @ a, r @ d) } ]
+          let a' = blk a in
+          let d' = blk d in
+          (* (where the branch leaves, what the condition wrote is stored after the if and not in an else of its own) *)
+          if r <> [] && d = [] && leaves a then { x with st = C.If (ex c, r @ a', []) } :: r
+          else [ { x with st = C.If (ex c, r @ a', r @ d') } ]
         | C.Check (c, s) -> { x with st = C.Check (ex c, one s) } :: restore [ c ]
         | C.Test (C.TRequire (ok, l)) -> { x with st = C.Test (C.TRequire (ex ok, l)) } :: restore [ ok ]
         | C.While (c, a) -> let r = restore [ c ] in { x with st = C.While (ex c, r @ loop a) } :: r

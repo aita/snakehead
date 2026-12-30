@@ -7,4 +7,4 @@ class Box: value dataclass frozen
   field side: float
   dataclass eq hash repr; init(side: float)
   def volume() -> float: noalloc
-cpp-interface 5689bd56006961a35ef501590255ab4e
+cpp-interface 25bd6a55dd490d2814e14a7ab1fa5a47

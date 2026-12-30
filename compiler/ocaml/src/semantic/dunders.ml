@@ -126,7 +126,7 @@ let op_text (op : A.binop) =
    [name]'s receiver is the right operand *)
 let declined_text name =
   match op_of_method name with
-  | None when name = "__divmod__" -> Some ("unsupported operand type(s) for divmod(): '", false)
+  | None when name = "__divmod__" || name = "__rdivmod__" -> Some ("unsupported operand type(s) for divmod(): '", name = "__rdivmod__")
   | Some (op, reflected) -> Some (Printf.sprintf "unsupported operand type(s) for %s: '" (op_text op), reflected)
   | None ->
     let order = [ ("__lt__", "<"); ("__le__", "<="); ("__gt__", ">"); ("__ge__", ">=") ] in
@@ -238,18 +238,21 @@ let rop_methods (c : cls) name =
 (* `a op b` where an object of b's static type may be of a class derived from a's: CPython calls
    that class's __rop__ before a's __op__, where it has another than a's class. Which it is, only
    the objects say: an error, now or once every module is checked (Closed_world). *)
-let check_reflected_first loc (a : ty) (b : ty) op =
-  match (a, b, reflected op) with
-  | TClass ca, TClass cb, Some rn when not (ca.cbuiltin || cb.cbuiltin) ->
+let rec check_reflected_first loc (a : ty) (b : ty) op =
+  Option.iter (fun rn -> check_first loc a b (Option.get (binop op)) rn) (reflected op)
+(* (of a method and its reflected one: divmod()'s too) *)
+and check_first loc (a : ty) (b : ty) n rn =
+  match (a, b) with
+  | TClass ca, TClass cb when not (ca.cbuiltin || cb.cbuiltin) ->
     let ga = generic_of ca and gb = generic_of cb in
     if subclass ga gb || subclass gb ga then
       Closed_world.check (Printf.sprintf "%s:%s:%s:%s" rn ga.cname gb.cname ga.cmod) (fun () ->
           let own = Option.map (fun (m : meth) -> generic_of m.mcls) (find a rn) in
-          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && Some k <> own) (own_below ga rn) in
+          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && not (match own with Some o -> o == k | None -> false)) (own_below ga rn) in
           match first with
           | Some (k, _) when subclass k gb || subclass gb k ->
             error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet"
-              (below_name k ca) ca.cname rn ca.cname (Option.get (binop op))
+              (below_name k ca) ca.cname rn ca.cname n
           | _ -> ())
   | _ -> ()
 

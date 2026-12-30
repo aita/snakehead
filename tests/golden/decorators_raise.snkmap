@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file decorators_raise.cppm decorators_raise.py
-26 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+34 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 file decorators_raise.impl.cpp decorators_raise.py
-18 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-23 8 if k == 2:
-25 9 raise ValueError(k)
-27 10 return f
-f 19 28 7 deco
+24 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+28 8 if k == 2:
+30 9 raise ValueError(k)
+32 10 return f
+f 25 33 7 deco
 36 6 def bad(k: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-41 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+40 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 42 12 return deco
 f 37 43 6 bad
 50 15 @bad(1)
 52 19 return x
 60 15 @bad(1)
-79 16 @bad(2)
-85 17 @bad(3)
-96 16 @bad(2)
-101 15 @bad(1)
-109 22 print(f(1))
-f 61 112 1 <module>
-115 15 @bad(1)
+74 16 @bad(2)
+79 17 @bad(3)
+88 16 @bad(2)
+93 15 @bad(1)
+98 22 print(f(1))
+f 61 99 1 <module>
+103 15 @bad(1)

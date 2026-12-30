@@ -1,10 +1,10 @@
 float_pow: may raise ZeroDivisionError, OverflowError; may allocate: line 18 allocates a str
-dict_iteration: may raise RuntimeError, IndexError, KeyError, ValueError, StopIteration; may allocate: line 36 allocates a dict
+dict_iteration: may raise RuntimeError, IndexError, KeyError, StopIteration, ValueError; may allocate: line 36 allocates a dict
 bytearray_slices: may raise ValueError; may allocate: line 86 allocates a bytearray
 Boom.__init__: noraise; noalloc
 Boom.__repr__: may raise IndexError; may allocate: line 107 allocates a list
 dataclass_repr: may raise IndexError; may allocate: line 114 allocates a list
 percent_c: may raise OverflowError; may allocate: line 152 allocates a str
 surrogates: may raise ValueError, MemoryError, OverflowError; may allocate: line 166 allocates a str
-$init: may raise ZeroDivisionError, OverflowError, RuntimeError, IndexError, KeyError, ValueError, StopIteration, MemoryError; may allocate: line 174 calls float_pow, which allocates a str (line 18)
-$start: may raise ZeroDivisionError, OverflowError, RuntimeError, IndexError, KeyError, ValueError, StopIteration, MemoryError; may allocate: line 174 calls $init, which calls float_pow, which allocates a str (line 18)
+$init: may raise ZeroDivisionError, OverflowError, RuntimeError, IndexError, KeyError, StopIteration, ValueError, MemoryError; may allocate: line 174 calls float_pow, which allocates a str (line 18)
+$start: may raise ZeroDivisionError, OverflowError, RuntimeError, IndexError, KeyError, StopIteration, ValueError, MemoryError; may allocate: line 174 calls $init, which calls float_pow, which allocates a str (line 18)

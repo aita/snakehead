@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file dynamic_default_text_names.cppm dynamic_default_text_names.py
+25 3 class C: pass
+file dynamic_default_text_names.impl.cpp dynamic_default_text_names.py
+g 24
+g 30
+36 3 class C: pass
+f 37 44 3 __repr__
+47 4 c = C()
+53 5 for id in range(2): print(id)
+60 6 type = "t"; hex = 3
+63 7 print(str(c).startswith("<__main__.C object at 0x"), type, hex)
+66 8 print(c is c)
+69 9 s = f"{c}"; print(len(s) > 20, repr(c) == s)
+f 48 75 1 <module>
+79 4 c = C()

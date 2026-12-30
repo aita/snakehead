@@ -1,6 +1,76 @@
 # The language: types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for types and functions: what is supported, and the rules. It also says how much of it is
+built in C++; you can pass over those parts. To start with Snakehead, read the [tutorial](tutorial.md).
+
+## In short
+
+| Supported | Not yet, among others |
+|---|---|
+| inference of the hints you leave out; `T \| None` and unions, narrowed by tests and `match` | a generic Protocol whose argument is not written |
+| generics (`def f[T]`, `class Box[T]`), type aliases (`type Name = ...`) | type parameters of an alias, or with a default |
+| closures, lambdas, `*args`, `**kwargs` of one type, many decorators | decorators on generators and `async def` |
+| `Enum`, `NamedTuple`, `TypedDict`, `Literal`, `NewType`, `Protocol`, `overload` | generic protocols, `runtime_checkable`, overloads of `__init__` |
+| `Any`, narrowed before use | a `Literal` in a union with other types |
+
+<!-- from: examples/types_tour.py -->
+```python
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Color(Enum):
+    RED = 1
+    GREEN = 2
+
+
+@dataclass
+class Circle:
+    radius: float
+
+
+@dataclass
+class Square:
+    side: float
+
+
+type Shape = Circle | Square
+
+
+def area(shape: Shape) -> float:
+    match shape:
+        case Circle(radius=r):
+            return 3.0 * r * r
+        case Square(side=s):
+            return s * s
+
+
+def last[T](items: list[T]) -> T | None:
+    return items[-1] if items else None
+
+
+def main() -> None:
+    shapes: list[Shape] = [Circle(1.0), Square(2.0)]
+    areas = [area(s) for s in shapes]
+    print(areas)
+    end = last(areas)
+    if end is not None:
+        print(f"last {end:.1f}")
+    print(Color.GREEN.name, Color(1) == Color.RED)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/types_tour.out -->
+```
+[3.0, 4.0]
+last 4.0
+GREEN True
+```
+
+What follows is the full rules.
 
 ## Effects and the claims `@noalloc` and `@noraise`
 
@@ -59,8 +129,7 @@ the classes the call lets through. Int arithmetic raises nothing. What the raise
   p.name; if n is not None: len(n)`);
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
   the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
-- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
-  a `ValueError`);
+- a loop over a list; `in` on a dict or set;
 - what relations between values prove (docs/design/relations.md): an index inside its container
   (`xs[i]` under `for i in range(len(xs))`, after `if 0 <= i < len(xs):`, in a binary search), `//`,
   `/` and `%` by a value that is not 0, a shift by a count that is not negative, `xs.pop()` of a list
@@ -198,6 +267,12 @@ order, with the order Python evaluates them in.
   integers, frozen dataclasses hashed by their fields, or tuples and unions of those; not of floats, bytes, frozensets or
   other objects, though a bytes and a frozenset are keys themselves.
   A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+- A tuple whose items are of narrower types than the tuple expected has them, as mypy types it, is given as a new tuple
+  of the converted items (`Types.tuple_fits`): a `tuple[int, str]` where a `tuple[object, ...]` or a `tuple[Any, ...]` is
+  expected, a `tuple[Dog, Dog]` or a `tuple[Dog, ...]` for a `tuple[Animal, ...]`, a `tuple[int, int]` for a
+  `tuple[int | None, int]`. No program sees the copy: a tuple does not change, and `is` and `id()` do not take one.
+  Not an int as a float (CPython keeps the int), nor an item that no `Any` holds (a `list[int]`).
+  `tests/cases/tuple_wider_items.py`.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
@@ -272,8 +347,9 @@ results, locals, fields and list elements may hold one, and calling it calls the
 - A function of a module's top, or a method, may have any default value too, evaluated once where
   the `def` or the `class` statement runs and shared by the calls (`def f(w: int = W)`,
   `def f(xs: list[int] = [])`): one that is no constant goes into a module variable of a hidden
-  name, assigned just before the statement (`Semantic.Def_defaults`). Not yet: one of a parameter
-  without a hint, or whose type names a type parameter, and a method's that reads a name of its
+  name, assigned just before the statement (`Semantic.Def_defaults`). Of a parameter without a hint, one made
+  of the module's variables and operators (`def f(w=W)`): the variable's type is found, and so the parameter's.
+  Not yet: one of a parameter whose type names a type parameter, and a method's that reads a name of its
   own class body.
 - A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
   result.
@@ -338,8 +414,8 @@ A wrapper written into several functions is as many copies of its code, whose pl
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
 by its place. Messages and comments give the place as written.
 
-`@functools.wraps(f)` on the wrapper is accepted and does nothing: a function value's `__name__`
-cannot be read; `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the
+`@functools.wraps(f)` on the wrapper is accepted and does nothing in typed code: a function value's `__name__`
+cannot be read there (in dynamic code it can, and `wraps` is `stdlib/_dyn_functools.py`'s); `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the
 wrapper's frame and the function's by their own names, as CPython does
 (`Syntax.Ctxmgr.source_names`). In a dynamic module a decorator may be unannotated; elsewhere it is
 mypy's untyped decorator, an error.
@@ -551,7 +627,7 @@ are rejected.
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
   of its type parameters (`f"Box({self.xs!r})"`), which is checked where an instance is printed
-  (`tests/rejects/generic_repr_unprintable.py`). A generic body is checked once, so its effects
+  (`tests/cases/object_default_text.py`). A generic body is checked once, so its effects
   count the methods of every class the program gives as a type argument. A dataclass one of
   whose fields cannot be compared is compared as the same object there, with a
   `cpython-may-diff` warning at the class.
@@ -580,11 +656,20 @@ instead, converted at the call ("The host API and the project file").
 - A value of a member's type (or of a subclass of a member) is stored as that member; a union
   of some of the members converts to a larger one.
 - `isinstance(x, T)` with a member `T`, and `x is None` / `x is not None`, test which member it
-  holds. For a local they narrow it, as mypy does: in an `if` and its `else`, in a `while`, after
+  holds. For a local they narrow it, as mypy does: in an `if` and its `else`, in a `while` and after one that no `break` leaves, after
   `and`, after `or` (where the earlier operands were false: `x is None or x.n > 0`), and after
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
+- A call of a function or a method whose result is a `TypeIs[T]`, with a name or a path of names as its first argument,
+  narrows that one, as mypy does: a T where it holds, none where it does not (`Check.told`, `tests/cases/type_is.py`). The
+  function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
+  just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
+  the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
+  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test, unless its program compiles as typed code alone (then it has typed code's rules). `T` is
+  what `isinstance` can show: a class, an Enum, a built-in type, None, `list[Any]`, `dict[str, Any]` or a union of them;
+  `TypeIs[list[str]]` is refused, since no test shows it.
+  Not yet: a function defined in another, and a function given as a value, whose result is a bool there; an `object` tested for an Enum.
 - A `T | None` as a condition (`if x:`, `not x`, `x and x.n`): not None, and then the T's own truth
   (an object without `__bool__` and `__len__` is true). Where it holds `x` is a T, as mypy narrows
   it; where it does not, it is still a `T | None`. A union with more members is no condition yet.
@@ -623,7 +708,7 @@ instead, converted at the call ("The host API and the project file").
   A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
   `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
   `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
-- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+- A module variable read in a function (any function, whether or not one rebinds it), a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
   read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
@@ -631,6 +716,8 @@ instead, converted at the call ("The host API and the project file").
   literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
   `range()` or a list whose body holds nothing else); any other form counts as running code
   (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
+  In a generator or a coroutine the module's top may assign the variable between two steps, so a read after a
+  `yield` or an `await` is checked too (`tests/cases/module_var_narrowed_steps.py`).
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
@@ -687,6 +774,7 @@ instead, converted at the call ("The host API and the project file").
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
   (`field 'v' of 'Box': expected int | str, got NoneType`).
+- `isinstance(x, A)` of a union whose members lie below `A` (`Dog | Cat | None`, asked for `Animal`) holds of each of those, and narrows to them.
 - `isinstance(x, (A, B))` tests each type and narrows to those members. A str, a bytes or a
   bytearray in the tuple that is no member of the union, beside one that is, is never held (a body
   checked for `T = str` may ask `isinstance(x, (str, bytes))` of a `T | Callable[...]`).
@@ -907,7 +995,9 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
   (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
-  `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
+  `Coroutine` and a generic class without arguments (`strict_bare_*.py`). Dynamic code takes `list`, `dict`, `set`,
+  `tuple`, `frozenset`, `deque` and a generic class so: ones of `Any`, or of the type every use agrees on
+  (`tests/cases/dynamic_bare_hints.py`, `dynamic_bare_hints_inferred.py`);
 - unannotated decorators (`strict_untyped_decorator.py`);
 - names from modules without types: only the program's own modules, the standard modules Snakehead
   types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).
@@ -949,9 +1039,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   on the written hints, does.
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
-  out, and the next run uses the returns that did not wait), a partial type settled by its first
-  use (`x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
-  passed where another call gives the type). While a partial type is unsettled, a statement
+  out, and the next run uses the returns that did not wait, or the part of one that did not: an arm of a
+  conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
+  gives None at once), a partial type settled by its first
+  use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
+  passed where another call gives the type, or to a function that calls itself, whose body does). While a partial type is unsettled, a statement
   that fails is left out (and its blocks still checked); the first such error is reported if
   the run ends without settling it.
 - **Hints.** Each function's distinct instances become its forms, tried in order where the final
@@ -971,7 +1063,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
 - **Before the run**, hints that need no inference are filled: `__eq__(self, other: object) -> bool`,
   `__str__ -> str`, `__init__ -> None`, and an override's parameters and result from the written
   (or host stub) method it overrides.
-- **Not compiled:** an unannotated function never called (a warning). An error instead for
+- **Not compiled:** an unannotated function never called (a warning, `never-called`: differences.md, "Warnings"). An error instead for
   one in a module without a main guard, which a host may call.
 - `snakehead check --show-inferred` prints each filled signature and hint; `--emit-annotated` prints
   the source with them written in as text (a test aid);
@@ -1017,15 +1109,40 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
   `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
   hint-stripped corpus and `tests/cases`, and generated programs.
-- **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs and the instances reused). A
-  program with R records still takes about R runs; what a run no longer does is check the
-  instances before its divergence point again. Each run still declares the program again and
-  checks the path down to that point (`main`'s body, for one). On a generated program of 80
-  groups (3370 lines; 321 runs: a partial list field, a None field, a partial local and a
-  recursion per group) inference takes 0.74 s against 1.93 s with restarts and 0.08 s for the
-  annotated program checked with its hints fixed (40 groups: 0.17 s against 0.38 s; 20 groups:
-  0.06 s against 0.11 s). The hint-free versions of `tests/corpus/aobench.py` and
-  `tests/corpus/paths.py` take 1 or 2 runs, as long as their annotated originals.
+- **Records settled within a run**. A record that a run settles was read before, when it was not
+  known: by the function whose local it is, or by those that read the field. A run knows who read each
+  (`Implicit.readers`) and who called whom (`inst.callers`), so it does not start over: what read
+  it and is done, and what called that, is forgotten, and of the functions under way the outermost
+  that read it is checked again from its start (`Implicit.changed`, the exception `Again`); a field's
+  declared type is put right in place. What an abandoned check made goes with it (`start_again`): the functions
+  it defined, the fields whose first `__init__` it called, the instances in which a statement was left out. The rest stays in the checker's
+  state, so a run that settled anything so is followed by one that checks the whole program with the
+  records, and that run's instances are the result. The program is declared once a run, so its
+  declarations are done twice, not once a record. What a check that was given up read counts no longer, and the
+  one in its place gives its unknown types the same names (`Implicit.kept`): its calls would be
+  other instances each time else, and the run would not end. A run that settles many more records than
+  the program's functions have (`Implicit.Endless`) is given up for the runs that start over at each. `tests/infer_random_test.py`
+  compares the two over random programs (`SNAKEHEAD_INFER_RESTART=records` is the mode before). Starting over
+  has bounds of its own, past which the error is "type inference did not settle": the calls checked (`Implicit.checks_one`), a type
+  nested fifty deep in a record, a call thirty deep in itself for types that differ only in what is unknown (`Check.endless`). A module's top is checked again as a function is (`Check.module_init`), and a field that gets the join of two
+  types from two calls has the join put in place, with those that read the field checked again (`Implicit.field_key`). Still a run
+  each: a guessed result that waits for another record, and one settled after a statement elsewhere was left out for an error (starting over tells whether it is one). Modules whose names may be
+  `Any`s (`Anys`) go on past what they settle instead, as before.
+- **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs, the instances reused and the records settled
+  within a run). `check` of the generated programs without hints of `bench/compile_time` (a Xeon at 2.1 GHz):
+
+  | lines | runs before | seconds before | runs | seconds |
+  |---:|---:|---:|---:|---:|
+  | 2,500 | 122 | 0.63 | 2 | 0.27 |
+  | 5,000 | 242 | 2.61 | 2 | 0.49 |
+  | 10,000 | 442 | 8.64 | 2 | 0.93 |
+  | 20,000 | given up at 500 | 26 | 2 | 2.1 |
+  | 50,000 | given up at 500 | 190 | 2 | 5.2 |
+
+  Where the time went before: at 10,000 lines four fifths of it in the runs, and of that two thirds
+  in declaring the program again (the classes' methods and their overrides) and one third in bodies. At
+  20,000 the runs came to their bound, and the program was loaded three times more as dynamic
+  code, with the solver's hints (`Flow.hints`, quadratic there).
 
 ## Structural types
 
@@ -1085,9 +1202,30 @@ through the Protocol may raise what any of them raises, may fault where one may,
 allocate where one may, and its arguments escape where one keeps them; an implementation
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
-Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
-properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+**A property in a Protocol** (`tests/cases/protocol_property.py`) is one of its methods that is read without a call. A property of
+the class gives it, or a field that every path of `__init__` sets, of its type or, since it is only read, of a class below it. In C++ the function
+`Shape_name_(x)`, a template beside the Protocol, calls the one or reads the other (`Protocol_cpp.property_fn`); a stored
+value's wrapper has a virtual function for it. On the VM it is found by name (`attr.get`). An attribute of a Protocol can be
+assigned, so a property of the class does not give one.
+
+**A generic Protocol, given its argument** (`tests/cases/protocol_generic.py`, `protocol_generic_forms.py`,
+`tests/modules/genericprotocols`): `Source[int]` is a Protocol of its own, whose members are those of `class Source[T](Protocol)` with `int` in the
+place of `T` (`Types.protocol_instance`); all that is said of Protocols here holds of it. It is made where a hint first names it, once
+in the program, and is `Source_int_` in the C++. It belongs to the Protocol's module, or, where an argument is a class of another, to the
+module that first names it. A `Source[Dog]` is given where a `Source[Animal]` is expected as another conforming object is, in a new wrapper; a
+`list[Source[Dog]]` is no `list[Source[Animal]]`. A Protocol may name an instance among its bases.
+
+**A class that names Protocols among its bases** (`class File(Base, Reader, Source[int])`, `tests/cases/protocol_among_bases.py`): the methods
+of a Protocol have no body here, so a class has nothing from it; its one other base is its base. A method that the class leaves out is an
+abstract one of its own (`Decl.leave_out`): its other methods may call it, a class below may have it, and to make an object of the class is an
+error, as in mypy, where CPython makes one whose method gives None (`tests/cases/protocol_left_out.py`, `tests/rejects/protocol_left_out*.py`).
+One that returns None is there as CPython has it (mypy takes it for left out too). An attribute that is left out is an error where an object is
+made. What the class has in another form than the Protocol asks is an error at its statement. `super().m()` of a method that has no body is an
+error, of a Protocol's or of an abstract class's (`...` alone), unless it returns None.
+
+Not yet: a Protocol given a type parameter of a function or a class (`def first[T](s: Source[T]) -> T`), None as the argument, Protocol dunder methods,
+a property's setter, or a value of the class (`name = "a"` in its body) as a property; a value struct (a frozen dataclass or NamedTuple of
+values) or a host class as a conformer; an attribute of a Protocol read through a class that leaves it out; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
 Protocol asks the object the wrapper holds (`snk_object_()`, `snakehead::proto_object`) and narrows
@@ -1107,8 +1245,8 @@ when every field is a value, an immutable heap object otherwise. It adds a tuple
   `std::tuple`; `len(p)` is its number of fields.
 - `==` is the dataclass `eq_`; `<`, `<=`, `>`, `>=` are the methods `lt_`, `le_`, `gt_`,
   `ge_` (generated only where used): the first field that differs decides, as in tuple
-  comparison. For fields of ints, floats, strs and bools: a float compares by value (SPEC.md 4.3
-  row 8; CPython takes the same nan object as equal to itself first).
+  comparison. For fields of ints, floats, strs and bools: a nan is the same as one of its bits (SPEC.md 4.3
+  row 8).
 - It is a dict key and a set element when its fields are ints, strs, bools or Enums:
   `hash_key` and `key_equal` of its `as_tuple_`.
 - Its repr is the dataclass's, `Point(x=1, y=2)`, which is CPython's; `p._replace(y=3)` makes
@@ -1168,6 +1306,13 @@ nothing left once `isinstance()`, `is None` or the cases of a `match` have teste
 (`Narrow.nothing_left`); a case counts where its pattern takes every object of the class: `case Rect(w, h):`, `case
 Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: the
 names of `match a, b:`.
+
+An `if` with its `elif`s, or one `if` after another, that leaves nothing needs no `else`: the path past the last test is
+dead, as mypy finds it (`Check.check_if` notes the test in `Defassign.covering`). So the function need not return after it,
+and what every branch assigns, a name or a field of `__init__`, is assigned (`tests/cases/if_covers_every_value.py`). Only
+a function that is refused without this is changed (`Passes.close_ifs`): there the last test becomes the chain's `else`
+where nothing can have changed the value since the first one, and otherwise gets an `else` that raises `AssertionError`
+(SPEC.md 4.3 row 10a). A `Flag` is never covered: its values are more than its members.
 
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
 and `in` a tuple of constants (with its `else`), as a local does; `not in`
@@ -1251,9 +1396,16 @@ imported from another is an error. Not yet: `default=`, `TypeVarTuple`, `Protoco
 
 `List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` and `Text` are the built-in types; a `LiteralString` is a str; `NoneType` is
 None's, in an annotation and in `isinstance()`, which takes a union too (`isinstance(x, int | None)`). A function whose result is
-`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. `assert_type(x, T)` is
-`x`, and `ReadOnly[T]` a `T`: whether they hold, a type checker says. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
-`tests/cases/typing_names.py`.
+`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. Such a function may not
+return nor reach its end. `assert_type(x, T)` is `x`, and an error where `x` is of another type (`Types.same_to_a_checker`); what a
+type checker tells apart and the compiler does not passes: an `Any` and an `object`, a `Literal` or an Enum's member and its base; and
+a test of `sys.version_info` narrows nothing here. A `ReadOnly[T]` key is a `T` that no `d[k] = v` or `del d[k]` may name. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
+`tests/cases/typing_names.py`, `typing_checker_rules.py`.
+
+What mypy refuses and CPython runs is refused here too: another assignment of a `Final` name (`Syntax.Final_names`), a TypedDict's key
+with another type than in a TypedDict above, a single `@overload`, `f(__x=1)` of a parameter named `__x` before any other. And what
+CPython refuses as the module runs: `Generic[T, T]`, a TypeVar of one constraint, with constraints and a bound, or of both variances, a
+NamedTuple's field `_y`.
 
 A parameter of `SupportsInt` or `SupportsFloat` is one of a type parameter `T: Numeric` (typed modules; not of `__init__` and
 other special methods, and without a default), so a call gives it an int, a float, a fixed-width number, a Decimal or a Fraction, and no
@@ -1273,11 +1425,11 @@ program prints.
 | Declarations | `Final`, `ClassVar`, `final`, `override`, `overload`, `TypeAlias`, `type X = ...`, `NewType` over int, float, str and bytes | `type X[T] = ...`, a recursive alias, `NewType` over a class or a container, `no_type_check`, `dataclass_transform` |
 | Type parameters | `def f[T]`, `class C[T]`, bounds, lists of types, `[**P]`, `TypeVar`, `ParamSpec`, `Generic` | a default (PEP 696), `*Ts`, `TypeVarTuple`, `Unpack`, `Concatenate`, an `R[int]` where an `R[float]` is expected, a call of a `type[T]` |
 | Callables, iterables | `Callable[[A], B]`, `Iterator`, `Iterable`, `Sequence`, `Mapping` (of a parameter), `Generator`, `Coroutine`, `Hashable` (a bound) | `Callable[..., R]`, `Sized`, `Buffer`, `Awaitable`, `AbstractContextManager`, `tuple[int, *tuple[str, ...]]`, `**kw: T` |
-| Protocols | methods, several bases, one as a bound, a parameter or a stored value | generic ones, properties, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
+| Protocols | methods, several bases, one as a bound, a parameter or a stored value, properties without a setter, generic ones with their argument written | `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
 | Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |
-| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already | `TypeGuard`, `TypeIs`, a `cast` that nothing shows to hold, `reveal_type` |
+| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already, `TypeIs` | `TypeGuard`, a `cast` that nothing shows to hold, `reveal_type` |
 | Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `SimpleNamespace`, `MappingProxyType`, `new_class` |
 
 `assert_never(x)` is accepted where the tests before leave nothing of `x`: of a union, a `T | None`, a Literal, an Enum and a

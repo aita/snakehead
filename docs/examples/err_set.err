@@ -1,0 +1,1 @@
+err_set.py:1:13: error: a set is iterated through sorted(s): its own order is CPython's hash order

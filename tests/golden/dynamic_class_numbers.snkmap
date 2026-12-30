@@ -1,0 +1,69 @@
+snakehead-sourcemap 1
+file dynamic_class_numbers.cppm dynamic_class_numbers.py
+32 6 class Numbers(object):
+45 46 class Made(object):
+56 56 class Stored(object):
+98 35 def used(self, k):
+102 36 if k < 0:
+103 37 k += self.top
+107 38 return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1, self.whole
+f 99 114 35 used
+116 35 def used(self, k):
+120 36 if k < 0:
+121 37 k += self.top
+125 38 return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1, self.whole
+f 117 130 35 used
+file dynamic_class_numbers.impl.cpp dynamic_class_numbers.py
+27 31 def all(self):
+40 32 return [self.bits, self.top, self.scale, self.third, self.down, self.rest, self.halves, self.left, self.zero, self.minus, self.huge,
+57 33 self.lowest, self.power, self.root, self.tiny, self.big, self.exact, self.whole, self.long, self.mixed, self.flag, self.flagged]
+58 32 return [self.bits, self.top, self.scale, self.third, self.down, self.rest, self.halves, self.left, self.zero, self.minus, self.huge,
+62 33 self.lowest, self.power, self.root, self.tiny, self.big, self.exact, self.whole, self.long, self.mixed, self.flag, self.flagged]
+f 28 63 31 all
+66 52 def read(self):
+71 53 return self.count, self.count2, self.first, self.count2 + 0.5
+f 67 80 52 read
+83 60 def read(self):
+90 61 return self.limit, self.half
+f 84 95 60 read
+98 0 
+161 7 bits = 32
+163 8 one = 1
+166 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
+180 10 scale = 1.0 / float(top)
+187 11 third = one / 3
+191 12 down = -7 // 2
+193 13 rest = -7 % 5
+195 14 halves = -7.5 // 2
+197 15 left = -7.5 % 2
+199 16 zero = -0.0
+202 17 minus = -bits
+206 18 huge = one << 80
+210 19 lowest = -(1 << 63)
+213 20 power = 2 ** 10
+216 21 root = 2 ** 0.5
+220 22 tiny = 5e-324
+222 23 big = 1e308 * 10
+224 24 exact = 0.1 + 0.2
+226 25 whole = float(3)
+229 26 long = float((1 << 53) + 1)
+232 27 mixed = 3 + 0.5
+234 28 flag = True
+237 29 flagged = flag + 1
+242 41 n = Numbers()
+244 42 print([repr(v) for v in n.all()])
+255 43 print(n.used(-5), n.used(5), n.used(0.25))
+262 47 count = 0
+264 48 count2 = len("abc")
+266 49 names = [1, 2]
+269 50 first = names[0]
+273 57 limit = 10
+276 58 half = limit / 2
+282 64 print(Made().read(), Stored().read())
+286 65 Stored.limit = 20
+289 66 print(Stored().read())
+f 99 291 1 <module>
+295 0 
+g 347
+g 457
+g 488

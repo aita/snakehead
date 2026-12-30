@@ -15,13 +15,20 @@ export module threads_thread;
 import snakehead;
 import threading;
 
+namespace snk::threads_thread {
+
+namespace py = snakehead;
+using py::BaseException, py::list, py::str;
+
+}  // namespace snk::threads_thread
+
 export namespace snk::threads_thread {
 
 // L6: class Selfish(Thread):
 struct Selfish : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> said{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> said{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -29,17 +36,17 @@ struct Selfish : ::snk::threading::Thread {
     // L11: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def nothing() -> None:
 SNK_SMALL void nothing();
 
 // L23: def one(x: str) -> None:
-SNK_SMALL void one(snakehead::str x);
+SNK_SMALL void one(str x);
 
 // L27: def said(e: BaseException) -> str:
-SNK_SMALL snakehead::str said(snakehead::BaseException* e);
+SNK_SMALL str said(BaseException* e);
 
 // L32: def main() -> None:
 void main();
@@ -47,7 +54,8 @@ void main();
 // threads_thread.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_thread.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_thread.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L32: def main() -> None:

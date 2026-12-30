@@ -14,37 +14,45 @@ export module log_levels;
 
 import snakehead;
 
+namespace snk::log_levels {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::log_levels
+
 export namespace snk::log_levels {
 
 // L6: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> NAMES = list<str>::of_object(nullptr);
 
 // L15: def each(what: str) -> None:
-void each(snakehead::str what);
+void each(str what);
 
 // L27: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NAMES);
+    py::trace(tracer, NAMES);
 }
 
 // log_levels.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_levels.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_levels.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L27: def main() -> None:

@@ -1,0 +1,8 @@
+[../../stdlib/math.py]
+gamma: may raise ValueError, OverflowError; noalloc
+lgamma: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[std_math_gamma.py]
+main: may raise ValueError, OverflowError; may allocate: line 7 allocates a list
+$init: may raise ValueError, OverflowError; may allocate: line 17 calls main, which allocates a list (line 7)
+$start: may raise ValueError, OverflowError; may allocate: line 3 calls $init, which calls main, which allocates a list (line 7)

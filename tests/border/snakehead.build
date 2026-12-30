@@ -1,0 +1,4 @@
+"""How the border test is built: a program with the VM in it (docs/design/vm-in-programs.md, 3), and a host that
+hands it the functions of a module of bytecode."""
+build(main="host.cpp", register=True)
+sources("vm_unit.cpp", "linked_unit.cpp")

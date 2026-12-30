@@ -2,12 +2,12 @@
 """Prints the C++ of programs from their trees (`snakehead cpp --dump-cpp-tree`), as the OCaml
 compiler prints it: docs/design/self-hosting.md.
 
-    print_cpp.py [--trees] [--repeat N] LIST
+    print_cpp.py [--trees | --no-digests] [--repeat N] LIST
 
 LIST is a file of lines `TREE DIR`: the program whose trees are in the JSON file TREE is written to
 the directory DIR, which exists. With --trees, what is written is each module's tree printed whole
 and split in each way, as compiler/ocaml/tests/cpp_tree/replay.ml writes them. The function digests are
-compared with those in the tree. The last line is the seconds spent; with --repeat N each step but
+compared with those in the tree, but with --no-digests. The last line is the seconds spent; with --repeat N each step but
 reading is done N times and the fastest is taken."""
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from time import perf_counter
 from base.hostio import read_text, write_text
 from cpp.emit import FuncRecord, LambdaRecord, Printed, StmtRecord, function_digests, print_file
 from cpp.generate import Generator, OutFile
+from cpp.spelling import give, names_of
 from cpp.split import split, split_module
 from cpp.tree_json import Module, Program, read_program
 
@@ -41,9 +42,10 @@ def tree_files(m: Module) -> list[OutFile]:
     for members in (True, False):
         start = m.name + (".1." if members else ".0.")
         two = split(m.tree, members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure)
+        two = give([], names_of(m.namespace, m.tree), two)
         out.append(OutFile(start + "h", with_records(print_file(two.header))))
         out.append(OutFile(start + "s", with_records(print_file(two.source))))
-        two = split_module(m.tree, members)
+        two = give([], names_of(m.namespace, m.tree), split_module(m.tree, members))
         out.append(OutFile(start + "i", with_records(print_file(two.header))))
         out.append(OutFile(start + "m", with_records(print_file(two.source, True))))
     return out
@@ -70,14 +72,15 @@ def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     trees = len(args) > 0 and args[0] == "--trees"
-    if trees:
+    digests = not (len(args) > 0 and args[0] == "--no-digests")
+    if trees or not digests:
         args = args[1:]
     repeat = 1
     if len(args) == 3 and args[0] == "--repeat":
         repeat = int(args[1])
         args = args[2:]
     if len(args) != 1:
-        print("usage: print_cpp.py [--trees] [--repeat N] LIST")
+        print("usage: print_cpp.py [--trees | --no-digests] [--repeat N] LIST")
         sys.exit(2)
     # reading, decoding, printing, the digests
     total = [0.0, 0.0, 0.0, 0.0]
@@ -103,7 +106,8 @@ def main() -> None:
                 files = Generator(p).files()
             best[1] = min(best[1], perf_counter() - t)
             t = perf_counter()
-            wrong += wrong_digests(p)
+            if digests:
+                wrong += wrong_digests(p)
             best[2] = min(best[2], perf_counter() - t)
         for i in range(3):
             total[i + 1] += best[i]

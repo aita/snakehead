@@ -1,0 +1,5 @@
+after: noraise; may allocate: line 8 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
+kind: noraise; may allocate: line 15 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
+many: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 27 allocates a list
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 27 calls $init, which allocates a list (line 27)

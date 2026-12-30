@@ -136,6 +136,8 @@ public:
     }
 #endif
 
+    friend inline bool operator==(const Any& a, none_t) { return a.is_none(); }
+
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
@@ -155,6 +157,12 @@ private:
         Object* p_;
         const Descriptor* d_;
     };
+};
+
+// Any | None: Any holds None
+template <>
+struct detail::or_none<Any> {
+    using type = Any;
 };
 
 // -- boxing -----------------------------------------------------------------------------
@@ -257,7 +265,7 @@ struct ValueBox final : Object {
     }
 };
 template <class T>
-const GcType ValueBox<T>::gc_type = heap_type<ValueBox<T>>();
+const GcType ValueBox<T>::gc_type = detail::with_id(heap_type<ValueBox<T>>(), detail::value_type);
 template <class T>
 T* boxed_value(Object* o) { return &static_cast<ValueBox<T>*>(o)->value; }
 template <BoxedValue T>
@@ -298,9 +306,9 @@ struct BoxOf<std::tuple<Ts...>> {
     static constexpr bool ok = (BoxOf<Ts>::ok && ...);
     static Any make(const std::tuple<Ts...>& t)
     {
-        tuple_of<Any> items;
-        std::apply([&](const auto&... xs) { (items.append(BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)), ...); }, t);
-        return Any::of_object(&tuple_type, items.object());
+        return std::apply([](const auto&... xs) {
+            return Any::of_object(&tuple_type, list<Any>{BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)...}.object());
+        }, t);
     }
 };
 // a two-element tuple is a std::pair in the generated C++
@@ -309,10 +317,7 @@ struct BoxOf<std::pair<A, B>> {
     static constexpr bool ok = BoxOf<A>::ok && BoxOf<B>::ok;
     static Any make(const std::pair<A, B>& p)
     {
-        tuple_of<Any> items;
-        items.append(BoxOf<A>::make(p.first));
-        items.append(BoxOf<B>::make(p.second));
-        return Any::of_object(&tuple_type, items.object());
+        return Any::of_object(&tuple_type, list<Any>{BoxOf<A>::make(p.first), BoxOf<B>::make(p.second)}.object());
     }
 };
 }  // namespace detail
@@ -464,6 +469,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const 
         return detail::raise_unbox(a, "bytearray", where), bytearray{};
     return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
 }
+// An Any that is known to be a bytes or a bytearray, for its items
+class Octets {
+public:
+    SNAKEHEAD_INLINE explicit Octets(const Any& a) : any_(a) {}
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
+    {
+        if (any_is_bytes(any_)) [[likely]]
+            return bytes::of_object(static_cast<BytesObject*>(any_.object_unchecked())).item(index, out);
+        return bytearray::of_object(static_cast<ByteArrayObject*>(any_.object_unchecked())).item(index, out);
+    }
+
+private:
+    const Any& any_;
+};
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
 {
     if (!any_is_tuple(a)) [[unlikely]]
@@ -686,10 +706,23 @@ Object* return_args(const R& r)
 }
 }  // namespace detail
 
+// The value of a StopIteration, or the code of a SystemExit, that was set after it was made (os_error_)
+inline bool has_set_value(const BaseException* e) { return e->os_error_ != nullptr && !is_instance(e, &OSError::descriptor); }
+// Sets it, or an OSError's own attribute `which` (os_error_attribute)
+void set_own_value(BaseException* e, int which, const Any& v);
+// The attributes that an exception's built-in class holds, set by the program: args (`which` -1, a tuple of Anys in v), or
+// one of those; __cause__ (which sets __suppress_context__ too), __context__ and __suppress_context__
+void exception_set_value(BaseException* e, const Int& which, const Any& v);
+void exception_set_cause(BaseException* e, BaseException* c);
+void exception_set_context(BaseException* e, BaseException* c);
+void exception_set_suppress_context(BaseException* e, bool v);
+
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).
 inline Any exception_value(const BaseException* e)
 {
+    if (has_set_value(e)) [[unlikely]]
+        return detail::ListSlot<Any>::get(static_cast<const ListObject<Any>*>(e->os_error_)->items[0]);
     const auto* args = static_cast<const ListObject<Any>*>(e->args_);
     if (args == nullptr || args->items.empty())
         return Any();
@@ -705,6 +738,7 @@ SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const Bas
 // filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
 // on Windows, and an AttributeError elsewhere.
 Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
+unsigned os_error_there(const BaseException* e);   // the bits of those that it has
 SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
 SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
 inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }
@@ -730,6 +764,13 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // address (a generic class's, a dataclass's whose fields have no text or lead back to it).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
+// The same as an argument of print()'s (str.hpp, StrOf): by its args, or by its class's own __str__
+struct ExceptionText {
+    using LateText = void;
+    const BaseException* of;
+    SNAKEHEAD_INLINE str text() const { return exception_str(of); }
+};
+inline ExceptionText text_of_exception(const BaseException* e) { return {e}; }
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
 str format_exception(const BaseException* e);
 // A class's own __str__, for the runtime (report.cpp, E3): the compiler registers, for
@@ -752,6 +793,12 @@ bool register_object_repr(const Descriptor* cls, ObjectTextFn call);
 // static class has none, a class below it, maybe in a module that imports the use's, having one.
 SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
 SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
+struct ExceptionOwnText {
+    using LateText = void;
+    BaseException* of;
+    SNAKEHEAD_INLINE str text() const { return exception_own_str(of); }
+};
+inline ExceptionOwnText own_text_of_exception(BaseException* e) { return {e}; }
 SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
 SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's
@@ -890,6 +937,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
 {
     if (a.type() == &DictObject<str, Any>::descriptor) [[likely]]
         return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
+    // (dynamic code's, whose keys are all strs: as unbox_dict)
+    if (const auto hook = dyn_dict_hook.load(std::memory_order_relaxed); hook != nullptr)
+        if (dict<str, Any> held; hook(a, held))
+            return held;
     detail::narrow_any_failed("dict", a);
     return dict<str, Any>();
 }

@@ -15,160 +15,82 @@ import snakehead;
 
 namespace snk::dict_keys_taken {
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str k)
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "dict_keys_taken.py";
+
+Int lambda_closure_0::operator()(str k)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dict_keys_taken.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L6: d[k]))
-    snakehead::Int item_1{};
+    SNK_DEF("<lambda>", 6, Int);
+
+    // L6: d[k]
+    Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 6);
     return item_1;
-}
-
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->d);
 }
 
 // L4: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "dict_keys_taken.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1},
-                                                                                                        {"a", 2},
-                                                                                                        {"c", 0}};
+    SNK_DEF("main", 4, void);
+
+    dict<str, Int> d = dict<str, Int>{{"b", 1}, {"a", 2}, {"c", 0}};
+            SNK_ROOTS(d, (list<str>) snk_u_1, (list<str>) snk_u_2, (list<str>) snk_u,
+                    (list<str>) tmp_1, (list<str>) snk_u_4, (tuple_of<str>) snk_u_5,
+                    (set<str>) tmp_2, (list<str>) snk_u_6, (str) tmp_3, (str) tmp_4, (list<str>) ks,
+                    (dict<Int, double>) e, (list<Int>) snk_u_7, (Int) tmp_5,
+                    (dict<Int, Int>) empty);
     // L6: print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::tuple_of<snakehead::str>,
-              snakehead::set<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::dict<snakehead::Int,
-              double>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::dict<snakehead::Int, snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::list<snakehead::str> snk_u_1 = snakehead::sorted(d.keys_view().list(), false);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_u_2 = snakehead::sorted(d.keys_view().list(), true);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_2);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_u = d.keys_view().list();
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::Int(snakehead::str)> snk_u_3 = lambda_closure_0{d};
-    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(snk_u, snk_u_3, false);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(6);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_1, snk_u_2, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(6);
-    snakehead::shadow::safe_point();
+    list<str> snk_u_1 = py::sorted(d.keys_view().list(), false);  SNK_KEEP(snk_u_1); SNK_GC();
+    list<str> snk_u_2 = py::sorted(d.keys_view().list(), true);  SNK_KEEP(snk_u_2); SNK_GC();
+    list<str> snk_u = d.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    fn<Int(str)> snk_u_3 = lambda_closure_0{d};
+    list<str> tmp_1 = py::sorted_by(snk_u, snk_u_3, false);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(6);
+    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(6);
     // L7: print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
-    snakehead::list<snakehead::str> snk_u_4 = d.keys_view().list();
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
-    snakehead::shadow::safe_point();
-    snakehead::tuple_of<snakehead::str> snk_u_5 = snakehead::to_tuple(d.keys_view().list());
-    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
-    snakehead::shadow::safe_point();
-    snakehead::set<snakehead::str> tmp_2 = snakehead::set_of_keys(d.keys_view().list());
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_u_6 = tmp_2.sorted();
-    snakehead::shadow::root<8>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_3 = snakehead::list_min(d.keys_view().list());
-    snakehead::shadow::root<9>(snk_roots_, tmp_3);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_4 = snakehead::list_max(d.keys_view().list());
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<9>(snk_roots_, tmp_3);
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> ks = d.keys_view().list();
-    snakehead::shadow::root<11>(snk_roots_, ks);
-    snakehead::shadow::safe_point();
+    list<str> snk_u_4 = d.keys_view().list();  SNK_KEEP(snk_u_4); SNK_GC();
+    tuple_of<str> snk_u_5 = py::to_tuple(d.keys_view().list());  SNK_KEEP(snk_u_5); SNK_GC();
+    set<str> tmp_2 = py::set_of_keys(d.keys_view().list());  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+    list<str> snk_u_6 = tmp_2.sorted();  SNK_KEEP(snk_u_6); SNK_DROP(tmp_2); SNK_GC();
+    str tmp_3 = py::list_min(d.keys_view().list());  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
+    str tmp_4 = py::list_max(d.keys_view().list());  SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
+    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
+            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4); SNK_CHECK_GC(7);
+    list<str> ks = d.keys_view().list();  SNK_KEEP(ks); SNK_GC();
     d.set("z", 9);
-    snakehead::print(ks, d.keys_view().list());
-    snakehead::shadow::root<11>(snk_roots_, ks);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::Int, double> e = snakehead::dict<snakehead::Int, double>{{3, 0.5},
-                                                                                        {1, 1.5}};
-    snakehead::shadow::root<12>(snk_roots_, e);
+    py::print(ks, d.keys_view().list());  SNK_DROP(d, ks); SNK_CHECK_GC(10);
+    dict<Int, double> e = dict<Int, double>{{3, 0.5}, {1, 1.5}};  SNK_KEEP(e);
     // L12: print(sorted(e), max(e), list(e))
-    snakehead::list<snakehead::Int> snk_u_7 = snakehead::sorted(e.keys_view().list(), false);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_7);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_5 = snakehead::list_max(e.keys_view().list());
-    snakehead::shadow::root<14>(snk_roots_, tmp_5);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_7, tmp_5, e.keys_view().list());
-    snakehead::shadow::root<13>(snk_roots_, snk_u_7);
-    snakehead::shadow::root<14>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::Int, snakehead::Int> empty;
-    snakehead::shadow::root<15>(snk_roots_, empty);
-    snakehead::print(empty.keys_view().list(), snakehead::sorted(empty.keys_view().list(), false));
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    list<Int> snk_u_7 = py::sorted(e.keys_view().list(), false);  SNK_KEEP(snk_u_7); SNK_GC();
+    Int tmp_5 = py::list_max(e.keys_view().list());  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
+    py::print(snk_u_7, tmp_5, e.keys_view().list());  SNK_DROP(e, snk_u_7); SNK_CHECK_GC(12);
+    dict<Int, Int> empty;  SNK_KEEP(empty);
+    py::print(empty.keys_view().list(), py::sorted(empty.keys_view().list(), false));
+            SNK_DROP(empty); SNK_CHECK_GC(14);
 }
 
 // dict_keys_taken.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "dict_keys_taken.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::dict_keys_taken::main();
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    dict_keys_taken::main();  SNK_CHECK_GC(17);
 }
 
-// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -176,8 +98,15 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::dict_keys_taken::snk_h_init();
-    SNK_CHECK(17);
+
+    dict_keys_taken::snk_h_init();  SNK_CHECK(17);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void lambda_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->d);
 }
 
 }  // namespace snk::dict_keys_taken

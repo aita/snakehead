@@ -13,20 +13,28 @@ export module sizes;
 
 import snakehead;
 
+namespace snk::sizes {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::sizes
+
 export namespace snk::sizes {
 
-inline snakehead::Int SIZE{};
+inline Int SIZE{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SIZE);
+    py::trace(tracer, SIZE);
 }
 
 // sizes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sizes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sizes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::sizes

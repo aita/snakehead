@@ -1,0 +1,104 @@
+snakehead-sourcemap 1
+file field_counters.cppm field_counters.py
+26 8 class Tally:
+57 48 class More(Tally):
+72 83 class Node:
+99 115 count: Callable[[], int] = lambda: t.up + t.down
+file field_counters.impl.cpp field_counters.py
+24 11 def __init__(self) -> None:
+26 12 self.up = 0
+27 13 self.down = 0
+28 14 self.both = -1
+29 15 self.high = 2**48 - 1
+30 16 self.low = -(2**48) + 1
+31 17 self.past = 2**62          # (too near the end: an int)
+32 18 self.edge = 2**62 - 1      # (and this)
+33 19 self.longest = 0
+34 20 self.longer = 0
+35 21 self.shifted = 1
+36 22 self.given = 0
+37 23 self.summed = 0
+38 24 self.fixed = 2**62 - 1
+42 26 def step(self) -> None:
+44 27 self.up += 1
+45 28 self.down -= 1
+46 29 self.both += 3
+47 30 self.both -= 5
+48 31 self.high += 256
+49 32 self.low -= 256
+50 33 self.past += 1
+51 34 self.edge += 1
+52 35 self.longest += 256
+53 36 self.longest += -256
+54 37 self.longest -= -256
+55 38 self.longer += 257
+56 39 self.shifted <<= 1
+57 40 self.given += 1
+58 41 self.summed = self.summed + 1
+62 43 def reset(self) -> None:
+64 44 self.up = 0
+65 45 self.both = 2**40
+69 49 def __init__(self) -> None:
+73 50 super().__init__()
+74 51 self.up += 2
+75 52 self.own = -(2**40)
+f 70 76 49 __init__
+79 54 def step(self) -> None:
+83 55 super().step()
+84 56 self.own += 0
+85 57 self.own -= 0
+86 58 self.up += 1 + 1
+f 80 87 54 step
+90 86 def __init__(self, left: Node | None) -> None:
+92 87 self.left = left
+93 88 self.visits = 0
+97 61 def show(t: Tally) -> None:
+101 62 print(t.up, t.down, t.both, t.high, t.low, t.past, t.edge, t.longest, t.longer, t.shifted, t.given, t.summed, t.fixed)
+f 98 103 61 show
+107 65 def uses(t: Tally) -> None:
+115 67 print(t.up + 2**62, t.down - 2**62, t.high * t.high, t.high * 2**20, -t.low, abs(t.low), t.low**2)
+121 68 print(t.down // 7, t.down % 7, divmod(t.low, 1000), t.up << 62, t.low >> 3, t.high & 255, ~t.down, t.up ^ -1)
+128 69 print(t.up < 2**70, t.down > -(2**70), t.high == 2**48 - 1, t.up == 1.0, t.high / 3, float(t.low))
+144 70 print(min(t.up, t.down), max(t.high, 2**63), sum([t.up, t.down]), f"{t.high:,} {t.low:x}", str(t.down), hash(t.low), bool(t.up))
+156 71 d = {t.up: "up", t.high: "high"}
+158 72 d[t.up] += "!"
+162 73 print(d, [t.up, t.high], (t.low, t.up), "abc"[t.up % 3], [0] * (t.up % 5), "ab" * (t.up % 3))
+171 74 n = t.high
+172 75 n *= 2**30
+173 76 print(n, n - t.high, isinstance(t.up, int))
+f 108 174 65 uses
+177 79 def give(t: Tally, n: int) -> None:
+179 80 t.given = n
+183 91 def visit(n: Node | None) -> int:
+187 92 seen = 0
+188 93 while n is not None:
+189 94 n.visits += 1
+190 95 seen += n.visits
+191 96 n = n.left
+193 97 return seen
+f 184 194 91 visit
+196 115 count: Callable[[], int] = lambda: t.up + t.down
+202 100 def main() -> None:
+210 101 t = Tally()
+211 102 m = More()
+212 103 for _ in range(100):
+215 104 t.step()
+216 105 m.step()
+219 106 show(t)
+220 107 show(m)
+221 108 print(m.own)
+222 109 uses(t)
+223 110 uses(m)
+224 111 give(t, 2**80)
+228 112 t.step()
+229 113 t.reset()
+230 114 show(t)
+231 115 count: Callable[[], int] = lambda: t.up + t.down
+232 116 t.up += 1
+233 117 print(count())
+234 118 tail = Node(None)
+235 119 top = Node(Node(tail))
+238 120 print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
+f 203 243 100 main
+246 123 main()
+f 247 251 1 <module>

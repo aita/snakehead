@@ -22,6 +22,24 @@ let rec has_typed_list (t : ty) =
   | TTupleOf t | TOptional t -> has_typed_list t
   | _ -> false
 
+(* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
+   program that has dynamic code. Not a Protocol, which is no class of an object here (Protocol_cpp) *)
+let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
+                        && c.origin = None && not (is_protocol c) && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
+
+(* The type for the runtime's typed dicts and sets, which is to know what may be None: a C* does not say it (dynamic.hpp, Maybe) *)
+let rec hint (t : ty) =
+  match t with
+  | TOptional (TClass k) when not k.value -> "snakehead::dyn::Maybe<" ^ cty t ^ ">"
+  | TOptional (TList _ | TDict _ | TSet _) -> "snakehead::dyn::Maybe<" ^ cty t ^ ">"
+  | TDict (k, v) -> "snakehead::dict<" ^ hint k ^ ", " ^ hint v ^ ">"
+  | TSet e -> "snakehead::set<" ^ hint e ^ ">"
+  | TFrozenSet e -> "snakehead::frozenset<" ^ hint e ^ ">"
+  | TTuple [ a; b ] -> ignore (cty t); "std::pair<" ^ hint a ^ ", " ^ hint b ^ ">"
+  | TTuple ts -> ignore (cty t); "std::tuple<" ^ String.concat ", " (List.map hint ts) ^ ">"
+  | _ -> cty t
+let hinted t = hint t <> cty t
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -29,11 +47,17 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TAny -> Some c
   (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
   | TClass k | TOptional (TClass k) when is_protocol k || is_typeddict k -> None
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* ... with a typed list in it: that one by reference *)
   | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")
+  (* a typed dict or set: the one it is, by reference *)
+  | (TDict _ | TSet _ | TFrozenSet _ | TOptional (TDict _ | TSet _ | TFrozenSet _)) when Semantic.Types.table (inner t) && tables (inner t) && hinted (inner t) ->
+    Some (Printf.sprintf "snakehead::dyn::boxed_as<%s>(%s)" (hint (inner t)) c)
+  | TDict _ | TSet _ | TFrozenSet _ when Semantic.Types.table t && tables t -> boxed c
+  | TOptional e when Semantic.Types.table e && tables e -> boxed c
+  | TUnion [ a; b ] when (a = TNone && Semantic.Types.table b && tables b) || (b = TNone && Semantic.Types.table a && tables a) -> boxed c
   (* a typed list: the list itself, by reference *)
   | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false) ->
     Some (list_text e c)
@@ -52,6 +76,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TGen (TAny, TAny, _) when not field -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
   | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
+  | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TMaybe t -> box_text ~field (or_none t) c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
@@ -61,14 +86,30 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
     let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "std::get<%d>(snk_u)" i) in
     let members = List.mapi member ts in
     if List.for_all Option.is_some members then
+      let () = need "variant" in   (* (the field of another module's class: no text of this module may name it) *)
       let cases = List.mapi (fun i b -> Printf.sprintf "snk_u.index() == %d ? %s : " i (Option.get b)) members in
       Some (Printf.sprintf "[](const auto& snk_u) -> snakehead::Any { return %ssnakehead::Any(); }(%s)" (String.concat "" cases) c)
     else None
   | _ -> None
 
+and inner = function TOptional e -> e | t -> t
 and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
+
+and tables t = match t with
+  | TDict (k, v) -> parts [ k; v ]
+  | TSet e | TFrozenSet e -> parts [ e ]
+  | _ -> false
+
+(* What becomes of a dict or a set of dynamic code that the conversion being written takes (lent_text sets it) *)
+let taking = ref LKeep
+
+(* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
+   (snakehead::dyn::to_callable). Set by Driver.Exports. *)
+let callables = ref false
+
+let path_like = function TClass c -> c.cname = "PathLike" && Semantic.Stdmods.is_std_module c.cmod | _ -> false
 
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =
@@ -81,6 +122,7 @@ let rec to_text (t : ty) (v : string) =
   | TStr -> f "to_str"
   | TBytes -> f "to_bytes"
   | TByteArray -> f "to_bytearray"
+  | TArray t -> f (Printf.sprintf "to_array<%s>" (cty t))
   | TList TAny -> f "to_list"
   | TTupleOf TAny -> f "to_tuple"
   | TList TInt -> f "to_list_int"
@@ -91,18 +133,48 @@ let rec to_text (t : ty) (v : string) =
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some (Printf.sprintf "snakehead::dyn::to_enum<%s>(%s, %s)" (cty t) v (c_string en.ename))
   | TUnion _ when Semantic.Types.dyn_reads_as t ->
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
+  (* a path: a str, or the str that an object's __fspath__ gives (Types.expect_ty) *)
+  | TUnion ts when List.mem TStr ts && List.exists path_like ts && Semantic.Types.dyn_reads_as (TUnion (List.filter (fun t -> not (path_like t)) ts)) ->
+    Some (Printf.sprintf "snakehead::dyn::to_union<%s>(snakehead::dyn::fspath(%s), %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  (* raise x of an Any *)
+  | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
+    Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when to_text e "x" <> None ->
-    Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
+    Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e)
+                  (match e with TOptional (TClass k) when not k.value -> ", true" | _ -> "") v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TTupleOf e when to_text e "x" <> None ->
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
+  | (TDict _ | TSet _ | TFrozenSet _) when Semantic.Types.table t ->
+    let how = match !taking with LRead | LBytes -> "Read" | LRefuse -> "Refuse" | LKeep | LHold | LBack -> "Keep" in
+    let by e = Option.map (Printf.sprintf "[](const snakehead::Any& x) -> %s { return %s; }" (cty e)) (to_text e "x") in
+    let call f args = Some (Printf.sprintf "snakehead::dyn::%s(%s, %s, snakehead::dyn::Given::%s, %s)" f v (c_string (ty_name t)) how args) in
+    (match t with
+     | TDict (k, e) -> (match by k, by e with
+         | Some fk, Some fe -> call (Printf.sprintf "to_dict_by<%s, %s%s>" (cty k) (cty e) (if hinted t then ", " ^ hint t else "")) (fk ^ ", " ^ fe)
+         | _ -> None)
+     | TSet e | TFrozenSet e -> Option.bind (by e) (call (Printf.sprintf "to_set_by<%s, %s%s>" (cty t) (cty e) (if hinted t then ", " ^ hint t else "")))
+     | _ -> None)
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
-  | TOptional ((TList _ | TTupleOf _ | TDict _) as e) ->
+  | TFunc (ps, r) when !callables ->
+    let args = List.mapi (fun i p -> box_text p (Printf.sprintf "a%d" i)) ps in
+    if List.mem None args || not (r = TNone || to_text r "r" <> None) then None
+    else
+      let call = Printf.sprintf "snakehead::dyn::call(f, {%s})" (String.concat ", " (List.filter_map Fun.id args)) in
+      let body = if r = TNone then Printf.sprintf "static_cast<void>(%s);" call
+        else Printf.sprintf "const snakehead::Any r = %s; if (snakehead::raised()) return snakehead::unfilled<%s>(); return %s;" call (cty r) (Option.get (to_text r "r")) in
+      let params = String.concat "" (List.mapi (fun i p -> Printf.sprintf ", %s a%d" (cty p) i) ps) in
+      let ret = ret_cty r in
+      Some (Printf.sprintf "snakehead::dyn::to_callable<%s>(%s, %s, [](const snakehead::Any& f%s) -> %s { %s })"
+              (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
+  | TOptional (TFunc _ as e) when !callables ->
+    Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s(nullptr) : %s; }(%s)" (cty t) (cty t) x v) (to_text e "o")
+  | TOptional ((TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _) as e) ->
     Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s::of_object(nullptr) : %s; }(%s)" (cty t) (cty e) x v)
       (to_text e "o")
   | TUnion [ TNone; e ] | TUnion [ e; TNone ] ->
@@ -116,6 +188,17 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+(* An Any [v] as the union [t] that a standard module's constructor takes, by the members that dynamic code has: Decimal() of
+   an int, a str, a float or a Decimal, though not of a tuple of its parts, which is the TypeError of to_union here *)
+let to_some_text (t : ty) (v : string) =
+  match t with
+  | TUnion ts when to_text t v = None ->
+    (* (Fraction() of an object with as_integer_ratio(): of the text of that ratio) *)
+    let v = if List.exists (function TClass k -> k.cname = "_SupportsIntegerRatio" | _ -> false) ts then Printf.sprintf "snakehead::dyn::ratio_text(%s)" v else v in
+    let ts = List.filter (function TInt | TFloat | TBool | TStr -> true | TClass k -> not (is_protocol k) && to_text (TClass k) v <> None | _ -> false) ts in
+    if List.length ts > 1 && Semantic.Types.dyn_reads_as (TUnion ts) then Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name (TUnion ts)))) else None
+  | _ -> None
+
 (* The arguments [xs] of a call of a typed function from dynamic code: what converts them, each into a
    variable and tested before the call (a conversion leaves its TypeError pending), and the call's arguments *)
 let held_args (xs : string list) =
@@ -126,10 +209,14 @@ let held_args (xs : string list) =
 
 (* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
 let lent_text (l : lent) (t : ty) (v : string) =
-  if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
+  let was = !taking in
+  taking := l;
+  Fun.protect ~finally:(fun () -> taking := was) @@ fun () ->
+  if l = LBytes then Some (Printf.sprintf "snakehead::dyn::to_bytes_taken(%s)" v)
+  else if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
   else if l = LRead || not (has_typed_list t) then to_text t v
   else
-    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" in
+    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" | LBytes -> "Read" in
     Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
       (to_text t "v")
 
@@ -137,9 +224,18 @@ let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
 let thunk_lines (text : string) =
+  (* (however its types are spelled: Cppgen.Spelling) *)
   let holds line =
-    let n = String.length thunk_end and len = String.length line in
-    let rec at i = i + n <= len && (String.sub line i n = thunk_end || at (i + 1)) in
+    let len = String.length line in
+    let is_at i s = i + String.length s <= len && String.sub line i (String.length s) = s in
+    let rec qualifier i = if i < len && (line.[i] = ':' || (line.[i] >= 'a' && line.[i] <= 'z')) then qualifier (i + 1) else i in
+    let start = ", [[maybe_unused]] const " and middle = "Any* a) -> " in
+    let rec at i =
+      i < len
+      && ((is_at i start
+           && (let m = qualifier (i + String.length start) in
+               is_at m middle && is_at (qualifier (m + String.length middle)) "Any {"))
+          || at (i + 1)) in
     at 0 in
   List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
 
@@ -169,7 +265,7 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
         | None -> None
         | Some x ->
           match p with
-          | Some ({ pdefault = Some _; _ } as p) ->
+          | Some p when default_of_param p <> None ->
             Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
           | _ -> Some x) ps in
   let held, given = held_args (List.filter_map Fun.id args) in
@@ -184,3 +280,13 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
   match tag with
   | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk
   | None -> Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk
+
+(* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the first class of dynamic code
+   in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. *)
+let rec carries_extras (c : cls) =
+  let rec plain (c : cls) = match c.base with
+    | None -> true
+    | Some b when b.cbuiltin -> subclass b Semantic.Exceptions.base_exc
+    | Some b -> b.chost = None && b.tparams = [] && b.targs = [] && not (carries_extras b) && plain b in
+  Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = [] && c.chost = None
+  && Semantic.Decl.family_has_dict c && plain c

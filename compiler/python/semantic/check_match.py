@@ -175,10 +175,6 @@ def either(xs: list[Expr], l: Loc) -> Expr:
     return xs[0] if len(xs) == 1 else Expr(BoolOp("Or", xs), l)
 
 
-def isinstance_at(path: Expr, t: Expr, l: Loc) -> Expr:
-    return call_at("isinstance", [path, t], l)
-
-
 def tests_of(steps: list[Step]) -> list[Expr]:
     return [s.test for s in steps if isinstance(s, Test)]
 
@@ -657,7 +653,7 @@ class Matching:
                 tests: list[Expr] = []
                 for m in ts:
                     if m == given or (m == TFloat() and given == TInt()) or (m == TInt() and given == TFloat()):
-                        tests.append(both([isinstance_at(path, self.type_expr(m, l), l), equal], l))
+                        tests.append(both([self.isinstance_at(path, self.type_expr(m, l), l), equal], l))
                 if len(tests) == 0:
                     raise SourceError(l, f"this value (a {self.name(given)}) never matches a {self.name(t)}")
                 return [Test(either(tests, l))]
@@ -681,9 +677,9 @@ class Matching:
             case TBool():
                 return [Test(test)]
             case TUnion(ts) if any(m == TBool() for m in ts):
-                return [Test(both([isinstance_at(path, name_at("bool", l), l), test], l))]
+                return [Test(both([self.isinstance_at(path, name_at("bool", l), l), test], l))]
             case TAny():
-                return [Test(both([isinstance_at(path, name_at("bool", l), l), test], l))]
+                return [Test(both([self.isinstance_at(path, name_at("bool", l), l), test], l))]
             case _:
                 raise SourceError(l, f"{'True' if c.text == b'1' else 'False'} matches only a bool, never a {self.name(t)}")
 
@@ -703,7 +699,7 @@ class Matching:
                         if t != TEnum(e.index):
                             if not isinstance(t, TUnion) or TEnum(e.index) not in members_of(t):
                                 raise SourceError(l, f"{n}() never matches a {self.name(t)}")
-                            steps.append(Test(isinstance_at(path, p.cls, l)))
+                            steps.append(Test(self.isinstance_at(path, p.cls, l)))
                         return steps + self.itself(path, TEnum(e.index), p, n, l)
                     case BClass(d):
                         return self.object_pattern(path, t, p, d, n, l)
@@ -721,7 +717,7 @@ class Matching:
         return self.compile(path, t, p.patterns[0]) if len(p.patterns) == 1 else []
 
     def builtin_pattern(self, path: Expr, t: Ty, p: MatchClass, n: str, l: Loc) -> list[Step]:
-        tested: list[Step] = [Test(isinstance_at(path, p.cls, l))]
+        tested: list[Step] = [Test(self.isinstance_at(path, p.cls, l))]
         match t:
             case TUnion(ts):
                 members = [m for m in ts if matches_builtin(n, m)]
@@ -766,7 +762,7 @@ class Matching:
     def object_test(self, path: Expr, t: Ty, p: MatchClass, d: Cls, n: str, l: Loc) -> tuple[list[Step], Cls]:
         """The test that the subject is a d, and the class its fields are then read of."""
         types = self.body.program.types
-        tested: list[Step] = [Test(isinstance_at(path, p.cls, l))]
+        tested: list[Step] = [Test(self.isinstance_at(path, p.cls, l))]
         inner = t.item if isinstance(t, TOptional) else t
         match inner:
             case TClass(i):
@@ -846,7 +842,7 @@ class Matching:
             out = out + [Let(Stmt(AnnAssign(name_at(held, l), name_at("Any", l), path, True), l), False)]
             for a, q in zip(attrs, patterns):
                 named = Expr(Constant("str", a.encode("utf-8")), q.loc)
-                out = out + [Test(call_at("hasattr", [name_at(held, l), named], q.loc))]
+                out = out + [Test(self.call_at("hasattr", [name_at(held, l), named], q.loc))]
                 out = out + self.part(Expr(Attribute(name_at(held, l), a), q.loc), TAny(), q, a)
             return out
         if t == TAny() and len(unset) > 0:
@@ -862,7 +858,7 @@ class Matching:
             if f is None:
                 raise SourceError(q.loc, f"{c.name} has no field {a} (a class pattern matches fields)")
             if a in unset:
-                out = out + [Test(call_at("hasattr", [path, Expr(Constant("str", a.encode("utf-8")), q.loc)], q.loc))]
+                out = out + [Test(self.call_at("hasattr", [path, Expr(Constant("str", a.encode("utf-8")), q.loc)], q.loc))]
             member = self.body.program.types.member_type(c, f.ty)
             out = out + self.part(Expr(Attribute(path, a), q.loc), member, q, a)
         return out
@@ -904,19 +900,20 @@ class Matching:
                 if len(members) > 1:
                     several = "which has several list or tuple members, is not supported"
                     raise SourceError(l, f"a sequence pattern on a {self.name(t)}, {several}")
-                return ([Test(isinstance_at(path, self.type_expr(members[0], l), l))], members[0])
+                return ([Test(self.isinstance_at(path, self.type_expr(members[0], l), l))], members[0])
             case TAny() if self.body.dynamic:
-                # a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here
-                kinds = [isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple", "range")]
+                # a list, a tuple, a range, a deque (and a NamedTuple): collections.abc.Sequence's here
+                kinds = [self.isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple")]
+                kinds.append(self.isinstance_at(path, Expr(Constant("str", b"<sequence>"), l), l))
                 return ([Test(either(kinds, l))], TAny())
             case TAny():
                 # of what an object holds in typed code a list and a tuple are sequences: held as a list[Any]
                 if self.own_dynamic_modules():
                     what = "is not supported yet: a deque or a range of theirs matches in CPython"
                     raise SourceError(l, f"a sequence pattern {ON_OBJECT}, {what} (test isinstance(x, list) first)")
-                is_list = isinstance_at(path, name_at("list", l), l)
-                is_tuple = isinstance_at(path, name_at("tuple", l), l)
-                other = Expr(IfExp(is_tuple, call_at("list", [path], l), Expr(List([]), l)), l)
+                is_list = self.isinstance_at(path, name_at("list", l), l)
+                is_tuple = self.isinstance_at(path, name_at("tuple", l), l)
+                other = Expr(IfExp(is_tuple, self.call_at("list", [path], l), Expr(List([]), l)), l)
                 held = assign_at(hidden.part("sequence", l), Expr(IfExp(is_list, path, other), l), l)
                 return ([Test(either([is_list, is_tuple], l)), Let(held, False)], TList(TAny()))
             case TStr():
@@ -939,16 +936,16 @@ class Matching:
             case TTupleOf(item):
                 return tests + self.items_pattern(path, item, ps, star, True, l)
             case TAny():
-                return tests + self.items_pattern(path, inner, ps, star, True, l)
+                return tests + self.items_pattern(path, inner, ps, star, True, l, True)
             case TTuple(ts):
                 return tests + self.tuple_pattern(path, inner, list(ts), ps, star, l)
             case _:
                 return tests
 
-    def items_pattern(self, path: Expr, item: Ty, ps: list[Pattern], star: int, is_tuple: bool, l: Loc) -> list[Step]:
+    def items_pattern(self, path: Expr, item: Ty, ps: list[Pattern], star: int, is_tuple: bool, l: Loc, is_any: bool = False) -> list[Step]:
         """Of a list or a tuple of any length: its length, then each item by its index."""
         n = len(ps)
-        length = call_at("len", [path], l)
+        length = self.call_at("len", [path], l)
         out: list[Step] = []
         if star < 0:
             out.append(Test(compare_at(length, "Eq", number_at(n, l), l)))
@@ -963,9 +960,11 @@ class Matching:
             if name is not None:
                 after = n - 1 - star
                 stop = None if after == 0 else Expr(UnaryOp("USub", number_at(after, l)), l)
-                rest = Expr(Subscript(path, Expr(Slice(number_at(star, l), stop, None), l)), l)
+                # (a deque has no slices)
+                whole = self.call_at("list", [path], l) if is_any else path
+                rest = Expr(Subscript(whole, Expr(Slice(number_at(star, l), stop, None), l)), l)
                 # (of a tuple[T, ...] too, a starred name is a list)
-                out.append(Let(assign_at(name, call_at("list", [rest], l) if is_tuple else rest, q.loc), True))
+                out.append(Let(assign_at(name, self.call_at("list", [rest], l) if is_tuple else rest, q.loc), True))
         return out
 
     def tuple_pattern(self, path: Expr, t: Ty, ts: list[Ty], ps: list[Pattern], star: int, l: Loc) -> list[Step]:
@@ -1015,6 +1014,13 @@ class Matching:
             out.append(Let(assign_at(name, Expr(List([name_at(names[j], l) for j in taken]), l), q.loc), True))
         return out
 
+    def call_at(self, f: str, args: list[Expr], l: Loc) -> Expr:
+        """A call of the built-in function, also where the program has a name of its own for it."""
+        return call_at(f if self.body.is_builtin(f) else "$builtin_" + f, args, l)
+
+    def isinstance_at(self, path: Expr, t: Expr, l: Loc) -> Expr:
+        return self.call_at("isinstance", [path, t], l)
+
     def mapping_test(self, path: Expr, t: Ty, l: Loc) -> tuple[list[Step], Ty]:
         """The test that the subject is a dict, and the type of its values."""
         match t:
@@ -1027,14 +1033,14 @@ class Matching:
                 if len(values) > 1:
                     several = "which has several dict members, is not supported"
                     raise SourceError(l, f"a mapping pattern on a {self.name(t)}, {several}")
-                return ([Test(isinstance_at(path, name_at("dict", l), l))], values[0])
+                return ([Test(self.isinstance_at(path, name_at("dict", l), l))], values[0])
             case TAny() if self.body.dynamic:
-                return ([Test(isinstance_at(path, name_at("dict", l), l))], t)
+                return ([Test(self.isinstance_at(path, name_at("dict", l), l))], t)
             case TAny():  # (what an object holds in typed code: a dict[str, Any])
                 if self.own_dynamic_modules():
                     what = "is not supported yet (test isinstance(x, dict) first)"
                     raise SourceError(l, f"a mapping pattern {ON_OBJECT}, {what}")
-                return ([Test(isinstance_at(path, name_at("dict", l), l))], t)
+                return ([Test(self.isinstance_at(path, name_at("dict", l), l))], t)
             case _:
                 raise SourceError(l, f"a mapping pattern matches a dict, never a {self.name(t)}")
 
@@ -1046,10 +1052,17 @@ class Matching:
                     raise SourceError(k.loc, "the mapping pattern has this key twice")
                 case _:
                     pass
+        # (CPython asks len() first, then get(), which a class below dict may have of its own)
+        below_dict = self.body.dynamic and value == TAny() and any(m.name == "_dyn_bases" for m in self.p.modules)
+        if below_dict and len(keys) > 0:
+            out = out + [Test(compare_at(self.call_at("len", [path], l), "GtE", number_at(len(keys), l), l))]
         for k in keys:
             out = out + [Test(compare_at(k, "In", path, l))]
         for k, q in zip(keys, ps):
-            out = out + self.part(Expr(Subscript(path, k), q.loc), value, q, "value")
+            read = Expr(Subscript(path, k), q.loc)
+            if below_dict:
+                read = Expr(Call(Expr(Attribute(path, "get"), q.loc), [k], []), q.loc)
+            out = out + self.part(read, value, q, "value")
         if rest is not None:
             # **rest: the other items, in order
             key = name_at(hidden.REST_KEY, l)

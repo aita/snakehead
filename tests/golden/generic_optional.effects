@@ -1,0 +1,57 @@
+Obj.__init__: noraise; noalloc
+Obj.__repr__: noraise; may allocate: line 14 allocates a str
+Eq.__init__: noraise; noalloc
+Eq.__eq__: noraise; noalloc
+Eq.__hash__: noraise; noalloc
+Eq.__repr__: noraise; may allocate: line 28 allocates a str
+Vector.__init__: noraise; may allocate: line 44 allocates a list
+Vector.at: may raise IndexError; noalloc
+Vector.append: may raise IndexError; may allocate: line 58 appends to a list, which can allocate
+Vector.remove_first: may raise IndexError; may allocate: line 65 makes an int that has no range (`self.first` is a field of plain int), which may be a big int, which allocates
+Vector.for_each: may raise IndexError; may allocate: line 74 calls a function value, which may do anything
+Vector.count_none: noraise; may allocate: line 77 allocates a list
+Node.__init__: noraise; noalloc
+Node.either: may raise TypeError; noalloc
+Node.__repr__: noraise; may allocate: line 93 allocates a str
+Entry.__init__: noraise; noalloc
+Map.__init__: noraise; may allocate: line 105 allocates a list
+Map.slot: may raise ZeroDivisionError; noalloc
+Map.get: may raise IndexError, ZeroDivisionError; noalloc
+Map.put: may raise ZeroDivisionError, IndexError; may allocate: line 123 allocates a Entry object (its field value is a V | None)
+Map.from_dict: noraise; noalloc
+Map.take: noraise; may allocate: line 130 may allocate
+first_or: noraise; noalloc
+has: noraise; noalloc
+through: noraise; may allocate: line 151 calls a function value, which may do anything
+pairs: noraise; may allocate: line 155 allocates a list
+spaced: noraise; may allocate: line 161 is a generator, whose call allocates its frame
+last_seen: noraise; may allocate: line 170 makes a function value, which allocates
+same: noraise; noalloc
+pick: noraise; noalloc
+nested: noraise; may allocate: line 189 allocates a list
+text: noraise; may allocate: line 193 allocates a str
+drive: may raise IndexError, TypeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 197 calls Vector.__init__, which allocates a list (line 44)
+negated: noraise; may allocate: line 231 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+maybe_int: noraise; noalloc
+garbage: may raise IndexError, AttributeError; may allocate: line 240 calls Vector.__init__, which allocates a list (line 44)
+main: may raise IndexError, TypeError, MemoryError, OverflowError, ZeroDivisionError, KeyError, AttributeError; may allocate: line 264 allocates a Obj object (it escapes: stored in a literal at line 264)
+$init: may raise IndexError, TypeError, MemoryError, OverflowError, ZeroDivisionError, KeyError, AttributeError; may allocate: line 304 calls main, which allocates a Obj object (it escapes: stored in a literal at line 264) (line 264)
+$start: may raise IndexError, TypeError, MemoryError, OverflowError, ZeroDivisionError, KeyError, AttributeError; may allocate: line 304 calls $init, which calls main, which allocates a Obj object (it escapes: stored in a literal at line 264) (line 264)
+look (line 170): noraise; noalloc
+lambda (line 202): noraise; may allocate: line 202 appends to a list, which can allocate
+lambda (line 202): noraise; may allocate: line 202 makes a function value, which allocates
+lambda (line 264): noraise; may allocate: line 264 allocates a str
+lambda (line 265): noraise; may allocate: line 265 allocates a str
+lambda (line 266): noraise; may allocate: line 266 allocates a str
+lambda (line 267): noraise; may allocate: line 267 allocates a str
+lambda (line 268): noraise; may allocate: line 268 allocates a str
+lambda (line 269): noraise; may allocate: line 269 allocates a str
+lambda (line 270): noraise; may allocate: line 270 allocates a str
+lambda (line 271): noraise; may allocate: line 271 allocates a str
+lambda (line 272): noraise; may allocate: line 272 allocates a str
+lambda (line 274): noraise; may allocate: line 274 allocates a str
+lambda (line 276): noraise; may allocate: line 276 allocates a str
+lambda (line 278): noraise; may allocate: line 278 allocates a str
+lambda (line 280): noraise; may allocate: line 280 allocates a str
+lambda (line 282): noraise; may allocate: line 282 allocates a str
+lambda (line 282): noraise; may allocate: line 282 allocates a str

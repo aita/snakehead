@@ -3,6 +3,8 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: experiment** (checked 2026-12-25). It is in `backend/` and connected to nothing: no HIR, no LIR, no runtime.
+MIR is the middle level: HIR is above it, LIR (a machine's instructions and registers) below (SPEC.md, section 10); the draft
+named here had an LIR above MIR.
 
 The backend note (`backend.md`, a draft that is not in this tree yet) puts MIR after self-hosting, and that order stands. This is the
 report of an experiment made before it, to test the design of MIR while it is cheap to change:

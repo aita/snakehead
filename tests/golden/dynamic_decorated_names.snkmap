@@ -1,82 +1,60 @@
 snakehead-sourcemap 1
 file dynamic_decorated_names.cppm dynamic_decorated_names.py
-21 37 class C:
-37 6 def inner(*args):
-59 15 @told
-83 26 def inner(*args):
-105 33 @names
-115 41 def b(): return 1
-g 143
-144 41 def b(): return 1
+33 10 def inner(*a, **k):
+43 9 def deco(f):
 file dynamic_decorated_names.impl.cpp dynamic_decorated_names.py
-21 39 def s(): return 1
-f 22 27 39 s
-41 6 def inner(*args):
-55 7 print("call", fn.__name__)
-63 8 return fn(*args)
-f 42 81 6 inner
-89 5 def told(fn):
-94 6 def inner(*args):
-100 9 return inner
-g 102
-103 9 return inner
-f 90 109 5 told
-116 10 @told
-123 12 return w * h
-f 117 128 10 area
-134 15 @told
-136 16 def nested(x): return x
-142 14 def outer():
-148 15 @told
-g 155
-156 15 @told
-160 17 return nested(3), nested.__name__
-f 143 169 14 outer
-172 19 def plain(fn): return fn
-182 20 @plain
-184 21 def same(x): return x
-191 26 def inner(*args):
-206 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-f 192 226 26 inner
-234 25 def names(fn):
-239 26 def inner(*args):
-245 28 return inner
-g 247
-248 28 return inner
-f 235 254 25 names
-261 29 @names
-268 30 def size(w, h): return w * h
-f 262 273 29 size
-279 33 @names
-281 34 def nested(x): return x
-287 32 def around():
-292 33 @names
-g 299
-300 33 @names
-304 35 return nested(3)
-f 288 310 32 around
-312 41 def b(): return 1
-f 313 318 41 b
-323 40 def a():
-328 41 def b(): return 1
-332 42 return b
-g 334
-335 42 return b
-f 324 340 40 a
-343 10 @told
-g 359
-360 10 @told
-369 13 print(area(2, 3), area.__name__)
-384 18 print(outer())
-391 20 @plain
-g 392
-393 20 @plain
-395 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-428 29 @names
-g 429
-430 29 @names
-447 31 print(size(2, 3))
-458 36 print(around())
-464 43 print(a().__qualname__, a().__name__, names(a())())
-f 344 487 1 <module>
-490 10 @told
+25 10 def inner(*a, **k):
+46 11 for _ in range(times):
+70 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+95 11 for _ in range(times):
+97 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+119 13 return f(*a, **k)
+f 26 124 10 inner
+126 9 def deco(f):
+130 10 def inner(*a, **k):
+134 15 return inner
+g 140
+141 15 return inner
+f 127 145 9 deco
+148 8 def logged(prefix="", *, times=1):
+152 9 def deco(f):
+155 17 return deco
+g 159
+160 17 return deco
+f 149 162 8 logged
+165 23 def register(f):
+173 24 registry[f.__name__] = f
+176 25 print(f.__qualname__)
+178 26 return f
+f 166 179 23 register
+186 29 @logged("> ")
+190 30 def add(a, b=2, *c, d=1):
+192 31 return a + b + sum(c) + d
+f 187 198 29 add
+201 34 @logged(times=2)
+206 36 return -a
+f 202 208 34 neg
+211 39 @register
+215 41 return 1
+f 212 216 39 one
+223 0 
+235 5 log = []
+238 20 registry = {}
+242 29 @logged("> ")
+g 252
+253 29 @logged("> ")
+262 34 @logged(times=2)
+g 270
+271 34 @logged(times=2)
+276 39 @register
+g 281
+282 39 @register
+288 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+311 45 print(log)
+312 46 try:
+313 47 neg()
+l 313 314
+316 49 print(e)
+l 315 318
+f 224 319 1 <module>
+323 0 

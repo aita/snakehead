@@ -87,7 +87,7 @@ SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_size(std::int64_t given, std::int64_t positions);
 // The raises int.hpp's operations use (exceptions.hpp declares them with the rest of
 // the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
-// result out of range (OverflowError, CPython's errno form: (34, strerror(ERANGE))).
+// result out of range (OverflowError, CPython's errno form, two args: 34, strerror(ERANGE)).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
 // The element reads and stores that say whether they failed (item(), put()): a list's index past either
 // end, read and stored.
@@ -149,7 +149,7 @@ struct Context {
     // at each host entry (detail::enter_stack()); 0: not known, only the depth is tested.
     // The thread's own, but that sys.setrecursionlimit() on another thread writes the highest
     // address here: every count then looks at the limit (detail::count_slow()).
-    std::atomic<std::uintptr_t> stack_low;
+    snakehead::gc::detail::ThreadAtomic<std::uintptr_t> stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a raise inside one, with no host
@@ -196,6 +196,7 @@ struct Context {
 // recursion of the tests (a key function called from sorted(), in the dev profile) needs about
 // 2.5 KB an activation, so 1000 would end in V8's RangeError instead. At 200 that worst
 // case needs about 570 KB: a margin of 1.7 for deeper runtime frames and other V8 versions.
+// (Dynamic code's engine has larger ones, which count as more: LargeFrame, dynamic.cpp.)
 #if defined(__EMSCRIPTEN__)
 inline constexpr std::uint32_t default_depth_limit = 200;
 #else
@@ -243,7 +244,7 @@ inline constinit thread_local Context context = {
     .fault_object = nullptr,
     .depth_left = static_cast<std::int32_t>(default_depth_limit),
     .limit = default_depth_limit,
-    .stack_low = 0,
+    .stack_low = {0},
     .stopped = Fatal::none,
     .allocations = 0,
     .host_calls = 0,
@@ -660,6 +661,13 @@ constexpr std::size_t frame_room(std::size_t bytes)
         return false;
     }
     return true;
+}
+
+// Whether `n` more activations may begin here, one inside another (the quick copy of a loop, which counts none)
+[[nodiscard]] SNAKEHEAD_INLINE bool quick_room(int n)
+{
+    const Context& c = ctx();
+    return c.depth_left >= n && !below_stack_low(c);
 }
 
 class activation {

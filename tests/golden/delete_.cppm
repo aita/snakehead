@@ -6,3 +6,9 @@
 export module delete_;
 
 import snakehead;
+
+namespace snk::delete_ {
+
+namespace py = snakehead;
+
+}  // namespace snk::delete_

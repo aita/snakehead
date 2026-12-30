@@ -12,35 +12,43 @@ export module int_text_order;
 
 import snakehead;
 
+namespace snk::int_text_order {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::int_text_order
+
 export namespace snk::int_text_order {
 
-inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int big{};
+inline list<str> log = list<str>::of_object(nullptr);
+inline Int big{};
 inline bool snk_h_set_big{};
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L4: def note(s: str) -> str:
-SNK_SMALL snakehead::str note(snakehead::str s);
+SNK_SMALL str note(str s);
 
 // L9: def bad() -> int:
-snakehead::Int bad();
+Int bad();
 
 // L14: def f(k: int, n: int, z: int) -> str:
-snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z);
+str f(Int k, Int n, Int z);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, log);
-    snakehead::trace(snk_h_tracer, big);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, log);
+    py::trace(tracer, big);
+    py::trace(tracer, k);
 }
 
 // int_text_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L1: log:

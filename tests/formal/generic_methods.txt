@@ -1,3 +1,4 @@
+type parameters: 87 instances of generic code (10 not followed), 0 operations on their values
 int ranges: 3 functions verified (0 locals with a range, 13 expressions)
 open_[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 open_[str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified

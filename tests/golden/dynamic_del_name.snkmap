@@ -1,0 +1,173 @@
+snakehead-sourcemap 1
+file dynamic_del_name.cppm dynamic_del_name.py
+33 116 class Holder:
+46 102 def numbers(n):
+97 49 def targets(pairs):
+105 50 seen = []
+112 51 for a, b in pairs:
+117 52 seen.append(a + b)
+121 53 del a, b
+126 54 try:
+128 55 a
+l 127 129
+131 57 seen.append(str(e))
+l 130 135
+136 58 return seen
+f 98 137 49 targets
+139 49 def targets(pairs):
+147 50 seen = []
+154 51 for a, b in pairs:
+159 52 seen.append(a + b)
+163 53 del a, b
+168 54 try:
+170 55 a
+l 169 171
+173 57 seen.append(str(e))
+l 172 177
+178 58 return seen
+f 140 179 49 targets
+185 71 def read():
+file dynamic_del_name.impl.cpp dynamic_del_name.py
+28 117 def take(self, thing):
+36 118 self.thing = thing
+38 119 del thing
+39 120 try:
+41 121 return thing
+l 40 44
+47 123 return self.thing
+l 45 51
+52 120 try:
+f 29 55 117 take
+67 111 yield x
+c 61 85 102 numbers
+98 103 x = n
+101 104 del x
+107 105 while n > 0:
+111 106 x = n
+113 107 yield x
+118 108 del x
+120 109 n -= 1
+125 110 try:
+135 113 yield str(e)
+c 89 156 102 numbers
+191 5 def plain(xs):
+195 6 total = sum(xs)
+198 7 del xs
+200 8 del total
+201 9 total = "again"
+202 10 return total
+f 192 203 5 plain
+206 13 def read_after():
+210 14 value = [1, 2]
+213 15 del value
+214 16 try:
+216 17 print(value)
+l 215 218
+220 19 print(type(e).__name__, e)
+l 219 222
+223 20 try:
+225 21 del value
+l 224 227
+229 23 print(type(e).__name__, e)
+l 228 232
+f 207 233 13 read_after
+236 26 def on_one_path(flag):
+242 27 n = 5
+246 28 if flag:
+249 29 del n
+251 30 try:
+253 31 return n
+l 252 256
+259 33 return str(e)
+l 257 262
+263 30 try:
+f 237 266 26 on_one_path
+269 36 def in_a_loop():
+275 37 out = []
+278 38 for i in range(3):
+279 39 try:
+281 40 out.append(last)
+l 280 283
+284 42 out.append("unbound")
+l 284 285
+286 43 last = i
+287 44 if i != 1:
+289 45 del last
+292 46 return out
+f 270 293 36 in_a_loop
+296 61 def parameter(a, b=2):
+301 62 del a
+302 63 a = b
+304 64 del (b)
+305 65 return a
+f 297 306 61 parameter
+308 71 def read():
+313 72 return x
+f 309 315 71 read
+318 68 def closed_over():
+323 69 x = 1
+328 71 def read():
+331 74 print(read())
+334 75 del x
+335 76 try:
+337 77 print(read())
+l 336 339
+341 79 print(type(e).__name__, e)
+l 340 343
+344 80 x = 3
+346 81 print(read())
+f 319 348 68 closed_over
+351 84 def never_bound():
+355 85 try:
+358 86 del nothing
+l 357 360
+362 88 print(e)
+l 361 364
+f 352 365 84 never_bound
+368 91 def items():
+374 92 d = {"a": 1, "b": 2}
+380 93 xs = [1, 2, 3]
+382 94 k = "a"
+383 95 del d[k], xs[0], k
+387 96 try:
+389 97 return d, xs, k
+l 388 393
+396 99 return d, xs, str(e)
+l 394 400
+401 96 try:
+f 369 404 91 items
+407 126 def in_finally():
+411 127 x = 1
+413 128 try:
+415 129 del x
+417 130 raise ValueError("no")
+l 414 418
+419 132 try:
+421 133 print(x)
+l 420 423
+424 135 print("handler:", e)
+l 424 425
+l 419 426
+427 137 try:
+429 138 print(x)
+l 428 431
+432 140 print("finally:", e)
+l 432 433
+l 427 434
+f 408 435 126 in_finally
+438 143 print(plain([1, 2, 3]))
+451 144 read_after()
+453 145 print(on_one_path(True), on_one_path(False))
+459 146 print(in_a_loop())
+462 147 print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
+470 148 print(parameter(1), parameter("x", "y"))
+475 149 closed_over()
+476 150 never_bound()
+478 151 print(items())
+481 152 print(list(numbers(2)))
+488 153 print(Holder().take([1]))
+491 154 in_finally()
+f 439 492 1 <module>
+496 143 print(plain([1, 2, 3]))
+g 555
+556 143 print(plain([1, 2, 3]))

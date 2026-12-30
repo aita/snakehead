@@ -13,10 +13,17 @@ export module dict_comp_order;
 
 import snakehead;
 
+namespace snk::dict_comp_order {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::dict_comp_order
+
 export namespace snk::dict_comp_order {
 
 // L5: def f(s: str, x: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x);
+SNK_SMALL Int f(str s, Int x);
 
 // L10: def main() -> None:
 void main();

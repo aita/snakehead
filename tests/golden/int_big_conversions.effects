@@ -13,10 +13,10 @@ get_item: may raise IndexError; may allocate: line 77 allocates a list
 get_char: may raise IndexError; may allocate: line 81 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 get_byte: may raise IndexError; may allocate: line 85 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 set_item: may raise IndexError; may allocate: line 89 allocates a list
-del_item: may raise IndexError, KeyError, ValueError; may allocate: line 95 allocates a list
-del_past: may raise IndexError, KeyError, ValueError; may allocate: line 101 allocates a list
-pop_item: may raise OverflowError, IndexError, KeyError, ValueError; may allocate: line 107 allocates a list
-pop_none: may raise IndexError, KeyError, ValueError; may allocate: line 111 allocates a list
+del_item: may raise IndexError, KeyError; may allocate: line 95 allocates a list
+del_past: may raise IndexError, KeyError; may allocate: line 101 allocates a list
+pop_item: may raise OverflowError, IndexError, KeyError; may allocate: line 107 allocates a list
+pop_none: may raise IndexError, KeyError; may allocate: line 111 allocates a list
 repeat_str: may raise MemoryError, OverflowError; may allocate: line 116 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 repeat_list: may raise MemoryError; may allocate: line 120 allocates a list
 zeros: may raise OverflowError, ValueError, MemoryError; may allocate: line 124 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)

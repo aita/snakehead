@@ -1,0 +1,6 @@
+Never.__eq__: noraise; noalloc
+Never.__hash__: noraise; noalloc
+H.__init__: noraise; noalloc
+H.one: noraise; noalloc
+$init: may raise ValueError; may allocate: line 24 allocates a Never object (it escapes: stored in a module variable at line 24)
+$start: may raise ValueError; may allocate: line 23 calls $init, which allocates a Never object (it escapes: stored in a module variable at line 24) (line 24)

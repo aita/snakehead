@@ -326,8 +326,6 @@ Proof. intros x Hx. unfold inter_nat in Hx. apply filter_In in Hx. tauto. Qed.
 Lemma inter_nat_incl_r a b : incl (inter_nat a b) b.
 Proof. intros x Hx. unfold inter_nat in Hx. apply filter_In in Hx as [_ H]. apply mem_In. exact H. Qed.
 
-Definition fmem (f : fact) (l : list fact) : bool := existsb (fact_eqb f) l.
-
 Lemma fmem_In f l : fmem f l = true -> In f l.
 Proof.
   unfold fmem. intro H. apply existsb_exists in H as (g & Hg & E).
@@ -1017,17 +1015,7 @@ Qed.
 
 (** The narrowing after an [if]: a branch that never completes normally does not count. *)
 Definition join_narrow (n1 : list fact) (a1 : bool) (n2 : list fact) (a2 : bool) : list fact :=
-  if a1 then n2 else if a2 then n1
-  else
-    let d1 := dead n1 in
-    let d2 := dead n2 in
-    let both := fun f => (holds n1 f || d1) && (holds n2 f || d2) in
-    filter both n1 ++ filter (fun f => both f && negb (fmem f n1)) n2 ++
-    (** [x = 5] in one and a test of [x is not None] in the other: not None after both *)
-    filter both (flat_map (fun f => match f with
-                                    | FIs x _ => if fmem f n1 && fmem f n2 then [] else map (FIsNot x) all_kinds
-                                    | FIsNot _ _ => []
-                                    end) (n1 ++ n2)).
+  if a1 then n2 else if a2 then n1 else meet n1 n2.
 
 Lemma entails_incl n n' : incl n' n -> entails n n'.
 Proof.
@@ -1038,22 +1026,16 @@ Proof.
     unfold kind_ok in *. rewrite forallb_forall in E. simpl. rewrite (E f (H f Hf)). reflexivity.
 Qed.
 
-Lemma join_both n1 n2 f : In f (join_narrow n1 false n2 false) -> implied n1 f = true /\ implied n2 f = true.
-Proof.
-  unfold join_narrow. cbv zeta. intro H. apply in_app_or in H as [H | H]; [| apply in_app_or in H as [H | H]];
-    apply filter_In in H as [_ H]; [| apply andb_true_iff in H as [H _] |]; apply andb_true_iff in H; exact H.
-Qed.
-
 Lemma join_narrow_l n1 a1 n2 a2 : a1 = true \/ entails n1 (join_narrow n1 a1 n2 a2).
 Proof.
   destruct a1; [left; reflexivity | right].
-  destruct a2; [apply entails_incl, incl_refl | apply Forall_forall; intros f H; apply (join_both _ _ _ H)].
+  destruct a2; [apply entails_incl, incl_refl | apply meet_l].
 Qed.
 
 Lemma join_narrow_r n1 a1 n2 a2 : a2 = true \/ entails n2 (join_narrow n1 a1 n2 a2).
 Proof.
   destruct a1; [right; apply entails_incl, incl_refl |].
-  destruct a2; [left; reflexivity | right; apply Forall_forall; intros f H; apply (join_both _ _ _ H)].
+  destruct a2; [left; reflexivity | right; apply meet_r].
 Qed.
 
 (** The narrowing after a [try] body and its handlers: what holds at every normal end. The
@@ -1154,8 +1136,8 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fa
   | While c body =>
     let inv := loop_inv n body in
     if check_against inv c TBool then
-      match go (Some (inv, inv)) (narrow true c ++ inv) body with
-      | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+      match go (Some (inv, while_out c body inv)) (narrow true c ++ inv) body with
+      | Some (nb, ab) => if ab || incl_b inv nb then Some (while_out c body inv, false) else None
       | None => None
       end
     else None
@@ -1286,8 +1268,8 @@ Lemma check_stmt_unfold lp n s :
   | While c body =>
     let inv := loop_inv n body in
     if check_against inv c TBool then
-      match check_stmts (Some (inv, inv)) (narrow true c ++ inv) body with
-      | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+      match check_stmts (Some (inv, while_out c body inv)) (narrow true c ++ inv) body with
+      | Some (nb, ab) => if ab || incl_b inv nb then Some (while_out c body inv, false) else None
       | None => None
       end
     else None
@@ -1422,9 +1404,11 @@ Proof.
       join_narrow_l, join_narrow_r.
   - simpl in Hc.
     destruct (check_against (loop_inv n body) c TBool) eqn:Hcc; try discriminate.
-    destruct (check_stmts (Some (loop_inv n body, loop_inv n body))
+    destruct (check_stmts (Some (loop_inv n body, while_out c body (loop_inv n body)))
                 (narrow true c ++ loop_inv n body) body) as [[nb ab] |] eqn:H1; try discriminate.
     destruct (ab || incl_b (loop_inv n body) nb) eqn:Hab; try discriminate.
+    assert (Hout : incl (while_out c body (loop_inv n body)) (narrow false c ++ loop_inv n body))
+      by (unfold while_out; destruct (existsb breaks body); [apply incl_appr |]; apply incl_refl).
     inversion Hc. subst. econstructor; eauto using loop_inv_incl, check_against_sound,
       check_stmts_sound_of.
     apply orb_true_iff in Hab as [Hab | Hab]; [left; exact Hab | right; apply incl_b_sound; exact Hab].

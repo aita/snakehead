@@ -16,8 +16,27 @@ from __future__ import annotations
 from syntax.ast_map import Mapper, map_blocks
 from syntax.ast_names import Names, add_all, handler_names, pattern_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
+from syntax.class_given import BuiltinBases, Given
 from syntax.ctxmgr import is_doc
-from syntax.dynamic_classes import BuiltIns, Defaults, Enums, any_type, class_attr, class_scope, named_tuples
+from syntax.dynamic_classes import (
+    BUILT_INS,
+    BuiltIns,
+    Defaults,
+    Enums,
+    any_type,
+    class_attr,
+    class_scope,
+    first_value,
+    has_first_value,
+    named_tuples,
+    own_built_ins,
+    special_attr,
+    special_def,
+)
+from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
+from syntax.dynamic_forms import CachedProperties, UnionAliases
+from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
+from syntax.early_names import built_ins_first, clause_names
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -35,6 +54,7 @@ from syntax.pyast import (
     ClassDef,
     Compare,
     Constant,
+    Delete,
     DictComp,
     Expr,
     ExprStmt,
@@ -56,6 +76,7 @@ from syntax.pyast import (
     Nonlocal,
     Raise,
     Return,
+    Set,
     SetComp,
     Simple,
     SourceError,
@@ -214,6 +235,9 @@ class Scan:
             case Assert(c, msg):
                 self.expr(c)
                 self.expr(msg)
+            case Delete(ts):
+                for t in ts:
+                    self.assign(target_names(t))
             case _:
                 pass
         for b in blocks(s):
@@ -403,6 +427,29 @@ def in_order(s: Stmt, sure: list[str]) -> list[str]:
     return found[0] if len(found) == 1 else sure
 
 
+class Held:
+    """`self.x, y = v` as `$attribute0, y = v`, for the fields an object may not have, each set after it."""
+
+    def __init__(self, names: list[str]) -> None:
+        self.names = names
+        self.held: list[tuple[Expr, str]] = []
+
+    def target(self, t: Expr) -> Expr:
+        if self_field(t) in self.names:
+            n = f"$attribute{len(self.held)}"
+            self.held.append((t, n))
+            return name_expr(n, t.loc)
+        match t.e:
+            case Tuple(xs):
+                return Expr(Tuple([self.target(x) for x in xs]), t.loc)
+            case List(xs):
+                return Expr(List([self.target(x) for x in xs]), t.loc)
+            case Starred(x):
+                return Expr(Starred(self.target(x)), t.loc)
+            case _:
+                return t
+
+
 class Lacked:
     """`self.x = v` as `setattr(self, "x", v)`, for the fields an object may not have."""
 
@@ -410,28 +457,41 @@ class Lacked:
         self.names = names
 
     def block(self, ss: list[Stmt]) -> list[Stmt]:
-        return [self.stmt(s) for s in ss]
+        out: list[Stmt] = []
+        for s in ss:
+            out.extend(self.stmt(s))
+        return out
 
-    def stmt(self, s: Stmt) -> Stmt:
+    def stmt(self, s: Stmt) -> list[Stmt]:
         match s.s:
             case Assign([Expr(e=Attribute(Expr(e=Name("self")) as o, x)) as t], v) if x in self.names:
                 l = t.loc
                 field = Expr(Constant("str", x.encode("utf-8")), l)
-                return Stmt(ExprStmt(Expr(Call(name_expr("setattr", l), [o, field, v], []), l)), s.loc)
+                return [Stmt(ExprStmt(Expr(Call(name_expr("setattr", l), [o, field, v], []), l)), s.loc)]
+            case Assign(ts, v) if any(any(x in self.names for x in self_targets(t)) for t in ts):
+                h = Held(self.names)
+                out = [Stmt(Assign([h.target(t) for t in ts], v), s.loc)]
+                for t, n in h.held:
+                    out.extend(self.stmt(Stmt(Assign([t], name_expr(n, t.loc)), s.loc)))
+                return out
             case _:
-                return map_blocks(self.block, s)
+                return [map_blocks(self.block, s)]
 
 
-def fields(may_lack: bool, methods: list[str], annotated: list[str], ss: list[Stmt]) -> list[Stmt]:
+def fields(may_lack: bool, methods: list[str], annotated: list[str], given: list[Stmt]) -> list[Stmt]:
     """The fields __init__ sets, declared Any (those the class annotates excepted): the first `self.x = v` of its own
     statements is `self.x: Any = v`; one that a statement's every path sets (an if's two branches), or that is set again
     later, is declared None before it; one set on some paths only is an attribute the object may not have, as in CPython,
-    but an exception's (`may_lack` False), which is None there. One that hides a method of the class is no field."""
-    if len(methods) > 0:
-        ss = Lacked(methods).block(ss)
+    but an exception's (`may_lack` False), which is None there. One with the name of a method of the class (`methods`) is
+    such an attribute too: a class has no field and method of one name."""
+    if not may_lack:
+        for x in assigned_fields(False, given):
+            if x in methods:
+                what = f"self.{x} of an exception whose class has a method {x} is not supported yet"
+                raise SourceError(given[0].loc, what)
+    ss = given if len(methods) == 0 else Lacked(methods).block(given)
     seen: Names = {}
-    add_all(seen, methods)
-    add_all(seen, annotated)
+    add_all(seen, methods + annotated)
     out: list[Stmt] = []
     for i, s in enumerate(ss):
         first = ""
@@ -454,7 +514,7 @@ def fields(may_lack: bool, methods: list[str], annotated: list[str], ss: list[St
             seen[x] = True
             field = Expr(Attribute(name_expr("self", s.loc), x), s.loc)
             out.append(Stmt(AnnAssign(field, any_type(s.loc), none(s.loc), False), s.loc))
-        out.append(s if len(lacked) == 0 else Lacked(lacked).stmt(s))
+        out.extend([s] if len(lacked) == 0 else Lacked(lacked).stmt(s))
     return out
 
 
@@ -491,35 +551,6 @@ def yields(x: Expr) -> bool:
             return False
 
 
-def yields_inside(x: Expr) -> bool:
-    match x.e:
-        case Yield() | YieldFrom():
-            return True
-        case Lambda():
-            return False
-        case _:
-            return any(yields_inside(y) for y in children(x))
-
-
-def gives_value(ss: list[Stmt]) -> bool:
-    """Whether a generator's body has a `return x`, or reads what is sent to it."""
-    return any(gives(s) for s in ss)
-
-
-def gives(s: Stmt) -> bool:
-    match s.s:
-        case Return(x) if x is not None:
-            match x.e:
-                case Constant("None"):
-                    return False
-                case _:
-                    return True
-        case ExprStmt(Expr(e=Yield() | YieldFrom())) | FunctionDef() | ClassDef():
-            return False
-        case _:
-            return any(yields_inside(x) for x in own_exprs(s)) or any(gives_value(b) for b in blocks(s))
-
-
 def returns_value(only_yield: bool, ss: list[Stmt]) -> bool:
     """Whether a body returns a value or yields (not looking into nested functions and classes)."""
     for s in ss:
@@ -545,7 +576,9 @@ def packed_name(name: str) -> str:
 class Function:
     """A function's annotations and declarations."""
 
-    def __init__(self, f: FunctionDef, is_method: bool, may_lack: bool, methods: list[str], class_fields: list[str]) -> None:
+    def __init__(
+        self, f: FunctionDef, is_method: bool, may_lack: bool, methods: list[str], class_fields: list[str]
+    ) -> None:
         self.f = f
         self.is_method = is_method
         self.may_lack = may_lack
@@ -577,7 +610,7 @@ class Function:
         if t == "":
             t = "None"
             if returns_value(True, f.body):
-                t = "Generator" if gives_value(f.body) else "Iterator"
+                t = "Generator"  # (any may be sent to, and delegated to)
             elif returns_value(False, f.body):
                 t = "Any"
         if t == "Any" and len(f.body) > 0:
@@ -591,8 +624,6 @@ class Function:
         match t:
             case "None":
                 return none(NO_LOC)
-            case "Iterator":
-                return Expr(Subscript(name_expr(t, NO_LOC), any_type(NO_LOC)), NO_LOC)
             case "Generator":
                 three = Expr(Tuple([any_type(NO_LOC), any_type(NO_LOC), any_type(NO_LOC)]), NO_LOC)
                 return Expr(Subscript(name_expr(t, NO_LOC), three), NO_LOC)
@@ -614,6 +645,7 @@ class Function:
         returns = self.returns()
         names = [x.name for x in packed]
         declared = to_declare(names + [x.name for x in given.all_args()], f.body)
+        declared += [n for n in clause_names(f) if n not in declared]
         body = Loops(names + declared).block(nested(f.body))
         if self.is_method and f.name == "__init__":
             body = fields(self.may_lack, self.methods, self.class_fields, body)
@@ -718,6 +750,21 @@ def above_init(base: str, s: Stmt) -> Stmt:
             return s
 
 
+def method_name(s: Stmt) -> str:
+    """The name of a def in a class, but a property's; or ""."""
+    match s.s:
+        case FunctionDef() as f:
+            for d in f.decorators:
+                match d.e:
+                    case Name("property" | "cached_property") | Attribute():
+                        return ""
+                    case _:
+                        pass
+            return f.name
+        case _:
+            return ""
+
+
 def class_def(c: ClassDef) -> ClassDef:
     # class C(object): object is every class's base
     bases = [b for b in c.bases if not named(b, "object")]
@@ -729,14 +776,7 @@ def class_def(c: ClassDef) -> ClassDef:
             case _:
                 pass
     may_lack = not any(is_exception(b) for b in bases)
-    methods: list[str] = []
-    for s in c.body:
-        match s.s:
-            case FunctionDef(name, _, _, decorators) if not (name.startswith("__") and name.endswith("__")):
-                if all(named(d, "staticmethod") or named(d, "classmethod") for d in decorators):
-                    methods.append(name)
-            case _:
-                pass
+    methods = [n for n in [method_name(s) for s in c.body] if n != ""]
     body: list[Stmt] = []
     for s in c.body:
         match s.s:
@@ -809,6 +849,14 @@ def binds(name: str, s: Stmt) -> bool:
             return any(any(binds(name, t) for t in b) for b in blocks(s))
 
 
+def defines_before(s: Stmt, name: str, at: Loc) -> bool:
+    match s.s:
+        case FunctionDef() as f:
+            return f.name == name and (s.loc.line, s.loc.col) < (at.line, at.col)
+        case _:
+            return False
+
+
 def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
     """The classes defined inside c (compiler/ocaml/src/syntax/nested.ml), each an attribute too, set after c's statement."""
     end = Loc(l.end_line, l.end_col, l.end_line, l.end_col)
@@ -823,7 +871,58 @@ def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
     return out
 
 
-def class_attrs(ss: list[Stmt]) -> list[Stmt]:
+def slots_of(c: ClassDef) -> list[Stmt]:
+    """A class's __slots__, which is an attribute, as a statement of its own too: without the names that say nothing of a
+    store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is not set yet."""
+    stored: Names = {}
+    for s in c.body:
+        match s.s:
+            case FunctionDef() as f:
+                add_all(stored, assigned_fields(False, f.body))
+            case _:
+                pass
+    out: list[Stmt] = []
+    for s in c.body:
+        match s.s:
+            case Assign([Expr(e=Name("__slots__")) as t], v):
+                out.extend(slot_statements(s, t, v, stored))
+            case AnnAssign(Expr(e=Name("__slots__")) as t, _, value, _) if value is not None:
+                out.extend(slot_statements(s, t, value, stored))
+            case _:
+                pass
+    return out
+
+
+def slot_statements(s: Stmt, t: Expr, v: Expr, stored: Names) -> list[Stmt]:
+    match v.e:
+        case Tuple(xs) | List(xs) | Set(xs):
+            names = xs
+        case _:
+            names = [v]
+    if any(text_is(x, "__dict__") for x in names):
+        return []
+    names = [x for x in names if not text_is(x, "__weakref__")]
+    out = [Stmt(Assign([t], Expr(Tuple(names), v.loc)), s.loc)]
+    for x in names:
+        match x.e:
+            case Constant("str", text):
+                n = text.decode("utf-8", "replace")
+                if n not in stored and not n.startswith("__"):
+                    out.append(Stmt(AnnAssign(name_expr(n, x.loc), any_type(x.loc), None, True), s.loc))
+            case _:
+                pass
+    return out
+
+
+def text_is(x: Expr, name: str) -> bool:
+    match x.e:
+        case Constant("str", text):
+            return text == name.encode("utf-8")
+        case _:
+            return False
+
+
+def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
         match s.s:
@@ -842,12 +941,28 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
+                rest = slots_of(c) + rest
+                end = Loc(s.loc.end_line, s.loc.end_col, s.loc.end_line, s.loc.end_col)
+                attrs.extend([(n, name_expr(UNBOUND, s.loc), end) for n in given.names(c.name)])
+                for n, _, loc in attrs:
+                    for t in rest:
+                        if defines_before(t, n, loc):
+                            what = "a method of the class, given another value in its body is not supported yet"
+                            raise SourceError(loc, f"{n}, {what}")
+                special: dict[str, bool] = {}
+                for n, _, loc in attrs:
+                    d = special_def(loc, n)
+                    if d is not None:
+                        special[n] = True
+                        rest.append(d)
                 values = Attributes(c.name)
                 for n, v, loc in attrs:
                     if values.own(v) and not any(binds(c.name, t) for t in ss[:i]):
                         when = "is bound only when its class statement ends: CPython raises NameError here"
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
-                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], values.value(v)), loc))
+                    after.append(set_attr(given, c.name, n, values.value(v), loc))
+                    if n in special:
+                        after.append(set_attr(given, c.name, special_attr(n), name_expr(class_attr(c.name, n), loc), loc))
                     values.seen[n] = True
                 inner = inner_classes(ss, c, s.loc)
                 if len(after) == 0:
@@ -864,11 +979,18 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     return out
 
 
+def set_attr(given: Given, cls: str, n: str, value: Expr, loc: Loc) -> Stmt:
+    var = name_expr(class_attr(cls, n), loc)
+    if given.is_given(n):
+        return Stmt(AnnAssign(var, any_type(loc), value, True), loc)
+    return Stmt(Assign([var], value), loc)
+
+
 # -- the module -----------------------------------------------------------------------------------------------------------
 
 
 def has_generator(ss: list[Stmt]) -> bool:
-    """Whether a function of the module (a method, a nested one) is a generator the rewrite annotates -> Iterator[Any] or
+    """Whether a function of the module (a method, a nested one) is a generator the rewrite annotates ->
     Generator[Any, Any, Any]."""
     for s in ss:
         match s.s:
@@ -920,14 +1042,29 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
     return False
 
 
-def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
-    """`known`: the variables a REPL's program has beside those it assigns."""
-    given, tuples = named_tuples(ss)
-    built_ins = BuiltIns(known)
-    body = built_ins.module(base_inits(Enums().module(given)))
+def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
+    """The module's forms that the checker knows by others, before its classes are read."""
+    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    body = ExceptNames(True, [], body).block(body)
+    body = StarredLambdas().block(False, named_factories(body))
+    return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))
+
+
+def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: str = ".") -> list[Stmt]:
+    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns; `stem`: the name of the module's file."""
+    ss = DecoratedMethods(stem, given_body).block(given_body)  # (first: such a method is an attribute that the class is given)
+    given = Given([] if std else ss)
+    first, tuples = named_tuples(ss)
+    built_ins = BuiltIns(known, std)
+    plain = CachedProperties().module(first if std else written(stem, ss, first))
+    plain = UnionAliases(plain).module(plain)
+    body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
-    whole = class_attrs(defaults.block([], body, False))
+    whole = class_attrs(defaults.block([], body, False), given)
     declared = known + [n for n in to_declare([], whole) if n not in known]
+    first_values = [] if std else [n for n in built_ins_first(has_first_value, whole) if n in declared]
+    if any(n in BUILT_INS for n in first_values) and built_ins.used == 0:
+        built_ins.named_late = True
     body = Loops(declared).block(nested(whole))
     # the declarations after the docstring and the imports at the top
     top = 1 if len(body) > 0 and is_doc(body[0]) else 0
@@ -949,7 +1086,8 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))
-    out.extend([declaration(at, n, name_expr(UNBOUND, at)) for n in declared])
+    for n in declared:
+        out.append(declaration(at, n, first_value(at, n) if n in first_values else name_expr(UNBOUND, at)))
     return out + body[top:]
 
 

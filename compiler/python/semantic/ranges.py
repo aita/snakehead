@@ -199,6 +199,12 @@ class Ranges:
     def hull(self, a: Range, b: Range) -> Range:
         return self.result([a, b], lower(a.lo, b.lo), higher(a.hi, b.hi))
 
+    def meet(self, a: Range, b: Range) -> Range:
+        """What two ranges of one value say together; code that cannot run may leave nothing: the second then."""
+        lo = higher(a.lo, b.lo)
+        hi = lower(a.hi, b.hi)
+        return b if less(hi, lo) else Range(lo, hi, "" if lo.inf == 0 and hi.inf == 0 else a.why if a.why != "" else b.why)
+
     def wrapping(self, r: Range) -> Range:
         """The result of an operation that may pass its operands' bounds. An int that wraps and is not proven to fit may
         be any int: not even half of what the rule says holds."""

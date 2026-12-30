@@ -14,13 +14,20 @@ export module recursion_limit;
 
 import snakehead;
 
+namespace snk::recursion_limit {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::recursion_limit
+
 export namespace snk::recursion_limit {
 
 // L7: def down(n: int) -> int:
-snakehead::Int down(snakehead::Int n);
+Int down(Int n);
 
 // L11: def lowered(n: int) -> None:
-void lowered(snakehead::Int n);
+void lowered(Int n);
 
 // L21: def main() -> None:
 void main();

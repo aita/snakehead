@@ -3,18 +3,22 @@
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/bigint.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core/message.hpp"
@@ -70,8 +74,20 @@ BytesObject* new_zero_bytes(std::size_t n)
     return o;
 }
 
+// The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
+// not const, as there: C code may be given one's bytes and write to them).
+using OneByte = detail::BytesConstant<2>;
+template <std::size_t... I>
+constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
+{
+    return {{OneByte{{&BytesObject::gc_type, 1}, detail::ByteText<2>(static_cast<char>(I))}...}};
+}
+constinit std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
+
 BytesObject* new_bytes_object(std::string_view raw)
 {
+    if (raw.size() == 1)
+        return &one_bytes[static_cast<unsigned char>(raw[0])].o;
     BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
@@ -711,6 +727,21 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
     return c < 0 ? -1 : (c > 0 ? 1 : 0);
 }
 
+// a + b of two bytes: one object of the result's size, their bytes copied into it, as str's is. (The
+// mini collector may collect and compact inside the allocation: a and b are pointers into their cells,
+// which its conservative scan of the stack and registers keeps in place.)
+bytes concat_bytes(std::string_view a, std::string_view b)
+{
+    if (a.empty() && b.empty())
+        return bytes();
+    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    if (!a.empty())
+        std::memcpy(o->data(), a.data(), a.size());
+    if (!b.empty())
+        std::memcpy(o->data() + a.size(), b.data(), b.size());
+    return bytes::of_object(o);
+}
+
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
     std::int64_t n;
@@ -791,6 +822,8 @@ enum class Codec : std::uint8_t { Utf8, Ascii, Latin1, Unknown };
 // is the same, for a literal name.
 Codec codec_named(std::string_view name)
 {
+    if (name == "utf-8")
+        return Codec::Utf8;
     std::string n;
     n.reserve(name.size());
     bool gap = false;
@@ -846,14 +879,21 @@ Codec codec_named(std::string_view name)
     return Codec::Unknown;
 }
 
-// The arguments, as CPython takes them: neither holds a NUL (ValueError), then the codec is
+// The arguments, as CPython takes them: neither holds a surrogate (UnicodeEncodeError) or a NUL (ValueError), then the codec is
 // looked up (LookupError: unknown encoding). Codec::Unknown with the error pending.
 Codec named_codec(const str& encoding, const str& errors)
 {
     const std::string_view e = encoding.view();
-    if (e.find('\0') != std::string_view::npos || errors.view().find('\0') != std::string_view::npos) {
-        raise_kind(FaultKind::ValueError, "embedded null character");
-        return Codec::Unknown;
+    for (const str* const name : {&encoding, &errors}) {
+        if (name->size().value() != static_cast<std::int64_t>(name->view().size())) {
+            (void)encode_utf8_with(*name, Handler::Strict, "strict");   // (as a C string: UnicodeEncodeError for a surrogate)
+            if (raised())
+                return Codec::Unknown;
+        }
+        if (name->view().find('\0') != std::string_view::npos) {
+            raise_kind(FaultKind::ValueError, "embedded null character");
+            return Codec::Unknown;
+        }
     }
     const Codec c = codec_named(e);
     if (c == Codec::Unknown)
@@ -908,12 +948,28 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
+#if ATOMIC_LLONG_LOCK_FREE == 2   // (a small board has no such atomic, nor the room for them)
+    if (v.size() == 1) {   // (each byte's kept, once asked for: 0 is no hash of one)
+        static constinit std::atomic<std::int64_t> kept[256] = {};
+        std::atomic<std::int64_t>& h = kept[static_cast<unsigned char>(v[0])];
+        std::int64_t known = h.load(std::memory_order_relaxed);
+        if (known == 0) [[unlikely]] {
+            known = snk_hash_bytes(v.data(), 1);
+            h.store(known, std::memory_order_relaxed);
+        }
+        return known;
+    }
+#endif
     return snk_hash_bytes(v.data(), v.size());
 }
 
 Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
 
-std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
+std::uint64_t hash_key(const bytes& b)
+{
+    const std::string_view v = b.view();
+    return snk_hash_key_bytes(v.data(), v.size());
+}
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {
@@ -934,8 +990,11 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
         return raise_kind(FaultKind::OverflowError, "int too big to convert"), bytes();
     if (request_bytes(1, static_cast<std::uint64_t>(length.value())) > detail::max_own_bytes)
         return raise_kind(FaultKind::MemoryError, ""), bytes();
-    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
+#if SNAKEHEAD_BIGINT
+    bigint::to_bytes(n.word(), little, out.data(), out.size());
+#else
+    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     const auto size = static_cast<std::int64_t>(out.size());
     for (std::int64_t at = 0; at * 8 < needed; at += 7) {
         std::int64_t part = (rshift(n, Int(at * 8)) & Int::wrapped((std::int64_t{1} << 56) - 1)).value();
@@ -944,6 +1003,7 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     }
     if (!little)
         std::reverse(out.begin(), out.end());
+#endif
     return bytes(std::string_view(out));
 }
 
@@ -967,11 +1027,38 @@ void output_lines(Int which, bool on)
         set_line_buffering(on);
 }
 
+Int open_kept_output() { return detail::open_kept(); }
+void close_kept_output(Int number) { detail::close_kept(number.value()); }
+str take_kept_output(Int number)
+{
+    const std::string text = detail::take_kept(number.value());
+    return str(std::string_view(text));
+}
+void push_output(Int which, Int to) { detail::push_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
+void pop_output(Int which, Int to) { detail::pop_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
+
 Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 {
     const bool little = byteorder == "little";
     if (!little && byteorder != "big")
         return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), Int(0);
+#if SNAKEHEAD_BIGINT
+    constexpr std::size_t word_bytes = 8;
+#else
+    constexpr std::size_t word_bytes = sizeof(detail::int_word) - 1;   // (one more may wrap)
+#endif
+    if (b.size <= word_bytes) {
+        std::uint64_t word = 0;
+        for (std::size_t i = 0; i < b.size; i++)
+            word = word << 8 | b.data[little ? b.size - 1 - i : i];
+        if (!is_signed || b.size == 0)
+            return Int::from_u64(word);
+        const int shift = 64 - 8 * static_cast<int>(b.size);
+        return Int(static_cast<std::int64_t>(word << shift) >> shift);
+    }
+#if SNAKEHEAD_BIGINT
+    return Int::of_word(bigint::from_bytes(b.view(), little, is_signed));
+#else
     std::string raw(b.view());
     if (little)
         std::reverse(raw.begin(), raw.end());
@@ -991,6 +1078,106 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
         v = v - whole_range;
     }
     return v;
+#endif
 }
+
+namespace binascii {
+
+namespace {
+constexpr char base64_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+struct ValueTable {
+    std::uint8_t of[256];   // 255: not in the alphabet
+};
+constexpr ValueTable base64_values = [] {
+    ValueTable t{};
+    for (std::uint8_t& v : t.of)
+        v = 255;
+    for (std::uint8_t i = 0; i < 64; ++i)
+        t.of[static_cast<std::uint8_t>(base64_alphabet[i])] = i;
+    return t;
+}();
+constexpr ValueTable hex_values = [] {
+    ValueTable t{};
+    for (std::uint8_t& v : t.of)
+        v = 255;
+    for (std::uint8_t i = 0; i < 16; ++i)
+        t.of[static_cast<std::uint8_t>("0123456789abcdef"[i])] = t.of[static_cast<std::uint8_t>("0123456789ABCDEF"[i])] = i;
+    return t;
+}();
+}  // namespace
+
+bytes hex_text(const bytes& data)
+{
+    const std::string_view s = data.view();
+    std::string out(2 * s.size(), '\0');
+    char* o = out.data();
+    for (const char c : s) {
+        const auto b = static_cast<std::uint8_t>(c);
+        *o++ = "0123456789abcdef"[b >> 4];
+        *o++ = "0123456789abcdef"[b & 15];
+    }
+    return bytes(out);
+}
+
+bytes hex_data(const bytes& text)
+{
+    const std::string_view s = text.view();
+    std::string out(s.size() / 2, '\0');
+    std::size_t n = 0;
+    for (; n < out.size(); ++n) {
+        const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
+        if ((high | low) > 15)
+            break;
+        out[n] = static_cast<char>(high << 4 | low);
+    }
+    return bytes(std::string_view(out).substr(0, n));
+}
+
+bytes base64_text(const bytes& data, bool newline)
+{
+    const std::string_view s = data.view();
+    const std::size_t n = s.size();
+    std::string out((n + 2) / 3 * 4 + (newline ? 1 : 0), '=');
+    char* o = out.data();
+    const auto at = [&](std::size_t i) { return static_cast<std::uint32_t>(static_cast<std::uint8_t>(s[i])); };
+    std::size_t i = 0;
+    for (; n - i >= 3; i += 3) {
+        const std::uint32_t v = at(i) << 16 | at(i + 1) << 8 | at(i + 2);
+        *o++ = base64_alphabet[v >> 18];
+        *o++ = base64_alphabet[v >> 12 & 63];
+        *o++ = base64_alphabet[v >> 6 & 63];
+        *o++ = base64_alphabet[v & 63];
+    }
+    if (n != i) {   // (one byte or two, and what is left of the group stays "=")
+        const std::uint32_t v = at(i) << 16 | (n - i == 2 ? at(i + 1) << 8 : 0);
+        o[0] = base64_alphabet[v >> 18];
+        o[1] = base64_alphabet[v >> 12 & 63];
+        if (n - i == 2)
+            o[2] = base64_alphabet[v >> 6 & 63];
+    }
+    if (newline)
+        out.back() = '\n';
+    return bytes(out);
+}
+
+bytes base64_data(const bytes& text)
+{
+    const std::string_view s = text.view();
+    std::string out(s.size() / 4 * 3, '\0');
+    char* o = out.data();
+    const auto of = [&](std::size_t i) { return static_cast<std::uint32_t>(base64_values.of[static_cast<std::uint8_t>(s[i])]); };
+    for (std::size_t i = 0; s.size() - i >= 4; i += 4) {
+        const std::uint32_t a = of(i), b = of(i + 1), c = of(i + 2), d = of(i + 3);
+        if ((a | b | c | d) > 63)
+            break;
+        const std::uint32_t v = a << 18 | b << 12 | c << 6 | d;
+        *o++ = static_cast<char>(v >> 16);
+        *o++ = static_cast<char>(v >> 8);
+        *o++ = static_cast<char>(v);
+    }
+    return bytes(std::string_view(out).substr(0, static_cast<std::size_t>(o - out.data())));
+}
+
+}  // namespace binascii
 
 }  // namespace snakehead

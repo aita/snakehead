@@ -34,7 +34,8 @@ __all__ = ["BufferedFile", "DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_
            "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open", "open_as", "open_dynamic",
            # what the compiler reads for typing.BinaryIO, input() and sys's files (a C++ module exports
            # the names of __all__ alone)
-           "_BinaryBase", "_sys_stderr", "_sys_stdin", "_sys_stdout", "input"]
+           "_BinaryBase", "_sys_stderr", "_sys_stdin", "_sys_stdout", "_now_sys_stdout", "_now_sys_stderr",
+           "_set_sys_stdout", "_set_sys_stderr", "_own_sys_stdout", "_own_sys_stderr", "input"]
 
 DEFAULT_BUFFER_SIZE: Final = 131072
 
@@ -251,6 +252,9 @@ class _BinaryBase(IOBase):
         lines will be read if the total size (in bytes/characters) of all
         lines so far exceeds hint.
         """
+        return self._snk_readlines(hint)
+
+    def _snk_readlines(self, hint: int | None) -> list[bytes]:
         self._check_closed()
         most = -1 if hint is None else hint
         lines: list[bytes] = []
@@ -328,7 +332,7 @@ class _BinaryBase(IOBase):
 
     def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[bytes]:
         try:
-            return self.readlines(hint)
+            return self._snk_readlines(hint)  # (a computed setattr() may store another readlines)
         finally:
             self.close()
 
@@ -336,13 +340,19 @@ class _BinaryBase(IOBase):
         try:
             return self.write(data)
         finally:
-            self.close()
+            try:
+                self.close()
+            except OSError as e:
+                _ignored(f"<_io.{type(self).__name__}>", e)
 
     def _snk_then_close_writelines(self, lines: Iterator[bytes], /) -> None:
         try:
             self.writelines(lines)
         finally:
-            self.close()
+            try:
+                self.close()
+            except OSError as e:
+                _ignored(f"<_io.{type(self).__name__}>", e)
 
 
 class RawIOBase(_BinaryBase):
@@ -1636,6 +1646,31 @@ def _codec_kind(encoding: str) -> int:
     return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
 
 
+# contextlib.redirect_stdout: what is printed meanwhile, kept by the runtime for the object it goes to until that is used
+
+
+@cpp("snakehead::open_kept_output", raises=False, allocates=None)
+def _open_kept_output() -> int: ...
+
+
+@cpp("snakehead::close_kept_output", raises=False, allocates=None)
+def _close_kept_output(number: int, /) -> None: ...
+
+
+@cpp("snakehead::take_kept_output", raises=False, allocates="allocates a str")
+def _take_kept_output(number: int, /) -> str: ...
+
+
+@cpp("snakehead::push_output", raises=False, allocates=None)
+def _push_output(which: int, to: int, /) -> None:
+    """What goes to the output `which` (1 or 2) is kept under the number, or goes to the other output (-1 or -2)."""
+    ...
+
+
+@cpp("snakehead::pop_output", raises=False, allocates=None)
+def _pop_output(which: int, to: int, /) -> None: ...
+
+
 class TextIOBase(IOBase):
     """Base class for text I/O.
 
@@ -1685,6 +1720,9 @@ class TextIOBase(IOBase):
         lines will be read if the total size (in bytes/characters) of all
         lines so far exceeds hint.
         """
+        return self._snk_readlines(hint)
+
+    def _snk_readlines(self, hint: int | None) -> list[str]:
         self._check_closed()
         most = -1 if hint is None else hint
         lines: list[str] = []
@@ -1762,7 +1800,7 @@ class TextIOBase(IOBase):
 
     def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
         try:
-            return self.readlines(hint)
+            return self._snk_readlines(hint)  # (a computed setattr() may store another readlines)
         finally:
             self.close()
 
@@ -1770,13 +1808,19 @@ class TextIOBase(IOBase):
         try:
             return self.write(data)
         finally:
-            self.close()
+            try:
+                self.close()
+            except OSError as e:
+                _ignored(f"<_io.{type(self).__name__}>", e)
 
     def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
         try:
             self.writelines(lines)
         finally:
-            self.close()
+            try:
+                self.close()
+            except OSError as e:
+                _ignored(f"<_io.{type(self).__name__}>", e)
 
 
 # The line ends a text was seen to have (TextIOWrapper.newlines)
@@ -1874,6 +1918,8 @@ class TextIOWrapper(TextIOBase):
         self._tail = b""
         self._raw = b""
         self._seen = 0
+        self._kept = 0
+        self._redirects = 0
         self._telling = True
         self._starting = self._kind == 1
         self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
@@ -1881,6 +1927,47 @@ class TextIOWrapper(TextIOBase):
     def __enter__(self) -> "TextIOWrapper":
         self._check_closed()
         return self
+
+    def _check_closed(self) -> None:
+        if self.closed:
+            raise ValueError("I/O operation on closed file.")
+        if self._kept != 0:
+            self._take_kept()
+
+    def _snk_redirect(self, which: int, on: bool, /) -> None:
+        """contextlib.redirect_stdout (which = 1) or redirect_stderr (2) to this object begins, or ends."""
+        buffer = self.buffer
+        if isinstance(buffer, _Standard):
+            if on:
+                _push_output(which, -buffer._which)
+            else:
+                _pop_output(which, -buffer._which)
+            return
+        if on:
+            self._check_closed()
+            if self._kept == 0:
+                self._kept = _open_kept_output()
+            self._redirects += 1
+            _push_output(which, self._kept)
+            return
+        _pop_output(which, self._kept)
+        self._redirects -= 1
+        number = self._kept
+        if self._redirects == 0:
+            self._kept = 0
+        text = _take_kept_output(number)
+        if self._redirects == 0:
+            _close_kept_output(number)
+        if text:
+            self.write(text)
+
+    def _take_kept(self) -> None:
+        number = self._kept
+        self._kept = 0
+        text = _take_kept_output(number)
+        if text:
+            self.write(text)
+        self._kept = number
 
     def __repr__(self) -> str:
         buffer = self.buffer
@@ -1962,6 +2049,7 @@ class TextIOWrapper(TextIOBase):
 
     def close(self) -> None:
         if not self.buffer.closed:
+            self._check_closed()
             self._forget()
             try:
                 self.flush()
@@ -2316,6 +2404,8 @@ class StringIO(TextIOBase):
         self._size = 0
         self._at = 0
         self._seen = 0
+        self._kept = 0
+        self._redirects = 0
         if initial_value is not None and initial_value != "":
             self.write(initial_value)
             self._at = 0
@@ -2327,6 +2417,36 @@ class StringIO(TextIOBase):
     def _check_closed(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file")
+        if self._kept != 0:
+            self._take_kept()
+
+    def _snk_redirect(self, which: int, on: bool, /) -> None:
+        """contextlib.redirect_stdout (which = 1) or redirect_stderr (2) to this object begins, or ends."""
+        if on:
+            self._check_closed()
+            if self._kept == 0:
+                self._kept = _open_kept_output()
+            self._redirects += 1
+            _push_output(which, self._kept)
+            return
+        _pop_output(which, self._kept)
+        self._redirects -= 1
+        number = self._kept
+        if self._redirects == 0:
+            self._kept = 0
+        text = _take_kept_output(number)
+        if self._redirects == 0:
+            _close_kept_output(number)
+        if text:
+            self.write(text)
+
+    def _take_kept(self) -> None:
+        number = self._kept
+        self._kept = 0
+        text = _take_kept_output(number)
+        if text:
+            self.write(text)
+        self._kept = number
 
     def _join(self) -> None:
         if self._parts:
@@ -2530,6 +2650,12 @@ _stdout: TextIOWrapper | None = None
 _stderr: TextIOWrapper | None = None
 
 
+def _ignored(file: str, e: OSError) -> None:
+    """The end of a file without a name after its one write: an error of what still waited is told, as CPython's
+    finalizer tells it, not raised."""
+    _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
+
+
 def _sys_stdin() -> TextIOWrapper:
     """sys.stdin"""
     global _stdin
@@ -2568,6 +2694,62 @@ def _sys_stderr() -> TextIOWrapper:
     f.mode = "w"
     _stderr = f
     return f
+
+
+# `sys.stdout = f` and `sys.stderr = f` (Syntax.Implicit_import): what is printed goes to f, and the module's own reads of the
+# name give f. Another module has the stream, whose text goes there too.
+_stdout_now: TextIOBase | None = None
+_stderr_now: TextIOBase | None = None
+
+
+def _now_sys_stdout() -> TextIOBase:
+    """sys.stdout, in a module that assigns it"""
+    now = _stdout_now
+    return _sys_stdout() if now is None else now
+
+
+def _now_sys_stderr() -> TextIOBase:
+    """sys.stderr, in a module that assigns it"""
+    now = _stderr_now
+    return _sys_stderr() if now is None else now
+
+
+def _assigned(which: int, old: TextIOBase | None, f: TextIOBase) -> TextIOBase | None:
+    standard = isinstance(f, TextIOWrapper) and isinstance(f.buffer, _Standard)
+    if not standard and not isinstance(f, StringIO):
+        raise TypeError("sys.stdout and sys.stderr take an io.StringIO or one another here (contextlib.redirect_stdout() takes a file)")
+    if isinstance(old, StringIO):
+        old._snk_redirect(which, False)
+    elif isinstance(old, TextIOWrapper):
+        old._snk_redirect(which, False)
+    if isinstance(f, StringIO):
+        f._snk_redirect(which, True)
+        return f
+    own: TextIOWrapper = _sys_stdout() if which == 1 else _sys_stderr()
+    if f is own or not isinstance(f, TextIOWrapper):
+        return None
+    f._snk_redirect(which, True)
+    return f
+
+
+def _set_sys_stdout(f: TextIOBase) -> None:
+    global _stdout_now
+    _stdout_now = _assigned(1, _stdout_now, f)
+
+
+def _set_sys_stderr(f: TextIOBase) -> None:
+    global _stderr_now
+    _stderr_now = _assigned(2, _stderr_now, f)
+
+
+def _own_sys_stdout() -> TextIOWrapper:
+    """sys.__stdout__"""
+    return _sys_stdout()
+
+
+def _own_sys_stderr() -> TextIOWrapper:
+    """sys.__stderr__"""
+    return _sys_stderr()
 
 
 def input(prompt: str = "", /) -> str:

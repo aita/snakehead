@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file dynamic_dict_probes.cppm dynamic_dict_probes.py
-19 3 class K:
-g 65
-g 66
-g 67
-68 3 class K:
+27 3 class K:
 file dynamic_dict_probes.impl.cpp dynamic_dict_probes.py
-33 4 def __init__(self, x, h):
-35 5 self.x = x
-36 6 self.h = h
-40 8 def __hash__(self):
-46 9 return self.h
-f 41 49 8 __hash__
-52 11 def __eq__(self, o):
-63 12 if isinstance(o, K):
-66 13 LOG.append(self.x * 100 + o.x)
-82 14 return self.x == o.x
-100 15 return False
-f 53 101 11 __eq__
-104 21 def main():
-113 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
-218 23 print(LOG)
-221 24 LOG.clear()
-224 25 d[(K(11, 1), 1)] = 3
-239 26 print(LOG)
-242 27 LOG.clear()
-245 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-275 29 print(LOG)
-278 30 LOG.clear()
-281 31 d2 = {(K(i, 1), 1): i for i in range(9)}
-342 32 print(LOG)
-f 105 345 21 main
-348 0 
-354 18 LOG = []
-356 35 main()
-f 349 358 1 <module>
-361 0 
+25 4 def __init__(self, x, h):
+27 5 self.x = x
+28 6 self.h = h
+32 8 def __hash__(self):
+34 9 return self.h
+38 11 def __eq__(self, o):
+43 12 if isinstance(o, K):
+45 13 LOG.append(self.x * 100 + o.x)
+50 14 return self.x == o.x
+56 15 return False
+f 39 57 11 __eq__
+60 21 def main():
+66 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
+105 23 print(LOG)
+106 24 LOG.clear()
+108 25 d[(K(11, 1), 1)] = 3
+113 26 print(LOG)
+114 27 LOG.clear()
+116 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
+127 29 print(LOG)
+128 30 LOG.clear()
+129 31 d2 = {(K(i, 1), 1): i for i in range(9)}
+147 32 print(LOG)
+f 61 148 21 main
+151 18 LOG = []
+157 35 main()
+f 152 158 1 <module>
+162 18 LOG = []
+g 213
+214 18 LOG = []
+g 217
+218 18 LOG = []
+g 220
+221 18 LOG = []

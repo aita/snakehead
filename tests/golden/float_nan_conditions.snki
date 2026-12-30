@@ -23,4 +23,4 @@ def u18() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may 
 def u19() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 7443dfbc949dd00f6257917df0db9c31
+cpp-interface d4222b25e39e6485603a3877ec410f3f

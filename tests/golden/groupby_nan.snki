@@ -1,0 +1,7 @@
+snakehead-interface 1
+module groupby_nan (groupby_nan.py)
+imports itertools
+def sizes(xs: list[float]) -> list[int]: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes xs
+def $init() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+cpp-interface 78359a9b28c226de37ab6a0f17c32aef

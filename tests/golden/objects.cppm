@@ -18,28 +18,35 @@ export module objects;
 
 import snakehead;
 
+namespace snk::objects {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::objects
+
 export namespace snk::objects {
 
 // L9: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int sides{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int sides{};
 
     // L10: def __init__(self, name: str, sides: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int sides);
+    SNK_SMALL void init_(str name, Int sides);
 
     // L14: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe();
+    SNK_SMALL str describe();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double size{};
 
     // L19: def __init__(self, size: float) -> None:
@@ -48,111 +55,111 @@ struct Square : Shape {
     // L23: def area(self) -> float:
     SNK_SMALL double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: class Labelled(Square):
 struct Labelled : Square {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str label{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str label{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L28: def __init__(self, size: float, label: str) -> None:
-    SNK_SMALL void init_(double size, snakehead::str label);
+    SNK_SMALL void init_(double size, str label);
 
     // L32: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L35: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: @dataclass
 // L40: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: @dataclass
 // L46: class Segment:
-struct Segment : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Point> a{};
-    snakehead::member<Point> b{};
+struct Segment : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Point> a{};
+    py::member<Point> b{};
     double weight{};
 
     // (the __init__ @dataclass generates)
     void init_(Point* a, Point* b, double weight = 1.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Segment* snk_h_other) const;
 
     // L51: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: @dataclass
 // L56: class Team:
-struct Team : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Point*> members{};
-    std::pair<snakehead::Int, snakehead::str> tag{};
+struct Team : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Point*> members{};
+    std::pair<Int, str> tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<Point*> members, std::pair<snakehead::Int, snakehead::str> tag);
+    void init_(list<Point*> members, std::pair<Int, str> tag);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: @dataclass(frozen=True)
 // L62: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Vec& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: def main() -> None:

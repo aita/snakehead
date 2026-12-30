@@ -1,1 +1,2 @@
-tests/warnings/never_called.py:4:1: warning: unused is never called, so its types are not inferred: it is not compiled (add hints, or call it)
+tests/warnings/never_called.py:4:1: warning: never called: nothing in the program calls unused, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it

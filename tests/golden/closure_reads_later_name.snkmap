@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file closure_reads_later_name.cppm closure_reads_later_name.py
+27 7 def g() -> int:
+file closure_reads_later_name.impl.cpp closure_reads_later_name.py
+22 7 def g() -> int:
+27 8 return n
+f 23 29 7 g
+32 6 def f() -> int:
+38 7 def g() -> int:
+39 9 n = 5
+42 10 return g()
+f 33 44 6 f
+47 3 n = 7
+54 13 print(f())
+f 48 56 1 <module>
+60 3 n = 7

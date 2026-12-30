@@ -15,25 +15,32 @@ export module parsing;
 
 import snakehead;
 
+namespace snk::parsing {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::parsing
+
 export namespace snk::parsing {
 
 // L7: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L8: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
-Box* biggest(snakehead::list<Box*> boxes);
+Box* biggest(list<Box*> boxes);
 
 // L20: def describe(b: Box | None) -> str:
-SNK_SMALL snakehead::str describe(Box* b);
+SNK_SMALL str describe(Box* b);
 
 // L26: def main() -> None:
 void main();

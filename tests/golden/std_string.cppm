@@ -17,6 +17,12 @@ export module std_string;
 
 import snakehead;
 
+namespace snk::std_string {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_string
+
 export namespace snk::std_string {
 
 // L10: def substitution() -> None:

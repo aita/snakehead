@@ -64,18 +64,9 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
     {"sys:$buffer", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(ffi::buffer(pointer_from_word<ffi::CData*>(a[0]), int_of_word(a[1]))); }},
     {"sys:$buffer_bytes", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        BytesObject* o = ffi::buffer_bytes(pointer_from_word<ffi::Buffer*>(a[0])).object();
-        if (o == nullptr) {   // the VM's empty bytes is an object (vm.cpp, wbytes)
-            o = bytes(std::string_view("\\0", 1)).object();
-            o->size = 0;
-        }
-        *r = to_word(static_cast<const Object*>(o)); }},
+        *r = to_word(static_cast<const Object*>(ffi::buffer_bytes(pointer_from_word<ffi::Buffer*>(a[0])).object_or_empty())); }},
     {"sys:$fill", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {   // (into a bytearray, from C's memory)
         ffi::memmove(bytearray::of_object(pointer_from_word<ByteArrayObject*>(a[0])), pointer_from_word<ffi::CData*>(a[1]), int_of_word(a[2])); *r = 0; }},
-    {"sys:$gc_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
-            snk_vm_file_free(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(
-            pointer_from_word<ffi::CData*>(a[0]))); }},
     {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
     {"sys:$platform", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(sys_platform()); }},
     {"sys:$program_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
@@ -84,9 +75,20 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
         *r = to_word(write_output(int_of_word(a[0]), bytes::of_object(pointer_from_word<BytesObject*>(a[1])))); }},
     {"sys:$flush_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(flush_output(int_of_word(a[0]))); }},
     {"sys:$output_lines", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { output_lines(int_of_word(a[0]), a[1] != 0); *r = 0; }},
+    {"sys:$open_kept_output", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(open_kept_output()); }},
+    {"sys:$close_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { close_kept_output(int_of_word(a[0])); *r = 0; }},
+    {"sys:$take_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(take_kept_output(int_of_word(a[0]))); }},
+    {"sys:$push_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { push_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
+    {"sys:$pop_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { pop_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
     {nullptr, nullptr},
 };
 """
+
+# ffi.gc(x, lib.NAME_free)
+GC = """    {"sys:$gc_%s", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
+        *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
+            snk_vm_%s(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(
+            pointer_from_word<ffi::CData*>(a[0]))); }},"""
 
 
 def read(build_file: pathlib.Path) -> tuple[str, str]:
@@ -130,6 +132,8 @@ def write(where: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
         else:
             result = f"*r = to_word(Int(static_cast<std::int64_t>({done})));"
         entries.append(f'    {{"sys:{name}", []([[maybe_unused]] std::uint64_t* a, std::uint32_t, std::uint64_t* r) {{ {checked}{result} }}}},')
+        if name.endswith("_free"):
+            entries.append(GC % (name, name))
     unit, natives = where / "system_unit.c", where / "system_natives.cpp"
     for path, text in ((unit, "/* written by runtime/vm/system.py from stdlib/snakehead_system_build.py: do not edit */\n"
                               "#define _GNU_SOURCE 1\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n"

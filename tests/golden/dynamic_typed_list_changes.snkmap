@@ -1,88 +1,125 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_changes.cppm dynamic_typed_list_changes.py
-21 6 class T:
-36 13 class I:
-56 47 l.extend(x for x in [n])
-g 135
-136 47 l.extend(x for x in [n])
-g 142
-143 47 l.extend(x for x in [n])
+32 6 class T:
+47 13 class I:
+69 47 l.extend(x for x in [n])
+168 25 def change(l, n):
+200 26 l[1:3] = [n]
+202 27 print(l)
+204 28 l[::2] = [n] * len(l[::2])
+211 29 print(l)
+213 30 l[len(l) :] = l
+216 31 print(l)
+217 32 l[0:0] = (n, n)
+220 33 l[-1:] = iter([n, n + 1])
+223 34 print(l)
+224 35 del l[::2]
+225 36 print(l)
+226 37 del l[1:2]
+228 38 del l[-1]
+229 39 print(l)
+230 40 l.insert(-100, n)
+231 41 l.insert(100, n)
+232 42 l.insert(-1, n)
+234 43 l.insert(I(), n)
+238 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+248 45 l.extend(l)
+249 46 l.extend((n, n))
+252 47 l.extend(x for x in [n])
+260 48 l.extend({n: 1})
+267 49 l += l
+268 50 l += (n,)
+270 51 print(l)
+272 52 tries(l.pop, 99)
+276 53 tries(l.pop, -99)
+280 54 tries(l.pop, "a")
+284 55 tries(l.insert, None, 1)
+287 56 l.clear()
+288 57 print(l)
+290 58 tries(l.pop)
+f 169 292 25 change
+294 25 def change(l, n):
+326 26 l[1:3] = [n]
+328 27 print(l)
+330 28 l[::2] = [n] * len(l[::2])
+337 29 print(l)
+339 30 l[len(l) :] = l
+342 31 print(l)
+343 32 l[0:0] = (n, n)
+346 33 l[-1:] = iter([n, n + 1])
+349 34 print(l)
+350 35 del l[::2]
+351 36 print(l)
+352 37 del l[1:2]
+354 38 del l[-1]
+355 39 print(l)
+356 40 l.insert(-100, n)
+357 41 l.insert(100, n)
+358 42 l.insert(-1, n)
+360 43 l.insert(I(), n)
+364 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+374 45 l.extend(l)
+375 46 l.extend((n, n))
+378 47 l.extend(x for x in [n])
+386 48 l.extend({n: 1})
+393 49 l += l
+394 50 l += (n,)
+395 51 print(l)
+397 52 tries(l.pop, 99)
+401 53 tries(l.pop, -99)
+405 54 tries(l.pop, "a")
+409 55 tries(l.insert, None, 1)
+412 56 l.clear()
+413 57 print(l)
+415 58 tries(l.pop)
+f 295 417 25 change
 file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
-21 7 def __init__(self):
-26 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
-28 9 self.fs: list[float] = [0.5, 1.5]
-29 10 self.ps: list[tuple[int, str]] = [(1, "a"), (2, "b"), (3, "c")]
-f 22 32 7 __init__
-50 14 def __index__(self):
-52 15 return 1
-81 47 l.extend(x for x in [n])
-c 75 104 47 _genexpr_47_12_gen
-c 108 146 47 _genexpr_47_12_gen
-206 18 def tries(f, *a):
-219 19 try:
-223 20 print(f(*a))
-l 220 243
-247 22 print(type(e).__name__, e)
-l 244 261
-262 19 try:
-f 207 263 18 tries
-265 47 l.extend(x for x in [n])
-f 266 271 47 _genexpr_47_12
-276 25 def change(l, n):
-308 26 l[1:3] = [n]
-312 27 print(l)
-317 28 l[::2] = [n] * len(l[::2])
-339 29 print(l)
-344 30 l[len(l) :] = l
-355 31 print(l)
-359 32 l[0:0] = (n, n)
-364 33 l[-1:] = iter([n, n + 1])
-377 34 print(l)
-381 35 del l[::2]
-385 36 print(l)
-389 37 del l[1:2]
-393 38 del l[-1]
-396 39 print(l)
-400 40 l.insert(-100, n)
-403 41 l.insert(100, n)
-406 42 l.insert(-1, n)
-409 43 l.insert(I(), n)
-413 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
-439 45 l.extend(l)
-441 46 l.extend((n, n))
-446 47 l.extend(x for x in [n])
-466 48 l.extend({n: 1})
-489 49 l += l
-491 50 l += (n,)
-496 51 print(l)
-501 52 tries(l.pop, 99)
-510 53 tries(l.pop, -99)
-519 54 tries(l.pop, "a")
-528 55 tries(l.insert, None, 1)
-536 56 l.clear()
-538 57 print(l)
-543 58 tries(l.pop)
-f 277 551 25 change
-554 61 def steps(l):
-561 62 l[::2] = [1]
-f 555 566 61 steps
-569 65 def ends(l):
-575 66 print(l.pop(), l)
-595 67 del l[0]
-602 68 print(l)
-606 69 l.clear()
-608 70 print(l)
-f 570 613 65 ends
-616 73 t = T()
-629 74 xs = t.xs
-631 75 change(t.xs, 7)
-640 76 change(t.fs, 2.5)
-648 77 print(t.xs is xs)
-651 78 t.xs.extend([1, 2, 3, 4])
-654 79 tries(steps, t.xs)
-g 656
-657 79 tries(steps, t.xs)
-672 80 ends(t.ps)
-674 81 print(t.ps, t.xs)
-f 617 678 1 <module>
-681 73 t = T()
+26 7 def __init__(self):
+30 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
+31 9 self.fs: list[float] = [0.5, 1.5]
+32 10 self.ps: list[tuple[int, str]] = [(1, "a"), (2, "b"), (3, "c")]
+f 27 35 7 __init__
+38 14 def __index__(self):
+40 15 return 1
+57 47 l.extend(x for x in [n])
+c 51 80 47 _genexpr_47_12_gen
+c 84 115 47 _genexpr_47_12_gen
+c 152 181 47 _genexpr_47_12_gen2
+c 185 216 47 _genexpr_47_12_gen2
+254 18 def tries(f, *a):
+260 19 try:
+262 20 print(f(*a))
+l 261 269
+271 22 print(type(e).__name__, e)
+l 270 273
+f 255 274 18 tries
+276 47 l.extend(x for x in [n])
+f 277 281 47 _genexpr_47_12
+f 284 288 47 _genexpr_47_12
+291 61 def steps(l):
+295 62 l[::2] = [1]
+f 292 297 61 steps
+300 65 def ends(l):
+305 66 print(l.pop(), l)
+309 67 del l[0]
+311 68 print(l)
+312 69 l.clear()
+313 70 print(l)
+f 301 314 65 ends
+317 73 t = T()
+326 74 xs = t.xs
+329 75 change(t.xs, 7)
+333 76 change(t.fs, 2.5)
+336 77 print(t.xs is xs)
+338 78 t.xs.extend([1, 2, 3, 4])
+340 79 tries(steps, t.xs)
+g 346
+347 79 tries(steps, t.xs)
+352 80 ends(t.ps)
+353 81 print(t.ps, t.xs)
+f 318 355 1 <module>
+359 73 t = T()
+g 478
+479 73 t = T()
+g 491
+492 73 t = T()
