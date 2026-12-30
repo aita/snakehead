@@ -7,7 +7,7 @@ shvm runs. The compiler, the VM and the JIT are as they were. It tries points 1 
 
 **Result.**
 - **On programs made for it the gain is large**: `objects` takes 2.4 ms in place of 25 with the JIT, and 8.5 in place of 56 interpreted.
-- **On 32 public benchmark programs it is 6 to 10%** (geometric mean). Eleven gain 5% or more, the best 1.5 times. Nearly all comes from the calls.
+- **On 32 public benchmark programs it is 6 to 10%** (geometric mean). Nine gain 5% or more, the best 1.5 times. Nearly all comes from the calls.
 - **Objects that need not be made hardly occur there**: one of the 14 programs of are-we-fast-yet, with hints, has 16 of 77; the others none or one.
 - **With functions that may raise it would be 12 to 19%.** That needs the VM to know the frames that are gone, for tracebacks.
 
@@ -77,7 +77,7 @@ A shared machine with 4 CPUs. The shvm is the one of `claude/05-trace-jit` with 
 
 - **The two do not add up yet.** Bounce takes 81 ms with the loop tier, and 109 when it is shrunk first: a function taken in loses its registers' types, by which the tiers and the JIT find a field's place. Keeping the
   types, or saying the class in the instruction, would be the first thing to mend.
-- **Tracing is not safe on whole programs**: Richards and Storage with hints are 0.77 to 0.79 times as fast as with the JIT alone.
+- **Tracing is not safe on whole programs**: Richards and Storage with hints are 0.77 times as fast as with the JIT alone.
 
 ## 3. How often there is something to do
 
@@ -98,7 +98,7 @@ What keeps a function out most often: it calls another that stays, a native, or 
 
 | | |
 |---|---|
-| random programs whose objects stay, are carried, met, stored into under two names, one in another | 1,360 the same, interpreted and compiled, 600 of them with the last version; 150 more on the mini collector |
+| random programs whose objects stay, are carried, met, stored into under two names, one in another | 1,400 the same, interpreted and compiled, 600 of them with the last version; 150 more on the mini collector |
 | 1,667 programs of the corpora | the same, tracebacks too; 3 more differ from themselves, 3 are not read (a class with reflection's facts) |
 | the public programs, which check their results | all right |
 | the prototype broken on purpose in five ways | four noticed; the fifth it refuses itself |
