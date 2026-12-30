@@ -50,6 +50,28 @@ pub op try_{name}(a: py::int, b: py::int) -> (py::int, i8) {{
 """ + whole(name, "py::int", "allocates")
 
 
+def fast(name: str, y: str) -> str:
+    """The same of ints that are known to be small."""
+    return f"""
+#[pure]
+pub op fast_{name}(a: py::int, b: py::int) -> (py::int, i8) {{
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    r, over = {name}_ovf(x, {y});
+    return reinterpret::<py::int>(r), over;
+}}
+"""
+
+
+def fast_compared(name: str, inst: str) -> str:
+    return f"""
+#[pure]
+pub op fast_{name}(a: py::int, b: py::int) -> i8 {{
+    {inst}(reinterpret::<i64>(a), reinterpret::<i64>(b))
+}}
+"""
+
+
 def of_bits(name: str) -> str:
     return f"""
 #[pure]
@@ -100,6 +122,15 @@ extern "C" {
     + of_bits("and")
     + of_bits("or")
     + of_bits("xor")
+    + fast("add", "y")
+    + fast("sub", "y")
+    + fast("mul", "ashr(y, 1)")
+    + fast_compared("eq", "eq")
+    + fast_compared("lt", "lt_s")
+    + """
+#[pure]
+pub op fast_to_f64(a: py::int) -> f64 { stof::<f64>(ashr(reinterpret::<i64>(a), 1)) }
+"""
     + compared("eq", "eq")
     + compared("lt", "lt_s")
     + """

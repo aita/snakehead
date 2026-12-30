@@ -6,6 +6,7 @@ time, the median of N rounds, in microseconds; and a sum over the code, to compa
 
 from __future__ import annotations
 
+import gc
 import sys
 import time
 
@@ -55,6 +56,7 @@ def main() -> None:
             words = line.split("\t")
             seen.setdefault(words[0], {})[int(words[1])] = words[2:]
     rounds = int(sys.argv[3])
+    gc.freeze()  # (what is there now stays)
     print("function, instructions, bytes: " + ", ".join(NAMES) + "; all; the first round", file=sys.stderr)
     for name in sys.argv[4:]:
         times: list[list[float]] = [[] for _ in NAMES]

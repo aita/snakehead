@@ -28,8 +28,9 @@ class Range:
     zeros: int = 0
 
 
-WIDEN = 3  # a value that grew so often grows to the next number the function speaks of
-END = 9  # ... and so often, to its type's last one
+WIDEN = 2  # a loop's parameter that grew so often grows to the next number the function speaks of
+STEP = 8  # ... each time one that is so many bits further on
+END = 5  # ... and so often, to its type's last one
 
 
 class Ranges:
@@ -47,19 +48,24 @@ class Ranges:
         self.grown = [0] * n
         self.is_int = [shapes.ints[t] for t in f.type]
         # what a branch says more of a value, in the blocks it alone leads to
-        self.about: dict[int, list[int]] = {}  # by value: places in the lists below
+        self.about = [-1] * n  # by value: a place in the lists below
+        self.also: list[int] = []  # the value's next; -1: it has no more
         self.where: list[int] = []  # the block, or -1: it is no longer so
         self.of: list[int] = []
         self.more_lo: list[int] = []
         self.more_hi: list[int] = []
         self.more_zeros: list[int] = []
         m = len(f.insts)
+        self.outs: list[list[int]] = [[] for _ in range(m)]  # by block: the edges it ends with
         self.told: list[list[int]] = [[] for _ in range(m)]  # by block: what was said on the way in
         self.taken = [False] * len(f.to)
         self.said_on: list[list[tuple[int, int, int, int]]] = [[] for _ in f.to]  # by edge
         self.into: list[list[int]] = [[] for _ in range(m)]
         self.dirty = [False] * m
         self.now = -1  # the block that is looked at
+        self.heads = False  # ... and whether parameters of a loop's head are
+        self.again = 1 << 30
+        self.next = 0  # in the order: nothing above it is dirty
         self.users: list[list[int]] = [[] for _ in range(n)]  # by value: the blocks that read it
         self.passed: list[list[int]] = [[] for _ in range(n)]  # ... and those that are given it for a parameter
         self.marks: list[int] = []  # numbers a loop may stop at
@@ -97,7 +103,9 @@ class Ranges:
                     self.note(v, b, self.users)
                     if f.what[v] == INT:
                         self.marks.append(self.lo[v])
-            for e in f.out(b):
+            out = f.out(b)
+            self.outs[b] = out
+            for e in out:
                 to = f.to[e]
                 self.into[to].append(e)
                 given = f.given[e]
@@ -162,10 +170,13 @@ class Ranges:
                 self.a = self.b = 0
             return
         lo, hi, z = self.lo[v], self.hi[v], self.zeros[v]
-        if v in self.about:
-            for k in self.about[v]:
+        k = self.about[v]
+        if k >= 0:
+            above, below = self.graph.above, self.graph.below
+            place = above[b]
+            while k >= 0:
                 at = self.where[k]
-                if at >= 0 and (at == b or self.graph.dominates(at, b)):
+                if at >= 0 and above[at] <= place < below[at]:
                     lo2 = self.more_lo[k]
                     hi2 = self.more_hi[k]
                     lo2 = lo if lo > lo2 else lo2
@@ -173,14 +184,22 @@ class Ranges:
                     if lo2 <= hi2:
                         lo, hi = lo2, hi2
                         z = max(z, self.more_zeros[k])
+                k = self.also[k]
         self.a, self.b, self.z = lo, hi, z
 
     def touch(self, v: int) -> None:
         for b in self.users[v]:
             if b != self.now:  # (it reads it below)
-                self.dirty[b] = True
+                self.look(b)
         for b in self.passed[v]:
-            self.dirty[b] = True
+            self.look(b)
+
+    def look(self, b: int) -> None:
+        """Block b is to be looked at again."""
+        self.dirty[b] = True
+        k = self.graph.rank[b]
+        if k < self.next and k < self.again:
+            self.again = k
 
     def grow(self, v: int, lo: int, hi: int, zeros: int) -> None:
         if not self.has[v]:
@@ -194,41 +213,46 @@ class Ranges:
         zeros = min(zeros, self.zeros[v])
         if lo == old_lo and hi == old_hi and zeros == self.zeros[v]:
             return
-        self.grown[v] += 1
-        n = self.grown[v]
+        n = 0
+        if self.heads:  # (what grows round a loop grows at its head)
+            self.grown[v] += 1
+            n = self.grown[v]
         if n > WIDEN:
             t = self.f.type[v]
+            far = STEP * (n - WIDEN - 1)
             if lo < old_lo:
                 least = self.least[t]
                 if n <= END:
+                    to = lo << far
                     for m in self.marks:
-                        if least < m <= lo:
+                        if least < m <= to:
                             least = m
                 lo = least
             if hi > old_hi:
                 most = self.most[t]
                 if n <= END:
+                    to = hi << far
                     for m in self.marks:
-                        if hi <= m < most:
+                        if to <= m < most:
                             most = m
                 hi = most
         self.lo[v], self.hi[v], self.zeros[v] = lo, hi, zeros
         self.touch(v)
 
     def run(self) -> None:
-        """Looks at each block that is reached and of which something changed, down the order, until there is none. Facts only grow, and
-        each a few times."""
+        """Looks at each block that is reached and of which something changed, the first in the order first, until there is none: so a loop is
+        done with before what comes behind it. Facts only grow, and at a loop's head each a few times."""
         order = self.graph.order
         self.dirty[0] = True
-        again = True
-        while again:
-            again = False
-            for b in order:
-                if self.dirty[b]:
-                    self.dirty[b] = False
-                    if b == 0 or any([self.taken[e] for e in self.into[b]]):
-                        self.block(b)
-                        again = True
+        while self.next < len(order):
+            b = order[self.next]
+            self.next += 1
+            if self.dirty[b]:
+                self.dirty[b] = False
+                if b == 0 or any([self.taken[e] for e in self.into[b]]):
+                    self.block(b)
+            if self.next == len(order) and self.again < self.next:
+                self.next, self.again = self.again, len(order)
 
     def block(self, b: int) -> None:
         f = self.f
@@ -236,6 +260,7 @@ class Ranges:
         takes = f.takes[b]
         ways = [e for e in self.into[b] if self.taken[e]]
         self.learn(b, self.said_on[ways[0]] if len(ways) == 1 else [])
+        self.heads = any([self.graph.back_edge(f.source[e], b) for e in ways]) if takes else False
         for k in range(len(takes)):
             p = takes[k]
             if self.is_int[p]:
@@ -246,6 +271,7 @@ class Ranges:
                         if w == v:
                             self.a, self.b, self.z = max(self.a, lo), min(self.b, hi), max(self.z, z)
                     self.grow(p, self.a, self.b, self.z)
+        self.heads = False
         for n in f.insts[b]:
             r = f.first[n]
             if r >= 0:
@@ -255,10 +281,10 @@ class Ranges:
             to = f.to[e]
             if not self.taken[e]:
                 self.taken[e] = True
-                self.dirty[to] = True
+                self.look(to)
             if said != self.said_on[e]:
                 self.said_on[e] = said
-                self.dirty[to] = True
+                self.look(to)
 
     def learn(self, b: int, said: list[tuple[int, int, int, int]]) -> None:
         """What holds in block b and in those it dominates is this, and nothing it was told before."""
@@ -274,9 +300,7 @@ class Ranges:
                 return
         for k in old:
             self.where[k] = -1
-            v = self.of[k]
-            self.about[v].remove(k)
-            self.touch(v)
+            self.touch(self.of[k])
         new: list[int] = []
         for v, lo, hi, z in said:
             k = len(self.where)
@@ -285,9 +309,8 @@ class Ranges:
             self.more_lo.append(lo)
             self.more_hi.append(hi)
             self.more_zeros.append(z)
-            if v not in self.about:
-                self.about[v] = []
-            self.about[v].append(k)
+            self.also.append(self.about[v])
+            self.about[v] = k
             new.append(k)
             self.touch(v)
         self.told[b] = new
@@ -297,7 +320,7 @@ class Ranges:
         f = self.f
         last = f.last(b)
         sh = f.shapes.all[f.shape[last]]
-        out = f.out(b)
+        out = self.outs[b]
         if sh.kind == BRIF:
             self.fact(f.args[last][0], b)
             if self.a == 0 and self.b == 0:
@@ -486,17 +509,17 @@ class Ranges:
                         args[k] = self.one(args[k], b)
                 if sh.kind == SELECT and f.what[args[0]] == INT:
                     f.same[f.first[n]] = args[1 if f.num[args[0]] else 2]
-            for e in f.out(b):
+            for e in self.outs[b]:
                 given = f.given[e]
                 for k in range(len(given)):
                     if f.what[given[k]] == MADE:
                         given[k] = self.one(given[k], b)
-            if len(ways) == 1 and len(f.out(b)) > 1:
+            if len(ways) == 1 and len(self.outs[b]) > 1:
                 last = f.last(b)
                 f.shape[last] = f.shapes.br
                 f.args[last] = []
                 f.edges[last] = ways[0]
-        f.graph()
+        f.drop_unreached()
 
 
 def compare(pred: int, lo: int, hi: int, lo2: int, hi2: int) -> int:

@@ -72,7 +72,7 @@ def skip_empty(f: Flat) -> None:
                 f.to[e] = f.to[on]
                 f.given[e] = list(f.given[on])
                 to = f.to[e]
-    f.graph()
+    f.drop_unreached()
 
 
 def join_blocks(f: Flat) -> None:

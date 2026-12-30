@@ -98,7 +98,7 @@ GIVES = [UNSET] * 256
 for code in [LOADB, NOT, DIN, CMPIF, ANYIS, *range(EQI, GEF + 1)]:
     GIVES[code] = K_BOOL
 for code in [LOADI, LLEN, DLEN, STRLEN, NEGI, INVI, FORLT, FORGT, ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR, LGETI]:
-    GIVES[code] = K_INT
+    GIVES[code] = K_SMALL
 for code in [NEGF, I2F, LGETF, *range(ADDF, DIVF + 1)]:
     GIVES[code] = K_FLOAT
 GIVES[LGETB], GIVES[LOADNIL], GIVES[NEWLIST], GIVES[NEWDICT] = K_BOOL, K_NONE, K_OBJECT, K_OBJECT
@@ -148,6 +148,7 @@ class Front(Code):
         self.exits: list[Exit] = []
         self.exit = -1  # of the instruction at hand
         self.left: dict[int, list[int]] = {}  # by pc: the parameters of the general form from there
+        self.int = K_INT  # what an int is that an operation gives: in the guarded form a small one
         self.f_ = Flat(kinds.kit, func.name if entry < 0 or guarded else f"{func.name}${entry}")
         self.f_.plain = named
         self.named = named
@@ -265,6 +266,8 @@ class Front(Code):
     def joined(self, a: int, b: int, plain: int) -> int:
         if a == b:
             return a
+        if a <= K_INT and b <= K_INT:
+            return K_INT
         if plain == K_ANY:
             return K_ANY
         ref = self.k.ref
@@ -291,7 +294,7 @@ class Front(Code):
             if given == K_OBJECT:
                 self.set(a, given)
             else:
-                self.regs[a] = given
+                self.regs[a] = given if given != K_SMALL or op == LGETI else self.int
         elif op == MOV:
             if self.regs[b] == UNSET:
                 self.regs[a] = UNSET
@@ -300,12 +303,13 @@ class Front(Code):
         elif op == LOADK:
             if k in self.image.raw:
                 if self.wants_any(pc):
-                    self.regs[a] = self.inside(self.image.raw[k])[0] if self.guarded else K_ANY
+                    held = self.inside(self.image.raw[k])[0] if self.guarded else K_ANY
+                    self.regs[a] = self.int if held == K_INT else held
                 else:
                     self.regs[a] = K_FLOAT
             else:
                 x = self.image.constants[k]
-                self.regs[a] = K_FLOAT if isinstance(x, float) else K_INT if isinstance(x, int) else K_STR
+                self.regs[a] = K_FLOAT if isinstance(x, float) else self.int if isinstance(x, int) else K_STR
         elif op == CALL:
             self.set(a, self.k.at(self.callee(pc).result))
         elif op == CALLN:
@@ -337,7 +341,7 @@ class Front(Code):
                 raise Refused(f"the dynamic operation {what}")
             if what == D_LEN:
                 self.refine(pc, 0, b)
-            self.regs[a] = K_INT if what == D_LEN else K_ANY
+            self.regs[a] = K_ANY if what != D_LEN else self.int if self.get(b) != K_ANY else K_INT
         elif op == DYN2:
             self.refine(pc, 0, b)
             self.refine(pc, 1, c)
@@ -373,14 +377,14 @@ class Front(Code):
         """The type of what a dynamic operation gives; an Any but where both operands are known."""
         if D_EQ <= what <= D_GE:
             return K_BOOL
-        both = x == K_INT and y == K_INT
+        both = x <= K_INT and y <= K_INT
         if self.numbers(x, y):
             if what <= D_MUL:
-                return K_INT if both else K_FLOAT
+                return self.int if both else K_FLOAT
             if what == D_TRUEDIV:
                 return K_FLOAT
             if both and (what == D_FLOORDIV or what == D_MOD):
-                return K_INT
+                return self.int
         return K_ANY
 
     def numbers(self, x: int, y: int) -> bool:
@@ -393,7 +397,7 @@ class Front(Code):
         kinds = self.seen[4 * pc + which]
         if len(kinds) != 1:
             return K_ANY
-        return K_ANYS if kinds[0] == "list" else K_INT if kinds[0] == "int" else K_FLOAT if kinds[0] == "float" else K_ANY
+        return K_ANYS if kinds[0] == "list" else K_SMALL if kinds[0] == "int" else K_FLOAT if kinds[0] == "float" else K_ANY
 
     def refine(self, pc: int, which: int, r: int) -> None:
         if self.get(r) == K_ANY:
@@ -410,7 +414,7 @@ class Front(Code):
         want = self.expected(pc, which)
         if want == K_ANY:
             return t
-        name = "py::any::try_object<list>" if want == K_ANYS else "py::any::try_int" if want == K_INT else "py::any::try_float"
+        name = "py::any::try_object<list>" if want == K_ANYS else "py::any::try_int" if want == K_SMALL else "py::any::try_float"
         out = self.tested(name, [x])[0]
         self.regs[r] = want
         self.env[r] = out
@@ -422,7 +426,7 @@ class Front(Code):
             if self.mir(t) != self.mir(to):
                 raise Refused("a value of another type than is wanted")
             return x
-        name = "int" if t == K_INT else "float" if t == K_FLOAT else "bool" if t == K_BOOL else "object"
+        name = "int" if t <= K_INT else "float" if t == K_FLOAT else "bool" if t == K_BOOL else "object"
         return self.op(f"py::any::of_{name}", [x])[0]
 
     def have(self, r: int) -> int:
@@ -473,6 +477,8 @@ class Front(Code):
         """An int or a float as a float; `exact`: for a comparison."""
         if t == K_FLOAT:
             return x
+        if t == K_SMALL and not exact:
+            return self.op("py::int::fast_to_f64", [x])[0]
         return self.tested("py::int::try_exact" if exact else "py::int::try_to_f64", [x])[0]
 
     def two(self, pc: int, b: int, c: int) -> int:
@@ -485,21 +491,22 @@ class Front(Code):
         if b == c:
             t, x = u, y
         if self.numbers(t, u):
-            both = t == K_INT and u == K_INT
+            both = t <= K_INT and u <= K_INT
+            small = t == K_SMALL and u == K_SMALL
             if D_EQ <= what <= D_GE:
                 if both:
-                    return self.compared(what - D_EQ, x, y, False)
+                    return self.compared(what - D_EQ, x, y, False, small)
                 p = self.number(t, x, True)
                 return self.compared(what - D_EQ, p, self.number(u, y, True), True)
             if both and what in DYNAMIC_WORDS:
-                return self.tried("py::int::" + DYNAMIC_WORDS[what], [x, y])
+                return self.tried("py::int::" + DYNAMIC_WORDS[what], [x, y], small and what <= D_MUL)
             if what <= D_MUL:
                 p = self.number(t, x, False)
                 return self.core("fadd" if what == D_ADD else "fsub" if what == D_SUB else "fmul", [p, self.number(u, y, False)])
             if what == D_TRUEDIV:  # (of two ints too: rounded once, as both are exact)
                 p = self.number(t, x, both)
                 return self.checked("py::float::div", [p, self.number(u, y, both)])
-        if what == D_ITEM and self.k.all[t][0] == im.LIST and u == K_INT:
+        if what == D_ITEM and self.k.all[t][0] == im.LIST and u <= K_INT:
             return self.op("py::list::get<any>", [x, self.item(x, y)])[0]
         x, y = self.convert(x, t, K_ANY), self.convert(y, u, K_ANY)
         if D_EQ <= what <= D_GE:
@@ -728,10 +735,12 @@ class Front(Code):
         _, on = self.b.branch(failed, way.block, [], -1, [])
         self.b.enter([on] if on >= 0 else [], [], 0)
 
-    def tried(self, name: str, args: list[int]) -> int:
-        """An op of ints with one result; the guarded form has only its usual case."""
+    def tried(self, name: str, args: list[int], small: bool = False) -> int:
+        """An op of ints with one result; the guarded form has only its usual case. `small`: they are known to be small ints."""
         if self.guarded:
             home, _, word = name.rpartition("::")
+            if small:
+                return self.tested(f"{home}::fast_{word}", args)[0]
             return self.tested(f"{home}::try_{word}", args)[0]
         return self.op(name, args)[0]
 
@@ -768,7 +777,7 @@ class Front(Code):
         m = self.b
         m.at = 0
         for x in self.exits:
-            if not x.used or r.graph.rank[x.block] < 0 or x.block not in m.order:
+            if not x.used or x.block not in m.order:
                 continue
             held = m.args[m.insts[x.block].pop()]
             m.here = x.block
@@ -776,7 +785,7 @@ class Front(Code):
             args: list[int] = []
             for i in range(len(held)):
                 v, t, to = held[i], x.kinds[i], plain[x.regs[i]]
-                if t == K_INT and to == K_ANY and m.what[v] == MADE:
+                if t <= K_INT and to == K_ANY and m.what[v] == MADE:
                     r.fact(v, x.block)
                     if r.z and -(1 << 48) <= r.a and r.b < 1 << 48:
                         args.append(self.op("py::any::of_small", [v])[0])
@@ -865,13 +874,16 @@ class Front(Code):
         self.note(yes, i, e)
         self.note(no, j, f)
 
-    def compared(self, which: int, x: int, y: int, floats: bool) -> int:
+    def compared(self, which: int, x: int, y: int, floats: bool, small: bool = False) -> int:
         """`x op y`, op by its place in CONDITIONS."""
         if floats:
             return self.core(FLOAT_CONDITIONS[which], [x, y])
         if which == 4 or which == 3:  # gt, le
             x, y = y, x
-        c = self.tried("py::int::eq" if which < 2 else "py::int::lt", [x, y])
+        if small:
+            c = self.op("py::int::fast_eq" if which < 2 else "py::int::fast_lt", [x, y])[0]
+        else:
+            c = self.tried("py::int::eq" if which < 2 else "py::int::lt", [x, y])
         if which == 1 or which == 3 or which == 5:
             return self.core("not", [c, self.b.number(T_I8, 0)])
         return c
@@ -896,7 +908,7 @@ class Front(Code):
                 out = self.core("reinterpret any", [out]) if self.named else out
             elif k in self.image.raw:
                 held, n = self.inside(self.image.raw[k]) if self.guarded and self.wants_any(pc) else (K_FLOAT, self.image.raw[k])
-                out = self.small(n) if held == K_INT else m.constant(FLOAT, T_F64, n)
+                out = self.small(n) if held <= K_INT else m.constant(FLOAT, T_F64, n)
             else:
                 x = self.image.constants[k]
                 if isinstance(x, float):
@@ -912,9 +924,9 @@ class Front(Code):
         elif ADDI <= op <= BXOR and op != POWI:
             name = "py::int::" + INT_WORDS[op]
             args = [self.read(b, K.int), self.read(c, K.int)]
-            out = self.checked(name, args) if op == FDIVI or op == MODI else self.tried(name, args)
+            out = self.checked(name, args) if op == FDIVI or op == MODI else self.tried(name, args, op <= MULI and self.small_ones(b, c))
         elif op == NEGI or op == INVI:  # 0 - x, and -1 - x
-            out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, K.int)])
+            out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, K.int)], self.small_ones(b, b))
         elif ADDF <= op <= MULF:
             out = self.core("fadd" if op == ADDF else "fsub" if op == SUBF else "fmul", [self.read(b, T_F64), self.read(c, T_F64)])
         elif op == DIVF:
@@ -922,9 +934,12 @@ class Front(Code):
         elif op == NEGF:
             out = self.core("fneg", [self.read(b, T_F64)])
         elif op == I2F:
-            out = self.checked("py::int::to_f64", [self.read(b, K.int)])
+            if self.regs[b] == K_SMALL:
+                out = self.op("py::int::fast_to_f64", [self.read(b, K.int)])[0]
+            else:
+                out = self.checked("py::int::to_f64", [self.read(b, K.int)])
         elif EQI <= op <= GEI:
-            out = self.compared(op - EQI, self.read(b, K.int), self.read(c, K.int), False)
+            out = self.compared(op - EQI, self.read(b, K.int), self.read(c, K.int), False, self.small_ones(b, c))
         elif EQF <= op <= GEF:
             out = self.compared(op - EQF, self.read(b, T_F64), self.read(c, T_F64), True)
         elif op == NOT:
@@ -940,11 +955,11 @@ class Front(Code):
         elif JFEQI <= op <= JFGEF:
             floats = op >= JFEQF
             kind = T_F64 if floats else K.int
-            test = self.compared(op - (JFEQF if floats else JFEQI), self.read(a, kind), self.read(b, kind), floats)
+            test = self.compared(op - (JFEQF if floats else JFEQI), self.read(a, kind), self.read(b, kind), floats, self.small_ones(a, b))
             self.branch(test, nxt, self.jump(pc))
         elif op == FORLT or op == FORGT:
-            i = self.tried("py::int::add", [self.read(a, K.int), self.read(c, K.int)])
-            test = self.compared(2 if op == FORLT else 4, i, self.read(b, K.int), False)
+            i = self.tried("py::int::add", [self.read(a, K.int), self.read(c, K.int)], self.small_ones(a, c))
+            test = self.compared(2 if op == FORLT else 4, i, self.read(b, K.int), False, self.small_ones(b, b))
             self.env[a] = i
             self.branch(test, self.jump(pc), nxt)
             return
@@ -967,7 +982,7 @@ class Front(Code):
             types = []
             for j in range(b):
                 held = self.get(a + j)
-                to = K_ANY if passed(native.params, j) == "a" and held != K_INT and held != K_BOOL else held
+                to = K_ANY if passed(native.params, j) == "a" and held > K_INT and held != K_BOOL else held
                 args.append(self.value(a + j, to))
                 types.append(K.ref if to == K_NONE else self.mir(to))
             nothing = self.regs_after[a] == K_NONE
@@ -1038,10 +1053,10 @@ class Front(Code):
             t = self.opened(pc, 0, b)
             to2 = self.regs_after[a]
             if t == K_ANY:
-                if to2 != K_INT and to2 != K_FLOAT:
+                if to2 > K_FLOAT:
                     raise Refused("an Any as another type")
-                out = self.op("py::any::to_int" if to2 == K_INT else "py::any::to_float", [self.env[b]], self.raised)[0]
-            elif t == to2:
+                out = self.op("py::any::to_int" if to2 <= K_INT else "py::any::to_float", [self.env[b]], self.raised)[0]
+            elif t == to2 or t == K_SMALL and to2 == K_INT:
                 out = self.env[b]
             else:  # (it raises, or an int is taken for a float: as the general form does it)
                 self.guard(m.number(T_I8, 1))
@@ -1115,6 +1130,9 @@ class Front(Code):
         if WRITES[op]:
             self.env[a] = out
 
+    def small_ones(self, a: int, b: int) -> bool:
+        return self.regs[a] == K_SMALL and self.regs[b] == K_SMALL
+
     def held(self, r: int) -> int:
         """MIR's type of what register r holds."""
         t = self.get(r)
@@ -1147,6 +1165,10 @@ class Front(Code):
             self.guarded = False
             self.types()
             self.guarded = True
+            self.int = K_SMALL
+            for r in range(len(first)):  # (it is tested where the function begins)
+                if first[r] != UNSET and self.k.mir[first[r]] == k.int and self.live[0] >> r & 1:
+                    first[r] = K_SMALL
             self.regs = list(first)
         self.types()
         m = self.b
@@ -1167,7 +1189,7 @@ class Front(Code):
         if self.guarded:  # (a loop then asks no more whether its bound is small)
             self.regs = list(first)
             for r in range(len(first)):
-                if first[r] != UNSET and self.mir(first[r]) == k.int and self.live[0] >> r & 1:
+                if first[r] == K_SMALL:
                     self.tested("py::int::large", [self.env[r]])
         self.regs = self.regs_after = list(first)
         self.go(self.entry)
@@ -1200,7 +1222,7 @@ class Front(Code):
             if t != K_NONE:
                 zeros.append(self.zero(self.mir(t)))
             m.give(zeros + [m.number(T_I8, 1)])
-        m.graph()
+        m.drop_unreached()
         reduce_params(m)
         return m
 

@@ -10,7 +10,9 @@ from snkpy import image as im
 from snkpy.image import Image
 
 UNSET = -1  # nothing
-K_INT, K_FLOAT, K_BOOL, K_NONE, K_ANY, K_OBJECT, K_CLASH, K_STR, K_ANYS = range(9)
+# (K_SMALL: an int that is known to be a small one; only the guarded form has it)
+K_SMALL, K_INT, K_FLOAT, K_BOOL, K_NONE, K_ANY, K_OBJECT, K_CLASH, K_STR, K_ANYS = range(10)
+SMALL = [-3]
 REFERENCES = [im.STR, im.LIST, im.DICT, im.CLASS, im.TUPLE, 10, 11, 12, 14, 16, 20]
 OBJECT = [-1]  # a reference, of what is not known
 CLASH = [-2]  # it depends on the way here, so nothing may read it
@@ -33,8 +35,9 @@ class Kinds:
         self.ref = self.kit.type(table.types["py::ref"])
         self.any = self.kit.type(table.types["py::any"])
         anys = image.types.index(T_ANY) if T_ANY in image.types else -1
-        for t in [[im.INT], [im.FLOAT], [im.BOOL], [im.NONE], T_ANY, OBJECT, CLASH, [im.STR], [im.LIST, anys, 0]]:
+        for t in [SMALL, [im.INT], [im.FLOAT], [im.BOOL], [im.NONE], T_ANY, OBJECT, CLASH, [im.STR], [im.LIST, anys, 0]]:
             self.of(t)
+        self.all[K_SMALL] = self.all[K_INT]
         self.typed = [self.of(t) for t in image.types]
 
     def of(self, t: list[int]) -> int:
@@ -54,7 +57,7 @@ class Kinds:
 
     def made_of(self, t: list[int]) -> int:
         tag = t[0]
-        if tag == im.INT or tag == 15:  # (an Enum's member: its place)
+        if tag == im.INT or tag == 15 or t == SMALL:  # (an Enum's member: its place)
             return self.int
         if tag == im.FLOAT:
             return T_F64

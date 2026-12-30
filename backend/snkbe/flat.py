@@ -15,7 +15,7 @@ from its `Template`: a branch in it that is decided is not made, nor a block wit
 from __future__ import annotations
 
 from snkbe.bits import bits_float, float_bits, wrap
-from snkbe.cfg import Graph
+from snkbe.cfg import Graph, reach
 from snkbe.expand import ERASE, EXPAND, Linker
 from snkbe.ir import Block, FloatConst, Function, Inst, IntConst, Module, Operand, Sym, Target, Value, type_of
 from snkbe.layout import DataLayout, MirError, Struct
@@ -401,12 +401,20 @@ class Flat:
             return [e, e + 1]
         return list(range(e, e + 1 + len(self.shapes.all[self.shape[n]].inst.cases)))
 
+    def targets(self) -> list[list[int]]:
+        out: list[list[int]] = [[] for _ in self.insts]
+        for b in self.order:
+            out[b] = [self.to[e] for e in self.out(b)]
+        return out
+
+    def drop_unreached(self) -> None:
+        """Takes the blocks out of the order that no path leads to, and puts the others in reverse postorder."""
+        self.order = reach(self.targets(), 0, [False] * len(self.insts))
+        self.order.reverse()
+
     def graph(self) -> Graph:
         """The flow graph; the entry is block 0, and the order is set to the graph's."""
-        targets: list[list[int]] = [[] for _ in self.insts]
-        for b in self.order:
-            targets[b] = [self.to[e] for e in self.out(b)]
-        g = Graph(targets)
+        g = Graph(self.targets())
         self.order = g.order
         return g
 

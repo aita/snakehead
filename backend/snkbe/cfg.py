@@ -29,15 +29,28 @@ class Graph:
         self.rank = [-1] * n  # a block's place in the order; -1: not reached
         self.preds: list[list[int]] = [[] for _ in range(n)]
         self.idom = [-1] * n  # the immediate dominator; the entry's is itself
-        self.depth = [0] * n
+        # by block: its place in a walk of the dominators' tree from above, and that behind all it dominates
+        self.above = [0] * n
+        self.below = [0] * n
         for i in range(len(self.order)):
             self.rank[self.order[i]] = i
         for i in self.order:
             for j in self.succs[i]:
                 self.preds[j].append(i)
         self.find_dominators()
-        for i in self.order[1:]:
-            self.depth[i] = self.depth[self.idom[i]] + 1
+        for i in reversed(self.order):
+            self.below[i] += 1
+            if i:
+                self.below[self.idom[i]] += self.below[i]
+        free = [1] * n  # the next place in the walk below a block
+        for i in self.order:
+            if i:
+                up = self.idom[i]
+                self.above[i] = free[up]
+                free[up] += self.below[i]
+                free[i] = self.above[i] + 1
+        for i in self.order:
+            self.below[i] += self.above[i]
 
     def find_dominators(self) -> None:
         """Cooper, Harvey and Kennedy's."""
@@ -65,9 +78,7 @@ class Graph:
                     changed = True
 
     def dominates(self, a: int, b: int) -> bool:
-        while self.depth[b] > self.depth[a]:
-            b = self.idom[b]
-        return a == b
+        return self.above[a] <= self.above[b] < self.below[a]
 
     def back_edge(self, source: int, to: int) -> bool:
         """Whether the edge goes against the order."""
