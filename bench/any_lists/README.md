@@ -1,0 +1,9 @@
+# Lists of `Any` that hold one kind
+
+What [docs/design/any-lists.md](../../docs/design/any-lists.md) measured. Each program prints nanoseconds an item, the fastest of five.
+
+- `kernels.py`: loops and built-ins over `list[Any]` and `dict[str, Any]`; `typed.py`: the same with the types written.
+  `snakehead build kernels.py --release -o DIR`, or `snakehead vm kernels.py -o k.shbc` and `build/vm/shvm k.shbc`.
+- `near.py`: lists of one kind but for one item.
+- `random_loops.py SEED COUNT`: a program of random loops, to compare with CPython 3.14.
+- `designs.inc`: the three designs by hand, in C++ on the runtime's lists: included in a program's generated C++, its `designs::run()` called.

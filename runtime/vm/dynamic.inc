@@ -3111,6 +3111,69 @@ constexpr snakehead::dyn::ArrayHost array_host{
     },
     [](const snakehead::Any& a, const snakehead::Any& b) { return any_eq(from_any(a), from_any(b)); }};
 
+// A plain list of Anys, neither lent nor by reference, that has items: null for anything else
+inline const ListObject<Word>* plain_items(Word v)
+{
+    if (any_kind(v) != A_OBJ || v.p->type != &ListObject<Word>::gc_type)
+        return nullptr;
+    const auto* o = static_cast<const ListObject<Word>*>(v.p);
+    return o->items.size() == 0 ? nullptr : o;
+}
+// The sum of a list of 48-bit ints alone, or of floats alone (dynamic.cpp's sum_plain); false: nothing was done
+bool sum_plain(Word of, Word start, Word& out)
+{
+    const auto* o = plain_items(of);
+    if (o == nullptr)
+        return false;
+    const Word* p = o->items.begin();
+    const Word* const end = p + o->items.size();
+    if (anyw::is_int48(*p) && anyw::is_int48(start)) {
+        std::int64_t t = static_cast<std::int64_t>(start.u << 16) >> 16;
+        for (; p != end; ++p) {
+            if (!anyw::is_int48(*p) || __builtin_add_overflow(t, static_cast<std::int64_t>(p->u << 16) >> 16, &t)) [[unlikely]]
+                return false;
+        }
+        if (t < anyw::int_min || t > anyw::int_max)
+            return false;
+        out = box_int(Int(t));
+        return true;
+    }
+    if (!anyw::is_float(*p) || !(anyw::is_float(start) || (anyw::is_int48(start) && (start.u & anyw::payload) == 0)))
+        return false;
+    snakehead::dyn::FloatSum floats;
+    floats.high = anyw::is_float(start) ? any_float(start) : 0.0 + any_float(*p++);
+    for (; p != end; ++p) {
+        if (!anyw::is_float(*p)) [[unlikely]]
+            return false;
+        floats.add(any_float(*p));
+    }
+    out = box_float(floats.value());
+    return true;
+}
+// The least (or the greatest) of a list of 48-bit ints alone, or of floats alone: the first of those that are equal
+bool most_plain(Word of, bool least, Word& out)
+{
+    const auto* o = plain_items(of);
+    if (o == nullptr)
+        return false;
+    const Word* p = o->items.begin();
+    const Word* const end = p + o->items.size();
+    Word best = *p;
+    const auto walk = [&](auto fits, auto value) {
+        for (; p != end; ++p) {
+            if (!fits(*p)) [[unlikely]]
+                return false;
+            if (least ? value(*p) < value(best) : value(*p) > value(best))
+                best = *p;
+        }
+        out = best;
+        return true;
+    };
+    if (anyw::is_int48(best))
+        return walk([](Word w) { return anyw::is_int48(w); }, [](Word w) { return static_cast<std::int64_t>(w.u << 16); });
+    return anyw::is_float(best) && walk([](Word w) { return anyw::is_float(w); }, [](Word w) { return any_float(w); });
+}
+
 bool dyn_contains(Word c, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(c), defer_truth(DOp::Contains, {x, c}))
@@ -6726,6 +6789,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("sum() can't sum strings [use ''.join(seq) instead]"), Word();
         if (is_bytes_w(acc))
             return throw_text<TypeError>(std::string("sum() can't sum ") + any_tp_name(acc) + " [use b''.join(seq) instead]"), Word();
+        if (Word r; sum_plain(x[0], acc, r))
+            return r;
         auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         if (raised())
             return Word();
@@ -6765,6 +6830,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         list<Word> args;
         for (std::uint32_t i = 0; i < npos; i++)
             args.append(x[i]);
+        if (Word r; npos == 1 && any_kind(kw("key", wp(nullptr))) == A_NONE && most_plain(x[0], name == "min", r))
+            return r;
         auto* it = static_cast<DynIter*>(dyn_iter(npos == 1 ? x[0] : wp(args.object()), true).p);
         if (raised())
             return Word();

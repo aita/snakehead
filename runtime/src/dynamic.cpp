@@ -7121,6 +7121,35 @@ bool least_int(const Any& of, bool least, Any& out)
     return true;
 }
 
+// The sum of a list or a tuple whose items are small ints alone, or floats alone; false: it has another value, or none, or the sum
+// is no small int (nothing was done: the way that asks each value adds them again)
+bool sum_plain(const ListObject<Any>* of, const Any& start, Any& out)
+{
+    const Any* p = of->items.begin();
+    const Any* const end = p + of->items.size();
+    if (p == end)
+        return false;
+    if (std::int64_t t; p->type() == &int_type && quick_small(start, t)) {
+        for (std::int64_t v; p != end; ++p)
+            if (!quick_small(*p, v) || !snakehead::quick_add(t, v, t)) [[unlikely]]
+                return false;
+        out = Any::of_int(Int(t));
+        return true;
+    }
+    double first;   // (0, sum()'s own start, or a float)
+    if (p->type() != &float_type || !quick_real(start, first))
+        return false;
+    FloatSum floats;
+    floats.high = start.type() == &float_type ? first : first + (p++)->float_value();
+    for (; p != end; ++p) {
+        if (p->type() != &float_type) [[unlikely]]
+            return false;
+        floats.add(p->float_value());
+    }
+    out = Any::of_float(floats.value());
+    return true;
+}
+
 // isinstance(x, T) of a built-in T, by its name (tuple, object, range, set ...; "<sequence>": what a sequence pattern takes)
 bool is_builtin_instance(const Any& x, std::string_view t)
 {
@@ -7577,6 +7606,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
+        if (Any r; items_here(x[0]) && sum_plain(items_in(x[0]), acc, r))
+            return r;
         const bool polls = std::exchange(above_rooted, false);
         // (a list that another thread may change, as it is at one moment: T7)
         const Any it = is_list(x[0]) && !is_field_list(x[0]) ? make_iter(list_any(list_of(x[0]).stable())) : make_iter(x[0]);
@@ -10091,6 +10122,8 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
 
 int quick_same(Any a, Any b)
 {
+    if (a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor) [[likely]]
+        return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view();
     const auto plain = [](const Any& x) {
         return x.is_none() || x.type() == &bool_type || x.type() == &StrObject::descriptor || (x.type() == &int_type && x.int_value().is_small()) || x.type() == &float_type;
     };
@@ -10255,6 +10288,8 @@ Any floordiv(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() != Int(0))
         return Any::of_int(snakehead::floordiv(a.int_value(), b.int_value()));
+    if (double x, y; quick_floats(a, b, x, y) && y != 0.0)
+        return Any::of_float(snakehead::floordiv(x, y));
     return arith(Op::FloorDiv, a, b);
 }
 // format % args of %s, %d and %% alone, with strs and small ints: false for any other (percent() then says what is wrong)
@@ -10310,6 +10345,8 @@ Any mod(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() != Int(0))
         return Any::of_int(a.int_value() % b.int_value());
+    if (double x, y; quick_floats(a, b, x, y) && y != 0.0)
+        return Any::of_float(snakehead::mod(x, y));
     if (Any r; a.type() == &StrObject::descriptor && plain_percent(a, b, r))
         return settled(r);
     return arith(Op::Mod, a, b);
