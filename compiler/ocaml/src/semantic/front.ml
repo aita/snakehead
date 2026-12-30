@@ -3513,11 +3513,18 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         once_more ();
         go false
       end else
-      if !hints_wait && !Flow.solved then begin
-        hints_wait := false;
-        if !Dynamic.why then
-          List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%s:%d:%d: not an ordinary program: %s" f l.line (l.col + 1) m)) (List.rev !Anys.failures);
-        if not (Flow.worth ()) then raise Turned_gave_up;
+      (* (where the solver has few hints the present order goes on from here: its first load is this one) *)
+      let turned = !hints_wait && !Flow.solved && begin
+          hints_wait := false;
+          if !Dynamic.why then
+            List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%s:%d:%d: not an ordinary program: %s" f l.line (l.col + 1) m)) (List.rev !Anys.failures);
+          Flow.worth () || begin
+            if Apart.any () then raise Turned_gave_up;
+            Flow.gave_up := true;
+            false
+          end
+        end in
+      if turned then begin
         Flow.all_names := true; Anys.flow_first := true;
         (* (it reads a name that is not there, which only dynamic code may) *)
         if !absent_ended then Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
@@ -4165,6 +4172,7 @@ and load_program_once ~first ~again ~project source : program =
 let load_program ?(project : Project.t = Project.empty) source : program =
   let ids = !next_id, !next_site, Context.pctx.var_count in
   let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
+  let load_program ~project source = Flow.gave_up := false; load_program ~project source in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
   let p = as_written () in

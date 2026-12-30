@@ -374,7 +374,8 @@ the marker as without, which SPEC.md 3.2 says and `tests/marker_test.py` holds. 
 pass, nothing of it is kept, and in the next one every name for which the solver has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
 hinted name that an error or an `Any` reaches loses its hint in the next load (with `SNAKEHEAD_FLOW_ROUNDS=1` one that is an `Any` at the end is tried
 once more, as in section 4). A program that ends with every name of a module an `Any` is loaded again in today's order.
-`SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away.
+`SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away. Where the solver has too few hints for
+this order (`Flow.worth`), today's order goes on from the first load, which is the same in both.
 
 **Measured** (2026-12-26) without section 10, same compiler, the order of section 4 ("today's" below) and this one ("turned"),
 when the hints were in the first load already. Seconds are `check`'s user time.
