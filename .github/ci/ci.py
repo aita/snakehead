@@ -121,7 +121,7 @@ class Job:
     set: str
     tools: Tools
     commands: list[Command]    # run at once: no two may share a build directory (two ffi_tests do)
-    machines: int = 1          # the sharded commands are divided among this many
+    machines: int = 1          # the sharded commands are divided among this many, the others dealt to them in turn
 
 
 def corpus(name: str, set: str, tools: Tools, *options: str, machines: int = 2) -> Job:
@@ -149,7 +149,7 @@ JOBS = [
         py("tools/number_tables.py", "--check"),
         py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
-    ]),
+    ], 2),
     Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
@@ -173,7 +173,7 @@ JOBS = [
                                    py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
-    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 2),
+    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 3),
     Job("formal-hint-free", PUSH, FORMAL, [py("tests/formal_test.py", "--hint-free")]),
     Job("proofs", NIGHT, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
@@ -256,7 +256,7 @@ JOBS = [
     ]),
     expect("clang", PUSH, LLVM),
     expect("clang-stress", NIGHT, LLVM, "--stress"),
-    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=4),
+    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=5),
     corpus("clang-modules", TURN[0], LLVM, "--cc", "clang", "--modules", machines=3),
     # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
     # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
@@ -375,14 +375,14 @@ JOBS = [
     Job("sample-msvc", SAMPLE, MSVC, [
         some("--cc", "msvc", turn=(2, 0)),
         some("--cc", "msvc", "--modules", turn=(2, 1)),
-    ], 2),   # (they start last, after Windows' compiler)
-    Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))]),
+    ], 4),   # (they start last, after Windows' compiler)
+    Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))], 2),
     Job("sample-linux", SAMPLE, LLVM, [
         some("--cc", "clang", "--all-threads", "--stress", turn=(4, 0, 1, 2)),
         some("--cc", "gcc", turn=(4, 3)),
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
-    ]),
+    ], 3),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", WEEK, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
@@ -421,6 +421,8 @@ def requested() -> str:
     return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
+# a few minutes each: they are started after the others, as a push has more jobs than GitHub runs at once
+SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free", "ffi-linux")
 STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
@@ -440,7 +442,7 @@ def matrix() -> int:
 
     # a release: what is after the push set waits for it, and does not run if it fails
     staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
-    first = [j for j in jobs if not staged or j.set == PUSH]
+    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: j.name in SHORT)
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
@@ -720,6 +722,13 @@ def lanes_of(programs: int, part: shard.Shard, parallel: int) -> list[str]:
 
 # -- running a job -----------------------------------------------------------------------------
 
+def of_machine(commands: list[Command], part: shard.Shard) -> list[Command]:
+    """The commands machine [part] has a hand in: every sharded one and every SAMPLE one, of the others each N-th."""
+    others = [c for c in commands if not (c.sharded or c.turn)]
+    mine = others[part.k - 1::part.n]
+    return [c for c in commands if c.sharded or c.turn or c in mine]
+
+
 def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool) -> int:
     """The commands of [job], [parallel] at once: a sharded one as that many smaller parts of
     [part]. Each one's output is printed whole when it ends."""
@@ -730,7 +739,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
     by_program = "GH_TOKEN" in os.environ and image() != "" and any("tests/corpus_test.py" in c.argv for c in job.commands) and job.set != SAMPLE
     before, flaky = known_programs(job) if by_program else ({}, set())
     (RECORDS / "passed.json").write_text(json.dumps({k: where for k, where in before.items() if k not in flaky} if carrying else {}), encoding="utf-8")
-    for c in job.commands:
+    for c in of_machine(job.commands, part):
         argv = [sys.executable, *c.argv[1:]]
         # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
         env = {**os.environ, "PYTHONUTF8": "1", **dict(c.env)}
@@ -746,7 +755,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
             # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
             for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
                 work.append((f"{c} --shard {s.k}/{s.n}", [*argv, "--shard", f"{s.k}/{s.n}"], env))
-        elif part.k == 1:
+        else:
             work.append((str(c), argv, env))
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     out_lock = threading.Lock()
