@@ -2,14 +2,16 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: [Proposed], for the owner to decide** (2026-12-30). Nothing is built. The owner, on design C of [bytecode-aot.md](bytecode-aot.md) (6.4), one rich form of bytecode from which the VM's image is made: 「Cは良さそうだがやるならIRの階層を見直したい」, C looks good, but if it is done the layers are to be looked at again.
+**Status: [Proposed], but for one point: the HIR is H1 and H2, decided by the owner** (2026-12-30; section 8). Nothing is built. The owner, on design C of [bytecode-aot.md](bytecode-aot.md) (6.4), one rich form of bytecode from which the VM's image is made: 「Cは良さそうだがやるならIRの階層を見直したい」, C looks good, but if it is done the layers are to be looked at again.
+
+**Names.** 「HIR は H1 と H2 にする」: the HIR is H1 and H2 and nothing else. What `hir-check.md` calls H3, lowered for C++, is **CppIR**: data between H2 and the C++ tree, of the way out to C++, and no HIR. Whether it is a tree or tables is that part's own choice.
 
 Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `mir-routes.md` and `mir-step2.md` (`claude/05-mir-step2`), `mir-step3.md` and `mir-step4.md` (`claude/05-mir-step4`), `bytecode-opt.md` (`claude/05-inline`).
 Lines of code are counted where they exist; what does not is marked *est.*, a guess.
 
 ## 1. In short
 
-- **With all that is planned there would be nine forms** of a program. Two of them need not be made: H3 as a tree of its own, and the rich bytecode as a file. Two more, MIR with `py`'s macros and without, are one form in two stages.
+- **With all that is planned there would be nine forms** of a program. One of them need not be made, the rich bytecode as a file. One, H3, is no form of the HIR but the C++ way's own business, CppIR. Two more, MIR with `py`'s macros and without, are one form in two stages.
 - **The largest thing done more than once is taking the tree apart**: evaluation order, `finally`, `with`, comprehensions, generators, conditions into jumps. The VM's generator does it, and MIR's front end from the HIR would do it again. (C++ has statements of its own and needs it only in part.)
 - **I recommend to do that once, in memory** (L2): H2, the typed tree, becomes a flat list of instructions, *the flat form*, with the facts of the analyses beside them. The VM's image and MIR are both made from it. It is what is good in C, one form and one generator, without what made C dear: a file format, claims with a
   check, analyses written again.
@@ -25,7 +27,7 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
  SYNTAX TREE ------------------------------------------ formatter; hints found by inference are written into it, and it is loaded again
    |  (claude/05-hir-check: H1, names resolved, one tree more; stages 1 to 3 done)
    |  checker, 18,800 lines
- HIR  (H2 and H3 in one) <--> JSON
+ HIR  (H2, with what is to be CppIR mixed in) <--> JSON
    |  analyses -> rewrites (a switch for the VM) -> analyses again
    |
    +-- lowering, 13,500 --> C++ TREE --> C++                                       ships
@@ -33,7 +35,7 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
                                  +-- front end, experiment --> MIR: py --> core    the JIT to come
 ```
 
-**What was planned on top, each for a good reason**: H1 (in work), H2 and H3 apart (`hir-check.md`, stage 8), the rich bytecode or a full image (C or A), and MIR from the HIR ahead of time. Taken together:
+**What was planned on top, each for a good reason**: H1 (in work), H2 apart from what is for C++ alone, there called H3 (`hir-check.md`, stage 8), the rich bytecode or a full image (C or A), and MIR from the HIR ahead of time. Taken together:
 
 ```text
  syntax tree, H1, H2, H3, C++ tree, rich bytecode, VM's image, py, core
@@ -46,7 +48,7 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
 | **syntax tree** | the source's form, places, hints as text | spaces, comments (kept aside for the formatter) | parser, formatter, inference (it writes hints here), all that runs while a module is loaded | stays |
 | **H1** | what each name is; sugar that is only spelling is one node | the choice of how it was written | the checker; later front ends of other languages | stays |
 | **H2** | types, resolved calls, conversions written out; still loops, `with`, comprehensions, `finally` | hints, overloads that were not chosen | analyses, rewrites, `snakehead hir`, and all back ends | **the middle of the compiler**: what is worth knowing of a program is found here |
-| **H3** | C++ names and forms, `two_phase`, `raw`, sites' numbers, comprehensions as loops with hidden locals | | the lowering to C++ alone | **not a tree**: it goes into the lowering (below) |
+| **CppIR** (was H3) | C++ names and forms, `two_phase`, `raw`, sites' numbers, comprehensions as loops with hidden locals | | the lowering to C++ alone | **not HIR** (decided): it is the lowering's, which nothing else reads |
 | **C++ tree** | C++ statements and expressions | Python | the printer, splitting into files | stays; 144 lines of types |
 | **flat form** (new, in memory) | instructions with typed registers, jumps, handlers, places in the source; the facts at the instruction they are of | nested statements | VM's image, MIR | **new; takes the place of the generator's code buffer** |
 | **rich bytecode**, full image | the same, in a file | | ahead of time | **not made**: the flat form is it, without the file |
@@ -54,8 +56,9 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
 | **MIR** with `py`'s macros | operations of Python as macros, SSA | the variables' names, but for debugging | ahead of time and the optimising JIT | stays; **one form in two stages**, not two forms |
 | **MIR, core** | machine integers, memory, calls | Python | passes, back ends, the C compiler | the same |
 
-**Why H3 need not be a tree.** What `hir-check.md` lists for it is of two kinds. *Decisions* (`cname_`, `two_phase`, `raw`, a site's number, which default `__str__` is used) are answers about a class, a variable or a call: tables that the lowering fills when it begins. *Expansions* (a comprehension as loops with a hidden local) are what the
-lowering does with every other statement already, on the way to the C++ tree. A tree between would be written, walked and tested for one reader. If one expansion turns out to be wanted by the flat form as well, it is a rewrite from H2 to H2.
+**What CppIR is made of.** What `hir-check.md` lists for it is of two kinds. *Decisions* (`cname_`, `two_phase`, `raw`, a site's number, which default `__str__` is used) are answers about a class, a variable or a call. *Expansions* (a comprehension as loops with a hidden local) are what the
+lowering does with every other statement already, on the way to the C++ tree. Tables that the lowering fills when it begins would be enough for the first, and the second needs nothing new; a tree would be written, walked and tested for one reader. But that is seen by nobody outside, so it can be chosen, and changed, where it is
+written. If one expansion turns out to be wanted by the flat form as well, it is a rewrite from H2 to H2.
 
 **Why the flat form is worth being one.** The generator has it today, unnamed: a buffer of words and four lists beside it (lines, handlers, registers' types, jumps to be patched). The inlining pass had to read those words back into instructions, and its author asks for "the compiler's own code before it is written out" (`bytecode-opt.md`, 7).
 
@@ -66,13 +69,13 @@ lowering does with every other statement already, on the way to the C++ tree. A 
    |  parser
  SYNTAX TREE ---- formatter; inference
    |  names (H1.Lower)
- H1 <---- another language, later
-   |  checker
- H2 <--> JSON
+ H1 <---- another language, later      } the HIR
+   |  checker                           }
+ H2 <--> JSON                           }
    |  rewrites, once for all back ends <---- the JIT's record (bytecode-aot.md, 5.1)
    |  analyses, once ----> FACTS, by node
    |
-   +-- lowering (with H3's tables) --> C++ TREE --> C++
+   +-- lowering: CppIR --> C++ TREE --> C++
    |
    +-- flattening, once --> FLAT FORM, with facts
                                |
@@ -111,8 +114,8 @@ lowering does with every other statement already, on the way to the C++ tree. A 
 
 | | what | for | against |
 |---|---|---|---|
-| **L0** | leave it: H1, H2 with H3 in it, two ways out of it, and a third from the HIR to MIR | nothing to move; the checker's move goes on | the tree is taken apart twice; H3's marks stay in what others read |
-| **L1** | H2 clean, H3 in the lowering, **each back end from H2** | the simplest picture; the VM's generator is not touched; ahead of time free of anything the VM wants | the flattening written twice, and with it order of evaluation and `finally`, where the faults are; two front ends to MIR that share only their macros |
+| **L0** | leave it: H1, H2 with C++'s marks in it, two ways out of it, and a third from the HIR to MIR | nothing to move; the checker's move goes on | the tree is taken apart twice; C++'s marks stay in what others read, which is not what is decided |
+| **L1** | H2 clean, CppIR in the lowering, **each back end from H2** | the simplest picture; the VM's generator is not touched; ahead of time free of anything the VM wants | the flattening written twice, and with it order of evaluation and `finally`, where the faults are; two front ends to MIR that share only their macros |
 | **L2** (recommended) | as L1, and **the flat form** between H2 and both the image and MIR | once; one front end for the most part; a place for the VM's inlining and the record's places | the VM's generator is changed while it ships; the flat form has two masters |
 | **L3** | design C: the flat form **as a file**, with claims and their check | images without source can be compiled; a wrong fact is found | the dearest: 10,000 to 15,500 lines (*est.*, bytecode-aot.md, 9.1), and no use for it today |
 | **L4** | the VM's image **from MIR**, `py`'s operations not expanded | one form fewer than L2: the flat form is MIR's first stage | `py` has 14 operations and would need 150 or more; SSA has to be turned back into registers, which made the code a third longer in a rough trial (bytecode-aot.md, 6.4); what ships would wait for an experiment. MIR is in Python, and the compiler that ships is in OCaml |
@@ -121,12 +124,12 @@ lowering does with every other statement already, on the way to the C++ tree. A 
 
 | | L1 | L2 |
 |---|---|---|
-| H3's marks into the lowering | 1,500 to 3,000 changed | the same |
+| C++'s marks out of H2, into CppIR | 1,500 to 3,000 changed | the same |
 | the generator: a list of instructions, an encoding | 0 | 800 to 1,500 changed or new |
 | ... words for what the VM lacks, and their way to dynamic code | 0 | 1,000 to 1,500 |
 | front end to MIR, ahead of time | 4,000 to 6,000 | 2,000 to 3,000 more than the JIT's |
 | the JIT's front end | 1,500 to 2,000 | 1,500 to 2,000, shared |
-| **together, without H3** | **5,500 to 8,000** | **5,300 to 8,000** |
+| **together, without CppIR** | **5,500 to 8,000** | **5,300 to 8,000** |
 
 **So L2 does not win by the amount of work.** It wins by having the meaning of `finally` and the order of evaluation in one place, held by the VM's tests on every program; and because its first step is wanted anyway. If the trial shows that what MIR needs of the flat form differs much from what the VM needs, L1 is right,
 and the steps before the trial are not lost.
@@ -143,7 +146,7 @@ and the steps before the trial are not lost.
 | 3a | calls taken in for the VM, on that list; the table of places for the JIT's record (P1) | | 3; the owner's word on the inlining | their own tests |
 | 4 | **Facts by node, and the ledger** (bytecode-aot.md, 6.3) | analyses, lowering | | C++ the same |
 | 5 | **A trial**: the seven functions of `bench/vm_jit/typed.py` to MIR, once from H2 and once from the flat form | `backend/` | 2, 3 | the VM's results; lines and what was awkward, side by side. **L1 or L2 is settled here** |
-| 6 | **H3 out of H2**, one kind of node after another (`hir-check.md`, stage 8); a verifier of H2 (stage 7) before it | HIR, lowering, generator | 1 | C++ byte for byte the same |
+| 6 | **CppIR out of H2**, one kind of node after another (`hir-check.md`, stage 8); a verifier of H2 (stage 7) before it | HIR, lowering, generator | 1 | C++ byte for byte the same |
 | 7 | the rewrites without the VM's switch; `known_classes` and the versions of loops on H2 | `opt/`, lowering | 3, 6 for a part | outputs the same; speed measured |
 | 8 | ahead of time by MIR | | 5, 0.6 or later | bytecode-aot.md, 6.3: nothing lost against C++ |
 
@@ -151,7 +154,7 @@ and the steps before the trial are not lost.
 
 - **Steps 1 to 4 and 6 are made in OCaml**, and reach Python by the translator. They must keep to what it translates.
 - **2, 3 and 4 before the compiler compiles itself**: small, each with a test for sameness, and the translated generator is then the new one at once.
-- **6 is the largest and has no hurry.** MIR's front end can pass over H3's marks, as the VM's generator does today. It is better done when few fixes still come over from 0.4, since it touches what they touch.
+- **6 is the largest and has no hurry.** MIR's front end can pass over C++'s marks, as the VM's generator does today. It is better done when few fixes still come over from 0.4, since it touches what they touch.
 - **MIR is in Python.** Until the compiler is, the trial of step 5 reads H2 as JSON and the flat form as a dump. That is why ahead of time by MIR is after self-hosting in any case.
 
 **What is not to be done at once**: 1 and 6 (the first one's test is that the HIR stays the same, and the second changes it), and 3 and the inlining.
@@ -160,8 +163,11 @@ and the steps before the trial are not lost.
 
 ## 8. For the owner
 
+**Decided** (2026-12-30): **I2. The HIR is H1 and H2** (「HIR は H1 と H2 にする」). What was H3 is CppIR, a name given by the session that coordinates the work, at the owner's wish (「名前は考えて」); tree or tables is left to the way out to C++. `hir-check.md`'s table of three layers and its stage 8 need the new name; that page is on its own branch and is not changed here.
+
+**Open:**
+
 - **I1. Which picture?** I recommend L2, settled for good by the trial in step 5; L1 if a smaller change is wanted now.
-- **I2. H3: tables in the lowering, and no tree?** I recommend that. It changes `hir-check.md`'s layer H3 from a form to a part of the lowering.
 - **I3. Steps 2 and 3 in 0.5, before the compiler compiles itself?** I recommend yes. Calls taken in for the VM would come on top of step 3.
 - **I4. No rich bytecode as a file** (L3) until images without source are to be compiled? I recommend that. It is the part of C that this review leaves out.
 
