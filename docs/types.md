@@ -1123,8 +1123,8 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then. The check that
   counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
   checked program (`snakehead hir`); `=verify` checks them too and tells of one that was not as before.
-- **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module without the marker, which is no part of an
-  import cycle and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the
+- **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module that is no part of an
+  import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the
   modules it imports are those of that load and nothing that its rewriting goes by has changed (`Front.key_now`: the attributes that the
   program assigns to its classes, the defaults found to be variables, the typed functions asked for). What the rewriting tells the other
   modules is told again. The two settings above are for this too.

@@ -2492,10 +2492,19 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
+(* The trees that the passes which only tell something read in the last module_: note_stores, and note_module *)
+let told_of : (A.module_ * A.module_) ref = ref (A.{ body = [] }, A.{ body = [] })
+(* What the rewriting of a standard module told, told again: for a load that takes its tree from the one before (Front.take_kept) *)
+let tell_again ~path:p (stores, named) =
+  path := p;
+  note_stores ~std:true stores.A.body;
+  note_module named
+
 let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
   note_stores ~std:(Stdmods.in_dir p) m.body;
+  let stores = m in
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
   let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args (special_getattrs body)))))))))))))) in
@@ -2503,6 +2512,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   let m = { A.body = defaults ~loop:false body } in
   note m;
   note_module m;
+  told_of := (stores, m);
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in

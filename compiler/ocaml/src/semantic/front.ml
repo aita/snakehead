@@ -708,7 +708,7 @@ let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (*
 let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
 (* What the loading of a standard module made of it, for the next load of the program to take (load_unit): a load that looks for Anys
-   changes the program's own trees, seldom one of these. Not of a dynamic module, one of an import cycle or one below such: each module
+   changes the program's own trees, seldom one of these. Not of a module of an import cycle or one below such: each module
    it imports is one kept too, of the same version. What the loading tells other modules in tables that a load starts anew is told again:
    the passes that only read the tree run on it as they had it ([noted], [constants], [scanned]), the entries of the others are held.
    Lifetime: one program. SNAKEHEAD_CHECK_AGAIN=1 is without, =verify compares each with what a loading makes (Unchanged) *)
@@ -724,9 +724,15 @@ type kept = {
   kreads : (string * A.loc) list;
   kuses : ((string * int * int) * W.top_use list) list;
   told : Class_consts.told;
+  dyn : (A.module_ * A.module_) option;  (** of a dynamic module, every name of which is an Any: Dynamic.told_of *)
 }
 (* What of the program's state a standard module's tree goes by *)
-and kept_key = { held : Class_consts.held; defaults : (string * int * int) list; typed : (string * string) list }
+and kept_key = { held : Class_consts.held; defaults : (string * int * int) list; typed : (string * string) list;
+                 dynamic_of : dynamic_key }
+(* ... a dynamic one's: the methods whose result is an Any for another's, the classes with a hook, the loops not to write twice, the hints
+   dropped, the names that the program gives other values *)
+and dynamic_key = { more : (string * (int * int)) list; hooks : ((string * string) * (string * string) option) list; loops : (string * int * int) list;
+                    dropped : bool; imports : (string * string) list; patched : string list }
 
 let kept_units : (string, kept) Hashtbl.t = Hashtbl.create 16   (* by path: the last *)
 let versions = ref 0
@@ -735,7 +741,12 @@ let version_of : (string, int) Hashtbl.t = Hashtbl.create 16
 
 let key_now (u : unit_) =
   { held = Class_consts.held ~md:u.cname; defaults = Def_defaults.computed_in u.display;
-    typed = List.sort compare (Hashtbl.fold (fun k () l -> k :: l) Syntax.Twins.wanted []) }
+    typed = List.sort compare (Hashtbl.fold (fun k () l -> k :: l) Syntax.Twins.wanted []);
+    dynamic_of = { more = List.sort compare (Hashtbl.fold (fun ((p, _) as k) () l -> if p = u.path then k :: l else l) Dynamic.gives_more []);
+                   hooks = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) Dynamic.hooked []);
+                   loops = List.sort compare (Hashtbl.fold (fun ((p, _, _) as k) () l -> if p = u.path then k :: l else l) Typed_loops.refused []);
+                   dropped = Hashtbl.fold (fun (p, _) _ any -> any || p = u.path) Dropped_hints.dropped false;
+                   imports = Hashtbl.find_all Anys.type_imports u.path; patched = Syntax.Module_stores.of_module "re" } }
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -966,9 +977,15 @@ and take_kept st (u : unit_) (k : kept) =
   end
   else begin
     Syntax.Diag.file := u.display;
-    Dynamic.note_bases ~dynamic:false k.noted.body;
+    Dynamic.note_bases ~dynamic:(k.dyn <> None) k.noted.body;
     Whose.note k.noted.body;
-    Class_consts.note_assignments ~standard:true k.constants;
+    (match k.dyn with
+     | None -> Class_consts.note_assignments ~standard:true k.constants
+     | Some trees ->
+       Anys.everything u.path;
+       Hashtbl.replace Types.dynamic_mods u.cname ();
+       Dynamic.own_kinds := [ "Enum" ];
+       Dynamic.tell_again ~path:u.path trees);
     Class_consts.tell k.told;
     Ffi.scan ~cname:u.cname k.scanned.body;
     (* (copies, as this load may add to them) *)
@@ -984,7 +1001,7 @@ and take_kept st (u : unit_) (k : kept) =
   end
 
 (* [u], just loaded, for the next load *)
-and keep st (u : unit_) key (noted, constants, scanned) =
+and keep st (u : unit_) key dyn (noted, constants, scanned) =
   let ours = List.map (fun n -> (n, Hashtbl.find_opt version_of n)) u.deps in
   if not (Hashtbl.mem st.incomplete u.pyname) && u.types_only = [] && List.for_all (fun (_, v) -> v <> None) ours
      && not (Hashtbl.fold (fun (file, _, _) _ any -> any || file = u.display) Syntax.Typing_forms.declared_twice false) then begin
@@ -994,12 +1011,12 @@ and keep st (u : unit_) key (noted, constants, scanned) =
               kexported = Hashtbl.copy u.exported; ktop_lines = Hashtbl.copy u.top_lines; kforeign = Hashtbl.copy u.foreign; noted; constants; scanned;
               kreads = Option.value (Hashtbl.find_opt type_only_reads u.cname) ~default:[];
               kuses = Hashtbl.fold (fun ((c, _, _) as at) uses l -> if c = u.cname then (at, uses) :: l else l) W.top_uses [];
-              told = Class_consts.told ~md:u.cname } in
+              told = Class_consts.told ~md:u.cname; dyn } in
     let version = match Hashtbl.find_opt kept_units u.path with
       | Some b when Lazy.force Unchanged.verified && b.key = key && b.kdeps = k.kdeps ->
         let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t []) in
         let as_text k = (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
-                         (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned), k.kreads, List.sort compare k.kuses, k.told) in
+                         (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned, k.dyn), k.kreads, List.sort compare k.kuses, k.told) in
         if compare (as_text b) (as_text k) <> 0 then
           prerr_endline (Printf.sprintf "%s: internal error: the module %s is not loaded as it was in the load before" u.display u.pyname);
         b.version
@@ -1010,7 +1027,7 @@ and keep st (u : unit_) key (noted, constants, scanned) =
 
 and load_unit_anew ~again ~may st (u : unit_) =
   let key = if may then Some (key_now u) else None in
-  let typed = ref false and noted = ref A.{ body = [] } and constants = ref A.{ body = [] } and scanned = ref A.{ body = [] } in
+  let typed = ref false and dyn = ref None and noted = ref A.{ body = [] } and constants = ref A.{ body = [] } and scanned = ref A.{ body = [] } in
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
   Syntax.Diag.file := u.display;
@@ -1135,7 +1152,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.note_bases ~dynamic ast.body;
       Whose.note ast.body;
-      typed := not (dynamic || marked);
+      typed := not marked || (whole && not some && not forced);
       noted := ast;
       let ast =
         if dynamic then begin
@@ -1148,6 +1165,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
                 if not (Stdmods.in_dir u.path) then Hashtbl.replace Dropped_hints.trees u.path (u.display, tree);
                 if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
+          |> fun tree -> dyn := Some !Dynamic.told_of; tree
         end
         else
           let ast = if Stdmods.in_dir u.path then ast else Syntax.Local_classes.without_hooks ast in
@@ -1439,7 +1457,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
     st.order <- st.order @ [ u ]
   end;
   if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname;
-  if !typed then Option.iter (fun key -> keep st u key (!noted, !constants, !scanned)) key
+  if !typed then Option.iter (fun key -> keep st u key !dyn (!noted, !constants, !scanned)) key
 
 (* `P = D | other.C`, a union with a class (or an alias) of another module, which its spelling alone
    does not show (it may be `other.FLAG`): written `P: TypeAlias = ...` for all that read the module,
