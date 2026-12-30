@@ -119,13 +119,12 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     Any r = py::dyn::unbound();
-    Any c = py::dyn::unbound();
-            SNK_ROOTS(this, key, r, c, (std::pair<Any, Any>) values_1, (Any) tmp_1);
+            SNK_ROOTS(this, key, r, (std::pair<Any, Any>) values_1, (Any) c, (Any) tmp_1);
     // L38: r, c = key
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(key, 2));
             SNK_KEEP(values_1); SNK_DROP(key); SNK_CHECK_GC(38);
     r = values_1.first;  SNK_KEEP(r);
-    c = values_1.second;  SNK_KEEP(c); SNK_DROP(values_1);
+    Any c = values_1.second;  SNK_KEEP(c); SNK_DROP(values_1);
     if (py::any_is_object<::snk::_dyn_slice::slice>(r) ||
             py::any_is_object<::snk::_dyn_slice::slice>(c)) {
         return py::box(str("slice"));

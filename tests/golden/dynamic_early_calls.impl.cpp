@@ -232,14 +232,14 @@ Int Prop::p()
 }
 
 // L52: def zz(self):
-Any Prop::zz()
+Int Prop::zz()
 {
-    SNK_DEF("zz", 52, Any);
+    SNK_DEF_LEAF("zz", 52, Int);
 
     // L53: return V4
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V4, py::FaultKind::NameError,
             "name 'V4' is not defined"), 53);
-    return py::box(dynamic_early_calls::V4);
+    return dynamic_early_calls::V4;
 }
 
 // L55: def __eq__(self, o):
@@ -363,10 +363,11 @@ Any lambda_closure_0::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L69: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(69);
-    return tmp_1;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(tmp_2);
 }
 
 Any lambda_closure_1::operator()(Any o)
@@ -411,10 +412,11 @@ Any lambda_closure_5::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L89: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
-    return tmp_1;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(89);
+    return py::box(tmp_2);
 }
 
 Any lambda_closure_6::operator()(Any o)
@@ -740,8 +742,8 @@ static const py::dyn::Param snk_dyn_Prop_params1_[] = {{"o", 0, false}};
 static const py::dyn::Param snk_dyn_Prop_params3_[] = {{"x", 0, true}};
 static const py::dyn::Method snk_dyn_Prop_methods_[] = {
     {"zz", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Prop*>(o)->zz();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Prop*>(o)->zz()); }},
     {"__eq__", snk_dyn_Prop_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Prop*>(o)->eq_(a[0])); }},

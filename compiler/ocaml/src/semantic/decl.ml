@@ -2401,7 +2401,7 @@ let overrides classes =
                 let kind x = if is_static_method x then "static method" else if is_class_method x then "class method" else "method" in
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname (kind bm) (kind m)
               | Some bm when bm.mcls.chost = None ->
-                let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+                let implicit (s : signature) = List.exists Implicit.open_param s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
                 (* one that overrides the method behind a bridge has its name *)
@@ -2683,7 +2683,7 @@ let make_trampoline (m : meth) =
    (default_trampolines): added to each class of the family, and overriding one another as the
    methods do. *)
 let add_default_trampolines classes =
-  let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+  let implicit (s : signature) = List.exists Implicit.open_param s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
     | Some b -> (match plain_method b x.mname with
         (* (one that dynamic code calls by name is not of its overrides' family: loose_methods) *)
@@ -2847,7 +2847,7 @@ let add_makers menv classes =
     | TClass c when c.tparams = [] && c.origin = None && c.ckind = CKPlain -> bound c.cname (GClass c) (function GClass d -> d == c | _ -> false)
     | TEnum en -> bound en.ename (GEnum en) (function GEnum d -> d == en | _ -> false)
     | _ -> None in
-  let implicit (ps : param list) = List.exists (fun p -> Implicit.is_placeholder p.pty) ps in
+  let implicit (ps : param list) = List.exists Implicit.open_param ps in
   let maker (cls : cls) loc name npos kws (ptys : ty list) ret =
     let e d = A.mk d loc in
     let params = List.mapi (fun i ty ->

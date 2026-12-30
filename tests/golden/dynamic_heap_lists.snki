@@ -1,0 +1,8 @@
+snakehead-interface 1
+module dynamic_heap_lists (dynamic_heap_lists.py)
+imports heapq
+def f(xs: list[int]) -> int: may raise KeyboardInterrupt, IndexError, RecursionError; may allocate
+def dijkstra(graph: dict[str, list[tuple[str, int]]], start: str) -> dict[str, int]: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError, KeyError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError, KeyError; may allocate
+cpp-interface c547b8c7058048c9c6649c5562334e2e

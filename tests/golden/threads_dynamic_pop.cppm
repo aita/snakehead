@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::threads_dynamic_pop {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::threads_dynamic_pop
 
@@ -39,12 +39,15 @@ struct Same : Object {
     // L43: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
+    // L39: class Same:
+    SNK_SMALL str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
 
-inline list<Any> ALL = list<Any>::of_object(nullptr);
-inline Any ITEMS{};
-inline list<Any> EQUAL = list<Any>::of_object(nullptr);
+inline list<std::variant<Int, str>> ALL = list<std::variant<Int, str>>::of_object(nullptr);
+inline list<std::variant<Int, str>> ITEMS = list<std::variant<Int, str>>::of_object(nullptr);
+inline list<std::variant<Same*, str>> EQUAL = list<std::variant<Same*, str>>::of_object(nullptr);
 
 // L12: def taken_at(n):
 void taken_at(Int n);
@@ -66,7 +69,7 @@ void work(Any k);
 
 // L73: lambda x:
 struct lambda_closure_0 {
-    Any operator()(Any x);
+    Int operator()(std::variant<Int, str> x);
 
     void trace_fields(py::Tracer&) const;
 };

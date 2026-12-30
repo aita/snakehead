@@ -18,16 +18,14 @@ import snakehead;
 namespace snk::dynamic_default_calls_later {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Object;
 
 }  // namespace snk::dynamic_default_calls_later
 
 export namespace snk::dynamic_default_calls_later {
 
-inline constexpr const char* snk_file_ = "dynamic_default_calls_later.py";
-
-template <class T> T inner(T o, Any f);
-Int helper(Any s);
+Any inner(Any o, Any f);
+Any helper(Any s);
 Any deep(Any o, Any f);
 
 // L7: class C:
@@ -36,68 +34,25 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    template <class T> Int m(T x, Any seen = snakehead::Any::of_type(&snakehead::dyn::omitted));
+    SNK_SMALL Any m(Any x, Any seen = Any::of_type(&py::dyn::omitted));
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_Zudyndef_aZd_f{};
 inline Any snk_u_Zudyndef_CZd_mZd_seen{};
-inline C* c{};
+inline Any c{};
 inline Any snk_u_Zudyndef_gZd_f{};
 inline bool snk_h_set_Zudyndef_gZd_f{};
-// L8: def m(self, x, seen={}):
-template <> inline Int C::m<Int>(Int x, Any seen)
-{
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen);
-
-    // L8: {}
-    bool tmp_1 = py::dyn::is_omitted(seen);  SNK_CHECK_GC(8);
-    if (tmp_1) {
-        seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
-    }
-    py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
-    // L8: return helper(seen)
-    Int helper_1 = dynamic_default_calls_later::helper(seen);  SNK_CHECK(8);
-    return helper_1;
-}
-// L8: def m(self, x, seen={}):
-template <> inline Int C::m<str>(str x, Any seen)
-{
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen);
-
-    // L8: {}
-    bool tmp_1 = py::dyn::is_omitted(seen);  SNK_CHECK_GC(8);
-    if (tmp_1) {
-        seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
-    }
-    py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
-    // L8: return helper(seen)
-    Int helper_1 = dynamic_default_calls_later::helper(seen);  SNK_CHECK(8);
-    return helper_1;
-}
 
 // L3: def a(x, f=[]):
-template <class T> SNK_SMALL T a(T x, Any f = Any::of_type(&py::dyn::omitted))
-{
-    SNK_DEF("a", 3, T);  SNK_ROOTS(x, f);
-
-    // L3: []
-    bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(3);
-    if (tmp_1) {
-        f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;  SNK_KEEP(f);
-    }
-    return dynamic_default_calls_later::inner<T>(x, f);
-}
+SNK_SMALL Any a(Any x, Any f = Any::of_type(&py::dyn::omitted));
 
 // L5: def inner(o, f):
-template <class T> SNK_SMALL T inner(T o, Any f)
-{
-    return o;
-}
+SNK_SMALL Any inner(Any o, Any f);
 
 // L10: def helper(s):
-SNK_SMALL Int helper(Any s);
+SNK_SMALL Any helper(Any s);
 
 // L12: def g(x, *, f=dict):
 Any g(Any x, Any f = Any::of_type(&py::dyn::omitted));

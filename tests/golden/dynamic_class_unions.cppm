@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -151,8 +152,10 @@ struct Scaled : Object {
 struct Circle : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    std::int64_t size{};
     std::variant<double, Int> r{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L78: def __init__(self, r):
     SNK_SMALL void init_(std::variant<double, Int> r);
@@ -170,8 +173,10 @@ struct Circle : Object {
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    std::int64_t size{};
     double side{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L91: def __init__(self, side):
     SNK_SMALL void init_(double side);
@@ -256,7 +261,7 @@ struct lambda_closure_5 {
 
 // L149: lambda:
 struct lambda_closure_6 {
-    py::Cell<Any>* some;
+    py::Cell<std::variant<Circle*, Square*>>* some;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

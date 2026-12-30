@@ -10,9 +10,10 @@ dynamic_types_kept.py:35: def grown(xs: list[int] = ...) -> list[int]
 dynamic_types_kept.py:41: def Box.__init__(self: Box, w: Any = ..., h: int | float = ...) -> None
 dynamic_types_kept.py:43: self.h: int | float
 dynamic_types_kept.py:44: self.cells: list[int | float]
+dynamic_types_kept.py:48: mixed: int | str
 dynamic_types_kept.py:63: halves: list[int | float]
 dynamic_types_kept.py:69: grid: list[list[int]]
 dynamic_types_kept.py:78: held: list[Any]
 dynamic_types_kept.py:88: odd: tuple[int, str, float]
 dynamic_types_kept.py:100: b: Box
-dynamic_types_kept.py: 51 names without hints: 19 are Any (parameters 4 of 14, results 2 of 6, locals 5 of 11, fields 1 of 3, module variables 7 of 17), 1 hold Any items
+dynamic_types_kept.py: 51 names without hints: 18 are Any (parameters 4 of 14, results 2 of 6, locals 5 of 11, fields 1 of 3, module variables 6 of 17), 1 hold Any items

@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file dynamic_class_unions.cppm dynamic_class_unions.py
-59 7 class Vector:
-89 41 class Point:
-118 61 class Late(Vector):
-135 69 class Scaled:
-151 77 class Circle:
-170 90 class Square:
-205 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-250 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-258 149 print(type(some).__name__, some.size, tried(lambda: some.r))
+60 7 class Vector:
+90 41 class Point:
+119 61 class Late(Vector):
+136 69 class Scaled:
+152 77 class Circle:
+173 90 class Square:
+210 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+255 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+263 149 print(type(some).__name__, some.size, tried(lambda: some.r))
 file dynamic_class_unions.impl.cpp dynamic_class_unions.py
 g 31
 g 37
@@ -124,73 +124,73 @@ f 619 625 134 <lambda>
 627 149 print(type(some).__name__, some.size, tried(lambda: some.r))
 f 628 637 149 <lambda>
 640 130 def main():
-680 131 v, p = Vector(1, 2.5), Point(0.5, 1)
-688 132 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
-737 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-743 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-753 135 late = [Late(3, 4), v]
-757 136 print([a - v for a in late], [a + v for a in late])
-773 137 shapes = [Circle(1), Square(2.5), Circle(0.5)]
-782 138 print([s.area() for s in shapes], sum(s.area() for s in shapes))
-l 798 811
-l 812 815
-820 139 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
-828 140 for d in (0, 0.5, 0.75, 4):
-833 141 found = nearest(shapes, d)
-837 142 print(d, None if found is None else (type(found[0]).__name__, found[1]))
-857 143 print([colour(n) for n in range(4)])
-870 144 some = shapes[0]
-874 145 for s in shapes:
-877 146 if s.area() > some.area():
-894 147 some = s
-899 148 some.size = 7
-901 149 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 641 914 130 main
-917 152 main()
-f 918 922 1 <module>
-g 1059
-1060 152 main()
-g 1064
-1065 152 main()
-g 1069
-1070 152 main()
-g 1074
-1075 152 main()
-g 1077
-1078 152 main()
-g 1080
-1081 152 main()
-g 1083
-1084 152 main()
-g 1086
-1087 152 main()
-g 1116
-1117 152 main()
+683 131 v, p = Vector(1, 2.5), Point(0.5, 1)
+690 132 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
+739 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+745 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+755 135 late = [Late(3, 4), v]
+759 136 print([a - v for a in late], [a + v for a in late])
+775 137 shapes = [Circle(1), Square(2.5), Circle(0.5)]
+784 138 print([s.area() for s in shapes], sum(s.area() for s in shapes))
+l 800 813
+l 814 817
+822 139 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
+830 140 for d in (0, 0.5, 0.75, 4):
+835 141 found = nearest(shapes, d)
+839 142 print(d, None if found is None else (type(found[0]).__name__, found[1]))
+859 143 print([colour(n) for n in range(4)])
+872 144 some = shapes[0]
+875 145 for s in shapes:
+878 146 if s.area() > some.area():
+900 147 some = s
+903 148 some.size = 7
+917 149 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 641 947 130 main
+950 152 main()
+f 951 955 1 <module>
+g 1094
+1095 152 main()
+g 1099
+1100 152 main()
+g 1104
+1105 152 main()
+g 1109
+1110 152 main()
+g 1112
+1113 152 main()
+g 1115
+1116 152 main()
+g 1118
+1119 152 main()
 g 1121
 1122 152 main()
-g 1126
-1127 152 main()
-g 1129
-1130 152 main()
-g 1132
-1133 152 main()
 g 1151
 1152 152 main()
-g 1154
-1155 152 main()
-g 1177
-1178 152 main()
-g 1181
-1182 152 main()
-g 1206
-1207 152 main()
-g 1210
-1211 152 main()
-g 1213
-1214 152 main()
-g 1239
-1240 152 main()
-g 1243
-1244 152 main()
-g 1246
-1247 152 main()
+g 1156
+1157 152 main()
+g 1161
+1162 152 main()
+g 1164
+1165 152 main()
+g 1167
+1168 152 main()
+g 1186
+1187 152 main()
+g 1189
+1190 152 main()
+g 1212
+1213 152 main()
+g 1216
+1217 152 main()
+g 1245
+1246 152 main()
+g 1249
+1250 152 main()
+g 1252
+1253 152 main()
+g 1282
+1283 152 main()
+g 1286
+1287 152 main()
+g 1289
+1290 152 main()

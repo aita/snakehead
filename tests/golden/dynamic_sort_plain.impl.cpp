@@ -61,7 +61,7 @@ Any lambda_closure_4::operator()(Any p)
 }
 
 // L15: def pairs(keys, reverse=False):
-Any pairs(Any keys, bool reverse)
+Any pairs(Any keys, Any reverse)
 {
     SNK_DEF("pairs", 15, Any);
 
@@ -69,7 +69,7 @@ Any pairs(Any keys, bool reverse)
     list<Any> comp;
     Int count16_32 = 0;
     Any counted16_32;
-            SNK_ROOTS(keys, given, comp, count16_32, counted16_32, (py::dyn::Loop) loop_1,
+            SNK_ROOTS(keys, reverse, given, comp, count16_32, counted16_32, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Any) tmp_1);
     // L16: [(k, i) for i, k in enumerate(keys)]
     py::dyn::Loop loop_1 = py::dyn::loop(keys);  SNK_KEEP(loop_1); SNK_CHECK_GC(16);
@@ -88,8 +88,8 @@ Any pairs(Any keys, bool reverse)
             static constexpr py::dyn::FuncInfo info{"pairs.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    py::dyn::run(py::dyn::Op(36), "sort/key,reverse", {given, tmp_1, py::box(reverse)});
-            SNK_DROP(keys, loop_1, comp, counted16_32, tmp_1); SNK_CHECK_GC(17);
+    py::dyn::run(py::dyn::Op(36), "sort/key,reverse", {given, tmp_1, reverse});
+            SNK_DROP(keys, loop_1, reverse, comp, counted16_32, tmp_1); SNK_CHECK_GC(17);
     return given;
 }
 
@@ -201,11 +201,11 @@ void snk_h_top()
             SNK_KEEP(held29_2); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2);  SNK_CHECK_GC(29);
     // L30: print(summed(pairs(ints)), summed(pairs(ints, True)))
-    Any pairs_1 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, false);
-            SNK_KEEP(pairs_1); SNK_CHECK(30);
+    Any pairs_1 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, py::box(false));
+            SNK_KEEP(pairs_1); SNK_CHECK_GC(30);
     Int summed_1 = dynamic_sort_plain::summed(pairs_1);  SNK_KEEP(summed_1); SNK_CHECK(30);
-    Any pairs_2 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, true);
-            SNK_KEEP(pairs_2); SNK_CHECK(30);
+    Any pairs_2 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, py::box(true));
+            SNK_KEEP(pairs_2); SNK_CHECK_GC(30);
     Int summed_2 = dynamic_sort_plain::summed(pairs_2);  SNK_KEEP(summed_2); SNK_CHECK(30);
     py::print(summed_1, summed_2);  SNK_CHECK_GC(30);
     list<Any> comp_2;  SNK_KEEP(comp_2);
@@ -218,11 +218,11 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
     Any tmp_4 = py::dyn::getslice(tmp_3, Any(), py::box(Int(3)), Any());
             SNK_KEEP(tmp_4); SNK_CHECK_GC(32);
-    Any pairs_3 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, false);
-            SNK_KEEP(pairs_3); SNK_CHECK(32);
+    Any pairs_3 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, py::box(false));
+            SNK_KEEP(pairs_3); SNK_CHECK_GC(32);
     Int summed_3 = dynamic_sort_plain::summed(pairs_3);  SNK_KEEP(summed_3); SNK_CHECK(32);
-    Any pairs_4 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, true);
-            SNK_KEEP(pairs_4); SNK_CHECK(32);
+    Any pairs_4 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, py::box(true));
+            SNK_KEEP(pairs_4); SNK_CHECK_GC(32);
     Int summed_4 = dynamic_sort_plain::summed(pairs_4);  SNK_KEEP(summed_4); SNK_CHECK(32);
     py::print(tmp_4, summed_3, summed_4);  SNK_CHECK_GC(32);
     // L33: print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]),
@@ -283,11 +283,11 @@ void snk_h_top()
             SNK_KEEP(held39_3); SNK_CHECK_GC(39);
     py::print_in_turn(held39, held39_2, held39_3);  SNK_CHECK_GC(39);
     // L40: print(summed(pairs(words)), summed(pairs(words, True)))
-    Any pairs_5 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, false);
-            SNK_KEEP(pairs_5); SNK_CHECK(40);
+    Any pairs_5 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, py::box(false));
+            SNK_KEEP(pairs_5); SNK_CHECK_GC(40);
     Int summed_5 = dynamic_sort_plain::summed(pairs_5);  SNK_KEEP(summed_5); SNK_CHECK(40);
-    Any pairs_6 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, true);
-            SNK_KEEP(pairs_6); SNK_CHECK(40);
+    Any pairs_6 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, py::box(true));
+            SNK_KEEP(pairs_6); SNK_CHECK_GC(40);
     Int summed_6 = dynamic_sort_plain::summed(pairs_6);  SNK_KEEP(summed_6); SNK_CHECK(40);
     py::print(summed_5, summed_6);  SNK_CHECK_GC(40);
     // L41: print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]),

@@ -1016,7 +1016,9 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
-      let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
+      let ast = if not dynamic then Syntax.Iterclass.module_ ast
+        else if whole || Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname then ast
+        else Syntax.Iterclass.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in

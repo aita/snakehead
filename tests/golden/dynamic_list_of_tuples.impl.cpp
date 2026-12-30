@@ -84,17 +84,16 @@ Any pairs(str xs)
 }
 
 // L14: def lit(a):
-Any lit(Int a)
+Any lit(Any a)
 {
     SNK_DEF("lit", 14, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     Any v = py::dyn::unbound();  SNK_ROOTS(a, v);
     v =
-            py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(a), py::box(Int(1))}),
-            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(a)})});  SNK_KEEP(v); SNK_GC();
-    py::dyn::callmethod(site_append_1, v,
-            {py::box(std::tuple<Any, Any, Any>{py::box(a), py::box(a), py::box(a)})});
+            py::box(list<Any>{py::box(std::pair<Any, Any>{a, py::box(Int(1))}),
+            py::box(std::pair<Any, Any>{py::box(Int(2)), a})});  SNK_KEEP(v); SNK_GC();
+    py::dyn::callmethod(site_append_1, v, {py::box(std::tuple<Any, Any, Any>{a, a, a})});
             SNK_DROP(a); SNK_CHECK_GC(16);
     return v;
 }
@@ -379,7 +378,7 @@ void snk_h_top()
 
     Any f_1 = dynamic_list_of_tuples::f(1, 2);  SNK_KEEP(f_1); SNK_CHECK_GC(67);
     Any pairs_1 = dynamic_list_of_tuples::pairs("ab");  SNK_KEEP(pairs_1); SNK_CHECK(67);
-    Any lit_1 = dynamic_list_of_tuples::lit(5);  SNK_KEEP(lit_1); SNK_CHECK(67);
+    Any lit_1 = dynamic_list_of_tuples::lit(py::box(Int(5)));  SNK_KEEP(lit_1); SNK_CHECK_GC(67);
     Any nested_1 = dynamic_list_of_tuples::nested(1.5);  SNK_KEEP(nested_1); SNK_CHECK(67);
     Any lists_1 = dynamic_list_of_tuples::lists(3);  SNK_KEEP(lists_1); SNK_CHECK(67);
     Any lol_1 = dynamic_list_of_tuples::lol("z");  SNK_KEEP(lol_1); SNK_CHECK(67);

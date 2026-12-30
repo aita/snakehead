@@ -15,30 +15,30 @@ f 26 50 10 __getitem__
 67 30 if isinstance(i, tuple):
 75 31 return "pair"
 80 32 yield i
-c 56 93 29 Yields___getitem__
-120 19 def __getitem__(self, i):
-128 20 if isinstance(i, tuple):
-130 22 c = 1
-131 23 return 0
-133 24 c = 2
-134 25 return c
-f 121 135 19 __getitem__
-138 29 def __getitem__(self, i):
-f 139 143 29 __getitem__
-146 35 def tried(f):
-150 36 try:
-152 37 print(f())
-l 151 154
-155 39 print(type(e).__name__)
-l 155 156
-f 147 157 35 tried
-159 43 tried(lambda: binds[1, 2])
-f 160 168 43 <lambda>
-170 44 tried(lambda: binds[1])
-f 171 178 44 <lambda>
-181 5 n = "the module's"
-186 6 c = 0
-188 42 binds = Binds()
+c 56 92 29 Yields___getitem__
+119 19 def __getitem__(self, i):
+127 20 if isinstance(i, tuple):
+129 22 c = 1
+130 23 return 0
+132 24 c = 2
+133 25 return c
+f 120 134 19 __getitem__
+137 29 def __getitem__(self, i):
+f 138 142 29 __getitem__
+145 35 def tried(f):
+149 36 try:
+151 37 print(f())
+l 150 153
+154 39 print(type(e).__name__)
+l 154 155
+f 146 156 35 tried
+158 43 tried(lambda: binds[1, 2])
+f 159 167 43 <lambda>
+169 44 tried(lambda: binds[1])
+f 170 177 44 <lambda>
+180 5 n = "the module's"
+185 6 c = 0
+187 42 binds = Binds()
 191 43 tried(lambda: binds[1, 2])
 192 44 tried(lambda: binds[1])
 193 45 stores = Stores()
@@ -46,7 +46,7 @@ f 171 178 44 <lambda>
 200 47 print(stores[1], c)
 203 48 yields = Yields()
 205 49 print(list(yields[1, 2]), list(yields[3]))
-f 182 217 1 <module>
+f 181 217 1 <module>
 221 5 n = "the module's"
 g 288
 289 5 n = "the module's"

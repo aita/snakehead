@@ -103,7 +103,7 @@ inline dict<str, const py::Descriptor*> kinds =
         dict<str, const py::Descriptor*>::of_object(nullptr);
 
 // L14: def h(c, *a):
-str h(Any c, tuple_of<Any> _dyn_a);
+str h(Any c, tuple_of<Int> a);
 
 // L21: def mk(c=A):
 SNK_SMALL Any mk(Any c = Any::of_type(&py::dyn::omitted));

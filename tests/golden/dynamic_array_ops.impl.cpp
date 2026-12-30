@@ -14,6 +14,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_array_ops;
@@ -27,7 +28,7 @@ namespace snk::dynamic_array_ops {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
-        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::str, py::tuple_of;
+        py::Optional, py::bytearray, py::bytes, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_array_ops.py";
 
@@ -439,13 +440,13 @@ Generator<Any, Any, Any>* g_closure_71::operator()()
 }
 
 // L237: def partial():
-Any partial()
+Optional<std::pair<Any, KeyError*>> partial()
 {
-    SNK_DEF("partial", 237, Any);
+    SNK_DEF("partial", 237, Optional<std::pair<Any, KeyError*>>);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
-    Any result = {};
+    Optional<std::pair<Any, KeyError*>> result = {};
     bool returning = false;
     Any b = py::dyn::unbound();
     fn<Generator<Any, Any, Any>*()> g = g_closure_71{};
@@ -459,12 +460,13 @@ Any partial()
         py::dyn::callmethod(site_extend_2, tmp_1, {py::dyn::from_generator(result_1)});
                 SNK_DROP(result_1, tmp_1); SNK_CHECK_GC(245);
     } SNK_EXCEPT(KeyError, e) {
-        result = py::box(std::pair<Any, Any>{b, py::box(e)});  SNK_KEEP(result); SNK_GC();
+        result = Optional<std::pair<Any, KeyError*>>{py::some, std::pair<Any, KeyError*>{b, e}};
+                SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(b, g); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<std::pair<Any, KeyError*>>{py::nothing};
 }
 
 Any g_closure_0::operator()()
@@ -940,8 +942,7 @@ Any g_closure_34::operator()()
 {
     SNK_DEF("g", 146, Any);
 
-    Any b = py::dyn::unbound();
-    Any r = py::dyn::unbound();  SNK_ROOTS(b, r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any b = py::dyn::unbound();  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) r);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
             SNK_KEEP(b); SNK_CHECK_GC(147);
@@ -955,7 +956,7 @@ Any g_closure_34::operator()()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {dynamic_array_ops::args});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(148);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(148);
-    r = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
+    Any r = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
             SNK_KEEP(r); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(148);
     return py::box(std::pair<Any, Any>{r, b});
 }
@@ -2440,11 +2441,13 @@ void snk_h_top()
 
     // L250: t("partial", partial)
     Any tmp_103 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_array_ops::partial>, fn<Any()>>(
-            dynamic_array_ops::partial,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_array_ops::partial>,
+            fn<Optional<std::pair<Any, KeyError*>>()>>(dynamic_array_ops::partial,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"partial", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            [](
+            const fn<Optional<std::pair<Any, KeyError*>>(
+            )>& f, [[maybe_unused]] const Any* a) -> Any { return py::dyn::boxed(f()); });
             SNK_KEEP(tmp_103); SNK_CHECK_GC(250);
     dynamic_array_ops::t("partial", tmp_103);  SNK_CHECK(250);
 

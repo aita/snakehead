@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_coroutines_driven;
@@ -21,7 +22,7 @@ namespace snk::dynamic_coroutines_driven {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Object, py::ValueError, py::dict,
-        py::fn, py::str, py::tuple_of;
+        py::fn, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_coroutines_driven
 
@@ -40,7 +41,7 @@ struct Wait : Object {
     Any what{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any what);
+    SNK_SMALL void init_(std::variant<Int, str> what);
 
     SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuawait_Zu();
 
@@ -128,19 +129,19 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_append_1{"append"};
     str name;
     Any more;
     Int times;
     Any kept;
-    Any out_;
-    Any returned_1;
+    list<Any> out_;
     Int i;
     Any snk_h_from_it;
+    Any returned_1;
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
     str value_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -174,9 +175,11 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     ValueError* e = nullptr;
     Any returned_1;
     str tmp_3;
+    Wait* wait_2 = nullptr;
     Any awaited_2;
     Any tmp_4;
     bool tmp_5;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -323,6 +326,7 @@ struct Service_Zudyn_co_Service_price final : Generator<Any, Any, Any> {
     str item;
     Any snk_h_from_it;
     Any rate;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -379,6 +383,7 @@ struct Service_Zudyn_co_Service_named final : Generator<Any, Any, Any> {
     str operand_1;
     Any snk_h_from_it;
     Any returned_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -449,6 +454,7 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     Int k;
     Any snk_h_from_it;
     Any returned_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;

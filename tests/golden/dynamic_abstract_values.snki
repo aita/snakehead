@@ -10,7 +10,7 @@ class M(A): heap
   def f() -> Any: may raise RecursionError; noalloc
 class B(M): heap
   def g() -> Any: may raise RecursionError; noalloc
-def h(c: Any, _dyn_a: tuple[Any, ...]) -> str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c, _dyn_a
+def h(c: Any, a: tuple[int, ...]) -> str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c, a
 def mk(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
 class S(A): heap
   def make() -> S: may raise TypeError, RecursionError; may allocate
@@ -21,4 +21,4 @@ class T(S): heap
   def $new_2_S_0() -> S: may raise RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 17ae6a663f406b6773761f94b6a4bb48
+cpp-interface 794b431a7e5b8e3a6d8e3939db998736

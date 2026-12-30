@@ -8,6 +8,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_dict_items;
@@ -40,9 +41,9 @@ bool Bad::eq_(Any other)
 }
 
 // L9: def __init__(self, of):
-void Key::init_(Any of)
+void Key::init_(std::variant<Int, str> of)
 {
-    this->of = py::stored<Any>(this, of);
+    this->of = py::stored<std::variant<Int, str>>(this, of);
 }
 
 // L12: def __hash__(self):
@@ -52,7 +53,8 @@ Int Key::hash_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L13: return hash(self.of)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->of});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
+            {std::visit([](const auto& v) { return py::box(v); }, this->of)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(13);
     return tmp_2;
@@ -63,24 +65,24 @@ bool Key::eq_(Any other)
 {
     SNK_DEF("__eq__", 15, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Key*) tmp_2);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, other, (Any) tmp_1, (std::variant<Int, str>) tmp_2, (Key*) tmp_3);
     // L16: Key.calls += 1
     Any tmp_1 = py::dyn::iadd(dyn_dict_items::snk_u_Zudyncls_KeyZd_calls, py::box(Int(1)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(16);
+    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(tmp_1);  SNK_CHECK(16);
     if (py::any_is_object<Key>(other)) {
         // L18: return self.of == other.of
-        Any snk_u = this->of;  SNK_KEEP(snk_u);
-        Key* tmp_2 = py::unbox_object<Key>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        Any snk_u_1 = tmp_2->of;  SNK_DROP(tmp_2);
-        bool tmp_3 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(18);
-        return tmp_3;
+        std::variant<Int, str> tmp_2 = this->of;  SNK_KEEP(tmp_2);
+        Key* tmp_3 = py::unbox_object<Key>(other, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        std::variant<Int, str> tmp_4 = tmp_3->of;  SNK_DROP(tmp_3);
+        return tmp_2 == tmp_4;
     }
             SNK_GC();
     // L19: return self.of == other
-    bool tmp_4 = py::dyn::eq(this->of, other);  SNK_CHECK(19);
-    return tmp_4;
+    bool tmp_5 = py::dyn::eq(std::visit([](const auto& v) { return py::box(v); }, this->of), other);
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(19);
+    return tmp_5;
 }
 
 // L30: def lookup(d, k):
@@ -198,17 +200,21 @@ void objects()
             SNK_KEEP(d); SNK_CHECK_GC(54);
     // L55: d[Key("a")] = 10
     Any snk_u = py::box(Int(10));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(py::init(py::make<Key>(), py::box(str("a"))));
+    Any tmp_1 =
+            py::box(py::init(py::make<Key>(), std::variant<Int, str>{std::in_place_index<1>, "a"}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     py::dyn::setitem(d, tmp_1, snk_u);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(55);
     // L56: d[Key(5)] = 20
     Any snk_u_1 = py::box(Int(20));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_2 = py::box(py::init(py::make<Key>(), py::box(Int(5))));
+    Any tmp_2 =
+            py::box(py::init(py::make<Key>(), std::variant<Int, str>{std::in_place_index<0>, 5}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     py::dyn::setitem(d, tmp_2, snk_u_1);  SNK_DROP(snk_u_1, tmp_2); SNK_CHECK(56);
     // L57: d[Key("own")] = 30
     Any snk_u_2 = py::box(Int(30));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_3 = py::box(py::init(py::make<Key>(), py::box(str("own"))));
+    Any tmp_3 =
+            py::box(py::init(py::make<Key>(),
+            std::variant<Int, str>{std::in_place_index<1>, "own"}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
     py::dyn::setitem(d, tmp_3, snk_u_2);  SNK_DROP(snk_u_2, tmp_3); SNK_CHECK(57);
     // L58: print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
@@ -216,10 +222,13 @@ void objects()
     Any held58_2 = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(held58_2); SNK_CHECK_GC(58);
     Any held58_3 = py::dyn::getitem(d, py::box(Int(5)));  SNK_KEEP(held58_3); SNK_CHECK_GC(58);
     Any held58_4 = py::dyn::getitem(d, py::box(str("own")));  SNK_KEEP(held58_4); SNK_CHECK_GC(58);
-    Any tmp_4 = py::box(py::init(py::make<Key>(), py::box(str("a"))));
+    Any tmp_4 =
+            py::box(py::init(py::make<Key>(), std::variant<Int, str>{std::in_place_index<1>, "a"}));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(58);
     Any held58_5 = py::dyn::getitem(d, tmp_4);  SNK_KEEP(held58_5); SNK_DROP(tmp_4); SNK_CHECK(58);
-    Any tmp_5 = py::box(py::init(py::make<Key>(), py::box(str("own"))));
+    Any tmp_5 =
+            py::box(py::init(py::make<Key>(),
+            std::variant<Int, str>{std::in_place_index<1>, "own"}));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(58);
     Any held58_6 = py::dyn::getitem(d, tmp_5);  SNK_KEEP(held58_6); SNK_DROP(tmp_5); SNK_CHECK(58);
     Int held58_7 = py::unbox_int(dyn_dict_items::snk_u_Zudyncls_KeyZd_calls, nullptr);
@@ -518,14 +527,18 @@ const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
         py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
 // the names of class Key for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Key_fields_[] = {
-    py::dyn::any_field("of", [](Object* o) -> Any* { return &static_cast<Key*>(o)->of; }),
+    {"of", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Key*>(o)->of); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<Key*>(o)->of = py::stored<std::variant<Int, str>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Key_params0_[] = {{"of", 0, false}};
 static const py::dyn::Param snk_dyn_Key_params2_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Key_methods_[] = {
     {"__init__", snk_dyn_Key_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Key*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        if (py::raised()) return Any(); static_cast<Key*>(o)->init_(a0_); return Any(); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Key*>(o)->hash_()); }},
@@ -544,7 +557,9 @@ static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fiel
         snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a[0]))); },
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a0_))); },
         "Key.__init__", 0, nullptr, 0, &py::dyn::clone_object<Key>};
 static const bool snk_dyn_Key_registered_ = py::dyn::register_class(&snk_dyn_Key_);
 // the names of class Bad for dynamic code (snakehead::dyn::ClassTable)

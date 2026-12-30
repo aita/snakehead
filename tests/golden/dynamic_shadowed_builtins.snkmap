@@ -2328,11 +2328,10 @@ f 493 518 21 deco2
 531 29 return a + b
 f 527 533 25 named
 536 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-f 537 542 58 <lambda>
-549 59 def pr(*a, **k): print(*a, **k)
-g 566
-567 59 def pr(*a, **k): print(*a, **k)
-f 550 577 59 pr
+546 59 def pr(*a, **k): print(*a, **k)
+g 563
+564 59 def pr(*a, **k): print(*a, **k)
+f 547 577 59 pr
 580 61 def g(n):
 584 62 e = 1
 586 63 try: raise KeyError("boom")
@@ -2364,84 +2363,84 @@ f 720 725 88 format
 f 729 737 89 dict
 739 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
 750 37 class Shape(A):
-794 0 
-795 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-799 0 
-815 13 buf = io.StringIO()
-821 14 with rs(buf): print("in", *[1, 2])
-l 825 829
-831 15 with cl.redirect_stdout(buf): print("in2")
-l 835 837
-839 16 print(repr(buf.getvalue()))
-843 26 @deco2
-g 849
-850 26 @deco2
-858 25 @deco
-864 30 print(named(1), named.__name__)
-870 36 print(V(1) <= V(1), V(2) < V(1))
-881 42 try: Shape()
-l 882 890
-892 43 except TypeError as e: print(e)
-l 891 894
-895 44 print(Sq().area())
-897 47 print(P().zip, P().x)
-904 51 class E(str, en.Enum):
-908 52 A = "a"
-926 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-947 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+795 0 
+796 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+800 0 
+816 13 buf = io.StringIO()
+822 14 with rs(buf): print("in", *[1, 2])
+l 826 830
+832 15 with cl.redirect_stdout(buf): print("in2")
+l 836 838
+840 16 print(repr(buf.getvalue()))
+844 26 @deco2
+g 850
+851 26 @deco2
+859 25 @deco
+865 30 print(named(1), named.__name__)
+871 36 print(V(1) <= V(1), V(2) < V(1))
+882 42 try: Shape()
+l 883 891
+893 43 except TypeError as e: print(e)
+l 892 895
+896 44 print(Sq().area())
+898 47 print(P().zip, P().x)
+905 51 class E(str, en.Enum):
+909 52 A = "a"
+927 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
+948 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
 967 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-972 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-982 67 g(KeyError)
-983 69 __match_args__ = ("a", "b")
-987 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-997 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-g 1003
-1004 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-1010 81 print(next(tw))
-1013 82 try: next(tw)
-l 1014 1015
-1017 83 except ValueError as e: print(e)
-l 1016 1019
-1022 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-l 1033 1039
-l 1040 1041
-1045 93 c = CC(); print(c.v, c.v)
-1055 94 class E2(int, en.Enum):
-1070 95 ONE = 1
-1083 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 751 1099 1 <module>
-1103 37 class Shape(A):
-g 1258
-1259 37 class Shape(A):
-g 1261
-1262 37 class Shape(A):
-g 1264
-1265 37 class Shape(A):
-g 1267
-1268 37 class Shape(A):
-g 1270
-1271 37 class Shape(A):
-g 1273
-1274 37 class Shape(A):
-g 1298
-1299 37 class Shape(A):
-g 1311
-1312 37 class Shape(A):
-g 1324
-1325 37 class Shape(A):
-g 1339
-1340 37 class Shape(A):
-g 1342
-1343 37 class Shape(A):
-g 1397
-1398 37 class Shape(A):
-g 1400
-1401 37 class Shape(A):
-g 1419
-1420 37 class Shape(A):
-g 1442
-1443 37 class Shape(A):
-g 1461
-1462 37 class Shape(A):
-g 1464
-1465 37 class Shape(A):
+970 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+979 67 g(KeyError)
+980 69 __match_args__ = ("a", "b")
+984 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+994 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+g 1000
+1001 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+1007 81 print(next(tw))
+1010 82 try: next(tw)
+l 1011 1012
+1014 83 except ValueError as e: print(e)
+l 1013 1016
+1019 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+l 1030 1036
+l 1037 1038
+1042 93 c = CC(); print(c.v, c.v)
+1052 94 class E2(int, en.Enum):
+1066 95 ONE = 1
+1079 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 751 1095 1 <module>
+1099 37 class Shape(A):
+g 1254
+1255 37 class Shape(A):
+g 1257
+1258 37 class Shape(A):
+g 1260
+1261 37 class Shape(A):
+g 1263
+1264 37 class Shape(A):
+g 1266
+1267 37 class Shape(A):
+g 1269
+1270 37 class Shape(A):
+g 1294
+1295 37 class Shape(A):
+g 1307
+1308 37 class Shape(A):
+g 1320
+1321 37 class Shape(A):
+g 1335
+1336 37 class Shape(A):
+g 1338
+1339 37 class Shape(A):
+g 1393
+1394 37 class Shape(A):
+g 1396
+1397 37 class Shape(A):
+g 1415
+1416 37 class Shape(A):
+g 1438
+1439 37 class Shape(A):
+g 1457
+1458 37 class Shape(A):
+g 1460
+1461 37 class Shape(A):

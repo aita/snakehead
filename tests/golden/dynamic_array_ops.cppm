@@ -14,6 +14,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_array_ops;
@@ -23,8 +24,8 @@ import snakehead;
 namespace snk::dynamic_array_ops {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
+        py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "";
@@ -228,7 +229,7 @@ struct g_closure_71 {
 };
 
 // L237: def partial():
-Any partial();
+Optional<std::pair<Any, KeyError*>> partial();
 
 // L34: def g():
 struct g_closure_0 {

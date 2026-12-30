@@ -17,6 +17,7 @@ type key =
   | Result of string * (int * int)
   | Global of string * string
   | Field of string  (** of every class: an Any's `o.x = v` names no class *)
+  | Ends of string * (int * int)  (** no Any: a function that gives a value on some paths and may reach its end, where it gives None *)
   | Display of string * (int * int)  (** a display's object, by the file as errors name it: made as dynamic code's *)
 
 let names : (key, unit) Hashtbl.t = Hashtbl.create 64
@@ -276,6 +277,7 @@ let text = function
   | Local (_, (l, c), n) -> Printf.sprintf "%s of the function at %d:%d" n l c
   | Result (_, (l, _)) -> Printf.sprintf "the result of the function at line %d" l
   | Global (_, n) -> n
+  | Ends (_, (l, _)) -> Printf.sprintf "no name: the function at line %d gives None at its end" l
   | Field n -> "." ^ n
   | Display (_, (l, c)) -> Printf.sprintf "the display at %d:%d" l c
 
@@ -688,7 +690,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
       | Some ({ s = A.FunctionDef _; _ }, fn :: _) ->
         (* "cannot infer one type for parameter x of f" *)
         let named = List.filter (function Local (_, _, n) -> has ("for parameter " ^ n ^ " of") | _ -> false) (params fn) in
-        named ::
+        (if has "can reach its end without returning" && fn.f.returns = None then [ Ends (fn.path, at fn.sloc) ] else []) :: named ::
         if has "without returning" || has "result" then [ result fn; result fn @ params fn; function_names fn ]
         else
           (* "m overrides C.m with a different signature": then C's own *)
@@ -868,7 +870,7 @@ let in_run ~again file (l : A.loc) msg =
       Some (List.filter (function
           | Local (_, pos, _) -> List.exists (fun fn -> at fn.sloc = pos) fns
           | Result (_, pos) -> (match fns with fn :: _ -> at fn.sloc = pos | [] -> false)
-          | Global _ | Field _ | Display _ -> true) !step)
+          | Global _ | Field _ | Display _ | Ends _ -> true) !step)
     end
   end
 

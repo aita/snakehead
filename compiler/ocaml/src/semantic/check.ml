@@ -396,6 +396,10 @@ let collections_held loc =
     "after gc.disable() nothing the program lets go of is freed, where CPython still frees what no reference is left to"
 (* The statements check_stmt_ is in that call a function that never returns *)
 let never_checked : A.stmt list ref = ref []
+(* The operands that are read as Anys (boxed_unions) *)
+let boxed_operands : A.expr list ref = ref []
+(* The last error that no operand is the cause of: what is around the expression need not look *)
+let no_union : exn option ref = ref None
 (* Whether the program has a class defined inside another, whose __qualname__ is not its __name__ *)
 let inner_classes () = List.exists (fun (c : cls) -> Syntax.Nested.is_inner c.cname) !all_classes
 
@@ -506,8 +510,40 @@ and check_any fs (e : A.expr) : expr = match e.desc with
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ when mixed_now () -> check_expr fs ~expected:TAny e
   | _ -> check_expr fs e
 
+(* A value of a few types in dynamic code: what its union has no operation for is dynamic code's operation, with
+   that operand an Any *)
+and operand_union (x : expr) = match x.ty with
+  | TUnion _ | TOptional (TUnion _) -> not (num_union x.ty) && dyn_boxable [ x ]
+  | _ -> false
+
+and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
+  let kept = captures_kept fs and narrowed = fs.narrowed and file = !Syntax.Diag.file in
+  let give_up failed = no_union := Some failed; raise failed in
+  try f () with Syntax.Diag.Error _ as failed when dynamic_now () && !Syntax.Diag.file = file && (match !no_union with Some e -> e != failed | None -> true) ->
+    let suspect = !Anys.suspect in
+    let back () = kept (); fs.narrowed <- narrowed; Syntax.Diag.file := file in
+    back ();
+    let operands = List.concat_map (fun (c : A.expr) -> match e.desc, c.desc with
+        | A.Call (g, _, _), A.Attribute (b, _) when g == c -> [ b ]
+        | _ -> [ c ]) (W.children e) in
+    let is_union (c : A.expr) = match c.desc with
+      | A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _ | A.IfExp _ | A.BinOp _ -> (match check_expr fs c with x -> operand_union x | exception _ -> false)
+      | _ -> false in
+    match List.filter is_union operands with
+    | [] -> back (); Anys.suspect := suspect; give_up failed
+    | unions ->
+      back (); Anys.suspect := None;
+      let before = !boxed_operands in
+      boxed_operands := unions @ before;
+      (match Fun.protect ~finally:(fun () -> boxed_operands := before) f with
+       | x -> x
+       | exception (Syntax.Diag.Error _ as failed) -> give_up failed)
+
 and check_expr_ fs ?expected (e : A.expr) : expr =
-  let x = check_expr_into fs ?expected e in
+  let x = match e.desc with
+    | A.Name _ | A.Constant _ | A.Lambda _ -> check_expr_into fs ?expected e
+    | _ -> boxed_unions fs e (fun () -> check_expr_into fs ?expected e) in
+  let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x) then to_any e.loc x else x in
   match (x.e, x.ty) with
   | Call ((Func _ | Method _), _, _), TNone when mixed_now () && (match !stmt_call with Some s -> s != e | None -> true) ->
     (* the None that a call gives, as a value of dynamic code: the call, then the value *)
@@ -2319,6 +2355,7 @@ and check_cond_ fs (e : A.expr) : expr =
     | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TClass _ when Cdata_check.is_cdata x.ty -> Cdata_check.truth e.loc x
     | t when num_union t && dynamic_now () -> dyn_number "truth" TBool e.loc [ x ]
+    | TUnion _ when operand_union x -> dyn "truth" TBool e.loc [ to_any e.loc x ]
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny when dynamic_now () -> dyn "truth" TBool e.loc [ x ]
@@ -5562,7 +5599,17 @@ and call_builtin_fn fs loc n args kws =
   let count = List.length args in
   let uses = List.concat (List.mapi (fun k (a : A.expr) ->
       match none_argument n k count with Some text -> [ (a, Raises text) ] | None -> []) args) in
-  settling uses (fun () -> call_builtin_fn_ fs loc n args kws)
+  (* (two that may be None: which of them is, for the error's text, is known when it runs) *)
+  let none = if (dynamic_now () || !typed_only) && count > 1 && (n = "min" || n = "max") then
+      List.filter (fun (a : A.expr) -> match a.desc with A.Name _ | A.Attribute _ -> (match check_expr fs a with x -> may_be_none x && unboxable x.ty = None | exception _ -> false) | _ -> false) args
+    else [] in
+  match none with
+  | _ :: _ :: _ ->
+    if !typed_only then ignore (known_when_run loc "which argument is None");
+    let before = !boxed_operands in
+    boxed_operands := none @ before;
+    Fun.protect ~finally:(fun () -> boxed_operands := before) (fun () -> call_builtin_fn_ fs loc n args kws)
+  | _ -> settling uses (fun () -> call_builtin_fn_ fs loc n args kws)
 
 (* sum((x for x in xs), start()) and the like in dynamic code, a generator expression among other arguments that may do
    something: CPython makes the generator, its first iterable's iterator with it, evaluates the others, then takes the
@@ -6256,7 +6303,7 @@ and builtin_next fs ?(float = false) loc args kws =
     | TClass c when unnamed_file g' && find_method c (then_close "first") <> None ->
       let m = Option.get (find_method c (then_close "first")) in
       mk (Call (Method m, [ g' ], [ 0 ])) (member_ty c m.msig.ret) g'.loc
-    | _ -> Option.value (iterate_object g') ~default:g' in
+    | _ -> Option.value (iterated_object fs loc g') ~default:g' in
   if dyn_any [ g' ] || (match g'.ty with TClass _ -> dyn_boxable [ g' ] | _ -> false) then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_any fs d)) (Option.to_list d)) else
   let y = match g'.ty with
     | TIter y | TGen (y, _, _) -> y
@@ -9240,7 +9287,10 @@ and super_call ?(read = false) fs loc attr args kws =
     error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
   | Some m when not (dynamic_now ()) && m.msig.ret <> TNone && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) && Stdmods.gives_none m.mast.body ->
     error loc "super().%s of an abstract method without a body: it gives None in CPython, no %s (as mypy: give %s.%s a body)" attr (ty_name m.msig.ret) m.mcls.cname attr
-  | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
+  | Some m when implicit_meth m && (read || m.mast.type_params <> [] || m.mcls.targs <> [] || m.mast.decorators <> []) ->
+    error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
+  | Some m when implicit_meth m -> 
+    mk (Call (Super m, [ mk Self (TClass b) loc ], [ 0 ])) (instantiate_method fs loc m (implicit_method_args fs loc m args kws)) loc
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
   | Some m when fctx.binding <> Instance && not (is_class_level m) ->
     error loc "super().%s() in a class method: %s.%s needs an object (CPython raises TypeError)" attr m.mcls.cname attr
@@ -9712,11 +9762,18 @@ and dunder_truth fs loc (b : expr) (c : cls) =
   | _ -> mk (Compare (A.NotEq, dunder_len fs loc b c, mk (Int 0L) TInt loc)) TBool loc
 
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
+(* The generator that Iterclass gave the class of [x]; of one whose __next__ has no hint, what it yields is inferred *)
+and iterated_object fs loc (x : expr) =
+  match iterate_object x with
+  | Some ({ e = Call (Method m, [ _ ], _); _ } as it) when implicit_meth m -> Some { it with ty = instantiate_method fs loc m [] }
+  | it -> it
+
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
   (* (its class's __next__ may have no hint: Iterclass's generator then has no item type) *)
   let known (of_ : expr) (it : expr) = match it.ty with
     | TIter _ | TGen _ -> it
     | _ -> error loc "iterating %s: the type of its items is not known: annotate the result of its __next__" (ty_name of_.ty) in
+  let iterate_object x = iterated_object fs loc x in
   if name = "__iter__" && unnamed_file b && iterate_object b <> None then known b (Option.get (iterate_object b)) else
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
   match (it.ty, iterate_object it) with
@@ -10372,6 +10429,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           match List.assoc_opt n !bound with
           | None -> if t = TNone then error a.loc "None cannot tell the type of %s" (ty_name (TVar n)); bound := (n, t) :: !bound
           | Some b when equal_ty b t -> ()
+          (* (a container that nothing is in yet, `h = []`: another argument tells what it holds) *)
+          | Some b when Implicit.is_placeholder b -> bound := (n, t) :: List.remove_assoc n !bound
+          | Some _ when Implicit.is_placeholder t -> ()
           | Some b when tower_param n && tower b <> None && tower t <> None ->
             if compare (tower t) (tower b) > 0 then bound := (n, t) :: List.remove_assoc n !bound
           | Some b -> error a.loc "expected %s, got %s" (ty_name b) (ty_name t))
@@ -10393,6 +10453,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   let pt_of i how =
     let p = List.nth params i in
     match rename (if how = `One then p.pty else item_ty p.pty) with
+    | TVar m when (match List.assoc_opt m !bound with Some b -> Implicit.is_placeholder b | None -> false) -> TVar m
     | TVar m when tower_param m -> TVar m   (* stays open: a later argument may widen it *)
     | t -> subst t in
   let generic_fn n = match lookup_local fs n, global_of fs n with
@@ -11875,7 +11936,7 @@ and is_self fs (e : A.expr) = match e.desc with A.Name "self" -> fs.self_cls <> 
 
 and implicit_func (f : func) =
   !Implicit.active && f.extern = None
-  && (Implicit.is_placeholder f.fsig.ret || List.exists (fun p -> Implicit.is_placeholder p.pty) f.fsig.params)
+  && (Implicit.is_placeholder f.fsig.ret || List.exists Implicit.open_param f.fsig.params)
 
 (* A class whose fields its implicit __init__'s instance declares: its written methods are checked
    once it is made. *)
@@ -11883,7 +11944,7 @@ and made_implicitly (c : cls) = match find_method c "__init__" with Some m -> im
 
 and implicit_meth (m : meth) =
   !Implicit.active && m.mcls.chost = None
-  && (Implicit.is_placeholder m.msig.ret || List.exists (fun p -> Implicit.is_placeholder p.pty) m.msig.params)
+  && (Implicit.is_placeholder m.msig.ret || List.exists Implicit.open_param m.msig.params)
 
 and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g -> { globals = g } | None -> fs.menv
 
@@ -11907,14 +11968,18 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
   (* *args and **kwargs: a tuple and a dict of the type a hint gives their items, which are checked here *)
   let is k p = p.pkind = k in
   List.iter (fun p ->
-      if (is VarArgs p || is KwArgs p) && Implicit.is_placeholder (match p.pty with TTupleOf t | TDict (_, t) -> t | t -> t) then begin
+      if (is VarArgs p || is KwArgs p) && Implicit.open_param p
+         && (fkey = "" || List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args || List.exists (fun (k : A.keyword) -> k.arg = None) kws) then begin
         into ?who:(param p.pvar) false suspect;
         error loc "the types of the arguments in %s of %s are not inferred: add a hint to it" p.pname name
       end) params;
   let positional = List.filter (fun p -> not (is VarArgs p || is KwArgs p || is KwOnly p)) params in
   let n = List.length positional in
   let vararg = List.find_opt (is VarArgs) params and kwarg = List.find_opt (is KwArgs) params in
+  (* (one without a hint: what each argument of its calls is, one type for all of them) *)
+  let gathered = Hashtbl.create 2 in
   let item p (a : A.expr) = match p.pty with
+    | _ when Implicit.open_param p -> Hashtbl.add gathered p.pname (unwiden (check_expr fs a)).ty
     | TTupleOf t | TDict (_, t) -> ignore (expect_ty a.loc ~target:t (check_expr fs ~expected:t a))
     | _ -> () in
   (match vararg with
@@ -11927,8 +11992,29 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
       | Some kn when not (List.exists (fun p -> p.pname = kn && not (is VarArgs p || is KwArgs p)) params) ->
         (match kwarg with Some p -> item p k.value | None -> error k.kloc "unexpected keyword argument %s" kn)
       | _ -> ()) kws;
+  let gathers i p =
+    let k = "rest@" ^ fkey ^ "#" ^ string_of_int i ^ ":" ^ p.pname in
+    let recorded = Option.map (parse_ty ~at:loc fs.menv) (Implicit.find_partial k) in
+    let met = List.filter (fun t -> not (Implicit.mentions_placeholder t)) (List.rev (Hashtbl.find_all gathered p.pname)) in
+    let join a t = match Implicit.join a t with
+      | Some j -> j
+      | None -> into ?who:(param p.pvar) false suspect;
+        error loc "cannot infer one type for the arguments in %s of %s: %s and %s; add a hint" p.pname name (ty_name a) (ty_name t) in
+    let all = match recorded, met with
+      | Some r, ts -> Some (List.fold_left join r ts)
+      | None, t :: ts -> Some (List.fold_left join t ts)
+      | None, [] -> None in
+    (match all with
+     | Some j when (match recorded with Some r -> not (equal_ty r j) | None -> true) ->
+       Implicit.set_partial k (ty_name j);
+       if runs_on () then (Implicit.settled_some := true; raise Implicit.Settled);
+       Implicit.settled_fields k j;
+       Implicit.changed k
+     | _ -> ());
+    let t = match recorded with Some r -> r | None -> Implicit.wait k; Implicit.partial_var k "none" in
+    match p.pty with TDict (key, _) -> TDict (key, t) | _ -> TTupleOf t in
   List.mapi (fun i p ->
-      if is VarArgs p || is KwArgs p then p.pty else
+      if is VarArgs p || is KwArgs p then (if Implicit.open_param p then gathers i p else p.pty) else
       let given = match if i < n then List.nth_opt args i else None with
         | Some a -> Some a
         | None -> Option.map (fun (k : A.keyword) -> k.value) (List.find_opt (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
@@ -12010,6 +12096,15 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
   match Hashtbl.find_opt Implicit.instances key with
   | Some ({ done_ = true; ret = Some r; _ } as i) -> Implicit.note_caller i; r
   | Some _ -> (
+    (* (a generator method is one that gives a call of the generator's function, Decl: what waits is that one) *)
+    let key = match body with
+      | [ { A.s = A.Return (Some { desc = A.Call ({ desc = A.Name gname; _ }, _, _); _ }); _ } ] when self_cls <> None ->
+        let rec above = function
+          | (g : Implicit.inst) :: (m : Implicit.inst) :: _ when m.key = key -> if String.ends_with ~suffix:("." ^ gname) g.fkey then g.key else key
+          | _ :: rest -> above rest
+          | [] -> key in
+        above !Implicit.stack
+      | _ -> key in
     match Implicit.find_guess key with
     | Some text -> parse_ty ~at:loc menv text
     (* (a procedure on a cycle of calls: no `return x` in it, whatever the calls give) *)
@@ -12120,7 +12215,13 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     let ps = List.map2 (fun p t -> { p with pty = t; pvar = new_var p.pname t; pdefault = None }) params tys in
     let retv = Implicit.fresh_var "r" (Implicit.PRet i) in
     let gen = if is_gen then Some (Implicit.fresh_var "y" (Implicit.PYield i)) else None in
-    let ret = match gen with Some y -> TIter y | None -> retv in
+    (* (a generator with a `return x`: a Generator[Y, None, R]) *)
+    let rec gives (s : A.stmt) = match s.s with
+      | A.Return (Some { desc = A.Constant A.None_; _ }) | A.FunctionDef _ | A.ClassDef _ -> false
+      | A.Return (Some _) -> true
+      | _ -> List.exists (List.exists gives) (W.blocks s) in
+    let gives = is_gen && List.exists gives body in
+    let ret = match gen with Some y -> if gives then TGen (y, TNone, retv) else TIter y | None -> retv in
     let saved_stack = !Implicit.stack and saved_cls = fctx.cls and saved_mod = !cur_mod in
     Implicit.stack := i :: saved_stack;
     let restore () = Implicit.stack := saved_stack; fctx.cls <- saved_cls; enter_mod saved_mod in
@@ -12145,7 +12246,10 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     let error loc = if runs_on () then Hashtbl.remove Implicit.instances key; error loc in
     if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
     let result = match gen with
-      | Some _ -> (match i.yields with Some y -> TIter y | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
+      | Some _ -> (match i.yields with
+          | Some y when gives -> TGen (y, TNone, Option.value i.binding ~default:TNone)
+          | Some y -> TIter y
+          | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in
     (* (it is checked again with the guess, and so is what read it. One that names a type which waits for a record has that one's
        number in this run, which only a run from the start gives again) *)
@@ -12153,7 +12257,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       Implicit.set_guess key (ty_name t);
       if Implicit.mentions_placeholder t then raise Implicit.Restart else Implicit.changed ~stack:(i :: !Implicit.stack) key in
     if i.skipped then begin
-      match i.binding with
+      match if gen <> None then Some result else i.binding with
       | Some t when Implicit.find_guess ~by:i key <> Some (ty_name t) -> guessed t
       | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
       | None when Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key -> guessed (Hashtbl.find Implicit.parts key)
@@ -12323,8 +12427,11 @@ and given_by_family fs loc (m : meth) tys : ty option =
 
 (* A call of an implicit method: its instance, and the same instance of each override (an
    override family shares one signature). *)
+and implicit_method_args fs loc (m : meth) args kws =
+  implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) ~body:m.mast.body fs loc m.mname m.msig.params args kws
+
 and implicit_method_call fs loc (b : expr) (m : meth) args kws =
-  let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) ~body:m.mast.body fs loc m.mname m.msig.params args kws in
+  let tys = implicit_method_args fs loc m args kws in
   let r = instantiate_method fs loc m tys in
   (* the family: the topmost definition of the name and every override below it *)
   let rec up (c : cls) = match c.base with
@@ -12702,7 +12809,7 @@ and take_any fs loc =
     List.iter (fun (c : cls) ->
         if Hashtbl.mem mixed_mods c.cmod then
           c.fields <- List.map (fun (f : field) -> if f.fname = x && not (is_any f.fty) then { f with fty = TAny } else f) c.fields) !all_classes
-  | Anys.Display _ -> ()   (* (asked for as it is checked again) *)
+  | Anys.Display _ | Anys.Ends _ -> ()   (* (asked for as it is checked again) *)
   | Anys.Result _ -> Option.iter (fun (i : Implicit.inst) -> i.binding <- Some TAny) (Implicit.current ())
 
 and check_stmt_settled fs (st : A.stmt) : stmt list =
@@ -14359,6 +14466,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
     let xs = items_taken fs it in
     let t = match xs.ty with TList t -> t | t -> t in
     loop t (fun var b -> ForList (var, xs, b))
+  | TUnion _ when operand_union it -> for_iterate fs iter loop (to_any it.loc it)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
@@ -14383,6 +14491,8 @@ and check_return fs loc (v : A.expr option) =
   let x =
     match v with
     | None when !Implicit.active && Implicit.is_placeholder target -> ignore (expect_ty loc ~target (mk None_ TNone loc)); None
+    | None when dynamic_now () && (match target with TOptional _ | TMaybe _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
+      Some (expect_ty loc ~target (mk None_ TNone loc))
     | None when target = TAny && dynamic_now () -> Some (to_any loc (mk None_ TNone loc))
     | None -> if target <> TNone then error loc "return without a value in a function returning %s" (ty_name target); None
     | Some { desc = A.Constant A.None_; _ } when target = TNone -> None
@@ -14677,14 +14787,20 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
       | TClass c -> (
         match (find_method c "__enter__", find_method c "__exit__") with
         | Some enter, Some exit ->
+          let entered =
+            if implicit_meth enter && enter.msig.params = [] then instantiate_method fs it.context_expr.loc enter [] else member_ty c enter.msig.ret in
+          if implicit_meth exit && List.length exit.msig.params = 3 then
+            ignore (instantiate_method fs it.context_expr.loc exit
+                      (List.map2 (fun (p : param) t -> if Implicit.is_placeholder p.pty then t else p.pty) exit.msig.params
+                         [ TOptional TExcType; TOptional (TClass Exceptions.base_exc); TOptional TTraceback ]));
           let bound = ref [] in
           let var =
             match it.optional_vars with
             | None -> None
-            | Some { desc = A.Name n; loc } when member_ty c enter.msig.ret = TNone ->
+            | Some { desc = A.Name n; loc } when entered = TNone ->
               error loc "%s's __enter__ gives None: binding it to %s is not supported (a local of type None; drop `as %s`)" c.cname n n
             | Some { desc = A.Name n; loc } ->
-              let t = member_ty c enter.msig.ret in
+              let t = entered in
               if mentions_self enter.msig.ret && generic_of enter.mcls != generic_of c then begin
                 (* the base's __enter__ gives the base's Self: held, then read as this class's *)
                 let held = declare_var fs loc (Hidden.self_result loc) (member_ty (as_seen_from c enter.mcls) enter.msig.ret) in
@@ -15765,6 +15881,7 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       let x = match y with
         | None when t = TNone -> mk None_ TNone v.loc
         | None when t = TAny && dynamic_now () -> to_any v.loc (mk None_ TNone v.loc)
+        | None when Implicit.is_placeholder t && runs_on () -> expect_ty v.loc ~target:t (mk None_ TNone v.loc)
         | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
         | Some y -> (
           match into (hinted_ret fs) (fun () -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y)), t with
@@ -15801,7 +15918,12 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
     (* (one whose result was inferred: an Any, for it to take what it is sent and hand on what its yields are thrown; Anys) *)
     | Some _ when dynamic_now () && delegate <> None && not (hinted_ret fs) && (check_expr fs g).ty = TAny ->
       error loc "the result of a generator that yields from an Any is not inferred: add a hint"
-    | Some _ when dynamic_now () && target = None && iterated = None && (match (check_expr fs g).ty with TIter _ | TGen _ -> false | _ -> true) ->
+    | Some _ when target = None && iterated = None
+                  && (match (check_expr fs g).ty with
+                      | TIter _ | TGen _ -> false
+                      (* (typed code's: what a loop goes through in order, where nothing is sent) *)
+                      | TList _ | TTupleOf _ | TTuple _ | TStr | TBytes | TDict _ -> dynamic_now () || (match fs.ret with TGen (_, s, _) -> s = TNone | _ -> true)
+                      | _ -> dynamic_now ()) ->
       (* any iterable of dynamic code: each value yielded in turn (nothing is sent or thrown into it) *)
       let x = A.mk (A.Name (Printf.sprintf "_dyn_from_%d_%d" v.loc.line v.loc.col)) v.loc in
       check_stmt fs { A.s = A.For (x, g, [ { A.s = A.Expr (A.mk (A.Yield (Some x)) v.loc); sloc = v.loc } ], []); sloc = v.loc }
@@ -15818,7 +15940,8 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
         | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m y && (match m with TUnion _ -> false | _ -> true)) ts
         | (TClass _ | TOptional _), (TClass _ | TOptional _) -> assignable ~target:t y
         | _ -> false in
-      if not (equal_ty y t || converts t y) then
+      if Implicit.is_placeholder t then ignore (expect_ty g.loc ~target:t (mk (Local (new_var Hidden.key y)) y g.loc))
+      else if not (equal_ty y t || converts t y) then
         error g.loc "yield from a generator of %s in a generator of %s is not supported (its values are not %s)" (ty_name y) (ty_name t) (ty_name t);
       (match (fs.ret, g'.ty) with
        | TGen (_, s, _), TGen (_, s', _) when s <> TNone && not (equal_ty s s') ->
@@ -17644,7 +17767,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   (* an inference run's roots: the implicit templates whose parameters are all written (main,
      a function with only its result left out), then such methods of the classes made *)
   if !Implicit.active then begin
-    let written ps = List.for_all (fun p -> not (Implicit.is_placeholder p.pty)) ps in
+    let written ps = not (List.exists Implicit.open_param ps) in
     List.iter (fun fn ->
         if implicit_func fn && written fn.fsig.params then root @@ fun () ->
           ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
@@ -17663,7 +17786,10 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
                   | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
     if mixed_now () then begin
       let file = !Syntax.Diag.file and md = !cur_mod in
-      let anything ps = List.map (fun p -> if Implicit.is_placeholder p.pty then TAny else p.pty) ps in
+      let anything ps = List.map (fun p -> match p.pty with
+          | TTupleOf _ when Implicit.open_param p && p.pkind = VarArgs -> TTupleOf TAny
+          | TDict (k, _) when Implicit.open_param p && p.pkind = KwArgs -> TDict (k, TAny)
+          | t -> if Implicit.is_placeholder t then TAny else t) ps in
       let unseen key loc check =
         Implicit.unseen := (key, fun () ->
             Syntax.Diag.file := file; enter_mod md;

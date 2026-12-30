@@ -26,7 +26,7 @@ class Bag:
 
 def pick(n):
     if n > 2:
-        return "many"
+        return ["many"]
     return n
 
 
@@ -69,20 +69,20 @@ def main():
     print(data[0])
     # items of several types, and a method called on one of them
     s = Shape(2)
-    shapes = {"a": s, "b": 1}
+    shapes = {"a": s, "b": [1]}
     q = shapes["a"]
     print(q.area(3))
     # a field that is given several types
     s.tag = "x"
-    s.tag = 3
+    s.tag = [3]
     print(s.tag)
     # what a field holds follows from the parameter
     b = Bag()
     b.put(1)
-    b.put("s")
+    b.put(["s"])
     print(b.items)
     # a function called through a value
-    print(apply(twice, 2), apply(twice, "a"))
+    print(apply(twice, 2), apply(twice, ["a"]))
     # a name of a try's body and its except clause
     try:
         e = 1
@@ -92,7 +92,7 @@ def main():
     # what has a type, and what follows from an Any that is written
     print(total([1, 2]), written(3))
     # one that is meant
-    mixed = [1, "a", 2.5]  # snakehead: ignore[untyped]
+    mixed = [1, "a", [2.5]]  # snakehead: ignore[untyped]
     for one in mixed:
         print(one)
 

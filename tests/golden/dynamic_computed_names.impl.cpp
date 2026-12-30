@@ -100,20 +100,21 @@ Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
 }
 
 // L19: def call(o, n, *a):
-Any snk_h_ov250_call(P* o, str n, tuple_of<Any> _dyn_a)
+Any snk_h_ov250_call(P* o, str n, tuple_of<Int> a)
 {
     SNK_DEF("call", 19, Any);
 
     static constinit const py::dyn::Site site_wide_1{"wide"};
-            SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+            SNK_ROOTS(o, n, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L20: return getattr(o, n)(*a)
     Any tmp_1 = py::dyn::method_there(site_wide_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
-    return tmp_4;
+    Any tmp_2 = py::dyn::box_copy(a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_2});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_3, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(a, n, o, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(20);
+    return tmp_5;
 }
 
 // L21: def fib(n):
@@ -156,7 +157,7 @@ void snk_h_top()
     Any held25_2 = dynamic_computed_names::snk_h_ov200_call(dynamic_computed_names::p, "twice",
             tuple_of<Any>{py::box(str("ab"))});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
     Any held25_3 = dynamic_computed_names::snk_h_ov250_call(dynamic_computed_names::p, "wide",
-            tuple_of<Any>{py::box(Int(1))});  SNK_KEEP(held25_3); SNK_CHECK_GC(25);
+            tuple_of<Int>{1});  SNK_KEEP(held25_3); SNK_CHECK(25);
     Q* q_1 = py::init_rooted(py::make<Q>(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(25);
     Any held25_4 = dynamic_computed_names::snk_h_ov200_call(q_1, "twice", tuple_of<Any>{Any()});
             SNK_KEEP(held25_4); SNK_CHECK_GC(25);

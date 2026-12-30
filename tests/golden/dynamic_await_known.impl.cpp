@@ -56,8 +56,13 @@ bool _dyn_co_ask::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(py::init(py::make<Wait>(), what)));
-                SNK_GC();
+        wait_1 = py::init(py::make<Wait>(), what);
+        if (py::raised()) {
+            py::tb_here(&fn_, 16);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 16);  SNK_GC();
             state = -1;
@@ -128,7 +133,7 @@ bool _dyn_co_ask::next(Any& out)
     return yielded_;
 }
 
-_dyn_co_plain::_dyn_co_plain(Any a, Any b) : a(a), b(b) {}
+_dyn_co_plain::_dyn_co_plain(Any a, Int b) : a(a), b(b) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_plain::snk_h_step(Any& out)
@@ -157,7 +162,7 @@ bool _dyn_co_plain::snk_h_step(Any& out)
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
         // L20: return a, b
-        returned = py::box(std::pair<Any, Any>{a, b});  SNK_GC();
+        returned = py::box(std::pair<Any, Any>{a, py::box(b)});  SNK_GC();
         state = -1;
         return false;
     }
@@ -189,7 +194,7 @@ bool _dyn_co_plain::next(Any& out)
     return yielded_;
 }
 
-_dyn_co_given::_dyn_co_given(Int a, Int b, Any more, Int key) : a(a), b(b), more(more), key(key) {}
+_dyn_co_given::_dyn_co_given(Any a, Any b, Any more, Any key) : a(a), b(b), more(more), key(key) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_given::snk_h_step(Any& out)
@@ -218,9 +223,7 @@ bool _dyn_co_given::snk_h_step(Any& out)
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
         // L24: return a, b, more, key
-        returned =
-                py::box(std::tuple<Any, Any, Any, Any>{py::box(a), py::box(b), more, py::box(key)});
-                SNK_GC();
+        returned = py::box(std::tuple<Any, Any, Any, Any>{a, b, more, key});  SNK_GC();
         state = -1;
         return false;
     }
@@ -313,7 +316,7 @@ bool _dyn_co_later::next(Any& out)
     return yielded_;
 }
 
-_dyn_co_replaced::_dyn_co_replaced(Int n) : n(n) {}
+_dyn_co_replaced::_dyn_co_replaced(Any n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_replaced::snk_h_step(Any& out)
@@ -342,7 +345,7 @@ bool _dyn_co_replaced::snk_h_step(Any& out)
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
         // L32: return "first", n
-        returned = py::box(std::pair<Any, Any>{py::box(str("first")), py::box(n)});  SNK_GC();
+        returned = py::box(std::pair<Any, Any>{py::box(str("first")), n});  SNK_GC();
         state = -1;
         return false;
     }
@@ -374,7 +377,7 @@ bool _dyn_co_replaced::next(Any& out)
     return yielded_;
 }
 
-_dyn_co_tells::_dyn_co_tells(Int n) : n(n) {}
+_dyn_co_tells::_dyn_co_tells(Any n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_tells::snk_h_step(Any& out)
@@ -403,7 +406,7 @@ bool _dyn_co_tells::snk_h_step(Any& out)
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
         // L36: return "tells", n
-        returned = py::box(std::pair<Any, Any>{py::box(str("tells")), py::box(n)});  SNK_GC();
+        returned = py::box(std::pair<Any, Any>{py::box(str("tells")), n});  SNK_GC();
         state = -1;
         return false;
     }
@@ -466,8 +469,7 @@ bool _dyn_co_calls::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        inner_1 = py::make<dynamic_await_known::_dyn_co_plain>(py::box(Int(1)), py::box(Int(2)));
-                SNK_GC();
+        inner_1 = py::make<dynamic_await_known::_dyn_co_plain>(py::box(Int(1)), 2);  SNK_GC();
     case 2:;
         inner_1->sent = sent;
         sent = py::none_value<decltype(sent)>();  SNK_GC();
@@ -482,7 +484,7 @@ bool _dyn_co_calls::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         returned_1 = inner_1->returned;
-        plain_1 = dynamic_await_known::plain(py::box(Int(2)), py::box(Int(1)));  SNK_GC();
+        plain_1 = dynamic_await_known::plain(2, 1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 40);  SNK_GC();
             state = -1;
@@ -674,7 +676,7 @@ bool _dyn_co_calls::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         returned_6 = inner_6->returned;
-        plain_2 = dynamic_await_known::plain(py::box(Int(3)), py::box(Int(4)));  SNK_GC();
+        plain_2 = dynamic_await_known::plain(3, 4);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 41);  SNK_GC();
             state = -1;
@@ -810,8 +812,7 @@ bool _dyn_co_order::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        b = py::box(result_2);  SNK_GC();
-        inner_1 = py::make<dynamic_await_known::_dyn_co_plain>(a, b);
+        inner_1 = py::make<dynamic_await_known::_dyn_co_plain>(a, result_2);
     case 2:;
         inner_1->sent = sent;
         sent = py::none_value<decltype(sent)>();  SNK_GC();
@@ -849,8 +850,7 @@ bool _dyn_co_order::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        inner_3 = py::make<dynamic_await_known::_dyn_co_plain>(returned_1, py::box(result_3));
-                SNK_GC();
+        inner_3 = py::make<dynamic_await_known::_dyn_co_plain>(returned_1, result_3);
     case 4:;
         inner_3->sent = sent;
         sent = py::none_value<decltype(sent)>();  SNK_GC();
@@ -1394,7 +1394,7 @@ bool Wait_ZuZuawait_Zu::snk_h_step(Any& out)
     case 0:
         got = py::dyn::unbound();
         // L11: got = yield self.what
-        out = py::box(self->what);  SNK_KEEP(out); SNK_GC();
+        out = self->what;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -1440,7 +1440,9 @@ bool Wait_ZuZuawait_Zu::next(Any& out)
 // L7: def __init__(self, what):
 void Wait::init_(str what)
 {
-    this->what = py::stored<str>(this, what);
+    SNK_DEF("__init__", 7, void);
+
+    this->what = py::stored<Any>(this, py::box(what));
 }
 
 // L10: def __await__(self):
@@ -1452,21 +1454,21 @@ Generator<Any, Any, Any>* Wait::snk_u_ZuZuawait_Zu()
 }
 
 // L19: async def plain(a, b):
-SNK_SMALL Any plain(Any a, Any b)
+SNK_SMALL Any plain(Int a, Int b)
 {
     SNK_DEF("plain", 19, Any);  SNK_ROOTS(a, b, (Any) gen);
 
     // L19: async def plain(a, b):
     //          return a, b
 
-    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_plain>(a, b));
+    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_plain>(py::box(a), b));
             SNK_KEEP(gen); SNK_DROP(a, b); SNK_GC();
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("plain"))));
 }
 
 // L23: async def given(a, b=2, *more, key=3):
-SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
+Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
 {
     SNK_DEF("given", 23, Any);  SNK_ROOTS(a, b, key, (Any) more, (Any) gen);
 
@@ -1475,8 +1477,8 @@ SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
     // L23: async def given(a, b=2, *more, key=3):
     //          return a, b, more, key
     Any gen = py::dyn::from_generator(
-            py::make<dynamic_await_known::_dyn_co_given>(a, b, more, key));
-            SNK_KEEP(gen); SNK_DROP(a, b, key, more); SNK_GC();
+            py::make<dynamic_await_known::_dyn_co_given>(py::box(a), py::box(b), more,
+            py::box(key)));  SNK_KEEP(gen); SNK_DROP(a, b, key, more); SNK_GC();
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("given"))));
 }
@@ -1503,7 +1505,7 @@ SNK_SMALL Any replaced(Int n)
     // L31: async def replaced(n):
     //          return "first", n
 
-    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_replaced>(n));
+    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_replaced>(py::box(n)));
             SNK_KEEP(gen); SNK_DROP(n); SNK_GC();
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("replaced"))));
@@ -1517,7 +1519,7 @@ SNK_SMALL Any tells(Int n)
     // L35: async def tells(n):
     //          return "tells", n
 
-    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_tells>(n));
+    Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_tells>(py::box(n)));
             SNK_KEEP(gen); SNK_DROP(n); SNK_GC();
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("tells"))));
@@ -1784,8 +1786,7 @@ void snk_h_top()
             Any()) : py::dyn::callmethod(site_close_2, dynamic_await_known::c, {}));
             SNK_CHECK_GC(103);
     // L104: kept = plain(1, 2)
-    Any plain_1 = dynamic_await_known::plain(py::box(Int(1)), py::box(Int(2)));
-            SNK_KEEP(plain_1); SNK_CHECK_GC(104);
+    Any plain_1 = dynamic_await_known::plain(1, 2);  SNK_KEEP(plain_1); SNK_CHECK(104);
     dynamic_await_known::kept = py::stored_global<Any>(plain_1);  SNK_CHECK(104);
     // L105: print(type(kept).__name__, drive(kept))
     str held105 =
@@ -1844,6 +1845,7 @@ void _dyn_co_ask::trace_fields(py::Tracer& t) const
     py::trace(t, this->what);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->snk_h_result_16_11);
+    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -1964,7 +1966,6 @@ void _dyn_co_order::trace_fields(py::Tracer& t) const
     py::trace(t, this->result_1);
     py::trace(t, this->a);
     py::trace(t, this->result_2);
-    py::trace(t, this->b);
     py::trace(t, this->result_3);
     py::trace(t, this->inner_1);
     py::trace(t, this->inner_2);
@@ -2068,9 +2069,7 @@ void Wait_ZuZuawait_Zu::trace_fields(py::Tracer& t) const
 SNK_GENERATOR_TABLES(Wait_ZuZuawait_Zu, "Wait___await__");
 // the names of class Wait for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Wait_fields_[] = {
-    {"what", [](Object* o) -> Any { return py::box(static_cast<Wait*>(o)->what); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Wait*>(o)->what = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("what", [](Object* o) -> Any* { return &static_cast<Wait*>(o)->what; }),
 };
 static const py::dyn::Param snk_dyn_Wait_params0_[] = {{"what", 0, false}};
 static const py::dyn::Method snk_dyn_Wait_methods_[] = {

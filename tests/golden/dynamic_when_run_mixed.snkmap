@@ -28,12 +28,13 @@ f 94 99 32 c
 102 36 def d():
 107 37 raise SystemExit
 f 103 108 36 d
-111 40 mix = [1, "a"]
-122 41 for m in mix:
-127 42 m = m * 2
-129 43 print(m)
-132 44 m = None
-134 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-157 46 print(code(a), code(b), code(c), code(d))
-f 112 167 1 <module>
-171 40 mix = [1, "a"]
+111 0 
+117 40 mix = [1, "a"]
+126 41 for m in mix:
+139 42 m = m * 2
+141 43 print(m)
+144 44 m = None
+146 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+169 46 print(code(a), code(b), code(c), code(d))
+f 112 179 1 <module>
+183 0 

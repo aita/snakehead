@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_when_run_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list;
+using py::Any, py::Int, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -52,8 +52,10 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_when_run_mixed {
 
-inline list<Any> mix = list<Any>::of_object(nullptr);
 inline Any m{};
+inline list<std::variant<Int, str>> mix = list<std::variant<Int, str>>::of_object(nullptr);
+inline std::variant<Int, str> _dyn_m_41_0{};
+inline bool snk_h_set_Zudyn_m_41_0{};
 
 // L8: def p(a, b):
 SNK_SMALL std::variant<double, Int> p(Int a, Int b);
@@ -79,8 +81,9 @@ SNK_SMALL void d();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, mix);
     py::trace(tracer, m);
+    py::trace(tracer, mix);
+    py::trace(tracer, _dyn_m_41_0);
 }
 
 // dynamic_when_run_mixed.py's top, which the initialisation runs.
@@ -90,7 +93,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L40: mix = [1, "a"] for m in mix:
+// L0: """** of ints with a negative exponent and a SystemExit's code, in a module of which other
+//         names are Anys.""" import sys def p(a, b):
 void snk_h_start();
 
 }  // namespace snk::dynamic_when_run_mixed

@@ -72,7 +72,7 @@ bool Yields_ZuZugetitem_Zu::snk_h_step(Any& out)
         }
         if (tmp_1) {
             // L31: return "pair"
-            returned = py::box(str("pair"));  SNK_GC();
+            returned = "pair";
             state = -1;
             return false;
         }
@@ -86,7 +86,6 @@ bool Yields_ZuZugetitem_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -135,9 +134,9 @@ Int Stores::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L29: def __getitem__(self, i):
-Generator<Any, Any, Any>* Yields::snk_u_ZuZugetitem_Zu(Any i)
+Generator<Any, py::NoneType, str>* Yields::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 29, Generator<Any, Any, Any>*);
+    SNK_DEF("__getitem__", 29, Generator<Any, py::NoneType, str>*);
 
     return py::make<dynamic_index_apart_scopes::Yields_ZuZugetitem_Zu>(this, i);
 }
@@ -186,8 +185,9 @@ void snk_h_top()
     dynamic_index_apart_scopes::c = 0;
 
     dynamic_index_apart_scopes::binds = py::stored_global<Binds*>(py::make<Binds>());
-            SNK_ROOTS((Int) _getitem_1, (Int) _getitem_2, (Generator<Any, Any, Any>*) _getitem_3,
-                    (Any) held49, (Generator<Any, Any, Any>*) _getitem_4, (Any) held49_2);
+            SNK_ROOTS((Int) _getitem_1, (Int) _getitem_2,
+                    (Generator<Any, py::NoneType, str>*) _getitem_3, (Any) held49,
+                    (Generator<Any, py::NoneType, str>*) _getitem_4, (Any) held49_2);
     dynamic_index_apart_scopes::tried(lambda_closure_0{});  SNK_CHECK_GC(43);
     dynamic_index_apart_scopes::tried(lambda_closure_1{});  SNK_CHECK(44);
     dynamic_index_apart_scopes::stores = py::stored_global<Stores*>(py::make<Stores>());
@@ -202,16 +202,16 @@ void snk_h_top()
     py::print(_getitem_2, dynamic_index_apart_scopes::c);  SNK_CHECK_GC(47);
     dynamic_index_apart_scopes::yields = py::stored_global<Yields*>(py::make<Yields>());
     // L49: print(list(yields[1, 2]), list(yields[3]))
-    Generator<Any, Any, Any>* _getitem_3 =
+    Generator<Any, py::NoneType, str>* _getitem_3 =
             dynamic_index_apart_scopes::yields->snk_u_ZuZugetitem_Zu(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(_getitem_3); SNK_CHECK_GC(49);
-    Any held49 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(_getitem_3)});
+    Any held49 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(_getitem_3)});
             SNK_KEEP(held49); SNK_CHECK_GC(49);
-    Generator<Any, Any, Any>* _getitem_4 =
+    Generator<Any, py::NoneType, str>* _getitem_4 =
             dynamic_index_apart_scopes::yields->snk_u_ZuZugetitem_Zu(py::box(Int(3)));
             SNK_KEEP(_getitem_4); SNK_CHECK_GC(49);
-    Any held49_2 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(_getitem_4)});
+    Any held49_2 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(_getitem_4)});
             SNK_KEEP(held49_2); SNK_DROP(_getitem_3, _getitem_4); SNK_CHECK_GC(49);
     py::print_in_turn(held49, held49_2);  SNK_DROP(held49_2, held49); SNK_CHECK_GC(49);
 }
@@ -269,7 +269,7 @@ SNK_CLASS_TABLES(Yields, "Yields", "__main__");
 
 void Yields_ZuZugetitem_Zu::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, str>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->i);
     py::trace(t, this->tmp_1);
@@ -314,7 +314,7 @@ static const py::dyn::Param snk_dyn_Yields_params0_[] = {{"i", 0, false}};
 static const py::dyn::Method snk_dyn_Yields_methods_[] = {
     {"__getitem__", snk_dyn_Yields_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Yields*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
+         return py::dyn::from_iterator(static_cast<Yields*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Yields_{&Yields::descriptor, nullptr, 0,
         snk_dyn_Yields_methods_, 1, nullptr, 0,

@@ -4758,26 +4758,26 @@ g 332
 f 254 346 23 value
 349 30 def render(self, ctx, nodes=None):
 361 31 res = []
-381 32 for n in self.root if nodes is None else nodes:
-392 34 case ("text", s): res.append(s)
-417 35 case ("expr", e): res.append(str(self.value(e, ctx)))
-449 36 case ("for", v, seq, body):
-476 37 for i, x in enumerate(self.value(seq, ctx)): res.append(self.render({**ctx, v: x, "loop": {"index": i + 1}}, body))
-505 38 case ("if", c, a, b): res.append(self.render(ctx, a if self.value(c, ctx) else b))
-548 39 return "".join(res)
-f 350 551 30 render
-554 3 import re, sys, collections, itertools, textwrap, string, json
-563 0 
-566 5 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})", re.S)
-572 40 t = Template("Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")
-580 41 print(t.render({"name": "bob", "users": [{"n": "x", "ok": 1}, {"n": "y", "ok": 0}]}))
-f 555 598 1 <module>
-602 3 import re, sys, collections, itertools, textwrap, string, json
-g 662
-663 3 import re, sys, collections, itertools, textwrap, string, json
-g 665
-666 3 import re, sys, collections, itertools, textwrap, string, json
-g 669
-670 3 import re, sys, collections, itertools, textwrap, string, json
-g 672
-673 3 import re, sys, collections, itertools, textwrap, string, json
+388 32 for n in self.root if nodes is None else nodes:
+399 34 case ("text", s): res.append(s)
+424 35 case ("expr", e): res.append(str(self.value(e, ctx)))
+456 36 case ("for", v, seq, body):
+483 37 for i, x in enumerate(self.value(seq, ctx)): res.append(self.render({**ctx, v: x, "loop": {"index": i + 1}}, body))
+516 38 case ("if", c, a, b): res.append(self.render(ctx, a if self.value(c, ctx) else b))
+559 39 return "".join(res)
+f 350 562 30 render
+565 3 import re, sys, collections, itertools, textwrap, string, json
+574 0 
+577 5 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})", re.S)
+583 40 t = Template("Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")
+591 41 print(t.render({"name": "bob", "users": [{"n": "x", "ok": 1}, {"n": "y", "ok": 0}]}))
+f 566 609 1 <module>
+613 3 import re, sys, collections, itertools, textwrap, string, json
+g 673
+674 3 import re, sys, collections, itertools, textwrap, string, json
+g 676
+677 3 import re, sys, collections, itertools, textwrap, string, json
+g 680
+681 3 import re, sys, collections, itertools, textwrap, string, json
+g 683
+684 3 import re, sys, collections, itertools, textwrap, string, json

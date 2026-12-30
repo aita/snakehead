@@ -16,10 +16,18 @@ fields_and_defaults.py: exit 0
   verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
 forward.py: exit 0
   verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
+gathered.py: exit 0
+  verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)
+generators_from.py: exit 0
+  verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_calls.py: exit 0
   verified inference: 13 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_constrained.py: exit 0
   verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
+heap_lists.py: exit 0
+  verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+iterator_classes.py: exit 0
+  verified inference: 22 functions typed by it, 1 outside its slice (the compiler's inference)
 joins.py: exit 0
   verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
 list_from_itself.py: exit 0

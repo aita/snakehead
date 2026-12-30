@@ -10,8 +10,6 @@
 // both have one object, as in CPython.
 module;
 
-#include <string>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,30 +23,6 @@ namespace snk::dyn_typed_dict_taken {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::dict, py::frozenset, py::list, py::set,
         py::str, py::tuple_of;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
 
 }  // namespace snk::dyn_typed_dict_taken
 
@@ -114,7 +88,7 @@ SNK_SMALL Int frozen(frozenset<Int> s);
 SNK_SMALL dict<str, Int> given_back(dict<str, Int> d);
 
 // L78: def failed(f, *args):
-Optional<str> failed(Any f, tuple_of<Any> _dyn_args);
+Any failed(Any f, tuple_of<Any> _dyn_args);
 
 // L85: def main():
 void main();

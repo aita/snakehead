@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_struct_parameters {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 }  // namespace snk::dynamic_struct_parameters
 
@@ -31,17 +31,17 @@ struct M : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    Any acc2(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
+    Any acc2(Any d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
 
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any D{};
 inline Any snk_u_Zudyndef_accZd_got{};
-inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
-inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};
-inline bytes D{};
 inline Int snk_u_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_kkZd_k{};
+inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
+inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};
 
 // L9: def g(x):
 struct g_closure_0 {
@@ -51,7 +51,7 @@ struct g_closure_0 {
 };
 
 // L8: def f(d, fmt):
-Any f(bytes d, str fmt);
+Any f(Any d, str fmt);
 
 // L18: def g():
 struct g_closure_1 {
@@ -61,7 +61,7 @@ struct g_closure_1 {
 };
 
 // L17: def e(d, fmt):
-Any e(bytes d, str fmt);
+Any e(Any d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
@@ -72,14 +72,14 @@ struct g_closure_2 {
 
 // L27: def w():
 struct w_closure_3 {
-    Any operator()();
+    Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L29: def nn():
 struct nn_closure_4 {
-    py::Cell<str>* fmt;
+    py::Cell<Any>* fmt;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -114,24 +114,24 @@ struct lambda_closure_8 {
 };
 
 // L23: def h(d, fmt):
-Any h(bytes d, str fmt_arg);
+Any h(Any d, Any fmt_arg);
 
 // L44: def acc(d, fmt, got=[]):
-Any acc(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
+Any acc(Any d, Any fmt, Any got = Any::of_type(&py::dyn::omitted));
 
 // L48: def t():
 SNK_SMALL Int t();
 
 // L51: def kk(d, fmt, k=t()):
-SNK_SMALL Any kk(bytes d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
+Any kk(Any d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyndef_accZd_got);
-    py::trace(tracer, snk_u_Zudyndef_MZd_acc2Zd_got);
     py::trace(tracer, D);
+    py::trace(tracer, snk_u_Zudyndef_accZd_got);
     py::trace(tracer, snk_u_Zudyndef_kkZd_k);
+    py::trace(tracer, snk_u_Zudyndef_MZd_acc2Zd_got);
 }
 
 // dynamic_struct_parameters.py's top, which the initialisation runs.

@@ -22,7 +22,7 @@ import _snakehead_log;
 namespace snk::log_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 }  // namespace snk::log_dynamic
 
@@ -60,7 +60,7 @@ struct Out : Object {
 SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
 
 // L26: def work(a, b):
-Any work(Int a, std::variant<double, Int> b);
+Optional<double> work(Int a, std::variant<double, Int> b);
 
 // L34: def main():
 void main();

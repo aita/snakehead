@@ -26,24 +26,21 @@ constexpr const char* snk_file_ = "dyn_vars_loop.py";
 void N::init_(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init__", 7, void);
-    SNK_ROOTS(this, _dyn_kw, (Any) kw, (Any) k, (Any) _dyn_k_8_8, (py::dyn::Loop) loop_1,
-            (Any) snk_u, (Any) tmp_1);
+    SNK_ROOTS(this, _dyn_kw, (Any) kw, (Any) k, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_1);
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
-    Any k = py::dyn::unbound();  SNK_KEEP(k);
-    Any _dyn_k_8_8;  SNK_KEEP(_dyn_k_8_8);
+    Any k;  SNK_KEEP(k);
     // L8: for k in kw:
     //         setattr(self, k, kw[k])
     py::dyn::Loop loop_1 = py::dyn::loop(kw);  SNK_KEEP(loop_1); SNK_CHECK_GC(8);
-    while (loop_1.next(_dyn_k_8_8)) {  SNK_KEEP(_dyn_k_8_8); SNK_GC_POLL(8);
-        k = _dyn_k_8_8;  SNK_KEEP(k);
+    while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(8);
         // L9: setattr(self, k, kw[k])
         Any snk_u = py::box(this);  SNK_KEEP(snk_u);
         Any tmp_1 = py::dyn::getitem(kw, k);  SNK_KEEP(tmp_1); SNK_CHECK(9);
         py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, k, tmp_1});
                 SNK_DROP(snk_u, tmp_1); SNK_CHECK(9);
     }
-            SNK_DROP(_dyn_k_8_8, _dyn_kw, k, kw, loop_1); SNK_CHECK_GC(8);
+            SNK_DROP(_dyn_kw, k, kw, loop_1); SNK_CHECK_GC(8);
 }
 
 // L15: def __init__(self):

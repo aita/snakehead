@@ -182,28 +182,26 @@ std::variant<double, Int, std::monostate> first_over(Any xs, std::variant<double
 }
 
 // L35: def with_none(x):
-Any with_none(std::variant<double, Int, std::monostate> x)
+std::variant<double, Int, str> with_none(std::variant<double, Int, std::monostate> x)
 {
-    SNK_DEF("with_none", 35, Any);
+    SNK_DEF("with_none", 35, std::variant<double, Int, str>);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(x, result, (std::variant<double, Int>) tmp_1, (str) tmp_2);
+    std::variant<double, Int, str> result = {};
+            SNK_ROOTS(x, result, (std::variant<double, Int>) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L37: return x + 1
         std::variant<double, Int> tmp_1 = py::num::add(x, 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-        result = std::visit([](const auto& v) { return py::box(v); }, tmp_1);
+        result =
+                std::visit([](const auto& x) {
+                 return std::variant<double, Int, str>{
+                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_1);
                 SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-        returning = true;
     } SNK_EXCEPT(TypeError, e) {
-        returning = false;
         // L39: return str(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        result = std::variant<double, Int, str>{std::in_place_index<2>, tmp_2};  SNK_KEEP(result);
+    } SNK_END_TRY
+    return result;
 }
 
 // L42: def spread(x):
@@ -337,19 +335,22 @@ void main()
             (std::variant<double, Int, std::monostate>) half_1,
             (std::variant<double, Int, std::monostate>) first_over_1,
             (std::variant<double, Int, std::monostate>) first_over_2,
-            (std::variant<double, Int, std::monostate>) first_over_3, (Any) held88, (Any) held88_2,
-            (Any) held88_3, (Any) held89, (Any) held89_2, (Any) held89_3,
-            (py::shadow::ErasedWide) held_2, (Any) step, (fn<std::variant<double, Int>()>) c,
-            (std::variant<double, Int>) result_1, (std::variant<double, Int>) result_2,
-            (list<std::variant<double, Int>>) comp_2, (std::variant<double, Int>) elt,
-            (dynamic_int_or_float_more::steps*) steps_1, (list<std::variant<double, Int>>) comp_3,
-            (std::variant<double, Int>) elt_2, (dynamic_int_or_float_more::steps*) steps_2,
-            (std::pair<Int, double>) t, (dict<str, std::variant<double, Int>>) d,
-            (std::variant<double, Int>) item_1, (std::variant<double, Int>) item_2,
-            (std::variant<double, Int>) held98_2, (Any) tmp_4, (Any) held98_3, (list<Any>) out_,
-            (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) th,
-            (::snk::threading::Thread*) th_item_1, (::snk::threading::Thread*) th_item_2);
+            (std::variant<double, Int, std::monostate>) first_over_3,
+            (std::variant<double, Int, str>) with_none_1,
+            (std::variant<double, Int, str>) with_none_2,
+            (std::variant<double, Int, str>) with_none_3, (Any) held89, (Any) held89_2,
+            (Any) held89_3, (py::shadow::ErasedWide) held_2, (Any) step,
+            (fn<std::variant<double, Int>()>) c, (std::variant<double, Int>) result_1,
+            (std::variant<double, Int>) result_2, (list<std::variant<double, Int>>) comp_2,
+            (std::variant<double, Int>) elt, (dynamic_int_or_float_more::steps*) steps_1,
+            (list<std::variant<double, Int>>) comp_3, (std::variant<double, Int>) elt_2,
+            (dynamic_int_or_float_more::steps*) steps_2, (std::pair<Int, double>) t,
+            (dict<str, std::variant<double, Int>>) d, (std::variant<double, Int>) item_1,
+            (std::variant<double, Int>) item_2, (std::variant<double, Int>) held98_2, (Any) tmp_4,
+            (Any) held98_3, (list<Any>) out_, (list<::snk::threading::Thread*>) comp_4,
+            (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) threads,
+            (::snk::threading::Thread*) th, (::snk::threading::Thread*) th_item_1,
+            (::snk::threading::Thread*) th_item_2);
 
     // L85: print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1,
     //         Node(2)).total())
@@ -409,16 +410,21 @@ void main()
             dynamic_int_or_float_more::union_text_(first_over_2),
             dynamic_int_or_float_more::union_text_(first_over_3));  SNK_CHECK_GC(87);
     // L88: print(with_none(1), with_none(0.5), with_none(None))
-    Any held88 = dynamic_int_or_float_more::with_none(
+    std::variant<double, Int, str> with_none_1 =
+            dynamic_int_or_float_more::with_none(
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1});
-            SNK_KEEP(held88); SNK_CHECK(88);
-    Any held88_2 = dynamic_int_or_float_more::with_none(
+            SNK_KEEP(with_none_1); SNK_CHECK(88);
+    std::variant<double, Int, str> with_none_2 =
+            dynamic_int_or_float_more::with_none(
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, 0.5});
-            SNK_KEEP(held88_2); SNK_CHECK(88);
-    Any held88_3 = dynamic_int_or_float_more::with_none(
+            SNK_KEEP(with_none_2); SNK_CHECK(88);
+    std::variant<double, Int, str> with_none_3 =
+            dynamic_int_or_float_more::with_none(
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(held88_3); SNK_CHECK(88);
-    py::print_in_turn(held88, held88_2, held88_3);  SNK_CHECK_GC(88);
+            SNK_KEEP(with_none_3); SNK_CHECK(88);
+    py::print(dynamic_int_or_float_more::union_text_(with_none_1),
+            dynamic_int_or_float_more::union_text_(with_none_2),
+            dynamic_int_or_float_more::union_text_(with_none_3));  SNK_CHECK_GC(88);
     // L89: print(spread(1), spread(1.5), spread(None))
     Any held89 = dynamic_int_or_float_more::spread(
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1});
@@ -503,8 +509,9 @@ void main()
             {py::box(Int(1)), py::box(str("i")), py::box(2.5), py::box(str("f"))});
             SNK_KEEP(tmp_4);
             SNK_DROP(d, first_over_1, first_over_2, first_over_3, item_1, item_2, comp, comp_2);
-            SNK_DROP(comp_3, elt, elt_2, held85, held85_2, held85_3, held88, held88_2);
-            SNK_DROP(held88_3, held89, held89_2, held89_3, steps_1, steps_2); SNK_CHECK_GC(98);
+            SNK_DROP(comp_3, elt, elt_2, held85, held85_2, held85_3, held89, held89_2);
+            SNK_DROP(held89_3, steps_1, steps_2, with_none_1, with_none_2, with_none_3);
+            SNK_CHECK_GC(98);
     Any held98_3 = py::dyn::getitem(tmp_4, py::box(std::get<1>(t) * 5.0));
             SNK_KEEP(held98_3); SNK_DROP(t, tmp_4); SNK_CHECK_GC(98);
     bool held98_4 = py::dyn::is_in(py::box(Int(1)),

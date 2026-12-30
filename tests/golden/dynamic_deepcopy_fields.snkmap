@@ -184,39 +184,39 @@ g 551
 1189 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1194 0 
 file dynamic_deepcopy_fields.cppm dynamic_deepcopy_fields.py
-26 7 class K:
-39 12 class T:
+27 7 class K:
+40 12 class T:
 file dynamic_deepcopy_fields.impl.cpp dynamic_deepcopy_fields.py
-25 8 def __init__(self, a):
-27 9 self.a = a
-31 13 def __init__(self):
-38 14 self.ints = {"a": 1}
-42 15 self.lists = {"a": [1]}
-47 16 self.objects = {"a": K(1)}
-52 17 self.inner = [{"a": K(2)}]
-57 18 self.pair = (1, {"b": [2]})
-63 19 self.some = {1, 2}
-66 20 self.plain = [1, 2]
-f 32 68 13 __init__
-71 23 def main(how):
-87 24 a = T()
-89 25 b = how(a)
-92 26 b.lists["a"].append("s")
-95 27 b.objects["a"].a = 2.5
-100 28 b.ints["c"] = None
-102 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
-117 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-132 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-f 72 140 23 main
-143 4 import copy
-152 34 mixed = [1, "a", None]
-156 35 main(copy.deepcopy)
-g 162
-163 35 main(copy.deepcopy)
-168 36 print(copy.deepcopy(T()).objects["a"].a)
-f 144 180 1 <module>
-184 4 import copy
-g 240
-241 4 import copy
-g 263
-264 4 import copy
+26 8 def __init__(self, a):
+28 9 self.a = a
+32 13 def __init__(self):
+39 14 self.ints = {"a": 1}
+43 15 self.lists = {"a": [1]}
+48 16 self.objects = {"a": K(1)}
+53 17 self.inner = [{"a": K(2)}]
+58 18 self.pair = (1, {"b": [2]})
+64 19 self.some = {1, 2}
+67 20 self.plain = [1, 2]
+f 33 69 13 __init__
+72 23 def main(how):
+88 24 a = T()
+90 25 b = how(a)
+93 26 b.lists["a"].append("s")
+96 27 b.objects["a"].a = 2.5
+101 28 b.ints["c"] = None
+103 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
+118 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
+133 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
+f 73 141 23 main
+144 4 import copy
+153 34 mixed = [1, "a", None]
+160 35 main(copy.deepcopy)
+g 166
+167 35 main(copy.deepcopy)
+172 36 print(copy.deepcopy(T()).objects["a"].a)
+f 145 184 1 <module>
+188 4 import copy
+g 244
+245 4 import copy
+g 267
+268 4 import copy

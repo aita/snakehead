@@ -39,6 +39,18 @@ SNK_SMALL void Hits::hit()
     this->named += 1;
 }
 
+// L8: class Hits:
+SNK_SMALL str Hits::repr_()
+{
+    SNK_DEF("__repr__", 8, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+
+    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
+            py::type_attr_name(py::type_of(this)), " object at ",
+            py::format_int(py::id_of(this), "#x"), ">");
+}
+
 // (the __init__ @dataclass generates)
 void Row::init_(Int count)
 {
@@ -218,6 +230,9 @@ void Hits::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Hits, "Hits", "__main__");
+static const bool Hits_repr_registered_ =
+        py::register_object_repr(&Hits::descriptor,
+        [](Object* o) -> str { return static_cast<Hits*>(o)->repr_(); });
 
 void Row::trace_fields(py::Tracer& t) const
 {
@@ -252,9 +267,12 @@ static const py::dyn::Method snk_dyn_Hits_methods_[] = {
     {"hit", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hits*>(o)->hit();
         return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Hits*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Hits_{&Hits::descriptor, snk_dyn_Hits_fields_, 4,
-        snk_dyn_Hits_methods_, 2, nullptr, 0,
+        snk_dyn_Hits_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Hits*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hits>()))); },

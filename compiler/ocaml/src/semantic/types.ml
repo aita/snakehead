@@ -1780,7 +1780,13 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | _ -> e)
   | _ when Implicit.mentions_placeholder target -> settle loc target e.ty; e
   | _ when Implicit.is_placeholder e.ty -> e
-  | _ -> e
+  (* (a container that nothing is in yet, `h = []`, given where a list[int] is expected) *)
+  | _ ->
+    (match target, e.ty with
+     | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle loc e.ty target
+     | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle loc e.ty t
+     | _ -> ());
+    e
 
 (* A partial type in [target] settled by [t] (its first use): recorded, and the run starts over. *)
 and settle loc (target : ty) (t : ty) =
@@ -2068,7 +2074,7 @@ let read_as_proved ~target (e : expr) =
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
-  if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
+  if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e
   else
   match (target, e.e) with
   | TMaybe _, _ when (match e.ty with TMaybe _ -> true | _ -> false) -> e

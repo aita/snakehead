@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_lists_by_reference;
@@ -289,11 +290,11 @@ Any pairs(str xs)
 }
 
 // L119: def ints(n):
-Any ints(Int n)
+list<std::variant<Int, str>> ints(Int n)
 {
-    SNK_DEF("ints", 119, Any);
+    SNK_DEF("ints", 119, list<std::variant<Int, str>>);
 
-    list<Any> comp;
+    list<std::variant<Int, str>> comp;
     // L120: [i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -306,18 +307,18 @@ Any ints(Int n)
                 SNK_GC_WITH(comp, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(120);
-            comp.append(py::box(i_big_1));  SNK_CHECK(120);
+            comp.append(std::variant<Int, str>{std::in_place_index<0>, i_big_1});
         }
                 SNK_GC_WITH(comp);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(120);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(py::box(Int(i)));  SNK_CHECK(120);
+                comp.append(std::variant<Int, str>{std::in_place_index<0>, i});
             }
         }
     }
-    return py::box(comp);
+    return comp;
 }
 
 // dynamic_lists_by_reference.py's top, which the initialisation runs.
@@ -326,11 +327,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_lists_by_reference::p = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_lists_by_reference::n = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_lists_by_reference::snk_h_set_n = false;
-            SNK_ROOTS((Any) n_1, (Q*) q_1, (Q*) q_2, (Any) snk_u, (Q*) q_3, (Q*) q_4);
+            SNK_ROOTS((Q*) q_1, (Q*) q_2, (Any) snk_u, (Q*) q_3, (Q*) q_4);
 
     dynamic_lists_by_reference::main();  SNK_CHECK_GC(111);
 
@@ -340,12 +338,16 @@ void snk_h_top()
     py::dyn::callmethod(site_append_1, dynamic_lists_by_reference::p, {py::box(Int(3))});
             SNK_CHECK_GC(132);
     // L133: n = ints(3)
-    Any ints_1 = dynamic_lists_by_reference::ints(3);  SNK_CHECK(133);
-    dynamic_lists_by_reference::n = py::stored_global<Any>(ints_1);  SNK_CHECK(133);
+    list<std::variant<Int, str>> ints_1 = dynamic_lists_by_reference::ints(3);  SNK_CHECK(133);
+    dynamic_lists_by_reference::n = py::stored_global<list<std::variant<Int, str>>>(ints_1);
+            SNK_CHECK(133);
     dynamic_lists_by_reference::snk_h_set_n = true;
+    // L134: n
+    list<std::variant<Int, str>> n_1 = dynamic_lists_by_reference::n;
+    py::dyn::own_list(n_1);  SNK_CHECK_GC(134);
     // L134: n.append("x")
-    Any n_1 = dynamic_lists_by_reference::n;  SNK_KEEP(n_1);
-    py::dyn::callmethod(site_append_2, n_1, {py::box(str("x"))});  SNK_DROP(n_1); SNK_CHECK_GC(134);
+    list<std::variant<Int, str>> n_2 = dynamic_lists_by_reference::n;
+    n_2.append(std::variant<Int, str>{std::in_place_index<1>, "x"});
     // L135: q = Q(1)
     Q* q_1 = py::init_rooted(py::make<Q>(), 1);  SNK_KEEP(q_1); SNK_CHECK_GC(135);
     dynamic_lists_by_reference::q = py::stored_global<Q*>(q_1);  SNK_DROP(q_1); SNK_CHECK(135);
@@ -358,9 +360,9 @@ void snk_h_top()
     Q* q_3 = dynamic_lists_by_reference::q;  SNK_KEEP(q_3);
     py::dyn::setitem(q_3->items, py::box(Int(0)), snk_u);  SNK_DROP(q_3, snk_u); SNK_CHECK_GC(137);
     // L138: print(p, n, q.items)
-    Any n_2 = dynamic_lists_by_reference::n;
+    list<std::variant<Int, str>> n_3 = dynamic_lists_by_reference::n;
     Q* q_4 = dynamic_lists_by_reference::q;  SNK_KEEP(q_4);
-    py::print(dynamic_lists_by_reference::p, n_2, q_4->items);  SNK_DROP(q_4); SNK_CHECK_GC(138);
+    py::print(dynamic_lists_by_reference::p, n_3, q_4->items);  SNK_DROP(q_4); SNK_CHECK_GC(138);
 }
 
 // The module's initialisation (dynamic_lists_by_reference.py's top): it runs once, at the first

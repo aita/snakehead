@@ -27,13 +27,18 @@ using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_defaults_left_out.py";
 
 // L6: def __init__(self, size=0, fill=None):
-SNK_SMALL void Vec::init_(Int size, Any fill)
+SNK_SMALL void Vec::init_(Int size, std::variant<Int, str, std::monostate> fill)
 {
     SNK_DEF("__init__", 6, void);
+    SNK_ROOTS(this, size, fill, (list<std::variant<Int, str, std::monostate>>) value_1,
+            (Any) tmp_1);
 
     // L7: self.items = [fill] * size
-    list<Any> value_1 = list<Any>{fill} * size;  SNK_CHECK(7); SNK_GC_WITH(this, value_1);
-    this->items = py::stored<Any>(this, py::box(value_1));  SNK_GC_WITH(this);
+    list<std::variant<Int, str, std::monostate>> value_1 =
+            list<std::variant<Int, str, std::monostate>>{fill} * size;
+            SNK_KEEP(value_1); SNK_DROP(fill, size); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(7);
+    this->items = py::stored<Any>(this, tmp_1);
 }
 
 // L9: def grow(self, by=2, fill=None):
@@ -52,17 +57,6 @@ SNK_SMALL Int Vec::grow(Int by, Optional<str> fill)
     // L11: return len(self.items)
     Int tmp_3 = py::dyn::len(this->items);  SNK_CHECK(11);
     return tmp_3;
-}
-
-// L5: class Vec:
-SNK_SMALL str Vec::repr_()
-{
-    SNK_DEF("__repr__", 5, str);
-
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
 }
 
 // L14: def make(n=3, label="v", flag=None, other=()):
@@ -97,11 +91,18 @@ void main()
     py::stack<Vec> vec_obj_3;  SNK_KEEP(vec_obj_3);
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    Vec* a = py::init_rooted(vec_obj.make(), 0, Any());  SNK_KEEP(a); SNK_CHECK_GC(19);
-    Vec* b = py::init_rooted(vec_obj_1.make(), 2, Any());  SNK_KEEP(b); SNK_CHECK_GC(20);
-    Vec* c = py::init_rooted(vec_obj_2.make(), 3, py::box(str("x")));
+    Vec* a = py::init_rooted(vec_obj.make(), 0,
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_KEEP(a); SNK_CHECK_GC(19);
+    Vec* b = py::init_rooted(vec_obj_1.make(), 2,
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_KEEP(b); SNK_CHECK_GC(20);
+    Vec* c = py::init_rooted(vec_obj_2.make(), 3,
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});
             SNK_KEEP(c); SNK_CHECK_GC(21);
-    Vec* d = py::init_rooted(vec_obj_3.make(), 0, py::box(Int(1)));  SNK_KEEP(d); SNK_CHECK_GC(22);
+    Vec* d = py::init_rooted(vec_obj_3.make(), 0,
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
+            SNK_KEEP(d); SNK_CHECK_GC(22);
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),
     //         c.items)
     Int tmp_1 = py::dyn::len(a->items);  SNK_KEEP(tmp_1); SNK_CHECK(23);
@@ -231,7 +232,10 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
     {"__init__", snk_dyn_Vec_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<Int, str, std::monostate>>(
+        std::variant<Int, str, std::monostate>{std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[1], "int | str | None"));
         if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
     {"grow", snk_dyn_Vec_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -240,17 +244,17 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
         return py::box(static_cast<Vec*>(o)->grow(a0_, a1_)); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Vec*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"size", 0, true}, {"fill", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 3, nullptr, 0,
+        snk_dyn_Vec_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<Int, str, std::monostate>>(
+        std::variant<Int, str, std::monostate>{std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[1], "int | str | None"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
         "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};

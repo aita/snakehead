@@ -2,9 +2,11 @@ plain: noraise; may allocate: line 6 is a generator, whose call allocates its fr
 sends: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError; may allocate: line 15 allocates a list
 It.__iter__: noraise; noalloc
 It.__next__: noraise; noalloc
+It._snk_iterate: noraise; may allocate: line 38 creates a generator, which allocates its frame
 has: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 44 allocates a list
 bound: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
 values: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+It__snk_iterate: noraise; may allocate: line 38 is a generator, whose call allocates its frame
 _genexpr_31_27_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 is a generator, whose call allocates its frame
 _genexpr_49_50_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 is a generator, whose call allocates its frame
 $init: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError; may allocate: line 31 creates a generator, which allocates its frame

@@ -273,7 +273,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_join_2{"join"};
     dynamic_types_kept::PAIR = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_types_kept::mixed = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::squares = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::names = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::also = py::stored_global<Any>(py::dyn::unbound());
@@ -344,9 +343,11 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<0>, dynamic_types_kept::RATE});
 
     dynamic_types_kept::COUNT = 10;
-    dynamic_types_kept::mixed = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_types_kept::mixed = py::stored_global<Any>(py::box(str("text")));  SNK_GC();
-    py::print(dynamic_types_kept::mixed);  SNK_CHECK_GC(50);
+    dynamic_types_kept::mixed = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    dynamic_types_kept::mixed = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "text"});
+    py::print(*std::get_if<1>(&dynamic_types_kept::mixed));  SNK_CHECK_GC(50);
 
     // L53: print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
     std::variant<double, Int> clamp_1 =

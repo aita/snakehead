@@ -58,22 +58,24 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file dynamic_generator_as_iterator.cppm dynamic_generator_as_iterator.py
 27 3 def gen():
-55 10 def pairs(xs):
+56 10 def pairs(xs):
 file dynamic_generator_as_iterator.impl.cpp dynamic_generator_as_iterator.py
 37 4 z = 1
-39 5 while 1:
-41 6 z = z * 3 if z % 2 else "x"
-51 7 yield z
-c 28 59 3 gen
-95 11 for x in xs:
-100 12 yield x
-c 89 119 10 pairs
-133 11 for x in xs:
-c 123 154 10 pairs
-188 8 def take(n):
-193 9 return list(islice(gen(), n))
-f 189 201 8 take
-204 2 from itertools import islice
-213 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
-f 205 235 1 <module>
-239 2 from itertools import islice
+38 5 while 1:
+40 6 z = z * 3 if z % 2 else "x"
+54 7 yield z
+c 28 62 3 gen
+98 11 for x in xs:
+103 12 yield x
+c 92 122 10 pairs
+136 11 for x in xs:
+c 126 157 10 pairs
+191 8 def take(n):
+196 9 return list(islice(gen(), n))
+l 208 212
+l 213 214
+f 192 216 8 take
+219 2 from itertools import islice
+228 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
+f 220 251 1 <module>
+255 2 from itertools import islice

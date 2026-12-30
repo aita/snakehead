@@ -60,7 +60,7 @@ struct lambda_closure_4 {
 };
 
 // L15: def pairs(keys, reverse=False):
-Any pairs(Any keys, bool reverse = false);
+Any pairs(Any keys, Any reverse = py::box(false));
 
 // L21: def summed(given):
 Int summed(Any given);

@@ -1,0 +1,94 @@
+snakehead-sourcemap 1
+file dynamic_reached_end.cppm dynamic_reached_end.py
+66 25 class Node:
+89 38 class Reader:
+116 11 def first(xs, want):
+120 12 for i, x in enumerate(xs):
+124 13 if x == want:
+125 14 return i
+128 12 for i, x in enumerate(xs):
+f 117 129 11 first
+131 11 def first(xs, want):
+135 12 for i, x in enumerate(xs):
+139 13 if x == want:
+140 14 return i
+143 12 for i, x in enumerate(xs):
+f 132 144 11 first
+file dynamic_reached_end.impl.cpp dynamic_reached_end.py
+g 30
+36 26 def __init__(self, key, next):
+38 27 self.key = key
+39 28 self.next = next
+43 30 def find(self, key):
+47 31 at = self
+48 32 while at is not None:
+49 33 if at.key == key:
+50 34 return at
+52 35 at = at.next
+54 32 while at is not None:
+f 44 55 30 find
+58 25 class Node:
+f 59 67 25 __repr__
+70 39 def __init__(self, text):
+72 40 self.text = text
+76 42 def number(self):
+82 43 try:
+84 44 return int(self.text)
+l 83 87
+89 46 print("no number", self.text)
+l 88 90
+91 43 try:
+f 77 94 42 number
+97 48 def __bool__(self):
+99 49 return self.text != ""
+103 6 def name(n):
+107 7 if n > 0:
+109 8 return "a" * n
+112 7 if n > 0:
+f 104 113 6 name
+116 17 def early(n):
+120 18 if n == 0:
+121 19 return
+123 20 if n == 1:
+124 21 return "one"
+126 22 print("other", n)
+f 117 128 17 early
+131 52 def always(n):
+135 53 while 1:
+136 54 n += 1
+137 55 if n > 5:
+138 56 return n
+141 53 while 1:
+f 132 142 52 always
+145 59 print(name(2), name(0), name(1) is None)
+165 60 print(first([3, 4, 5], 4), first([3, 4, 5], 9))
+172 61 i = first(["a", "b"], "b")
+175 62 if i is not None:
+176 63 print(i + 1)
+179 64 print(early(0), early(1), early(2))
+184 65 n = Node(1, Node(2, None))
+187 66 m = n.find(2)
+189 67 if m:
+190 68 print(m.key, m.next)
+193 69 print(n.find(3))
+196 70 print(Reader("12").number(), Reader("x").number())
+203 71 print(always(2) + 1)
+207 72 try:
+209 73 print(first([1], 2) + 1)
+l 208 215
+217 75 print(e)
+l 216 219
+f 146 220 1 <module>
+224 59 print(name(2), name(0), name(1) is None)
+g 282
+283 59 print(name(2), name(0), name(1) is None)
+g 287
+288 59 print(name(2), name(0), name(1) is None)
+g 291
+292 59 print(name(2), name(0), name(1) is None)
+g 312
+313 59 print(name(2), name(0), name(1) is None)
+g 316
+317 59 print(name(2), name(0), name(1) is None)
+g 319
+320 59 print(name(2), name(0), name(1) is None)

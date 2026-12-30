@@ -649,6 +649,10 @@ let partial_var k kind =
 
 let is_placeholder = function TVar n -> String.length n > 0 && n.[0] = '?' | _ -> false
 
+(* (`*args` and `**kwargs`: the type of each item) *)
+let item_type (p : param) = match p.pkind, p.pty with (VarArgs | KwArgs), (TTupleOf t | TDict (_, t)) -> t | _, t -> t
+let open_param p = is_placeholder (item_type p)
+
 let rec mentions_placeholder (t : ty) =
   match t with
   | TVar n -> String.length n > 0 && n.[0] = '?'

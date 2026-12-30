@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_dataclass_eq;
@@ -151,11 +152,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::C = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::snk_h_set_C = false;
     dynamic_dataclass_eq::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::ps = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_eq::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    dynamic_dataclass_eq::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (V*) v_1,
                     (Any) snk_u, (V*) v_2, (Any) tmp_1, (V*) v_3, (Any) snk_u_1, (V*) v_4, (V*) v_5,
                     (Any) snk_u_2, (V*) v_6, (V*) v_7, (Any) snk_u_3, (V*) v_8, (Any) tmp_10,
@@ -164,8 +168,6 @@ void snk_h_top()
                     (Any) tmp_18, (Any) tmp_19, (Any) snk_u_9, (V*) v_9, (Any) snk_u_10, (V*) v_10,
                     (V*) v_11, (Any) snk_u_11, (V*) v_12, (Any) tmp_26, (Any) tmp_28, (Any) v_13,
                     (V*) v_14, (Any) tmp_29, (Any) v_15, (V*) v_16, (Any) snk_u_12, (Any) tmp_33);
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
     {
         auto&& held = list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)};
                 SNK_KEEP(held); SNK_GC();

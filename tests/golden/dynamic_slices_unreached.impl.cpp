@@ -28,7 +28,7 @@ SNK_SMALL void H::init_(Any items)
 {
     SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
 
-    this->h = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->h = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
 }
 
 // L9: def __setitem__(self, name, val):
@@ -45,37 +45,39 @@ void H::clear(Any name)
 {
     SNK_DEF("clear", 11, void);
 
-    list<Any> comp;  SNK_ROOTS(this, name, comp, (Any) kv);
-    for (Any kv : this->h) {  SNK_KEEP(kv); SNK_GC_POLL(12);
+    list<Any> comp;
+    Any kv;  SNK_ROOTS(this, name, comp, kv, (py::dyn::Loop) loop_1);
+    // L12: [kv for kv in self.h if kv != name]
+    py::dyn::Loop loop_1 = py::dyn::loop(this->h);  SNK_KEEP(loop_1); SNK_CHECK_GC(12);
+    while (loop_1.next(kv)) {  SNK_KEEP(kv); SNK_GC_POLL(12);
         // L12: [kv for kv in self.h if kv != name]
         bool tmp_1 = py::dyn::ne(kv, name);  SNK_CHECK(12);
         if (tmp_1) {
             comp.append(kv);  SNK_CHECK(12);
         }
     }
-            SNK_DROP(name);
-    this->h.set_slice(nullptr, nullptr, comp);  SNK_DROP(comp); SNK_CHECK_GC(12);
+            SNK_KEEP(kv); SNK_CHECK_GC(12);
+    py::dyn::run(py::dyn::Op(49), "setslice",
+            {this->h, Any(), Any(), Any(), py::box(comp),
+            py::box(&::snk::_dyn_slice::slice::descriptor)});
+            SNK_DROP(loop_1, name, comp, kv); SNK_CHECK_GC(12);
 }
 
 // L13: def add(self, _name, **_params):
-SNK_SMALL void H::add(Any _name, dict<str, Any> snk_u_Zudyn_Zuparams)
+void H::add(str _name, dict<str, Int> _params)
 {
     SNK_DEF("add", 13, void);
 
-    static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(this, _name, snk_u_Zudyn_Zuparams, (Any) _params, (list<Any>) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1);
-    Any _params = py::box(snk_u_Zudyn_Zuparams);  SNK_KEEP(_params); SNK_GC();
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS(this, _name, _params, (Any) tmp_1);
     // L14: self.h.append((_name, sorted(_params.items())))
-    list<Any> snk_u = this->h;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(_params)
-            ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(_params)->items()
-            : py::dyn::callmethod(site_items_1, _params, {});  SNK_KEEP(tmp_1); SNK_CHECK(14);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_params, snk_u_Zudyn_Zuparams, tmp_1); SNK_CHECK_GC(14);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{_name, tmp_2});
-            SNK_KEEP(snk_u_1); SNK_DROP(_name, tmp_2); SNK_GC();
-    snk_u.append(snk_u_1);  SNK_CHECK(14);
+    Any tmp_1 = py::dyn::method_there(site_append_1, this->h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    py::dyn::callmethod(site_append_2, tmp_1,
+            {
+            py::box(std::pair<Any, Any>{py::box(_name),
+            py::dyn::box_copy(py::sorted(_params.items_view().list(), false))})});
+            SNK_DROP(_name, _params, tmp_1); SNK_CHECK_GC(14);
 }
 
 // dynamic_slices_unreached.py's top, which the initialisation runs.
@@ -97,9 +99,8 @@ void snk_h_top()
     // L15: h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
     H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_KEEP(h_1); SNK_CHECK_GC(15);
     dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(15);
-    dynamic_slices_unreached::h->add(py::box(str("a")), dict<str, Any>{{"b", py::box(Int(1))}});
-            SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h->add(py::box(str("c")), dict<str, Any>());  SNK_CHECK_GC(15);
+    dynamic_slices_unreached::h->add("a", dict<str, Int>{{"b", 1}});  SNK_CHECK(15);
+    dynamic_slices_unreached::h->add("c", dict<str, Int>());  SNK_CHECK_GC(15);
     Any val = py::box(Int(3));  SNK_KEEP(val); SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
@@ -111,7 +112,7 @@ void snk_h_top()
     dynamic_slices_unreached::h->clear(py::box(str("x")));  SNK_CHECK_GC(15);
     Any held15 = py::dyn::getattr(site_last_1, py::box(dynamic_slices_unreached::h));
             SNK_KEEP(held15); SNK_CHECK_GC(15);
-    Any held15_2 = py::box(dynamic_slices_unreached::h->h);  SNK_KEEP(held15_2); SNK_GC();
+    Any held15_2 = dynamic_slices_unreached::h->h;  SNK_KEEP(held15_2);
     py::print_in_turn(held15, held15_2);  SNK_DROP(held15, held15_2); SNK_CHECK_GC(15);
     // L3: import re
 }
@@ -155,14 +156,12 @@ void H::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(H, "H", "__main__");
 // the names of class H for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_H_fields_[] = {
-    {"h", [](Object* o) -> Any { return py::box(static_cast<H*>(o)->h); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<H*>(o)->h = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("h", [](Object* o) -> Any* { return &static_cast<H*>(o)->h; }),
 };
 static const py::dyn::Param snk_dyn_H_params0_[] = {{"items", 0, true}};
 static const py::dyn::Param snk_dyn_H_params1_[] = {{"name", 0, false}, {"val", 0, false}};
 static const py::dyn::Param snk_dyn_H_params2_[] = {{"name", 0, false}};
-static const py::dyn::Param snk_dyn_H_params3_[] = {{"_name", 0, false}, {"_dyn__params", 4, true}};
+static const py::dyn::Param snk_dyn_H_params3_[] = {{"_name", 0, false}, {"_params", 4, true}};
 static const py::dyn::Method snk_dyn_H_methods_[] = {
     {"__init__", snk_dyn_H_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -176,8 +175,11 @@ static const py::dyn::Method snk_dyn_H_methods_[] = {
         return Any(); }},
     {"add", snk_dyn_H_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        static_cast<H*>(o)->add(a[0], a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_dict_by<str, Int>(a[1], "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return Any();
+        static_cast<H*>(o)->add(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_H_init_[] = {{"items", 0, true}};
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1,

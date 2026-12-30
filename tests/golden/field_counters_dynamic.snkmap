@@ -185,7 +185,7 @@ g 551
 1194 0 
 file field_counters_dynamic.cppm field_counters_dynamic.py
 26 8 class Hits:
-46 23 class Row:
+49 23 class Row:
 file field_counters_dynamic.impl.cpp field_counters_dynamic.py
 25 9 def __init__(self):
 27 10 self.seen: int = 0
@@ -197,48 +197,52 @@ file field_counters_dynamic.impl.cpp field_counters_dynamic.py
 37 17 self.left -= 256
 38 18 self.poked += 1
 39 19 self.named += 1
-g 49
-g 55
+43 8 class Hits:
+f 44 52 8 __repr__
 g 61
-67 26 def add(self):
-69 27 self.count += 1
-73 30 def read(o):
-79 31 print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o, "seen"), hasattr(o, "seen"))
-96 32 print({o.seen: "k"}, [o.left], o.seen == 3, o.seen in (3, 4), f"{o.left:>20}")
-f 74 103 30 read
-106 35 def poke(o):
-108 36 o.poked = 2**70
-113 37 o.named = -(2**65)
-121 40 def main():
-131 41 h = Hits()
-132 42 for _ in range(3):
-135 43 h.hit()
-138 44 read(h)
-139 45 poke(h)
-140 46 h.hit()
-141 47 print(h.seen, h.poked, h.named)
-143 48 a: Hits = copy.copy(h)
-146 49 b: Hits = copy.deepcopy(h)
-149 50 a.hit()
-150 51 b.seen = 2**40
-151 52 b.hit()
-152 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
-153 54 r = Row(2**62 - 1)
-155 55 r.add()
-156 56 r.add()
-158 57 print(r, Row() == r)
-160 58 boxes = [h.seen, h.left, h]
-162 59 boxes[0] += 1
-167 60 boxes[2].hit()
-173 61 print(boxes[:2], h.seen)
-f 122 174 40 main
-177 4 import copy
-183 64 main()
-f 178 184 1 <module>
-188 4 import copy
-g 250
-251 4 import copy
-g 253
-254 4 import copy
+g 67
+g 73
+79 26 def add(self):
+81 27 self.count += 1
+85 30 def read(o):
+91 31 print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o, "seen"), hasattr(o, "seen"))
+108 32 print({o.seen: "k"}, [o.left], o.seen == 3, o.seen in (3, 4), f"{o.left:>20}")
+f 86 115 30 read
+118 35 def poke(o):
+120 36 o.poked = 2**70
+125 37 o.named = -(2**65)
+133 40 def main():
+143 41 h = Hits()
+144 42 for _ in range(3):
+147 43 h.hit()
+150 44 read(h)
+151 45 poke(h)
+152 46 h.hit()
+153 47 print(h.seen, h.poked, h.named)
+155 48 a: Hits = copy.copy(h)
+158 49 b: Hits = copy.deepcopy(h)
+161 50 a.hit()
+162 51 b.seen = 2**40
+163 52 b.hit()
+164 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
+165 54 r = Row(2**62 - 1)
+167 55 r.add()
+168 56 r.add()
+170 57 print(r, Row() == r)
+172 58 boxes = [h.seen, h.left, h]
+174 59 boxes[0] += 1
+179 60 boxes[2].hit()
+185 61 print(boxes[:2], h.seen)
+f 134 186 40 main
+189 4 import copy
+195 64 main()
+f 190 196 1 <module>
+200 4 import copy
+g 265
+266 4 import copy
+g 268
+269 4 import copy
 g 271
 272 4 import copy
+g 289
+290 4 import copy

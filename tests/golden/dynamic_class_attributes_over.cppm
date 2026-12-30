@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_attributes_over;
@@ -131,6 +132,10 @@ struct E : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(E* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
+inline bool key_equal(E* a, E* b) { return a == b; }
+inline void hashes_by_identity(E*) {}
 
 // L41: class H:
 struct H : Object {
@@ -151,8 +156,6 @@ struct S : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any b{};
-inline bool snk_h_set_b{};
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_QZd_a{};
 inline bool snk_h_set_Zudyncls_QZd_a{};
@@ -165,7 +168,9 @@ inline bool snk_h_set_Zudyncls_PlainZd_a{};
 inline Any snk_u_Zudyncls_BodyZd_a{};
 inline bool snk_h_set_Zudyncls_BodyZd_a{};
 inline Plain* q{};
-inline Any a{};
+inline std::variant<Body*, E*> b{};
+inline bool snk_h_set_b{};
+inline E* a{};
 inline bool snk_h_set_a{};
 inline Any f{};
 inline bool snk_h_set_f{};
@@ -173,10 +178,10 @@ inline S* s{};
 inline bool snk_h_set_s{};
 
 // L16: def of(o):
-SNK_SMALL std::pair<Int, Int> of(P* o);
+SNK_SMALL std::pair<Int, Int> of(Any o);
 
 // L34: def store(o):
-SNK_SMALL Int store(Set* o);
+SNK_SMALL Int store(Any o);
 
 // L43: lambda self:
 struct lambda_closure_0 {
@@ -286,7 +291,6 @@ struct lambda_closure_14 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, b);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZuslots_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_a);
     py::trace(tracer, snk_u_Zudyncls_QZd_b);
@@ -294,6 +298,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_PlainZd_a);
     py::trace(tracer, snk_u_Zudyncls_BodyZd_a);
     py::trace(tracer, q);
+    py::trace(tracer, b);
     py::trace(tracer, a);
     py::trace(tracer, f);
     py::trace(tracer, s);

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_struct_unset {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::str;
 
 }  // namespace snk::dynamic_struct_unset
 
@@ -105,7 +105,7 @@ Any f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::o
         Any z = Any());
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
-Any snk_h_ov200_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
+Any snk_h_ov200_f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::omitted),
         Any z = Any());
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
@@ -113,8 +113,8 @@ Any snk_h_ov250_f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type
         Any z = Any());
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
-Any snk_h_ov300_f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::omitted),
-        Any z = Any());
+Any snk_h_ov300_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
+        Optional<Int> z = Optional<Int>{py::nothing});
 
 // L52: def h(d, fmt="<h"):
 Any h(Any d, Any fmt = py::box(str("<h")));

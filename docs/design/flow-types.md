@@ -650,3 +650,35 @@ In C++ the read of an `int | None` and of an int in a program with Enums tests t
 0.52 from run to run), are-we-fast-yet's CD 66 to 42 (PyPy: 113) and Havlak 404 to 384 (PyPy: 470 to 570); the others of both within 2%.
 
 Tests: `tests/flow/shape_below_list.py`, `tests/cases/dynamic_below_list_direct.py`, `dynamic_target_types.py`, `dynamic_unset_typed.py`.
+
+## 16. A name of a few types
+
+A name of dynamic code that holds an `int` here and a `str` there was an `Any`, and so was whatever was given its value. It is a union now:
+
+- **The hint** of a set of two to four of `int`, `float`, `bool`, `str`, `bytes`, `None` and the program's classes is their union (`Flow.members_text`),
+  for a name and for what a container holds: `[1, "a"]` is a `list[int | str]`, `{"a": 1, "b": "x"}` a `dict[str, int | str]`. `bool` and `int` are in no
+  union together, as `isinstance(x, int)` could not tell them apart. A class with a `__str__`, a `__repr__` or a `__format__` of its own is in
+  none with a built-in type: the runtime prints a union's member with no place for what such a method raises.
+- **An operation that a union has not** (`x + 1` of an `int | str`, `len(x)`, `x.upper()`, a loop) is dynamic code's, with that operand alone made an `Any` there
+  (`Check.boxed_unions`): the result, or CPython's error, is as for an `Any`, and the name keeps its type. This is done where the check of an expression
+  fails and one of its operands is a union; an error that no operand of it is the cause of is not looked at again by the expressions around it.
+- Containers stay out of these unions: a `list[int]` made into an `Any` would be another list.
+
+`SNAKEHEAD_UNIONS=0` is without the hints. Test: `tests/cases/dynamic_few_types.py`.
+
+## 17. What the inference fills since
+
+In code without hints, dynamic or not:
+
+- **`*args` and `**kwargs`**: one type for what all the calls give, and its hint, `*args: int`. A call that spreads a value into them (`f(*xs)`) still asks for a hint.
+- **A class with a `__next__`** has the generator that a loop walks (`Syntax.Iterclass`) where its `__next__` has no hint too, and in dynamic code whose types are looked for.
+- **`with`** asks for the instances of `__enter__` and `__exit__`, whose parameters are `type[BaseException] | None`, `BaseException | None` and `TracebackType | None`.
+- **`super().f(...)`** of a method without hints.
+- **Generators**: `yield from` of a generator, or of a list, a tuple, a str or a dict, tells what is yielded; one with a `return x` is a `Generator[Y, None, R]`; one that
+  calls itself (a walk of a tree) takes the type of its other yields.
+- **A container that a call fills**: `h = []` given to a function of a `list[int]`, or to `heapq.heappush(h, x)`, is of the type that the parameter or the
+  other argument has.
+
+In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
+
+Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, and the `tests/cases/dynamic_*.py` of the same names.

@@ -1,0 +1,8 @@
+M.__init__: noraise; noalloc
+M.__enter__: noraise; noalloc
+M.__exit__: noraise; may allocate: line 12 allocates a str
+Swallow.__enter__: noraise; noalloc
+Swallow.__exit__: noraise; may allocate: line 20 allocates a str
+f: noraise; may allocate: line 29 allocates a M object (it escapes: kept by its __enter__ or __exit__ at line 29)
+$init: may raise ValueError; may allocate: line 34 calls f, which allocates a M object (it escapes: kept by its __enter__ or __exit__ at line 29) (line 29)
+$start: may raise ValueError; may allocate: line 34 calls $init, which calls f, which allocates a M object (it escapes: kept by its __enter__ or __exit__ at line 29) (line 29)

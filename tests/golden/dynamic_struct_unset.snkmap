@@ -404,71 +404,71 @@ f 193 200 43 g2
 f 204 211 47 g3
 214 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
 f 215 244 50 f
-f 248 280 50 f
-f 284 315 50 f
-f 319 350 50 f
-353 52 def h(d, fmt="<h"): return struct.unpack_from(fmt, d)
-f 354 373 52 h
-f 377 397 52 h
-f 401 421 52 h
-f 425 445 52 h
-448 54 def r(d, fmt, k):
-455 55 if k == 0: return struct.unpack_from(fmt, d)
-471 56 return r(d, fmt, k - 1)
-f 449 474 54 r
-477 54 def r(d, fmt, k):
-483 55 if k == 0: return struct.unpack_from(fmt, d)
-503 56 return r(d, fmt, k - 1)
-f 478 506 54 r
-509 58 def s(d, fmt): fmt += "h"; return struct.unpack_from(fmt, d)
-f 510 529 58 s
-532 60 def u(d, fmt):
-536 61 for _ in range(2): r = struct.unpack_from(fmt, d); fmt = "<b"
-556 62 return r
-f 533 558 60 u
-560 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-f 561 565 34 <lambda>
-568 4 import struct
-582 0 
-597 5 D = b"\x01\x00\xfe\xff"
-599 9 try: print(use())
-l 600 603
-605 10 except NameError as e: print(e)
-l 604 607
-608 11 LATE = "<h"
-611 12 print(use())
-613 15 try: print(U().go())
-l 614 617
-619 16 except NameError as e: print(e)
-l 618 621
-622 17 LATER = "<b"
-625 18 print(U().go())
-628 23 print(tr(field)); LAST = "<h"; print(tr(field))
-637 25 F1 = "<h"
-639 27 print(g1())
-641 28 F1 = "<b"
-643 29 print(g1())
-645 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 655
-656 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-669 36 F = "<h"
-671 41 print(g()); change("<b"); print(g())
-676 42 G = "<h"
-677 44 for G in ("<b", "<i"): print(g2())
-688 45 if len(D) > 2: K = "<b"
-692 46 else: K = "<h"
-695 48 print(g3())
-698 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
-722 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
-733 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
-741 57 print(r(D, "<h", 3))
-745 59 print(s(D, "<h"))
-748 63 print(u(D, "<h"))
-f 569 750 1 <module>
-754 4 import struct
-g 801
-802 4 import struct
-g 813
-814 4 import struct
-g 816
-817 4 import struct
+f 248 279 50 f
+f 283 314 50 f
+f 318 351 50 f
+354 52 def h(d, fmt="<h"): return struct.unpack_from(fmt, d)
+f 355 374 52 h
+f 378 398 52 h
+f 402 422 52 h
+f 426 446 52 h
+449 54 def r(d, fmt, k):
+456 55 if k == 0: return struct.unpack_from(fmt, d)
+472 56 return r(d, fmt, k - 1)
+f 450 475 54 r
+478 54 def r(d, fmt, k):
+484 55 if k == 0: return struct.unpack_from(fmt, d)
+504 56 return r(d, fmt, k - 1)
+f 479 507 54 r
+510 58 def s(d, fmt): fmt += "h"; return struct.unpack_from(fmt, d)
+f 511 530 58 s
+533 60 def u(d, fmt):
+537 61 for _ in range(2): r = struct.unpack_from(fmt, d); fmt = "<b"
+557 62 return r
+f 534 559 60 u
+561 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+f 562 566 34 <lambda>
+569 4 import struct
+583 0 
+598 5 D = b"\x01\x00\xfe\xff"
+600 9 try: print(use())
+l 601 604
+606 10 except NameError as e: print(e)
+l 605 608
+609 11 LATE = "<h"
+612 12 print(use())
+614 15 try: print(U().go())
+l 615 618
+620 16 except NameError as e: print(e)
+l 619 622
+623 17 LATER = "<b"
+626 18 print(U().go())
+629 23 print(tr(field)); LAST = "<h"; print(tr(field))
+638 25 F1 = "<h"
+640 27 print(g1())
+642 28 F1 = "<b"
+644 29 print(g1())
+646 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+g 656
+657 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+670 36 F = "<h"
+672 41 print(g()); change("<b"); print(g())
+677 42 G = "<h"
+678 44 for G in ("<b", "<i"): print(g2())
+689 45 if len(D) > 2: K = "<b"
+693 46 else: K = "<h"
+696 48 print(g3())
+699 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
+723 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
+734 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
+742 57 print(r(D, "<h", 3))
+746 59 print(s(D, "<h"))
+749 63 print(u(D, "<h"))
+f 570 751 1 <module>
+755 4 import struct
+g 802
+803 4 import struct
+g 814
+815 4 import struct
+g 817
+818 4 import struct

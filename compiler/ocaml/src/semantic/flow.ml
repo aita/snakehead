@@ -2808,6 +2808,12 @@ let classes_text u cs =
 (* (the groups are those of the sets without contexts) *)
 let with_contexts = ref false
 
+(* SNAKEHEAD_UNIONS=0: a name that holds an int or a str is an Any, as before *)
+let unions_kept = Types.numbers_kept && Sys.getenv_opt "SNAKEHEAD_UNIONS" <> Some "0"
+
+(* (typed code beside dynamic code writes its unions itself: a name of an int and a str is an error there) *)
+let of_dynamic_code (u : unit_in) = Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.dynamic_mods u.cname
+
 let rec text ?(bare_none = false) (u : unit_in) depth (v : v) : string option =
   match v with
   | Top -> None
@@ -2822,7 +2828,7 @@ and members_text u depth (l : atom list) =
   let same (ts : string option list) = match ts with Some t :: rest when List.for_all (fun x -> x = Some t) rest -> Some t | _ -> None in
   match l with
   | [ Int ] -> Some "int" | [ Float ] -> Some "float" | [ Bool ] -> Some "bool" | [ Str ] -> Some "str" | [ Bytes ] -> Some "bytes" | [ Barr ] -> Some "bytearray"
-  | [ Int; Float ] | [ Float; Int ] when Types.numbers_kept -> Some "int | float"
+  | [ Int; Float ] | [ Float; Int ] when Types.numbers_kept && of_dynamic_code u -> Some "int | float"
   | [ Arr floats ] -> Some (if floats then "array[float]" else "array[int]")
   | [ Exc n ] -> if (match global u n 0 with Builtin _ -> true | Place _ -> false) then Some n else None
   | _ when depth > 3 -> None
@@ -2833,8 +2839,18 @@ and members_text u depth (l : atom list) =
     (match List.find_opt (fun b -> List.for_all (fun c -> List.mem b (cls_of c).mro) cs) (cls_of (List.hd cs)).mro with
      | Some b -> if (cls_of b).cdef.ctype_params <> [] then None else class_name u b
      (* (of what comes out of a container, a union of classes costs more to read than the Any that it is there) *)
-     | None when Types.numbers_kept && not !with_contexts -> classes_text u cs
+     | None when Types.numbers_kept && of_dynamic_code u && not !with_contexts -> classes_text u cs
      | None -> None)
+  (* (a few built-in types, or some and objects: an int | str) *)
+  (* (a bool is an int to isinstance(): no union of the two) *)
+  | _ when unions_kept && of_dynamic_code u && not !with_contexts && List.length l <= 4 && not (List.mem Bool l && List.mem Int l) && List.for_all (function
+      | Int | Float | Bool | Str | Bytes -> true
+      (* (one that says what it prints may raise there, which the runtime's print of a union has no place for) *)
+      | Obj (c, _) -> not (List.exists (fun b -> List.exists (Hashtbl.mem (cls_of b).methods) [ "__str__"; "__repr__"; "__format__" ]) (cls_of c).mro)
+      | _ -> false) l ->
+    let objects, plain = List.partition (function Obj _ -> true | _ -> false) l in
+    let texts = List.map (fun a -> members_text u depth [ a ]) plain @ (if objects = [] then [] else [ members_text u depth objects ]) in
+    if List.for_all (fun t -> t <> None) texts then Some (String.concat " | " (List.filter_map Fun.id texts)) else None
   | _ when all fn_of_atom ->
     if !with_contexts then None else
     let fs = List.filter_map fn_of_atom l in
@@ -3115,7 +3131,7 @@ let plain_hint_of (k : Anys.key) : string option =
     (* (one that is None and nothing else: in the turned order no other name is left to tell its type) *)
     | Some u when not u.std -> text ~bare_none:(!all_names && convert) u 0 (place (Glob (u.cname, n))).v
     | _ -> None)
-  | Anys.Field _ | Anys.Display _ -> None
+  | Anys.Field _ | Anys.Display _ | Anys.Ends _ -> None
 
 (* The hint of a name whose set is of one type only where the objects are kept apart (section 7): what comes out of one of
    the program's containers. None for a function used as a value, whose group has one signature *)
@@ -3198,7 +3214,7 @@ let candidate (k : Anys.key) =
   (* (not of a module whose every name is an Any, whatever its tree says) *)
   && (match k with
       | Anys.Local (path, _, _) | Anys.Result (path, _) | Anys.Global (path, _) -> not (Hashtbl.mem Anys.whole path)
-      | Anys.Field _ | Anys.Display _ -> Hashtbl.fold (fun path () ok -> ok && Stdmods.in_dir path) Anys.whole true)
+      | Anys.Field _ | Anys.Display _ | Anys.Ends _ -> Hashtbl.fold (fun path () ok -> ok && Stdmods.in_dir path) Anys.whole true)
   && match k with
   (* (a field that the program reads or sets by its name as a str is the runtime's to find, as an Any) *)
   | Anys.Field x when Hashtbl.mem (s ()).by_name x || Hashtbl.mem (s ()).deleted x -> false

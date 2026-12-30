@@ -1,0 +1,20 @@
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 164 is a generator, whose call allocates its frame
+[dynamic_generators_from.py]
+g: noraise; may allocate: line 4 is a generator, whose call allocates its frame
+h: noraise; may allocate: line 9 is a generator, whose call allocates its frame
+total: noraise; may allocate: line 16 creates a generator, which allocates its frame
+count: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+walk: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 is a generator, whose call allocates its frame
+Node.__init__: noraise; noalloc
+Node.__iter__: noraise; may allocate: line 48 creates a generator, which allocates its frame
+words: noraise; may allocate: line 54 is a generator, whose call allocates its frame
+Tree.__init__: noraise; noalloc
+Tree.walk: noraise; may allocate: line 73 creates a generator, which allocates its frame
+down: noraise; may allocate: line 81 is a generator, whose call allocates its frame
+digits: noraise; may allocate: line 87 is a generator, whose call allocates its frame
+Node___iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 48 is a generator, whose call allocates its frame
+Tree_walk: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 73 is a generator, whose call allocates its frame
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 59 calls total, which creates a generator, which allocates its frame (line 16)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which calls total, which creates a generator, which allocates its frame (line 16)

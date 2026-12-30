@@ -28,8 +28,8 @@ f 86 90 32 f
 f 94 98 33 g
 101 31 class T(S):
 109 14 def h(c, *a):
-117 15 try: return type(c(*a)).__name__
-l 118 128
+116 15 try: return type(c(*a)).__name__
+l 117 128
 130 16 except TypeError as e: return str(e)
 l 129 132
 133 15 try: return type(c(*a)).__name__

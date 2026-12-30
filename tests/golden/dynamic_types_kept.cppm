@@ -85,7 +85,6 @@ struct Box : Object {
 
 inline Any PAIR{};
 inline Any snk_h_default_sameZd_t{};
-inline Any mixed{};
 inline Any squares{};
 inline Any names{};
 inline Any also{};
@@ -101,6 +100,7 @@ inline Int snk_h_default_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
 inline std::variant<double, Int> snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline std::variant<Int, str> mixed{};
 inline list<std::variant<double, Int>> halves = list<std::variant<double, Int>>::of_object(nullptr);
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
 inline list<Int> row = list<Int>::of_object(nullptr);
@@ -344,7 +344,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, PAIR);
     py::trace(tracer, snk_h_default_sameZd_t);
-    py::trace(tracer, mixed);
     py::trace(tracer, squares);
     py::trace(tracer, names);
     py::trace(tracer, also);
@@ -357,6 +356,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_grownZd_xs);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_w);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
+    py::trace(tracer, mixed);
     py::trace(tracer, halves);
     py::trace(tracer, grid);
     py::trace(tracer, row);

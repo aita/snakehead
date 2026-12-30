@@ -53,7 +53,7 @@ struct Yields : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZugetitem_Zu(Any i);
+    SNK_SMALL Generator<Any, py::NoneType, str>* snk_u_ZuZugetitem_Zu(Any i);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,7 +66,7 @@ inline Yields* yields{};
 
 // L29: def __getitem__(self, i):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Yields_ZuZugetitem_Zu final : Generator<Any, Any, Any> {
+struct Yields_ZuZugetitem_Zu final : Generator<Any, py::NoneType, str> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

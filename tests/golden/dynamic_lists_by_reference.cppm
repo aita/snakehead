@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_lists_by_reference;
@@ -82,7 +83,7 @@ struct Q : Object {
 };
 
 inline Any p{};
-inline Any n{};
+inline list<std::variant<Int, str>> n = list<std::variant<Int, str>>::of_object(nullptr);
 inline bool snk_h_set_n{};
 inline Q* q{};
 inline bool snk_h_set_q{};
@@ -245,7 +246,7 @@ void main();
 Any pairs(str xs);
 
 // L119: def ints(n):
-Any ints(Int n);
+list<std::variant<Int, str>> ints(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

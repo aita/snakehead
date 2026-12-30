@@ -562,23 +562,23 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file dynamic_import_dataclasses.cppm dynamic_import_dataclasses.py
-30 5 class J:
-43 9 class E(enum.Enum): A = 1
-51 10 class I(enum.IntEnum): B = 2
-59 11 class S(abc.ABC):
-71 14 class T(S):
+31 5 class J:
+44 9 class E(enum.Enum): A = 1
+52 10 class I(enum.IntEnum): B = 2
+60 11 class S(abc.ABC):
+72 14 class T(S):
 file dynamic_import_dataclasses.impl.cpp dynamic_import_dataclasses.py
-34 13 def f(self): ...
-f 35 40 13 f
-43 15 def f(self) -> "typing.Any": return 3
-49 8 def f(x): return x.t
-55 11 class S(abc.ABC):
-74 0 
+35 13 def f(self): ...
+f 36 41 13 f
+44 15 def f(self) -> "typing.Any": return 3
+50 8 def f(x): return x.t
+56 11 class S(abc.ABC):
+75 0 
 82 9 class E(enum.Enum): A = 1
 97 10 class I(enum.IntEnum): B = 2
 116 16 x = 1; x = "a"
-119 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
-f 56 136 1 <module>
-140 11 class S(abc.ABC):
-g 302
-303 11 class S(abc.ABC):
+121 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
+f 57 138 1 <module>
+142 11 class S(abc.ABC):
+g 304
+305 11 class S(abc.ABC):

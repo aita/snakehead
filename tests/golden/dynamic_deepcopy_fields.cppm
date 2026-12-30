@@ -7,6 +7,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_deepcopy_fields;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_deepcopy_fields {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_deepcopy_fields
 
@@ -54,7 +55,8 @@ struct T : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline list<Any> mixed = list<Any>::of_object(nullptr);
+inline list<std::variant<Int, str, std::monostate>> mixed =
+        list<std::variant<Int, str, std::monostate>>::of_object(nullptr);
 
 // L23: def main(how):
 void main(Any how);

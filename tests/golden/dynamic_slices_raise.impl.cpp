@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_slices_raise {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::KeyError, py::Object, py::ValueError,
-        py::ZeroDivisionError, py::fn, py::list, py::str;
+using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
+        py::StopIteration, py::ValueError, py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_slices_raise.py";
 
@@ -30,31 +30,6 @@ void Bad::snk_u_ZuZuiter_Zu()
 
     // L13: raise KeyError("it")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("it"))), 13);
-}
-
-// L17: def __init__(self):
-SNK_SMALL void Bad2::init_()
-{
-    this->n = 0;
-}
-
-// L20: def __iter__(self):
-SNK_SMALL Bad2* Bad2::snk_u_ZuZuiter_Zu()
-{
-    return this;
-}
-
-// L23: def __next__(self):
-Int Bad2::snk_u_ZuZunext_Zu()
-{
-    SNK_DEF("__next__", 23, Int);
-
-    this->n = py::counted(this->n, 1, "Bad2.n");
-    if (this->n == 3) {
-        // L26: raise ZeroDivisionError("next")
-        SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("next"))), 26);
-    }
-    return py::small(this->n);
 }
 
 g::g() {}
@@ -113,6 +88,113 @@ bool g::next(Any& out)
     const bool yielded_ = snk_h_next(out);
     py::unlink_running(running_);
     return yielded_;
+}
+
+Bad2_Zusnk_iterate::Bad2_Zusnk_iterate(Bad2* self) : self(self) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool Bad2_Zusnk_iterate::snk_h_step(Int& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
+            SNK_TRY {
+                {
+                    // L23: def __next__(self):
+                    //          self.n += 1
+                    //          if self.n == 3:
+                    //              raise ZeroDivisionError("next")
+                    //          return self.n
+                    Int _next_1 = self->snk_u_ZuZunext_Zu();
+                    if (py::raised())
+                        return;
+                    _snk_value = _next_1;
+                }
+            } SNK_EXCEPT(StopIteration) {
+                returning = true;
+            } SNK_END_GUARD  SNK_LEAVE_PASS();
+            if (returning) {
+                state = -1;
+                return false;
+            }
+
+            // L23: def __next__(self):
+            //          self.n += 1
+            //          if self.n == 3:
+            //              raise ZeroDivisionError("next")
+            //          return self.n
+            out = _snk_value;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Bad2_Zusnk_iterate::snk_h_next(Int& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Bad2_Zusnk_iterate::next(Int& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// L17: def __init__(self):
+void Bad2::init_()
+{
+    this->n = 0;
+}
+
+// L20: def __iter__(self):
+Bad2* Bad2::snk_u_ZuZuiter_Zu()
+{
+    return this;
+}
+
+// L23: def __next__(self):
+Int Bad2::snk_u_ZuZunext_Zu()
+{
+    SNK_DEF("__next__", 23, Int);
+
+    this->n = py::counted(this->n, 1, "Bad2.n");
+    if (this->n == 3) {
+        // L26: raise ZeroDivisionError("next")
+        SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("next"))), 26);
+    }
+    return py::small(this->n);
+}
+
+// L23: ef __next__(self):
+Iterator<Int>* Bad2::_snk_iterate()
+{
+    SNK_DEF("_snk_iterate", 23, Iterator<Int>*);
+
+    return py::make<dynamic_slices_raise::Bad2_Zusnk_iterate>(this);
 }
 
 // L30: def tries(f, a, v):
@@ -315,6 +397,16 @@ void g::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(g, "g");
+
+void Bad2_Zusnk_iterate::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->_snk_value);
+    py::trace(t, this->returning);
+}
+
+SNK_GENERATOR_TABLES(Bad2_Zusnk_iterate, "Bad2__snk_iterate");
 // the names of class Bad for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Bad_methods_[] = {
     {"__iter__", nullptr, 0,
@@ -341,9 +433,12 @@ static const py::dyn::Method snk_dyn_Bad2_methods_[] = {
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Bad2*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Bad2*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_fields_, 1,
-        snk_dyn_Bad2_methods_, 3, nullptr, 0,
+        snk_dyn_Bad2_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bad2>()))); },

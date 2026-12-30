@@ -26,6 +26,8 @@ let iterator_name = "Iterator"
 let method_of (fd : A.funcdef) (loc : A.loc) : A.stmt option =
   match fd.fargs.posonlyargs @ fd.fargs.args with
   | [ self ] when not fd.is_async && fd.decorators = [] ->
+    (* (inference tells functions apart by their places: a __next__ without a hint and this one) *)
+    let loc = if fd.returns = None then { loc with col = loc.col + 1 } else loc in
     let e d = A.mk d loc and s d = { A.s = d; sloc = loc } in
     let returns = Option.map (fun (r : A.expr) ->
         { r with desc = A.Subscript (A.mk (A.Name iterator_name) r.loc, r) }) fd.returns in

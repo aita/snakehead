@@ -36,13 +36,12 @@ struct Vec : Object {
     Any dyn_attrs_{};
 
     // L6: def __init__(self, size=0, fill=None):
-    SNK_SMALL void init_(Int size = 0, Any fill = Any());
+    SNK_SMALL void init_(Int size = 0,
+            std::variant<Int, str, std::monostate> fill =
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
 
     // L9: def grow(self, by=2, fill=None):
     SNK_SMALL Int grow(Int by = 2, Optional<str> fill = Optional<str>{py::nothing});
-
-    // L5: class Vec:
-    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -68,6 +68,7 @@ let rec falls (body : A.stmt list) =
       | A.Return _ | A.Raise _ -> false
       | A.If (_, a, b) -> falls a || falls b
       | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) -> Ast_walk.breaks b
+      | A.While ({ desc = A.Constant (A.Int n); _ }, b, _) when int_of_string_opt n <> Some 0 -> Ast_walk.breaks b
       | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
       | _ -> true)
 

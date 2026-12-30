@@ -629,7 +629,7 @@ list<Int> order(list<Int> log)
 }
 
 // L78: def anything(a, b, step):
-Any anything(Any a, Optional<Int> b, Any step)
+Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
@@ -637,8 +637,8 @@ Any anything(Any a, Optional<Int> b, Any step)
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(a, b, step, out_, (Any) i, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3,
-                    (str) tmp_4, (str) tmp_5);
+            SNK_ROOTS(a, b, step, out_, (Any) i, (Any) snk_u, (Any) tmp_1, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (str) tmp_4, (str) tmp_5);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         Any i;  SNK_KEEP(i);
@@ -646,10 +646,11 @@ Any anything(Any a, Optional<Int> b, Any step)
         //          out.append(i)
         //          if len(out) > 4:
         //              break
+        Any snk_u = std::visit([](const auto& v) { return py::box(v); }, a);  SNK_KEEP(snk_u);
         SNK_REQUIRE(py::not_none_or(b, "'NoneType' object cannot be interpreted as an integer"),
-                81);  SNK_GC();
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {a, py::box(py::not_none(b)), step});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+                81);  SNK_GC(); SNK_GC();
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, py::box(py::not_none(b)), step});
+                SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(81);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
         while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(81);
@@ -821,16 +822,19 @@ void main()
             // L103: print(anything(*args))
             Any tmp_1 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_range_steps::anything>,
-                    fn<Any(Any, Optional<Int>, Any)>>(dynamic_range_steps::anything,
+                    fn<Any(std::variant<Index*, Int, str>, Optional<Int>, Any)>>(
+                    dynamic_range_steps::anything,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
                     {{"a", 0, false}, {"b", 0, false}, {"step", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"anything", ps, 3}; return &info; }(),
                     [](
-                    const fn<Any(Any, Optional<Int>,
+                    const fn<Any(std::variant<Index*, Int, str>, Optional<Int>,
                     Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
-                    if (py::raised()) return Any(); return f(a[0], a1_, a[2]); });
+                     const auto a0_ = py::dyn::to_union<std::variant<Index*, Int, str>>(a[0],
+                    "Index | int | str"); const auto a1_ =
+                    py::dyn::to_union<Optional<Int>>(a[1], "int | None");
+                    if (py::raised()) return Any(); return f(a0_, a1_, a[2]); });
                     SNK_KEEP(tmp_1); SNK_CHECK(103);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                     SNK_KEEP(tmp_2); SNK_CHECK(103);

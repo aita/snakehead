@@ -112,7 +112,7 @@ let decorator_names (ds : A.expr list) =
 let own_params ~is_method (f : A.funcdef) =
   let ps = f.fargs.posonlyargs @ f.fargs.args in
   let ps = if is_method && not (List.mem "staticmethod" (decorator_names f.decorators)) then (match ps with _ :: r -> r | [] -> []) else ps in
-  ps @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg
+  ps @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg @ Option.to_list f.fargs.kwarg
 
 let is_empty_value (v : A.expr) =
   match v.desc with
@@ -288,7 +288,7 @@ let ann_expr (l : A.loc) text = relocate l (Syntax.Ast_walk.expr_of_text text)
 let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 
 (* The names hints use, by the module they are imported from *)
-let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]) ]
+let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]); ("types", [ "TracebackType" ]) ]
 
 let mentions text n =
   let k = String.length n and m = String.length text in
@@ -306,7 +306,7 @@ let texts_of (r : result) (u : unit_in) =
 
 let imported (body : A.stmt list) n =
   List.exists (fun (s : A.stmt) -> match s.s with
-      | A.ImportFrom (Some ("collections.abc" | "typing"), als, 0) -> List.exists (fun (a : A.alias) -> a.aname = n && a.asname = None) als
+      | A.ImportFrom (Some ("collections.abc" | "typing" | "types"), als, 0) -> List.exists (fun (a : A.alias) -> a.aname = n && a.asname = None) als
       | _ -> false) body
 
 let missing_imports (r : result) (u : unit_in) (body : A.stmt list) =
@@ -426,7 +426,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
             | _ -> x in
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
-                               kwonlyargs = List.map arg a.kwonlyargs } in
+                               kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
           (* (a default that no call takes: Anys.unused_defaults. Those before it go too, or it stays) *)
           let unused (x : A.arg) = Hashtbl.mem Anys.unused_defaults (u.cname, x.aloc) && List.mem_assoc x.aloc fm.params && x.annotation = None in
           let fargs =
@@ -437,7 +437,12 @@ let apply (r : result) (u : unit_in) : A.module_ =
                          kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
-          blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
+          (* (dynamic code's that gives None on a path past its end: there it says so) *)
+          let ends = match f.returns, fm.ret, List.rev f.body with
+            | None, Some t, last :: _ when String.ends_with ~suffix:"| None" t && (Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname)
+                                         && not (Anys.yields f.body) && Bare_hints.falls f.body -> [ Dynamic.returns_none last ]
+            | _ -> [] in
+          blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body @ ends })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
       | A.Assign ([ t ], v) -> (
@@ -980,7 +985,7 @@ module Record = struct
                 | _ -> x in
               let a = f.fargs in
               let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
-                                   kwonlyargs = List.map arg a.kwonlyargs } in
+                                   kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
               let returns = match f.returns with Some r when recorded (slot_ret u q) (expr_text r) -> None | r -> r in
               let tptext = String.concat ", " (List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params) in
               let type_params = if f.type_params <> [] && recorded (slot_tparams u q) tptext then [] else f.type_params in
@@ -1011,15 +1016,19 @@ let written_params (ff : fn_fill) (fm : form) =
       | Some x when Hashtbl.mem Syntax.Exit_args.unhinted (ff.fu.display, x.aloc) -> [ (x.aloc, "object") ]
       | _ -> [])
 
+(* (the generator that a class's __next__ gives, Syntax.Iterclass, is none of the program's functions) *)
+let written_ones (r : result) = { r with fns = List.filter (fun ff -> ff.fdef.fname <> Syntax.Iterclass.iterate_name) r.fns }
+
 (* The record of what [r] wrote. *)
 let record_of (r : result) : Record.t =
+  let r = written_ones r in
   List.concat_map (fun ff ->
       match ff.forms with
       | [] -> []
       | fm :: _ ->
         let a = Syntax.Exit_args.original ff.fdef.fargs in
         List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc (written_params ff fm)))
-          (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs)
+          (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg)
         @ (match fm.ret with Some t -> [ (Record.slot_ret ff.fu ff.qual, t) ] | None -> [])
         @ (if fm.tparams = [] then [] else
              [ (Record.slot_tparams ff.fu ff.qual, String.concat ", " (List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams)) ])) r.fns
@@ -1240,7 +1249,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
           else begin
             let vector (i : Implicit.inst) = List.map resolve @@
               List.map (function
-                  | SParam x -> (match List.assoc_opt x.name i.args with Some t -> t | None -> TNone)
+                  (* (the hint of *args and **kwargs is that of an item) *)
+                  | SParam x -> (match List.assoc_opt x.name i.args with
+                      | Some (TTupleOf t) when (match fi.idef.fargs.vararg with Some v -> v == x | None -> false) -> t
+                      | Some (TDict (_, t)) when (match fi.idef.fargs.kwarg with Some v -> v == x | None -> false) -> t
+                      | Some t -> t | None -> TNone)
                   | SRet -> Option.value i.ret ~default:TNone
                   | SLocal (l, t) ->
                     (match List.find_opt (fun (_, l', t', _, k) -> l' = l && t' = t && k = i.key) local_hints with
@@ -1339,10 +1352,11 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw @ (match a.kwarg with Some x -> [ "**" ^ x.name ^ ann x ] | None -> []))) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
+  let r = written_ones r in
   let lines = List.concat_map (fun ff ->
       match ff.forms with
       | [] -> []
@@ -1360,6 +1374,7 @@ let report (r : result) =
    print the filled tree): parameters, results, type parameters, `name: T = value`, and the
    collections.abc imports they need. *)
 let annotated_source (r : result) (u : unit_in) =
+  let r = written_ones r in
   let src = Syntax.Parse.read_file u.path in
   let lines = Array.of_list (String.split_on_char '\n' src) in
   let starts = Array.make (Array.length lines + 1) 0 in

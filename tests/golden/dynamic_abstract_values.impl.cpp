@@ -106,29 +106,29 @@ SNK_SMALL S* T::snk_h_new_2_S_0()
 }
 
 // L14: def h(c, *a):
-str h(Any c, tuple_of<Any> _dyn_a)
+str h(Any c, tuple_of<Int> a)
 {
     SNK_DEF("h", 14, str);
 
     str result = {};
-            SNK_ROOTS(c, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (str) tmp_4, (str) tmp_5);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+            SNK_ROOTS(c, a, result, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (str) tmp_5,
+                    (str) tmp_6);
     SNK_TRY {
         // L15: return type(c(*a)).__name__
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+        Any tmp_1 = py::dyn::box_copy(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_1});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_1, tmp_2});
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(15);
-        result = tmp_4;  SNK_KEEP(result);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_2, tmp_3});
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_4}));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(15);
+        result = tmp_5;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L16: return str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
-        result = tmp_5;  SNK_KEEP(result);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
+        result = tmp_6;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -185,15 +185,15 @@ void snk_h_top()
     dynamic_abstract_values::snk_h_set_Zudyndef_mkZd_c = false;
     dynamic_abstract_values::k = py::stored_global<Any>(py::dyn::unbound());
     // L17: print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-    str h_1 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Any>());
+    str h_1 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Int>());
             SNK_KEEP(h_1); SNK_CHECK_GC(17);
-    str h_2 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Any>());
+    str h_2 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Int>());
             SNK_KEEP(h_2); SNK_CHECK_GC(17);
-    str h_3 = dynamic_abstract_values::h(py::box(&M::descriptor), tuple_of<Any>());
+    str h_3 = dynamic_abstract_values::h(py::box(&M::descriptor), tuple_of<Int>());
             SNK_KEEP(h_3); SNK_CHECK_GC(17);
-    str h_4 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Any>{py::box(Int(1))});
+    str h_4 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Int>{1});
             SNK_KEEP(h_4); SNK_CHECK_GC(17);
-    str h_5 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Any>{py::box(Int(2))});
+    str h_5 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Int>{2});
             SNK_KEEP(h_5); SNK_CHECK_GC(17);
     py::print(h_1, h_2, h_3, h_4, h_5);  SNK_CHECK_GC(17);
     {
@@ -204,7 +204,7 @@ void snk_h_top()
             dynamic_abstract_values::snk_h_set_c = true;
             // L18: print(h(c))
             const py::Descriptor* c_1 = dynamic_abstract_values::c;  SNK_KEEP(c_1);
-            str h_6 = dynamic_abstract_values::h(py::box(c_1), tuple_of<Any>());
+            str h_6 = dynamic_abstract_values::h(py::box(c_1), tuple_of<Int>());
                     SNK_DROP(c_1); SNK_CHECK(18);
             py::print(h_6);  SNK_CHECK(18);
         }
@@ -217,7 +217,7 @@ void snk_h_top()
     {
         auto&& held_2 = dynamic_abstract_values::kinds.values();  SNK_KEEP(held_2); SNK_GC();
         for (const py::Descriptor* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(20);
-            str h_7 = dynamic_abstract_values::h(py::box(k), tuple_of<Any>());
+            str h_7 = dynamic_abstract_values::h(py::box(k), tuple_of<Int>());
                     SNK_KEEP(h_7); SNK_CHECK(20);
             comp.append(py::box(h_7));  SNK_DROP(h_7); SNK_CHECK(20);
         }

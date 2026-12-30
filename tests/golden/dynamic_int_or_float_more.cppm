@@ -101,7 +101,7 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
 std::variant<double, Int, std::monostate> first_over(Any xs, std::variant<double, Int> least);
 
 // L35: def with_none(x):
-Any with_none(std::variant<double, Int, std::monostate> x);
+std::variant<double, Int, str> with_none(std::variant<double, Int, std::monostate> x);
 
 // L42: def spread(x):
 Any spread(std::variant<double, Int, std::monostate> x);

@@ -142,11 +142,11 @@ void run(fn<Any()> f, const py::Descriptor* exc)
 }
 
 // L14: def p(*a, sep=None, end=None):
-void p(tuple_of<Any> _dyn_a, Optional<py::str> sep, Optional<py::str> end)
+void p(tuple_of<Int> a, Optional<py::str> sep, Optional<py::str> end)
 {
-    SNK_DEF("p", 14, void);  SNK_ROOTS(_dyn_a, sep, end, (Any) a, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("p", 14, void);
+    SNK_ROOTS(a, sep, end, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L14: print(*a, sep=sep, end=end)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -167,12 +167,15 @@ void p(tuple_of<Any> _dyn_a, Optional<py::str> sep, Optional<py::str> end)
             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
+    Any tmp_2 = py::dyn::box_copy(a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_2});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(py::str("sep")), std::visit([](const auto& v) { return py::box(v); }, sep),
             py::box(py::str("end")), std::visit([](const auto& v) { return py::box(v); }, end)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, a, tmp_2});
-            SNK_DROP(_dyn_a, a, end, sep, tmp_1, tmp_2); SNK_CHECK_GC(14);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});
+            SNK_DROP(a, end, sep, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(14);
 }
 
 // L24: def f(x):
@@ -292,13 +295,12 @@ void snk_h_top()
     ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
             py::box(py::str("-")), py::box(py::str("\n")), Any(), py::box(false));
             SNK_CHECK_GC(13);
-    dynamic_own_names::p(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
-            Optional<py::str>{py::nothing}, Optional<py::str>{py::nothing});  SNK_CHECK_GC(15);
-    dynamic_own_names::p(tuple_of<Any>{py::box(Int(3))}, Optional<py::str>{py::some, ", "},
-            Optional<py::str>{py::nothing});  SNK_CHECK_GC(15);
-    dynamic_own_names::p(tuple_of<Any>{py::box(Int(4)), py::box(Int(5))},
-            Optional<py::str>{py::some, ", "}, Optional<py::str>{py::some, "!\n"});
-            SNK_CHECK_GC(15);
+    dynamic_own_names::p(tuple_of<Int>{1, 2}, Optional<py::str>{py::nothing},
+            Optional<py::str>{py::nothing});  SNK_CHECK(15);
+    dynamic_own_names::p(tuple_of<Int>{3}, Optional<py::str>{py::some, ", "},
+            Optional<py::str>{py::nothing});  SNK_CHECK(15);
+    dynamic_own_names::p(tuple_of<Int>{4, 5}, Optional<py::str>{py::some, ", "},
+            Optional<py::str>{py::some, "!\n"});  SNK_CHECK(15);
     SNK_TRY {
         ::snk::_dyn_builtins::print_(tuple_of<Any>{
                 py::box(py::init(py::make<Bad>(), Optional<py::str>{py::some, "a"})),

@@ -533,12 +533,9 @@ SNK_SMALL Any _decorated_named(Any a, Any b)
 }
 
 // L58: nt((lambda *a, k=1: (a, k))(1, 2, k=3)) def pr(*a, **k):
-SNK_SMALL Any _snk_lambda_58_7(tuple_of<Any> _dyn_a, Any k)
+SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k)
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS(_dyn_a, k, (Any) a);
-
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    return py::box(std::pair<Any, Any>{a, k});
+    return {a, k};
 }
 
 }  // namespace snk::dynamic_shadowed_builtins
@@ -546,11 +543,11 @@ SNK_SMALL Any _snk_lambda_58_7(tuple_of<Any> _dyn_a, Any k)
 namespace snk::dynamic_shadowed_builtins {
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
+SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k)
 {
-    SNK_DEF("pr", 59, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pr", 59, void);
+    SNK_ROOTS(a, _dyn_k, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L59: print(*a, **k)
     Any tmp_1 =
@@ -571,9 +568,12 @@ SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, a, tmp_2});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(59);
+    Any tmp_2 = py::dyn::box_copy(a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_2});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(59);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_4); SNK_CHECK_GC(59);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});
+            SNK_DROP(a, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(59);
 }
 
 // L61: def g(n):
@@ -768,15 +768,16 @@ void snk_h_top()
                     (snk_u_OuterZpE*) _dyncls_Outer_E_A_4, (Any) tmp_16, (Seq*) self_2,
                     (::snk::_dyn_slice::slice*) slice_1, (Any) tmp_17, (Any) held57, (Any) held57_2,
                     (Seq*) self_3, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_18,
-                    (Any) held57_3, (Any) _snk_lambda_58_7_1, (tuple_of<Any>) _dyn_a, (Any) snk_u,
-                    (Any) snk_u_1, (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) snk_u_2,
+                    (Any) held57_3, (tuple_of<Int>) a, (Any) snk_u, (Any) snk_u_1,
+                    (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) snk_u_2,
                     (py::dict<str, Any>) _dyn_k, (Any) held76, (Any) held76_2, (Any) held76_3,
                     (Any) tmp_19, (Any) tmp_20, (str) tmp_21, (py::list<Int>) part_display,
-                    (py::list<Int>) comp), ((Int) elt, (fn<bool(Int)>) predicate,
-                    (::snk::itertools::takewhile<Int>*) takewhile_1, (CC*) c_1, (Any) held93,
-                    (CC*) c_2, (Any) held93_2, (Any) tmp_22, (Any) _dyncls_E2_members_1, (E2*) e2_1,
-                    (Any) tmp_23, (E2*) tmp_24, (Any) tmp_25, (str) held96, (Any) snk_u_3,
-                    (Any) tmp_27, (Any) held96_2, (Any) tmp_28, (Any) held96_3));
+                    (py::list<Int>) comp, (Int) elt),
+                    ((fn<bool(Int)>) predicate, (::snk::itertools::takewhile<Int>*) takewhile_1,
+                    (CC*) c_1, (Any) held93, (CC*) c_2, (Any) held93_2, (Any) tmp_22,
+                    (Any) _dyncls_E2_members_1, (E2*) e2_1, (Any) tmp_23, (E2*) tmp_24,
+                    (Any) tmp_25, (str) held96, (Any) snk_u_3, (Any) tmp_27, (Any) held96_2,
+                    (Any) tmp_28, (Any) held96_3));
     py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
     static constinit const py::dyn::Site site_zip_1{"zip"};
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -963,14 +964,10 @@ void snk_h_top()
     Any tmp_18 = py::box(slice_2);  SNK_KEEP(tmp_18); SNK_CHECK_GC(57);
     Any held57_3 = self_3->snk_u_ZuZugetitem_Zu(tmp_18);  SNK_KEEP(held57_3); SNK_CHECK(57);
     py::print_in_turn(held57, held57_2, held57_3);  SNK_CHECK_GC(57);
-    // L58: print((lambda *a, k=1: (a, k))(1, 2, k=3))
-    Any _snk_lambda_58_7_1 = dynamic_shadowed_builtins::_snk_lambda_58_7(
-            tuple_of<Any>{py::box(Int(1)), py::box(Int(2))}, py::box(Int(3)));
-            SNK_KEEP(_snk_lambda_58_7_1); SNK_CHECK_GC(58);
-    py::print(_snk_lambda_58_7_1);  SNK_CHECK_GC(58);
+    py::print(dynamic_shadowed_builtins::_snk_lambda_58_7(tuple_of<Int>{1, 2}, 3));
+            SNK_CHECK_GC(58);
     // L60: pr(1, 2, sep="+", end="!\n", file=system.stdout)
-    tuple_of<Any> _dyn_a = tuple_of<Any>{py::box(Int(1)), py::box(Int(2))};
-            SNK_KEEP(_dyn_a); SNK_GC();
+    tuple_of<Int> a = tuple_of<Int>{1, 2};  SNK_KEEP(a);
     Any snk_u = py::box(str("+"));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("!\n"));  SNK_KEEP(snk_u_1); SNK_GC();
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
@@ -978,7 +975,7 @@ void snk_h_top()
     Any snk_u_2 = py::box(_sys_stdout_1);  SNK_KEEP(snk_u_2); SNK_GC();
     py::dict<str, Any> _dyn_k = py::dict<str, Any>{{"sep", snk_u}, {"end", snk_u_1},
             {"file", snk_u_2}};  SNK_KEEP(_dyn_k);
-    dynamic_shadowed_builtins::pr(_dyn_a, _dyn_k);  SNK_CHECK(60);
+    dynamic_shadowed_builtins::pr(a, _dyn_k);  SNK_CHECK(60);
     dynamic_shadowed_builtins::g(&KeyError::descriptor);  SNK_CHECK(67);
     dynamic_shadowed_builtins::snk_u_Zudyncls_MZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(
@@ -1053,16 +1050,15 @@ void snk_h_top()
     // L94: class E2(int, en.Enum):
     //          ONE = 1
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_22);
-            SNK_DROP(_add_1, _decorated_named_2_1, _dyn_a, _dyn_k, _dyncls_Outer_E_A_1);
-            SNK_DROP(_dyncls_Outer_E_A_2, _dyncls_Outer_E_A_3, _dyncls_Outer_E_A_4);
-            SNK_DROP(_snk_lambda_58_7_1, _sys_stdout_1, c_1, c_2, deco2_1, deco_1, getvalue_1);
-            SNK_DROP(outer_e_1, predicate, self_1, self_2, self_3, slice_1, slice_2, comp);
-            SNK_DROP(held30_2, held30, held47_2, held47, held53_2, held53_3, held53_4, held53);
-            SNK_DROP(held57_2, held57_3, held57, held76_2, held76_3, held76, held93, held93_2);
-            SNK_DROP(part_display, snk_u, snk_u_1, snk_u_2, stringio_1, takewhile_1, tmp_1, tmp_10);
-            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
-            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_3, tmp_5, tmp_6, tmp_9); SNK_CHECK_GC(94);
+            SNK_KEEP(tmp_22); SNK_DROP(_add_1, _decorated_named_2_1, _dyn_k, _dyncls_Outer_E_A_1);
+            SNK_DROP(_dyncls_Outer_E_A_2, _dyncls_Outer_E_A_3, _dyncls_Outer_E_A_4, _sys_stdout_1);
+            SNK_DROP(a, c_1, c_2, deco2_1, deco_1, getvalue_1, outer_e_1, predicate);
+            SNK_DROP(self_1, self_2, self_3, slice_1, slice_2, comp, held30_2, held30);
+            SNK_DROP(held47_2, held47, held53_2, held53_3, held53_4, held53, held57_2, held57_3);
+            SNK_DROP(held57, held76_2, held76_3, held76, held93, held93_2, part_display, snk_u);
+            SNK_DROP(snk_u_1, snk_u_2, stringio_1, takewhile_1, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
+            SNK_DROP(tmp_20, tmp_3, tmp_5, tmp_6, tmp_9); SNK_CHECK_GC(94);
     dynamic_shadowed_builtins::snk_u_Zudyncls_E2Zd_ZuZumembers_Zu = py::stored_global<Any>(tmp_22);
             SNK_DROP(tmp_22); SNK_CHECK(94);
     dynamic_shadowed_builtins::snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu = true;
