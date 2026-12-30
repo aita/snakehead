@@ -8,11 +8,13 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -2526,6 +2528,52 @@ constexpr std::uint32_t name_hash(std::string_view s)
     return h;
 }
 
+// The names that builtin() knows, each by its place here
+constexpr std::string_view names_of_builtins[] = {
+    "give_back", "omitted", "notimplemented", "declined", "to_raise", "to_cause", "digits_of", "float_result",
+    "unbound", "bound", "free", "getattr", "hasattr", "setattr", "__put__", "callable", "typename",
+    "dataclass_fields", "fspath", "exact", "typeis", "isinstance_builtin", "dict_of", "dict", "set_of", "set_ofc",
+    "set", "frozenset", "enum_twin", "module_attribute", "bytes_like", "__clone__", "__alias__", "__fill__",
+    "__fields__", "vars", "id", "hash", "method_held", "method_there", "tuple_of", "list", "tuple", "sorted", "sum",
+    "min", "max", "any", "all", "range", "iter", "enumerate", "zip", "map", "filter", "object", "array", "bytes",
+    "bytearray", "str", "int", "float", "bool", "wraps", "typeobj", "type", "union", "isinstance", "abstract",
+    "protocol", "issubclass", "reversed", "pow", "divmod", "round", "format", "floor", "ceil", "trunc", "ord", "chr",
+    "getslice", "setslice", "delslice", "seq_index", "slice_bound", "index_of", "hex", "oct", "bin",
+};
+constexpr std::size_t n_builtins = std::size(names_of_builtins);
+// Where each name is found: by its hash, then the places after
+constexpr auto builtin_places = [] {
+    std::array<std::uint8_t, 512> at{};
+    for (std::size_t i = 0; i < n_builtins; i++) {
+        std::size_t k = name_hash(names_of_builtins[i]) % at.size();
+        while (at[k] != 0)
+            k = (k + 1) % at.size();
+        at[k] = static_cast<std::uint8_t>(i + 1);
+    }
+    return at;
+}();
+static_assert(n_builtins < 200);
+constexpr int builtin_number(std::string_view name)   // 0: another name
+{
+    for (std::size_t k = name_hash(name) % builtin_places.size(); builtin_places[k] != 0; k = (k + 1) % builtin_places.size())
+        if (names_of_builtins[builtin_places[k] - 1] == name)
+            return builtin_places[k];
+    return 0;
+}
+// What run() is told: a literal's number is made when the program is compiled. 0: no built-in's name, or it has keywords or
+// spread arguments; a name that is no literal has 0 too, and is looked up
+struct RunName {
+    const char* data;
+    std::uint32_t size;
+    std::uint8_t number;
+    template <std::size_t N>
+    consteval RunName(const char (&t)[N])
+        : data(t), size(static_cast<std::uint32_t>(N - 1)), number(static_cast<std::uint8_t>(builtin_number(std::string_view(t, N - 1)))) {}
+    constexpr RunName(std::string_view t) : data(t.data()), size(static_cast<std::uint32_t>(t.size())), number(0) {}
+    RunName(const std::string& t) : RunName(std::string_view(t)) {}
+    constexpr std::string_view text() const { return {data, size}; }
+};
+
 // How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
@@ -3039,7 +3087,7 @@ Any lesser(Any a, Any b);
 Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
-Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any run(Op op, RunName name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
 // o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
 void aug_item(Op op, Any o, Any key, Any v);

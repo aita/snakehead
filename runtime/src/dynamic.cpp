@@ -5815,6 +5815,7 @@ struct Spec {
     detail::Few<std::string_view> kw;
     std::size_t nkw = 0;
     std::size_t npos = 0;
+    int number = -1;   // of a built-in: builtin_number(name), where it is known
 };
 
 Spec parse_spec(std::string_view spec, std::size_t n)
@@ -5846,6 +5847,11 @@ bool spread_as_given(std::string_view name, const Any* x, std::size_t n, Any& ou
 {
     if (n == 0)
         return name == "kwargs*";   // (None)
+    // (**kwargs' own dict: its keys are strs. It is read at once too)
+    if (n == 1 && x[0].type() == &DictObject<str, Any>::descriptor && name == "kwargs*1") {
+        out = x[0];
+        return true;
+    }
     if (n != 1 || (x[0].type() != &tuple_type && x[0].type() != list_desc()) || name != "args*1")
         return false;
     out = x[0];
@@ -5871,7 +5877,16 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all, const Any*
     s.npos = static_cast<std::size_t>(all.size().value());
     if (raised())
         return {};
-    if (!x[1].is_none()) {
+    if (x[1].type() == &DictObject<str, Any>::descriptor) {
+        const auto& t = static_cast<const DictObject<str, Any>*>(x[1].object_unchecked())->table;
+        for (std::size_t i = 0, n = static_cast<std::size_t>(t.used); n != 0; i++)
+            if (const auto& e = t.entries[i]; e.live) {
+                n--;
+                s.kw.push_back(e.key.view());   // (the dict, an argument, holds it)
+                all.append(e.value);
+            }
+        s.nkw = s.kw.size();
+    } else if (!x[1].is_none()) {
         const std::optional<ADict> named = own_dict(x[1]);   // (made for this call)
         for (auto [k, v] : named.value().items()) {
             s.kw.push_back(str_of(k.a).view());   // (the dict, an argument, holds it)
@@ -7216,12 +7231,16 @@ Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, Int step)
 
 // -- built-ins --
 
-// A name written here, its hash made when the runtime is compiled.
+void not_in_names_of_builtins() {}   // (no constant expression calls it)
+// A name written here, its number made when the runtime is compiled (one that is not in the table above does not compile)
 struct Named {
-    std::string_view text;
-    std::uint32_t hash;
+    int number;
     template <std::size_t N>
-    consteval Named(const char (&t)[N]) : text(t, N - 1), hash(name_hash(std::string_view(t, N - 1))) {}
+    consteval Named(const char (&t)[N]) : number(builtin_number(std::string_view(t, N - 1)))
+    {
+        if (number == 0)
+            not_in_names_of_builtins();
+    }
 };
 
 bool items_here(const Any& a);
@@ -7278,8 +7297,11 @@ bool is_builtin_instance(const Any& x, std::string_view t)
 }
 
 // The built-ins that ask for a type, and id() of an object, which loops call: answered before the others are told apart by their names
-bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
+bool type_question(std::string_view name, int number, const Any* x, std::size_t n, Any& out)
 {
+    if (n > 2 || (number != 0 && number != Named("type").number && number != Named("id").number && number != Named("typeobj").number
+                  && number != Named("isinstance_builtin").number))
+        return false;
     if (n == 2 && name == "isinstance_builtin")
         out = Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
     else if (n == 1 && name == "type")
@@ -7337,9 +7359,9 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (!frame.in())
         return Any();
     const std::string_view name = s.name;
-    const std::uint32_t hash = name_hash(name);
-    const auto is = [&](const Named& x) { return hash == x.hash && name == x.text; };   // (one test for each name that is not it)
-    if (name.find('*') != std::string_view::npos)
+    const int number = s.number >= 0 ? s.number : builtin_number(name);
+    const auto is = [&](const Named& x) { return number == x.number; };   // (one integer: a compiler makes a table of jumps of them)
+    if (s.number < 0 && name.find('*') != std::string_view::npos)
         return spread_display(name, x, n);
     const std::size_t npos = s.npos;
     auto kw = [&](std::string_view k, const Any& otherwise, bool* given = nullptr) {
@@ -11133,14 +11155,33 @@ Any walked(Op op, std::string_view name, std::initializer_list<Any> args)
     return settled(r);
 }
 
-Any run(Op op, std::string_view name, std::initializer_list<Any> args)
+Any run(Op op, RunName called, std::initializer_list<Any> args)
 {
+    const std::string_view name = called.text();
+    if (op == Op::Builtin && called.number != 0) [[likely]] {   // (a built-in whose arguments are all by position)
+        const Any* const x = args.begin();
+        const std::size_t n = args.size();
+        if (n != 0 && is_iter(x[0]))
+            return walked(op, name, args);
+        if (Any r; type_question(name, called.number, x, n, r))
+            return settled(r);
+        hook_values();
+        if (called.number == Named("pow").number && (n == 2 || (n == 3 && x[2].is_none())))
+            return settled(arithmetic(Op::Pow, x[0], x[1], false));
+        if (called.number == Named("range").number && n != 0 && n <= 2 && two_small(x[0], x[n - 1]))
+            return settled(n == 1 ? new_range(0, x[0].int_value().value(), 1) : new_range(x[0].int_value().value(), x[1].int_value().value(), 1));
+        Spec s;
+        s.name = name;
+        s.npos = n;
+        s.number = called.number;
+        return settled(builtin(s, x, n));
+    }
     if (Any r; op == Op::Builtin && args.size() <= 1 && spread_as_given(name, args.begin(), args.size(), r))
         return r;
     if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
         || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
         return walked(op, name, args);
-    if (Any r; op == Op::Builtin && type_question(name, args.begin(), args.size(), r))
+    if (Any r; op == Op::Builtin && type_question(name, builtin_number(name), args.begin(), args.size(), r))
         return settled(r);
     return settled(eval(op, name, args));
 }
