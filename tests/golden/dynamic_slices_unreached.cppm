@@ -7,11 +7,13 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_slices_unreached;
 
 import snakehead;
+import re;
 
 namespace snk::dynamic_slices_unreached {
 
@@ -44,7 +46,7 @@ struct H : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any R{};
+inline ::snk::re::Pattern<str>* R{};
 inline H* h{};
 
 // The module variables that hold references: roots of the collector.

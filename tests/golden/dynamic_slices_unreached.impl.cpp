@@ -7,12 +7,12 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_slices_unreached;
 
 import snakehead;
-import _dyn_re;
 import _dyn_slice;
 import re;
 
@@ -86,16 +86,16 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_last_1{"last"};
-            SNK_ROOTS((Any) compile_1, (H*) h_1, (Any) val, (::snk::_dyn_slice::slice*) slice_1,
-                    (Any) tmp_1, (Any) held15, (Any) held15_2);
+            SNK_ROOTS((H*) h_1, (Any) val, (::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1,
+                    (Any) held15, (Any) held15_2);
     ::snk::_dyn_slice::snk_h_init();  SNK_GC();
     ::snk::re::snk_h_init();
-    ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     // L4: R = re.compile("[a]")
-    Any compile_1 = ::snk::_dyn_re::compile(py::box(str("[a]")), 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(4);
-    dynamic_slices_unreached::R = py::stored_global<Any>(compile_1);
-            SNK_DROP(compile_1); SNK_CHECK(4);
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
+            std::in_place_index<1>, "[a]"}, 0);  SNK_CHECK(4);
+    dynamic_slices_unreached::R = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
+            SNK_CHECK(4);
     // L15: h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
     H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_KEEP(h_1); SNK_CHECK_GC(15);
     dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(15);

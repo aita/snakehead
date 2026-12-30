@@ -47,6 +47,11 @@ let python_name m =
 (* The other form of module [m] and the names that one has *)
 let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter (Module_stores.of_module m) @ ns)) (List.assoc_opt m names)
 
+(* In a module that is typed but for some names (Semantic.Anys) these are taken as typed code has them until something
+   in the program needs the other form, and then everywhere at once: their objects go from place to place. A function of
+   another module is asked for call by call ([typed_of]). *)
+let by_module = [ "collections"; "re" ]
+
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re"
 
@@ -77,15 +82,21 @@ let rec dotted (e : A.expr) = match e.desc with
   | _ -> None
 
 (* [twin]: [of_std], and of the program's modules those of which the loader makes another form
-   (Semantic.Enum_twins); [absolute]: the module `from ... import` names, a relative one's in full *)
-let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m else None) (m : A.module_) : A.module_ =
+   (Semantic.Enum_twins); [absolute]: the module `from ... import` names, a relative one's in full; [note]: told each name of
+   a module of [by_module] that is typed code's here, and where *)
+let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -> if level = 0 then m else None) (m : A.module_) : A.module_ =
   (* the modules, by what the program's names for them are: `import m [as x]` and `from p import m`, in
      any block; not those the program binds again itself *)
   let bound = Hashtbl.create 4 in
   (* the names of the classes of collections and re, which take no type arguments here: in `c: Counter[str]` they say nothing *)
   let classes = Hashtbl.create 4 in
+  (* the names of the modules of [by_module] that are typed code's here, and of what is imported from them *)
+  let typed_names = Hashtbl.create 4 in
+  let stays m = List.mem m by_module && twin m = None in
   let rec stmt (s : A.stmt) : A.stmt list =
     match s.s with
+    | A.ImportFrom (Some from, aliases, 0) when stays from ->
+      List.iter (fun (a : A.alias) -> Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) from) aliases; [ s ]
     | A.ImportFrom (src, aliases, level) when absolute ~level src <> None ->
       let from = Option.get (absolute ~level src) in
       let to_, ns = Option.value (twin from) ~default:("", []) in
@@ -101,6 +112,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       import (fun als -> A.ImportFrom (src, als, level)) rest @ import (fun als -> A.ImportFrom (Some to_, als, 0)) ours
       @ import (fun als -> A.Import als) modules
     | A.Import aliases ->
+      List.iter (fun (a : A.alias) -> if stays a.aname then Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) a.aname) aliases;
       let ours = List.filter_map (fun (a : A.alias) -> Option.map (fun (t, _) -> (a, t)) (twin a.aname)) aliases in
       List.iter (fun ((a : A.alias), _) -> Hashtbl.replace bound (Option.value a.asname ~default:a.aname) a.aname) ours;
       if ours = [] then [ s ]
@@ -133,7 +145,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       (match body with
        | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: import :: rest
        | body -> import :: body) in
-  if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 then { A.body }
+  if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 && Hashtbl.length typed_names = 0 then { A.body }
   else
     let read = Hashtbl.create 4 in
     let expr (e : A.expr) = match e.desc with
@@ -147,6 +159,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
             | [] -> b in
           { e with desc = A.Attribute (chain, n) }
         | _ -> e)
+      | A.Name n when Hashtbl.mem typed_names n -> note (Hashtbl.find typed_names n) e.loc; e
       | A.Subscript ({ desc = A.Name n; _ } as b, _) when Hashtbl.mem classes n -> b
       | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when String.starts_with ~prefix m && generic (python_name m) && List.mem n (List.assoc (python_name m) names) -> b
       | _ -> e in
