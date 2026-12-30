@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: the direction is the owner's, everything else is [Proposed]** (2026-12-30). Nothing is built; the trials of section 8 were not kept.
+**Status: decided, K1** (the owner, 2026-12-30, as passed on by the session that coordinates the work: 「K1 にする」). The runtime stays C++, and the border that MIR and other languages call is C. **Section 13 is what holds, with its versions; section 11 says what is left to decide.**
+Sections 4 to 10 describe the way that was not taken as a whole, K3; they stay for its parts that may come one by one, and for their measurements. Nothing is built; the trials of section 8 were not kept.
 SPEC.md and the notes that are decided are not changed here. Section 11 lists where this page would change them.
 
 What the owner said, as passed on by the session that coordinates the work:
@@ -16,8 +17,8 @@ The owner later, passed on in the same way: 「ABIが理由でc++をランタイ
 
 ## 1. In short
 
-- **The ABI alone is no reason to leave C++** (section 13). Where it hurts is narrow, and a C border at those places mends it. **Recommended: K1**, C++ inside and C at the border, now; the runtime moves to our own languages part by part, where that part gains by it, and not as a goal with a date.
-  Sections 3 to 9 say what the whole way (K3) is and costs.
+- **The ABI alone is no reason to leave C++** (section 13). Where it hurts is narrow, and a C border at those places mends it. **Decided: K1**, C++ inside and C at the border; the runtime moves to our own languages part by part, where that part gains by it, and not as a goal with a date.
+  Sections 3 to 9 say what the whole way (K3) is and costs, and the points below are of it.
 - **To link without libstdc++ is near.** A program calls 23 functions of it. With those written in one file, three programs were linked by the C driver and gave the same output (**measured**).
 - **To need no C++ library's headers is the real work**, and it is nearly all in the runtime, not in the generated code. That uses `std::variant`, `std::pair`, `std::tuple` and fixed-width integers, and hardly anything else.
 - **The runtime is far from mini-C++ in one respect above all: templates.** 61% of the lines of its headers are in one. Lists, dicts and sets are among them.
@@ -317,7 +318,7 @@ Each can be the last and leaves something of use. The condition that holds for a
 
 ## 10. Versions
 
-This is for the whole way, K3. With K1 the table at the end of section 13 holds instead.
+**Not in force**: this is for the whole way, K3. K1 was decided, and the table near the end of section 13 holds.
 
 | | proposed | why |
 |---|---|---|
@@ -332,21 +333,29 @@ This is for the whole way, K3. With K1 the table at the end of section 13 holds 
 
 **This moves one thing back.** mini-cpp.md has the reader and the interpreter in 0.5. Here the reader comes when `system` exists, since it writes that dialect's tree.
 
-## 11. For the owner to decide
+## 11. Decided, and left to decide
 
-**W0 comes first**: K0, K1, K2 or K3 of section 13. The others are asked for K3, and for the parts of it that are taken. Recommended: K1.
+**W0. K1: decided** (「K1 にする」), of K0 to K3 in section 13. What that makes of the questions that were asked for K3:
 
-| | question | recommended |
+| | question | with K1 |
 |---|---|---|
-| **W1** | What is "without libstdc++"? | N1, then N2 and N3, for the program and the runtime. Hosts' own code and the header-only host API may use their C++ library |
-| **W2** | Templates: in the language, or instances made by the compiler? | **The compiler (T2)**, settled by S4's trial. So user generics are no longer C++ templates; SPEC.md 3.2 would say "an instance for each type" |
-| **W3** | Which language for what? | Section 6's rule: narrow to mini-C++ what is near it, write in Python what is written anew. Containers and dynamic operations are Python |
-| **W4** | Does mini-C++ stay a language that people write, or become only what the compiler writes, once `system` exists? | **It stays**, for the core and the collector. The other way saves the reader (S6), but costs a rewrite of 20,000 lines that work |
-| **W5** | Generated C++ that reads less like Python? | **Yes, accepted**, with comments that carry the Python line, as now. If it is not, S5 needs a second printer for reading, or operators stay in the program profile, and MIR's side never sees them |
-| **W6** | Versions | Section 10: S0 and S1 in 0.5, S2 and S4 in 0.6 |
+| **W1** | What is "without libstdc++"? | **settled**: libstdc++ stays in the runtime, and is linked statically where a program is shipped (macOS has only the shared one). No type of `std::` crosses the border |
+| **W2** | Templates: in the language, or instances made by the compiler? | **not needed now**. Containers and user generics stay C++ templates, and SPEC.md 3.2 stays as it is. It comes back only if S4's trial succeeds |
+| **W3** | Which language for what? | **not needed as a rule for the whole runtime**. What was decided apart stays: the core in mini-C++, the VM and later its natives in Python |
+| **W4** | Does mini-C++ stay a language that people write? | **settled**: yes, for the core, which clang, GCC and MSVC compile. Whether it gets its reader is L1 below |
+| **W5** | Generated C++ that reads less like Python? | **not needed**: operators, lambdas and `list<T>` stay. S2 changes unions and tuples alone |
+| **W6** | Versions | **settled**: section 13's for K1 |
 
-**What would change in decided texts**, if this is taken: mini-cpp.md section 1 (the C++ layer is for hosts alone; the program profile's extent), section 2 (tagged unions), section 6 (its table's "C++ layer") and the reader's version; SPEC.md 3.2's "generics as templates" and section 10. Nothing in `ir-layers.md` or `mir-routes.md`: H1 and H2, CppIR, the flat form and V1 to V5
-are used as they are.
+**Left to decide**, none of it in the way of 0.5's step:
+
+| | question | recommended | by when |
+|---|---|---|---|
+| **L1** | mini-cpp.md has the reader of mini-C++ and its checking interpreter in 0.5. K1 needs neither | **not in 0.5**; again when S4 is known, or if the collector is to be checked by it | before 0.5's plan is fixed |
+| **L2** | Is the static libstdc++ the default of a release build on Linux, or stays it `--static-cxx`? | **the option stays**; the default for what is packed to be shipped (`--pack`, and 0.6's library for Android, which [mobile.md](mobile.md) has so already) | 0.6 |
+| **L3** | Hosts in other languages or with another compiler: when do they get the thunks of C linkage? | with 0.6's C interface for phones, by the same generator; not for C++ hosts of the same build, which lose nothing today | 0.6 |
+| **L4** | Runtimes compiled beforehand, so that a user needs no C++ compiler | not before a program can go by MIR as a whole | after MIR's native back end |
+
+**What changes in decided texts**: SPEC.md nothing, and `ir-layers.md` and `mir-routes.md` nothing. In mini-cpp.md the reader's version, if L1 is taken as recommended; and its sentence that mini-C++ is what the backend writes is not so, and K1 does not aim at it (section 3).
 
 ## 12. What is not known
 
@@ -441,7 +450,7 @@ MIR has a sixth wish that is about speed: the bodies of small operations, to tak
 
 **What stays with K1**: a C++ compiler builds the runtime, on our side or the user's; full C++ in it, read by clang alone; the pending question of the containers' tail; containers and dynamic operations written twice, for C++ and the VM.
 
-### Recommended: K1, and parts of K3 where they pay
+### Decided: K1, and parts of K3 where they pay
 
 - **The ABI's problems are few and are solved by K1** at about a tenth of K3's work or less. The JIT shows the form. So "because of the ABI" should not be the reason for K3.
 - **What K3 alone gives** is other things: one source for the VM's operations and compiled ones, the checking interpreter over the collector, containers that MIR can make for any type. Each is worth its own decision, and each has its own trial (S4, S8).
@@ -449,7 +458,9 @@ MIR has a sixth wish that is about speed: the bodies of small operations, to tak
 - **S2 is worth doing in any case**: it mends points 2 and 3, and its trial gave the clearest gain in compile time.
 - **S1 loses its hurry.** A static libstdc++ costs 123 KB, and nothing else depends on it. Its text builder is still worth having for boards.
 
-| | with K1 | with K3 (section 10) |
+**The versions with K1** hold:
+
+| | with K1 (decided) | with K3 (section 10), for comparison |
 |---|---|---|
 | **0.5** | S0, as a list of what the border may name; the one table of built-ins (`ir-layers.md`, step 2, decided) carries the C names | S0, S1, S3 |
 | **0.6** | C entries for what the optimising JIT calls; S2; S4's trial, as the VM's loop wants `system` measured anyway | S2, S4 |
@@ -457,4 +468,4 @@ MIR has a sixth wish that is about speed: the bodies of small operations, to tak
 
 **If S4 fails**, K1 is where it stays: C++ containers with instances made beforehand. **If it succeeds**, containers go to `system` for MIR's sake, and the rest of K3 is open as before.
 
-**What would change my mind towards K3 at once**: a wish to compile for targets for which no runtime can be compiled beforehand and no C++ compiler is at hand, or the wish that all of the runtime be read by Snakehead, for its own sake. The second is what the owner's first sentences say, so it is the owner's to weigh.
+**What would open the question again**: a wish to compile for targets for which no runtime can be compiled beforehand and no C++ compiler is at hand, or that all of the runtime be read by Snakehead for its own sake.
