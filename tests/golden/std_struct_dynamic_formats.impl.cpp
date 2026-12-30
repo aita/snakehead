@@ -248,9 +248,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
 
-    std_struct_dynamic_formats::main();  SNK_CHECK_GC(25);
+    std_struct_dynamic_formats::main();  SNK_CHECK(25);
 }
 
 // The module's initialisation (std_struct_dynamic_formats.py's top): it runs once, at the first

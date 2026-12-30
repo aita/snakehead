@@ -189,7 +189,7 @@ std::tuple<Int> snk_h_ov200_bad(bytes data, str fmt)
 }
 
 // L37: def size(fmt):
-Int size(str fmt)
+SNK_SMALL Int size(str fmt)
 {
     SNK_DEF("size", 37, Int);
 

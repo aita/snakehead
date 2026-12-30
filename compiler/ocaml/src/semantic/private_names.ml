@@ -235,11 +235,11 @@ let names = [
    ("",
     "_entries _next"));
   (("pathlib", "Path"),
-   ("_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
+   ("_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
      _pattern_parts _refuse _selected _starts_with",
     "_windows"));
   (("pathlib", "PosixPath"),
-   ("_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
+   ("_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
      _pattern_parts _refuse _selected _starts_with",
     "_windows"));
   (("pathlib", "PurePath"),
@@ -252,7 +252,7 @@ let names = [
    ("_compared _folds _is_windows _joined _kind _made _normcase _of_parts _starts_with",
     "_windows"));
   (("pathlib", "WindowsPath"),
-   ("_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
+   ("_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts \
      _pattern_parts _refuse _selected _starts_with",
     "_windows"));
   (("queue", "SimpleQueue"),
@@ -296,7 +296,7 @@ let names = [
     ""));
   (("snakehead_pattern", "Pattern"),
    ("",
-    "_fold _pieces _sep"));
+    "_after _before _ends _fold _pieces _sep"));
   (("snakehead_rational", "Rational"),
    ("_snakehead_ratio",
     ""));

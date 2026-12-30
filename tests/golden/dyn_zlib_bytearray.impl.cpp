@@ -56,16 +56,16 @@ void bad(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Png*) png_1, (std::tuple<Int, Int, Int, Int>) chunk_1,
+            (std::tuple<Int, Int, Int, Int>) chunk_2, (list<Any>) comp,
+            (py::shadow::ErasedWide) held, (Any) v, (bytes) tmp_2, (py::shadow::ErasedWide) held_2,
+            (Any) v_item_1, (Any) v_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+            (py::shadow::ErasedWide) held_3, (Any) x_item_1,
+            (::snk::zlib::Compress_*) compressobj_1, (bytes) compress_1, (bytes) flush_1,
+            (bytes) decompress_1, (Int) snk_u_1);
 
-    ::snk::struct_::snk_h_init();
-            SNK_ROOTS((Png*) png_1, (std::tuple<Int, Int, Int, Int>) chunk_1,
-                    (std::tuple<Int, Int, Int, Int>) chunk_2, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Any) v, (bytes) tmp_2,
-                    (py::shadow::ErasedWide) held_2, (Any) v_item_1, (Any) v_1, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_3, (Any) x_item_1,
-                    (::snk::zlib::Compress_*) compressobj_1, (bytes) compress_1, (bytes) flush_1,
-                    (bytes) decompress_1, (Int) snk_u_1);
-    ::snk::zlib::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::zlib::snk_h_init();
 
     // L22: p = Png()
     Png* png_1 = py::init_rooted(py::make<Png>());  SNK_KEEP(png_1); SNK_CHECK_GC(22);

@@ -822,6 +822,8 @@ enum class Codec : std::uint8_t { Utf8, Ascii, Latin1, Unknown };
 // is the same, for a literal name.
 Codec codec_named(std::string_view name)
 {
+    if (name == "utf-8")
+        return Codec::Utf8;
     std::string n;
     n.reserve(name.size());
     bool gap = false;
@@ -883,9 +885,11 @@ Codec named_codec(const str& encoding, const str& errors)
 {
     const std::string_view e = encoding.view();
     for (const str* const name : {&encoding, &errors}) {
-        (void)encode_utf8_with(*name, Handler::Strict, "strict");   // (as a C string: UnicodeEncodeError for a surrogate)
-        if (raised())
-            return Codec::Unknown;
+        if (name->size().value() != static_cast<std::int64_t>(name->view().size())) {
+            (void)encode_utf8_with(*name, Handler::Strict, "strict");   // (as a C string: UnicodeEncodeError for a surrogate)
+            if (raised())
+                return Codec::Unknown;
+        }
         if (name->view().find('\0') != std::string_view::npos) {
             raise_kind(FaultKind::ValueError, "embedded null character");
             return Codec::Unknown;
@@ -944,6 +948,7 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
+#if ATOMIC_LLONG_LOCK_FREE == 2   // (a small board has no such atomic, nor the room for them)
     if (v.size() == 1) {   // (each byte's kept, once asked for: 0 is no hash of one)
         static constinit std::atomic<std::int64_t> kept[256] = {};
         std::atomic<std::int64_t>& h = kept[static_cast<unsigned char>(v[0])];
@@ -954,6 +959,7 @@ std::int64_t detail::hash_binary(const bytes& b)
         }
         return known;
     }
+#endif
     return snk_hash_bytes(v.data(), v.size());
 }
 

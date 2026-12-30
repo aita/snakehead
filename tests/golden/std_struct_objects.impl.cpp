@@ -593,9 +593,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
 
-    std_struct_objects::main();  SNK_CHECK_GC(71);
+    std_struct_objects::main();  SNK_CHECK(71);
 
     std_struct_objects::resized();  SNK_CHECK(99);
 

@@ -12,7 +12,10 @@ class Pattern: heap
   field _sep: str
   field _fold: bool
   field _pieces: list[Piece]
-  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError; may allocate; escapes pattern, fold, sep
+  field _ends: bool
+  field _before: str
+  field _after: str
+  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def $init() -> None: noalloc
-cpp-interface c6dfb62f13169c64081f898d4a10bec1
+cpp-interface fa28a32bec0e51dd8310ea35b73f84a6

@@ -643,7 +643,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_named_1{"named"};
     static constinit const py::dyn::Site site_h_1{"h"};
 
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
     dynamic_struct_known::snk_u_Zudyncls_RZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::snk_u_Zudyncls_ReaderZd_HEAD = py::stored_global<Any>(py::dyn::unbound());

@@ -55,10 +55,11 @@ namespace snk::struct_ {
 
 namespace py = snakehead;
 using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::bytearray,
-        py::bytes, py::list, py::str, py::tuple_of;
+        py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 str _limits(Int size, bool signed_);
 std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
 str _text(std::variant<bytes, str> format);
 list<Any> _items(str format, bytes buffer, Int start);
 
@@ -92,7 +93,7 @@ struct error : Exception {
     void trace_fields(py::Tracer&) const;
 };
 
-// L492: class Struct:
+// L508: class Struct:
 // Struct(format) --> compiled struct object
 struct Struct : Object {
     static const py::GcType gc_type;
@@ -101,30 +102,30 @@ struct Struct : Object {
     str format{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L497: def __init__(self, format: str | bytes) -> None:
-    SNK_SMALL void init_(std::variant<bytes, str> format);
+    // L513: def __init__(self, format: str | bytes) -> None:
+    void init_(std::variant<bytes, str> format);
 
-    // L504: def __repr__(self) -> str:
+    // L520: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L507: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+    // L523: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL tuple_of<Any> unpack(std::variant<bytearray, bytes> buffer);
 
-    // L511: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+    // L527: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL tuple_of<Any> unpack_from(std::variant<bytearray, bytes> buffer,
             Any offset = py::box(Int(0)));
 
-    // L515: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+    // L531: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
     // Return an iterator yielding tuples.
     SNK_SMALL Iterator<tuple_of<Any>>* iter_unpack(std::variant<bytearray, bytes> buffer);
 
-    // L519: def pack(self, *values: Any) -> bytes:
+    // L535: def pack(self, *values: Any) -> bytes:
     // Return a bytes object containing values packed according to the format string.
     SNK_SMALL bytes pack(tuple_of<Any> values);
 
-    // L523: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+    // L539: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
     // Pack the values and write the packed bytes into the buffer starting at offset.
     SNK_SMALL void pack_into(bytearray buffer, Any offset, tuple_of<Any> values);
 
@@ -135,13 +136,15 @@ inline Int AS_INT_{};
 inline Int AS_FLOAT_{};
 inline Int AS_BOOL_{};
 inline Int TYPE_NAME_{};
+inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
+        dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 inline Int snk_h_class_StructZd_size{};
 
 }  // namespace snk::struct_
 
 namespace snk::struct_ {
 
-// L457: def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any,
+// L473: def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any,
 //         ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _records final : Generator<tuple_of<Any>, py::NoneType, py::NoneType> {
@@ -287,68 +290,72 @@ namespace snk::struct_ {
 // the size of one item of code (0: no such code here)
 Int _item_size(str code, bool native);
 
-// L238: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-// The groups of a format, (code, count, offset, size of one item), and its size
-std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
+// L242: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// The groups of a format, (code, count, offset, size of one item), and its size; the list is not to
+//         be changed
+SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
 
-// L278: def _text(format: str | bytes) -> str:
+// L253: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
+
+// L292: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format);
 
-// L298: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+// L314: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 list<Any> _items(str format, bytes buffer, Int start);
 
-// L322: def _as_int(value: Any) -> int:
+// L338: def _as_int(value: Any) -> int:
 Int _as_int(Any value);
 
-// L333: def _as_float(value: Any) -> float:
+// L349: def _as_float(value: Any) -> float:
 double _as_float(Any value);
 
-// L350: def _as_bytes(value: Any, code: str) -> bytes:
+// L366: def _as_bytes(value: Any, code: str) -> bytes:
 bytes _as_bytes(Any value, str code);
 
-// L360: def _truth(value: Any) -> bool:
+// L376: def _truth(value: Any) -> bool:
 bool _truth(Any value);
 
-// L385: def _unchanged(out: bytearray, length: int) -> None:
+// L401: def _unchanged(out: bytearray, length: int) -> None:
 // The program's __index__ may have resized the buffer whose offsets were checked
 void _unchanged(bytearray out_, Int length);
 
-// L391: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+// L407: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
 void _fill(str format, bytearray out_, Int start, tuple_of<Any> values);
 
-// L423: def _expected(format: str) -> int:
+// L439: def _expected(format: str) -> int:
 // How many values pack() takes
 Int _expected(str format);
 
-// L434: def _held(buffer: bytes | bytearray) -> bytes:
+// L450: def _held(buffer: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer);
 
 }  // namespace snk::struct_
 
 export namespace snk::struct_ {
 
-// L438: def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+// L454: def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
 tuple_of<Any> unpack(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer);
 
-// L446: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
+// L462: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
 //         tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
 tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer,
         Any offset = py::box(Int(0)));
 
-// L462: def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any,
+// L478: def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any,
 //         ...]]:
 // Return an iterator yielding tuples unpacked from the given bytes.
 Iterator<tuple_of<Any>>* iter_unpack(std::variant<bytes, str> format,
         std::variant<bytearray, bytes> buffer);
 
-// L470: def pack(format: str | bytes, /, *values: Any) -> bytes:
+// L486: def pack(format: str | bytes, /, *values: Any) -> bytes:
 // Return a bytes object containing the values packed according to the format string.
 bytes pack(std::variant<bytes, str> format, tuple_of<Any> values);
 
-// L479: def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) ->
+// L495: def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) ->
 //         None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
 void pack_into(std::variant<bytes, str> format, bytearray buffer, Any offset, tuple_of<Any> values);
@@ -360,6 +367,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, AS_FLOAT_);
     py::trace(tracer, AS_BOOL_);
     py::trace(tracer, TYPE_NAME_);
+    py::trace(tracer, _known);
     py::trace(tracer, snk_h_class_StructZd_size);
 }
 

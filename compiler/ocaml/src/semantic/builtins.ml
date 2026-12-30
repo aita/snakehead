@@ -742,9 +742,7 @@ let fixed_cast loc n (x : expr) =
     let x = match (x.e, const_float x) with
       | (Float _ | Neg { e = Float _; _ }), _ | _, None -> x
       | _, Some v ->
-        let lit a =
-          let t = Printf.sprintf "%.17g" a in
-          mk (Float (a, if String.exists (fun c -> c = '.' || c = 'e') t then t else t ^ ".0")) TFloat x.loc in
+        let lit a = mk (Float (a, Syntax.Float_text.literal a)) TFloat x.loc in
         if v < 0.0 || (v = 0.0 && 1.0 /. v < 0.0) then mk (Neg (lit (Float.neg v))) TFloat x.loc else lit v in
     (* a literal beyond float's range: CPython would raise OverflowError *)
     (match x.e with

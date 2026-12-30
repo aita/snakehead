@@ -40,6 +40,8 @@
 // Changes: written in the Snakehead subset.
 module;
 
+#include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module struct_;
@@ -49,7 +51,7 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Object;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::dict, py::list, py::str;
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
 void snk_h_top()
@@ -58,6 +60,10 @@ void snk_h_top()
     struct_::AS_FLOAT_ = 1;
     struct_::AS_BOOL_ = 2;
     struct_::TYPE_NAME_ = 3;
+
+    struct_::_known =
+            py::stored_global<dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>>(
+            dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>());
 }
 
 // The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of

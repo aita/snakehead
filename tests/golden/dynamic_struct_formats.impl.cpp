@@ -337,22 +337,21 @@ Any lambda_closure_3::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::struct_::Struct*) struct_1, (bytes) pack_1, (std::pair<bytes, Int>) head_1,
+            (list<std::pair<Int, Int>>) pairs_1, (std::pair<tuple_of<Int>, Int>) many_1,
+            (list<Int>) each_1, (py::shadow::ErasedWide) held, (Int) n_item_1,
+            (py::shadow::ErasedWide) held_2, (Any) d_item_1, (Any) d_1,
+            (std::pair<double, bool>) loose_1, (Any) d_2, (Any) tmp_2,
+            (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_from_1,
+            (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+            (tuple_of<Any>) unpack_from_2, (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9,
+            (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_3, (Any) bad_item_1,
+            (str) print_arg0, (bytes) join_1, (bytes) packed_1, (bytes) packed_2, (bytes) join_2,
+            (str) tmp_13);
 
-    ::snk::struct_::snk_h_init();
-            SNK_ROOTS((::snk::struct_::Struct*) struct_1, (bytes) pack_1,
-                    (std::pair<bytes, Int>) head_1, (list<std::pair<Int, Int>>) pairs_1,
-                    (std::pair<tuple_of<Int>, Int>) many_1, (list<Int>) each_1,
-                    (py::shadow::ErasedWide) held, (Int) n_item_1, (py::shadow::ErasedWide) held_2,
-                    (Any) d_item_1, (Any) d_1, (std::pair<double, bool>) loose_1, (Any) d_2,
-                    (Any) tmp_2, (std::variant<bytearray, bytes>) tmp_3,
-                    (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_2,
-                    (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (str) print_arg0,
-                    (bytes) join_1, (bytes) packed_1, (bytes) packed_2, (bytes) join_2,
-                    (str) tmp_13);
+    ::snk::struct_::snk_h_init();  SNK_GC();
+
     // L7: HEAD = struct.Struct("<4sHH")
-
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<4sHH"});

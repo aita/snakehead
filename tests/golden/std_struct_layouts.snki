@@ -25,6 +25,6 @@ def t20() -> None: may raise ValueError, MemoryError, IndexError, AttributeError
 def t21() -> None: may raise ValueError, MemoryError, IndexError, AttributeError, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt; may allocate
 def t22() -> None: may raise ValueError, MemoryError, AttributeError, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt; may allocate
 def t23() -> None: may raise ValueError, MemoryError, IndexError, AttributeError, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, RecursionError, KeyboardInterrupt, Exception; may allocate
-def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, RecursionError, KeyboardInterrupt, Exception; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, ValueError, MemoryError, IndexError, AttributeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, ValueError, MemoryError, IndexError, AttributeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt, Exception; may allocate
 cpp-interface 44261878f19523e5ddf5daff4aaa9455

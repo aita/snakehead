@@ -4049,13 +4049,13 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let p = as_written () in
   if not !Bare_hints.any_seen then p
   else begin
-    let warnings = !Syntax.Diag.warnings in
+    (* (its warnings are printed by now: Syntax.Diag.flush_warnings) *)
     from_start ();
-    let p = match load_program ~project source with
-      | p -> p
-      | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written () in
-    Syntax.Diag.warnings := warnings;
-    p
+    Syntax.Diag.printed_before := true;
+    Fun.protect ~finally:(fun () -> Syntax.Diag.printed_before := false) (fun () ->
+        match load_program ~project source with
+        | p -> p
+        | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
   end
 
 let load ?project file : module_ = (load_program ?project file).root

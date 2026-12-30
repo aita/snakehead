@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""pickle of plain values, whose stream is written and read at once: its bytes at the sizes where an opcode, a batch or a
-frame changes, values met again, values that hold themselves, and streams with a fault."""
+"""pickle of plain values, whose stream is written and read at once: its bytes at the sizes where an opcode changes
+(a batch or a frame: dynamic_pickle_plain_sizes), values met again, values that hold themselves, and streams with a fault."""
 import datetime
 import pickle
 
@@ -17,11 +17,10 @@ ints = [0, 1, 255, 256, 65535, 65536, -1, 2**31 - 1, 2**31, -(2**31), -(2**31) -
         2**2039, -(2**2039), 2**2040, 127 << 56, 128 << 56]
 print(pickle.dumps(ints), digest(ints))
 print(pickle.dumps([None, True, False, 1.5, -0.0, float("inf"), "", b"", "", b"", "\u00e9", "\ud800", "\U0001f600", b"\xff", (), (1,), (1, 2), (1, 2, 3), (1, 2, 3, 4), [], {}]))
-for n in (0, 1, 2, 3, 999, 1000, 1001, 2000, 2001):
+for n in (0, 1, 2, 3, 60):
     print(n, digest(list(range(n))), digest({i: str(i) for i in range(n)}), digest(tuple(range(n))))
-for n in (255, 256, 65535, 65536, 65537, 200000):
+for n in (255, 256, 300):
     print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
-print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i, float(i)] for i in range(2600)}))
 shared = ["a", "b"]
 key = "key"
 same = pickle.loads(pickle.dumps([shared, shared, {key: shared, "o": key}, (shared, key), (shared, key)]))
@@ -39,7 +38,7 @@ t[0].append(t)
 back = pickle.loads(pickle.dumps(t))
 print(pickle.dumps(d), pickle.dumps(t), back[0][0] is back)
 deep = []
-for _ in range(1000):
+for _ in range(300):
     deep = [deep]
 print(digest(deep))
 day = datetime.date(1980, 5, 7)

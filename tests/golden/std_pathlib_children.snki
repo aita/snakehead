@@ -1,0 +1,8 @@
+snakehead-interface 1
+module std_pathlib_children (std_pathlib_children.py)
+imports io fnmatch os shutil pathlib os.path
+def shown(paths: list[Path]) -> None: may raise RecursionError, ValueError, TypeError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes paths
+def main() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate
+cpp-interface 0353815bedb87c1b216862ceba6296dc

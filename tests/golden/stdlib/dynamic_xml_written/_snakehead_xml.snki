@@ -1,0 +1,179 @@
+snakehead-interface 1
+module _snakehead_xml (../../stdlib/_snakehead_xml.py)
+imports 
+const NEED_MORE: int = 0
+const START: int = 1
+const END: int = 2
+const DATA: int = 3
+const COMMENT: int = 4
+const PI: int = 5
+const START_NS: int = 6
+const END_NS: int = 7
+const SKIPPED: int = 8
+const DOCTYPE: int = 9
+const SYNTAX: int = 2
+const NO_ELEMENTS: int = 3
+const INVALID_TOKEN: int = 4
+const UNCLOSED_TOKEN: int = 5
+const PARTIAL_CHAR: int = 6
+const TAG_MISMATCH: int = 7
+const DUPLICATE_ATTRIBUTE: int = 8
+const JUNK: int = 9
+const ILLEGAL_PARAMETER_ENTITY: int = 10
+const UNDEFINED_ENTITY: int = 11
+const RECURSIVE_ENTITY: int = 12
+const ASYNC_ENTITY: int = 13
+const BAD_CHAR_REF: int = 14
+const EXTERNAL_IN_ATTRIBUTE: int = 16
+const MISPLACED_DECLARATION: int = 17
+const UNKNOWN_ENCODING: int = 18
+const INCORRECT_ENCODING: int = 19
+const UNCLOSED_CDATA: int = 20
+const UNBOUND_PREFIX: int = 27
+const UNDECLARING_PREFIX: int = 28
+const XML_DECLARATION: int = 30
+const PUBLIC_ID: int = 32
+const FINISHED: int = 36
+const RESERVED_XML: int = 38
+const RESERVED_XMLNS: int = 39
+const RESERVED_URI: int = 40
+const AMPLIFICATION: int = 43
+const _FACTOR: int = 100
+const _THRESHOLD: int = 8388608
+class XMLError(Exception): heap
+  field code: int
+  field line: int
+  field column: int
+  def __init__(code: int, line: int, column: int) -> None: may raise ValueError, KeyError; may allocate; escapes code, line, column
+class _Wrong(Exception): heap
+  field code: int
+  field at: int
+  def __init__(code: int, at: int) -> None: noalloc; escapes code, at
+class _Cut(Exception): heap
+def _classes() -> list[int]: may raise ValueError; may allocate
+def _starts_name(c: int) -> bool: noalloc
+def _continues_name(c: int) -> bool: noalloc
+class _Entity: heap
+  field text: bytes
+  field external: bool
+  field open: bool
+  def __init__(text: bytes, external: bool) -> None: noalloc; escapes text, external
+class _Attribute: heap
+  field name: str
+  field tokens: bool
+  field default: str | None
+  def __init__(name: str, tokens: bool, default: str | None) -> None: noalloc; escapes name, tokens, default
+class _Element: heap
+  field raw: bytes
+  field name: str
+  field prefixes: list[str]
+  field before: list[str | None]
+  def __init__(raw: bytes, name: str, prefixes: list[str], before: list[str | None]) -> None: noalloc; escapes raw, name, prefixes, before
+class _Source: heap
+  field data: bytes
+  field pos: int
+  field depth: int
+  field entity: _Entity
+  def __init__(data: bytes, pos: int, depth: int, entity: _Entity) -> None: noalloc; escapes data, pos, depth, entity
+class XMLScanner: heap
+  field _at: int
+  field kind: int
+  field name: str
+  field text: str
+  field public: str | None
+  field attrs: dict[str, Any]
+  field _encoding: str | None
+  field _codec: str
+  field _codec_error: int
+  field wanted: str
+  field _raw: bytes
+  field _held: bool
+  field _data: bytes
+  field _pos: int
+  field _line: int
+  field _column: int
+  field _fed: int
+  field _made: int
+  field _final: bool
+  field _begun: bool
+  field _root: bool
+  field _doctype: bool
+  field _subset: bool
+  field _external: bool
+  field _open: list[_Element]
+  field _sources: list[_Source]
+  field _outer: int
+  field _cdata: bool
+  field _queue: list[tuple[int, str, str]]
+  field _queued: int
+  field _start_attrs: dict[str, Any]
+  field _bound: dict[str, str]
+  field _names: dict[bytes, str]
+  field _entities: dict[str, _Entity]
+  field _attributes: dict[str, list[_Attribute]]
+  field _declaring: bool
+  field _literal_at: int
+  field _failed: XMLError | None
+  def __init__(encoding: str | None) -> None: may allocate; escapes encoding
+  def feed(data: bytes) -> None: may raise IndexError, KeyError, TypeError, _snakehead_xml.XMLError, Exception, UnicodeEncodeError, ValueError, LookupError, UnicodeDecodeError; may allocate; escapes data
+  def feed_text(data: str) -> None: may raise UnicodeEncodeError, IndexError, KeyError, TypeError, _snakehead_xml.XMLError, Exception, ValueError, LookupError, UnicodeDecodeError; may allocate; escapes data
+  def finish() -> None: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError, IndexError, KeyError, TypeError, _snakehead_xml.XMLError, Exception, LookupError; may allocate
+  def fail(code: int) -> XMLError: may raise AttributeError, IndexError, ValueError, KeyError, TypeError; may allocate; escapes code
+  def place() -> tuple[int, int]: may raise AttributeError, IndexError; may allocate
+  def _take() -> None: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError, IndexError, KeyError, TypeError, _snakehead_xml.XMLError, Exception, LookupError; may allocate
+  def _add(part: bytes) -> None: may raise IndexError; may allocate; escapes part
+  def _moved(data: bytes, at: int) -> None: may raise IndexError; may allocate; escapes data, at
+  def _find_codec(raw: bytes) -> bool: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError, IndexError, KeyError, TypeError, _snakehead_xml.XMLError; may allocate; escapes raw
+  def _place(at: int) -> tuple[int, int]: may raise IndexError; may allocate; escapes at
+  def _error(code: int, at: int) -> XMLError: may raise IndexError, ValueError, KeyError, TypeError; may allocate; escapes code, at
+  def next() -> int: may raise IndexError, TypeError, _snakehead_xml.XMLError, UnicodeDecodeError, ValueError, UnicodeEncodeError, AttributeError, KeyboardInterrupt, RecursionError, KeyError; may allocate
+  def _end() -> None: may raise _snakehead_xml._Wrong; noalloc
+  def _leave() -> None: may raise IndexError, _snakehead_xml._Wrong; noalloc
+  def _outside() -> None: may raise IndexError, _snakehead_xml._Wrong, ValueError, TypeError, UnicodeDecodeError, _snakehead_xml._Cut, AttributeError, KeyboardInterrupt, RecursionError, KeyError; may allocate
+  def _letter(pos: int) -> None: may raise IndexError, _snakehead_xml._Wrong; noalloc; escapes pos
+  def _content() -> None: may raise IndexError, _snakehead_xml._Cut, KeyError, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
+  def _cdata_text() -> None: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError; may allocate
+  def _reference() -> None: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError; may allocate
+  def _grow(by: int, pos: int) -> None: may raise _snakehead_xml._Wrong; may allocate; escapes by, pos
+  def _reference_end(pos: int) -> int: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes pos
+  def _char_of(pos: int, end: int) -> int: may raise _snakehead_xml._Wrong; may allocate; escapes pos, end
+  def _start() -> None: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError, AttributeError, KeyboardInterrupt, RecursionError, KeyError; may allocate
+  def _bind(prefix: str, uri: str, named: bool) -> None: may raise AttributeError, _snakehead_xml._Wrong; noalloc
+  def _unbind(prefixes: list[str], before: list[str | None]) -> None: may raise IndexError, KeyError; may allocate
+  def _expanded(name: str) -> str: may raise ValueError, AttributeError, _snakehead_xml._Wrong; may allocate
+  def _end_tag() -> None: may raise IndexError, KeyError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate
+  def _close(element: _Element, end: int) -> None: may raise IndexError, KeyError; may allocate; escapes end
+  def _space(pos: int) -> int: may raise IndexError; noalloc; escapes pos
+  def _decoded(raw: bytes) -> str: may raise UnicodeDecodeError; may allocate; escapes raw
+  def _name_at(pos: int, qualified: bool) -> int: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes pos
+  def _value_end(pos: int, quote: int) -> int: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes pos
+  def _value(data: bytes, pos: int, end: int) -> str: may raise UnicodeDecodeError, AttributeError, IndexError, _snakehead_xml._Wrong, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes data, pos, end
+  def _put_value(data: bytes, pos: int, end: int, out: list[str], place: int, nested: bool) -> None: may raise UnicodeDecodeError, IndexError, _snakehead_xml._Wrong, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes data, pos, end, place
+  def _check_references(text: bytes, place: int) -> None: may raise IndexError, UnicodeDecodeError, TypeError, ValueError, _snakehead_xml._Wrong; may allocate; escapes text, place
+  def _valid(pos: int, end: int) -> None: may raise IndexError, _snakehead_xml._Wrong; noalloc
+  def _stray(pos: int) -> _Wrong: may raise IndexError, _snakehead_xml._Wrong, ValueError, TypeError, UnicodeDecodeError; may allocate; escapes pos
+  def _keyword(word: bytes, pos: int) -> None: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong; may allocate
+  def _comment() -> None: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong, UnicodeDecodeError; may allocate
+  def _instruction(first: bool) -> None: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate
+  def _declared(pos: int, end: int) -> None: may raise IndexError, _snakehead_xml._Wrong, ValueError, TypeError; may allocate; escapes pos, end
+  def _document_type() -> None: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate
+  def _gap(pos: int) -> int: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong; noalloc; escapes pos
+  def _literal(pos: int) -> int: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong, ValueError, TypeError, UnicodeDecodeError; may allocate; escapes pos
+  def _external_id(pos: int, notation: bool) -> tuple[str | None, str, int]: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes pos
+  def _declaration() -> None: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong, ValueError, TypeError, UnicodeDecodeError, UnicodeEncodeError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
+  def _entity(at: int) -> int: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError, UnicodeEncodeError; may allocate; escapes at
+  def _entity_text(pos: int, end: int) -> bytes: may raise _snakehead_xml._Wrong, _snakehead_xml._Cut, IndexError, UnicodeDecodeError, TypeError, ValueError, UnicodeEncodeError; may allocate; escapes pos, end
+  def _close_declaration(at: int) -> int: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong, ValueError, TypeError, UnicodeDecodeError; noalloc; escapes at
+  def _attlist(at: int) -> int: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError, AttributeError, KeyboardInterrupt, RecursionError; may allocate; escapes at
+  def _group(pos: int) -> int: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, ValueError; may allocate; escapes pos
+  def _other(at: int, notation: bool) -> int: may raise IndexError, _snakehead_xml._Cut, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes at
+  def $get0__at() -> int: noalloc
+const $class_XMLScanner$__at: int = 0
+def _predefined(name: str) -> str: noalloc
+def encoded(text: str, encoding: str) -> bytes: may raise TypeError, ValueError, LookupError, UnicodeDecodeError, UnicodeEncodeError; may allocate; escapes text, encoding
+def _from_utf16(raw: bytes, little: bool) -> bytes: may raise UnicodeEncodeError, ValueError; may allocate
+def _line_start(data: bytes, at: int) -> int: may raise IndexError; may allocate; escapes at
+def _characters(data: bytes) -> int: noalloc
+def _codec_of(name: str) -> str: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError; may allocate
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface 90b79dd039e4da29fa97923adecc525a

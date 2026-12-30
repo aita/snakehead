@@ -24,16 +24,15 @@ constexpr const char* snk_file_ = "std_struct.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) prefix_item_1, (str) snk_u, (list<Int>) comp,
+            (str) codes_1, (py::shadow::ErasedWide) held_2, (str) c, (str) prefix_4,
+            (list<Int>) comp_2, (str) codes_2, (py::shadow::ErasedWide) held_3, (str) c_2,
+            (str) prefix_5, (list<Int>) comp_3, (str) codes_3, (py::shadow::ErasedWide) held_4,
+            (str) c_3, (str) prefix_6, (py::shadow::ErasedWide) held_5, (str) f_item_1,
+            (str) snk_u_1, (str) f_2, (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
+            (::snk::struct_::Struct*) struct_1, (Int) attribute_value_7);
 
-    ::snk::struct_::snk_h_init();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) prefix_item_1, (str) snk_u,
-                    (list<Int>) comp, (str) codes_1, (py::shadow::ErasedWide) held_2, (str) c,
-                    (str) prefix_4, (list<Int>) comp_2, (str) codes_2,
-                    (py::shadow::ErasedWide) held_3, (str) c_2, (str) prefix_5, (list<Int>) comp_3,
-                    (str) codes_3, (py::shadow::ErasedWide) held_4, (str) c_3, (str) prefix_6,
-                    (py::shadow::ErasedWide) held_5, (str) f_item_1, (str) snk_u_1, (str) f_2,
-                    (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
-                    (::snk::struct_::Struct*) struct_1, (Int) attribute_value_7);
+    ::snk::struct_::snk_h_init();  SNK_GC();
 
     {
         auto&& held = list<str>{"", "@", "=", "<", ">", "!"};  SNK_KEEP(held);

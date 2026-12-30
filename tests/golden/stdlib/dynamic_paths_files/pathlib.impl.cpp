@@ -63,6 +63,10 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
     list<str> empty;
     this->_tail = py::stored<list<str>>(this, empty);
     bool windows = _is_windows();  SNK_CHECK(84);
+    this->_windows = windows;
+    if (py::len(args) == 0) {
+        return;
+    }
     str path = "";
     bool first = true;
             SNK_ROOTS_IN(py::ctx(), this, args, path,
@@ -77,7 +81,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
             path = piece;  SNK_KEEP(path);
             first = false;
         } else {
-            // L93: path = ntpath.join(path, piece) if windows else posixpath.join(path, piece)
+            // L96: path = ntpath.join(path, piece) if windows else posixpath.join(path, piece)
             str value_1;  SNK_KEEP(value_1);
             if (windows) {
                 str join_1 = ::snk::ntpath::join(
@@ -100,7 +104,6 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
         }
                 SNK_DROP(piece);
     }
-    this->_windows = windows;
     str drv = "";  SNK_KEEP(drv);
     str root = "";  SNK_KEEP(root);
     str rel = path;  SNK_KEEP(rel);
@@ -108,7 +111,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
     if (windows) {
         sep = "\\";  SNK_KEEP(sep);
         path = path.replace("/", sep);  SNK_KEEP(path);
-        // L102: drv, root, rel = ntpath.splitroot(path)
+        // L104: drv, root, rel = ntpath.splitroot(path)
         std::tuple<str, str, str> values_1 =
                 ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, path});  SNK_KEEP(values_1);
@@ -116,7 +119,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
         root = std::get<1>(values_1);  SNK_KEEP(root);
         rel = std::get<2>(values_1);  SNK_KEEP(rel); SNK_DROP(values_1);
         if (py::len(root) == 0 && drv.startswith(sep) && !drv.endswith(sep)) {
-            list<str> drv_parts = drv.split(sep);  SNK_CHECK(104);
+            list<str> drv_parts = drv.split(sep);  SNK_CHECK(106);
             if (py::len(drv_parts) == 4 && drv_parts.unchecked(2) != "?" &&
                     drv_parts.unchecked(2) != ".") {
                 root = sep;  SNK_KEEP(root);
@@ -125,7 +128,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
             }
         }
     } else if (path.slice(0, 1) == "/") {
-        // L112: drv, root, rel = posixpath.splitroot(path)
+        // L114: drv, root, rel = posixpath.splitroot(path)
         std::tuple<str, str, str> values_2 =
                 ::snk::posixpath::splitroot(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
@@ -138,8 +141,8 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
     this->_drv = py::stored<str>(this, drv);
     this->_root = py::stored<str>(this, root);
     list<str> comp;  SNK_KEEP(comp);
-    // L115: [x for x in rel.split(sep) if x and x != "."]
-    list<str> tmp_1 = rel.split(sep);  SNK_DROP(rel, sep); SNK_CHECK(115);
+    // L117: [x for x in rel.split(sep) if x and x != "."]
+    list<str> tmp_1 = rel.split(sep);  SNK_DROP(rel, sep); SNK_CHECK(117);
     for (str x : tmp_1) {
         if (py::len(x) != 0 && x != ".") {
             comp.append(x);
@@ -150,36 +153,36 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
     this->_str = py::stored<str>(this, py::len(shown) != 0 ? shown : ".");
 }
 
-// L119: def _is_windows(self) -> bool:
+// L121: def _is_windows(self) -> bool:
 bool PurePath::_is_windows()
 {
     return ::snk::os::name == "nt";
 }
 
-// L122: def _made(self, path: str) -> Self:
+// L124: def _made(self, path: str) -> Self:
 SNK_SMALL PurePath* PurePath::_made(str path)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), this, path);
 
-    // L123: return type(self)(path)
+    // L125: return type(self)(path)
     PurePath* new_0_PurePath = snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{std::in_place_index<2>,
-            path});  SNK_CHECK(123);
+            path});  SNK_CHECK(125);
     return new_0_PurePath;
 }
 
-// L125: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
+// L127: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
 SNK_SMALL PurePath* PurePath::_of_parts(str drv, str root, list<str> tail)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L126: return self._made(_format(self._windows, drv, root, tail))
+    // L128: return self._made(_format(self._windows, drv, root, tail))
     str _format_1 = pathlib::_format(this->_windows, drv, root, tail);
-    PurePath* _made_1 = _made(_format_1);  SNK_CHECK(126);
+    PurePath* _made_1 = _made(_format_1);  SNK_CHECK(128);
     return _made_1;
 }
 
-// L128: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
+// L130: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
 str PurePath::_joined(list<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> others)
 {
     str path = this->_str;
@@ -189,7 +192,7 @@ str PurePath::_joined(list<std::variant<::snk::snakehead_files::PathLike*, PureP
     for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other : others) {
                 SNK_KEEP(other);
         str piece = pathlib::_text_of(other, this->_windows);  SNK_KEEP(piece);
-        // L132: path = ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
+        // L134: path = ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
         str value_1;  SNK_KEEP(value_1);
         if (this->_windows) {
             str join_1 = ::snk::ntpath::join(
@@ -214,7 +217,7 @@ str PurePath::_joined(list<std::variant<::snk::snakehead_files::PathLike*, PureP
     return path;
 }
 
-// L135: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
+// L137: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
 // Construct a new path object from any number of path-like objects.
 // Subclasses may override this method to customize how new path objects
 // are created from methods like `iterdir()`.
@@ -224,18 +227,18 @@ PurePath* PurePath::with_segments(
     SNK_LIB_FRAME(PurePath*);
 
     str path = "";
-    std::int64_t count140_26 = 0;
+    std::int64_t count142_26 = 0;
             SNK_ROOTS_IN(py::ctx(), this, pathsegments, path,
-                    (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>) counted140_26,
+                    (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>) counted142_26,
                     (py::shadow::ErasedWide) held, (str) piece, (str) value_1, (str) value_2);
-    for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> counted140_26
-            : pathsegments) {  SNK_KEEP(counted140_26);
+    for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> counted142_26
+            : pathsegments) {  SNK_KEEP(counted142_26);
         auto held = std::pair<Int, std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
-                count140_26, counted140_26};  SNK_KEEP(held);
+                count142_26, counted142_26};  SNK_KEEP(held);
         auto& [i, segment] = held;
-        count140_26 += 1;
+        count142_26 += 1;
         str piece = pathlib::_text_of(segment, this->_windows);  SNK_KEEP(piece);
-        // L142: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else
+        // L144: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else
         //         posixpath.join(path, piece)
         str value_1;  SNK_KEEP(value_1);
         if (i == 0) {
@@ -264,12 +267,12 @@ PurePath* PurePath::with_segments(
                 SNK_DROP(piece);
         path = value_1;  SNK_KEEP(path); SNK_DROP(value_1);
     }
-    // L143: return self._made(path)
-    PurePath* _made_1 = _made(path);  SNK_CHECK(143);
+    // L145: return self._made(path)
+    PurePath* _made_1 = _made(path);  SNK_CHECK(145);
     return _made_1;
 }
 
-// L145: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
+// L147: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
 // Combine this path with one or several arguments, and return a
 // new path representing either a subpath (if all arguments are relative
 // paths) or a totally different path (if one of the arguments is
@@ -279,34 +282,34 @@ SNK_SMALL PurePath* PurePath::joinpath(
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), this, pathsegments);
 
-    // L150: return self._made(self._joined(list(pathsegments)))
+    // L152: return self._made(self._joined(list(pathsegments)))
     str _joined_1 = _joined(pathsegments.copy());
-    PurePath* _made_1 = _made(_joined_1);  SNK_CHECK(150);
+    PurePath* _made_1 = _made(_joined_1);  SNK_CHECK(152);
     return _made_1;
 }
 
-// L152: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+// L154: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
 SNK_SMALL PurePath* PurePath::operator/(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key)
 {
     SNK_LIB_FRAME(PurePath*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, key);
-    // L153: return self._made(self._joined([key]))
+    // L155: return self._made(self._joined([key]))
     str _joined_1 =
             _joined(list<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{key});
-    PurePath* _made_1 = _made(_joined_1);  SNK_CHECK(153);
+    PurePath* _made_1 = _made(_joined_1);  SNK_CHECK(155);
     return _made_1;
 }
 
-// L155: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+// L157: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
 PurePath* PurePath::snk_u_ZuZurtruediv_Zu(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), this, key, (str) piece, (str) value_1);
 
     str piece = pathlib::_text_of(key, this->_windows);  SNK_KEEP(piece);
-    // L157: return self._made(ntpath.join(piece, self._str) if self._windows else
+    // L159: return self._made(ntpath.join(piece, self._str) if self._windows else
     //         posixpath.join(piece, self._str))
     str value_1;  SNK_KEEP(value_1);
     if (this->_windows) {
@@ -325,11 +328,11 @@ PurePath* PurePath::snk_u_ZuZurtruediv_Zu(
         value_1 = join_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(piece);
-    PurePath* _made_1 = _made(value_1);  SNK_CHECK(157);
+    PurePath* _made_1 = _made(value_1);  SNK_CHECK(159);
     return _made_1;
 }
 
-// L159: def _kind(self) -> str:
+// L161: def _kind(self) -> str:
 // The class's name in CPython.
 SNK_SMALL str PurePath::_kind()
 {
@@ -345,20 +348,20 @@ SNK_SMALL str PurePath::_kind()
     return name;
 }
 
-// L168: def __repr__(self) -> str:
+// L170: def __repr__(self) -> str:
 str PurePath::repr_()
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     return py::format(_kind(), "(", py::repr(as_posix()), ")");
 }
 
-// L171: def __fspath__(self) -> str:
+// L173: def __fspath__(self) -> str:
 SNK_SMALL str PurePath::snk_u_ZuZufspath_Zu()
 {
     return this->_str;
 }
 
-// L174: def __str__(self) -> str:
+// L176: def __str__(self) -> str:
 // Return the string representation of the path, suitable for
 // passing to system calls.
 SNK_SMALL str PurePath::str_()
@@ -366,7 +369,7 @@ SNK_SMALL str PurePath::str_()
     return this->_str;
 }
 
-// L179: def _normcase(self) -> str:
+// L181: def _normcase(self) -> str:
 SNK_SMALL str PurePath::_normcase()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -374,91 +377,91 @@ SNK_SMALL str PurePath::_normcase()
     return this->_windows ? this->_str.lower() : this->_str;
 }
 
-// L182: def __hash__(self) -> int:
+// L184: def __hash__(self) -> int:
 SNK_SMALL Int PurePath::hash_()
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     return py::hash_str(_normcase());
 }
 
-// L185: def __eq__(self, other: object) -> bool:
+// L187: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool PurePath::eq_(PurePath* other)
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
     return this->_windows == other->_windows && _normcase() == other->_normcase();
 }
 
-// L190: def _compared(self, other: "PurePath") -> int:
+// L192: def _compared(self, other: "PurePath") -> int:
 Int PurePath::_compared(PurePath* other)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, other, (str) sep, (list<str>) a);
 
     if (this->_windows != other->_windows) {
-        // L192: raise TypeError(f"'<' not supported between instances of '{self._kind()}' and
+        // L194: raise TypeError(f"'<' not supported between instances of '{self._kind()}' and
         //         '{other._kind()}'")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("'<' not supported between instances of '", _kind(), "' and '",
-                other->_kind(), "'"))), 192);
+                other->_kind(), "'"))), 194);
     }
     str sep = this->_windows ? str("\\") : str("/");  SNK_KEEP(sep);
-    list<str> a = _normcase().split(sep);  SNK_KEEP(a); SNK_CHECK(194);
-    list<str> b = other->_normcase().split(sep);  SNK_CHECK(195);
+    list<str> a = _normcase().split(sep);  SNK_KEEP(a); SNK_CHECK(196);
+    list<str> b = other->_normcase().split(sep);  SNK_CHECK(197);
     return a < b ? Int(-1) : b < a ? Int(1) : Int(0);
 }
 
-// L198: def _snk_sort_key(self) -> list[str]:
+// L200: def _snk_sort_key(self) -> list[str]:
 // What sorted() compares (Check.own_sort_key).
 SNK_SMALL list<str> PurePath::_snk_sort_key()
 {
     SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L200: return self._normcase().split("\\" if self._windows else "/")
-    list<str> tmp_1 = _normcase().split(this->_windows ? str("\\") : str("/"));  SNK_CHECK(200);
+    // L202: return self._normcase().split("\\" if self._windows else "/")
+    list<str> tmp_1 = _normcase().split(this->_windows ? str("\\") : str("/"));  SNK_CHECK(202);
     return tmp_1;
 }
 
-// L202: def __lt__(self, other: "PurePath") -> bool:
+// L204: def __lt__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZult_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L203: return self._compared(other) < 0
-    Int _compared_1 = _compared(other);  SNK_CHECK(203);
+    // L205: return self._compared(other) < 0
+    Int _compared_1 = _compared(other);  SNK_CHECK(205);
     return _compared_1 < 0;
 }
 
-// L205: def __le__(self, other: "PurePath") -> bool:
+// L207: def __le__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZule_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L206: return self._compared(other) <= 0
-    Int _compared_1 = _compared(other);  SNK_CHECK(206);
+    // L208: return self._compared(other) <= 0
+    Int _compared_1 = _compared(other);  SNK_CHECK(208);
     return _compared_1 <= 0;
 }
 
-// L208: def __gt__(self, other: "PurePath") -> bool:
+// L210: def __gt__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZugt_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L209: return self._compared(other) > 0
-    Int _compared_1 = _compared(other);  SNK_CHECK(209);
+    // L211: return self._compared(other) > 0
+    Int _compared_1 = _compared(other);  SNK_CHECK(211);
     return _compared_1 > 0;
 }
 
-// L211: def __ge__(self, other: "PurePath") -> bool:
+// L213: def __ge__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZuge_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L212: return self._compared(other) >= 0
-    Int _compared_1 = _compared(other);  SNK_CHECK(212);
+    // L214: return self._compared(other) >= 0
+    Int _compared_1 = _compared(other);  SNK_CHECK(214);
     return _compared_1 >= 0;
 }
 
-// L214: def as_posix(self) -> str:
+// L216: def as_posix(self) -> str:
 // Return the string representation of the path with forward (/)
 // slashes.
 SNK_SMALL str PurePath::as_posix()
@@ -468,28 +471,28 @@ SNK_SMALL str PurePath::as_posix()
     return this->_windows ? this->_str.replace("\\", "/") : this->_str;
 }
 
-// L220: def drive(self) -> str:
+// L222: def drive(self) -> str:
 // The drive prefix (letter or UNC path), if any.
 SNK_SMALL str PurePath::drive()
 {
     return this->_drv;
 }
 
-// L225: def root(self) -> str:
+// L227: def root(self) -> str:
 // The root of the path, if any.
 SNK_SMALL str PurePath::root()
 {
     return this->_root;
 }
 
-// L230: def anchor(self) -> str:
+// L232: def anchor(self) -> str:
 // The concatenation of the drive and root, or ''.
 SNK_SMALL str PurePath::anchor()
 {
     return this->_drv + this->_root;
 }
 
-// L235: def parts(self) -> tuple[str, ...]:
+// L237: def parts(self) -> tuple[str, ...]:
 // An object providing sequence-like access to the
 // components in the filesystem path.
 SNK_SMALL tuple_of<str> PurePath::parts()
@@ -501,7 +504,7 @@ SNK_SMALL tuple_of<str> PurePath::parts()
             : py::to_tuple(this->_tail);
 }
 
-// L242: def parent(self) -> Self:
+// L244: def parent(self) -> Self:
 // The logical parent of the path.
 SNK_SMALL PurePath* PurePath::parent()
 {
@@ -511,13 +514,13 @@ SNK_SMALL PurePath* PurePath::parent()
         return this;
     }
             SNK_ROOTS_IN(py::ctx(), this);
-    // L246: return self._of_parts(self._drv, self._root, self._tail[:-1])
+    // L248: return self._of_parts(self._drv, self._root, self._tail[:-1])
     PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, -1));
-            SNK_CHECK(246);
+            SNK_CHECK(248);
     return _of_parts_1;
 }
 
-// L249: def parents(self) -> tuple["PurePath", ...]:
+// L251: def parents(self) -> tuple["PurePath", ...]:
 // A sequence of this path's logical parents.
 tuple_of<PurePath*> PurePath::parents()
 {
@@ -525,22 +528,22 @@ tuple_of<PurePath*> PurePath::parents()
 
     list<PurePath*> found;  SNK_ROOTS_IN(py::ctx(), this, found);
     for (std::int64_t n = py::len(this->_tail).value() - 1; n > -1; n--) {
-        // L253: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
+        // L255: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, n));
-                SNK_CHECK(253);
+                SNK_CHECK(255);
         found.append(_of_parts_1);
     }
     return py::to_tuple(found);
 }
 
-// L257: def name(self) -> str:
+// L259: def name(self) -> str:
 // The final path component, if any.
 SNK_SMALL str PurePath::name()
 {
     return py::len(this->_tail) != 0 ? this->_tail[-1] : "";
 }
 
-// L261: def with_name(self, name: str) -> Self:
+// L263: def with_name(self, name: str) -> Self:
 // Return a new path with the file name changed.
 PurePath* PurePath::with_name(str name)
 {
@@ -548,22 +551,22 @@ PurePath* PurePath::with_name(str name)
 
     if (py::len(name) == 0 || name == "." || name.contains("/") || this->_windows &&
             name.contains("\\")) {
-        // L264: raise ValueError(f"Invalid name {name!r}")
+        // L266: raise ValueError(f"Invalid name {name!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Invalid name ", py::repr(name)))), 264);
+                py::box(py::format("Invalid name ", py::repr(name)))), 266);
     }
     if (py::len(this->_tail) == 0) {
-        // L266: raise ValueError(f"{self!r} has an empty name")
+        // L268: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format(str(repr_text(this)), " has an empty name"))), 266);
+                py::box(py::format(str(repr_text(this)), " has an empty name"))), 268);
     }
-    // L267: return self._of_parts(self._drv, self._root, self._tail[:-1] + [name])
+    // L269: return self._of_parts(self._drv, self._root, self._tail[:-1] + [name])
     PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root,
-            this->_tail.slice(0, -1) + list<str>{name});  SNK_CHECK(267);
+            this->_tail.slice(0, -1) + list<str>{name});  SNK_CHECK(269);
     return _of_parts_1;
 }
 
-// L269: def with_stem(self, stem: str) -> Self:
+// L271: def with_stem(self, stem: str) -> Self:
 // Return a new path with the stem changed.
 PurePath* PurePath::with_stem(str stem)
 {
@@ -571,21 +574,21 @@ PurePath* PurePath::with_stem(str stem)
 
     str suffix = this->suffix();  SNK_KEEP(suffix);
     if (py::len(suffix) == 0) {
-        // L273: return self.with_name(stem)
-        PurePath* with_name_1 = with_name(stem);  SNK_CHECK(273);
+        // L275: return self.with_name(stem)
+        PurePath* with_name_1 = with_name(stem);  SNK_CHECK(275);
         return with_name_1;
     }
     if (py::len(stem) == 0) {
-        // L276: raise ValueError(f"{self!r} has a non-empty suffix")
+        // L278: raise ValueError(f"{self!r} has a non-empty suffix")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format(str(repr_text(this)), " has a non-empty suffix"))), 276);
+                py::box(py::format(str(repr_text(this)), " has a non-empty suffix"))), 278);
     }
-    // L277: return self.with_name(stem + suffix)
-    PurePath* with_name_2 = with_name(stem + suffix);  SNK_CHECK(277);
+    // L279: return self.with_name(stem + suffix)
+    PurePath* with_name_2 = with_name(stem + suffix);  SNK_CHECK(279);
     return with_name_2;
 }
 
-// L279: def with_suffix(self, suffix: str) -> Self:
+// L281: def with_suffix(self, suffix: str) -> Self:
 // Return a new path with the file suffix changed.  If the path
 // has no suffix, add given suffix.  If the given suffix is an empty
 // string, remove the suffix from the path.
@@ -595,21 +598,21 @@ PurePath* PurePath::with_suffix(str suffix)
 
     str stem = this->stem();  SNK_KEEP(stem);
     if (py::len(stem) == 0) {
-        // L286: raise ValueError(f"{self!r} has an empty name")
+        // L288: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format(str(repr_text(this)), " has an empty name"))), 286);
+                py::box(py::format(str(repr_text(this)), " has an empty name"))), 288);
     }
     if (py::len(suffix) != 0 && !suffix.startswith(".")) {
-        // L288: raise ValueError(f"Invalid suffix {suffix!r}")
+        // L290: raise ValueError(f"Invalid suffix {suffix!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Invalid suffix ", py::repr(suffix)))), 288);
+                py::box(py::format("Invalid suffix ", py::repr(suffix)))), 290);
     }
-    // L289: return self.with_name(stem + suffix)
-    PurePath* with_name_1 = with_name(stem + suffix);  SNK_CHECK(289);
+    // L291: return self.with_name(stem + suffix)
+    PurePath* with_name_1 = with_name(stem + suffix);  SNK_CHECK(291);
     return with_name_1;
 }
 
-// L292: def stem(self) -> str:
+// L294: def stem(self) -> str:
 // The final path component, minus its last suffix.
 str PurePath::stem()
 {
@@ -624,7 +627,7 @@ str PurePath::stem()
     return name;
 }
 
-// L304: def suffix(self) -> str:
+// L306: def suffix(self) -> str:
 // The final component's last suffix, if any.
 //
 // This includes the leading period. For example: '.txt'
@@ -637,7 +640,7 @@ SNK_SMALL str PurePath::suffix()
     return i != -1 ? name.slice(i, py::len(name)) : "";
 }
 
-// L315: def suffixes(self) -> list[str]:
+// L317: def suffixes(self) -> list[str]:
 // A list of the final component's suffixes, if any.
 //
 // These include the leading periods. For example: ['.tar', '.gz']
@@ -648,8 +651,8 @@ list<str> PurePath::suffixes()
     list<str> comp;
             SNK_ROOTS_IN(py::ctx(), this, comp, (list<str>) tmp_1, (py::shadow::ErasedWide) held,
                     (str) ext);
-    // L321: ["." + ext for ext in self.name.lstrip(".").split(".")[1:]]
-    list<str> tmp_1 = name().lstrip(".").split(".");  SNK_KEEP(tmp_1); SNK_CHECK(321);
+    // L323: ["." + ext for ext in self.name.lstrip(".").split(".")[1:]]
+    list<str> tmp_1 = name().lstrip(".").split(".");  SNK_KEEP(tmp_1); SNK_CHECK(323);
     {
         auto&& held = tmp_1.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
@@ -660,7 +663,7 @@ list<str> PurePath::suffixes()
     return comp;
 }
 
-// L323: def _starts_with(self, other: "PurePath") -> bool:
+// L325: def _starts_with(self, other: "PurePath") -> bool:
 // Whether other is this path or one of its parents.
 bool PurePath::_starts_with(PurePath* other)
 {
@@ -671,14 +674,14 @@ bool PurePath::_starts_with(PurePath* other)
         return false;
     }
             SNK_ROOTS_IN(py::ctx(), this, other, (PurePath*) _of_parts_1);
-    // L328: return self._of_parts(self._drv, self._root, self._tail[:n]) == other
+    // L330: return self._of_parts(self._drv, self._root, self._tail[:n]) == other
     PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, n));
-            SNK_KEEP(_of_parts_1); SNK_CHECK(328);
+            SNK_KEEP(_of_parts_1); SNK_CHECK(330);
     return py::reflected(_of_parts_1, other,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
 }
 
-// L330: def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool = False)
+// L332: def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool = False)
 //         -> Self:
 // Return the relative path to another path identified by the passed
 // arguments.  If the operation is not possible (because this is not
@@ -693,20 +696,20 @@ PurePath* PurePath::relative_to(
     SNK_ROOTS_IN(py::ctx(), this, other, (PurePath*) value_1, (PurePath*) top, (PurePath*) above,
             (Int) step, (list<str>) value_2);
 
-    // L337: top: PurePath = other if isinstance(other, PurePath) else self.with_segments(other)
+    // L339: top: PurePath = other if isinstance(other, PurePath) else self.with_segments(other)
     PurePath* value_1;
     if (other.index() == 1) {
         value_1 = *std::get_if<1>(&other);  SNK_KEEP(value_1);
     } else {
         PurePath* with_segments_1 = with_segments(
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{other});
-                SNK_CHECK(337);
+                SNK_CHECK(339);
         value_1 = static_cast<PurePath*>(with_segments_1);  SNK_KEEP(value_1);
     }
     PurePath* top = value_1;  SNK_KEEP(top); SNK_DROP(value_1);
     PurePath* above = top;  SNK_KEEP(above);
     Int step = 0;  SNK_KEEP(step);
-    // L340: while not self._starts_with(above):
+    // L342: while not self._starts_with(above):
     //           if not walk_up:
     //               raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
     //           if above.name == "..":
@@ -716,47 +719,47 @@ PurePath* PurePath::relative_to(
     //           above = above.parent
     //           step += 1
     while (true) {
-        bool _starts_with_1 = _starts_with(above);  SNK_CHECK(340);
+        bool _starts_with_1 = _starts_with(above);  SNK_CHECK(342);
         if (!(!_starts_with_1))
             break;
         if (!walk_up) {
-            // L342: raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
+            // L344: raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format(py::repr(str_()), " is not in the subpath of ",
-                    py::repr(top->str_())))), 342);
+                    py::repr(top->str_())))), 344);
         }
         if (above->name() == "..") {
-            // L344: raise ValueError(f"'..' segment in {str(top)!r} cannot be walked")
+            // L346: raise ValueError(f"'..' segment in {str(top)!r} cannot be walked")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("'..' segment in ", py::repr(top->str_()),
-                    " cannot be walked"))), 344);
+                    " cannot be walked"))), 346);
         }
         if (py::len(above->_tail) == 0) {
-            // L346: raise ValueError(f"{str(self)!r} and {str(top)!r} have different anchors")
+            // L348: raise ValueError(f"{str(self)!r} and {str(top)!r} have different anchors")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format(py::repr(str_()), " and ", py::repr(top->str_()),
-                    " have different anchors"))), 346);
+                    " have different anchors"))), 348);
         }
-        above = above->parent();  SNK_KEEP(above); SNK_CHECK(347);
+        above = above->parent();  SNK_KEEP(above); SNK_CHECK(349);
         step += 1;  SNK_KEEP(step);
     }
             SNK_DROP(top);
-    // L349: return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
-    list<str> value_2 = list<str>{".."} * step;  SNK_KEEP(value_2); SNK_CHECK(349);
+    // L351: return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
+    list<str> value_2 = list<str>{".."} * step;  SNK_KEEP(value_2); SNK_CHECK(351);
     PurePath* _of_parts_1 = _of_parts("", "",
             value_2 + this->_tail.slice(py::len(above->_tail),
-            py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK(349);
+            py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK(351);
     return _of_parts_1;
 }
 
-// L351: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
+// L353: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
 // Return True if the path is relative to another path or False.
 SNK_SMALL bool PurePath::is_relative_to(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (PurePath*) value_1);
 
-    // L353: return self._starts_with(other if isinstance(other, PurePath) else
+    // L355: return self._starts_with(other if isinstance(other, PurePath) else
     //         self.with_segments(other))
     PurePath* value_1;
     if (other.index() == 1) {
@@ -764,19 +767,19 @@ SNK_SMALL bool PurePath::is_relative_to(
     } else {
         PurePath* with_segments_1 = with_segments(
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{other});
-                SNK_CHECK(353);
+                SNK_CHECK(355);
         value_1 = with_segments_1;  SNK_KEEP(value_1);
     }
-    bool _starts_with_1 = _starts_with(value_1);  SNK_CHECK(353);
+    bool _starts_with_1 = _starts_with(value_1);  SNK_CHECK(355);
     return _starts_with_1;
 }
 
-// L355: def is_absolute(self) -> bool:
+// L357: def is_absolute(self) -> bool:
 // True if the path is absolute (has both a root and, if applicable,
 // a drive).
 SNK_SMALL bool PurePath::is_absolute()
 {
-    // L358: return ntpath.isabs(self._str) if self._windows else self._root != ""
+    // L360: return ntpath.isabs(self._str) if self._windows else self._root != ""
     bool value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (this->_windows) {
         bool isabs_1 = ::snk::ntpath::isabs(
@@ -789,45 +792,45 @@ SNK_SMALL bool PurePath::is_absolute()
     return value_1;
 }
 
-// L360: def as_uri(self) -> str:
+// L362: def as_uri(self) -> str:
 // Return the path as a URI.
 str PurePath::as_uri()
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), this, (str) path, (str) tmp_1, (str) _quoted_2, (str) _quoted_3);
 
-    // L362: if not self.is_absolute():
+    // L364: if not self.is_absolute():
     //           raise ValueError("relative paths can't be expressed as file URIs")
     bool is_absolute_1 = is_absolute();
     if (!is_absolute_1) {
-        // L363: raise ValueError("relative paths can't be expressed as file URIs")
+        // L365: raise ValueError("relative paths can't be expressed as file URIs")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("relative paths can't be expressed as file URIs"))), 363);
+                py::box(str("relative paths can't be expressed as file URIs"))), 365);
     }
     str path = as_posix();  SNK_KEEP(path);
     if (py::len(this->_drv) == 2 && this->_drv.code_unchecked(1) == U':') {
-        // L367: return "file:///" + self._drv + _quoted(path[2:])
+        // L369: return "file:///" + self._drv + _quoted(path[2:])
         str tmp_1 = this->_drv;  SNK_KEEP(tmp_1);
-        str _quoted_1 = pathlib::_quoted(path.slice(2, py::len(path)));  SNK_CHECK(367);
+        str _quoted_1 = pathlib::_quoted(path.slice(2, py::len(path)));  SNK_CHECK(369);
         return py::format("file:///", tmp_1, _quoted_1);
     }
     if (py::len(this->_drv) != 0) {
-        // L370: return "file:" + _quoted(path)
-        str _quoted_2 = pathlib::_quoted(path);  SNK_KEEP(_quoted_2); SNK_CHECK(370);
+        // L372: return "file:" + _quoted(path)
+        str _quoted_2 = pathlib::_quoted(path);  SNK_KEEP(_quoted_2); SNK_CHECK(372);
         return "file:" + _quoted_2;
     }
-    // L372: return "file://" + _quoted(path)
-    str _quoted_3 = pathlib::_quoted(path);  SNK_KEEP(_quoted_3); SNK_DROP(path); SNK_CHECK(372);
+    // L374: return "file://" + _quoted(path)
+    str _quoted_3 = pathlib::_quoted(path);  SNK_KEEP(_quoted_3); SNK_DROP(path); SNK_CHECK(374);
     return "file://" + _quoted_3;
 }
 
-// L374: def _folds(self, case_sensitive: bool | None) -> bool:
+// L376: def _folds(self, case_sensitive: bool | None) -> bool:
 SNK_SMALL bool PurePath::_folds(Optional<bool> case_sensitive)
 {
     return case_sensitive == none ? this->_windows : !*case_sensitive;
 }
 
-// L377: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool
+// L379: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool
 //         | None = None) -> bool:
 // Return True if this path matches the given glob-style pattern. The
 // pattern is matched against the entire path.
@@ -837,7 +840,7 @@ bool PurePath::full_match(std::variant<::snk::snakehead_files::PathLike*, PurePa
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), this, pattern, (PurePath*) value_1, (str) path, (str) whole);
 
-    // L380: given: PurePath = pattern if isinstance(pattern, PurePath) else
+    // L382: given: PurePath = pattern if isinstance(pattern, PurePath) else
     //         self.with_segments(pattern)
     PurePath* value_1;
     if (pattern.index() == 1) {
@@ -845,20 +848,20 @@ bool PurePath::full_match(std::variant<::snk::snakehead_files::PathLike*, PurePa
     } else {
         PurePath* with_segments_1 = with_segments(
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{pattern});
-                SNK_CHECK(380);
+                SNK_CHECK(382);
         value_1 = with_segments_1;  SNK_KEEP(value_1);
     }
     PurePath* given = value_1;  SNK_DROP(value_1);
     str path = this->_str == "." ? "" : this->_str;  SNK_KEEP(path);
     str whole = given->_str == "." ? "" : given->_str;  SNK_KEEP(whole);
-    // L385: return match_parts(path, whole, "\\" if self._windows else "/",
+    // L387: return match_parts(path, whole, "\\" if self._windows else "/",
     //         self._folds(case_sensitive), True)
     bool match_parts_1 = ::snk::snakehead_pattern::match_parts(path, whole,
-            this->_windows ? str("\\") : str("/"), _folds(case_sensitive), true);  SNK_CHECK(385);
+            this->_windows ? str("\\") : str("/"), _folds(case_sensitive), true);  SNK_CHECK(387);
     return match_parts_1;
 }
 
-// L387: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool
+// L389: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool
 //         | None = None) -> bool:
 // Return True if this path matches the given pattern. If the pattern is
 // relative, matching is done from the right; otherwise, the entire path
@@ -876,7 +879,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
             (::snk::snakehead_pattern::Pattern*) pattern_2);
 
     py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
-    // L392: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else
+    // L394: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else
     //         self.with_segments(path_pattern)
     PurePath* value_1;
     if (path_pattern.index() == 1) {
@@ -884,7 +887,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
     } else {
         PurePath* with_segments_1 = with_segments(
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
-                path_pattern});  SNK_CHECK(392);
+                path_pattern});  SNK_CHECK(394);
         value_1 = with_segments_1;  SNK_KEEP(value_1);
     }
     PurePath* given = value_1;  SNK_KEEP(given); SNK_DROP(value_1);
@@ -892,15 +895,15 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
     list<str> path_parts = parts().copy();  SNK_KEEP(path_parts);
     list<str> pattern_parts = given->parts().copy();  SNK_KEEP(pattern_parts);
     if (py::len(pattern_parts) == 0) {
-        // L397: raise ValueError("empty pattern")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty pattern"))), 397);
+        // L399: raise ValueError("empty pattern")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty pattern"))), 399);
     }
     std::int64_t extra = py::len(path_parts).value() - py::len(pattern_parts).value();
     if (extra < 0 || extra > 0 && py::len(given->anchor()) != 0) {
         return false;
     }
             SNK_DROP(given);
-    // L401: for i in range(len(pattern_parts)):
+    // L403: for i in range(len(pattern_parts)):
     //           if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
     //         "/").matches(path_parts[extra + i]):
     //               return False
@@ -916,29 +919,29 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L402: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
+            // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
             //         "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_pattern::Pattern* pattern_1 =
                     py::init_rooted(pattern_obj.make(), pattern_parts.unchecked(i_big_1.value()),
                     fold, this->_windows ? str("\\") : str("/"));
-                    SNK_KEEP(pattern_1); SNK_CHECK(402);
+                    SNK_KEEP(pattern_1); SNK_CHECK(404);
             bool matches_1 = pattern_1->matches(path_parts.unchecked(extra + i_big_1.value()));
-                    SNK_DROP(pattern_1); SNK_CHECK(402);
+                    SNK_DROP(pattern_1); SNK_CHECK(404);
             if (!matches_1) {
                 return false;
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L402: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
+            // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
             //         "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_pattern::Pattern* pattern_2 =
                     py::init_rooted(pattern_obj.make(), pattern_parts.unchecked(i), fold,
-                    this->_windows ? str("\\") : str("/"));  SNK_KEEP(pattern_2); SNK_CHECK(402);
+                    this->_windows ? str("\\") : str("/"));  SNK_KEEP(pattern_2); SNK_CHECK(404);
             bool matches_2 = pattern_2->matches(path_parts.unchecked(extra + i));
-                    SNK_DROP(pattern_2); SNK_CHECK(402);
+                    SNK_DROP(pattern_2); SNK_CHECK(404);
             if (!matches_2) {
                 return false;
             }
@@ -947,34 +950,34 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
     return true;
 }
 
-// L122: def _made(self, path: str) -> Self:
+// L124: def _made(self, path: str) -> Self:
 PurePath* PurePath::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L122: def _made(self, path: str) -> Self:
+    // L124: def _made(self, path: str) -> Self:
     //           return type(self)(path)
 
     PurePath* purepath_1 = py::init_rooted(py::make<PurePath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(122);
+            SNK_CHECK(124);
     return purepath_1;
 }
 
-// L423: def _is_windows(self) -> bool:
+// L425: def _is_windows(self) -> bool:
 SNK_SMALL bool PurePosixPath::_is_windows()
 {
     return false;
 }
 
-// L416: class PurePosixPath(PurePath):
+// L418: class PurePosixPath(PurePath):
 SNK_SMALL PurePath* PurePosixPath::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L416: class PurePosixPath(PurePath):
+    // L418: class PurePosixPath(PurePath):
     //           """PurePath subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a PurePath should return this object.
@@ -987,23 +990,23 @@ SNK_SMALL PurePath* PurePosixPath::snk_h_new_0_PurePath_1(
     PurePosixPath* pureposixpath_1 =
             py::init_rooted(py::make<PurePosixPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(416);
+            SNK_CHECK(418);
     return pureposixpath_1;
 }
 
-// L434: def _is_windows(self) -> bool:
+// L436: def _is_windows(self) -> bool:
 SNK_SMALL bool PureWindowsPath::_is_windows()
 {
     return true;
 }
 
-// L427: class PureWindowsPath(PurePath):
+// L429: class PureWindowsPath(PurePath):
 SNK_SMALL PurePath* PureWindowsPath::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L427: class PureWindowsPath(PurePath):
+    // L429: class PureWindowsPath(PurePath):
     //           """PurePath subclass for Windows systems.
     //
     //           On a Windows system, instantiating a PurePath should return this object.
@@ -1016,30 +1019,30 @@ SNK_SMALL PurePath* PureWindowsPath::snk_h_new_0_PurePath_1(
     PureWindowsPath* purewindowspath_1 =
             py::init_rooted(py::make<PureWindowsPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(427);
+            SNK_CHECK(429);
     return purewindowspath_1;
 }
 
-// L852: def _is_windows(self) -> bool:
+// L871: def _is_windows(self) -> bool:
 bool PosixPath::_is_windows()
 {
     SNK_LIB_FRAME(bool);
 
     if (::snk::os::name == "nt") {
-        // L854: raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
+        // L873: raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
         SNK_RAISE(py::exception_with<NotImplementedError>(
-                py::box(str("cannot instantiate 'PosixPath' on your system"))), 854);
+                py::box(str("cannot instantiate 'PosixPath' on your system"))), 873);
     }
     return false;
 }
 
-// L846: class PosixPath(Path):
+// L865: class PosixPath(Path):
 SNK_SMALL PurePath* PosixPath::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L846: class PosixPath(Path):
+    // L865: class PosixPath(Path):
     //           """Path subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a Path should return this object.
@@ -1052,17 +1055,17 @@ SNK_SMALL PurePath* PosixPath::snk_h_new_0_PurePath_1(
 
     PosixPath* posixpath_1 = py::init_rooted(py::make<PosixPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(846);
+            SNK_CHECK(865);
     return posixpath_1;
 }
 
-// L846: class PosixPath(Path):
+// L865: class PosixPath(Path):
 SNK_SMALL Path* PosixPath::snk_h_new_1_Path_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L846: class PosixPath(Path):
+    // L865: class PosixPath(Path):
     //           """Path subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a Path should return this object.
@@ -1075,30 +1078,30 @@ SNK_SMALL Path* PosixPath::snk_h_new_1_Path_1(
 
     PosixPath* posixpath_1 = py::init_rooted(py::make<PosixPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(846);
+            SNK_CHECK(865);
     return posixpath_1;
 }
 
-// L864: def _is_windows(self) -> bool:
+// L883: def _is_windows(self) -> bool:
 bool WindowsPath::_is_windows()
 {
     SNK_LIB_FRAME(bool);
 
     if (::snk::os::name != "nt") {
-        // L866: raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
+        // L885: raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
         SNK_RAISE(py::exception_with<NotImplementedError>(
-                py::box(str("cannot instantiate 'WindowsPath' on your system"))), 866);
+                py::box(str("cannot instantiate 'WindowsPath' on your system"))), 885);
     }
     return true;
 }
 
-// L858: class WindowsPath(Path):
+// L877: class WindowsPath(Path):
 SNK_SMALL PurePath* WindowsPath::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L858: class WindowsPath(Path):
+    // L877: class WindowsPath(Path):
     //           """Path subclass for Windows systems.
     //
     //           On a Windows system, instantiating a Path should return this object.
@@ -1112,17 +1115,17 @@ SNK_SMALL PurePath* WindowsPath::snk_h_new_0_PurePath_1(
 
     WindowsPath* windowspath_1 = py::init_rooted(py::make<WindowsPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(858);
+            SNK_CHECK(877);
     return windowspath_1;
 }
 
-// L858: class WindowsPath(Path):
+// L877: class WindowsPath(Path):
 SNK_SMALL Path* WindowsPath::snk_h_new_1_Path_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L858: class WindowsPath(Path):
+    // L877: class WindowsPath(Path):
     //           """Path subclass for Windows systems.
     //
     //           On a Windows system, instantiating a Path should return this object.
@@ -1136,7 +1139,7 @@ SNK_SMALL Path* WindowsPath::snk_h_new_1_Path_1(
 
     WindowsPath* windowspath_1 = py::init_rooted(py::make<WindowsPath>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(858);
+            SNK_CHECK(877);
     return windowspath_1;
 }
 
@@ -1165,17 +1168,34 @@ bool Path_Zuselected::snk_h_step(Path*& out)
                 std::in_place_index<1>, self->_str},
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, ""}});
-        Globber_select_1 = py::make<::snk::snakehead_glob::Globber_select>(globber, start, parts, 0,
+        if (py::len(parts) == 1 && py::len(parts.unchecked(0)) != 0 && parts.unchecked(0) != "**" &&
+                parts.unchecked(0) != "..") {
+            Globber_select_1 = py::make<::snk::snakehead_glob::Globber_select>(globber, start,
+                    parts, 0, false);
+            while (Globber_select_1->snk_h_next(path)) {
+                // L610: yield self._child(path[len(start):])
+                _child_1 = self->_child(path.slice(py::len(start), py::len(path)));
+                        SNK_LEAVE_PASS();
+                out = _child_1;  SNK_KEEP(out);
+                state = 1;
+                return true;
+            case 1:;  SNK_LEAVE_PASS();
+            }
+                    SNK_LEAVE_PASS();
+            state = -1;
+            return false;
+        }
+        Globber_select_2 = py::make<::snk::snakehead_glob::Globber_select>(globber, start, parts, 0,
                 false);
-        while (Globber_select_1->snk_h_next(path)) {
-            // L594: yield self._made(path[2:] if self._str == "." else path)
+        while (Globber_select_2->snk_h_next(path)) {
+            // L613: yield self._made(path[2:] if self._str == "." else path)
             _made_1 = self->_made(self->_str == "." ? path.slice(2, py::len(path)) : path);
                     SNK_LEAVE_PASS();
             tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_LEAVE_PASS();
             out = tmp_1;  SNK_KEEP(out);
-            state = 1;
+            state = 2;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 2:;  SNK_LEAVE_PASS();
         }
                 SNK_LEAVE_PASS();
     }
@@ -1225,12 +1245,12 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
                 Optional<std::pair<list<str>, list<str>>>{py::nothing}}};
         while (py::len(left) != 0) {
             continuing = false;
-            // L613: here, listed = left.pop()
+            // L632: here, listed = left.pop()
             values_1 = left.pop();
             here = values_1.first;
             listed = values_1.second;
             if (listed != none) {
-                // L615: yield self._made(here), listed[0], listed[1]
+                // L634: yield self._made(here), listed[0], listed[1]
                 _made_1 = self->_made(here);  SNK_LEAVE_PASS();
                 tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_LEAVE_PASS();
                 out = std::tuple<Path*, list<str>, list<str>>{tmp_1, std::get<0>(*listed),
@@ -1244,7 +1264,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
             files = list<str>();
             SNK_TRY {
                 {
-                    // L620: for entry in os.scandir(here):
+                    // L639: for entry in os.scandir(here):
                     //           if entry.is_dir(follow_symlinks=follow_symlinks):
                     //               dirs.append(entry.name)
                     //           else:
@@ -1261,7 +1281,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
                             SNK_KEEP(ScandirIterator_snk_iterate_1);
                     while (ScandirIterator_snk_iterate_1->snk_h_next(entry)) {
                         {
-                            // L621: if entry.is_dir(follow_symlinks=follow_symlinks):
+                            // L640: if entry.is_dir(follow_symlinks=follow_symlinks):
                             //           dirs.append(entry.name)
                             //       else:
                             //           files.append(entry.name)
@@ -1287,7 +1307,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
             if (continuing)
                 continue;
             if (top_down) {
-                // L630: yield self._made(here), dirs, files
+                // L649: yield self._made(here), dirs, files
                 _made_2 = self->_made(here);  SNK_LEAVE_PASS();
                 tmp_2 = py::narrow_object<Path, PurePath>(_made_2);  SNK_LEAVE_PASS();
                 out = std::tuple<Path*, list<str>, list<str>>{tmp_2, dirs, files};  SNK_KEEP(out);
@@ -1299,11 +1319,11 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
                         Optional<std::pair<list<str>, list<str>>>{py::some,
                         std::pair<list<str>, list<str>>{dirs, files}}});
             }
-            // L633: for name in reversed(dirs):
+            // L652: for name in reversed(dirs):
             //           left.append((name if here == "." else os.path.join(here, name), None))
             generator_1 = py::reversed_list(dirs);
             while (generator_1->next(name)) {
-                // L634: left.append((name if here == "." else os.path.join(here, name), None))
+                // L653: left.append((name if here == "." else os.path.join(here, name), None))
                 if (here == ".") {
                     value_1 = name;
                 } else {
@@ -1343,7 +1363,7 @@ bool Path_walk::next(std::tuple<Path*, list<str>, list<str>>& out)
     return yielded_;
 }
 
-// L449: def _snk_narrow_parents(self) -> tuple["Path", ...]:
+// L451: def _snk_narrow_parents(self) -> tuple["Path", ...]:
 // A sequence of this path's logical parents, as Paths (Types.member_ty).
 tuple_of<Path*> Path::_snk_narrow_parents()
 {
@@ -1351,30 +1371,30 @@ tuple_of<Path*> Path::_snk_narrow_parents()
 
     list<Path*> found;  SNK_ROOTS_IN(py::ctx(), this, found);
     for (std::int64_t n = py::len(this->_tail).value() - 1; n > -1; n--) {
-        // L453: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
+        // L455: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, n));
-                SNK_CHECK(453);
-        Path* tmp_1 = py::narrow_object<Path, PurePath>(_of_parts_1);  SNK_CHECK(453);
+                SNK_CHECK(455);
+        Path* tmp_1 = py::narrow_object<Path, PurePath>(_of_parts_1);  SNK_CHECK(455);
         found.append(tmp_1);
     }
     return py::to_tuple(found);
 }
 
-// L457: def cwd(cls) -> Self:
+// L459: def cwd(cls) -> Self:
 // Return a new path pointing to the current working directory.
 Path* Path::cwd()
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, (str) getcwd_1);
 
-    // L459: return cls(os.getcwd())
-    str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(459);
+    // L461: return cls(os.getcwd())
+    str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(461);
     Path* new_1_Path = snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{std::in_place_index<2>,
-            getcwd_1});  SNK_CHECK(459);
+            getcwd_1});  SNK_CHECK(461);
     return new_1_Path;
 }
 
-// L462: def home(cls) -> Self:
+// L464: def home(cls) -> Self:
 // Return a new path pointing to expanduser('~').
 Path* Path::home()
 {
@@ -1384,59 +1404,59 @@ Path* Path::home()
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "~"});
             SNK_KEEP(homedir);
     if (homedir == "~") {
-        // L467: raise RuntimeError("Could not determine home directory.")
+        // L469: raise RuntimeError("Could not determine home directory.")
         SNK_RAISE(py::exception_with<RuntimeError>(
-                py::box(str("Could not determine home directory."))), 467);
+                py::box(str("Could not determine home directory."))), 469);
     }
-    // L468: return cls(homedir)
+    // L470: return cls(homedir)
     Path* new_1_Path = snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{std::in_place_index<2>,
-            homedir});  SNK_CHECK(468);
+            homedir});  SNK_CHECK(470);
     return new_1_Path;
 }
 
-// L470: def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
+// L472: def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
 // Return the result of the stat() system call on this path, like
 // os.stat() does.
 ::snk::snakehead_osbase::stat_result* Path::stat(bool follow_symlinks)
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L473: return os.stat(self._str, follow_symlinks=follow_symlinks)
+    // L475: return os.stat(self._str, follow_symlinks=follow_symlinks)
     ::snk::snakehead_osbase::stat_result* stat_1 =
             ::snk::snakehead_osbase::stat(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            this->_str}, follow_symlinks);  SNK_CHECK(473);
+            this->_str}, follow_symlinks);  SNK_CHECK(475);
     return stat_1;
 }
 
-// L475: def lstat(self) -> os.stat_result:
+// L477: def lstat(self) -> os.stat_result:
 // Like stat(), except if the path points to a symlink, the symlink's
 // status information is returned, rather than its target's.
 ::snk::snakehead_osbase::stat_result* Path::lstat()
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L478: return os.lstat(self._str)
+    // L480: return os.lstat(self._str)
     ::snk::snakehead_osbase::stat_result* lstat_1 =
             ::snk::snakehead_osbase::lstat(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(478);
+            this->_str});  SNK_CHECK(480);
     return lstat_1;
 }
 
-// L480: def _mode(self, follow_symlinks: bool) -> int:
+// L482: def _mode(self, follow_symlinks: bool) -> int:
 Int Path::_mode(bool follow_symlinks)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result);
     SNK_TRY {
-        // L482: return os.stat(self._str, follow_symlinks=follow_symlinks).st_mode
+        // L484: return os.stat(self._str, follow_symlinks=follow_symlinks).st_mode
         ::snk::snakehead_osbase::stat_result* stat_1 =
                 ::snk::snakehead_osbase::stat(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-                this->_str}, follow_symlinks);  SNK_CHECK(482);
+                this->_str}, follow_symlinks);  SNK_CHECK(484);
         result = stat_1->st_mode;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = 0;  SNK_KEEP(result);
@@ -1444,7 +1464,7 @@ Int Path::_mode(bool follow_symlinks)
     return result;
 }
 
-// L486: def exists(self, *, follow_symlinks: bool = True) -> bool:
+// L488: def exists(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path exists.
 //
 // This method normally follows symlinks; to check whether a symlink exists,
@@ -1453,129 +1473,129 @@ bool Path::exists(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
 
-    // L491: return os.path.exists(self._str) if follow_symlinks else os.path.lexists(self._str)
+    // L493: return os.path.exists(self._str) if follow_symlinks else os.path.lexists(self._str)
     bool value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (follow_symlinks) {
         bool exists_1 = ::snk::posixpath::exists(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-                this->_str});  SNK_CHECK(491);
+                this->_str});  SNK_CHECK(493);
         value_1 = exists_1;
     } else {
         bool lexists_1 = ::snk::posixpath::lexists(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                this->_str});  SNK_CHECK(491);
+                this->_str});  SNK_CHECK(493);
         value_1 = lexists_1;
     }
     return value_1;
 }
 
-// L493: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+// L495: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path is a directory.
 bool Path::is_dir(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L495: return stat.S_ISDIR(self._mode(follow_symlinks))
-    Int _mode_1 = _mode(follow_symlinks);  SNK_CHECK(495);
+    // L497: return stat.S_ISDIR(self._mode(follow_symlinks))
+    Int _mode_1 = _mode(follow_symlinks);  SNK_CHECK(497);
     return ::snk::stat::S_ISDIR_(_mode_1);
 }
 
-// L497: def is_file(self, *, follow_symlinks: bool = True) -> bool:
+// L499: def is_file(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path is a regular file (also True for symlinks pointing
 // to regular files).
 bool Path::is_file(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L500: return stat.S_ISREG(self._mode(follow_symlinks))
-    Int _mode_1 = _mode(follow_symlinks);  SNK_CHECK(500);
+    // L502: return stat.S_ISREG(self._mode(follow_symlinks))
+    Int _mode_1 = _mode(follow_symlinks);  SNK_CHECK(502);
     return ::snk::stat::S_ISREG_(_mode_1);
 }
 
-// L502: def is_mount(self) -> bool:
+// L504: def is_mount(self) -> bool:
 // Check if this path is a mount point
 bool Path::is_mount()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L504: return os.path.ismount(self._str)
+    // L506: return os.path.ismount(self._str)
     bool ismount_1 = ::snk::os::path::ismount(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(504);
+            this->_str});  SNK_CHECK(506);
     return ismount_1;
 }
 
-// L506: def is_junction(self) -> bool:
+// L508: def is_junction(self) -> bool:
 // Whether this path is a junction.
 bool Path::is_junction()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L510: return os.path.isjunction(self._str)
+    // L512: return os.path.isjunction(self._str)
     bool isjunction_1 = ::snk::snakehead_osbase::isjunction(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(510);
+            this->_str});  SNK_CHECK(512);
     return isjunction_1;
 }
 
-// L512: def is_symlink(self) -> bool:
+// L514: def is_symlink(self) -> bool:
 // Whether this path is a symbolic link.
 bool Path::is_symlink()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L514: return os.path.islink(self._str)
+    // L516: return os.path.islink(self._str)
     bool islink_1 = ::snk::posixpath::islink(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(514);
+            this->_str});  SNK_CHECK(516);
     return islink_1;
 }
 
-// L516: def is_block_device(self) -> bool:
+// L518: def is_block_device(self) -> bool:
 // Whether this path is a block device.
 bool Path::is_block_device()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L518: return stat.S_ISBLK(self._mode(True))
-    Int _mode_1 = _mode(true);  SNK_CHECK(518);
+    // L520: return stat.S_ISBLK(self._mode(True))
+    Int _mode_1 = _mode(true);  SNK_CHECK(520);
     return ::snk::stat::S_ISBLK_(_mode_1);
 }
 
-// L520: def is_char_device(self) -> bool:
+// L522: def is_char_device(self) -> bool:
 // Whether this path is a character device.
 bool Path::is_char_device()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L522: return stat.S_ISCHR(self._mode(True))
-    Int _mode_1 = _mode(true);  SNK_CHECK(522);
+    // L524: return stat.S_ISCHR(self._mode(True))
+    Int _mode_1 = _mode(true);  SNK_CHECK(524);
     return ::snk::stat::S_ISCHR_(_mode_1);
 }
 
-// L524: def is_fifo(self) -> bool:
+// L526: def is_fifo(self) -> bool:
 // Whether this path is a FIFO.
 bool Path::is_fifo()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L526: return stat.S_ISFIFO(self._mode(True))
-    Int _mode_1 = _mode(true);  SNK_CHECK(526);
+    // L528: return stat.S_ISFIFO(self._mode(True))
+    Int _mode_1 = _mode(true);  SNK_CHECK(528);
     return ::snk::stat::S_ISFIFO_(_mode_1);
 }
 
-// L528: def is_socket(self) -> bool:
+// L530: def is_socket(self) -> bool:
 // Whether this path is a socket.
 bool Path::is_socket()
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L530: return stat.S_ISSOCK(self._mode(True))
-    Int _mode_1 = _mode(true);  SNK_CHECK(530);
+    // L532: return stat.S_ISSOCK(self._mode(True))
+    Int _mode_1 = _mode(true);  SNK_CHECK(532);
     return ::snk::stat::S_ISSOCK_(_mode_1);
 }
 
-// L532: def samefile(self, other_path: StrPath) -> bool:
+// L534: def samefile(self, other_path: StrPath) -> bool:
 // Return whether other_path is the same or not as this file
 // (as returned by os.path.samefile()).
 bool Path::samefile(std::variant<::snk::snakehead_files::PathLike*, str> other_path)
@@ -1583,21 +1603,21 @@ bool Path::samefile(std::variant<::snk::snakehead_files::PathLike*, str> other_p
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), this, other_path, (::snk::snakehead_osbase::stat_result*) stat_1);
 
-    // L535: return os.path.samestat(os.stat(self._str), os.stat(other_path))
+    // L537: return os.path.samestat(os.stat(self._str), os.stat(other_path))
     ::snk::snakehead_osbase::stat_result* stat_1 =
             ::snk::snakehead_osbase::stat(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            this->_str}, true);  SNK_KEEP(stat_1); SNK_CHECK(535);
+            this->_str}, true);  SNK_KEEP(stat_1); SNK_CHECK(537);
     ::snk::snakehead_osbase::stat_result* stat_2 =
             ::snk::snakehead_osbase::stat(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, other_path), true);
-            SNK_CHECK(535);
+            SNK_CHECK(537);
     return ::snk::posixpath::samestat(stat_1, stat_2);
 }
 
-// L537: def read_bytes(self) -> bytes:
+// L539: def read_bytes(self) -> bytes:
 // Open the file in bytes mode, read it, and close the file.
 bytes Path::read_bytes()
 {
@@ -1606,21 +1626,21 @@ bytes Path::read_bytes()
     bytes result = {};
             SNK_ROOTS_IN(py::ctx(), this, result, (::snk::io::FileIO*) fileio_1,
                     (::snk::io::FileIO*) f);
-    // L539: with FileIO(self._str, "rb") as f:
+    // L541: with FileIO(self._str, "rb") as f:
     //           return f.read()
     ::snk::io::FileIO* fileio_1 = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            this->_str}, "rb", true);  SNK_KEEP(fileio_1); SNK_CHECK(539);
-    SNK_WITH(fileio_1, 539, ::snk::io::FileIO* f) {
+            this->_str}, "rb", true);  SNK_KEEP(fileio_1); SNK_CHECK(541);
+    SNK_WITH(fileio_1, 541, ::snk::io::FileIO* f) {
                 SNK_KEEP(f);
-        // L540: return f.read()
-        bytes read_1 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(540);
+        // L542: return f.read()
+        bytes read_1 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(542);
         result = read_1;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
-// L542: def open(self, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors:
+// L544: def open(self, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors:
 //         str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader
 //         | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as
@@ -1634,16 +1654,16 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>);
     SNK_ROOTS_IN(py::ctx(), this);
 
-    // L547: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+    // L549: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_as_1 =
             ::snk::io::open_as(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, this->_str}, mode, buffering, encoding, errors, newline, true);
-            SNK_CHECK(547);
+            SNK_CHECK(549);
     return open_as_1;
 }
 
-// L549: def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str |
+// L551: def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str |
 //         None = None) -> str:
 // Open the file in text mode, read it, and close the file.
 str Path::read_text(Optional<str> encoding, Optional<str> errors, Optional<str> newline)
@@ -1653,25 +1673,25 @@ str Path::read_text(Optional<str> encoding, Optional<str> errors, Optional<str> 
     str result = {};
             SNK_ROOTS_IN(py::ctx(), result, (::snk::io::TextIOWrapper*) tmp_1,
                     (::snk::io::TextIOWrapper*) f);
-    // L551: with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
+    // L553: with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
     //           return f.read()
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open_1 =
-            pathlib::_snk_method_open(this, "r", -1, encoding, errors, newline);  SNK_CHECK(551);
+            pathlib::_snk_method_open(this, "r", -1, encoding, errors, newline);  SNK_CHECK(553);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(_snk_method_open_1, "_snk_method_open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK(551);
-    SNK_WITH(tmp_1, 551, ::snk::io::TextIOWrapper* f) {
+            SNK_KEEP(tmp_1); SNK_CHECK(553);
+    SNK_WITH(tmp_1, 553, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
-        // L552: return f.read()
-        str read_1 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(552);
+        // L554: return f.read()
+        str read_1 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(554);
         result = read_1;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
-// L554: def write_bytes(self, data: bytes) -> int:
+// L556: def write_bytes(self, data: bytes) -> int:
 // Open the file in bytes mode, write to it, and close the file.
 Int Path::write_bytes(bytes data)
 {
@@ -1680,24 +1700,24 @@ Int Path::write_bytes(bytes data)
     Int result = 0;
             SNK_ROOTS_IN(py::ctx(), this, data, result,
                     (::snk::io::BufferedWriter*) bufferedwriter_1, (::snk::io::BufferedWriter*) f);
-    // L556: with BufferedWriter(FileIO(self._str, "wb")) as f:
+    // L558: with BufferedWriter(FileIO(self._str, "wb")) as f:
     //           return f.write(data)
     ::snk::io::FileIO* fileio_1 = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            this->_str}, "wb", true);  SNK_CHECK(556);
+            this->_str}, "wb", true);  SNK_CHECK(558);
     ::snk::io::BufferedWriter* bufferedwriter_1 =
             py::init(py::make<::snk::io::BufferedWriter>(), fileio_1, 131072);
-            SNK_KEEP(bufferedwriter_1); SNK_CHECK(556);
-    SNK_WITH(bufferedwriter_1, 556, ::snk::io::BufferedWriter* f) {
+            SNK_KEEP(bufferedwriter_1); SNK_CHECK(558);
+    SNK_WITH(bufferedwriter_1, 558, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
-        // L557: return f.write(data)
-        Int write_1 = f->write(data);  SNK_CHECK(557);
+        // L559: return f.write(data)
+        Int write_1 = f->write(data);  SNK_CHECK(559);
         result = write_1;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
-// L559: def write_text(self, data: str, encoding: str | None = None, errors: str | None = None,
+// L561: def write_text(self, data: str, encoding: str | None = None, errors: str | None = None,
 //         newline: str | None = None) -> int:
 // Open the file in text mode, write to it, and close the file.
 Int Path::write_text(str data, Optional<str> encoding, Optional<str> errors, Optional<str> newline)
@@ -1707,44 +1727,37 @@ Int Path::write_text(str data, Optional<str> encoding, Optional<str> errors, Opt
     Int result = 0;
             SNK_ROOTS_IN(py::ctx(), data, result, (::snk::io::TextIOWrapper*) tmp_1,
                     (::snk::io::TextIOWrapper*) f);
-    // L561: with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
+    // L563: with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
     //           return f.write(data)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open_1 =
-            pathlib::_snk_method_open(this, "w", -1, encoding, errors, newline);  SNK_CHECK(561);
+            pathlib::_snk_method_open(this, "w", -1, encoding, errors, newline);  SNK_CHECK(563);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(_snk_method_open_1, "_snk_method_open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK(561);
-    SNK_WITH(tmp_1, 561, ::snk::io::TextIOWrapper* f) {
+            SNK_KEEP(tmp_1); SNK_CHECK(563);
+    SNK_WITH(tmp_1, 563, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
-        // L562: return f.write(data)
-        Int write_1 = f->write(data);  SNK_CHECK(562);
+        // L564: return f.write(data)
+        Int write_1 = f->write(data);  SNK_CHECK(564);
         result = write_1;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
-// L564: def iterdir(self) -> Iterator["Path"]:
-// Yield path objects of the directory contents.
-//
-// The children are yielded in arbitrary order, and the
-// special entries '.' and '..' are not included.
-Iterator<Path*>* Path::iterdir()
+// L566: def _child(self, name: str) -> Self:
+// The path of the entry `name` of this directory, a name of one part
+Path* Path::_child(str name)
 {
-    SNK_LIB_FRAME(Iterator<Path*>*);
+    SNK_LIB_FRAME(Path*);
 
-    list<Path*> found;
-            SNK_ROOTS_IN(py::ctx(), this, found, (list<str>) listdir_1, (str) name, (str) value_1);
-    // L570: for name in os.listdir(self._str):
-    //           found.append(self._made(name if self._str == "." else os.path.join(self._str,
-    //         name)))
-    list<str> listdir_1 = ::snk::os::listdir(
-            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, this->_str});  SNK_KEEP(listdir_1); SNK_CHECK(570);
-    for (str name : listdir_1) {  SNK_KEEP(name);
-        // L571: found.append(self._made(name if self._str == "." else os.path.join(self._str,
-        //         name)))
+    const py::Descriptor* cls = py::type_of(this);
+            SNK_ROOTS_IN(py::ctx(), this, name, cls, (str) value_1, (Path*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (Path*) made, (list<str>) part_display,
+                    (str) shown);
+    if (cls != &Path::descriptor && cls != &PosixPath::descriptor &&
+            cls != &WindowsPath::descriptor) {
+        // L570: return self._made(name if self._str == "." else os.path.join(self._str, name))
         str value_1;  SNK_KEEP(value_1);
         if (this->_str == ".") {
             value_1 = name;  SNK_KEEP(value_1);
@@ -1757,15 +1770,73 @@ Iterator<Path*>* Path::iterdir()
                     name}});
             value_1 = join_1;  SNK_KEEP(value_1);
         }
-        PurePath* _made_1 = _made(value_1);  SNK_DROP(value_1); SNK_CHECK(571);
-        Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(571);
-        found.append(tmp_1);
+        PurePath* _made_1 = _made(value_1);  SNK_DROP(value_1); SNK_CHECK(570);
+        Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(570);
+        return tmp_1;
+    }
+    Path* tcall_value;
+    // L571: made = cls()
+    const py::Descriptor* tcall_type = cls;  SNK_KEEP(tcall_type);
+    if (tcall_type == &PosixPath::descriptor) {
+        tcall_value = py::init_rooted(py::make<PosixPath>(),
+                tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>());
+                SNK_KEEP(tcall_value); SNK_CHECK(571);
+    } else if (tcall_type == &WindowsPath::descriptor) {
+        tcall_value = py::init_rooted(py::make<WindowsPath>(),
+                tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>());
+                SNK_KEEP(tcall_value); SNK_CHECK(571);
+    } else if (tcall_type == &Path::descriptor) {
+        tcall_value = py::init_rooted(py::make<Path>(),
+                tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>());
+                SNK_KEEP(tcall_value); SNK_CHECK(571);
+    } else {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(
+                str(
+                "a class derived from Path that this call does not know (calling a type[Path] makes the program's classes known where it is checked)"))),
+                571);
+    }
+            SNK_DROP(cls, tcall_type);
+    Path* made = tcall_value;  SNK_KEEP(made); SNK_DROP(tcall_value);
+    made->_drv = py::stored<str>(made, this->_drv);
+    made->_root = py::stored<str>(made, this->_root);
+    // L574: made._tail = [*self._tail, name]
+    list<str> part_display;  SNK_KEEP(part_display);
+    part_display.extend(this->_tail);
+    part_display.extend(list<str>{name});
+    made->_tail = py::stored<list<str>>(made, part_display);  SNK_DROP(part_display);
+    str shown = this->_str;  SNK_KEEP(shown);
+    made->_str = py::stored<str>(made,
+            shown == "." ? name : py::len(this->_tail) == 0 ? shown + name
+            : py::format(shown, ::snk::os::path::sep, name));
+    return made;
+}
+
+// L579: def iterdir(self) -> Iterator["Path"]:
+// Yield path objects of the directory contents.
+//
+// The children are yielded in arbitrary order, and the
+// special entries '.' and '..' are not included.
+Iterator<Path*>* Path::iterdir()
+{
+    SNK_LIB_FRAME(Iterator<Path*>*);
+
+    list<Path*> found;  SNK_ROOTS_IN(py::ctx(), this, found, (list<str>) listdir_1, (str) name);
+    // L585: for name in os.listdir(self._str):
+    //           found.append(self._child(name))
+    list<str> listdir_1 = ::snk::os::listdir(
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<1>, this->_str});  SNK_KEEP(listdir_1); SNK_CHECK(585);
+    for (str name : listdir_1) {  SNK_KEEP(name);
+        // L586: found.append(self._child(name))
+        Path* _child_1 = _child(name);  SNK_CHECK(586);
+        found.append(_child_1);
     }
             SNK_DROP(listdir_1);
     return py::iter_list(found);
 }
 
-// L574: def _pattern_parts(self, pattern: str) -> list[str]:
+// L589: def _pattern_parts(self, pattern: str) -> list[str]:
 list<str> Path::_pattern_parts(str pattern)
 {
     SNK_LIB_FRAME(list<str>);
@@ -1777,17 +1848,17 @@ list<str> Path::_pattern_parts(str pattern)
             SNK_KEEP(held);
     auto& [drv, root, rel] = held;
     if (py::len(root) != 0 || py::len(drv) != 0) {
-        // L577: raise NotImplementedError("Non-relative patterns are unsupported")
+        // L592: raise NotImplementedError("Non-relative patterns are unsupported")
         SNK_RAISE(py::exception_with<NotImplementedError>(
-                py::box(str("Non-relative patterns are unsupported"))), 577);
+                py::box(str("Non-relative patterns are unsupported"))), 592);
     }
     str sep = ::snk::os::path::sep;  SNK_KEEP(sep);
     if (this->_windows) {
         rel = rel.replace("/", sep);  SNK_KEEP(held);
     }
     list<str> comp;  SNK_KEEP(comp);
-    // L581: [x for x in rel.split(sep) if x and x != "."]
-    list<str> tmp_1 = rel.split(sep);  SNK_CHECK(581);
+    // L596: [x for x in rel.split(sep) if x and x != "."]
+    list<str> tmp_1 = rel.split(sep);  SNK_CHECK(596);
     for (str x : tmp_1) {
         if (py::len(x) != 0 && x != ".") {
             comp.append(x);
@@ -1795,9 +1866,9 @@ list<str> Path::_pattern_parts(str pattern)
     }
     list<str> parts = comp;  SNK_KEEP(parts); SNK_DROP(comp);
     if (py::len(parts) == 0) {
-        // L583: raise ValueError(f"Unacceptable pattern: {pattern!r}")
+        // L598: raise ValueError(f"Unacceptable pattern: {pattern!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Unacceptable pattern: ", py::repr(pattern)))), 583);
+                py::box(py::format("Unacceptable pattern: ", py::repr(pattern)))), 598);
     }
             SNK_DROP(pattern);
     if (rel.endswith(sep)) {
@@ -1806,7 +1877,7 @@ list<str> Path::_pattern_parts(str pattern)
     return parts;
 }
 
-// L589: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
+// L604: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
 //         -> Iterator["Path"]:
 Iterator<Path*>* Path::_selected(list<str> parts, Optional<bool> case_sensitive,
         bool recurse_symlinks)
@@ -1814,7 +1885,7 @@ Iterator<Path*>* Path::_selected(list<str> parts, Optional<bool> case_sensitive,
     return py::make<pathlib::Path_Zuselected>(this, parts, case_sensitive, recurse_symlinks);
 }
 
-// L596: def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool
+// L615: def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool
 //         = False) -> Iterator["Path"]:
 // Iterate over this subtree and yield all existing files (of any
 // kind, including directories) matching the given relative pattern.
@@ -1822,12 +1893,12 @@ Iterator<Path*>* Path::glob(str pattern, Optional<bool> case_sensitive, bool rec
 {
     SNK_LIB_FRAME(Iterator<Path*>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L599: return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
-    list<str> _pattern_parts_1 = _pattern_parts(pattern);  SNK_CHECK(599);
+    // L618: return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
+    list<str> _pattern_parts_1 = _pattern_parts(pattern);  SNK_CHECK(618);
     return _selected(_pattern_parts_1, case_sensitive, recurse_symlinks);
 }
 
-// L601: def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool
+// L620: def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool
 //         = False) -> Iterator["Path"]:
 // Recursively yield all existing files (of any kind, including
 // directories) matching the given relative pattern, anywhere in
@@ -1836,18 +1907,18 @@ Iterator<Path*>* Path::rglob(str pattern, Optional<bool> case_sensitive, bool re
 {
     SNK_LIB_FRAME(Iterator<Path*>*);  SNK_ROOTS_IN(py::ctx(), this, pattern);
 
-    // L605: return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive,
+    // L624: return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive,
     //         recurse_symlinks)
     str join_1 = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "**"},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, pattern}});
             SNK_DROP(pattern);
-    list<str> _pattern_parts_1 = _pattern_parts(join_1);  SNK_CHECK(605);
+    list<str> _pattern_parts_1 = _pattern_parts(join_1);  SNK_CHECK(624);
     return _selected(_pattern_parts_1, case_sensitive, recurse_symlinks);
 }
 
-// L607: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+// L626: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 //         follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
 // Walk the directory tree from this directory, similar to os.walk().
 Iterator<std::tuple<Path*, list<str>, list<str>>>* Path::walk(bool top_down,
@@ -1856,7 +1927,7 @@ Iterator<std::tuple<Path*, list<str>, list<str>>>* Path::walk(bool top_down,
     return py::make<pathlib::Path_walk>(this, top_down, on_error, follow_symlinks);
 }
 
-// L636: def absolute(self) -> Self:
+// L655: def absolute(self) -> Self:
 // Return an absolute version of this path
 // No normalization or symlink resolution is performed.
 //
@@ -1865,81 +1936,81 @@ Path* Path::absolute()
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, (str) getcwd_1, (str) value_1, (str) cwd);
 
-    // L641: if self.is_absolute():
+    // L660: if self.is_absolute():
     //           return self
     bool is_absolute_1 = is_absolute();
     if (is_absolute_1) {
         return this;
     }
     if (py::len(this->_root) != 0) {
-        // L644: return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
-        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(644);
+        // L663: return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
+        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(663);
         std::pair<str, str> splitdrive_1 =
                 ::snk::os::path::splitdrive(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 getcwd_1});  SNK_DROP(getcwd_1);
         str drv = std::get<0>(splitdrive_1);
-        PurePath* _of_parts_1 = _of_parts(drv, this->_root, this->_tail);  SNK_CHECK(644);
-        Path* tmp_1 = py::narrow_object<Path, PurePath>(_of_parts_1);  SNK_CHECK(644);
+        PurePath* _of_parts_1 = _of_parts(drv, this->_root, this->_tail);  SNK_CHECK(663);
+        Path* tmp_1 = py::narrow_object<Path, PurePath>(_of_parts_1);  SNK_CHECK(663);
         return tmp_1;
     }
-    // L646: cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
+    // L665: cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
     str value_1;  SNK_KEEP(value_1);
     if (py::len(this->_drv) != 0) {
         str abspath_1 = ::snk::os::path::abspath(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                this->_drv});  SNK_CHECK(646);
+                this->_drv});  SNK_CHECK(665);
         value_1 = abspath_1;  SNK_KEEP(value_1);
     } else {
-        str getcwd_2 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(646);
+        str getcwd_2 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(665);
         value_1 = getcwd_2;  SNK_KEEP(value_1);
     }
     str cwd = value_1;  SNK_KEEP(cwd); SNK_DROP(value_1);
-    // L647: return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
+    // L666: return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
     str join_1 = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, cwd},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             ::snk::os::path::sep.join(this->_tail)}});  SNK_DROP(cwd);
-    PurePath* _made_1 = _made(join_1);  SNK_CHECK(647);
-    Path* tmp_2 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(647);
+    PurePath* _made_1 = _made(join_1);  SNK_CHECK(666);
+    Path* tmp_2 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(666);
     return tmp_2;
 }
 
-// L649: def resolve(self, strict: bool = False) -> Self:
+// L668: def resolve(self, strict: bool = False) -> Self:
 // Make the path absolute, resolving all symlinks on the way and also
 // normalizing it.
 Path* Path::resolve(bool strict)
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L654: return self._made(os.path.realpath(self._str, strict=strict))
+    // L673: return self._made(os.path.realpath(self._str, strict=strict))
     str realpath_1 = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             this->_str},
             std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
-            strict});  SNK_CHECK(654);
-    PurePath* _made_1 = _made(realpath_1);  SNK_CHECK(654);
-    Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(654);
+            strict});  SNK_CHECK(673);
+    PurePath* _made_1 = _made(realpath_1);  SNK_CHECK(673);
+    Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(673);
     return tmp_1;
 }
 
-// L656: def readlink(self) -> Self:
+// L675: def readlink(self) -> Self:
 // Return the path to which the symbolic link points.
 Path* Path::readlink()
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L660: return self._made(os.readlink(self._str))
+    // L679: return self._made(os.readlink(self._str))
     str readlink_1 = ::snk::snakehead_osbase::readlink(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(660);
-    PurePath* _made_1 = _made(readlink_1);  SNK_CHECK(660);
-    Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(660);
+            this->_str});  SNK_CHECK(679);
+    PurePath* _made_1 = _made(readlink_1);  SNK_CHECK(679);
+    Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(679);
     return tmp_1;
 }
 
-// L662: def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
+// L681: def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
 // Create this file with the given access mode, if it doesn't exist.
 void Path::touch(Int mode, bool exist_ok)
 {
@@ -1951,7 +2022,7 @@ void Path::touch(Int mode, bool exist_ok)
             ::snk::os::utime(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, this->_str},
                     Optional<std::pair<double, double>>{py::nothing},
-                    Optional<std::pair<Int, Int>>{py::nothing});  SNK_CHECK(669);
+                    Optional<std::pair<Int, Int>>{py::nothing});  SNK_CHECK(688);
             returning = true;
         } SNK_EXCEPT(OSError) {
             returning = false;
@@ -1959,17 +2030,17 @@ void Path::touch(Int mode, bool exist_ok)
         if (returning)
             return;
     }
-    // L673: os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL),
+    // L692: os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL),
     //         mode))
     Int open_1 =
             ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, this->_str},
             py::own::or_<1>(::snk::os::O_CREAT_ | ::snk::os::O_WRONLY_,
-            exist_ok ? Int(0) : ::snk::os::O_EXCL_), mode);  SNK_DROP(mode); SNK_CHECK(673);
-    ::snk::os::close(open_1);  SNK_CHECK(673);
+            exist_ok ? Int(0) : ::snk::os::O_EXCL_), mode);  SNK_DROP(mode); SNK_CHECK(692);
+    ::snk::os::close(open_1);  SNK_CHECK(692);
 }
 
-// L675: def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+// L694: def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
 // Create a new directory at this given path.
 void Path::mkdir(Int mode, bool parents, bool exist_ok)
 {
@@ -1977,44 +2048,44 @@ void Path::mkdir(Int mode, bool parents, bool exist_ok)
 
     SNK_TRY {
         ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, this->_str}, mode);  SNK_CHECK_GC(678);
+                std::in_place_index<1>, this->_str}, mode);  SNK_CHECK_GC(697);
     } SNK_EXCEPT(FileNotFoundError) {
         if (!parents || py::len(this->_tail) == 0) {
-            // L681: raise
-            SNK_REQUIRE(py::reraise(), 681);  SNK_PASS(); SNK_GC();
+            // L700: raise
+            SNK_REQUIRE(py::reraise(), 700);  SNK_PASS(); SNK_GC();
         }
-        // L682: self.parent.mkdir(parents=True, exist_ok=True)
-        PurePath* parent_1 = parent();  SNK_KEEP(parent_1); SNK_CHECK_GC(682);
+        // L701: self.parent.mkdir(parents=True, exist_ok=True)
+        PurePath* parent_1 = parent();  SNK_KEEP(parent_1); SNK_CHECK_GC(701);
         Path* tmp_1 = py::narrow_object<Path, PurePath>(parent_1);
-                SNK_KEEP(tmp_1); SNK_DROP(parent_1); SNK_CHECK_GC(682);
-        tmp_1->mkdir(511, true, true);  SNK_DROP(tmp_1); SNK_CHECK(682);
-        mkdir(mode, false, exist_ok);  SNK_CHECK(683);
+                SNK_KEEP(tmp_1); SNK_DROP(parent_1); SNK_CHECK_GC(701);
+        tmp_1->mkdir(511, true, true);  SNK_DROP(tmp_1); SNK_CHECK(701);
+        mkdir(mode, false, exist_ok);  SNK_CHECK(702);
     } SNK_EXCEPT(OSError) {
-        // L687: if not exist_ok or not self.is_dir():
+        // L706: if not exist_ok or not self.is_dir():
         //           raise
         bool or_1 = !exist_ok;
         if (!or_1) {
-            bool is_dir_1 = is_dir(true);  SNK_CHECK_GC(687);
+            bool is_dir_1 = is_dir(true);  SNK_CHECK_GC(706);
             or_1 = !is_dir_1;
         }
         if (or_1) {
-            // L688: raise
-            SNK_REQUIRE(py::reraise(), 688);  SNK_PASS(); SNK_GC();
+            // L707: raise
+            SNK_REQUIRE(py::reraise(), 707);  SNK_PASS(); SNK_GC();
         }
     } SNK_END_TRY
 }
 
-// L690: def chmod(self, mode: int) -> None:
+// L709: def chmod(self, mode: int) -> None:
 // Change the permissions of the path, like os.chmod().
 void Path::chmod(Int mode)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str}, mode);  SNK_CHECK(692);
+            this->_str}, mode);  SNK_CHECK(711);
 }
 
-// L694: def unlink(self, missing_ok: bool = False) -> None:
+// L713: def unlink(self, missing_ok: bool = False) -> None:
 // Remove this file or link.
 // If the path is a directory, use rmdir() instead.
 void Path::unlink(bool missing_ok)
@@ -2023,26 +2094,26 @@ void Path::unlink(bool missing_ok)
 
     SNK_TRY {
         ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, this->_str});  SNK_CHECK(698);
+                std::in_place_index<1>, this->_str});  SNK_CHECK(717);
     } SNK_EXCEPT(FileNotFoundError) {
         if (!missing_ok) {
-            // L701: raise
-            SNK_REQUIRE(py::reraise(), 701);  SNK_PASS();
+            // L720: raise
+            SNK_REQUIRE(py::reraise(), 720);  SNK_PASS();
         }
     } SNK_END_TRY
 }
 
-// L703: def rmdir(self) -> None:
+// L722: def rmdir(self) -> None:
 // Remove this directory.  The directory must be empty.
 void Path::rmdir()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(705);
+            this->_str});  SNK_CHECK(724);
 }
 
-// L707: def rename(self, target: StrPath) -> Self:
+// L726: def rename(self, target: StrPath) -> Self:
 // Rename this path to the target path.
 //
 // The target path may be absolute or relative. Relative paths are
@@ -2055,18 +2126,18 @@ Path* Path::rename(std::variant<::snk::snakehead_files::PathLike*, str> target)
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, target);
 
     ::snk::os::rename(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str}, target);  SNK_CHECK(715);
-    // L716: return self.with_segments(target)
+            this->_str}, target);  SNK_CHECK(734);
+    // L735: return self.with_segments(target)
     PurePath* with_segments_1 = with_segments(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(716);
-    Path* tmp_1 = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_CHECK(716);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(735);
+    Path* tmp_1 = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_CHECK(735);
     return tmp_1;
 }
 
-// L718: def replace(self, target: StrPath) -> Self:
+// L737: def replace(self, target: StrPath) -> Self:
 // Rename this path to the target path, overwriting if that path exists.
 //
 // The target path may be absolute or relative. Relative paths are
@@ -2079,18 +2150,18 @@ Path* Path::replace(std::variant<::snk::snakehead_files::PathLike*, str> target)
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, target);
 
     ::snk::os::replace(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str}, target);  SNK_CHECK(726);
-    // L727: return self.with_segments(target)
+            this->_str}, target);  SNK_CHECK(745);
+    // L746: return self.with_segments(target)
     PurePath* with_segments_1 = with_segments(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(727);
-    Path* tmp_1 = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_CHECK(727);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(746);
+    Path* tmp_1 = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_CHECK(746);
     return tmp_1;
 }
 
-// L729: def _refuse(self, why: str, target: PurePath) -> OSError:
+// L748: def _refuse(self, why: str, target: PurePath) -> OSError:
 OSError* Path::_refuse(str why, PurePath* target)
 {
     SNK_ROOTS_IN(py::ctx(), this, why, target);
@@ -2099,30 +2170,30 @@ OSError* Path::_refuse(str why, PurePath* target)
             py::box(target->str_()));
 }
 
-// L732: def _distinct(self, target: PurePath) -> None:
+// L751: def _distinct(self, target: PurePath) -> None:
 // An error where the target is this path, or is in it.
 void Path::_distinct(PurePath* target)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, target);
 
     if (py::reflected(this, target, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); })) {
-        // L735: raise self._refuse("Source and target are the same path", target)
+        // L754: raise self._refuse("Source and target are the same path", target)
         OSError* _refuse_1 = _refuse("Source and target are the same path", target);
-        SNK_RAISE(_refuse_1, 735);
+        SNK_RAISE(_refuse_1, 754);
     }
-    // L736: if target.is_relative_to(self):
+    // L755: if target.is_relative_to(self):
     //           raise self._refuse("Source path is a parent of target path", target)
     bool is_relative_to_1 = target->is_relative_to(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{std::in_place_index<1>,
-            this});  SNK_CHECK(736);
+            this});  SNK_CHECK(755);
     if (is_relative_to_1) {
-        // L737: raise self._refuse("Source path is a parent of target path", target)
+        // L756: raise self._refuse("Source path is a parent of target path", target)
         OSError* _refuse_2 = _refuse("Source path is a parent of target path", target);
-        SNK_RAISE(_refuse_2, 737);
+        SNK_RAISE(_refuse_2, 756);
     }
 }
 
-// L739: def _different(self, target: "Path") -> None:
+// L758: def _different(self, target: "Path") -> None:
 // An error where the two are one file.
 void Path::_different(Path* target)
 {
@@ -2130,50 +2201,50 @@ void Path::_different(Path* target)
 
     bool same;  SNK_ROOTS_IN(py::ctx(), this, target);
     SNK_TRY {
-        // L742: same = self.samefile(target)
+        // L761: same = self.samefile(target)
         bool samefile_1 =
                 samefile(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<0>,
-                py::make<::snk::snakehead_files::PathLike_of<Path*>>(target)});  SNK_CHECK(742);
+                py::make<::snk::snakehead_files::PathLike_of<Path*>>(target)});  SNK_CHECK(761);
         same = samefile_1;
     } SNK_EXCEPT(OSError) {
         same = false;
     } SNK_END_TRY
     if (same) {
-        // L746: raise self._refuse("Source and target are the same file", target)
+        // L765: raise self._refuse("Source and target are the same file", target)
         OSError* _refuse_1 = _refuse("Source and target are the same file", target);
-        SNK_RAISE(_refuse_1, 746);
+        SNK_RAISE(_refuse_1, 765);
     }
 }
 
-// L748: def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
+// L767: def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
 void Path::_copy(str target, bool follow_symlinks, bool preserve_metadata)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, target, (std::variant<::snk::snakehead_files::PathLike*, str>) src,
             (Path*) child, (Iterator<Path*>*) generator_1, (Path*) path_1);
 
-    // L749: if not follow_symlinks and self.is_symlink():
+    // L768: if not follow_symlinks and self.is_symlink():
     //           os.symlink(os.readlink(self._str), target, self.is_dir())
     //           return
     if (!follow_symlinks) {
-        bool is_symlink_1 = is_symlink();  SNK_CHECK_GC(749);
+        bool is_symlink_1 = is_symlink();  SNK_CHECK_GC(768);
         if (is_symlink_1) {
-            // L750: os.symlink(os.readlink(self._str), target, self.is_dir())
+            // L769: os.symlink(os.readlink(self._str), target, self.is_dir())
             str readlink_1 = ::snk::snakehead_osbase::readlink(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    this->_str});  SNK_CHECK(750);
+                    this->_str});  SNK_CHECK(769);
             std::variant<::snk::snakehead_files::PathLike*, str> src =
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     readlink_1};  SNK_KEEP(src);
-            bool is_dir_1 = is_dir(true);  SNK_CHECK(750);
+            bool is_dir_1 = is_dir(true);  SNK_CHECK(769);
             ::snk::os::symlink(src,
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    target}, is_dir_1);  SNK_DROP(src); SNK_CHECK(750);
+                    target}, is_dir_1);  SNK_DROP(src); SNK_CHECK(769);
             return;
         }
     }
-    // L752: if self.is_dir():
+    // L771: if self.is_dir():
     //           os.mkdir(target)
     //           for child in self.iterdir():
     //               child._copy(os.path.join(target, child.name), follow_symlinks,
@@ -2181,19 +2252,19 @@ void Path::_copy(str target, bool follow_symlinks, bool preserve_metadata)
     //       else:
     //           self._different(Path(target))
     //           shutil.copyfile(self._str, target)
-    bool is_dir_2 = is_dir(true);  SNK_CHECK_GC(752);
+    bool is_dir_2 = is_dir(true);  SNK_CHECK_GC(771);
     if (is_dir_2) {
         ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, target}, 511);  SNK_CHECK(753);
+                std::in_place_index<1>, target}, 511);  SNK_CHECK(772);
         Path* child = nullptr;
-        // L754: for child in self.iterdir():
+        // L773: for child in self.iterdir():
         //           child._copy(os.path.join(target, child.name), follow_symlinks,
         //         preserve_metadata)
-        Iterator<Path*>* iterdir_1 = iterdir();  SNK_CHECK(754);
+        Iterator<Path*>* iterdir_1 = iterdir();  SNK_CHECK(773);
         Iterator<Path*>* generator_1 = iterdir_1;  SNK_KEEP(generator_1);
         SNK_TRY {
-            while (generator_1->next(child)) {  SNK_KEEP(child); SNK_GC_POLL(754);
-                // L755: child._copy(os.path.join(target, child.name), follow_symlinks,
+            while (generator_1->next(child)) {  SNK_KEEP(child); SNK_GC_POLL(773);
+                // L774: child._copy(os.path.join(target, child.name), follow_symlinks,
                 //         preserve_metadata)
                 str join_1 = ::snk::os::path::join(
                         std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -2201,48 +2272,48 @@ void Path::_copy(str target, bool follow_symlinks, bool preserve_metadata)
                         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                         std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                         child->name()}});
-                child->_copy(join_1, follow_symlinks, preserve_metadata);  SNK_CHECK(755);
+                child->_copy(join_1, follow_symlinks, preserve_metadata);  SNK_CHECK(774);
             }
                     SNK_KEEP(child);
         } SNK_FINALLY {
             py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(child, generator_1); SNK_CHECK(754);
+        } SNK_END_GUARD  SNK_DROP(child, generator_1); SNK_CHECK(773);
     } else {
-        // L757: self._different(Path(target))
+        // L776: self._different(Path(target))
         Path* path_1 = py::init_rooted(py::make<Path>(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{
-                std::in_place_index<2>, target}});  SNK_KEEP(path_1); SNK_CHECK_GC(757);
-        _different(path_1);  SNK_DROP(path_1); SNK_CHECK(757);
+                std::in_place_index<2>, target}});  SNK_KEEP(path_1); SNK_CHECK_GC(776);
+        _different(path_1);  SNK_DROP(path_1); SNK_CHECK(776);
         ::snk::shutil::copyfile(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, this->_str},
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                target}, true);  SNK_CHECK(758);
+                target}, true);  SNK_CHECK(777);
     }
     if (preserve_metadata) {
         ::snk::shutil::copystat(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, this->_str},
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                target}, true);  SNK_CHECK(760);
+                target}, true);  SNK_CHECK(779);
     }
 }
 
-// L762: def _into(self, target_dir: StrPath) -> str:
+// L781: def _into(self, target_dir: StrPath) -> str:
 str Path::_into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, target_dir);
 
     if (py::len(name()) == 0) {
-        // L764: raise ValueError(f"{self!r} has an empty name")
+        // L783: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format(str(repr_text(this)), " has an empty name"))), 764);
+                py::box(py::format(str(repr_text(this)), " has an empty name"))), 783);
     }
     return ::snk::os::path::join(target_dir,
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name()}});
 }
 
-// L767: def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool =
+// L786: def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool =
 //         False) -> Self:
 // Recursively copy this file or directory tree to the given destination.
 Path* Path::copy(std::variant<::snk::snakehead_files::PathLike*, str> target, bool follow_symlinks,
@@ -2250,19 +2321,19 @@ Path* Path::copy(std::variant<::snk::snakehead_files::PathLike*, str> target, bo
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, target, (Path*) to);
 
-    // L769: to = self.with_segments(target)
+    // L788: to = self.with_segments(target)
     PurePath* with_segments_1 = with_segments(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(769);
-    Path* to = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_KEEP(to); SNK_CHECK(769);
-    _distinct(to);  SNK_CHECK(770);
-    _copy(to->_str, follow_symlinks, preserve_metadata);  SNK_CHECK(771);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(788);
+    Path* to = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_KEEP(to); SNK_CHECK(788);
+    _distinct(to);  SNK_CHECK(789);
+    _copy(to->_str, follow_symlinks, preserve_metadata);  SNK_CHECK(790);
     return to;
 }
 
-// L774: def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True,
+// L793: def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True,
 //         preserve_metadata: bool = False) -> Self:
 // Copy this file or directory tree into the given existing directory.
 Path* Path::copy_into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir,
@@ -2270,16 +2341,16 @@ Path* Path::copy_into(std::variant<::snk::snakehead_files::PathLike*, str> targe
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, target_dir, (str) _into_1);
 
-    // L776: return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks,
+    // L795: return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks,
     //         preserve_metadata=preserve_metadata)
-    str _into_1 = _into(target_dir);  SNK_KEEP(_into_1); SNK_CHECK(776);
+    str _into_1 = _into(target_dir);  SNK_KEEP(_into_1); SNK_CHECK(795);
     Path* copy_1 =
             copy(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            _into_1}, follow_symlinks, preserve_metadata);  SNK_CHECK(776);
+            _into_1}, follow_symlinks, preserve_metadata);  SNK_CHECK(795);
     return copy_1;
 }
 
-// L778: def move(self, target: StrPath) -> Self:
+// L797: def move(self, target: StrPath) -> Self:
 // Recursively move this file or directory tree to the given destination.
 Path* Path::move(std::variant<::snk::snakehead_files::PathLike*, str> target)
 {
@@ -2288,70 +2359,70 @@ Path* Path::move(std::variant<::snk::snakehead_files::PathLike*, str> target)
     Path* result = nullptr;
     bool returning = false;
             SNK_ROOTS_IN(py::ctx(), this, target, result, (Path*) to, (Optional<Int>) tmp_1);
-    // L780: to = self.with_segments(target)
+    // L799: to = self.with_segments(target)
     PurePath* with_segments_1 = with_segments(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(780);
-    Path* to = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_KEEP(to); SNK_CHECK(780);
-    _different(to);  SNK_CHECK(781);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});  SNK_CHECK(799);
+    Path* to = py::narrow_object<Path, PurePath>(with_segments_1);  SNK_KEEP(to); SNK_CHECK(799);
+    _different(to);  SNK_CHECK(800);
     SNK_TRY {
         ::snk::os::replace(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, this->_str},
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                to->_str});  SNK_CHECK(783);
+                to->_str});  SNK_CHECK(802);
         result = to;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(OSError, err) {
         returning = false;
-        // L786: if err.errno != 18:   # EXDEV, another file system
+        // L805: if err.errno != 18:   # EXDEV, another file system
         //           raise
-        Optional<Int> tmp_1 = py::os_error_errno(err);  SNK_KEEP(tmp_1); SNK_CHECK(786);
+        Optional<Int> tmp_1 = py::os_error_errno(err);  SNK_KEEP(tmp_1); SNK_CHECK(805);
         if (tmp_1 != Optional<Int>{py::some, 18}) {
-            // L787: raise
+            // L806: raise
             py::raise(err);  SNK_PASS();
         }
                 SNK_DROP(tmp_1);
     } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
-    _distinct(to);  SNK_CHECK(788);
-    _copy(to->_str, false, true);  SNK_CHECK(789);
-    // L790: if self.is_dir() and not self.is_symlink():
+    _distinct(to);  SNK_CHECK(807);
+    _copy(to->_str, false, true);  SNK_CHECK(808);
+    // L809: if self.is_dir() and not self.is_symlink():
     //           shutil.rmtree(self._str)
     //       else:
     //           self.unlink()
-    bool is_dir_1 = is_dir(true);  SNK_CHECK(790);
+    bool is_dir_1 = is_dir(true);  SNK_CHECK(809);
     bool and_1 = is_dir_1;
     if (and_1) {
-        bool is_symlink_1 = is_symlink();  SNK_CHECK(790);
+        bool is_symlink_1 = is_symlink();  SNK_CHECK(809);
         and_1 = !is_symlink_1;
     }
     if (and_1) {
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, this->_str}, false, nullptr);  SNK_CHECK(791);
+                std::in_place_index<1>, this->_str}, false, nullptr);  SNK_CHECK(810);
     } else {
-        unlink(false);  SNK_CHECK(793);
+        unlink(false);  SNK_CHECK(812);
     }
     return to;
 }
 
-// L796: def move_into(self, target_dir: StrPath) -> Self:
+// L815: def move_into(self, target_dir: StrPath) -> Self:
 // Move this file or directory tree into the given existing directory.
 Path* Path::move_into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir)
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), this, target_dir, (str) _into_1);
 
-    // L798: return self.move(self._into(target_dir))
-    str _into_1 = _into(target_dir);  SNK_KEEP(_into_1); SNK_CHECK(798);
+    // L817: return self.move(self._into(target_dir))
+    str _into_1 = _into(target_dir);  SNK_KEEP(_into_1); SNK_CHECK(817);
     Path* move_1 =
             move(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            _into_1});  SNK_CHECK(798);
+            _into_1});  SNK_CHECK(817);
     return move_1;
 }
 
-// L800: def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
+// L819: def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
 // Make this path a symlink pointing to the target path.
 // Note the order of arguments (link, target) is the reverse of os.symlink.
 void Path::symlink_to(std::variant<::snk::snakehead_files::PathLike*, str> target,
@@ -2361,10 +2432,10 @@ void Path::symlink_to(std::variant<::snk::snakehead_files::PathLike*, str> targe
 
     ::snk::os::symlink(target,
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str}, target_is_directory);  SNK_CHECK(803);
+            this->_str}, target_is_directory);  SNK_CHECK(822);
 }
 
-// L805: def hardlink_to(self, target: StrPath) -> None:
+// L824: def hardlink_to(self, target: StrPath) -> None:
 // Make this path a hard link pointing to the same file as *target*.
 //
 // Note the order of arguments (self, target) is the reverse of os.link's.
@@ -2374,10 +2445,10 @@ void Path::hardlink_to(std::variant<::snk::snakehead_files::PathLike*, str> targ
 
     ::snk::os::link(target,
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            this->_str});  SNK_CHECK(809);
+            this->_str});  SNK_CHECK(828);
 }
 
-// L811: def expanduser(self) -> Self:
+// L830: def expanduser(self) -> Self:
 // Return a new path with expanded ~ and ~user constructs
 // (as returned by os.path.expanduser)
 Path* Path::expanduser()
@@ -2390,11 +2461,11 @@ Path* Path::expanduser()
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 this->_tail.unchecked(0)});  SNK_KEEP(homedir);
         if (homedir.slice(0, 1) == "~") {
-            // L818: raise RuntimeError("Could not determine home directory.")
+            // L837: raise RuntimeError("Could not determine home directory.")
             SNK_RAISE(py::exception_with<RuntimeError>(
-                    py::box(str("Could not determine home directory."))), 818);
+                    py::box(str("Could not determine home directory."))), 837);
         }
-        // L819: return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
+        // L838: return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
         str join_1 = ::snk::os::path::join(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 homedir},
@@ -2402,20 +2473,20 @@ Path* Path::expanduser()
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 ::snk::os::path::sep.join(this->_tail.slice(1,
                 py::int_constant<std::int64_t{9223372036854775807}>()))}});  SNK_DROP(homedir);
-        PurePath* _made_1 = _made(join_1);  SNK_CHECK(819);
-        Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(819);
+        PurePath* _made_1 = _made(join_1);  SNK_CHECK(838);
+        Path* tmp_1 = py::narrow_object<Path, PurePath>(_made_1);  SNK_CHECK(838);
         return tmp_1;
     }
     return this;
 }
 
-// L438: class Path(PurePath):
+// L440: class Path(PurePath):
 PurePath* Path::snk_h_new_0_PurePath_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L438: class Path(PurePath):
+    // L440: class Path(PurePath):
     //           """PurePath subclass that can make system calls.
     //
     //           Path represents a filesystem path but unlike PurePath, also offers
@@ -2547,6 +2618,22 @@ PurePath* Path::snk_h_new_0_PurePath_1(
     //               with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
     //                   return f.write(data)
     //
+    //           def _child(self, name: str) -> Self:
+    //               """The path of the entry `name` of this directory, a name of one part"""
+    //               cls = type(self)
+    //               if cls is not Path and cls is not PosixPath and cls is not WindowsPath:   # a
+    //         class whose __init__ may take other arguments
+    //                   return self._made(name if self._str == "." else os.path.join(self._str,
+    //         name))
+    //               made = cls()
+    //               made._drv = self._drv
+    //               made._root = self._root
+    //               made._tail = [*self._tail, name]
+    //               shown = self._str
+    //               made._str = name if shown == "." else shown + name if not self._tail else shown
+    //         + os.path.sep + name
+    //               return made
+    //
     //           def iterdir(self) -> Iterator["Path"]:
     //               """Yield path objects of the directory contents.
     //
@@ -2554,8 +2641,7 @@ PurePath* Path::snk_h_new_0_PurePath_1(
     //               special entries '.' and '..' are not included."""
     //               found: list[Path] = []
     //               for name in os.listdir(self._str):
-    //                   found.append(self._made(name if self._str == "." else
-    //         os.path.join(self._str, name)))
+    //                   found.append(self._child(name))
     //               return iter(found)
     //
     //           def _pattern_parts(self, pattern: str) -> list[str]:
@@ -2580,6 +2666,10 @@ PurePath* Path::snk_h_new_0_PurePath_1(
     //               globber = Globber(os.path.sep, self._folds(case_sensitive), case_sensitive is
     //         not None, recurse_symlinks)
     //               start = os.path.join(self._str, "")
+    //               if len(parts) == 1 and parts[0] and parts[0] != "**" and parts[0] != "..":
+    //                   for path in globber.select(start, parts, 0, False):
+    //                       yield self._child(path[len(start):])
+    //                   return
     //               for path in globber.select(start, parts, 0, False):
     //                   yield self._made(path[2:] if self._str == "." else path)
     //
@@ -2827,22 +2917,22 @@ PurePath* Path::snk_h_new_0_PurePath_1(
 
     Path* path_1 = py::init_rooted(py::make<Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(438);
+            SNK_CHECK(440);
     return path_1;
 }
 
-// L457: def cwd(cls) -> Self:
+// L459: def cwd(cls) -> Self:
 Path* Path::snk_h_new_1_Path_1(
         std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> maker_arg0)
 {
     SNK_LIB_FRAME(Path*);  SNK_ROOTS_IN(py::ctx(), maker_arg0);
 
-    // L457: def cwd(cls) -> Self:
+    // L459: def cwd(cls) -> Self:
     //           """Return a new path pointing to the current working directory."""
     //           return cls(os.getcwd())
     Path* path_1 = py::init_rooted(py::make<Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{maker_arg0});
-            SNK_CHECK(457);
+            SNK_CHECK(459);
     return path_1;
 }
 
@@ -2892,7 +2982,7 @@ str _format(bool windows, str drv, str root, list<str> tail)
     return joined;
 }
 
-// L407: def _quoted(path: str) -> str:
+// L409: def _quoted(path: str) -> str:
 str _quoted(str path)
 {
     SNK_LIB_FRAME(str);
@@ -2900,14 +2990,14 @@ str _quoted(str path)
     str safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/";
     list<str> found;
             SNK_ROOTS_IN(py::ctx(), path, safe, found, (bytes) fsencode_1, (Int) b, (str) c);
-    // L410: for b in os.fsencode(path):
+    // L412: for b in os.fsencode(path):
     //           c = chr(b)
     //           found.append(c if c in safe else f"%{b:02X}")
     bytes fsencode_1 = ::snk::os::fsencode(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
-            SNK_KEEP(fsencode_1); SNK_DROP(path); SNK_CHECK(410);
+            SNK_KEEP(fsencode_1); SNK_DROP(path); SNK_CHECK(412);
     for (Int b : fsencode_1) {  SNK_KEEP(b);
-        str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(411);
+        str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(413);
         found.append(safe.contains(c) ? c : py::format("%", py::format_int(b, "02X")));
                 SNK_DROP(c);
     }
@@ -2919,7 +3009,7 @@ str _quoted(str path)
 
 namespace snk::pathlib {
 
-// L839: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
+// L858: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
 //         = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO
 //         | BufferedReader | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as
@@ -2934,12 +3024,12 @@ SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>);
     SNK_ROOTS_IN(py::ctx(), self);
 
-    // L843: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+    // L862: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_as_1 =
             ::snk::io::open_as(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, self->_str}, mode, buffering, encoding, errors, newline, true);
-            SNK_CHECK(843);
+            SNK_CHECK(862);
     return open_as_1;
 }
 
@@ -3062,6 +3152,8 @@ void Path_Zuselected::trace_fields(py::Tracer& t) const
     py::trace(t, this->start);
     py::trace(t, this->path);
     py::trace(t, this->Globber_select_1);
+    py::trace(t, this->_child_1);
+    py::trace(t, this->Globber_select_2);
     py::trace(t, this->_made_1);
     py::trace(t, this->tmp_1);
 }

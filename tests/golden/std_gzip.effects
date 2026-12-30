@@ -232,7 +232,7 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 [../../stdlib/os/__init__.py]
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/struct.py]
-$init: noraise; noalloc
+$init: noraise; may allocate: line 239 allocates a dict
 [../../stdlib/time.py]
 time: noraise; noalloc
 [../../stdlib/zlib.py]
@@ -281,7 +281,7 @@ _past_text: noraise; may allocate: line 47 makes an int that has no range (`data
 _header_end: may raise BadGzipFile, EOFError, IndexError; may allocate: line 52 allocates a bytes
 compress: may raise OverflowError, Exception, error, ValueError, MemoryError, error; may allocate: line 82 calls compress, which allocates bytes (line 362)
 decompress: may raise BadGzipFile, EOFError, IndexError, OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 95 allocates a list
-$init: noraise; may allocate: line 15 calls $init, which allocates a str (line 127)
+$init: noraise; may allocate: line 13 calls $init, which allocates a dict (line 239)
 [../../stdlib/compression/__init__.py]
 [../../stdlib/compression/_streams.py]
 $init: noraise; noalloc

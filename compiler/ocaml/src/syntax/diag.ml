@@ -230,8 +230,12 @@ let print_warning w =
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
 
+(* Set while a program whose warnings were printed is loaded once more (Front.load_program): nothing is printed, or made an error *)
+let printed_before = ref false
+
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
 let flush_warnings ?(judged = []) ~default () =
+  if !printed_before then warnings := [] else
   let ws = take_warnings ~judged ~default in
   warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
