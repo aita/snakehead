@@ -350,20 +350,16 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
         //           cont = cont[-1]
         bool tmp_3 = py::dyn::truth(access_lists);  SNK_CHECK(253);
         if (tmp_3 && py::any_is_list(cont)) {
-            // L254: cont = cont[-1]
-            list<Any> tmp_4 = py::unbox_list(cont, nullptr);  SNK_CHECK(254);
-            Any item_1{};
-            SNK_REQUIRE(tmp_4.item(-1, item_1), 254);
-            cont = item_1;  SNK_KEEP(cont);
+            cont = py::dyn::getitem(cont, py::box(Int(-1)));  SNK_KEEP(cont); SNK_CHECK(254);
         }
         // L255: if not isinstance(cont, dict):
         //           raise KeyError("There is no nest behind this key")
         bool or_1 = py::any_is_dict(cont);
         if (!or_1) {
-            bool tmp_5 = py::dyn::as_bool(
+            bool tmp_4 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                     {cont, py::box(str("dict"))}));  SNK_CHECK(255);
-            or_1 = tmp_5;
+            or_1 = tmp_4;
         }
         if (!or_1) {
             // L256: raise KeyError("There is no nest behind this key")
@@ -380,11 +376,13 @@ void NestedDict::append_nest_to_list(Any key)
 {
     SNK_LIB_FRAME(void);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
     Any cont = py::dyn::unbound();
     Any last_key = py::dyn::unbound();
     Any list_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1,
-                    (list<Any>) tmp_3, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1, (Any) tmp_3,
+                    (Any) tmp_5);
     // L260: cont = self.get_or_create_nest(key[:-1])
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(260);
@@ -406,9 +404,9 @@ void NestedDict::append_nest_to_list(Any key)
                     py::box(str("An object other than list found behind this key"))), 265);
         }
         // L266: list_.append({})
-        list<Any> tmp_3 = py::unbox_list(list_, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(266);
+        Any tmp_3 = py::dyn::method_there(site_append_1, list_);  SNK_KEEP(tmp_3); SNK_CHECK(266);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(266);
-        tmp_3.append(tmp_4);  SNK_CHECK(266);
+        py::dyn::callmethod(site_append_2, tmp_3, {tmp_4});  SNK_CHECK(266);
     } else {
         // L268: cont[last_key] = [{}]
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_5); SNK_CHECK(268);
