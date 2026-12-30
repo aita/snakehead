@@ -21,8 +21,9 @@ below it. --before measures a second checkout of Snakehead in the same turns.
 
 Snakehead runs in more ways, each an engine of its own: `typed`, the program with type hints (typed.py),
 where there is one; `no-bigint`, without hints and with --no-bigint, whose ints are 64 bits and wrap, so a
-program that computes with larger ones "needs big ints"; `VM with JIT` and `VM`, the register VM with and
-without its JIT. The slow ones run a program once where an iteration is longer than --seconds.
+program that computes with larger ones "needs big ints"; `typed no-bigint`, both; `typed before`, the typed
+program in --before; `VM with JIT` and `VM`, the register VM with and without its JIT. The slow ones run a
+program once where an iteration is longer than --seconds.
 """
 from __future__ import annotations
 
@@ -51,8 +52,10 @@ PROGRAMS = {
     "Queens": 600, "Sieve": 2000, "Storage": 200, "Towers": 150, "Mandelbrot": 500, "NBody": 250000,
 }
 JITS = ("PyPy", "node", "java", "VM with JIT")
-ENGINES = ["Snakehead", "before", "typed", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython", "node", "java", "C++", "ruby"]
-RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"), ("Snakehead", "before")]
+ENGINES = ["Snakehead", "before", "typed", "typed before", "no-bigint", "typed no-bigint", "VM with JIT", "VM",
+           "PyPy", "CPython", "node", "java", "C++", "ruby"]
+RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"),
+          ("typed no-bigint", "C++"), ("typed no-bigint", "typed"), ("no-bigint", "Snakehead"), ("Snakehead", "before"), ("typed", "typed before")]
 RUNTIME = re.compile(r"^\w+: iterations=1 runtime: (\d+)us$", re.M)
 LOAD = '    module = __import__(name.lower())\n    return getattr(module, name)\n'
 TIMEOUT = 300
@@ -78,7 +81,7 @@ def run(cmd: list[str], word: str, cwd: Path | None = None, engine: str = "") ->
         lines = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()]
         why = next((x for x in lines if "error:" in x), lines[-1] if lines else f"exit status {r.returncode}")
         if any("Benchmark failed with incorrect result" in x for x in lines):
-            word = "needs big ints" if engine == "no-bigint" else "wrong result"
+            word = "needs big ints" if engine.endswith("no-bigint") else "wrong result"
         raise Failed(word, why.strip().replace(str(ROOT) + os.sep, ""))
     return r.stdout
 
@@ -103,7 +106,7 @@ class Suite:
         source = self.at / "Python"
         copy = OUT / "source" / engine / name
         shutil.rmtree(copy, ignore_errors=True)
-        if engine == "typed":
+        if engine.startswith("typed"):
             typed.write(name, source, copy)
             return copy / "harness.py"
         for path in source.rglob("*.py"):
@@ -120,7 +123,7 @@ class Suite:
     def build(self, engine: str, name: str) -> list[str]:
         """The command that runs the program on the engine: its iterations and inner count come after it."""
         if engine in self.snakehead:
-            if engine == "typed" and name not in typed.programs():
+            if engine.startswith("typed") and name not in typed.programs():
                 raise Failed("", "")
             out, source = OUT / engine.lower().replace(" ", "-") / name, self.dynamic_copy(name, engine)
             run(self.snakehead[engine].build(source, out), "does not build", ROOT)
@@ -167,7 +170,7 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    trees = {e: a.before if e == "before" else a.tree for e in a.engines if e in fetch.WAYS and (e != "before" or a.before)}
+    trees = {e: a.before if e.endswith("before") else a.tree for e in a.engines if e in fetch.WAYS and (not e.endswith("before") or a.before)}
     snakehead = {e: fetch.Snakehead(t, e) for e, t in trees.items()}
     suite = Suite(snakehead)
     engines = [e for e in a.engines if suite.have(e)]

@@ -71,7 +71,7 @@ def pypy() -> str | None:
 # The ways of running a program with Snakehead, and the options of each
 WAYS = {
     "Snakehead": [], "typed": [], "before": [],
-    "no-bigint": ["--no-bigint"],
+    "no-bigint": ["--no-bigint"], "typed no-bigint": ["--no-bigint"], "typed before": [],
     "VM with JIT": ["--kind=bytecode"], "VM": ["--kind=bytecode"],
 }
 
