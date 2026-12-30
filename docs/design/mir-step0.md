@@ -118,3 +118,21 @@ its last edge back. In reverse postorder a loop *within* may come after it. The 
 - **Objects, lists, `Any`, calls.** The C++ experiment has them, in 3,100 lines against 1,700. What they cost to compile here is not known.
 - **Whether the layers cost more**: extensions as macros, a general form, `spec::choose`, a verifier. This path had none, and point 2 is a guess until step 3 or 4 is measured.
 - **What 1.25 MB means where size counts.** The VM's JIT is for desktops alone, and a program that holds the VM grows by 3 MB already ([vm-in-programs.md](vm-in-programs.md)).
+
+## 7. Is it worth taking in? (**[Proposed]**)
+
+The owner's measure: taken in if it is much faster for what it costs. Beside it the C++ experiment (`opt-jit.md`, on the branch `claude/05-opt-jit`; its figures are that page's):
+
+| | this path | the C++ experiment |
+|---|---|---|
+| gain over today's JIT | 1.7 and 2.8 times, on two loops | 2.0 on typed loops, 1.9 on dynamic ones, 3.5 to 3.8 on loops that call small functions |
+| what it takes | ints and floats alone: 19 of 1,128 loops in a sample of the corpus | lists, `Any`, fields, small functions and methods too; not what makes objects |
+| lines | 1,700 of Python, 200 of C++ | 3,100 of C++ |
+| VM's text | + 1.25 MB (0.88 with `-Oz`) | + 0.18 MB |
+| a compile | 51 µs over 300 loops, 0.2 to 0.3 ms the first | 54 µs over the same 300 |
+| to keep up | the VM's build needs Snakehead's compiler, and a second copy of the runtime; Linux's linker so far | a second set of passes and an x86-64 emitter that only the JIT uses |
+| not checked | lists, calls, `Any`; AddressSanitizer, the stress collector, other processors | the last three |
+
+- **This code: no.** It is fast on too few loops, and was made to be thrown away.
+- **MIR as the way to the optimiser: yes, but its gain comes late.** Nothing here speaks against it in speed or compile time. The gain on real programs begins when lists, calls and `Any` are in it, steps 3 to 6 of the note.
+- **If 0.5 is to have the gain, the C++ experiment is the nearer one.** It has the breadth now. But it is the emitter of the VM's own that [jit.md](jit.md) 9.10, point 2, rules out before MIR's back end, so that is the owner's to decide.
