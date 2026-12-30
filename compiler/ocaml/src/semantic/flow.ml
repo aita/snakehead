@@ -1732,6 +1732,7 @@ and stmt ctx (st : A.stmt) =
   if !why then at_line := st.sloc.line;
   if A.in_loop_copy st.sloc then ()   (* (a loop written twice: the loop itself is beside it) *)
   else match st.s with
+    | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = Names.copied -> ()   (* (the classes go nowhere by it) *)
     | A.Expr x -> ignore (ev x)
     | A.Assign (ts, x) ->
       let v = ev x in

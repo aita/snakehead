@@ -72,6 +72,7 @@ let rec stmts use own cls (body : A.stmt list) = List.iter (stmt use own cls) bo
 and stmt use own cls (s : A.stmt) =
   match s.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> ()   (* (a docstring) *)
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = Names.copied -> ()
   | A.FunctionDef f ->
     List.iter (expr use) (f.decorators @ defaults f);
     if not (own cls s f) then stmts use (fun _ _ _ -> false) None f.body

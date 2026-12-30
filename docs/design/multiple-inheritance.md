@@ -1,6 +1,6 @@
 # Several base classes
 
-**Status: decided for 0.5** (2026-12-30); steps 1 and 2 are built in the main, as a trial. The part on exception classes is section 4 of
+**Status: decided for 0.5** (2026-12-30); steps 1 and 2 are built in the main, and of 2b a base as a value. The part on exception classes is section 4 of
 [typing-steps.md](typing-steps.md); this page has the rest.
 
 ## What programs do
@@ -29,26 +29,31 @@ A pass on the syntax tree (`syntax/several_bases.ml`) makes a chain of classes w
   several bases is not changed.
 - **Whether an object is a B**: a D is a copy of B and no B, so `isinstance`, `issubclass`, `except` and a `match` on a class ask for the copies too, in
   other modules as well (the program is loaded again when a module has such a class). `B.f(self)` in D calls the copy's `f`.
-- **A mixin alone** may call a `super().f()` that only a class below it has: CPython's AttributeError when it runs.
-- **A class attribute** made when the class is (a list, a call) is one object for the class and its copies.
+- **B as a value** (`kinds = [B]`, a parameter): a statement after each copy tells the runtime whose copy it is (`note_copy`), as a Protocol's
+  members are told. `isinstance` and `issubclass` of a class known only at run time ask for the copies there, and `k.f(d)` calls the copy's `f`.
+- **A mixin alone** may call a `super().f()` or read a `self.x` that only a class below it has: CPython's AttributeError when it runs.
+- **A class attribute** of a copy is always the class's own: a list or a call's value is the same object, and what sets one sets the copies'
+  too, the compiler for `B.n = 3` and the runtime for `cls.n`, `k.n` and `setattr`.
 
 ## What is refused
 
 An error that names the class, never another result:
 
-- the copied class as a value (`kinds = [B]`, B the first base), but for `B(...)`, `B.x` and `type(x) is B`; an attribute set on it (`B.n = 3`);
+- an attribute of the copied class set in a tuple or by a loop (`B.n, x = 3, 4`);
+- `isinstance(x, T)` in another module than that of `T = B | int`;
 - a class of another module, or a built-in one, that is not the last of the order: `class T(TestCase, Mixin)`; two exception classes;
 - a base with type arguments beside another; a decorator on a copied class, but for `@dataclass`, `@final` and `@total_ordering`; `__init_subclass__` in one;
 - `import *` of a module with a copied class.
 
-A hint that names a copied class is left out.
+A hint that names a copied class is left out in dynamic code. In typed code it stays, and an object of D is an error there; what
+`isinstance(x, B)` narrows to is then no one class, so x's methods are not called on it.
 
 ## Steps
 
 | Step | What | Size |
 |---|---|---|
 | 1, 2 | (built in the main) Dynamic code: methods, class attributes, fields, `__init__`, diamonds, other modules | |
-| 2b | What is refused above, `B` as a value first | medium |
+| 2b | (`B` as a value is built) What is refused above | medium |
 | 3 | Exception classes (typing-steps.md, section 4) | medium to large |
 | 4 | Typed code, with a value typed as any of the bases: an object of D is no `C*` in C++ | large |
 

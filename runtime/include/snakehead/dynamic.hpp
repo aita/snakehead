@@ -306,6 +306,11 @@ void note_protocol(const Descriptor* d, std::string_view methods, std::string_vi
 bool is_protocol(const Descriptor* d);
 // A class of dynamic code that is abstract (below abc.ABC), noted as its module starts: a call of it as a value raises `text`
 void note_abstract(const Descriptor* d, std::string_view text);
+// A class of dynamic code that has several bases derives from copies of them (Syntax.Several_bases): `copy` answers as `of` where a class is asked
+// for, and has its class attributes. No program sees it as a value
+void note_copy(const Descriptor* of, const Descriptor* copy);
+const Descriptor* next_copy(const Descriptor* of, const Descriptor* after = nullptr);   // the copies of a class, one after another; null: no more
+const Descriptor* seen_as(const Descriptor* d, const Descriptor* of);   // the copy of `of` that d derives from, else `of`
 const std::string* abstract_text(const Descriptor* d);   // null: it is not
 
 // -- array.array (dynamic_array.cpp), for both engines --

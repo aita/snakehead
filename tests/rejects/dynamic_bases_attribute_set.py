@@ -1,4 +1,4 @@
-# error: 16:1: setting A.n is not supported yet: A is one of several bases of a class (docs/design/multiple-inheritance.md)
+# error: 16:1: setting A.n so is not supported yet: A is one of several bases of a class (write A.n = ...)
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 class A:
@@ -13,5 +13,5 @@ class D(A, B):
     pass
 
 
-A.n = 3
+A.n, other = 3, 4
 print(D().n)

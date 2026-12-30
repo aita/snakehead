@@ -5,6 +5,7 @@ class A:
     def a(self):
         return "a"
 class B:
+    n = 1
     def b(self):
         return "b"
 class D(B, A):

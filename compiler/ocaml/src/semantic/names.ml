@@ -68,6 +68,9 @@ let protocol_instance = "isinstance of a protocol"
 (* ... and what a call of an abstract class as a value raises (Check.check_module) *)
 let abstract = "abstract class of dynamic code"
 
+(* ... and that a class is a copy of another, one of several bases of a class (Syntax.Several_bases) *)
+let copied = "copy of a class of dynamic code"
+
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 

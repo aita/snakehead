@@ -1024,7 +1024,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Several_bases.module_ ~md:u.pyname
+      let ast = if not (Stdmods.in_dir u.path) then Syntax.Several_bases.module_ ~dynamic:(marked || dynamic) ~md:u.pyname
             ~absolute:(fun m level -> match from_module u { A.s = A.Pass; sloc = A.no_loc } m level with n -> Some n | exception Syntax.Diag.Error _ -> None) ast else ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Own_member.module_ ast in
       let ast = Syntax.Read_params.numeric ast in
@@ -3321,7 +3321,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported;
+  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Hashtbl.reset Syntax.Several_bases.unions;
   let runs = ref 0 in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
      Where it does not, the solver's hints come into the next) *)

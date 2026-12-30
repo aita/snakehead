@@ -2918,6 +2918,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
                     if (find_member(v.type_value(), "_snk_compute_" + std::string(name)).method != nullptr)
                         return over_cached(v.type_value(), name), true;
                     snakehead::store_global(const_cast<Any&>(*t->attrs[i].global), snakehead::stored_global(x));
+                    for (const Descriptor* k = next_copy(v.type_value()); k != nullptr; k = next_copy(v.type_value(), k))
+                        (void)object_setattr(Any::of_type(k), name, x);
                     return true;
                 }
         return false;   // (a class of a module that is loaded has another way: Op::SetAttr)
@@ -6438,6 +6440,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                     return missing_self(t, m.name), Any();
                 if (!instance_of(args[0], t))
                     return refusal(type_attr_qualname(t).text() + "." + std::string(m.name) + "() of a '" + type_name(args[0]) + "', which is no object of the class, is not supported in dynamic code yet"), Any();
+                if (const Descriptor* const k = seen_as(type_of_value(args[0]), t); k != t)   // (its copy's method: the objects are laid out otherwise)
+                    return call_bound(args[0], find_member(k, m.name).method, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
                 return call_bound(args[0], own, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
             }
             if (const ClassTable* tuple = m.name == "_make" ? namedtuple_of(t) : nullptr; tuple != nullptr) {
@@ -7606,6 +7610,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("abstract"))   // (a class, the text of the TypeError)
         return note_abstract(x[0].type_value(), str_of(x[1]).view()), Any();
+    if (is("copied"))   // (a class, a copy of it)
+        return note_copy(x[0].type_value(), x[1].type_value()), Any();
     if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
         return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
             const Any with[3] = {a, of_str(str(name)), unbound()};
@@ -8462,6 +8468,36 @@ const std::string* abstract_text(const Descriptor* d)
             return &p->text;
     return nullptr;
 }
+namespace {
+struct NotedCopy {
+    const Descriptor *of, *copy;
+    const NotedCopy* next;
+};
+constinit std::atomic<const NotedCopy*> noted_copies{nullptr};
+bool below_copy(const Descriptor* d, const Descriptor* t) { return seen_as(d, t) != t; }
+}  // namespace
+const Descriptor* seen_as(const Descriptor* d, const Descriptor* of)
+{
+    for (const Descriptor* k = next_copy(of); k != nullptr; k = next_copy(of, k))
+        if (is_subtype(d, k))
+            return k;
+    return of;
+}
+void note_copy(const Descriptor* of, const Descriptor* copy)
+{
+    auto* const p = new NotedCopy{of, copy, noted_copies.load(std::memory_order_acquire)};
+    while (!noted_copies.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+const Descriptor* next_copy(const Descriptor* of, const Descriptor* after)
+{
+    for (const NotedCopy* p = noted_copies.load(std::memory_order_acquire); p != nullptr; p = p->next) {
+        if (after == nullptr && p->of == of)
+            return p->copy;
+        if (p->copy == after)
+            after = nullptr;
+    }
+    return nullptr;
+}
 bool is_protocol(const Descriptor* d) { return noted_protocols.load(std::memory_order_acquire) != nullptr && noted_protocol(d) != nullptr; }
 
 bool instance_of(const Any& a, const Descriptor* t)
@@ -8487,7 +8523,7 @@ bool instance_of(const Any& a, const Descriptor* t)
         return true;
     if (a.object() != nullptr && !known(a) && t == builtin_type("list") && below_list(a.type()))
         return true;
-    if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
+    if (a.object() != nullptr && !known(a) && (is_subtype(a.type(), t) || below_copy(a.type(), t)))
         return true;
     if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
         if (const NotedProtocol* const p = noted_protocol(t))
@@ -8555,7 +8591,7 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
     for (const Descriptor* b = d; b != nullptr; b = b->base)   // (a built-in type has no table of its bases)
         if (b == t)
             return true;
-    return false;
+    return below_copy(d, t);
 }
 
 bool dunder_operation(std::string_view name, std::size_t nargs, Op& op)

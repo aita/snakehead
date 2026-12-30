@@ -11,8 +11,8 @@
                                          class D(B$101): ...
 
    So super(), the fields and __init__ go by the order of the object's class with nothing more. A D is a B$101 and no B, so a question whether
-   an object is a B asks for the copies too, and a hint that names B is left out. B as a value, where no such question can be seen, is
-   refused. *)
+   an object is a B asks for the copies too, and a hint that names B is left out. For B as a value, whose questions the runtime answers, it is told
+   of each copy (the statement after it, [noted]). A copy's class attributes are always B's: what sets one of B sets the copies' too. *)
 
 module A = Ast
 module W = Ast_walk
@@ -36,12 +36,18 @@ let rec merge (ls : string list list) =
 (* The classes with copies that other modules may read: by the module and the name, the copies' names there. A module is made ready before
    what it imports is loaded, so the program is loaded again when one more is met ([found], as Own_member's). Lifetime: one program *)
 let exported : (string * string, string list) Hashtbl.t = Hashtbl.create 4
+(* ... and the names of unions with one of them (`T = A | int`) *)
+let unions : (string * string, unit) Hashtbl.t = Hashtbl.create 4
 let found = ref false
 exception Load_again
 let export key names = if Hashtbl.find_opt exported key <> Some names then (Hashtbl.replace exported key names; found := true)
+let export_union key = if not (Hashtbl.mem unions key) then (Hashtbl.replace unions key (); found := true)
 
 (* What has copies, and the copies' names; [of_module]: the module that a dotted name stands for. Lifetime: one module *)
-type found = { classes : (string, known) Hashtbl.t; copies : (string, string list) Hashtbl.t; of_module : string -> string option }
+type found = { classes : (string, known) Hashtbl.t; copies : (string, string list) Hashtbl.t; of_module : string -> string option;
+               own_unions : (string, A.expr) Hashtbl.t;   (* the module's own of [unions] *)
+               hints : bool;   (* whether the hints that name a copied class stay: typed code's, where another class's object is an error *)
+               of_class : string -> string -> bool }   (* whether a class's method of the name is a classmethod or a staticmethod *)
 
 let copies_of f n = Option.value (Hashtbl.find_opt f.copies n) ~default:[]
 
@@ -58,9 +64,28 @@ let copies f (e : A.expr) : A.expr list = match e.desc with
 let rec asked f (e : A.expr) : A.expr =
   match e.desc with
   | A.Name _ | A.Attribute _ when copies f e <> [] -> { e with desc = A.Tuple (e :: copies f e) }
+  | A.Name n when Hashtbl.mem f.own_unions n -> asked f { (Hashtbl.find f.own_unions n) with loc = e.loc }
+  | A.Name _ | A.Attribute _ when Hashtbl.length unions > 0
+                                  && (match Option.bind (match e.desc with A.Attribute (m, n) -> Option.map (fun m -> (m, n)) (W.dotted_name m) | _ -> None)
+                                              (fun (m, n) -> Option.map (fun m -> (m, n)) (f.of_module m)) with
+                                      | Some key -> Hashtbl.mem unions key
+                                      | None -> (match e.desc with
+                                          | A.Name n -> (match f.of_module n with
+                                              | Some whole -> (match String.rindex_opt whole '.' with
+                                                  | Some i -> Hashtbl.mem unions (String.sub whole 0 i, String.sub whole (i + 1) (String.length whole - i - 1))
+                                                  | None -> false)
+                                              | None -> false)
+                                          | _ -> false)) ->
+    error e.loc "this question of a union of another module is not supported yet: it names one of several bases of a class (write the classes out)"
+  | A.BinOp (a, A.BitOr, b) ->   (* (`A | int`) *)
+    let a' = asked f a and b' = asked f b in
+    if a' == a && b' == b then e else { e with desc = A.Tuple [ a'; b' ] }
   | A.Tuple xs ->
     { e with desc = A.Tuple (List.concat_map (fun x -> match (asked f x).desc with A.Tuple ys when x.A.desc <> A.Tuple ys -> ys | _ -> [ x ]) xs) }
   | _ -> e
+
+(* What the statement after a copy calls (Semantic.Names.copied) *)
+let noted = "copy of a class of dynamic code"
 
 let any loc = A.mk (A.Name Decorate.any_name) loc
 
@@ -77,16 +102,14 @@ let rec expr f ~inside (e : A.expr) : A.expr =
   | A.Call ({ desc = A.Name n; _ } as g, args, kws) when has n ->
     { e with desc = A.Call (g, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) kws) }
   | A.Call (({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as g), args, kws) when has n ->
-    let own = match List.assoc_opt n inside with Some k when args <> [] -> { b with desc = A.Name k } | _ -> b in
+    let own = match List.assoc_opt n inside with Some k when args <> [] && not (f.of_class n m) -> { b with desc = A.Name k } | _ -> b in
     { e with desc = A.Call ({ g with desc = A.Attribute (own, m) }, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) kws) }
   | A.Attribute ({ desc = A.Name n; _ }, _) when has n -> e
   | A.Call (g, args, kws) when of_module g ->
     { e with desc = A.Call (g, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) kws) }
   | A.Attribute (g, _) when of_module g -> e
   | A.Compare (x, ([ (A.Is | A.IsNot | A.Eq | A.NotEq) ] as os), [ y ]) when copies f y <> [] -> { e with desc = A.Compare (go x, os, [ y ]) }
-  | A.Name _ | A.Attribute _ when copies f e <> [] ->
-    error e.loc "%s as a value is not supported yet: it is one of several bases of a class (docs/design/multiple-inheritance.md)"
-      (Made.written_name (Option.value (W.dotted_name e) ~default:"a class"))
+  | A.Name _ | A.Attribute _ when copies f e <> [] -> e
   | _ -> children go e
 
 (* [e] with [go] of each expression right below it *)
@@ -140,16 +163,32 @@ let rec pattern f (p : A.pattern) : A.pattern =
   | A.MatchOr ps -> { p with p = A.MatchOr (List.map q ps) }
   | _ -> p
 
+(* `B.x = v`: the same attribute of each copy *)
 let stored f (t : A.expr) = match t.desc with
-  | A.Attribute (c, x) when copies f c <> [] ->
-    let n = Made.written_name (Option.value (W.dotted_name c) ~default:"a class") in
-    error t.loc "setting %s.%s is not supported yet: %s is one of several bases of a class (docs/design/multiple-inheritance.md)" n x n
-  | _ -> ()
+  | A.Attribute (c, x) -> List.map (fun k -> { t with desc = A.Attribute (k, x) }) (copies f c)
+  | _ -> []
+let hidden_store f (t : A.expr) =
+  let rec below (t : A.expr) = match t.desc with
+    | A.Tuple xs | A.List xs -> List.iter below xs
+    | A.Starred x -> below x
+    | A.Attribute (c, x) when copies f c <> [] ->
+      let n = Made.written_name (Option.value (W.dotted_name c) ~default:"a class") in
+      error t.loc "setting %s.%s so is not supported yet: %s is one of several bases of a class (write %s.%s = ...)" n x n n x
+    | _ -> () in
+  below t
 
-let rec stmt f ~inside (s : A.stmt) : A.stmt =
+let rec stmt f ~inside (s : A.stmt) : A.stmt list =
+  match s.s with
+  | A.AugAssign (({ desc = A.Attribute _; _ } as t), _, _) when stored f t <> [] ->
+    let far (e : A.expr) = { e with loc = A.copied 100 e.loc } in
+    [ stmt1 f ~inside s; { A.sloc = A.copied 100 s.sloc; s = A.Assign (List.map far (stored f t), far t) } ]
+  | _ -> [ stmt1 f ~inside s ]
+
+(* ([s] itself, one statement) *)
+and stmt1 f ~inside (s : A.stmt) : A.stmt =
   let x = expr f ~inside in
-  let o = Option.map x and b = List.map (stmt f ~inside) in
-  let hint = Option.map (fun (h : A.expr) -> if names_copied f h then any h.loc else h) in
+  let o = Option.map x and b = List.concat_map (stmt f ~inside) in
+  let hint = Option.map (fun (h : A.expr) -> if not f.hints && names_copied f h then any h.loc else h) in
   let d = match s.s with
     | A.FunctionDef g ->
       let arg (a : A.arg) = { a with annotation = hint a.annotation } in
@@ -160,11 +199,13 @@ let rec stmt f ~inside (s : A.stmt) : A.stmt =
                                        defaults = List.map x a.defaults; kw_defaults = List.map o a.kw_defaults } }
     | A.ClassDef c -> A.ClassDef { c with cbody = b c.cbody }
     | A.Return v -> A.Return (o v)
-    | A.Delete ts -> List.iter (stored f) ts; A.Delete (List.map x ts)
-    | A.Assign (ts, v) -> List.iter (stored f) ts; A.Assign (List.map x ts, x v)
-    | A.AugAssign (t, op, v) -> stored f t; A.AugAssign (x t, op, x v)
-    | A.AnnAssign (t, a, v, simple) -> stored f t; A.AnnAssign (t, Option.get (hint (Some a)), o v, simple)
-    | A.For (t, it, body, orelse) -> A.For (x t, x it, b body, b orelse)
+    | A.Delete ts -> List.iter (hidden_store f) ts; A.Delete (List.map x ts)
+    | A.Assign (ts, v) ->
+      List.iter (fun (t : A.expr) -> match t.desc with A.Tuple _ | A.List _ -> hidden_store f t | _ -> ()) ts;
+      A.Assign (List.concat_map (fun t -> x t :: stored f t) ts, x v)
+    | A.AugAssign (t, op, v) -> A.AugAssign (x t, op, x v)
+    | A.AnnAssign (t, a, v, simple) -> hidden_store f t; A.AnnAssign (t, Option.get (hint (Some a)), o v, simple)
+    | A.For (t, it, body, orelse) -> hidden_store f t; A.For (x t, x it, b body, b orelse)
     | A.While (c, body, orelse) -> A.While (x c, b body, b orelse)
     | A.If (c, body, orelse) -> A.If (x c, b body, b orelse)
     | A.With (items, body) -> A.With (List.map (fun (w : A.withitem) -> { w with context_expr = x w.context_expr }) items, b body)
@@ -194,9 +235,13 @@ let no_super_def loc =
 let objects_own = [ "__init__"; "__new__"; "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__"; "__hash__"; "__repr__"; "__str__"; "__format__";
                     "__getattribute__"; "__setattr__"; "__delattr__"; "__dir__"; "__reduce__"; "__reduce_ex__"; "__sizeof__"; "__init_subclass__"; "__class__" ]
 
-(* A class's body with the calls of super() that [there] finds nothing for replaced *)
-let without_super ~there ~used (body : A.stmt list) =
+(* A class's body with the calls of super() that [there] finds nothing for replaced, and what a method reads of its object that [has] does not
+   know, a class below having it: asked by its name when it runs *)
+let alone ~there ~has ~used (body : A.stmt list) =
+  let me = ref "" in
   let rec x (e : A.expr) : A.expr = match e.desc with
+    | A.Attribute (({ desc = A.Name n; _ } as o), a) when n = !me && not (has a) ->
+      { e with desc = A.Call ({ e with desc = A.Name "getattr" }, [ o; { e with desc = A.Constant (A.Str a) } ], []) }
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when not (there m) ->
       used := true;
       { e with desc = A.Call ({ e with desc = A.Name no_super }, [ { e with desc = A.Constant (A.Str m) } ], []) }
@@ -213,14 +258,29 @@ let without_super ~there ~used (body : A.stmt list) =
     | A.If (c, a, b) -> { s with s = A.If (x c, a, b) }
     | A.With (items, b) -> { s with s = A.With (List.map (fun (w : A.withitem) -> { w with context_expr = x w.context_expr }) items, b) }
     | A.Assert (c, m) -> { s with s = A.Assert (x c, Option.map x m) }
+    | A.Raise (e, c) -> { s with s = A.Raise (Option.map x e, Option.map x c) }
+    | A.Match (v, cases) -> { s with s = A.Match (x v, List.map (fun (c : A.match_case) -> { c with guard = Option.map x c.guard }) cases) }
+    | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map st f.body } }
     | _ -> s in
-  List.map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map st f.body } } | _ -> s) body
+  List.map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f ->
+        let level = List.exists (fun (d : A.expr) -> match d.desc with A.Name ("classmethod" | "staticmethod") -> true | _ -> false) f.decorators in
+        me := (match f.fargs.posonlyargs @ f.fargs.args with a :: _ when not level -> a.name | _ -> "");
+        { s with s = A.FunctionDef { f with body = List.map st f.body } }
+      | _ -> s) body
 
 let enums = [ "Enum"; "IntEnum"; "StrEnum"; "ReprEnum"; "Flag"; "IntFlag" ]
 
 let is_protocol (c : A.classdef) = List.exists (fun (b : A.expr) -> match b.desc with
     | A.Name "Protocol" | A.Subscript ({ desc = A.Name "Protocol"; _ }, _) -> true
     | _ -> false) c.bases
+
+(* The attributes that a target sets *)
+let rec field_of sets (t : A.expr) = match t.desc with
+  | A.Attribute (_, x) -> Hashtbl.replace sets x ()
+  | A.Tuple xs | A.List xs -> List.iter (field_of sets) xs
+  | A.Starred x -> field_of sets x
+  | _ -> ()
 
 let base_name (b : A.expr) = match b.desc with A.Name n -> Some n | _ -> None
 
@@ -254,15 +314,40 @@ let imports ~absolute ~md f of_modules (body : A.stmt list) =
                export (md, own) names;
                List.map2 (fun k n -> { a with A.aname = k; asname = (if k = n then None else Some n) }) ks names) als in
          if more = [] then s else { s with s = A.ImportFrom (m, als @ more, level) })
+    | A.FunctionDef g -> { s with s = A.FunctionDef { g with body = List.map stmt g.body } }
+    | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
     | _ -> W.map_blocks (List.map stmt) s in
   List.map stmt body
 
-let module_ ~md ~absolute (m : A.module_) : A.module_ =
-  let several = List.exists (fun (s : A.stmt) -> match s.s with A.ClassDef c -> List.length c.bases > 1 | _ -> false) m.body in
+let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
+  let several = dynamic && List.exists (fun (s : A.stmt) -> match s.s with A.ClassDef c -> List.length c.bases > 1 | _ -> false) m.body in
   if not several && Hashtbl.length exported = 0 then m
   else begin
     let of_modules = Hashtbl.create 16 in
-    let f = { classes = Hashtbl.create 32; copies = Hashtbl.create 8; of_module = Hashtbl.find_opt of_modules } in
+    let classes = Hashtbl.create 32 in
+    let rec of_class n m = match Hashtbl.find_opt classes n with
+      | None -> false
+      | Some k ->
+        (match List.find_map (fun (t : A.stmt) -> match t.s with A.FunctionDef g when g.fname = m -> Some g | _ -> None) k.c.cbody with
+         | Some g -> List.exists (fun (d : A.expr) -> match d.desc with A.Name ("classmethod" | "staticmethod") -> true | _ -> false) g.decorators
+         | None -> List.exists (fun b -> of_class b m) k.bases) in
+    let f = { classes; copies = Hashtbl.create 8; of_module = Hashtbl.find_opt of_modules; own_unions = Hashtbl.create 4; hints = not dynamic; of_class } in
+    (* the attributes that the module sets of anything: a class's may have another value by the time that the copy is made *)
+    let set = Hashtbl.create 16 and by_name = ref false in
+    let is_setattr (e : A.expr) = match e.desc with A.Name "setattr" | A.Attribute (_, "__setattr__") -> true | _ -> false in
+    let targets = field_of set in
+    let own_getattr = (List.exists (fun (s : A.stmt) -> W.def_name s = Some "getattr") m.body) in
+    let rec stores (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter targets ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> targets t
+       | _ -> ());
+      if List.exists (W.exists_expr is_setattr) (W.own_exprs s) then by_name := true;
+      match s.s with
+      | A.FunctionDef g -> List.iter stores g.body
+      | A.ClassDef c -> List.iter stores c.cbody
+      | _ -> List.iter (List.iter stores) (W.blocks s) in
+    List.iter stores m.body;
     let m = { A.body = imports ~absolute ~md f of_modules m.body } in
     let find n = Hashtbl.find_opt f.classes n in
     (* the bases that count: no object, nor a Protocol, whose methods have no bodies *)
@@ -284,7 +369,7 @@ let module_ ~md ~absolute (m : A.module_) : A.module_ =
           error b.loc "a class of another module by its module's name, as one of several bases, is not supported yet (docs/design/multiple-inheritance.md)"
         | None -> error b.loc "a base with type arguments beside another base is not supported yet (docs/design/multiple-inheritance.md)" in
       Hashtbl.replace f.classes c.cname { c; at = s.sloc; bases = List.filter_map base_name bases };
-      if List.length bases < 2 then [ s ]
+      if List.length bases < 2 || not dynamic then [ s ]
       else if c.keywords <> [] then [ s ]
       else if List.for_all (fun b -> base_name b = None || Option.bind (base_name b) find = None) bases && List.exists (is_enum f.of_module) bases then [ s ]
       else begin
@@ -302,7 +387,7 @@ let module_ ~md ~absolute (m : A.module_) : A.module_ =
             | None ->
               let b = List.find_opt (fun b -> base_name b = Some n) bases in
               error (match b with Some b -> b.loc | None -> s.sloc)
-                "%s is of another module, and not the last of several bases: not supported yet (docs/design/multiple-inheritance.md)" (Made.written_name n)
+                "%s is no class that this module defines, and not the last of several bases: not supported yet (docs/design/multiple-inheritance.md)" (Made.written_name n)
             | Some k ->
               let is_plain (d : A.expr) = match d.desc with
                 | A.Name ("dataclass" | "final" | "total_ordering") | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true
@@ -331,13 +416,21 @@ let module_ ~md ~absolute (m : A.module_) : A.module_ =
             let was = Option.get (find n) in
             Hashtbl.replace insides full own;
             (* a value made when the class is, a list or a call, is the one that the class has *)
+            let is_held (v : A.expr) x = !by_name || Hashtbl.mem set x || (match v.desc with
+                | A.List _ | A.Dict _ | A.Set _ | A.Call _ | A.ListComp _ | A.DictComp _ | A.SetComp _ | A.Name _ | A.Attribute _ -> true
+                | _ -> false) in
             let cbody = List.map (fun (t : A.stmt) -> match t.s with
-                | A.Assign ([ { desc = A.Name x; _ } ], ({ desc = A.List _ | A.Dict _ | A.Set _ | A.Call _ | A.ListComp _ | A.DictComp _ | A.SetComp _ | A.Name _ | A.Attribute _; _ } as v))
-                  when not (List.exists (fun (d : A.expr) -> match d.desc with A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) was.c.cdecorators) ->
+                | A.Assign ([ { desc = A.Name x; _ } ], v)
+                  when is_held v x && not (List.exists (fun (d : A.expr) -> match d.desc with A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) was.c.cdecorators) ->
                   { t with s = A.Assign ([ A.mk (A.Name x) v.loc ], { v with desc = A.Attribute ({ v with desc = A.Name n }, x) }) }
                 | _ -> t) was.c.cbody in
             let cbody = Decorate.copy_body k cbody in
-            copy rest @ [ { A.sloc = A.copied (101 + List.length rest) s.sloc; s = A.ClassDef { was.c with cname = full; bases = below; cbody } } ] in
+            let place = 101 + (2 * List.length rest) in
+            if place + 1 >= A.first_constant_copy then error s.sloc "a class with so many base classes is not supported yet";
+            let at = A.copied place s.sloc and after = A.copied (place + 1) s.sloc in
+            let e d = A.mk d after in
+            let note = { A.sloc = after; s = A.Expr (e (A.Call (e (A.Name noted), [ e (A.Name n); e (A.Name full) ], []))) } in
+            copy rest @ [ { A.sloc = at; s = A.ClassDef { was.c with cname = full; bases = below; cbody } }; note ] in
         let first = match made with (_, full, _) :: _ -> full | [] -> Option.get last in
         copy made @ [ { s with s = A.ClassDef { c with bases = base first :: left } } ]
       end in
@@ -345,17 +438,41 @@ let module_ ~md ~absolute (m : A.module_) : A.module_ =
     if Hashtbl.length f.copies = 0 && Hashtbl.length exported = 0 then { A.body = body }
     else
       let () = Hashtbl.iter (fun n ks -> if Hashtbl.mem f.classes n then export (md, n) ks) f.copies in
+      let rec names_one (e : A.expr) = match e.desc with
+        | A.BinOp (a, A.BitOr, b) -> names_one a || names_one b
+        | A.Name n when Hashtbl.mem f.own_unions n -> true
+        | _ -> copies f e <> [] in
+      List.iter (fun (s : A.stmt) -> match s.s with
+          | A.Assign ([ { desc = A.Name t; _ } ], ({ desc = A.BinOp (_, A.BitOr, _); _ } as v)) | A.AnnAssign ({ desc = A.Name t; _ }, _, Some ({ desc = A.BinOp (_, A.BitOr, _); _ } as v), _)
+            when names_one v -> Hashtbl.replace f.own_unions t v; export_union (md, t)
+          | _ -> ()) body;
       let used = ref false in
       let body = List.map (fun (s : A.stmt) -> match s.s with
           | A.ClassDef c when copies_of f c.cname <> [] ->
             let above = List.tl (order c.cname) in
             let binds m (k : known) = List.exists (fun (t : A.stmt) -> W.def_name t = Some m || Hashtbl.mem (W.assigned_names [ t ]) m) k.c.cbody in
             let there m = List.mem m objects_own || List.exists (fun n -> match find n with None -> true | Some k -> binds m k) above in
-            { s with s = A.ClassDef { c with cbody = without_super ~there ~used c.cbody } }
+            (* (what any of its methods sets is there) *)
+            let line = List.filter_map find (c.cname :: above) in
+            let known_whole = List.length line = List.length above + 1 in
+            let sets = Hashtbl.create 16 in
+            let rec fields (t : A.stmt) =
+              (match t.s with
+               | A.Assign (ts, _) -> List.iter (field_of sets) ts
+               | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> field_of sets t
+               | A.With (items, _) -> List.iter (fun (w : A.withitem) -> Option.iter (field_of sets) w.optional_vars) items
+               | A.FunctionDef g -> List.iter fields g.body
+               | _ -> ());
+              List.iter (List.iter fields) (W.blocks t) in
+            List.iter (fun (k : known) -> List.iter fields k.c.cbody) line;
+            let asks = List.exists (fun k -> binds "__getattr__" k || binds "__getattribute__" k) line in
+            let has a = not known_whole || asks || own_getattr || String.starts_with ~prefix:"__" a || Hashtbl.mem sets a
+                        || List.exists (binds a) line in
+            { s with s = A.ClassDef { c with cbody = alone ~there ~has ~used c.cbody } }
           | _ -> s) body in
       let first = match body with s :: _ -> s.sloc | [] -> A.no_loc in
       let body = if !used then no_super_def (A.copied 100 first) :: body else body in
-      { A.body = List.map (fun (s : A.stmt) ->
+      { A.body = List.concat_map (fun (s : A.stmt) ->
             let inside = match s.s with A.ClassDef c -> Option.value (Hashtbl.find_opt insides c.cname) ~default:[] | _ -> [] in
             stmt f ~inside s) body }
   end
