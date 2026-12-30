@@ -151,6 +151,7 @@ type state = {
   class_names : (string * string, unit) Hashtbl.t;   (** the classes of the modules' tops: a module's C++ name, the class's *)
   named : (string, key) Hashtbl.t;   (** a field's or class attribute's places, by its name *)
   methods_named : (string, int) Hashtbl.t;
+  sides : (string * A.loc, bool) Hashtbl.t;   (** the first statements of the sides of an `if` that some copy of a function has settled (settled): whether one comes there *)
   mutable cur : int;   (** the function being looked at *)
   mutable steps : int;
 }
@@ -1431,6 +1432,45 @@ and cond ctx (c : A.expr) : (string * (atom -> bool)) list * (string * (atom -> 
      | _ -> ([], []))
   | _ -> ([], [])
 
+(* What a method always answers: `return True` or `return False` is all its body *)
+and answer m =
+  let f = fn_of m in
+  match f.body with
+  | Def d when f.kind = Plain && not (f.gen || f.is_async || f.ext) ->
+    (match List.filter (fun (x : A.stmt) -> match x.s with A.Expr { desc = A.Constant (A.Str _); _ } -> false | _ -> true) d.body with
+     | [ { s = A.Return (Some { desc = A.Constant (A.Bool b); _ }); _ } ] -> Some b
+     | _ -> None)
+  | _ -> None
+
+(* `x.is_point()`, a method that each class answers with a constant: what the condition is for the objects x holds, true or false or either,
+   and nothing before x holds one. None: another condition, or not known. (What is found grows with the set of x.) *)
+and settled ctx (c : A.expr) : bool list option =
+  match c.desc with
+  | A.UnaryOp (A.Not, x) -> Option.map (List.map not) (settled ctx x)
+  | A.Call ({ desc = A.Attribute (o, n); _ }, [], []) when not (special n) && List.exists (fun m -> answer m <> None) (Hashtbl.find_all (s ()).methods_named n) ->
+    (match eval ctx o with
+     | Top -> None
+     | Of os ->
+       let answers = List.map (function
+           | None_ -> Some []   (* (an AttributeError) *)
+           | Obj _ as a ->
+             (match attribute (one a) n with
+              | Of ms when S.for_all (function Bound (_, _, m) -> answer m <> None | _ -> false) ms ->
+                Some (List.filter_map (function Bound (_, _, m) -> answer m | _ -> None) (S.elements ms))
+              | _ -> None)
+           | _ -> None) (S.elements os) in
+       if List.mem None answers then None else Some (List.sort_uniq compare (List.concat (List.filter_map Fun.id answers))))
+  | _ -> None
+
+(* Whether a side of an `if` is looked at; the first of its statements says so for never_runs *)
+and side ctx (live : bool) (body : A.stmt list) =
+  (match body with
+   | [] -> ()
+   | st :: _ ->
+     let t = (s ()).sides and k = ((fn_of ctx.f).u.cname, st.sloc) in
+     if live || not (Hashtbl.mem t k) then Hashtbl.replace t k live);
+  live
+
 (* isinstance with [t]: the values that surely are instances, and those that may be. An object of a class that
    is not followed, or with a base outside the program, may be one of anything. *)
 and instance_of ctx (t : A.expr) : ((atom -> bool) * (atom -> bool)) option =
@@ -1806,7 +1846,21 @@ and leaves (body : A.stmt list) =
       | _ -> false)
 
 and stmts ctx (b : A.stmt list) =
-  ignore (List.fold_left (fun ctx (st : A.stmt) ->
+  match b with
+  | [] -> ()
+  | st :: rest ->
+      let after = stmt_then ctx st in
+      (* (`if x.is_point(): return ...`, where every x is one: nothing comes past it) *)
+      let on = match st.s with
+        | A.If (c, a, b) when rest <> [] && leaves a <> leaves b ->
+          (match settled ctx c with
+           | Some answers -> side ctx (List.mem (leaves b) answers) rest
+           | None -> side ctx true rest)
+        | _ -> true in
+      if on then stmts after rest
+
+(* A statement; what is known past it *)
+and stmt_then ctx (st : A.stmt) =
       (* (what a test said of a name holds up to the statement that assigns it: in a statement with bodies, the
          assignment may come before a use, in a round of a loop) *)
       let bound = lazy (binds [ st ]) in
@@ -1827,7 +1881,7 @@ and stmts ctx (b : A.stmt list) =
             when not (special a) && narrowable ctx n && not (Hashtbl.mem (Lazy.force bound) n) -> [ (n, fun a -> a <> None_) ]
           | _ -> [] in
         under_ ctx (object_of e)
-      | _ -> ctx) ctx b)
+      | _ -> ctx
 
 (* What a statement beside a class gives the variable that Dynamic has made of an attribute of the body (Dynamic.class_attrs and, for a
    method under a decorator in an Enum, Dynamic.enums): the class and its objects have it as the attribute *)
@@ -1899,7 +1953,13 @@ and stmt ctx (st : A.stmt) =
              | _ -> none) (S.elements rest)) in
          assign ctx t (joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else binop op (Of rest) r); own ]))
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
-    | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
+    | A.If (c, a, b) ->
+      ignore (ev c);
+      let yes, no = cond ctx c in
+      let on answer body = match settled ctx c with Some answers -> side ctx (List.mem answer answers) body | None -> side ctx true body in
+      if on true a then stmts (under_ ctx yes) a;
+      if on false b then stmts (under_ ctx no) b
+    | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) ->
       note_target ctx t; assign ctx t (items (ev it)); stmts ctx a; stmts ctx b
     | A.With (its, b) ->
@@ -2299,7 +2359,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; targets = Hashtbl.create 16; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; spread = Hashtbl.create 8; replaced = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
-            named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
+            named = Hashtbl.create 64; methods_named = Hashtbl.create 64; sides = Hashtbl.create 16; cur = -1; steps = 0 } in
   st := Some s;
   List.iter (fun (u : unit_in) ->
       Hashtbl.replace s.units u.py u; Hashtbl.replace s.by_cname u.cname u;
@@ -2788,6 +2848,17 @@ let never_runs s cname loc =
               Hashtbl.replace table k ((not f.reached) && Option.value (Hashtbl.find_opt table k) ~default:true)) d.body
         | _ -> ()
       done;
+      (* (and the sides of an `if` that no object comes to) *)
+      if Hashtbl.fold (fun _ live any -> any || not live) s.sides false then
+        for id = 0 to s.nfns - 1 do
+          let f = s.fns.(id) in
+          let rec block (b : A.stmt list) = match b with
+            | [] -> ()
+            | st :: rest when Hashtbl.find_opt s.sides (f.u.cname, st.sloc) = Some false ->
+              ignore rest; exprs_in (fun (e : A.expr) -> Hashtbl.replace table (f.u.cname, e.loc) true) b
+            | st :: rest -> (match st.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter block (W.blocks st)); block rest in
+          match f.body with Def d when f.reached && not f.u.std -> block d.body | _ -> ()
+        done;
       idle := Some (s, table);
       table in
   Option.value (Hashtbl.find_opt table (cname, loc)) ~default:false
@@ -2829,6 +2900,9 @@ let () = if convert then begin
           | _ -> None))
   end
 
+let () = if convert then Types.never_comes := (fun cname loc -> !solved && (match !full_state with
+    | Some s -> not (Hashtbl.mem s.values (cname, loc)) && never_runs s cname loc
+    | None -> false))
 let () = if convert then Types.proved_why := (fun cname loc -> match !full_state with
     | None -> "not solved"
     | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
@@ -3202,7 +3276,7 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
       let rec expr (x : Hir.expr) =
         (match x.e with
          (* (an operand of its arithmetic is boxed in the tree alone: Lexpr.number_operation) *)
-         | Hir.Call (Hir.Builtin { bk = Hir.AnyBox; _ }, [ y ], _) when not (Types.num_union y.ty) -> Option.iter (count boxed) (key y)
+         | Hir.Call (Hir.Builtin { bk = Hir.AnyBox; _ }, [ y ], _) when y.ty = Hir.TInt || y.ty = Hir.TFloat || not (Types.number_or_none y.ty) -> Option.iter (count boxed) (key y)
          | _ -> ());
         Option.iter (count uses) (key x);
         List.iter expr (Hir.children x) in

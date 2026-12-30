@@ -2016,6 +2016,8 @@ let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> fal
 (* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
    of its name as the variable of a for or among a tuple's targets. None: another value, or not known *)
 let target_objects : (string -> A.loc -> ((string * string) list * bool) option) ref = ref (fun _ _ -> None)
+(* Whether nothing comes to the expression at a place of a module: the side of `if x.is_point():` for what x never is *)
+let never_comes : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
@@ -2074,6 +2076,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
      | None ->
        suspect ();
        error loc "an Any value where only %s was seen" (ty_name target))
+  (* (an object of another class than the one that the solver found, where it found that nothing comes: read as that one, with the test) *)
+  | (TClass _ | TOptional (TClass _)), _
+    when (match e.ty with TClass _ -> true | _ -> false) && !into_hinted <> Hinted && (mixed_now () || dynamic_now ()) && unboxable e.ty = None
+         && not (assignable ~target e.ty) && !never_comes !cur_mod e.loc -> expect_ty loc ~target (to_any loc e)
   (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
      it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
