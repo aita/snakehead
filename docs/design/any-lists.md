@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a study with a prototype, for 0.5** (2026-12-30). Nothing here is decided. The prototype is on the branch `claude/05-any-lists` alone.
+**Status: built in part** (2026-12-30), for 0.5: the built-ins and the VM's step of a `for` (parts 1 of "Order of work"). The rest is a study and a design. The figures of
+the study are from prototypes, of which the one of the quick ways is not in the tree (commit 127d8dd3 has it).
 
 A `list[Any]` often holds ints alone, or floats, or strs. What does it cost that nobody says so, and which way of knowing it is worth its price?
 Measured on a shared 4-CPU virtual machine (clang 18, `--release`): figures move by some 10% between runs. Sources: `bench/any_lists/`.
@@ -124,7 +125,7 @@ What keeps CPython's behaviour and gains more, in this order:
 3. A loop written twice, the test before it, for lists that are shown: at most what "typed" gains over "`Any`" in the table, 1.2 to 1.8 times, and less by the tests.
 4. Another form of storage: nothing for the VM, whose `Any` has 8 bytes.
 
-## The prototype
+## The first prototype
 
 1. `twin.ml`: a local declared `unbound` had kept each function with `t = 0; for x in xs: t += x` from having a quick way at all. It has one now; the local has
    no value until the loop is known to have given it one.
@@ -140,12 +141,74 @@ them (`bench/any_lists/loading/changing.py`, the JIT off and from 1, 30 and 1,00
 **What is wrong with it.** A way that leaves begins again from the function's start. A list of 999 ints and a float costs 3.1 ns an item where it was 1.7, one with a big int at
 its end 5.5 where it was 1.9. The ordinary loop has to go on at the round where the way stopped, as [quick-loops.md](quick-loops.md)'s does. And a long `sum()` asks for no interrupt.
 
-## Proposed
+## The built-ins, as built
 
-The test at each item, further: no write costs more, no memory, no new state for threads, and nothing to forget.
+Items of one kind are gone through at once, and what another value's `==` or `<` has to answer goes the general way from that item on. So there is one rule for each, and no
+test of the whole list first: `same_plain` (1, 0, or not told), `first_like` (the first item that is x, or not told) and `first_apart` (of two lists), in `runtime/src/dynamic.cpp`
+and `runtime/vm/dynamic.inc`. `in`, `index`, `count`, `remove` and `==` are loops over them, which read the list's length again after each `==` of the program's. The VM's
+`sorted` and `sort` read the keys out where they are ints, strs or floats alone, as the C++ runtime did (`detail::sort_plain`, `listsort.hpp`).
 
-1. The built-ins and the JIT's step (3 to 5 above): small, both engines, up to 17 times. `sorted`, `index`, `count`, `in` and `join` are to be measured next.
-2. Quick ways as in the prototype, that hand over at the round where they stop; then stores into the list (`xs[i] = v`, `append`), which have none yet
-   and are the largest gap left (3.5 and 2 times).
-3. The same tests in `typed_loops.ml` for the VM only if 1 leaves something to gain there.
-4. No summary, as a set of kinds neither. No packed form now: worth another look for programs with lists of millions of numbers, where it halves the memory and a loop is some 3 times as fast.
+Nanoseconds an item, lists of 1,000:
+
+| | C++ before | C++ | VM+JIT before | VM+JIT | CPython 3.14 |
+|---|---:|---:|---:|---:|---:|
+| `sum`, ints | 14.2 | 0.9 | 21.6 | 0.9 | 4.1 |
+| `max`, floats | 11.8 | 1.4 | 21 | 1.1 | 9.9 |
+| `max`, strs | 15.8 | 4.5 | 24 | 7.3 | 13.7 |
+| `sorted`, ints | 9.1 | 9.4 | 172 | 23 | 39 |
+| `sorted`, floats | 27 | 26 | 164 | 38 | 39 |
+| `sorted`, strs | 81 | 59 | 331 | 133 | 84 |
+| `x in xs`, ints | 0.7 | 0.7 | 11.2 | 0.6 | 7.7 |
+| `x in xs`, strs | 17.9 | 0.8 | 18.4 | 5.3 | 7.1 |
+| `count`, ints | 3.2 | 0.7 | 12.6 | 0.6 | 7.4 |
+| `index`, strs | 18.1 | 3.6 | 22.8 | 7.7 | 9.4 |
+| `xs == ys`, ints | 5.3 | 3.8 | 27.8 | 2.8 | 2.9 |
+| `",".join(xs)` | 12.6 | 8.3 | 16.7 | 13.8 | 9.6 |
+
+Still slower than CPython: `list(map(abs, xs))` (50 in C++ and 85 in the VM, CPython 14), `zip` (29 and 50, CPython 25), `list(reversed(xs))` (7.7 and 11, CPython 3.6),
+`join` and `sorted` of strs in the VM.
+
+`tests/list_builtins_random_test.py` compares both engines with CPython: lists of one kind, and nearly, with nan, big ints, bools, enums' members, objects whose `==` answers anything,
+raises, or takes items out of the list. It found three differences that were there before: `sum()` is in three stages, ints, floats and others, and never goes back to one; `index(x, a, b)`
+finds its end once; `join`'s error names the type of the item itself.
+
+## The quick ways that go on where they stop: the design
+
+In front of an ordinary loop, as [quick-loops.md](quick-loops.md)'s copy, and with the evaluator of [quick-functions.md](quick-functions.md) (`twin.ml`):
+
+```cpp
+std::int64_t i_1 = 0;
+for (; i_1 < py::dyn::quick_size(xs); ) {  SNK_GC_POLL(9);
+    bool more_1 = false;
+    more_1 = @quick;     // to the end of a block of rounds, from i_1: ints; else floats; else any numbers. It writes t and i_1 at the end of its rounds
+    t = Any(t);          // where Shadow keeps it in its root
+    if (!more_1)
+        break;
+}
+for (Any x : xs.from(i_1)) { ... }     // the loop as it is, from the round where that stopped
+```
+
+1. **A round is done whole or not at all.** What a round gives the loop's names is written after its last test, so where it leaves the ordinary loop does that round from its start.
+   A `break` in the body sets the place behind the last item. An early end is never wrong.
+2. **Where.** A loop of a function that has no quick way as a whole (`Twin.expressions`), the outermost that can have one; not again inside of one that has. A `for` over a list whose variable is
+   the loop's own, and `range()` (at the place where `Quick.copy` is called, `lstmt.ml`).
+3. **Names that a round changes** begin as what they are: read from the function's variable by a test (`quick_small`) for the ints' way, or carried as an `Any`; one whose rounds give
+   an int whatever the items are (`n += 1`) is an int in each way. An `Any` that is a float after the first round costs 0.06 ns an item against a double. A name that is not
+   bound yet is an `Any` of that word, on which each operation leaves.
+4. **Stores**: `xs[i] = v`, `xs[i] += v` and `xs.append(v)`, for lists of `Any`s and typed ones. The tests (in range, neither lent nor by reference: `list::changing`) come
+   with the others; the store is the list's own (`store_element`, `append`), after the last test, in the program's order. In a round with a store: no read of a list or a length after it in the
+   round (No), and nothing of what lists hold is moved before the loop (`before_rounds`), as two names may be one list. An append may ask for memory: the collector's step is at the block's
+   safe point.
+5. **Not** in a program with threads, a build for size, or with ints that wrap, as the other quick ways.
+
+What the prototype says it gives: ints 2.2 to 1.1 ns an item, floats 2.5 to 0.7. A test for ints that keeps the tagged word (type and low bit in one test) took 0.77 where `quick_small` took 1.06.
+Tests to write: `bench/any_lists/random_loops.py` as a random test, with lists of one kind but for an item at any place, `break`, `continue`, stores through two names of one list, and a list that the loop
+itself appends to; `near.py` must not be slower than without.
+
+## Order of work
+
+1. **Built**: the built-ins, and the JIT's step of a `for` over a list that has no known type.
+2. The quick ways above, for loops that add up; then stores and `append`.
+3. The VM's loops, if anything is left to gain there.
+
+No summary, as a set of kinds neither, and no packed form for now: worth another look for programs with lists of millions of numbers, where it halves the memory and a loop is some 3 times as fast.

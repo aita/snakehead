@@ -7194,9 +7194,16 @@ bool sum_plain(const ListObject<Any>* of, const Any& start, Any& out)
     if (p == end)
         return false;
     if (std::int64_t t; p->type() == &int_type && quick_small(start, t)) {
-        for (std::int64_t v; p != end; ++p)
-            if (!quick_small(*p, v) || !snakehead::quick_add(t, v, t)) [[unlikely]]
+        for (std::int64_t v; p != end; ++p) {
+            if (!quick_small(*p, v)) [[unlikely]]
                 return false;
+#if SNAKEHEAD_BIGINT
+            if (!snakehead::quick_add(t, v, t)) [[unlikely]]
+                return false;
+#else   // (ints that wrap)
+            t = (Int(t) + Int(v)).value();
+#endif
+        }
         out = Any::of_int(Int(t));
         return true;
     }

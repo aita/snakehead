@@ -66,7 +66,6 @@ type env = {
 type st = {
   fx : fctx;
   mine : module_;
-  ints : bool;   (* every number that is not known is taken as a small int *)
   floats : bool;   (* two Anys that are added are floats, or one of them; else of any kind *)
   reals : bool;   (* ... or neither, where only the sum's value matters: Real *)
   global : expr -> C.expr option;
@@ -75,7 +74,6 @@ type st = {
   mutable total : int;
   mutable depth : int;
   mutable ends : int;   (* the ways that come to an end *)
-  mutable unbound : int list;   (* dynamic code's locals declared as having no value: a loop that may do no round gives them none *)
   mutable worth : bool;   (* it saves something: an operation on an Any, a call *)
   mutable numbers : bool;   (* arithmetic on two Anys *)
   mutable makes : bool;
@@ -326,12 +324,6 @@ let rec arith st env (op : A.binop) (a : value) (b : value) k =
     st.numbers <- true;
     float_given st env "real" (id "snakehead::dyn::quick_float") [ y ] (fun env v ->
         as_double st (learn env y v) (Num x) (fun env x -> match v with Flo q -> float_of st env "real" (C.Bin (sign op, x, q)) k | _ -> raise No))
-  | (A.Add | A.Sub | A.Mult), (Dyn _ | Num _), (Dyn _ | Num _) when st.ints ->
-    st.numbers <- true;
-    let int env v next = match v with
-      | Dyn c -> int_given st env "n" (id "snakehead::dyn::quick_small") [ c ] (fun env v -> next (learn env c v) v)
-      | v -> next env v in
-    int env a (fun env a -> int env b (fun env b -> arith st env op a b k))
   | (A.Add | A.Sub | A.Mult), (Dyn _ | Num _), (Dyn _ | Num _) ->
     st.numbers <- true;
     any_given st env "sum" (id ("snakehead::dyn::" ^ verb op)) [ any st env a; any st env b ] k
@@ -893,10 +885,6 @@ and run st env (body : stmt list) : C.stmt list =
     | Pass | SuperInit -> go env
     | Return None -> env.ret env Nil
     | Return (Some x) -> eval st env x env.ret
-    (* (a local before its first assignment: a read of it here finds no value, and there is no quick way) *)
-    | Assign (v, { e = Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _); _ }) when not (v.boxed || v.vglobal <> None || v.vforward <> None) ->
-      st.unbound <- v.vid :: st.unbound;
-      go { env with vars = List.remove_assoc v.vid env.vars }
     | Assign (v, x) -> eval st env x (fun env value -> assign env v value go)
     | AugLocal (v, op, x) ->
       let old = match List.assoc_opt v.vid env.vars with Some old -> old | None -> raise No in
@@ -1011,7 +999,6 @@ and loop st env ~var ?test:while_ body go head element =
           | Some (Boo c) when not anys || v.vty = TBool -> Some ("bool", c, `Boo)
           | Some value when v.vty = TAny -> Some ("snakehead::Any", any st env value, `Dyn)
           | Some _ -> raise No
-          | None when List.mem v.vid st.unbound -> None
           | None -> (match v.vty with
               | TInt -> Some ("std::int64_t", id "0", `Num)
               | TFloat -> Some ("double", id "0.0", `Flo)
@@ -1085,10 +1072,10 @@ let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt l
 let allowed () = !Quick.enabled && !Syntax.Int_mode.bigint && not (!Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace)
 
 (* How numbers are taken: their values as doubles, whatever they are; floats; any *)
-type kinds = Reals | Floats | Ints | Any_numbers
+type kinds = Reals | Floats | Any_numbers
 
 let state fx (m : module_) ~global ~outer ~most ~kinds ~counted =
-  { fx; mine = m; floats = (kinds = Reals || kinds = Floats); ints = (kinds = Ints); reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; unbound = []; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
+  { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
 
 let around ?self ~counted ret =
   { self; vars = []; heap = []; doubles = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
@@ -1101,7 +1088,7 @@ let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
     | None -> one Floats
     | first -> first in
   let ways = match first with
-    | Some (st, _) as first when st.numbers -> [ (if Sys.getenv_opt "TWIN_INTS" = Some "0" then None else one Ints); first; one Any_numbers ]
+    | Some (st, _) as first when st.numbers -> [ first; one Any_numbers ]
     | Some _ as first -> [ first ]
     | None -> [ one Any_numbers ] in
   match List.filter_map Fun.id ways with
