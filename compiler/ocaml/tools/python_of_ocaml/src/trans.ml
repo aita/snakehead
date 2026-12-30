@@ -447,12 +447,48 @@ let comparer_list : string list ref = ref []
 
 (* the comparisons a functor's argument module gave, made once, before the module's code *)
 let functor_defs : block list ref = ref []
+(* ... and those of another module's functors, in the module being written *)
+let functor_compares : (functor_app * string) list ref = ref []
+
+let generic_var t = match T.get_desc t with T.Tvar _ -> T.get_level t = Btype.generic_level | _ -> false
+
+(* what each variable of the scheme [s] is in its instance [i] *)
+let rec matches acc s i =
+  if generic_var s then (if List.exists (fun (v, _) -> T.get_id v = T.get_id s) !acc then () else acc := (s, i) :: !acc)
+  else match desc s, desc i with
+    | T.Tarrow (_, a, b, _), T.Tarrow (_, c, d, _) -> matches acc a c; matches acc b d
+    | Ttuple l, Ttuple m when List.length l = List.length m -> List.iter2 (matches acc) l m
+    | Tconstr (_, l, _), Tconstr (_, m, _) when List.length l = List.length m -> List.iter2 (matches acc) l m
+    | Tpoly (a, _), _ -> matches acc a i
+    | _, Tpoly (b, _) -> matches acc s b
+    | _ -> ()
+
+(* The functions written once for each type they are used with (Mono.variants): "Module.name", their scheme, and of each
+   its types, as a text and as what the scheme's variables are, and its name *)
+let variants : (string, T.type_expr * (string * (T.type_expr * T.type_expr) list * string) list) Hashtbl.t = Hashtbl.create 16
+
+(* the types as a text that is the same in every module *)
+let type_key types =
+  let o = !out_mod and m = Hashtbl.copy mods_used and r = !rt_used and s = !std_used and p = !poly_used in
+  out_mod := { o with mname = "" };
+  Fun.protect ~finally:(fun () ->
+      out_mod := o; Hashtbl.reset mods_used; Hashtbl.iter (Hashtbl.replace mods_used) m; rt_used := r; std_used := s; poly_used := p) (fun () ->
+      String.concat ", " (List.map (fun (_, t) -> ty t) (List.sort (fun (a, _) (b, _) -> compare (T.get_id a) (T.get_id b)) types)))
+
+(* the name of the one for the type [t] *)
+let variant (m : modinfo) py t = match Hashtbl.find_opt variants (m.mname ^ "." ^ py) with
+  | None -> py
+  | Some (scheme, l) ->
+    let types = ref [] in
+    matches types scheme t;
+    let key = type_key !types in
+    (match List.find_opt (fun (k, _, _) -> k = key) l with Some (_, _, n) -> n | None -> py)
 
 (* What a fold starts from, where it is one constructor of a union ([], None): it is named, with the union's type, for
    Snakehead takes the fold's type from it, and would take the constructor's alone *)
 let starts : expression list ref = ref []
 let note_start f args = match f.exp_desc with
-  | _ when not (std_ident f = Some "Array.make" || match f.exp_desc with Texp_ident (p, _, _) -> List.mem (Path.last p) [ "fold_left"; "fold_right"; "fold"; "fold_left2"; "fold_right2" ] | _ -> false) -> ()
+  | _ when not (std_ident f = Some "Array.make" || match f.exp_desc with Texp_ident (p, _, _) -> List.mem (Path.last p) [ "fold_left"; "fold_right"; "fold"; "fold_left2"; "fold_right2"; "singleton" ] | _ -> false) -> ()
   | _ ->
     let start = match f.exp_desc, args with
       | _ when std_ident f = Some "Option.fold" -> List.find_opt (fun (l, _) -> l = Asttypes.Labelled "none") args
@@ -1281,7 +1317,7 @@ and bindings env r vbs body : env * block =
   match r, vbs with
   | Asttypes.Recursive, _ ->
     let env, names = List.fold_left (fun (env, l) vb -> match vb.vb_pat.pat_desc with
-        | Tpat_var (id, _, _) -> let env, n = bind env id "def" in (env, l @ [ (id, n) ])
+        | Tpat_var (id, _, _) -> let env, n = bind env id ("def " ^ ty vb.vb_pat.pat_type) in (env, l @ [ (id, n) ])
         | _ -> unsupported vb.vb_loc "let rec of a pattern") (env, []) vbs in
     (fun (env, b) -> if List.length vbs < 2 || env.f.parent = None || List.exists (fun vb -> staged_function vb.vb_expr <> None) vbs then (env, b) else
         let l = List.map snd names and group = fresh_temp env "group" "def" in
@@ -1302,7 +1338,7 @@ and binding env vb body : env * block =
     let env', n = bind ~kind:RefVar env id t in
     (env', stmt env (Set (n, t, ref true)) init)
   | Tpat_var (id, _, _), Texp_function _ ->
-    let env', n = bind env id "def" in
+    let env', n = bind env id ("def " ^ ty vb.vb_pat.pat_type) in
     (env', define ~named:true env n None e vb.vb_pat.pat_type)
   | Tpat_any, _ -> (env, stmt env Drop e)
   | Tpat_var (id, _, _), _ ->
@@ -1648,7 +1684,7 @@ and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block 
   let three g = simple Const (function [ a; b; c ] -> g a b c | _ -> fail ()) in
   let act g = let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in (pre @ [ L (g vs) ], none) in
   let cmp () =
-    match fa.fcmp with
+    match (match fa.fcmp with Some n -> Some n | None -> List.assq_opt fa !functor_compares) with
     | Some n -> n
     | None ->
       let t, home = match functor_elt m fa with Some x -> x | None -> unsupported loc "the type of a functor's argument" in
@@ -1658,7 +1694,7 @@ and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block 
              naming_helper := true;
              functor_fun { env with f = Option.value !module_frame ~default:env.f } fa "compare" ~params:[ t; t ] ~res:Predef.type_int) in
          if pre <> [] then functor_defs := pre :: !functor_defs;
-         (if m.mname = !out_mod.mname then fa.fcmp <- Some v.t);
+         (if m.mname = !out_mod.mname then fa.fcmp <- Some v.t else functor_compares := (fa, v.t) :: !functor_compares);
          v.t
        with Unsupported _ -> within home (fun () -> comparer loc t)) in
   match fa.fkind with
@@ -1875,6 +1911,13 @@ and stdcall ?result ~params env n f args : block * pe =
   | "==", _ when same_object (List.hd args).exp_type <> None ->
     two (fun a b -> call ~k:Read (Option.get (same_object (List.hd args).exp_type)) [ a; b ])
   | "String.equal", _ -> two (binary "==" 5)
+  (* (a variable that was just emptied is a Nil to Snakehead, which says no type of items: it goes through a function that does) *)
+  | ("List.rev" | "List.length"), [ { exp_desc = Texp_field (_, _, { lbl_mut = Mutable; _ }); _ } as a ]
+  | ("List.rev" | "List.length"), [ { exp_desc = Texp_apply ({ exp_desc = Texp_ident (Path.Pdot (_, "!"), _, _); _ }, _); _ } as a ]
+    when tvars a.exp_type [] = [] ->
+    let text = ty a.exp_type in
+    let whole = registered ("whole " ^ text) "whole" (fun n -> [ B (strf "def %s(x: %s) -> %s:" n text text, [ L "return x" ]) ]) in
+    one (fun a -> call ~k:Const (std_function loc n) [ call ~k:Read whole [ a ] ])
   (* a value of any type that a module which is given holds, as one of the type it is known to have *)
   | "Obj.obj", [ _ ] when Hashtbl.length given > 0 && result <> None ->
     let t = Option.get result in
@@ -2066,7 +2109,8 @@ and std_collections ?result env loc n f args : block * pe =
     let x', l = match vs with [ x; l ] -> (x, l) | _ -> assert false in
     let env, keep, x' = if x'.k = Const && not (String.contains x'.t '(') then (env, [], x') else spill env "x" t x' in
     let name = if x'.t = "y" then "z" else "y" in
-    let test = if x'.t = "None" || (same && class_of t = Pointer) then binary "is" 5 (atom name) x' else binary "==" 5 (atom name) x' in
+    let test = if same && class_of t = Pointer && same_object t <> None then call ~k:Read (Option.get (same_object t)) [ atom name; x' ]
+      else if x'.t = "None" || (same && class_of t = Pointer) then binary "is" 5 (atom name) x' else binary "==" 5 (atom name) x' in
     let g = match n with "List.mem" | "List.memq" -> "list_exists" | "List.assoc_opt" | "List.assq_opt" -> "list_assoc_opt" | "List.assoc" | "List.assq" -> "list_assoc" | "List.remove_assoc" -> "list_remove_assoc" | _ -> "list_mem_assoc" in
     (pre @ keep, call ~k:Read (rt g) [ l; { t = strf "lambda %s: %s" name test.t; p = 0; k = Const } ])
   | ("Result.is_ok" | "Result.is_error"), [ r ] ->
@@ -2170,7 +2214,7 @@ and value env e : block * pe =
     let v = Option.get (find_var env i) in ([], atom v.py)
   | Texp_ident (Path.Pident i, _, _) ->
     (match Hashtbl.find_opt !out_mod.stamps (Ident.unique_name i) with
-     | Some n -> ([], atom n)
+     | Some n -> ([], atom (variant !out_mod n e.exp_type))
      | None ->
        if Hashtbl.mem !out_mod.valiases (Ident.unique_name i) then named env loc e (vflat (Path.Pident i))
        else match Hashtbl.find_opt !out_mod.included_values (Ident.name i) with
@@ -2256,10 +2300,10 @@ and named env loc e path = match path with
      | (("Unix" | "Lexing") as lib) :: (_ :: _ as l) -> ([], atom (std_function loc (lib ^ "." ^ String.concat "." l)))
      | l when value_of !out_mod (String.concat "." l) <> None ->
        let m, py = Option.get (value_of !out_mod (String.concat "." l)) in
-       ([], atom (qualify m py))
+       ([], atom (qualify m (variant m py e.exp_type)))
      | m :: (_ :: _ as l) when Hashtbl.mem units m ->
        let i = load m and n = String.concat "." l in
-       (match value_of i n with Some (oi, py) -> ([], atom (qualify oi py)) | None -> unsupported loc "the name %s.%s" m n)
+       (match value_of i n with Some (oi, py) -> ([], atom (qualify oi (variant oi py e.exp_type))) | None -> unsupported loc "the name %s.%s" m n)
      | l -> unsupported loc "the name %s" (String.concat "." l)
 
 (* Cons or Some of a value that says less than its type (a constructor of several): the type is written *)

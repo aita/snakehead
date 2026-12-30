@@ -5,18 +5,8 @@
 open Typedtree
 module T = Types
 
-let generic t = match T.get_desc t with T.Tvar _ -> T.get_level t = Btype.generic_level | _ -> false
-
-(* what each variable of the scheme [s] is in its instance [i] *)
-let rec matches acc s i =
-  if generic s then (if List.exists (fun (v, _) -> T.get_id v = T.get_id s) !acc then () else acc := (s, i) :: !acc)
-  else match Trans.desc s, Trans.desc i with
-    | T.Tarrow (_, a, b, _), T.Tarrow (_, c, d, _) -> matches acc a c; matches acc b d
-    | Ttuple l, Ttuple m when List.length l = List.length m -> List.iter2 (matches acc) l m
-    | Tconstr (_, l, _), Tconstr (_, m, _) when List.length l = List.length m -> List.iter2 (matches acc) l m
-    | Tpoly (a, _), _ -> matches acc a i
-    | _, Tpoly (b, _) -> matches acc s b
-    | _ -> ()
+let generic = Trans.generic_var
+let matches = Trans.matches
 
 let orders_any ordering e =
   let found = ref false in
@@ -41,8 +31,14 @@ let keys_any e =
       | _ -> ()); true) e;
   !found
 
+(* Whether a function's result has a type that no parameter says: Snakehead has nothing to take it from *)
+let result_alone t =
+  let ps, res = Trans.signature t in
+  ps <> [] && (match T.get_desc res with T.Tvar _ -> false | _ -> true)
+  && List.exists (fun v -> generic v && not (List.exists (fun (p : Trans.param) -> Trans.occurs v p.pty) ps)) (Trans.tvars res [])
+
 (* What the other modules use a module's values as: "Module.value", its types *)
-let elsewhere : (string, T.type_expr) Hashtbl.t Lazy.t = lazy (
+let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
   let t = Hashtbl.create 1024 in
   let here = !Names.current in
   Hashtbl.iter (fun n _ ->
@@ -52,7 +48,7 @@ let elsewhere : (string, T.type_expr) Hashtbl.t Lazy.t = lazy (
         let it = { Tast_iterator.default_iterator with expr = (fun self e ->
             (match e.exp_desc with
              | Texp_ident ((Path.Pdot _ as p), _, _) ->
-               (match Names.vflat p with u :: (_ :: _ as l) when u <> "Stdlib" -> Hashtbl.add t (u ^ "." ^ String.concat "." l) e.exp_type | _ -> ())
+               (match Names.vflat p with u :: (_ :: _ as l) when u <> "Stdlib" -> Hashtbl.add t (u ^ "." ^ String.concat "." l) (m, e.exp_type) | _ -> ())
              | _ -> ());
             Tast_iterator.default_iterator.expr self e) } in
         it.structure it m.str
@@ -69,9 +65,9 @@ let run (str : structure) =
                  incr depth; Tast_iterator.default_iterator.expr self e; decr depth);
              value_binding = (fun self vb ->
                  (match vb.vb_pat.pat_desc with
-                  | Tpat_var (id, _, _) when !depth > 0 || orders_any ordering vb.vb_expr || keys_any vb.vb_expr ->
+                  | Tpat_var (id, _, _) when !depth > 0 || orders_any ordering vb.vb_expr || keys_any vb.vb_expr || (!depth = 0 && result_alone vb.vb_pat.pat_type) ->
                     if !depth = 0 then
-                      Option.iter (fun (m : Names.modinfo) -> List.iter (Hashtbl.add uses (Ident.unique_name id)) (Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) !Names.current;
+                      Option.iter (fun (m : Names.modinfo) -> List.iter (fun (_, t) -> Hashtbl.add uses (Ident.unique_name id) t) (Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) !Names.current;
                     if !depth = 0 then Hashtbl.replace ordering (Ident.unique_name id) ();
                     defs := (id, vb.vb_pat.pat_type) :: !defs
                   | _ -> ());
@@ -92,3 +88,37 @@ let run (str : structure) =
                                                                                   || (Trans.tvars o [] = [] && Trans.tvars i [] = [] && Trans.ty o = Trans.ty i)) others then T.link_type v i) first)
     (List.rev !defs) in
   link (); link ()
+
+(* The functions of the module's top that are written once for each type they are used with: those above that have several,
+   where each use says all of its types *)
+let variants (m : Names.modinfo) =
+  let uses : (string, Names.modinfo * T.type_expr) Hashtbl.t = Hashtbl.create 64 in
+  let it = { Tast_iterator.default_iterator with expr = (fun self e ->
+      (match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.add uses (Ident.unique_name i) (m, e.exp_type) | _ -> ());
+      Tast_iterator.default_iterator.expr self e) } in
+  it.structure it m.str;
+  let ordering = Hashtbl.create 8 in
+  List.iter (fun it -> match it.str_desc with
+      | Tstr_value (_, vbs) ->
+        List.iter (fun vb -> match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
+            | Tpat_var (id, _, _), Texp_function _ when orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone vb.vb_pat.pat_type ->
+              Hashtbl.replace ordering (Ident.unique_name id) ();
+              let t = vb.vb_pat.pat_type in
+              let all = Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id) in
+              let instances = List.filter_map (fun (u, i) ->
+                  let l = ref [] in
+                  matches l t i;
+                  (* (its own call of itself is of its own type) *)
+                  if List.for_all (fun (a, b) -> T.get_id a = T.get_id b) !l then None else Some (u, !l)) all in
+              if instances <> [] && List.for_all (fun (_, l) -> List.for_all (fun (_, b) -> Trans.tvars b [] = []) l) instances then begin
+                let l = List.fold_left (fun acc (u, types) ->
+                    let key = Trans.within u (fun () -> Trans.type_key types) in
+                    if List.mem_assoc key acc then acc else (key, types) :: acc) [] instances in
+                if List.length l > 1 && List.length l <= 16 then
+                  Option.iter (fun py ->
+                      Hashtbl.replace Trans.variants (m.mname ^ "." ^ py)
+                        (t, List.mapi (fun i (key, types) -> (key, types, if i = 0 then py else Trans.helper_name py (i + 1))) (List.rev l)))
+                    (Hashtbl.find_opt m.stamps (Ident.unique_name id))
+              end
+            | _ -> ()) vbs
+      | _ -> ()) m.str.str_items

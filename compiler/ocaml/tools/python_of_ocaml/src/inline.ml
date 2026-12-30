@@ -103,7 +103,7 @@ let copy ?(types = []) (pats : pattern list) body =
     let e = Tast_mapper.default.expr self e in
     let e = { e with exp_type = typed e.exp_type } in
     match e.exp_desc with
-    | Texp_ident (Path.Pident i, l, d) -> { e with exp_desc = Texp_ident (Path.Pident (named i), l, d) }
+    | Texp_ident (Path.Pident i, l, d) -> { e with exp_desc = Texp_ident (Path.Pident (named i), l, { d with val_type = typed d.val_type }) }
     | Texp_for (i, p, a, b, dir, body) -> { e with exp_desc = Texp_for (named i, p, a, b, dir, body) }
     | _ -> e in
   let m = { Tast_mapper.default with pat; expr } in
@@ -152,7 +152,13 @@ let expand e = match e.exp_desc with
    function there (with one type alone, Mono gives it that) *)
 let specialize (str : structure) : structure =
   let depth = ref 0 in
-  let split e = match e.exp_desc with
+  (* (let f = .. and g = ..: one after the other, neither sees the other) *)
+  let is_function vb = match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with Tpat_var _, Texp_function _ -> true | _ -> false in
+  let rec apart e = match e.exp_desc with
+    | Texp_let (Nonrecursive, (vb :: (_ :: _ as more)), rest) when !depth > 0 && List.for_all is_function (vb :: more) ->
+      { e with exp_desc = Texp_let (Nonrecursive, [ vb ], apart { e with exp_desc = Texp_let (Nonrecursive, more, rest) }) }
+    | _ -> e in
+  let split e = let e = apart e in match e.exp_desc with
     | Texp_let (r, [ ({ vb_pat = { pat_desc = Tpat_var (id, s, u); _ } as p; vb_expr = { exp_desc = Texp_function _; _ } as f; _ } as vb) ], rest) when !depth > 0 ->
       let uses = ref [] and whole = ref true in
       Trans.iter_exprs (fun e -> (if is id e then begin

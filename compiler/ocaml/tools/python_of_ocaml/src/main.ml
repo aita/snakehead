@@ -73,9 +73,8 @@ let rec module_ ?names m : string =
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
   Hashtbl.reset module_aliases;
   Option.iter (import_names m) names;
-  if names = None then Mono.run m.str;
   let str = Inline.run (Inline.specialize m.str) in
-  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; Hashtbl.reset local_exns; local_exn_count := 0;
+  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; functor_compares := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;
   let f = new_scope None in
@@ -98,6 +97,11 @@ let rec module_ ?names m : string =
             let id = Option.get var in
             let n = Hashtbl.find m.stamps (Ident.unique_name id) in
             (match (plain_call vb.vb_expr).exp_desc with
+             | Texp_function _ when Hashtbl.mem variants (m.mname ^ "." ^ n) ->
+               List.concat_map (fun (_, types, n) ->
+                   let _, f = Inline.copy ~types [] vb.vb_expr in
+                   Hashtbl.reset tv;
+                   [ L ""; L ""; at ] @ define ~named:true env n (Some id) f f.exp_type) (snd (Hashtbl.find variants (m.mname ^ "." ^ n)))
              | Texp_function _ -> [ L ""; L ""; at ] @ define ~named:true env n (Some id) vb.vb_expr vb.vb_pat.pat_type
              | _ -> [ L ""; at ] @ stmt env (Set (n, ty vb.vb_expr.exp_type, ref true)) vb.vb_expr)
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
@@ -188,6 +192,13 @@ let () =
                 if stop < String.length l && l.[stop] = '[' then Hashtbl.replace rt_generic (String.sub l 0 stop) ();
                 Hashtbl.replace rt_defs (String.sub l 0 stop) ()) (String.split_on_char '\n' src);
   if !mods = [ "all" ] then mods := List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n then l else n :: l) units []);
+  (* the functions of any type, with the types that the whole program uses them with *)
+  let whole f =
+    let names = List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n || Hashtbl.mem given n then l else n :: l) units []) in
+    List.iter (fun n -> let m = load n in out_mod := m; within m (fun () -> f m)) names;
+    Hashtbl.reset mods_used in
+  let link (m : modinfo) = Mono.run m.str in
+  whole link; whole link; whole Mono.variants;
   (* and what they use, in turn *)
   let made = Hashtbl.create 64 in
   let rec make n =
