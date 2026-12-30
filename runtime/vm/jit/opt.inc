@@ -461,6 +461,25 @@ struct Unit {
         states.push_back(std::move(s));
         return static_cast<int>(states.size()) - 1;
     }
+    // The state of the loop's end, which goes on in the baseline's code. That takes one register's value, or two's, from where
+    // it is held, by the name of a register that nobody may read again while another has the same value: so that one is written too
+    int state_on(std::uint32_t pc)
+    {
+        const int s = state_of(pc, env.r);
+        State& x = states[static_cast<std::size_t>(s)];
+        x.on = true;
+        const FnCode::Entry e = code->entries[pc];
+        for (const std::int16_t r : {e.t, e.f})
+            if (r >= 0 && need(pc, static_cast<std::uint32_t>(r)) == dead) {
+                const int v = plain(env.r[static_cast<std::size_t>(r)]);
+                if (v == -2)   // (by the interpreter, which holds nothing)
+                    x.on = false;
+                else if (v >= 0)
+                    x.regs.push_back({static_cast<std::uint16_t>(r), v});
+                opt.held += v != -1;
+            }
+        return s;
+    }
     int state() { return here >= 0 ? here : here = state_of(at, before); }
 
     int un(V op, T ty, int a, int sh = 0) { return put({.op = op, .ty = ty, .sh = static_cast<std::uint8_t>(sh), .a = a}); }
@@ -704,9 +723,7 @@ struct Unit {
         Block& b = now();
         const auto pc = static_cast<std::uint32_t>(to);
         if (inside.empty() && in_unit[pc] == 0) {
-            const int s = state_of(pc, env.r);
-            states[static_cast<std::size_t>(s)].on = true;
-            b.to[slot] = ~s;
+            b.to[slot] = ~state_on(pc);
             return;
         }
         if (const auto h = head_block.find(pc); inside.empty() && h != head_block.end()) {
@@ -1859,7 +1876,7 @@ const void* optimise(Word* R, Frame* fr, OptLoop* loop)
 
 void print_opt_stats()
 {
-    snakehead::write_line(snakehead::Stream::err, "opt: " + std::to_string(opt.loops) + " loops compiled, " + std::to_string(opt.refused) + " refused, " + std::to_string(opt.dropped) + " dropped, "
+    snakehead::write_line(snakehead::Stream::err, "opt: " + std::to_string(opt.loops) + " loops compiled, " + std::to_string(opt.held) + " ends with a dead register held, " + std::to_string(opt.refused) + " refused, " + std::to_string(opt.dropped) + " dropped, "
                           + std::to_string(opt.bytes) + " bytes, " + std::to_string(opt.nanoseconds / 1000) + " us");
 }
 

@@ -136,6 +136,9 @@ is 539. Nothing leaks: the freed places are used again as before. The check was 
 
 **One error was found by the corpus alone**: a cell noted under the wrong instruction, which crashed 8 programs with unions while the random ones all passed. Both kinds of test are needed.
 
+**One was found by reading**, in the tracing experiment that began from this one: the loop's end goes on in the baseline's code, which may hold a value by the name of a register that nobody reads any more while another
+has it too. The exit did not write such a register, so the baseline could take an old value. Programs of the corpus come to that place, though none gave a wrong result. `state_on` writes it now, and 1,685 programs of the corpora and 591 random ones were run again.
+
 **Not tested**: AddressSanitizer; the stress collector, under which the tier never runs, as every loop's head has a safe point due; the VM inside a compiled program; threads, for which the
 second count and the record are written without care; other processors.
 

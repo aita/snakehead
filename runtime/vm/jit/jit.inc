@@ -1176,7 +1176,7 @@ struct Opt {
     std::uint32_t after = 0;      // the second count's rounds; 0: the tier is off
     std::uint32_t fail = 0;       // a test of the tests: every so many guards (a power of two), one fails on purpose
     bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false, inlines = true;
-    std::uint32_t guards = 0;
+    std::uint32_t guards = 0, held = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;
 std::uint8_t came_nothing = 0xff;   // (where no record is kept)
