@@ -119,11 +119,17 @@ def attributes_to_sort(of):
     return {name.removeprefix("_snk_cached_"): d[name] for name in d}
 
 
+_slotted = {}   # whether the classes seen have __slots__
+
+
 def object_dict(of):
     if isinstance(of, type):
         raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
     _vars_in_any_order(of)   # (or its TypeError)
-    if hasattr(type(of), "__slots__"):
+    slotted = _slotted.get(type(of))
+    if slotted is None:
+        _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+    if slotted:
         raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
     return ObjectDict(of)
 

@@ -569,29 +569,28 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     cycles = [n - i for i in range(r)]
     result = [pool[k] for k in range(r)]
     yield _as_tuple(*result)
-    while n:
-        found = False
-        for i in reversed(range(r)):
-            cycles[i] -= 1
-            if cycles[i] == 0:
-                moved = indices[i]
-                for k in range(i, n - 1):
-                    indices[k] = indices[k + 1]
-                indices[n - 1] = moved
-                cycles[i] = n - i
-                # (result's places from i on are written below, once a place is found)
-            else:
-                j = cycles[i]
-                swapped = indices[i]
-                indices[i] = indices[n - j]
-                indices[n - j] = swapped
-                for k in range(i, r):
-                    result[k] = pool[indices[k]]
-                yield _as_tuple(*result)
-                found = True
-                break
-        if not found:
-            return
+    if n == 0:
+        return
+    i = r - 1
+    while i >= 0:
+        j = cycles[i] - 1
+        if j == 0:
+            moved = indices[i]
+            for k in range(i, n - 1):
+                indices[k] = indices[k + 1]
+            indices[n - 1] = moved
+            cycles[i] = n - i
+            # (result's places from i on are written below, once a place is found)
+            i -= 1
+        else:
+            cycles[i] = j
+            swapped = indices[i]
+            indices[i] = indices[n - j]
+            indices[n - j] = swapped
+            for k in range(i, r):
+                result[k] = pool[indices[k]]
+            yield _as_tuple(*result)
+            i = r - 1
 
 
 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
