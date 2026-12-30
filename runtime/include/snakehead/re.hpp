@@ -146,7 +146,9 @@ inline std::int64_t rfind_byte(const Any& t, std::int64_t from, std::int64_t at,
 SNAKEHEAD_INLINE bool has_at(const Any& t, std::int64_t at, std::int64_t end, const bytes& part)
 {
     const BytesObject* o = part.object();
-    return static_cast<std::int64_t>(o->size) <= end - at && std::memcmp(detail::base(t) + at, o->data(), o->size) == 0;
+    const unsigned char *p = detail::base(t) + at, *q = o->data();
+    // (most places differ in the first byte: no call for those)
+    return static_cast<std::int64_t>(o->size) <= end - at && (o->size == 0 || (*p == *q && std::memcmp(p, q, o->size) == 0));
 }
 std::int64_t find_part(const Any& t, std::int64_t at, std::int64_t end, const bytes& part);
 // Whether the n bytes at a and at b are the same

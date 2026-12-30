@@ -190,6 +190,7 @@ class _Node:
         self.high: i64 = i64(0)
         self.fold: i64 = i64(0)
         self.negated: bool = False
+        self.whole: bool = False   # a REPEAT_ONE: what follows it can only be at the end of the run (_mark_whole)
         self.words: list[int] = []
         self.alts: list[_Node] = []
 
@@ -696,6 +697,79 @@ class _Heads:
         return at
 
 
+# A width that has no limit, or is not known (bytes before a text that every match has)
+_WIDE: Final = 1 << 20
+
+
+class _Needed:
+    """The longest text that every match of a pattern has, and the most bytes a match has before it."""
+
+    def __init__(self, istext: bool) -> None:
+        self.istext = istext
+        self.text: bytes = b""
+        self.before = _WIDE
+        self.budget = 400   # nodes to look at
+
+    def width(self, node: _Node) -> int:
+        """The most bytes that one character of the node has, or its text."""
+        if node.op == _TEXT:
+            return int(node.size)
+        return 4 if self.istext and (node.op == _ALL or (node.op == _SET and node.high != _HIGH_NONE)) else 1
+
+    def after(self, node: _Node) -> tuple[_Node | None, int]:
+        """The node that every match goes on at after this one, None where there is none, and the most bytes it has
+        in between."""
+        self.budget -= 1
+        op = int(node.op)
+        if self.budget < 0:
+            return None, 0
+        if op <= _ALL:
+            return node.nxt, self.width(node)
+        if op == _MARK or op == _AT or op == _ASSERT or op == _ASSERT_NOT or op == _ALT:
+            return node.nxt, 0
+        if op == _REPEAT_ONE or op == _MIN_REPEAT_ONE or op == _POSSESSIVE_REPEAT_ONE:
+            return node.nxt, min(int(node.hi) * self.width(node.sub), _WIDE)
+        if op == _REPEAT:
+            return node.nxt.nxt, _WIDE
+        if op == _POSSESSIVE_REPEAT or op == _ATOMIC_GROUP or op == _GROUPREF:
+            return node.nxt, _WIDE
+        if op == _BRANCH:
+            # the first node of an alternative's way that is on the way of each
+            met: dict[int, int] = {}
+            join: _Node | None = None
+            most = 0
+            for k, alt in enumerate(node.alts):
+                at: _Node | None = alt.nxt
+                width = 0
+                while at is not None:
+                    if k == 0:
+                        met[id(at)] = width
+                        if len(node.alts) == 1:
+                            return at, 0
+                    elif id(at) in met and (join is None or at is join):
+                        break
+                    at, more = self.after(at)
+                    width = min(width + more, _WIDE)
+                if k == 0:
+                    continue
+                if at is None:
+                    return None, 0
+                join = at
+                most = max(most, width, met[id(at)])
+            return join, most
+        return None, 0
+
+    def find(self, start: _Node) -> None:
+        at: _Node | None = start
+        width = 0
+        while at is not None:
+            if at.op == _TEXT and at.size > len(self.text):
+                self.text = at.text
+                self.before = width
+            at, more = self.after(at)
+            width = min(width + more, _WIDE)
+
+
 # How a search goes
 _SEARCH_ALL: Final = 0       # every place
 _SEARCH_BYTE: Final = 1      # the places of a byte
@@ -723,6 +797,8 @@ class Program:
         self.first: bytes = b""
         self.heads: bytes = b""      # _Heads' masks, of so many places: none, or two or more
         self.places: i64 = i64(0)
+        self.needed: bytes = b""     # a text that every match has, where a search looks for it; the most bytes before it
+        self.before: i64 = i64(0)
         self.set: _Node = head
         _mark_alternatives(self.node)
         self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
@@ -767,8 +843,12 @@ class Program:
             self._look_ahead()
 
     def _look_ahead(self) -> None:
-        """The first places of a match, where more than the first are known: most places of a text are then passed over
-        without a try of the pattern."""
+        """The first places of a match, where more than the first are known, or a text that every match has: most places
+        of a text are then passed over without a try of the pattern."""
+        needed = _Needed(self.istext)
+        needed.find(self.node)
+        self.needed = needed.text
+        self.before = i64(needed.before)
         if self.run is not None:
             return
         heads = _Heads()
@@ -801,9 +881,21 @@ def _mark_alternatives(start: _Node) -> None:
                     seen.append(alt.nxt)
             elif op == _REPEAT_ONE:
                 _mark_alternative(node)   # (what may follow it)
+                _mark_whole(node)
             elif node.sub is not node and op != _MIN_REPEAT_ONE and op != _POSSESSIVE_REPEAT_ONE:
                 seen.append(node.sub)
             node = node.nxt
+
+
+def _mark_whole(node: _Node) -> None:
+    """Whether nothing that a REPEAT_ONE repeats may start what follows it: of the run's places only its end will do."""
+    one = node.sub
+    if node.arg == -1 or (one.op != _SET and one.op != _BYTE):
+        return
+    for c in range(256):
+        if (one.wide[c] != 0 if one.op == _SET else one.arg == c) and (node.arg == c or (node.arg == -2 and node.table[c] != 0)):
+            return
+    node.whole = True
 
 
 def _follows(table: bytes, c: i64, istext: bool) -> bool:
@@ -1251,6 +1343,13 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
                 start = ptr
                 ptr = _count(st, node.sub, start, node.hi)
                 floor = start if node.lo == 0 else _forward(st, start, ptr, node.lo)
+                if node.whole:
+                    if floor >= 0 and ptr < end:
+                        c = _load(text, ptr)
+                        if c == node.arg or (node.arg == -2 and _flag(node.table, c)):
+                            node = node.nxt
+                            continue
+                    floor = i64(-1)
                 if floor >= 0:
                     # ptr points to the tail of the target string: check if the rest of the
                     # pattern matches, and backtrack if not
@@ -1284,8 +1383,12 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
             # alternation
             i = _next_alternative(st, node, i64(0), ptr)
             if i >= 0:
+                later = _next_alternative(st, node, i + 1, ptr)
+                if later < 0:   # (the last that may do: where it fails, so does the branch)
+                    node = node.alts[int(i)].nxt
+                    continue
                 f = _wait(st, i64(_J_BRANCH), node, ptr, toplevel)
-                f.count = i
+                f.count = later
                 f.lastmark = st.lastmark
                 f.lastindex = st.lastindex
                 if st.repeat is not None:
@@ -1502,14 +1605,15 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
                 st.lastmark = f.lastmark
                 st.lastindex = f.lastindex
                 ptr = f.ptr
-                i = _next_alternative(st, f.node, f.count + 1, ptr)
-                if i >= 0:
-                    f.count = i
+                i = f.count
+                later = _next_alternative(st, f.node, i + 1, ptr)
+                if later >= 0:
+                    f.count = later
                     st.top = f
-                    node = f.node.alts[int(i)].nxt
-                    break
-                if st.repeat is not None:
+                elif st.repeat is not None:
                     _drop_marks(st, f.lastmark)
+                node = f.node.alts[int(i)].nxt
+                break
 
             elif jump == _J_REPEAT_ONE:
                 if ret:
@@ -1735,7 +1839,19 @@ def _search(st: State) -> bool:
         # an assertion that starts it is tested before the rest is tried
         places = program.places
         asserts = (node.op == _ASSERT or node.op == _ASSERT_NOT) and node.lo == 1
+        needs = len(program.needed) > 0
+        seen = i64(-1)   # the first place of that text from ptr on
         while True:
+            if needs:
+                if ptr > seen:
+                    seen = _find_part(text, ptr, end, program.needed)
+                    if seen < 0:
+                        return False
+                if program.before < _WIDE and seen - program.before > ptr:
+                    ptr = seen - program.before
+                    if program.istext:
+                        while _load(text, ptr) & 0xC0 == 0x80:   # (to where a character starts: `seen` is such a place)
+                            ptr += 1
             if places != 0:
                 ptr = _find_heads(text, ptr, end, program.heads, places)
             else:
