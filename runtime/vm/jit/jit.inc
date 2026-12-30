@@ -1379,6 +1379,14 @@ struct Compiler {
         p.v[H_KI] = value[c];
         return p;
     }
+    // R[B] by the constant k, 2 to 2**31 - 1 (over_const, stencils.cpp)
+    Piece& by_const(StencilId id, std::uint32_t pc, std::uint64_t k)
+    {
+        Piece& p = emit(id, pc);
+        p.v[H_KI] = k;
+        p.v[H_P] = UINT64_MAX / k + 1;   // (2**64 / k rounded up: exact for a power of two, else one more than what is cut off)
+        return p;
+    }
     // table: MM MF FM FF
     Piece& fbinary(std::uint32_t pc, const StencilId (&table)[4], std::uint32_t b, std::uint32_t c)
     {
@@ -1486,8 +1494,22 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     DB(case DOp::Sub: case DOp::ISub:, DSUB)
     DB(case DOp::Mul: case DOp::IMul:, DMUL)
     DB(case DOp::TrueDiv: case DOp::ITrueDiv:, DTRUEDIV)
-    DB(case DOp::Mod: case DOp::IMod:, DMOD)
-    DB(case DOp::FloorDiv: case DOp::IFloorDiv:, DFLOORDIV)
+    case DOp::Mod: case DOp::IMod: case DOp::FloorDiv: case DOp::IFloorDiv: {
+        const auto o = static_cast<DOp>(w & 0xff);
+        const bool mod = o == DOp::Mod || o == DOp::IMod;
+        Word k;
+        k.u = known[c] ? value[c] : 0;
+        const std::uint64_t by = known[c] && anyw::is_int48(k) ? k.u & 0xffffffffffff : 0;
+        if (by >= 2 && by <= INT32_MAX) {
+            const bool tb = now.in_t(b);
+            by_dyn(by_const(mod ? tb ? ST_DMOD_C_T : ST_DMOD_C_M : tb ? ST_DFLOORDIV_C_T : ST_DFLOORDIV_C_M, pc, by));
+        } else {
+            static constexpr StencilId m[] = T8(DMOD), d[] = T8(DFLOORDIV);
+            dbinary(pc, mod ? m : d, b, c);
+        }
+        wrote_t(a);
+        return true;
+    }
     DB(case DOp::And: case DOp::IAnd:, DAND)
     DB(case DOp::Or: case DOp::IOr:, DOR)
     DB(case DOp::Xor: case DOp::IXor:, DXOR)
@@ -1681,7 +1703,7 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case SETG: emit(now.in_t(a) ? ST_SETG_T : ST_SETG_M, pc).v[H_P] = reinterpret_cast<std::uint64_t>(im->globals[opBx(ins)]); break;
-    IC(ADDI) IB(SUBI, b, c) IC(MULI) IB(FDIVI, b, c) IC(BAND) IC(BOR) IC(BXOR) IB(SHL, b, c) IB(SHR, b, c)
+    IC(ADDI) IB(SUBI, b, c) IC(MULI) IC(BAND) IC(BOR) IC(BXOR) IB(SHL, b, c) IB(SHR, b, c)
     case MODI: {
         const std::uint64_t k = known[c] ? value[c] : 1;
         if ((k & 1) == 0 && static_cast<std::int64_t>(k) > 0 && std::has_single_bit(k)) {
@@ -1691,6 +1713,8 @@ void Compiler::instruction(std::uint32_t pc)
             Piece& p = emit(imm32(mask) ? (t ? ST_MODI_P32_T : ST_MODI_P32_M) : t ? ST_MODI_P64_T : ST_MODI_P64_M, pc);
             p.v[H_M] = mask;
             p.v[H_P] = mask;
+        } else if (const_int(c) && value[c] > 0) {
+            by_const(now.in_t(b) ? ST_MODI_C_T : ST_MODI_C_M, pc, value[c]).slow = ST_ARITH;
         } else {
             static constexpr StencilId t[] = T6(MODI);
             binary(pc, t, b, c).slow = ST_ARITH;
@@ -1698,6 +1722,15 @@ void Compiler::instruction(std::uint32_t pc)
         wrote_t(a);
         break;
     }
+    case FDIVI:
+        if (const_int(c) && value[c] > 0) {
+            by_const(now.in_t(b) ? ST_FDIVI_C_T : ST_FDIVI_C_M, pc, value[c]).slow = ST_ARITH;
+        } else {
+            static constexpr StencilId t[] = T6(FDIVI);
+            binary(pc, t, b, c).slow = ST_ARITH;
+        }
+        wrote_t(a);
+        break;
     UI(NEGI) UI(INVI) UI(ABSI) UI(NOT)
     IB(EQI, b, c) IB(NEI, b, c) IB(LTI, b, c) IB(LEI, b, c) IB(GTI, b, c) IB(GEI, b, c)
     FB(ADDF) FB(SUBF) FB(MULF) FB(DIVF)

@@ -133,6 +133,24 @@ def program(dynamic: bool) -> str:
     return "\n".join(out + calls) + "\n"
 
 
+# Constant divisors, which the JIT turns into multiplications: around the multiples of each, up to and past the widths its code
+# tells apart
+DIVISORS = [1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 25, 60, 64, 100, 101, 127, 641, 1000, 1023, 1024, 1025, 3600, 65535, 65537, 86400, 1000003, 16777213, 2**29 + 11,
+            2**30 - 1, 2**30, 2**30 + 1, 2**31 - 19, 2**31 - 1, 2**31, 2**31 + 1, 2**32 - 5, 2**32 + 15, 2**46 - 1]
+
+
+def divisions(dynamic: bool) -> str:
+    head = "# snakehead: dynamic\n" if dynamic else ""
+    a, b, c = ("", "", "") if dynamic else (": int", ": list[int]", " -> int")
+    out = [head + f"def near(d{a}){'' if dynamic else ' -> list[int]'}:\n    xs{b} = [0, 1, -1, d, -d]\n"
+           f"    for top in (2**30, 2**31, 2**32, 2**33, 2**46, 2**47, 2**48, 2**61, 2**62, 2**63, d * 1000):\n        k = top // d * d\n"
+           "        xs.extend([k - d - 1, k - d, k - 1, k, k + 1, k + d - 1, k + d, top - 1, top, -k, -k - 1, -k + 1])\n    return xs\n"]
+    for i, d in enumerate(DIVISORS):
+        out.append(f"def by{i}(x{a}){c}:\n    return (x % {d}) * 3 + x // {d} + ((x + 1) % {d}) * 5 + (x + 1) // {d}\n\n\n"
+                   f"def run{i}(){'' if dynamic else ' -> None'}:\n    t = 0\n    for x in near({d}):\n        r = by{i}(x)\n        t = (t * 31 + r) % 1000000007\n    print({d}, t)\n")
+    return "\n\n".join(out + [f"run{i}()" for i in range(len(DIVISORS))]) + "\n"
+
+
 CONTROL = '''# exceptions, handlers, generators, recursion, callbacks and the collector around compiled code
 from collections.abc import Generator, Iterator
 
@@ -1607,7 +1625,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("divisions", divisions(False)), ("dynamic_divisions", divisions(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"

@@ -160,6 +160,19 @@ VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m)))
     STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
     STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
 BY_POWER(M) BY_POWER(T)
+// by any other constant, its word K (J_KI, below 2**31): below 2**32 a multiplication with 2**64 / K, rounded up (J_P), whose
+// upper half is the quotient exactly: what the rounding adds, at most K in 2**64 for each unit, stays below 1 / K. A word is twice its
+// value, so the remainder of the words is the remainder's word
+AI u64 over_const(u64 x, u64 k)
+{
+    if (likely((x >> 32) == 0))
+        return static_cast<u64>((static_cast<unsigned __int128>(x) * H64(J_P)) >> 64);
+    return x / k;
+}
+#define BY_CONST(B_) \
+    STENCIL(MODI_C_##B_) { const i64 b = I_##B_(B); if (unlikely((b & 1) != 0 || b < 0)) SLOW; const u64 x = static_cast<u64>(b); t = static_cast<i64>(x - over_const(x, H(KI)) * H(KI)); REG(A).i = t; NEXT; } \
+    STENCIL(FDIVI_C_##B_) { const i64 b = I_##B_(B); if (unlikely((b & 1) != 0 || b < 0)) SLOW; t = static_cast<i64>(over_const(static_cast<u64>(b), H(KI)) << 1); REG(A).i = t; NEXT; }
+BY_CONST(M) BY_CONST(T)
 VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) SLOW; r = (b >> (c >> 1)) & ~i64{1})
 VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) SLOW; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) SLOW)
 
@@ -829,6 +842,11 @@ DYN2(DTRUEDIV, if (unlikely(y == 0)) SLOW; r = float_word(to_double(x >> 16) / t
     else r = int_tag | (p WHAT q)
 DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; SLOW)
 DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; SLOW)
+// an Any's int by a constant from 2 on (J_KI, and J_P as over_const's)
+#define DBY_CONST(B_) \
+    STENCIL(DMOD_C_##B_) { const u64 b = U_##B_(B), x = b & 0xffffffffffff; if (unlikely(!is_int48(b) || (x >> 47) != 0)) SLOW; t = static_cast<i64>(int_tag | (x - over_const(x, H(KI)) * H(KI))); REG(A).i = t; NEXT; } \
+    STENCIL(DFLOORDIV_C_##B_) { const u64 b = U_##B_(B), x = b & 0xffffffffffff; if (unlikely(!is_int48(b) || (x >> 47) != 0)) SLOW; t = static_cast<i64>(int_tag | over_const(x, H(KI))); REG(A).i = t; NEXT; }
+DBY_CONST(M) DBY_CONST(T)
 // == and != of what is no number: 1 or 0 for None and the bools, None beside a number, objects of the class the cell holds
 // (one whose == is `is`: h_dyn) and None, and strs, but for long ones that begin alike; -1: h_dyn's
 AI int same_value(u64 b, u64 c)
