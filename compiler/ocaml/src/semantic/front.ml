@@ -1006,16 +1006,11 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
-      (* (typed code's form, until something wants the other: Anys.std_other) *)
-      let late m = not whole && Syntax.Module_stores.of_module m = [] && (List.mem m Syntax.Twins.by_place || (List.mem m Syntax.Twins.by_module && not (Hashtbl.mem Anys.std_modules m))) in
-      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None
-                                                  | Some _ when List.mem m Syntax.Twins.by_module && late m -> None | Some t -> Some t | None -> enum_twin st m in
+      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
-        then Syntax.Twins.module_ ~twin ~absolute
-            ~chosen:(fun m l -> not (late m) || Hashtbl.mem Anys.std_places (u.path, Anys.at l))
-            ~note:(fun m l -> if late m then Hashtbl.replace Anys.std_uses (u.path, Anys.at l) m) { A.body = Dynamic.library_names ast.body } else ast in
+        then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
@@ -3350,8 +3345,6 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       blamed <> [] || later <> []
     end in
   let rec go again =
-    (* (another form of a standard module: other functions are reached) *)
-    if Hashtbl.length Anys.std_added > 0 then (last_reach := None; last_unreached := None);
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
@@ -3424,7 +3417,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (all of them at once: an Any of one reaches the others) *)
       let ordinary = Hashtbl.length Anys.marked > 0 in
       Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
-      let widened = Hashtbl.length Anys.added > 0 || Hashtbl.length Anys.std_added > 0 || !Anys.imports_asked in
+      let widened = Hashtbl.length Anys.added > 0 || !Anys.imports_asked in
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
@@ -3509,13 +3502,6 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
       Anys.flow_blamed := []; Anys.flow_failed := false; Typed_loops.dropped := false;
       Anys.upgrading := true; incr Flow.loads;
-      (* (a function that was given an Any may be given none now: typed code's first, as in the first load) *)
-      let places = Hashtbl.copy Anys.std_places in
-      Hashtbl.reset Anys.std_places;
-      if Hashtbl.length places > 0 then (last_reach := None; last_unreached := None);
-      let std_again () =
-        Anys.failures := []; Anys.flow_blamed := []; Anys.flow_failed := false; Anys.imports_asked := false; Typed_loops.dropped := false;
-        Hashtbl.reset Anys.std_added; Hashtbl.reset Anys.std_uses; last_reach := None; last_unreached := None in
       let rec load again n =
         match load_program_once ~first:false ~again ~project source with
         | p ->
@@ -3526,7 +3512,6 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
           else if !Anys.imports_asked || Whose.disproved () then None
           else Some p
         (* (a class that a hint names is imported for the types alone, and a class's constant is moved: the same load again) *)
-        | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when n < 6 && Hashtbl.length Anys.std_added > 0 -> std_again (); load false (n + 1)
         | exception Anys.Widened when n < 4 && !Anys.imports_asked && !Anys.failures = [] && not !Anys.flow_failed && !Anys.flow_blamed = [] ->
           Anys.imports_asked := false; load false (n + 1)
         | exception Class_consts.Load_again when n < 4 ->
@@ -3544,10 +3529,6 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
           else None in
       let result = load false 0 in
       Anys.upgrading := false;
-      if result = None then begin
-        Hashtbl.reset Anys.std_places; Hashtbl.iter (Hashtbl.replace Anys.std_places) places; Hashtbl.reset Anys.std_added;
-        last_reach := None; last_unreached := None
-      end;
       match result with
       (* (a name that is typed now and only ever made an Any of: it was better off as one) *)
       | Some p when Flow.only_boxed p tried <> [] && tries < Flow.rounds ->
@@ -3944,7 +3925,6 @@ and load_program_once ~first ~again ~project source : program =
     Decl.check_protocol_calls ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
-    if not (!Implicit.active && !Implicit.settled_some) then Std_uses.check modules;
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     modules in
   let units = List.map (fun (u : unit_) ->
