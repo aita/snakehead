@@ -122,6 +122,7 @@ experiment (made to measure, not a part of a release); dropped.
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | MIR, step 1: ops and types defined in MIR | experiment | [docs/design/mir-step1.md](docs/design/mir-step1.md) |
+| MIR's routes: ahead of time beside C++, and a VM and a JIT in Snakehead | direction decided, details proposed | [docs/design/mir-routes.md](docs/design/mir-routes.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
