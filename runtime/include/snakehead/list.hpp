@@ -874,6 +874,22 @@ public:
             out.o_->items.assign(o_->items.begin(), o_->items.end());
         return out;
     }
+    // Whether x (as in a list's storage) is an element: looked for at i first, then before it, where it is once others are taken out
+    bool has_same(std::int64_t i, const typename Slot::type& x) const
+    {
+        const LockedRead hold(o_);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const auto same = [&](std::int64_t k) {
+            return std::memcmp(static_cast<const void*>(&o_->items[static_cast<std::size_t>(k)]), static_cast<const void*>(&x), sizeof(x)) == 0;
+        };
+        for (std::int64_t k = std::min(i, n - 1); k >= 0; --k)
+            if (same(k))
+                return true;
+        for (std::int64_t k = i + 1; k < n; ++k)
+            if (same(k))
+                return true;
+        return false;
+    }
     // Takes the element at i out if it is x, or else the first that is x (the same bits as in a list's
     // storage): whether there was one. (py_remove, which compared the elements with no lock.)
     bool erase_same(std::int64_t i, const typename Slot::type& x) const
