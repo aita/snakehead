@@ -11212,13 +11212,18 @@ bool own_names(Any d)
 bool set_vars(Any of, Any d)
 {
     Context& c = ctx();
-    shadow::Roots<Any, Any> roots{c};
+    shadow::Roots<Any, Any, Any> roots{c};
     const shadow::Unlink unlink{c, roots.prev};
     shadow::root<0>(roots, of);
     shadow::root<1>(roots, d);
     if (own_table(d) == nullptr) {   // (another kind of dict, a dict[str, Any] that typed code has)
-        for (const Any& k : dict_list(d, 0)) {
-            (void)run(Op::Builtin, "setattr", {of, k, *dict_find(d, k)});
+        const list<Any> keys = dict_list(d, 0);
+        const Any held = list_any(keys);
+        shadow::root<2>(roots, held);   // (setattr() may collect, and run a setter of the program's)
+        for (const Any& k : keys) {
+            const std::optional<Any> value = dict_find(d, k);
+            if (value)   // (a setter may have taken it out)
+                (void)run(Op::Builtin, "setattr", {of, k, *value});
             if (raised())
                 return true;
         }
