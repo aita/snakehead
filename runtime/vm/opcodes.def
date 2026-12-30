@@ -144,4 +144,6 @@ OP(LGETV)    /* W kind: R[A] = R[B][R[C]], a fixed-width type's list; its kind (
                 asks the object as well: the VM finds it from there (image version 34) */
 OP(LSETV)    /* W kind: R[A][R[B]] = R[C], the same */
 OP(LAPPENDV) /* W kind: R[A].append(R[B]), the same */
+OP(FIX)      /* W op * 16 + width: R[A] = R[B] op R[C] cut to a width, as the native fixed.op does it (an experiment:
+                docs/design/typed-ops.md; only with SNAKEHEAD_VM_TYPED set when the image is made) */
 OP(HALT)

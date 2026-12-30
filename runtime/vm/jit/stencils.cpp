@@ -130,6 +130,63 @@ STENCIL(LOADI) { __asm__ volatile("movq $J_KI, J_A(%0)" : : "r"(R) : "memory"); 
 STENCIL(SETG_M) { *reinterpret_cast<i64*>(H64(J_P)) = REG(A).i; NEXT; }
 STENCIL(SETG_T) { *reinterpret_cast<i64*>(H64(J_P)) = t; NEXT; }
 
+// -- experiments (docs/design/typed-ops.md) --------------------------------------------------------
+
+// Two ints' sum and its like, whose low bits CUT keeps: no overflow is asked for, as those bits are right after one
+#define FIXED(NAME, B_, EXPR) STENCIL(NAME) { const u64 b = static_cast<u64>(I_##B_(B)), c = REG(C).u; if (unlikely(((b | c) & 1) != 0)) SLOW; t = static_cast<i64>(EXPR); NEXT; }
+#define FIXED_2(NAME, EXPR) FIXED(NAME##_M, M, EXPR) FIXED(NAME##_T, T, EXPR)
+FIXED_2(FIX_ADD, b + c) FIXED_2(FIX_SUB, b - c) FIXED_2(FIX_MUL, (b >> 1) * c) FIXED_2(FIX_AND, b & c) FIXED_2(FIX_OR, b | c) FIXED_2(FIX_XOR, b ^ c)
+STENCIL(FIX_IS_M) { t = REG(B).i; if (unlikely((t & 1) != 0)) SLOW; NEXT; }
+STENCIL(FIX_IS_T) { if (unlikely((t & 1) != 0)) SLOW; NEXT; }
+STENCIL(CUT_I8) { t = i64{static_cast<signed char>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_I16) { t = i64{static_cast<short>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_I32) { t = i64{static_cast<int>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_U8) { t &= 0x1fe; REG(A).i = t; NEXT; }
+STENCIL(CUT_U16) { t &= 0x1fffe; REG(A).i = t; NEXT; }
+STENCIL(CUT_U32) { t &= 0x1fffffffe; REG(A).i = t; NEXT; }
+// f32(x); past its range the helper's
+#define TO_F32(NAME, X) \
+    STENCIL(NAME) \
+    { \
+        const double x = X; \
+        const float r = static_cast<float>(x); \
+        if (unlikely(__builtin_fabsf(r) == __builtin_inff())) \
+            SLOW; \
+        f = static_cast<double>(r); \
+        REG(A).f = f; \
+        NEXT; \
+    }
+TO_F32(F32_M, REG(B).f)
+TO_F32(F32_F, f)
+// Two strs, by what their heads say: one object, another length, or another hash where both are known; else their text, up to 32 bytes
+struct S { const void* type; u64 size; u64 hash; };   // (jit.inc checks the layout)
+AI int same_text(const S* x, const S* y)   // 1, 0, or -1 for the helper
+{
+    if (x == y)
+        return 1;
+    if (((x->size ^ y->size) << 2) != 0)
+        return 0;
+    if (x->hash != y->hash && x->hash != 0 && y->hash != 0)
+        return 0;
+    const u64 n = x->size << 2 >> 2;
+    const char* const p = reinterpret_cast<const char*>(x + 1);
+    const char* const q = reinterpret_cast<const char*>(y + 1);
+    if (n > 32)
+        return -1;
+    if (n >= 8) {
+        u64 other = *reinterpret_cast<const u64*>(p + n - 8) ^ *reinterpret_cast<const u64*>(q + n - 8);
+        for (u64 i = 0; i + 8 < n; i += 8)
+            other |= *reinterpret_cast<const u64*>(p + i) ^ *reinterpret_cast<const u64*>(q + i);
+        return other == 0;
+    }
+    if (n >= 4)
+        return ((*reinterpret_cast<const u32*>(p) ^ *reinterpret_cast<const u32*>(q)) | (*reinterpret_cast<const u32*>(p + n - 4) ^ *reinterpret_cast<const u32*>(q + n - 4))) == 0;
+    return n == 0 || (p[0] == q[0] && p[n >> 1] == q[n >> 1] && p[n - 1] == q[n - 1]);
+}
+#define SAME_TEXT(NAME, IS) STENCIL(NAME) { const int same = same_text(static_cast<const S*>(REG(B).p), static_cast<const S*>(REG(C).p)); if (unlikely(same < 0)) SLOW; t = i64{same IS 0} * 2; REG(A).i = t; NEXT; }
+SAME_TEXT(EQS_MM, !=)
+SAME_TEXT(NES_MM, ==)
+
 // -- integers: small words (twice the value) ----------------------------------------------------
 
 // (what the fast path does not take, a big int's part above all, is ARITH's: a loop of big ints stays in

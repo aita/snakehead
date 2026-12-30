@@ -1387,6 +1387,16 @@ struct Piece {
     std::uint32_t at = 0, cold = 0, more_at = 0, slow_at = 0, boxed_at = 0;
 };
 
+// Experiments (docs/design/typed-ops.md): SNAKEHEAD_VM_JIT=fixed and =strs, or both
+static_assert(sizeof(StrObject) == 24);   // (stencils.cpp's S: its type, its size and its hash, then the text)
+struct Typed { bool fixed = false, strs = false; } typed;
+inline bool fixed_known(std::uint32_t what) { const std::uint32_t op = what >> 4, width = what & 15; return width < 7 && width != 3 && (op <= 2 || (op >= 5 && op <= 7) || op == 11); }
+JH(h_fix)
+{
+    R[opA(ins)] = wi(fixed_op(static_cast<std::int64_t>(iv(R[opB(ins)]).low_bits()), static_cast<std::int64_t>(iv(R[opC(ins)]).low_bits()), ip[1]));
+    return 0;
+}
+
 struct Compiler {
     const Func* fn;
     const Image* im;
@@ -1571,6 +1581,23 @@ struct Compiler {
         p.v[H_C] = reg(c);
         p.v[H_KI] = value[c];
         return p;
+    }
+    // R[A] = R[B] op R[C] cut to a width; the instruction is `h`'s where one is a big int
+    void fixed(std::uint32_t pc, std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint32_t what, Helper h)
+    {
+        static constexpr StencilId ops[][2] = {{ST_FIX_ADD_M, ST_FIX_ADD_T}, {ST_FIX_SUB_M, ST_FIX_SUB_T}, {ST_FIX_MUL_M, ST_FIX_MUL_T}, {}, {}, {ST_FIX_AND_M, ST_FIX_AND_T},
+                                               {ST_FIX_OR_M, ST_FIX_OR_T}, {ST_FIX_XOR_M, ST_FIX_XOR_T}, {}, {}, {}, {ST_FIX_IS_M, ST_FIX_IS_T}};
+        static constexpr StencilId cuts[] = {ST_CUT_I8, ST_CUT_I16, ST_CUT_I32, ST_CUT_I32, ST_CUT_U8, ST_CUT_U16, ST_CUT_U32};
+        if (!fixed_known(what))
+            return helper(pc, h, a);
+        const std::uint32_t op = what >> 4;
+        if (op != 1 && op != 11 && now.in_t(c) && !now.in_t(b))
+            std::swap(b, c);
+        Piece& p = kept(emit(ops[op][now.in_t(b) ? 1 : 0], pc), h);
+        p.v[H_B] = reg(b);
+        p.v[H_C] = reg(c);
+        emit(cuts[what & 15], pc);
+        wrote_t(a);
     }
     // R[B] by the constant k, 2 to 2**31 - 1 (over_const, stencils.cpp)
     Piece& by_const(StencilId id, std::uint32_t pc, std::uint64_t k)
@@ -2013,7 +2040,16 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     case CALLN: {
         static const Image::Native sqrt_native = native_named("math.sqrt"), get_native = native_named("b.get"), set_native = native_named("b.set");
-        if (im->natives[w] == sqrt_native) {
+        static const Image::Native fixed_native = native_named("fixed.op"), f32_native = native_named("fixed.f32");
+        if (typed.fixed && im->natives[w] == fixed_native && b == 3 && known[a + 2] && fixed_known(static_cast<std::uint32_t>(value[a + 2] >> 1))) {
+            const auto what = static_cast<std::uint32_t>(value[a + 2] >> 1);
+            fixed(pc, a, a, a + 1, what, &h_calln);
+            forget_from(a + 1);
+        } else if (typed.fixed && im->natives[w] == f32_native) {
+            Piece& p = kept(emit(now.in_f(a) ? ST_F32_F : ST_F32_M, pc), &h_calln, ST_KEEPF);
+            p.v[H_B] = reg(a);
+            wrote_f(a);
+        } else if (im->natives[w] == sqrt_native) {
             emit(now.in_f(a) ? ST_SQRT_F : ST_SQRT_M, pc);
             wrote_f(a);
         } else if (im->natives[w] == get_native || im->natives[w] == set_native) {
@@ -2212,8 +2248,20 @@ void Compiler::instruction(std::uint32_t pc)
     case DGET: helper(pc, &h_dget, a); break;
     case DSET: helper(pc, &h_dset, 256); break;
     case DIN: helper(pc, &h_din, a); break;
-    case EQS: helper(pc, &h_eqs, a); break;
-    case NES: helper(pc, &h_nes, a); break;
+    case EQS: case NES:
+        if (typed.strs) {
+            kept(emit(op == EQS ? ST_EQS_MM : ST_NES_MM, pc), op == EQS ? &h_eqs : &h_nes);
+            wrote_t(a);
+        } else {
+            helper(pc, op == EQS ? &h_eqs : &h_nes, a);
+        }
+        break;
+    case FIX:
+        if (typed.fixed)
+            fixed(pc, a, b, c, w, &h_fix);
+        else
+            helper(pc, &h_fix, a);
+        break;
     case STRLEN: helper(pc, &h_strlen, a); break;
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;
@@ -2737,7 +2785,9 @@ void start()
         cache.stats = true;
         v += v[5] == ',' ? 6 : 5;
     }
-    if (*v != '\0')
+    typed.fixed = std::strstr(v, "fixed") != nullptr;
+    typed.strs = std::strstr(v, "strs") != nullptr;
+    if (*v >= '0' && *v <= '9')
         threshold = static_cast<std::uint32_t>(std::max(1, std::atoi(v)));
 }
 

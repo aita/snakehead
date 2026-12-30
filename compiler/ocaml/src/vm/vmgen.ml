@@ -30,7 +30,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "LGETV"; "LSETV"; "LAPPENDV"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "LGETV"; "LSETV"; "LAPPENDV"; "FIX"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -873,6 +873,9 @@ let reg_check loc r = if r > 255 then unsupported loc "a function that needs mor
 let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
 let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
 
+(* operations of fixed-width ints by an instruction of their own: an experiment (docs/design/typed-ops.md) *)
+let typed_ops = Sys.getenv_opt "SNAKEHEAD_VM_TYPED" <> None
+
 (* a list's get, set or append (list_op), with its registers *)
 let list_abc fc name t a b c =
   abc fc (list_op name t) a b c;
@@ -1637,6 +1640,13 @@ and list_inplace fc loc o (cur : expr) (v : expr) =
 
 (* fixed.op of a and b (an int 0 where b is None): the width w, the operation op *)
 and fixed_call fc loc w op (a : expr) (b : expr option) d =
+  if typed_ops && w < 7 && w <> 3 && (op <= 2 || (op >= 5 && op <= 7) || op = 11) then begin
+    let ra = expr fc a in
+    let rb = match b with Some b -> expr fc b | None -> ra in
+    abc fc "FIX" d ra rb;
+    word fc (op * 16 + w)
+  end
+  else
   let base = temps loc fc 3 in
   into fc a base;
   (match b with Some b -> into fc b (base + 1) | None -> abx fc "LOADI" (base + 1) 32768);
