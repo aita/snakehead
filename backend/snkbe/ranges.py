@@ -9,15 +9,14 @@ the blocks it alone leads to. What an instruction gives is in RULES.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from snkbe import bits
-from snkbe.cfg import Cfg, drop_unreached
-from snkbe.ir import Function, Inst, IntConst, Module, Operand, Target, Value, type_of
+from snkbe.flat import INT, MADE, Flat, Kit, flatten, unflatten
+from snkbe.ir import Module
 from snkbe.passes import Pass
+from snkbe.shape import *
 from snkbe.table import Table
-from snkbe.ty import Type, is_int
 
 
 @dataclass(frozen=True)
@@ -33,382 +32,484 @@ WIDEN = 3  # a value that grew so often grows to the next number the function sp
 END = 9  # ... and so often, to its type's last one
 
 
-def full(t: Type) -> Range:
-    return Range(bits.least(t.bits), bits.low_mask(t.bits)) if t.bits else Range(0, 0)
-
-
-def exactly(n: int, t: Type) -> Range:
-    return Range(n, n, bits.ctz(n, t.bits) if n else t.bits)
-
-
-def join(a: Range, b: Range) -> Range:
-    return Range(min(a.lo, b.lo), max(a.hi, b.hi), min(a.zeros, b.zeros))
-
-
-def within(lo: int, hi: int, zeros: int, t: Type) -> Range:
-    """The range, if it is one of the type's; else the result may have wrapped."""
-    whole = full(t)
-    if lo < whole.lo or hi > whole.hi:
-        return Range(whole.lo, whole.hi, min(zeros, t.bits))
-    return Range(lo, hi, min(zeros, t.bits))
-
-
-def fits(lo: int, hi: int, t: Type) -> bool:
-    return full(t).lo <= lo and hi <= full(t).hi
-
-
-# ---- the core's instructions: operands' ranges, the result's type
-
-Rule = Callable[[list[Range], Type], Range]
-
-
-def products(a: Range, b: Range) -> list[int]:
-    return [a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi]
-
-
-def of_add(a: list[Range], t: Type) -> Range:
-    return within(a[0].lo + a[1].lo, a[0].hi + a[1].hi, min(a[0].zeros, a[1].zeros), t)
-
-
-def of_sub(a: list[Range], t: Type) -> Range:
-    return within(a[0].lo - a[1].hi, a[0].hi - a[1].lo, min(a[0].zeros, a[1].zeros), t)
-
-
-def of_mul(a: list[Range], t: Type) -> Range:
-    p = products(a[0], a[1])
-    return within(min(p), max(p), a[0].zeros + a[1].zeros, t)
-
-
-def of_and(a: list[Range], t: Type) -> Range:
-    zeros = max(a[0].zeros, a[1].zeros)
-    tops = [x.hi for x in a if x.lo >= 0]
-    if not tops:
-        return Range(full(t).lo, full(t).hi, zeros)
-    hi = min(tops)
-    # (a mask below the lowest bit that may be set)
-    return Range(0, 0, t.bits) if hi < 1 << zeros else Range(0, hi, zeros)
-
-
-def of_or(a: list[Range], t: Type) -> Range:
-    zeros = min(a[0].zeros, a[1].zeros)
-    if a[0].lo < 0 or a[1].lo < 0:
-        return Range(full(t).lo, full(t).hi, zeros)
-    return Range(0, (1 << max(a[0].hi, a[1].hi).bit_length()) - 1, zeros)
-
-
-def count(a: Range, t: Type) -> int:
-    """A shift's count, if it is one number; else -1."""
-    return a.lo & (t.bits - 1) if a.lo == a.hi else -1
-
-
-def of_shl(a: list[Range], t: Type) -> Range:
-    n = count(a[1], t)
-    return full(t) if n < 0 else within(a[0].lo << n, a[0].hi << n, a[0].zeros + n, t)
-
-
-def of_ashr(a: list[Range], t: Type) -> Range:
-    n = count(a[1], t)
-    if n < 0:
-        return Range(min(a[0].lo, 0), max(a[0].hi, 0))
-    return Range(a[0].lo >> n, a[0].hi >> n, max(a[0].zeros - n, 0))
-
-
-def of_lshr(a: list[Range], t: Type) -> Range:
-    n = count(a[1], t)
-    if a[0].lo >= 0 and n >= 0:
-        return of_ashr(a, t)
-    return Range(0, (1 << (t.bits - n)) - 1) if n > 0 else full(t)
-
-
-def of_srem(a: list[Range], t: Type) -> Range:
-    most = max(abs(a[1].lo), abs(a[1].hi)) - 1
-    if most < 0:
-        return full(t)
-    # (a multiple of 2^k divided by one leaves one)
-    zeros = min(a[0].zeros, a[1].zeros)
-    return Range(max(min(a[0].lo, 0), -most), min(max(a[0].hi, 0), most), zeros)
-
-
-def of_same(a: list[Range], t: Type) -> Range:
-    return a[0]
-
-
-def of_zext(a: list[Range], t: Type) -> Range:
-    return a[0] if a[0].lo >= 0 else Range(0, bits.low_mask(t.bits))
-
-
-def of_trunc(a: list[Range], t: Type) -> Range:
-    return within(a[0].lo, a[0].hi, a[0].zeros, t)
-
-
-def of_select(a: list[Range], t: Type) -> Range:
-    if a[0].lo > 0 or a[0].hi < 0:
-        return a[1]
-    return a[2] if a[0].lo == 0 and a[0].hi == 0 else join(a[1], a[2])
-
-
-RULES: dict[str, Rule] = {
-    "add": of_add, "sub": of_sub, "mul": of_mul, "and": of_and, "or": of_or, "xor": of_or, "shl": of_shl,
-    "ashr": of_ashr, "lshr": of_lshr, "srem": of_srem, "sext": of_same, "zext": of_zext, "trunc": of_trunc,
-    "select": of_select,
-}  # fmt: skip
-
-
-def overflow(inst: Inst, a: list[Range], t: Type) -> Range:
-    """The second result of `add_ovf` and its like: 0 where no result can be too large."""
-    if inst.op == "add_ovf":
-        no = fits(a[0].lo + a[1].lo, a[0].hi + a[1].hi, t)
-    elif inst.op == "sub_ovf":
-        no = fits(a[0].lo - a[1].hi, a[0].hi - a[1].lo, t)
-    elif inst.op == "mul_ovf":
-        no = fits(min(products(a[0], a[1])), max(products(a[0], a[1])), t)
-    else:
-        no = False
-    return Range(0, 0, 8) if no else Range(0, 1)
-
-
-NOT: dict[str, str] = {"eq": "ne", "ne": "eq", "slt": "sge", "sge": "slt", "sgt": "sle", "sle": "sgt"}
-TURNED: dict[str, str] = {"eq": "eq", "ne": "ne", "slt": "sgt", "sgt": "slt", "sle": "sge", "sge": "sle"}
-
-
-def compare(pred: str, a: Range, b: Range) -> Range:
-    """What `a pred b` can be."""
-    if a.lo >= 0 and b.lo >= 0 and pred[0] == "u":
-        pred = "s" + pred[1:]
-    yes = no = False
-    if pred in ["slt", "sge"]:
-        yes, no = a.hi < b.lo, a.lo >= b.hi
-    elif pred in ["sgt", "sle"]:
-        yes, no = a.lo > b.hi, a.hi <= b.lo
-    elif pred in ["eq", "ne"]:
-        yes, no = a.lo == a.hi == b.lo == b.hi, a.hi < b.lo or b.hi < a.lo
-    if pred in ["sge", "sle", "ne"]:
-        yes, no = no, yes
-    return Range(1, 1) if yes else Range(0, 0, 8) if no else Range(0, 1)
-
-
-def narrow(pred: str, a: Range, b: Range) -> Range | None:
-    """a, where `a pred b` holds; None: it cannot hold."""
-    lo, hi = a.lo, a.hi
-    step = 1 << min(a.zeros, b.zeros)  # both are multiples of it
-    if pred == "slt":
-        hi = min(hi, b.hi - step)
-    elif pred == "sle":
-        hi = min(hi, b.hi)
-    elif pred == "sgt":
-        lo = max(lo, b.lo + step)
-    elif pred == "sge":
-        lo = max(lo, b.lo)
-    elif pred == "eq":
-        lo, hi = max(lo, b.lo), min(hi, b.hi)
-        return Range(lo, hi, max(a.zeros, b.zeros)) if lo <= hi else None
-    elif pred == "ne" and b.lo == b.hi:
-        lo += step if lo == b.lo else 0
-        hi -= step if hi == b.lo else 0
-    return Range(lo, hi, a.zeros) if lo <= hi else None
-
-
-# ---- the analysis
-
-
 class Ranges:
-    def __init__(self, fn: Function, assumed: dict[str, Range]) -> None:
-        self.fn = fn
-        self.cfg = Cfg(fn)
-        self.facts: dict[str, Range] = {}  # a value that has none is not reached yet
-        self.grown: dict[str, int] = {}
-        self.made: dict[str, Inst] = {}
-        self.home: dict[str, int] = {}  # a block's parameter: its block
-        self.taken: dict[tuple[int, int], bool] = {}  # an edge, by its block and which of its targets it is
-        self.into: list[list[tuple[int, int]]] = [[] for _ in fn.blocks]
-        self.known: list[dict[str, Range]] = [{} for _ in fn.blocks]  # more, by what led to the block
-        self.changed = True
+    def __init__(self, f: Flat) -> None:
+        self.f = f
+        self.graph = f.graph()
+        shapes = f.shapes
+        self.least = [bits.least(n) if n else 0 for n in shapes.bits]  # by type
+        self.most = [bits.low_mask(n) if n else 0 for n in shapes.bits]
+        n = len(f.type)
+        self.has = [False] * n  # a value that has no range is not reached yet, or no int
+        self.lo = [0] * n
+        self.hi = [0] * n
+        self.zeros = [0] * n
+        self.grown = [0] * n
+        self.is_int = [shapes.ints[t] for t in f.type]
+        # what a branch says more of a value, in the blocks it alone leads to
+        self.about: dict[int, list[int]] = {}  # by value: places in the lists below
+        self.where: list[int] = []  # the block, or -1: it is no longer so
+        self.of: list[int] = []
+        self.more_lo: list[int] = []
+        self.more_hi: list[int] = []
+        self.more_zeros: list[int] = []
+        m = len(f.insts)
+        self.told: list[list[int]] = [[] for _ in range(m)]  # by block: what was said on the way in
+        self.taken = [False] * len(f.to)
+        self.said_on: list[list[tuple[int, int, int, int]]] = [[] for _ in f.to]  # by edge
+        self.into: list[list[int]] = [[] for _ in range(m)]
+        self.dirty = [False] * m
+        self.now = -1  # the block that is looked at
+        self.users: list[list[int]] = [[] for _ in range(n)]  # by value: the blocks that read it
+        self.passed: list[list[int]] = [[] for _ in range(n)]  # ... and those that are given it for a parameter
         self.marks: list[int] = []  # numbers a loop may stop at
-        for name in assumed:
-            self.marks += [assumed[name].lo, assumed[name].hi]
-        for b in fn.blocks:
-            for inst in b.insts:
-                self.marks += [a.value for a in inst.args if isinstance(a, IntConst)]
-        for p in fn.params:
-            if is_int(p.type):
-                self.facts[p.name] = assumed.get(p.name, full(p.type))
-        for i in range(len(fn.blocks)):
-            b = fn.blocks[i]
-            for p in b.params:
-                self.home[p.name] = i
-            for inst in b.insts:
-                for r in inst.results:
-                    self.made[r.name] = inst
-            targets = self.cfg.targets[i]
-            for k in range(len(targets)):
-                self.into[targets[k]].append((i, k))
+        self.asks: list[int] = [-1] * m  # by block: the comparison its branch asks for
+        self.turned = [False] * m
+        # the last answer
+        self.a = 0
+        self.b = 0
+        self.z = 0
+        self.read()
 
-    def fact(self, o: Operand, block: int) -> Range:
-        t = type_of(o)
-        if isinstance(o, IntConst) and is_int(t):
-            return exactly(o.value, t)
-        if not isinstance(o, Value) or not is_int(t):
-            return full(t)
-        have = self.facts.get(o.name, full(t))
-        if o.name in self.known[block]:
-            more = self.known[block][o.name]
-            lo, hi = max(have.lo, more.lo), min(have.hi, more.hi)
-            if lo <= hi:
-                return Range(lo, hi, max(have.zeros, more.zeros))
-        return have
+    def note(self, v: int, b: int, users: list[list[int]]) -> None:
+        if self.f.what[v] == MADE:
+            u = users[v]
+            if not u or u[-1] != b:
+                u.append(b)
+        elif self.is_int[v] and not self.has[v]:
+            n = self.f.num[v]
+            t = self.f.type[v]
+            size = self.f.shapes.bits[t]
+            n = bits.wrap(n, size)
+            self.has[v] = True
+            self.lo[v] = self.hi[v] = n
+            self.zeros[v] = bits.ctz(n, size) if n else size
 
-    def grow(self, v: Value, new: Range) -> None:
-        if not is_int(v.type):
+    def read(self) -> None:
+        f = self.f
+        all_shapes = f.shapes.all
+        for b in f.order:
+            for n in f.insts[b]:
+                args = f.args[n]
+                for k in range(len(args)):
+                    v = f.find(args[k])
+                    args[k] = v
+                    self.note(v, b, self.users)
+                    if f.what[v] == INT:
+                        self.marks.append(self.lo[v])
+            for e in f.out(b):
+                to = f.to[e]
+                self.into[to].append(e)
+                given = f.given[e]
+                for k in range(len(given)):
+                    v = f.find(given[k])
+                    given[k] = v
+                    self.note(v, to, self.passed)
+            last = f.last(b)
+            if all_shapes[f.shape[last]].kind == BRIF and f.to[f.edges[last]] != f.to[f.edges[last] + 1]:
+                self.asked(b, f.args[last][0])
+
+    def asked(self, b: int, c: int) -> None:
+        """Finds the comparison that the branch of block b asks for, and has b looked at again when more is known of its operands."""
+        f = self.f
+        c, turned = f.asked(c)
+        if f.what[c] != MADE or f.num[c] < 0:
             return
-        if v.name not in self.facts:
-            self.facts[v.name] = new
-            self.changed = True
+        n = f.num[c]
+        sh = f.shapes.all[f.shape[n]]
+        if sh.kind != ICMP or sh.pred > SLE or not self.is_int[f.args[n][0]]:
             return
-        old = self.facts[v.name]
-        now = join(old, new)
-        if now == old:
+        self.asks[b] = n
+        self.turned[b] = turned
+        x, y = f.args[n]
+        self.note(x, b, self.users)
+        self.note(y, b, self.users)
+        if sh.pred <= NE:
+            for v, _ in self.low_zeros(x):
+                self.note(v, b, self.users)
+
+    def low_zeros(self, x: int) -> list[tuple[int, int]]:
+        """Where x is 0: the values that end in zeros then, and in how many. If x is `and(v, 7)`, v ends in three; and so both a and b if v
+        is `or(a, b)`."""
+        f = self.f
+        n = f.num[x] if f.what[x] == MADE else -1
+        if n < 0 or f.shapes.all[f.shape[n]].kind != AND:
+            return []
+        mask = f.args[n][1]
+        k = low_bits(f.num[mask]) if f.what[mask] == INT else 0
+        if k == 0:
+            return []
+        out: list[tuple[int, int]] = []
+        todo = [f.args[n][0]]
+        while todo:
+            v = todo.pop()
+            if f.what[v] != MADE:
+                continue
+            out.append((v, k))
+            i = f.num[v]
+            if i >= 0 and f.shapes.all[f.shape[i]].kind == OR:
+                todo += f.args[i]
+        return out
+
+    # ---- facts
+
+    def fact(self, v: int, b: int) -> None:
+        """What is known of v in block b: into a, b and z."""
+        if not self.has[v]:
+            t = self.f.type[v]
+            self.a, self.b, self.z = self.least[t], self.most[t], 0
+            if not self.is_int[v]:
+                self.a = self.b = 0
             return
-        n = self.grown.get(v.name, 0) + 1
-        self.grown[v.name] = n
+        lo, hi, z = self.lo[v], self.hi[v], self.zeros[v]
+        if v in self.about:
+            for k in self.about[v]:
+                at = self.where[k]
+                if at >= 0 and (at == b or self.graph.dominates(at, b)):
+                    lo2 = self.more_lo[k]
+                    hi2 = self.more_hi[k]
+                    lo2 = lo if lo > lo2 else lo2
+                    hi2 = hi if hi < hi2 else hi2
+                    if lo2 <= hi2:
+                        lo, hi = lo2, hi2
+                        z = max(z, self.more_zeros[k])
+        self.a, self.b, self.z = lo, hi, z
+
+    def touch(self, v: int) -> None:
+        for b in self.users[v]:
+            if b != self.now:  # (it reads it below)
+                self.dirty[b] = True
+        for b in self.passed[v]:
+            self.dirty[b] = True
+
+    def grow(self, v: int, lo: int, hi: int, zeros: int) -> None:
+        if not self.has[v]:
+            self.has[v] = True
+            self.lo[v], self.hi[v], self.zeros[v] = lo, hi, zeros
+            self.touch(v)
+            return
+        old_lo, old_hi = self.lo[v], self.hi[v]
+        lo = old_lo if old_lo < lo else lo
+        hi = old_hi if old_hi > hi else hi
+        zeros = min(zeros, self.zeros[v])
+        if lo == old_lo and hi == old_hi and zeros == self.zeros[v]:
+            return
+        self.grown[v] += 1
+        n = self.grown[v]
         if n > WIDEN:
-            whole = full(v.type)
-            lo, hi = now.lo, now.hi
-            if lo < old.lo:
-                lo = whole.lo if n > END else max([m for m in self.marks if m <= lo], default=whole.lo)
-            if hi > old.hi:
-                hi = whole.hi if n > END else min([m for m in self.marks if m >= hi], default=whole.hi)
-            now = Range(max(lo, whole.lo), min(hi, whole.hi), now.zeros)
-        self.facts[v.name] = now
-        self.changed = True
+            t = self.f.type[v]
+            if lo < old_lo:
+                least = self.least[t]
+                if n <= END:
+                    for m in self.marks:
+                        if least < m <= lo:
+                            least = m
+                lo = least
+            if hi > old_hi:
+                most = self.most[t]
+                if n <= END:
+                    for m in self.marks:
+                        if hi <= m < most:
+                            most = m
+                hi = most
+        self.lo[v], self.hi[v], self.zeros[v] = lo, hi, zeros
+        self.touch(v)
 
     def run(self) -> None:
-        """Sweeps down the blocks until nothing changes. Facts only grow, and each a few times."""
-        while self.changed:
-            self.changed = False
-            for i in self.cfg.order:
-                edges = [e for e in self.into[i] if e in self.taken]
-                if i != 0 and not edges:
-                    continue
-                self.known[i] = {} if i == 0 else dict(self.known[self.cfg.idom[i]])
-                if len(edges) == 1:
-                    self.learn(i, edges[0])
-                self.block(i, edges)
+        """Looks at each block that is reached and of which something changed, down the order, until there is none. Facts only grow, and
+        each a few times."""
+        order = self.graph.order
+        self.dirty[0] = True
+        again = True
+        while again:
+            again = False
+            for b in order:
+                if self.dirty[b]:
+                    self.dirty[b] = False
+                    if b == 0 or any([self.taken[e] for e in self.into[b]]):
+                        self.block(b)
+                        again = True
 
-    def block(self, i: int, edges: list[tuple[int, int]]) -> None:
-        b = self.fn.blocks[i]
-        for k in range(len(b.params)):
-            for source, which in edges:
-                args = self.fn.blocks[source].insts[-1].targets[which].args
-                self.grow(b.params[k], self.arg(args[k], source, which))
-        for inst in b.insts[:-1]:
-            got = self.results(inst, [self.fact(a, i) for a in inst.args])
-            for k in range(len(inst.results)):
-                self.grow(inst.results[k], got[k])
-        last = b.insts[-1]
-        for which in self.ways(last, i):
-            if (i, which) not in self.taken:
-                self.taken[(i, which)] = True
-                self.changed = True
+    def block(self, b: int) -> None:
+        f = self.f
+        self.now = b
+        takes = f.takes[b]
+        ways = [e for e in self.into[b] if self.taken[e]]
+        self.learn(b, self.said_on[ways[0]] if len(ways) == 1 else [])
+        for k in range(len(takes)):
+            p = takes[k]
+            if self.is_int[p]:
+                for e in ways:
+                    v = f.given[e][k]
+                    self.fact(v, f.source[e])
+                    for w, lo, hi, z in self.said_on[e]:
+                        if w == v:
+                            self.a, self.b, self.z = max(self.a, lo), min(self.b, hi), max(self.z, z)
+                    self.grow(p, self.a, self.b, self.z)
+        for n in f.insts[b]:
+            r = f.first[n]
+            if r >= 0:
+                self.result(n, r, b)
+        for e in self.ways(b):
+            said = self.say(b, e)
+            to = f.to[e]
+            if not self.taken[e]:
+                self.taken[e] = True
+                self.dirty[to] = True
+            if said != self.said_on[e]:
+                self.said_on[e] = said
+                self.dirty[to] = True
 
-    def arg(self, o: Operand, source: int, which: int) -> Range:
-        """What goes along an edge: the branch may say more of it."""
-        have = self.fact(o, source)
-        if isinstance(o, Value):
-            for name, more in self.said(source, which):
-                if name == o.name:
-                    have = Range(max(have.lo, more.lo), min(have.hi, more.hi), max(have.zeros, more.zeros))
-        return have
+    def learn(self, b: int, said: list[tuple[int, int, int, int]]) -> None:
+        """What holds in block b and in those it dominates is this, and nothing it was told before."""
+        old = self.told[b]
+        if len(old) == len(said):
+            same = True
+            for i in range(len(old)):
+                k = old[i]
+                v, lo, hi, z = said[i]
+                if self.of[k] != v or self.more_lo[k] != lo or self.more_hi[k] != hi or self.more_zeros[k] != z:
+                    same = False
+            if same:
+                return
+        for k in old:
+            self.where[k] = -1
+            v = self.of[k]
+            self.about[v].remove(k)
+            self.touch(v)
+        new: list[int] = []
+        for v, lo, hi, z in said:
+            k = len(self.where)
+            self.where.append(b)
+            self.of.append(v)
+            self.more_lo.append(lo)
+            self.more_hi.append(hi)
+            self.more_zeros.append(z)
+            if v not in self.about:
+                self.about[v] = []
+            self.about[v].append(k)
+            new.append(k)
+            self.touch(v)
+        self.told[b] = new
 
-    def ways(self, last: Inst, i: int) -> list[int]:
-        """The targets a branch may take."""
-        if last.op == "brif":
-            on = self.fact(last.args[0], i)
-            return [1] if on.lo == 0 and on.hi == 0 else [0] if on.lo > 0 or on.hi < 0 else [0, 1]
-        if last.op == "switch":
-            on = self.fact(last.args[0], i)
-            return [k for k in range(len(last.cases)) if on.lo <= last.cases[k] <= on.hi] + [len(last.cases)]
-        return list(range(len(last.targets)))
-
-    def results(self, inst: Inst, a: list[Range]) -> list[Range]:
-        if inst.op == "icmp" and is_int(type_of(inst.args[0])):
-            return [compare(inst.pred, a[0], a[1])]
-        out: list[Range] = []
-        for r in inst.results:
-            if inst.op in RULES and is_int(r.type):
-                out.append(RULES[inst.op](a, r.type))
-            elif inst.op in ["icmp", "fcmp"]:
-                out.append(Range(0, 1))
-            else:
-                out.append(full(r.type))
-        if inst.op in ["add_ovf", "sub_ovf", "mul_ovf"]:
-            t = inst.results[0].type
-            out[0] = RULES[inst.op.removesuffix("_ovf")](a, t)
-            out[1] = overflow(inst, a, t)
+    def ways(self, b: int) -> list[int]:
+        """The edges a branch may take."""
+        f = self.f
+        last = f.last(b)
+        sh = f.shapes.all[f.shape[last]]
+        out = f.out(b)
+        if sh.kind == BRIF:
+            self.fact(f.args[last][0], b)
+            if self.a == 0 and self.b == 0:
+                return [out[1]]
+            return [out[0]] if self.a > 0 or self.b < 0 else out
+        if sh.kind == SWITCH:
+            self.fact(f.args[last][0], b)
+            cases = sh.inst.cases
+            return [out[k] for k in range(len(cases)) if self.a <= cases[k] <= self.b] + [out[-1]]
         return out
 
     # ---- what a branch tells
 
-    def learn(self, i: int, edge: tuple[int, int]) -> None:
-        for name, more in self.said(edge[0], edge[1]):
-            self.known[i][name] = more
-
-    def no_bits(self, x: Operand, source: int, out: list[tuple[str, Range]]) -> None:
-        """x is 0. If it is `and(v, 7)`, v ends in three zeros; and so both a and b if v is `or(a, b)`."""
-        if not isinstance(x, Value) or x.name not in self.made:
-            return
-        inst = self.made[x.name]
-        mask = inst.args[1] if inst.op == "and" else None
-        k = low_bits(mask.value) if isinstance(mask, IntConst) else 0
-        todo = [inst.args[0]] if k else []
-        while todo:
-            v = todo.pop()
-            if not isinstance(v, Value):
-                continue
-            have = self.fact(v, source)
-            out.append((v.name, Range(have.lo, have.hi, max(have.zeros, k))))
-            if v.name in self.made and self.made[v.name].op == "or":
-                todo += self.made[v.name].args
-
-    def said(self, source: int, which: int) -> list[tuple[str, Range]]:
-        last = self.fn.blocks[source].insts[-1]
-        if last.op != "brif" or last.targets[0].block == last.targets[1].block:
+    def say(self, b: int, e: int) -> list[tuple[int, int, int, int]]:
+        n = self.asks[b]
+        if n < 0:
             return []
-        on = last.args[0]
-        holds = which == 0
-        # back to the comparison: through `eq(c, 0)`, and a parameter that has one way in so far
-        while isinstance(on, Value):
-            if on.name in self.home:
-                at = self.home[on.name]
-                edges = [e for e in self.into[at] if e in self.taken]
-                if len(edges) != 1:
-                    return []
-                names = [p.name for p in self.fn.blocks[at].params]
-                on = self.fn.blocks[edges[0][0]].insts[-1].targets[edges[0][1]].args[names.index(on.name)]
-                continue
-            if on.name not in self.made:
-                return []
-            inst = self.made[on.name]
-            if inst.op != "icmp":
-                return []
-            a = [self.fact(x, source) for x in inst.args]
-            pred = inst.pred
-            x, y = inst.args[0], inst.args[1]
-            if pred in ["eq", "ne"] and isinstance(y, IntConst) and y.value == 0 and type_of(x).bits == 8:
-                holds = holds == (pred == "ne")
-                on = x
-                continue
-            if pred not in NOT or not is_int(type_of(x)):
-                return []
-            pred = pred if holds else NOT[pred]
-            out: list[tuple[str, Range]] = []
-            if pred == "eq" and isinstance(y, IntConst) and y.value == 0:
-                self.no_bits(x, source, out)
-            for o, p, mine, other in [(x, pred, a[0], a[1]), (y, TURNED[pred], a[1], a[0])]:
-                got = narrow(p, mine, other)
-                if isinstance(o, Value) and got is not None:
-                    out.append((o.name, got))
-            return out
-        return []
+        f = self.f
+        pred = f.shapes.all[f.shape[n]].pred
+        holds = (e == f.edges[f.last(b)]) != self.turned[b]
+        if not holds:
+            pred = NOT[pred]
+        x, y = f.args[n]
+        self.fact(x, b)
+        xlo, xhi, xz = self.a, self.b, self.z
+        self.fact(y, b)
+        ylo, yhi, yz = self.a, self.b, self.z
+        out: list[tuple[int, int, int, int]] = []
+        if pred == EQ and ylo == 0 and yhi == 0:
+            for v, k in self.low_zeros(x):
+                self.fact(v, b)
+                out.append((v, self.a, self.b, max(self.z, k)))
+        if f.what[x] == MADE and self.narrow(pred, xlo, xhi, xz, ylo, yhi, yz):
+            out.append((x, self.a, self.b, self.z))
+        if f.what[y] == MADE and self.narrow(TURNED[pred], ylo, yhi, yz, xlo, xhi, xz):
+            out.append((y, self.a, self.b, self.z))
+        return out
+
+    def narrow(self, pred: int, lo: int, hi: int, z: int, lo2: int, hi2: int, z2: int) -> bool:
+        """The first, where `first pred second` holds: into a, b and z. False: it cannot hold."""
+        step = 1 << min(z, z2, 62)  # both are multiples of it
+        if pred == SLT:
+            hi = min(hi, hi2 - step)
+        elif pred == SLE:
+            hi = min(hi, hi2)
+        elif pred == SGT:
+            lo = max(lo, lo2 + step)
+        elif pred == SGE:
+            lo = max(lo, lo2)
+        elif pred == EQ:
+            lo, hi, z = max(lo, lo2), min(hi, hi2), max(z, z2)
+        elif lo2 == hi2:
+            lo += step if lo == lo2 else 0
+            hi -= step if hi == lo2 else 0
+        self.a, self.b, self.z = lo, hi, z
+        return lo <= hi
+
+    # ---- the instructions: operands' ranges, the result's
+
+    def result(self, n: int, r: int, b: int) -> None:
+        f = self.f
+        sh = f.shapes.all[f.shape[n]]
+        kind = sh.kind
+        args = f.args[n]
+        t = f.type[r]
+        if ADD <= kind <= LSHR or kind == SREM or ADD_OVF <= kind <= MUL_OVF:
+            self.fact(args[0], b)
+            lo, hi, z = self.a, self.b, self.z
+            self.fact(args[1], b)
+            fits = self.two(kind, lo, hi, z, self.a, self.b, self.z, t)
+            self.grow(r, self.a, self.b, self.z)
+            if kind >= ADD_OVF:
+                self.grow(r + 1, 0, 0 if fits else 1, 8 if fits else 0)
+        elif kind == ICMP and self.is_int[args[0]]:
+            self.fact(args[0], b)
+            lo, hi = self.a, self.b
+            self.fact(args[1], b)
+            got = compare(sh.pred, lo, hi, self.a, self.b)
+            self.grow(r, 1 if got == 1 else 0, 0 if got == 0 else 1, 8 if got == 0 else 0)
+        elif kind == ICMP or kind == FCMP:
+            self.grow(r, 0, 1, 0)
+        elif SEXT <= kind <= TRUNC:
+            self.fact(args[0], b)
+            if kind == ZEXT and self.a < 0:
+                self.a, self.b, self.z = 0, bits.low_mask(sh.bits), 0
+            elif kind == TRUNC and (self.a < self.least[t] or self.b > self.most[t]):
+                self.a, self.b, self.z = self.least[t], self.most[t], min(self.z, sh.bits)
+            self.grow(r, self.a, self.b, min(self.z, sh.bits))
+        elif kind == SELECT and self.is_int[r]:
+            self.fact(args[0], b)
+            lo, hi = self.a, self.b
+            if not (lo == 0 and hi == 0):
+                self.fact(args[1], b)
+                self.grow(r, self.a, self.b, self.z)
+            if lo <= 0 <= hi:
+                self.fact(args[2], b)
+                self.grow(r, self.a, self.b, self.z)
+        else:
+            for i in range(len(sh.results)):
+                if self.is_int[r + i] and not self.has[r + i]:
+                    t = f.type[r + i]
+                    self.grow(r + i, self.least[t], self.most[t], 0)
+
+    def two(self, kind: int, lo: int, hi: int, z: int, lo2: int, hi2: int, z2: int, t: int) -> bool:
+        """An operation on two ints: its result into a, b and z; and whether it is never too large for the type."""
+        least, most, size = self.least[t], self.most[t], self.f.shapes.bits[t]
+        zeros = 0
+        if kind == ADD or kind == ADD_OVF:
+            lo, hi, zeros = lo + lo2, hi + hi2, min(z, z2)
+        elif kind == SUB or kind == SUB_OVF:
+            lo, hi, zeros = lo - hi2, hi - lo2, min(z, z2)
+        elif kind == MUL or kind == MUL_OVF:
+            p, q, r, s = lo * lo2, lo * hi2, hi * lo2, hi * hi2
+            lo, hi, zeros = min(p, q, r, s), max(p, q, r, s), z + z2
+        elif kind == AND:
+            zeros = max(z, z2)
+            if lo < 0 and lo2 < 0:
+                lo, hi = least, most
+            else:
+                hi = min(hi, hi2) if lo >= 0 and lo2 >= 0 else hi if lo >= 0 else hi2
+                lo = 0
+                if hi < 1 << zeros:  # (a mask below the lowest bit that may be set)
+                    hi, zeros = 0, size
+        elif kind == OR or kind == XOR:
+            zeros = min(z, z2)
+            if lo < 0 or lo2 < 0:
+                lo, hi = least, most
+            else:
+                lo, hi = 0, (1 << max(hi, hi2).bit_length()) - 1
+        elif kind == SREM:
+            top = max(abs(lo2), abs(hi2)) - 1
+            if top < 0:
+                lo, hi = least, most
+            else:
+                lo, hi, zeros = max(min(lo, 0), -top), min(max(hi, 0), top), min(z, z2)
+        else:  # a shift
+            n = lo2 & (size - 1) if lo2 == hi2 else -1
+            if kind == SHL and n >= 0:
+                lo, hi, zeros = lo << n, hi << n, z + n
+            elif kind == LSHR and not (lo >= 0 and n >= 0):
+                lo, hi = (0, (1 << (size - n)) - 1) if n > 0 else (least, most)
+            elif kind == SHL:
+                lo, hi = least, most
+            elif n < 0:
+                lo, hi = min(lo, 0), max(hi, 0)
+            else:
+                lo, hi, zeros = lo >> n, hi >> n, max(z - n, 0)
+        self.z = min(zeros, size)
+        if lo < least or hi > most:  # it may have wrapped
+            self.a, self.b = least, most
+            return False
+        self.a, self.b = lo, hi
+        return True
+
+    # ---- what is made of it
+
+    def one(self, v: int, b: int) -> int:
+        """The number that v is in block b, or v."""
+        f = self.f
+        if f.what[v] != MADE or not self.is_int[v] or not self.has[v]:
+            return v
+        self.fact(v, b)
+        return f.number(f.shapes.core[f.type[v]], self.a) if self.a == self.b else v
+
+    def apply(self) -> None:
+        """Puts numbers for what is one, and a cheaper instruction for a division; branches that are decided go one way."""
+        f = self.f
+        for b in f.order:
+            ways = self.ways(b)
+            for n in f.insts[b]:
+                sh = f.shapes.all[f.shape[n]]
+                args = f.args[n]
+                if sh.kind == SREM or sh.kind == SDIV:
+                    self.fact(args[0], b)
+                    low = self.a
+                    by = self.one(args[1], b)
+                    m = f.num[by] if f.what[by] == INT else 0
+                    if low >= 0 and m > 0 and m & (m - 1) == 0:
+                        # what is not negative is divided by a power of two with a shift
+                        t = f.type[by]
+                        f.shape[n] = f.shapes.like(f.shape[n], "and" if sh.kind == SREM else "ashr")
+                        f.args[n] = [self.one(args[0], b), f.number(t, m - 1 if sh.kind == SREM else m.bit_length() - 1)]
+                        continue
+                for k in range(len(args)):
+                    if f.what[args[k]] == MADE:
+                        args[k] = self.one(args[k], b)
+            for e in f.out(b):
+                given = f.given[e]
+                for k in range(len(given)):
+                    if f.what[given[k]] == MADE:
+                        given[k] = self.one(given[k], b)
+            if len(ways) == 1 and len(f.out(b)) > 1:
+                last = f.last(b)
+                f.shape[last] = f.shapes.br
+                f.args[last] = []
+                f.edges[last] = ways[0]
+        f.graph()
+
+
+def compare(pred: int, lo: int, hi: int, lo2: int, hi2: int) -> int:
+    """What `a pred b` is: 1, 0, or 2 for either."""
+    if pred >= ULT:
+        if lo < 0 or lo2 < 0:
+            return 2
+        pred = [SLT, SGE, SGT, SLE][pred - ULT]
+    if pred == SLT or pred == SGE:
+        got = 1 if hi < lo2 else 0 if lo >= hi2 else 2
+    elif pred == SGT or pred == SLE:
+        got = 1 if lo > hi2 else 0 if hi <= lo2 else 2
+    else:
+        got = 1 if lo == hi == lo2 == hi2 else 0 if hi < lo2 or hi2 < lo else 2
+    return 1 - got if got < 2 and pred in [SGE, SLE, NE] else got
 
 
 def low_bits(n: int) -> int:
@@ -416,45 +517,34 @@ def low_bits(n: int) -> int:
     return n.bit_length() if n > 0 and n & (n + 1) == 0 else 0
 
 
-def apply(fn: Function, r: Ranges) -> None:
-    """Puts numbers for what is one, and a cheaper instruction for a division; branches that are decided go one way."""
-    for i in r.cfg.order:
-        b = fn.blocks[i]
-        for inst in b.insts:
-            a = [r.fact(x, i) for x in inst.args]
-            inst.args = numbers(inst.args, a)
-            by = inst.args[1] if inst.op in ["srem", "sdiv"] else None
-            if isinstance(by, IntConst) and by.value > 0 and by.value & (by.value - 1) == 0 and a[0].lo >= 0:
-                # what is not negative is divided by a power of two with a shift
-                rest = inst.op == "srem"
-                inst.op = "and" if rest else "ashr"
-                inst.args[1] = IntConst(by.type, by.value - 1 if rest else by.value.bit_length() - 1)
-            for t in inst.targets:
-                t.args = numbers(t.args, [r.fact(x, i) for x in t.args])
-        last = b.insts[-1]
-        ways = r.ways(last, i)
-        if len(last.targets) > 1 and len(ways) == 1:
-            to = last.targets[ways[0]]
-            b.insts[-1] = Inst("br", targets=[Target(to.block, to.args)], line=last.line)
-    drop_unreached(fn)
-
-
-def numbers(args: list[Operand], facts: list[Range]) -> list[Operand]:
-    out: list[Operand] = []
-    for i in range(len(args)):
-        t = type_of(args[i])
-        one = is_int(t) and not t.lang and facts[i].lo == facts[i].hi
-        out.append(IntConst(replace(t), facts[i].lo) if one else args[i])
-    return out
+def find_ranges(f: Flat) -> None:
+    r = Ranges(f)
+    for p in f.params:
+        if r.is_int[p]:
+            r.grow(p, r.least[f.type[p]], r.most[f.type[p]], 0)
+    r.run()
+    r.apply()
 
 
 def ranges(module: Module, table: Table, assumed: dict[str, dict[str, Range]]) -> None:
     """`assumed`: what is known of functions' parameters, by the function and the parameter."""
-    for fn in module.functions:
+    kit = Kit(table)
+    for i in range(len(module.functions)):
+        fn = module.functions[i]
         if fn.blocks:
-            r = Ranges(fn, assumed.get(fn.name, {}))
+            f = flatten(kit, fn, module)
+            r = Ranges(f)
+            some = assumed.get(fn.name, {})
+            for p in f.params:
+                t = f.type[p]
+                known = some.get(f.names[p], Range(r.least[t], r.most[t]))
+                if r.is_int[p]:
+                    r.grow(p, known.lo, known.hi, known.zeros)
+                    r.marks += [known.lo, known.hi]
             r.run()
-            apply(fn, r)
+            r.apply()
+            new = unflatten(f)
+            fn.blocks = new.blocks
 
 
 RANGES = Pass("ranges", lambda module, table: ranges(module, table, {}), ["core-types"], [])

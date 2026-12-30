@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: MIT
+"""Passes over a function held in numbers (`flat.py`) that change nothing it says: needless parameters, needless blocks, needless
+instructions."""
+
+from __future__ import annotations
+
+from snkbe.flat import Flat
+
+
+
+def ways_in(f: Flat) -> list[list[int]]:
+    """By block: the edges that go there from a block that is reached."""
+    out: list[list[int]] = [[] for _ in f.insts]
+    for b in f.order:
+        for e in f.out(b):
+            out[f.to[e]].append(e)
+    return out
+
+
+def reduce_params(f: Flat) -> None:
+    """Takes out the parameters of blocks that are always the same value."""
+    ways = ways_in(f)
+    same = f.same
+    some = False
+    changed = True
+    while changed:
+        changed = False
+        for b in f.order:
+            takes = f.takes[b]
+            for k in range(len(takes)):
+                p = takes[k]
+                if same[p] != p:
+                    continue
+                one = -1
+                for e in ways[b]:
+                    v = f.find(f.given[e][k])
+                    if v == p or v == one:
+                        continue
+                    if one >= 0:
+                        one = -2
+                        break
+                    one = v
+                if one >= 0:
+                    same[p] = one
+                    changed = some = True
+    if some:
+        settle(f, ways)
+
+
+def settle(f: Flat, ways: list[list[int]]) -> None:
+    """Drops the parameters that are known to be another value."""
+    for b in f.order:
+        takes = f.takes[b]
+        kept = [k for k in range(len(takes)) if f.same[takes[k]] == takes[k]]
+        if len(kept) == len(takes):
+            continue
+        f.takes[b] = [takes[k] for k in kept]
+        for e in ways[b]:
+            given = f.given[e]
+            f.given[e] = [given[k] for k in kept]
+
+
+def join_blocks(f: Flat) -> None:
+    """A block that one `br` alone goes to is the rest of the block with the `br`."""
+    ways = [0] * len(f.insts)
+    for b in f.order:
+        for e in f.out(b):
+            ways[f.to[e]] += 1
+    gone = [False] * len(f.insts)
+    for b in f.order:
+        if gone[b]:
+            continue
+        while f.shape[f.insts[b][-1]] == f.shapes.br:
+            e = f.edges[f.insts[b][-1]]
+            to = f.to[e]
+            if ways[to] != 1 or to == b:
+                break
+            takes = f.takes[to]
+            for k in range(len(takes)):
+                f.same[takes[k]] = f.find(f.given[e][k])
+            f.insts[b].pop()
+            f.insts[b] += f.insts[to]
+            for x in f.out(b):
+                f.source[x] = b
+            gone[to] = True
+    f.order = [b for b in f.order if not gone[b]]
+
+
+def drop_unused(f: Flat) -> None:
+    """A walk up, so that what only fed something unused goes with it (around a loop it stays)."""
+    used = [False] * len(f.type)
+    for b in f.order:
+        for e in f.out(b):
+            given = f.given[e]
+            for k in range(len(given)):
+                v = f.find(given[k])
+                given[k] = v
+                used[v] = True
+    all_shapes = f.shapes.all
+    for b in reversed(f.order):
+        kept: list[int] = []
+        for n in reversed(f.insts[b]):
+            sh = all_shapes[f.shape[n]]
+            if not sh.keep:
+                r = f.first[n]
+                wanted = used[r]
+                if not wanted and len(sh.results) > 1:
+                    wanted = used[r + 1]
+                if not wanted:
+                    continue
+            args = f.args[n]
+            for k in range(len(args)):
+                v = f.find(args[k])
+                args[k] = v
+                used[v] = True
+            kept.append(n)
+        kept.reverse()
+        f.insts[b] = kept
+
+

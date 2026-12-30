@@ -6,30 +6,30 @@ from __future__ import annotations
 from snkbe.ir import Function
 
 
-class Cfg:
+class Graph:
     """The graph of the blocks reached from the entry; `order` is a reverse postorder."""
 
-    def __init__(self, fn: Function) -> None:
-        n = len(fn.blocks)
-        self.index: dict[str, int] = {}
-        for i in range(n):
-            self.index[fn.blocks[i].name] = i
-        self.targets: list[list[int]] = []  # of each branch, one written twice too
+    def __init__(self, targets: list[list[int]]) -> None:
+        n = len(targets)
+        self.targets = targets  # of each branch, one written twice too
         self.succs: list[list[int]] = []
-        for b in fn.blocks:
-            out: list[int] = []
-            self.targets.append([self.index[t.block] for t in b.insts[-1].targets])
-            for t in b.insts[-1].targets:
-                if self.index[t.block] not in out:
-                    out.append(self.index[t.block])
-            self.succs.append(out)
+        for some in targets:
+            if len(some) == 2 and some[0] == some[1]:
+                self.succs.append([some[0]])
+            elif len(some) > 2:
+                out: list[int] = []
+                for t in some:
+                    if t not in out:
+                        out.append(t)
+                self.succs.append(out)
+            else:
+                self.succs.append(some)
         self.order = reach(self.succs, 0, [False] * n)
         self.order.reverse()
         self.rank = [-1] * n  # a block's place in the order; -1: not reached
         self.preds: list[list[int]] = [[] for _ in range(n)]
         self.idom = [-1] * n  # the immediate dominator; the entry's is itself
         self.depth = [0] * n
-        self.children: list[list[int]] = [[] for _ in range(n)]  # in the dominator tree, by rank
         for i in range(len(self.order)):
             self.rank[self.order[i]] = i
         for i in self.order:
@@ -38,7 +38,6 @@ class Cfg:
         self.find_dominators()
         for i in self.order[1:]:
             self.depth[i] = self.depth[self.idom[i]] + 1
-            self.children[self.idom[i]].append(i)
 
     def find_dominators(self) -> None:
         """Cooper, Harvey and Kennedy's."""
@@ -93,6 +92,19 @@ class Cfg:
                 if self.back_edge(b, s) and not self.dominates(s, b):
                     return True
         return False
+
+
+class Cfg(Graph):
+    """A function's."""
+
+    def __init__(self, fn: Function) -> None:
+        self.index: dict[str, int] = {}
+        for i in range(len(fn.blocks)):
+            self.index[fn.blocks[i].name] = i
+        super().__init__([[self.index[t.block] for t in b.insts[-1].targets] for b in fn.blocks])
+        self.children: list[list[int]] = [[] for _ in fn.blocks]  # in the dominator tree, by rank
+        for i in self.order[1:]:
+            self.children[self.idom[i]].append(i)
 
 
 def drop_unreached(fn: Function) -> None:
