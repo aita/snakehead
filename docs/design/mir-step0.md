@@ -256,4 +256,63 @@ versions and more with two, while 1,600 random ones passed. This time the corpus
 1. **Not as the optimising tier.** It gives what a loop compiler gives on plain numbers, at five times the compile, and has no place to move a test or a load out of a loop. Ruby gave the same reason for ZJIT, which compiles whole methods, after YJIT.
 2. **Not in the baseline's place** either, as built: the baseline takes 20 to 40 µs a *function*.
 3. **What to take from it into MIR:** a loop's head in two versions, the first of which does the tests (peeling); knowing an int to be small along a path; and adding an instruction in one place, which is what `op`s with a body are to give.
-4. **Where it could still win is dynamic code**, whose types are not in the bytecode. Here `Any` was not built, so that is not known. If it is asked, it is the next thing to measure, with memory mapped twice first.
+4. **Where it could still win is dynamic code**, whose types are not in the bytecode: section 10.
+
+## 10. Blocks and dynamic code
+
+The arithmetic of two `Any`s was added to `bbv.py` (now 1,770 lines): `+ - * /`, `//` and `%`, `& | ^`, comparisons with the branch behind them, `xs[i]` and `len(xs)` of a list of `Any`s, boxing and unboxing.
+
+- **The type is what is there when the block is first reached.** It is tested once; from there on the value is held unpacked, an int as 65536 times itself, a float as it is, and is packed only on a way out.
+- **A test that fails is an edge like any other**: what comes there gets a version of its own. After an int and a float, the operation is the baseline's.
+- **A value made in the block has no type yet** (an item of a list), so the block ends there and goes on once it has run.
+- **A comparison's answer is a constant on each side of its branch**, so `a < b and c < d` needs no register for it.
+
+### What it gives
+
+`bench/vm_jit/anys.py 20`, written for this: functions that are called with ints and with floats, so that inference finds nothing. Milliseconds, the fastest (and the median) of 5 runs. The columns 1 to 8 are the limit of versions:
+
+| ms | JIT | 1 | 2 | 4 | 8 | C++ experiment |
+|---|---|---|---|---|---|---|
+| poly, of ints | 21.8 (27.7) | 17.0 | 8.5 | 9.9 (11.1) | 10.7 | 6.1 (6.3) |
+| poly, of floats | 30.2 (39.0) | 23.5 | 10.5 | 12.4 (13.4) | 13.2 | 5.8 (6.3) |
+| collatz | 55.2 (61.9) | 33.6 | 22.3 | 25.9 (27.5) | 26.4 | 30.2 (31.8) |
+| mandel: ints that become floats | 19.9 (25.1) | 7.9 | 4.3 | **4.6** (4.8) | 4.3 | 26.7 (28.6) |
+| turns: an int that becomes a float half way | 40.7 (41.5) | 32.6 | 21.8 | **7.9** (8.4) | 7.8 | 7.3 (7.9) |
+| a list's sum, ints and floats | 31.9 (40.4) | 40.5 | 20.7 | 20.8 (22.4) | 20.8 | 35.9 (38.1) |
+| a list's sum, ints, after the mixed one | 27.5 (33.8) | 37.6 | 29.6 | **36.4** (38.5) | 19.0 | 26.6 (28.0) |
+
+(The C++ experiment's column is of another run of the same program.) Its own loops without hints, `loops_dyn.py 12`, where inference has found most types:
+
+| ms | JIT | blocks | C++ experiment |
+|---|---|---|---|
+| dmandel | 52.2 (54.2) | 24.6 (29.1) | 21.9 (25.4) |
+| dsor | 83.8 (87.8) | 57.1 (58.2) | 45.4 (56.3) |
+| ddot | 3.0 (3.2) | 1.9 (2.3) | 1.0 (1.2) |
+| dcollatz | 12.3 (13.0) | 5.3 (6.7) | 4.6 (5.8) |
+| dbubble | 23.7 (24.7) | 21.6 (27.6) | 9.5 (12.2) |
+| ditems | 15.4 (16.6) | 13.3 (16.2) | 2.6 (3.3) |
+
+- **Where a type changes on the way, versions win**, and clearly: `mandel` starts with `zr = 0` and is six times as fast as the C++ experiment, which was not looked into; that one makes one version of a loop.
+- **Here four versions are more than two**, unlike with typed code.
+- **The limit makes speed depend on what came before.** The last row of the first table is slower than the baseline with four versions, because the calls before it had used them up; with eight it is not.
+- **Where the types stay, a loop compiled at once is as good or better**: `poly`, `ddot`, `ditems`.
+- Objects are as before: `dobjects` takes 21.0 ms, the baseline 16.0, the C++ experiment 5.2.
+
+### What it costs
+
+As in section 9: for these six functions 82 requests, 3.1 ms in all and 0.4 to open them, 5.9 KB of code and 14.3 of ways out. The figures for 300 typed loops did not change. shvm's text is 4.72 MB with all that this page tried.
+
+**Loops that it knows whole are still few**: 4 of the 371 of section 9 (3 before). What is missing most is not arithmetic: fields (`GETF`, `SETF`), calls (`CALL`, `CALLN`) and `NOT`, `IS`. 65 of the loops lack one instruction at most.
+
+### Is it right?
+
+2,300 random programs without hints, ints, floats, lists and errors mixed, with 1, 4 and 8 versions: 2,288 the same, 9 too slow to compare, 3 do not compile. 300 typed ones with lists: 297 the same, 3 too slow. The corpus, both ways as in section 9: no difference. 59 of 59 programs noticed a
+register left out of a way out. No error was found in this part.
+
+### What this says (**[Proposed]**)
+
+1. **Take versions by type into the optimiser, not blocks as its unit.** `mandel` and `turns` gain from a loop being there once for each set of types, with a test that leads from one to the other. In MIR's words: where a `spec::guard` fails often, its exit goes to a second version of the loop, compiled for what came, and not to the
+   baseline. The MIR note has the place for it ("one taken often becomes a tail call to a side trace").
+2. **Types are best seen when the code runs.** No record was kept here, and none was needed for arithmetic.
+3. **A limit has to be for each entry of a function, or forget**, so that an early call does not cost a later one its speed.
+4. **Fields and calls come before more arithmetic**, whichever compiler it is.
