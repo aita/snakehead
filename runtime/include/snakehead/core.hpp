@@ -3016,6 +3016,12 @@ SNAKEHEAD_INLINE std::uint64_t set_word(const B& bits, int bit)
         return bits;
 }
 SNAKEHEAD_INLINE constexpr std::uint64_t set_mask(int bit) { return std::uint64_t(1) << (bit & 63); }
+// (written only where it is not set yet: the compiler writes one byte of it, and a read of the whole word right after such a store waits for it)
+SNAKEHEAD_INLINE void set_bit(std::uint64_t& word, std::uint64_t mask)
+{
+    if ((word & mask) == 0) [[unlikely]]
+        word |= mask;
+}
 // whether a field's set bit or else its default bit (a class default,
 // `words` words on) is set: the set bit first, so a set field's read costs what it does without
 // defaults, and the default word is read only where the field is not set
@@ -3124,13 +3130,13 @@ void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int
 template <class O, class C, class B, class T>
 SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     return o->*m;
 }
 template <class O, class C, class B, class T, class D, int N>
 SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit, FieldOrder<N> D::* order, int i)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     (o->*order).mark(i);
     return o->*m;
 }
@@ -3167,7 +3173,7 @@ SNAKEHEAD_INLINE bool field_is_readable(O* o, B C::* bits, int bit, int words)
 template <class O, class C, class B, class T>
 SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int, const char*)
 {
-    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(o->*bits, bit), detail::set_mask(bit));
     return o->*m;
 }
 template <class O, class C, class B, class T, class D, int N>
@@ -3181,7 +3187,7 @@ SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int words,
 template <class B>
 SNAKEHEAD_INLINE void give_default(B& bits, int bit, int words)
 {
-    detail::set_word(bits, bit + 64 * words) |= detail::set_mask(bit);
+    detail::set_bit(detail::set_word(bits, bit + 64 * words), detail::set_mask(bit));
 }
 template <class B>
 SNAKEHEAD_INLINE void drop_default(B& bits, int bit, int words)

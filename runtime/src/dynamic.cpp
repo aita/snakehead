@@ -3392,9 +3392,31 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
 struct Place {
     std::int64_t at, hash;
 };
-// Keys whose hash and == run no code of the program's and that are neither a str nor a small int: bytes, and a tuple of strs,
-// small ints, bytes and such tuples (`deep` levels). false: another key.
-bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
+// The table of a's class, a NamedTuple with no __hash__ and no __eq__ of its own, whose objects keep their hash; or null
+const ClassTable* plain_named(const Any& a)
+{
+    struct Known {
+        const Descriptor* type;
+        const ClassTable* table;
+    };
+#if defined(SNAKEHEAD_MCU)
+    static constinit thread_local Known known_types[2] = {};
+#else
+    static constinit thread_local Known known_types[16] = {};
+#endif
+    if (a.kind() != Kind::Class)
+        return nullptr;
+    Known& k = known_types[(reinterpret_cast<std::uintptr_t>(a.type()) >> 4) % std::size(known_types)];
+    if (k.type != a.type()) [[unlikely]] {
+        const ClassTable* const t = namedtuple_table(a);
+        k = {a.type(), t != nullptr && t->hash != nullptr && !defines(a, "__hash__"_site) && !defines(a, "__eq__"_site) ? t : nullptr};
+    }
+    return k.table;
+}
+
+// Keys whose hash and == run no code of the program's: a str, a small int, a bool, a float, None, bytes, and a tuple or a NamedTuple of such
+// values (`deep` levels). false: another key.
+bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
 {
     if (a.type() == &StrObject::descriptor) {
         h = detail::hash_seen_word(detail::hash_text(str_of(a)));
@@ -3408,48 +3430,97 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
         h = hash_int(a.int_value()).value();
         return true;
     }
-    if (a.type() != &tuple_type || deep == 0)
+    if (a.is_none() || a.type() == &bool_type || a.type() == &float_type) {
+        const char* none = nullptr;
+        return hash_of(a, &h, &none);
+    }
+    if (deep == 0)
         return false;
-    const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
     std::uint64_t acc = snk_hash_tuple_start;
-    for (std::size_t i = 0; i < items.size(); i++) {
+    if (a.type() == &tuple_type) {
+        const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+        for (std::size_t i = 0; i < items.size(); i++) {
+            std::int64_t lane;
+            if (!plain_hash(items[i], lane, deep - 1))
+                return false;
+            acc = snk_hash_tuple_add(acc, lane);
+        }
+        h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+        return true;
+    }
+    const ClassTable* const t = plain_named(a);
+    if (t == nullptr)
+        return false;
+    KeptHash* const kept = t->hash(a.object());
+    if (h = kept->get(); h != 0) [[likely]]
+        return true;
+    for (std::uint16_t i = 0; i < t->ndata; i++) {
         std::int64_t lane;
-        if (!plain_hash(items[i], lane, deep - 1))
+        if (!plain_hash(data_field(a, t, i), lane, deep - 1))
             return false;
         acc = snk_hash_tuple_add(acc, lane);
     }
-    h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+    h = detail::hash_seen_word(snk_hash_tuple_end(acc, t->ndata));
+    kept->set(h);
     return true;
 }
-bool of_plain_key(const Any& a) { return a.type() == &StrObject::descriptor || a.type() == &BytesObject::descriptor || a.type() == &tuple_type || is_index(a); }
-// a == b of such values: 1, 0, or -1 where one of them is another value
-int plain_same(const Any& a, const Any& b, int deep = 3)
+// a == b of such values, as the items of a container are compared: 1, 0, or -1 where that is not told here
+int plain_same(const Any& a, const Any& b, int deep = 6)
 {
-    if (a.type() != b.type())
-        return of_plain_key(a) && of_plain_key(b) ? 0 : -1;
-    if (a.type() == &BytesObject::descriptor)
-        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    enum Sort { other, text, binary, number, none, tuple };
+    const auto sort = [](const Any& x) {
+        return x.type() == &StrObject::descriptor ? text : x.type() == &BytesObject::descriptor ? binary
+            : is_index(x) || x.type() == &bool_type || x.type() == &float_type ? number : x.is_none() ? none
+            : x.type() == &tuple_type || plain_named(x) != nullptr ? tuple : other;
+    };
+    if (a.type() != b.type()) {   // (True is 1, and a NamedTuple equal to a tuple)
+        const Sort x = sort(a), y = sort(b);
+        return x == other || y == other || x == y ? -1 : 0;
+    }
     if (a.type() == &StrObject::descriptor)
         return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view() ? 1 : 0;
     if (a.type() == &int_type)
         return is_index(a) && is_index(b) ? (a.same_bits(b) ? 1 : 0) : -1;
-    if (a.type() != &tuple_type)
+    if (a.type() == &BytesObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    if (a.is_none())
+        return 1;
+    if (a.type() == &bool_type)
+        return a.bool_value() == b.bool_value() ? 1 : 0;
+    if (a.type() == &float_type)
+        return a.float_value() == b.float_value() || detail::same_float(a.float_value(), b.float_value()) ? 1 : 0;
+    if (a.type() == &tuple_type) {
+        const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+        const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+        if (x.size() != y.size())
+            return 0;
+        if (&x == &y)
+            return 1;
+        if (deep == 0)
+            return -1;
+        for (std::size_t i = 0; i < x.size(); i++)
+            if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+                return same;
+        return 1;
+    }
+    const ClassTable* const t = plain_named(a);
+    if (t == nullptr)
         return -1;
-    const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
-    const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
-    if (x.size() != y.size())
+    if (a.object_unchecked() == b.object_unchecked())
+        return 1;
+    if (const std::int64_t x = t->hash(a.object())->get(), y = t->hash(b.object())->get(); x != 0 && y != 0 && x != y)
         return 0;
     if (deep == 0)
         return -1;
-    for (std::size_t i = 0; i < x.size(); i++)
-        if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        if (const int same = plain_same(data_field(a, t, i), data_field(b, t, i), deep - 1); same != 1)
             return same;
     return 1;
 }
 [[gnu::noinline]] Place place_of_plain(const AnyTable& t, const Any& key)
 {
     std::int64_t h;
-    if ((key.type() != &BytesObject::descriptor && key.type() != &tuple_type) || !plain_hash(key, h))
+    if (!plain_hash(key, h))
         return {AnyTable::ask, 0};
     return {t.find_at_once(h, [&](const AnyKey& held) { return plain_same(held.a, key); }), h};
 }

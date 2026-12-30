@@ -1092,14 +1092,23 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   (* the bounds' temporaries, for a raw counter's RangeLoop where it is cut (below) *)
   let bound_names = ref None in
   (* the rounds that are of small ints alone, by a loop of their own before it (Quick) *)
-  let quick_copy from upto =
+  let quick_copy ?machine from upto =
     let header = raw || Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if not (strip && header && step = 1L) then []
     else
       let outer (x : expr) = match lexpr_k fx sx x with [], c, k -> (c, k = KRaw) | _ -> raise Quick.No in
-      Option.value (Quick.copy fx ~outer s v ~from ~upto b) ~default:[] in
+      let ids = List.map (fun (s : stmt) -> s.id) b in
+      let inside (v : var) = match Hashtbl.find_opt fx.place.decisions v.vid with Some (An.Init i) -> List.mem i ids | _ -> false in
+      Option.value (Quick.copy fx ~outer ~inside ?machine s v ~from ~upto b) ~default:[] in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
-    if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
+    if not big_bounds then begin
+      let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
+      match if fx.gen <> None || reversed <> None || ka = KInt || kb = KInt then [] else quick_copy ~machine:true from upto with
+      | [] -> (pre_a, ca, ka, pre_b, cb, kb, false)
+      | code ->
+        (pre_a @ [ C.s (C.Decl ("std::int64_t", from, C.Eq ca)) ] @ pre_b @ [ C.s (C.Decl ("const std::int64_t", upto, C.Eq cb)) ] @ code,
+         C.Id from, KRaw, [], C.Id upto, KRaw, false)
+    end
     else begin
       let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
       bound_names := Some (from, upto);
