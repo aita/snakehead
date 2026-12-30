@@ -1,9 +1,9 @@
-# indexes: 4660 of 5563; 4225 of 5143; 1775 of 1945
+# indexes: 4664 of 5567; 4228 of 5146; 1778 of 1948
 # divisors: 253 of 254; 177 of 178; 109 of 109
 # shift counts: 634 of 636; 426 of 426; 124 of 138
 # pop()s: 165 of 210; 163 of 207; 85 of 90
-# bounds: 41501 of 43617; none claimed; none claimed
-# programs with threads, not checked: 111 of 1844; 111 of 1830; 97 of 1668
+# bounds: 41575 of 43700; none claimed; none claimed
+# programs with threads, not checked: 112 of 1851; 112 of 1837; 98 of 1676
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -292,6 +292,7 @@ tests/cases/dynamic_abstract_made.py:
 tests/cases/dynamic_abstract_values.py:
 tests/cases/dynamic_and_or_mixed.py:
 tests/cases/dynamic_any_at_one_place.py:
+tests/cases/dynamic_any_hints.py:
 tests/cases/dynamic_any_of_nested.py:
 tests/cases/dynamic_array.py:
 tests/cases/dynamic_array_ops.py:
@@ -317,6 +318,7 @@ tests/cases/dynamic_below_json.py:
   TextIOWrapper.read: bound 0 to
 tests/cases/dynamic_below_list.py:
 tests/cases/dynamic_below_list_dict.py:
+tests/cases/dynamic_below_list_direct.py:
 tests/cases/dynamic_below_list_field.py:
 tests/cases/dynamic_below_namedtuple.py:
 tests/cases/dynamic_bool_in_union.py:
@@ -368,6 +370,7 @@ tests/cases/dynamic_class_named_as_std.py:
 tests/cases/dynamic_class_numbers.py:
 tests/cases/dynamic_class_numbers_named.py:
 tests/cases/dynamic_class_scope.py:
+tests/cases/dynamic_class_unions.py:
 tests/cases/dynamic_class_value_methods.py:
 tests/cases/dynamic_codec_name_surrogate.py:
 tests/cases/dynamic_compare_types.py:
@@ -590,6 +593,8 @@ tests/cases/dynamic_inplace.py:
 tests/cases/dynamic_int_base.py:
 tests/cases/dynamic_int_base_value.py:
 tests/cases/dynamic_int_or_float.py:
+tests/cases/dynamic_int_or_float_more.py:
+  a program with threads, not checked
 tests/cases/dynamic_is_objects.py:
 tests/cases/dynamic_isinstance_unions.py:
 tests/cases/dynamic_item_equality.py:
@@ -1004,6 +1009,7 @@ tests/cases/dynamic_struct_parameters.py:
 tests/cases/dynamic_struct_scopes.py:
 tests/cases/dynamic_struct_unset.py:
 tests/cases/dynamic_super_class_attr.py:
+tests/cases/dynamic_target_types.py:
 tests/cases/dynamic_tee_again.py:
 tests/cases/dynamic_text_in_order.py:
 tests/cases/dynamic_throw_value.py:
@@ -1029,6 +1035,14 @@ tests/cases/dynamic_unbound_instances.py:
 tests/cases/dynamic_unhashable_below.py:
 tests/cases/dynamic_union_alias.py:
 tests/cases/dynamic_unpack_texts.py:
+tests/cases/dynamic_unset_typed.py:
+  StringIO.write: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
 tests/cases/dynamic_vars_order.py:
 tests/cases/dynamic_when_run.py:
 tests/cases/dynamic_when_run_mixed.py:
@@ -3287,6 +3301,7 @@ tests/cases/union_fields.py:
 tests/cases/union_many.py:
 tests/cases/union_methods.py:
 tests/cases/union_nested_fields.py:
+tests/cases/union_numbers.py:
 tests/cases/union_operations.py:
 tests/cases/unions.py:
   main: bound 0 to

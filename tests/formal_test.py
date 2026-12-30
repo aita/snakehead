@@ -185,11 +185,9 @@ INTERP_GAPS = {
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
-    ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand",
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_slices_unreached.py", "H.clear"): "the items of a list that nothing fills",
-    ("tests/cases/dynamic_array_types.py", "mixed"): "c and d, one array or the other of two types",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
     ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
     ("tests/cases/dynamic_inplace.py", "V.__isub__"): "n",
@@ -264,6 +262,9 @@ UNTYPED = {
     **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__', 'anything[int]', 'anything[str]')},
     ("tests/cases/dynamic_override_stars.py", "A.label"): "end, which no call of A's own gives",
     ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
+    ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "xs, a parameter that only a call through a value gives",
+    ("tests/cases/dynamic_class_unions.py", "colour"): "a tuple of ints and floats, by the hint that the flow of types gave",
+    **{("tests/cases/dynamic_int_or_float_more.py", u): "a local of the compiler's own for a union's part" for u in ("kind", "main")},
 }
 
 
@@ -296,7 +297,11 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
             # (objects of several classes, or several types, whose union no hint of the program names)
-            ("dyn_exception_attributes.py", "of_the_base"), ("dynamic_union_alias.py", "g"),
+            ("dyn_exception_attributes.py", "of_the_base"),
+            ("dynamic_bare_local.py", "lambda (value)"), ("dynamic_index_apart_scopes.py", "lambda (value)"),
+            # (a list of int | float, by the hint that the flow of types gave its name; a field of None alone, an Any there; what a field
+            # that starts as None holds past an `xs +=`)
+            ("dynamic_int_or_float.py", "grows"), ("dynamic_any_hints.py", "Vec.__init__"), ("dynamic_none_updates.py", "B3.go"),
             ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
             ("dynamic_none.py", "Box.__init__"), ("dynamic_none.py", "Item.__init__"),
             *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf")),
@@ -963,6 +968,8 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("super_init_skipped_word_edges.py", "count"),
             # a condition's call of it is the test itself (Check.told): the one call left gives a V
             ("type_is_dynamic.py", "is_v"),
+            # an instance for each call's types, whose result the compiler has as Any
+            ("type_is_dynamic.py", "of_values[W]"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
             ("or_and_values.py", "C.__init__"),
             # an if whose branches cover every value: nothing is given past it; and a union's one base
