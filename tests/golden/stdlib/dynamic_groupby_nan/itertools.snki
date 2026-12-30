@@ -6,6 +6,7 @@ class _GroupBy: heap
   field it: Iterator[T]
   field key: Callable[[T], T] | None
   field value: list[T]
+  field fresh: bool
   field currkey: list[T]
   field tgtkey: list[T]
   field same: bool
@@ -15,7 +16,6 @@ class _GroupBy: heap
   def same_key() -> bool: noalloc
   def groups() -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes self
   def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
-def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, id
-cpp-interface 407dcc629fa1d2d42ae5ccb0fe7687eb
+cpp-interface f694f18a5932a4029a8fbd3fc6d67112

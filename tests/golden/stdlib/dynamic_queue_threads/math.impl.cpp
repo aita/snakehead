@@ -384,6 +384,9 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     py::store_global(math::nan, tmp_2);  SNK_CHECK(47);
+
+    py::store_global(math::COMB_SMALL_,
+            py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28)));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -393,6 +396,11 @@ void snk_h_init()
     static constinit py::threading::Import done;
     if (!done.begin()) {
         return;
+    }
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
     done.end(!py::raised());

@@ -67,16 +67,16 @@ struct Groups_ : Object {
     Any it{};
     Any key{};
     Any value{};
+    Any fresh{};
     Any now{};
     Any target{};
     Any same{};
     Any id{};
-    Any more{};
     Any dyn_attrs_{};
 
-    void init_(Any it, Any key);
+    SNK_SMALL void init_(Any it, Any key);
 
-    void advance();
+    Any advance();
 
     Any in_group();
 
@@ -325,7 +325,7 @@ struct filterfalse final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L126: def _grouper(g, id):
+// L127: def _grouper(g, id):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _grouper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -333,17 +333,23 @@ struct _grouper final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_id_1{"id"};
-    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_value_1{"value"};
+    static inline constinit const py::dyn::Site site_fresh_1{"fresh"};
     static inline constinit const py::dyn::Site site_advance_1{"advance"};
+    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
+    static inline constinit const py::dyn::Site site_fresh_2{"fresh"};
+    static inline constinit const py::dyn::Site site_value_1{"value"};
     Any g;
     Any id;
     Any tmp_1;
     bool tmp_2;
-    bool and_1;
     Any tmp_3;
     bool tmp_4;
+    bool and_1;
     Any tmp_5;
+    bool tmp_6;
+    Any tmp_7;
+    bool tmp_8;
+    Any tmp_9;
 
     _grouper(Any g, Any id);
 
@@ -364,38 +370,44 @@ struct _grouper final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L132: def groupby(iterable, key=None):
+// L138: def groupby(iterable, key=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct groupby final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_advance_1{"advance"};
-    static inline constinit const py::dyn::Site site_more_1{"more"};
     static inline constinit const py::dyn::Site site_id_1{"id"};
     static inline constinit const py::dyn::Site site_id_2{"id"};
     static inline constinit const py::dyn::Site site_now_1{"now"};
     static inline constinit const py::dyn::Site site_target_1{"target"};
-    static inline constinit const py::dyn::Site site_same_1{"same"};
-    static inline constinit const py::dyn::Site site_target_2{"target"};
-    static inline constinit const py::dyn::Site site_id_3{"id"};
     static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_advance_2{"advance"};
+    static inline constinit const py::dyn::Site site_advance_1{"advance"};
+    static inline constinit const py::dyn::Site site_now_2{"now"};
+    static inline constinit const py::dyn::Site site_target_2{"target"};
+    static inline constinit const py::dyn::Site site_same_1{"same"};
+    static inline constinit const py::dyn::Site site_target_3{"target"};
+    static inline constinit const py::dyn::Site site_id_3{"id"};
     Any iterable;
     Any key;
     Any g;
-    Any snk_h_aug_item145_8;
+    Any snk_h_aug_item150_8;
     Any tmp_1;
     Any tmp_2;
-    bool tmp_3;
+    Any tmp_3;
     Any tmp_4;
-    Any tmp_5;
+    bool tmp_5;
+    bool or_1;
     Any tmp_6;
-    Any tmp_7;
+    bool tmp_7;
+    bool and_1;
     Any tmp_8;
-    Any tmp_9;
-    bool tmp_10;
+    bool tmp_9;
+    Any tmp_10;
+    bool tmp_11;
+    Any tmp_12;
+    Any tmp_13;
+    Any tmp_14;
 
     groupby(Any iterable, Any key = Any());
 
@@ -412,7 +424,7 @@ struct groupby final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L153: def starmap(function, iterable, /):
+// L160: def starmap(function, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct starmap final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -423,7 +435,7 @@ struct starmap final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
-    Any _dyn_args_155_4;
+    Any _dyn_args_162_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Any tmp_3;
@@ -434,7 +446,7 @@ struct starmap final : Generator<Any, Any, Any> {
 
     starmap(Any function, Any iterable);
 
-    // L155: for: the body, to its next yield (false when it ends)
+    // L162: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -453,45 +465,72 @@ struct starmap final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L159: def zip_longest(*iterables, fillvalue=None):
+// L166: def zip_longest(*iterables, fillvalue=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct zip_longest final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_append_1{"append"};
     tuple_of<Any> _dyn_iterables;
     Any fillvalue;
     Any iterables;
     Any its;
+    Any a;
+    Any b;
+    Any x;
+    Any y;
     Any live;
     Any over;
     Any values;
     Any i;
     Any value;
-    Any snk_h_v_it_163_10;
-    list<Any> snk_h_comp_163_10;
-    Int _dyn_i_168_8;
+    Any snk_h_v_it_170_10;
+    list<Any> snk_h_comp_170_10;
+    Any _dyn_y_176_16;
+    Any _dyn_x_182_16;
+    Int _dyn_i_190_8;
     py::dyn::Loop loop_1;
     Any tmp_1;
     Int tmp_2;
+    std::pair<Any, Any> values_1;
     Any tmp_3;
     bool tmp_4;
-    Int _dyn_i_168_8_from_1;
-    Int tmp_5;
-    Int _dyn_i_168_8_to_1;
-    py::RangeLoop<true> _dyn_i_168_8_range_1;
+    Iterator<Any>* tmp_5 = nullptr;
     Any tmp_6;
     bool tmp_7;
-    Any tmp_8;
-    Any tmp_9;
-    bool tmp_10;
-    Any tmp_11;
-    bool tmp_12;
+    Iterator<Any>* tmp_8 = nullptr;
+    Int tmp_9;
+    Any tmp_10;
+    bool tmp_11;
+    Int _dyn_i_190_8_from_1;
+    Int tmp_12;
+    Int _dyn_i_190_8_to_1;
+    py::RangeLoop<true> _dyn_i_190_8_range_1;
     Any tmp_13;
+    bool tmp_14;
+    Any tmp_15;
+    Any tmp_16;
+    bool tmp_17;
+    Any tmp_18;
+    bool tmp_19;
+    Any tmp_20;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+    Iterator<Any>* generator_2 = nullptr;
+    int tstate_2 = 0;
+    BaseException* hexc_2 = nullptr;
 
     zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
+
+    // L176: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // L182: for: the body, to its next yield (false when it ends)
+    bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -502,6 +541,9 @@ struct zip_longest final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -1,0 +1,78 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+60 752 def comb(n: int, k: int, /) -> int:
+64 765 if n < 0:
+66 766 raise ValueError("n must be a non-negative integer")
+69 767 if k < 0:
+71 768 raise ValueError("k must be a non-negative integer")
+74 769 if k > n:
+75 770 return 0
+77 771 k = min(k, n - k)
+79 772 if n <= _COMB_SMALL:   # (each product is a whole number of the row, and below an int's size)
+80 773 r = 1
+83 774 for i in range(k):
+93 775 r = r * (n - i) // (i + 1)
+100 776 return r
+102 781 factors = [n - k + j for j in range(1, k + 1)]
+123 782 composite = [False] * (k + 1)
+125 783 first = n - k + 1
+145 784 for p in range(2, k + 1):
+155 785 if composite[p]:
+156 786 continue
+158 787 m = 2 * p
+159 788 while m <= k:
+160 789 composite[m] = True
+161 790 m += p
+163 791 e = 0
+164 792 q = k
+165 793 while q > 0:
+166 794 q //= p
+167 795 e += q
+169 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+172 797 while e > 0:
+176 798 while e > 0 and factors[j] % p == 0:
+185 799 factors[j] //= p
+187 800 e -= 1
+189 801 j += p
+194 785 if composite[p]:
+195 786 continue
+197 787 m = 2 * p
+198 788 while m <= k:
+199 789 composite[m] = True
+200 790 m += p
+202 791 e = 0
+203 792 q = k
+204 793 while q > 0:
+205 794 q //= p
+206 795 e += q
+208 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+209 797 while e > 0:
+213 798 while e > 0 and factors[j] % p == 0:
+222 799 factors[j] //= p
+224 800 e -= 1
+226 801 j += p
+230 802 r = 1
+231 803 for f in factors:
+232 804 r *= f
+234 805 return r
+238 46 inf: Final = float("inf")
+246 47 nan: Final = float("nan")
+249 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+254 46 inf: Final = float("inf")
+file std_math_comb.cppm std_math_comb.py
+file std_math_comb.impl.cpp std_math_comb.py
+26 4 import math
+32 6 total = 0
+36 7 for n in range(75):
+41 8 row = [math.comb(n, k) for k in range(n + 2)]
+56 9 assert row[0] == 1 and row[n] == 1 and row[n + 1] == 0
+81 10 if n > 0:
+83 11 before = [math.comb(n - 1, k) for k in range(n + 1)]
+96 12 for k in range(1, n + 1):
+103 13 assert row[k] == before[k - 1] + before[k]
+122 14 total += sum(row)
+127 15 print(total, total == 2**75 - 1)
+133 16 print(math.comb(60, 30), math.comb(61, 30), math.comb(200, 100), math.comb(28, 14))
+f 27 138 1 <module>
+142 4 import math

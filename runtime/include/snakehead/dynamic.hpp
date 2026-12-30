@@ -248,8 +248,9 @@ struct FloatSum {
     inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
 
-// s.translate(table): lookup gives what a code point maps to, false for one the table lacks
-std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup);
+// s.translate(table): lookup gives what a code point maps to, false for one the table lacks; `once`: it runs no code
+// of the program's
+std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup, bool once = false);
 // str.maketrans(x[, y[, z]]) (a dict as a list of its keys and values by turns): the table's keys and
 // values by turns
 list<Any> maketrans(const Any* args, std::size_t n);

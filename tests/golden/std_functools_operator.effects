@@ -34,7 +34,7 @@ reduce: may raise TypeError, ValueError; may allocate: line 53 calls _take, whic
 _take: may raise ValueError; may allocate: line 63 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError; may allocate: line 103 is a generator, whose call allocates its frame
-_take: may raise ValueError; may allocate: line 377 resumes a generator, which may do anything
+_take: may raise ValueError; may allocate: line 403 resumes a generator, which may do anything
 [std_functools_operator.py]
 main: may raise TypeError, ValueError, OverflowError, ZeroDivisionError, IndexError, KeyError; may allocate: line 11 allocates a list
 lambda (line 12): noraise; noalloc

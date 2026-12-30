@@ -649,11 +649,15 @@ void f()
             py::make<::snk::_dyn_itertools::zip_longest>(
             tuple_of<Any>{h, py::box(list<Any>{py::box(Int(1))})}, Any());
             SNK_KEEP(zip_longest_1); SNK_GC();
-    while (zip_longest_1->snk_h_next(_dyn_x_70_4)) {  SNK_KEEP(_dyn_x_70_4); SNK_GC_POLL(70);
-        x = _dyn_x_70_4;  SNK_KEEP(x);
-        break;
-    }
-            SNK_KEEP(_dyn_x_70_4); SNK_CHECK(70);
+    SNK_TRY {
+        while (zip_longest_1->snk_h_next(_dyn_x_70_4)) {  SNK_KEEP(_dyn_x_70_4); SNK_GC_POLL(70);
+            x = _dyn_x_70_4;  SNK_KEEP(x);
+            break;
+        }
+                SNK_KEEP(_dyn_x_70_4); SNK_CHECK(70);
+    } SNK_FINALLY {
+        py::close_generator(zip_longest_1);  SNK_GC();
+    } SNK_END_TRY
     // L72: show("zip_longest", h, x)
     Any name_12 = py::box(str("zip_longest"));  SNK_KEEP(name_12); SNK_GC();
     Any tmp_23 = py::dyn::bound(x, "x");  SNK_KEEP(tmp_23); SNK_CHECK(72);

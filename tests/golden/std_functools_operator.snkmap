@@ -108,10 +108,10 @@ file itertools.cppm ../../stdlib/itertools.py
 155 113 total = first[0]
 158 114 yield total
 163 115 for element in it:
-228 376 def _take[T](it: Iterator[T]) -> list[T]:
-235 377 for x in it:
-237 378 return [x]
-240 379 return []
+228 402 def _take[T](it: Iterator[T]) -> list[T]:
+235 403 for x in it:
+237 404 return [x]
+240 405 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 57 main()

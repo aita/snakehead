@@ -87,26 +87,68 @@ Any partial::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keyw
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_func_1{"func"};
             SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_keywords, (Any) args, (Any) keywords,
-                    (Any) given, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+                    (Any) func, (Any) given, (Any) value_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any keywords = py::box(_dyn_keywords);  SNK_KEEP(keywords);
+    Any func = py::dyn::unbound();  SNK_KEEP(func);
     Any given = py::dyn::unbound();  SNK_KEEP(given);
+    // L147: if not self.keywords:
+    //           func = self.func
+    //           given = self.args + args if args else self.args
+    //           if not keywords:
+    //               return func(*given)
+    //           return func(*given, **keywords)
+    bool tmp_1 = py::dyn::truth(this->keywords);  SNK_CHECK(147);
+    if (!tmp_1) {
+        func = this->func;  SNK_KEEP(func);
+        // L149: given = self.args + args if args else self.args
+        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(149);
+        Any value_1;  SNK_KEEP(value_1);
+        if (tmp_2) {
+            Any tmp_3 = py::dyn::add(this->args, args);  SNK_CHECK(149);
+            value_1 = tmp_3;  SNK_KEEP(value_1);
+        } else {
+            value_1 = this->args;  SNK_KEEP(value_1);
+        }
+        given = value_1;  SNK_KEEP(given);
+        // L150: if not keywords:
+        //           return func(*given)
+        bool tmp_4 = py::dyn::truth(keywords);  SNK_CHECK(150);
+        if (!tmp_4) {
+            // L151: return func(*given)
+            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {given});
+                    SNK_KEEP(tmp_5); SNK_CHECK(151);
+            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                    SNK_KEEP(tmp_6); SNK_CHECK(151);
+            Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_5, tmp_6});
+                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(151);
+            return tmp_7;
+        }
+        // L152: return func(*given, **keywords)
+        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {keywords});
+                SNK_KEEP(tmp_8); SNK_CHECK(152);
+        Any tmp_9 = py::dyn::run(py::dyn::Op(37), "/*", {func, given, tmp_8});
+                SNK_DROP(tmp_8, value_1); SNK_CHECK(152);
+        return tmp_9;
+    }
     given = py::dyn::run(py::dyn::Op(49), "dict", {this->keywords});
-            SNK_KEEP(given); SNK_CHECK(147);
-    py::dyn::callmethod(site_update_1, given, {keywords});  SNK_CHECK(148);
-    // L149: return self.func(*self.args, *args, **given)
-    Any tmp_1 = py::dyn::method_there(site_func_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(149);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*11", {this->args, args});
-            SNK_KEEP(tmp_2); SNK_CHECK(149);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {given});
-            SNK_KEEP(tmp_3); SNK_CHECK(149);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "func/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(149);
-    return tmp_4;
+            SNK_KEEP(given); SNK_CHECK(153);
+    py::dyn::callmethod(site_update_1, given, {keywords});  SNK_CHECK(154);
+    // L155: return self.func(*self.args, *args, **given)
+    Any tmp_10 = py::dyn::method_there(site_func_1, py::box(this));
+            SNK_KEEP(tmp_10); SNK_CHECK(155);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*11", {this->args, args});
+            SNK_KEEP(tmp_11); SNK_CHECK(155);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {given});
+            SNK_KEEP(tmp_12); SNK_CHECK(155);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(36), "func/*", {tmp_10, tmp_11, tmp_12});  SNK_CHECK(155);
+    return tmp_13;
 }
 
-// L151: def __repr__(self):
+// L157: def __repr__(self):
 str partial::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -121,42 +163,42 @@ str partial::repr_()
     Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (list<Any>) comp_2,
-                    (Any) item154_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
+                    (Any) item160_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
-    // L152: args = [repr(self.func)]
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(152);
+    // L158: args = [repr(self.func)]
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(158);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L153: args.extend([repr(x) for x in self.args])
-    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(153);
+    // L159: args.extend([repr(x) for x in self.args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(159);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(153);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(159);
     while (loop_1.next(x)) {  SNK_KEEP(x);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(153);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(153);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(159);
+        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(159);
     }
-            SNK_KEEP(x); SNK_CHECK(153);
-    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(153);
-    // L154: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(154);
+            SNK_KEEP(x); SNK_CHECK(159);
+    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(159);
+    // L160: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(160);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    Any item154_38;  SNK_KEEP(item154_38);
+    Any item160_38;  SNK_KEEP(item160_38);
     Any tmp_5 = py::dyn::callmethod(site_items_1, this->keywords, {});
-            SNK_KEEP(tmp_5); SNK_CHECK(154);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(154);
-    while (loop_2.next(item154_38)) {  SNK_KEEP(item154_38);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item154_38, 2));  SNK_KEEP(held);
-        auto& [k, v] = held;  SNK_CHECK(154);
-        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(154);
-        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(154);
+            SNK_KEEP(tmp_5); SNK_CHECK(160);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(160);
+    while (loop_2.next(item160_38)) {  SNK_KEEP(item160_38);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item160_38, 2));  SNK_KEEP(held);
+        auto& [k, v] = held;  SNK_CHECK(160);
+        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(160);
+        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(160);
         comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(154);
+                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(160);
     }
-            SNK_KEEP(item154_38); SNK_CHECK(154);
-    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(154);
-    // L155: return f"functools.partial({', '.join(args)})"
+            SNK_KEEP(item160_38); SNK_CHECK(160);
+    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(160);
+    // L161: return f"functools.partial({', '.join(args)})"
     str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK(155);
+            SNK_KEEP(tmp_8); SNK_CHECK(161);
     return py::format("functools.partial(", tmp_8, ")");
 }
 

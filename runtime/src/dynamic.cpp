@@ -5738,11 +5738,29 @@ bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
 
 Any spread_display(std::string_view name, const Any* x, std::size_t n);
 
-// the arguments of a spread call, positional then by keyword, into all; its Spec
-Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
+// a call's arguments made by "args*1" or "kwargs*" where nothing is to be made: xs of f(*xs) itself, which spread_args
+// reads at once, and None for no keyword arguments; false for another display
+bool spread_as_given(std::string_view name, const Any* x, std::size_t n, Any& out)
+{
+    if (n == 0)
+        return name == "kwargs*";   // (None)
+    if (n != 1 || (x[0].type() != &tuple_type && x[0].type() != list_desc()) || name != "args*1")
+        return false;
+    out = x[0];
+    return true;
+}
+
+// the arguments of a spread call, positional then by keyword: its Spec, and where they are: in all, or a tuple's own
+Spec spread_args(std::string_view spec, const Any* x, list<Any>& all, const Any*& args)
 {
     Spec s;
     s.name = spec.substr(0, spec.size() - 2);
+    if (x[1].is_none() && x[0].type() == &tuple_type) {   // (the caller holds the tuple, and nothing changes it)
+        const auto& items = static_cast<const ListObject<Any>*>(x[0].object_unchecked())->items;
+        s.npos = items.size();
+        args = items.begin();
+        return s;
+    }
     const Any given = x[0].type() == list_desc() ? x[0] : spread_display("args*1", x, 1);   // (f(*xs, k=v)'s xs, any iterable)
     if (raised())
         return {};
@@ -5751,12 +5769,15 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
     s.npos = static_cast<std::size_t>(all.size().value());
     if (raised())
         return {};
-    const std::optional<ADict> named = own_dict(x[1]);   // (made for this call)
-    for (auto [k, v] : named.value().items()) {
-        s.kw.push_back(str_of(k.a).view());   // (the dict, an argument, holds it)
-        all.append(v);
+    if (!x[1].is_none()) {
+        const std::optional<ADict> named = own_dict(x[1]);   // (made for this call)
+        for (auto [k, v] : named.value().items()) {
+            s.kw.push_back(str_of(k.a).view());   // (the dict, an argument, holds it)
+            all.append(v);
+        }
+        s.nkw = s.kw.size();
     }
-    s.nkw = s.kw.size();
+    args = items_of(all);
     return s;
 }
 
@@ -5826,6 +5847,9 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
     for (std::size_t i = 0; i < n; i++) {
         if (mask[i] == '0')
             items.append(x[i]);
+        else if (x[i].type() == &tuple_type)   // (as it is: nothing changes it)
+            for (const Any& v : static_cast<const ListObject<Any>*>(x[i].object_unchecked())->items)
+                items.append(v);
         else
             for (const Any& v : values_of(x[i], what == "set" ? nullptr : what == "args" ? no_spread_args : no_spread))
                 items.append(v);
@@ -5905,7 +5929,7 @@ bool str_containers(const str& s, const Spec& spec, const Any* args, Any& out)
             }
             to = eval(Op::GetItem, "", {table, code});
             return !raised();
-        })));
+        }, is_dict(table))));
         return true;
     }
     if (spec.name == "maketrans" && spec.nkw == 0) {
@@ -9872,10 +9896,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (!spreads(name))
             return call_method(x[0], parse_spec(name, n - 1), x + 1, n - 1, false);   // (compiled code's own call)
         list<Any> all;
-        const Spec s = spread_args(name, x + 1, all);
+        const Any* given = nullptr;
+        const Spec s = spread_args(name, x + 1, all, given);
         if (raised())
             return Any();
-        return call_method(x[0], s, items_of(all), s.npos + s.nkw, false);
+        return call_method(x[0], s, given, s.npos + s.nkw, false);
     }
     case Op::Builtin: {
         if (n != 0 && n <= 2 && name == "range" && two_small(x[0], x[n - 1]))
@@ -9883,10 +9908,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (!spreads(name))
             return builtin(parse_spec(name, n), x, n);
         list<Any> all;
-        const Spec s = spread_args(name, x, all);
+        const Any* given = nullptr;
+        const Spec s = spread_args(name, x, all, given);
         if (raised())
             return Any();
-        return builtin(s, items_of(all), s.npos + s.nkw);
+        return builtin(s, given, s.npos + s.nkw);
     }
     case Op::GetAttr:
         if (object_getattr(x[0], name, r))
@@ -9929,10 +9955,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (!spreads(name))
             return call_spec(x[0], parse_spec(name, n - 1), x + 1, false);
         list<Any> all;
-        const Spec s = spread_args(name, x + 1, all);
+        const Any* given = nullptr;
+        const Spec s = spread_args(name, x + 1, all, given);
         if (raised())
             return Any();
-        return call_spec(x[0], s, items_of(all), false);
+        return call_spec(x[0], s, given, false);
     }
     default: return not_yet(std::string("the dynamic operation ") + op_symbol(op)), Any();
     }
@@ -10936,6 +10963,8 @@ Any walked(Op op, std::string_view name, std::initializer_list<Any> args)
 
 Any run(Op op, std::string_view name, std::initializer_list<Any> args)
 {
+    if (Any r; op == Op::Builtin && args.size() <= 1 && spread_as_given(name, args.begin(), args.size(), r))
+        return r;
     if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
         || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
         return walked(op, name, args);

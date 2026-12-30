@@ -94,14 +94,15 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 
 namespace snk::itertools {
 
-// L347: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+// L358: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _islice final : Generator<T, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
@@ -110,14 +111,33 @@ struct _islice final : Generator<T, py::NoneType, py::NoneType> {
     Int stop;
     Int step;
     Int taken;
+    T x = snakehead::unset<T>();
     Int at;
-    bool skipped;
-    list<T> found;
+    bool more;
     Int old;
     bool _advance_1;
-    list<T> _take_1;
+    bool _advance_2;
+    bool returning = false;
+    Iterator<T>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+    Iterator<T>* generator_2 = nullptr;
+    int tstate_2 = 0;
+    BaseException* hexc_2 = nullptr;
+    Iterator<T>* generator_3 = nullptr;
+    int tstate_3 = 0;
+    BaseException* hexc_3 = nullptr;
 
     _islice(Iterator<T>* it, Int start, Int stop, Int step);
+
+    // L367: for: the body, to its next yield (false when it ends)
+    bool body_1(T& out);
+
+    // L370: for: the body, to its next yield (false when it ends)
+    bool body_2(T& out);
+
+    // L379: for: the body, to its next yield (false when it ends)
+    bool body_3(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -128,6 +148,9 @@ struct _islice final : Generator<T, py::NoneType, py::NoneType> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -140,6 +163,95 @@ template <class T> _islice<T>::_islice(Iterator<T>* it, Int start, Int stop, Int
 {
 }
 
+// L367: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            // L368: yield x
+            out = x;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L370: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_2(T& out)
+{
+    switch (tstate_2) {
+    case 0:
+        while (generator_2->next(x)) {
+            taken += 1;
+            // L372: yield x
+            out = x;
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            if (taken >= stop) {
+                returning = true;
+                tstate_2 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
+    }
+    tstate_2 = 0;
+    return false;
+}
+
+// L379: for: the body, to its next yield (false when it ends)
+template <class T> bool _islice<T>::body_3(T& out)
+{
+    switch (tstate_3) {
+    case 0:
+        while (generator_3->next(x)) {
+            taken += 1;
+            old = at;
+            at += step;
+            if (at < old || stop != -1 && at > stop) {
+                at = stop;
+            }
+            // L385: yield x
+            out = x;
+            tstate_3 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_3 = 0;
+                return false;
+            }
+            more = true;
+            break;
+        }
+        if (py::raised()) {
+            tstate_3 = 0;
+            return false;
+        }
+    }
+    tstate_3 = 0;
+    return false;
+}
+
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool _islice<T>::snk_h_step(T& out)
 {
@@ -150,40 +262,68 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         taken = 0;
+        while (taken < start) {
+            // L362: if not _advance(it):
+            //           return
+            _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+            if (!_advance_1) {
+                state = -1;
+                return false;
+            }
+            taken += 1;
+        }
+        if (step == 1) {
+            if (stop == -1) {
+                // L367: for x in it:
+                generator_1 = it;
+            case 1:;
+                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                    state = 1;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+            } else if (taken < stop) {
+                // L370: for x in it:
+                generator_2 = it;
+            case 2:;
+                if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+                    state = 2;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+                if (returning) {
+                    state = -1;
+                    return false;
+                }
+            }
+            state = -1;
+            return false;
+        }
         at = start;
-        while (true) {
+        while (stop == -1 || taken < stop) {
+            more = false;
+            // L379: for x in it:
+            generator_3 = it;
+        case 3:;
+            if (py::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
+                state = 3;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+            if (!more) {
+                state = -1;
+                return false;
+            }
             while (taken < at) {
-                // L353: skipped = _advance(it)
-                _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
-                skipped = _advance_1;
-                if (!skipped) {
+                // L391: if not _advance(it):
+                //           return
+                _advance_2 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+                if (!_advance_2) {
                     state = -1;
                     return false;
                 }
                 taken += 1;
             }
-            if (stop != -1 && taken >= stop) {
-                state = -1;
-                return false;
-            }
-            // L359: found = _take(it)
-            _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
-            found = _take_1;
-            if (py::len(found) == 0) {
-                state = -1;
-                return false;
-            }
-            taken += 1;
-            old = at;
-            at += step;
-            if (at < old || stop != -1 && at > stop) {
-                at = stop;
-            }
-            // L367: yield found[0]
-            out = found.unchecked(0);  SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -208,6 +348,15 @@ template <class T> bool _islice<T>::next(T& out)
     return yielded_;
 }
 
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void _islice<T>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hexc_2 = nullptr;
+    hexc_3 = nullptr;
+}
+
 template <class T> void _islice<T>::trace_fields(py::Tracer& t) const
 {
     Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
@@ -216,16 +365,27 @@ template <class T> void _islice<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->stop);
     py::trace(t, this->step);
     py::trace(t, this->taken);
+    py::trace(t, this->x);
     py::trace(t, this->at);
-    py::trace(t, this->skipped);
-    py::trace(t, this->found);
+    py::trace(t, this->more);
     py::trace(t, this->old);
     py::trace(t, this->_advance_1);
-    py::trace(t, this->_take_1);
+    py::trace(t, this->_advance_2);
+    py::trace(t, this->returning);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->generator_2);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->generator_3);
+    py::trace(t, this->tstate_3);
+    py::trace(t, this->hexc_3);
 }
 
 template <class T> const py::GcType _islice<T>::gc_type{sizeof(_islice<T>),
-        &py::trace_object<_islice<T>>, nullptr, true, 0, &_islice<T>::descriptor};
+        &py::trace_object<_islice<T>>, nullptr, true, 0, &_islice<T>::descriptor, nullptr, false,
+        nullptr, &py::keep_suspended<_islice<T>>};
 template <class T> const py::Descriptor _islice<T>::descriptor{"_islice", nullptr,
         &_islice<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_islice<T>>};
 
@@ -233,7 +393,7 @@ template <class T> const py::Descriptor _islice<T>::descriptor{"_islice", nullpt
 
 export namespace snk::itertools {
 
-// L382: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+// L408: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
 // Return an iterator of overlapping pairs taken from the input iterator.
 //
 // s -> (s0,s1), (s1,s2), (s2, s3), ...
@@ -260,7 +420,7 @@ struct pairwise final : Generator<std::pair<T, T>, py::NoneType, py::NoneType> {
 
     explicit pairwise(Iterator<T>* iterable);
 
-    // L392: for: the body, to its next yield (false when it ends)
+    // L418: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<T, T>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -281,13 +441,13 @@ struct pairwise final : Generator<std::pair<T, T>, py::NoneType, py::NoneType> {
 
 template <class T> pairwise<T>::pairwise(Iterator<T>* iterable) : iterable(iterable) {}
 
-// L392: for: the body, to its next yield (false when it ends)
+// L418: for: the body, to its next yield (false when it ends)
 template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(b)) {
-            // L393: yield (a, b)
+            // L419: yield (a, b)
             out = std::pair<T, T>{a, b};
             tstate_1 = 1;
             return true;
@@ -317,7 +477,7 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
         return py::detail::already_running();
     case 0:
         it = iterable;
-        // L388: first = _take(it)
+        // L414: first = _take(it)
         _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
         first = _take_1;
         if (py::len(first) == 0) {
@@ -325,7 +485,7 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
             return false;
         }
         a = first.unchecked(0);
-        // L392: for b in it:
+        // L418: for b in it:
         generator_1 = it;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -395,7 +555,7 @@ SNK_SMALL bool _fits(Int n);
 
 export namespace snk::itertools {
 
-// L310: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+// L321: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) --> islice object
 // islice(iterable, start, stop[, step]) --> islice object
 //
@@ -413,49 +573,49 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
             SNK_ROOTS_IN(py::ctx(), iterable, args, (Optional<Int>) start, (Optional<Int>) stop,
                     (Optional<Int>) step, (Int) first, (Int) by);
     if (count < 1) {
-        // L327: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+        // L338: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 327);
+                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 338);
     }
     if (count > 3) {
-        // L329: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        // L340: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 329);
+                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 340);
     }
     Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
     Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
     Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
     if (stop != none && (*stop < 0 || !itertools::_fits(*stop))) {
         if (*stop == -1 || !itertools::_fits(*stop)) {
-            // L336: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
+            // L347: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(
                     str(
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                    336);
+                    347);
         }
-        // L337: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        // L348: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                337);
+                348);
     }
     Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
     Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
     if (first < 0 || !itertools::_fits(first)) {
-        // L341: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        // L352: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                341);
+                352);
     }
     if (by < 1 || !itertools::_fits(by)) {
-        // L343: raise ValueError("Step for islice() must be a positive integer or None.")
+        // L354: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Step for islice() must be a positive integer or None."))), 343);
+                py::box(str("Step for islice() must be a positive integer or None."))), 354);
     }
             SNK_DROP(args, start, step);
     return py::make<itertools::_islice<T>>(iterable, first, stop == none ? Int(-1) : *stop, by);
@@ -465,35 +625,35 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
 
 namespace snk::itertools {
 
-// L370: def _advance[T](it: Iterator[T]) -> bool:
+// L396: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
 
     T _ = py::unset<T>();
-    // L371: for _ in it:
+    // L397: for _ in it:
     //           return True
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), _, generator_1);
     while (generator_1->next(_)) {  SNK_KEEP(_);
         return true;
     }
-            SNK_KEEP(_); SNK_CHECK(371);
+            SNK_KEEP(_); SNK_CHECK(397);
     return false;
 }
 
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
+// L402: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L377: for x in it:
+    // L403: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_DROP(generator_1, x); SNK_CHECK(403);
     return list<T>();
 }
 

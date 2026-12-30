@@ -755,9 +755,8 @@ void others()
     Any held118_2 = py::dyn::is_a<Plain>(copy_1) ? py::dyn::as_a<Plain>(copy_1)->x
             : py::dyn::is_a<Asked>(copy_1) ? py::dyn::as_a<Asked>(copy_1)->x
             : py::dyn::getattr(site_x_1, copy_1);  SNK_KEEP(held118_2); SNK_CHECK(118);
-    Any held118_3 = ::snk::copy::copy(
-            py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}));
-            SNK_KEEP(held118_3); SNK_CHECK_GC(118);
+    Any held118_3 = py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}.copy());
+            SNK_KEEP(held118_3); SNK_GC();
     Any held118_4 = ::snk::copy::copy(
             py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2)))));
             SNK_KEEP(held118_4); SNK_CHECK_GC(118);

@@ -46,10 +46,9 @@ namespace py = snakehead;
 using py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::list, py::none;
 
 template <class T> struct GroupBy_;
-template <class T> list<T> _take(Iterator<T>* it);
 
 // L223: class _GroupBy[T: Ordered]:
-// CPython's groupby object: the current value (empty once a group handed it out, CPython's
+// CPython's groupby object: the current value (not fresh once a group handed it out, CPython's
 // currvalue = NULL) and its key, the key of the group being read, and the current group's
 // number (CPython's currgrouper), which a group checks so that an old group stops.
 template <class T>
@@ -59,6 +58,7 @@ struct GroupBy_ : Object {
     Iterator<T>* it{};
     fn<T(T)> key{};
     list<T> value{};
+    bool fresh{};
     list<T> currkey{};
     list<T> tgtkey{};
     bool same{};
@@ -66,7 +66,7 @@ struct GroupBy_ : Object {
 
     SNK_SMALL void init_(Iterator<T>* it, fn<T(T)> key);
 
-    SNK_SMALL bool advance();
+    bool advance();
 
     SNK_SMALL bool same_key();
 
@@ -82,6 +82,7 @@ template <class T> void GroupBy_<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->it);
     py::trace(t, this->key);
     py::trace(t, this->value);
+    py::trace(t, this->fresh);
     py::trace(t, this->currkey);
     py::trace(t, this->tgtkey);
     py::trace(t, this->same);
@@ -98,7 +99,7 @@ template <class T> const py::Descriptor GroupBy_<T>::descriptor{"itertools._Grou
 
 export namespace snk::itertools {
 
-// L264: def grouper(self, id: int) -> Iterator[T]:
+// L276: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -112,7 +113,6 @@ struct GroupBy_Zugrouper final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     GroupBy_<T>* self = nullptr;
     Int id;
-    T v = snakehead::unset<T>();
     bool and_1;
     bool advance_1;
     T item_1 = snakehead::unset<T>();
@@ -148,9 +148,9 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         while (self->id == id) {
-            // L267: if len(self.value) == 0 and not self.advance():
+            // L279: if not self.fresh and not self.advance():
             //           return
-            and_1 = py::len(self->value) == 0;
+            and_1 = !self->fresh;
             if (and_1) {
                 advance_1 = self->advance();  SNK_LEAVE_PASS();
                 and_1 = !advance_1;
@@ -163,16 +163,14 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            // L271: v = self.value[0]
+            self->fresh = false;
+            // L284: yield self.value[0]
             item_1 = py::unfilled<T>();
             if (!self->value.item(0, item_1)) {
                 state = -1;
                 return py::raised_out(this);
             }
-            v = item_1;
-            self->value = py::stored<list<T>>(self, list<T>());
-            // L273: yield v
-            out = v;  SNK_KEEP(out);
+            out = item_1;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -205,7 +203,6 @@ template <class T> void GroupBy_Zugrouper<T>::trace_fields(py::Tracer& t) const
     Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->id);
-    py::trace(t, this->v);
     py::trace(t, this->and_1);
     py::trace(t, this->advance_1);
     py::trace(t, this->item_1);
@@ -218,7 +215,7 @@ template <class T> const py::Descriptor GroupBy_Zugrouper<T>::descriptor{"_Group
         nullptr, &GroupBy_Zugrouper<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<GroupBy_Zugrouper<T>>};
 
-// L253: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+// L261: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct GroupBy_Zugroups final : Generator<std::pair<T, Iterator<T>*>, py::NoneType, py::NoneType> {
@@ -230,9 +227,9 @@ struct GroupBy_Zugroups final : Generator<std::pair<T, Iterator<T>*>, py::NoneTy
     using py::Generator<std::pair<T, py::Iterator<T>*>, py::NoneType, py::NoneType>::sent;
     using py::Generator<std::pair<T, py::Iterator<T>*>, py::NoneType, py::NoneType>::returned;
     GroupBy_<T>* self = nullptr;
+    T now = snakehead::unset<T>();
     bool advance_1;
     T item_1 = snakehead::unset<T>();
-    T tmp_1 = snakehead::unset<T>();
     Iterator<T>* grouper_1 = nullptr;
 
     explicit GroupBy_Zugroups(GroupBy_<T>* self);
@@ -264,7 +261,7 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
         while (true) {
             self->id += 1;
             while (py::len(self->currkey) == 0 || py::len(self->tgtkey) == 1 && self->same_key()) {
-                // L258: if not self.advance():
+                // L266: if not self.advance():
                 //           return
                 advance_1 = self->advance();  SNK_LEAVE_PASS();
                 if (!advance_1) {
@@ -272,18 +269,22 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
                     return false;
                 }
             }
-            // L260: self.tgtkey = [self.currkey[0]]
+            // L268: now = self.currkey[0]
             item_1 = py::unfilled<T>();
             if (!self->currkey.item(0, item_1)) {
                 state = -1;
                 return py::raised_out(this);
             }
-            self->tgtkey = py::stored<list<T>>(self, list<T>{item_1});
+            now = item_1;
+            if (py::len(self->tgtkey) != 0) {
+                self->tgtkey.set_unchecked(0, now);
+            } else {
+                self->tgtkey.append(now);
+            }
             self->same = true;
-            // L262: yield (self.currkey[0], self.grouper(self.id))
-            tmp_1 = self->currkey.unchecked(0);
+            // L274: yield (now, self.grouper(self.id))
             grouper_1 = self->grouper(self->id);
-            out = std::pair<T, Iterator<T>*>{tmp_1, grouper_1};  SNK_KEEP(out);
+            out = std::pair<T, Iterator<T>*>{now, grouper_1};  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -316,9 +317,9 @@ template <class T> void GroupBy_Zugroups<T>::trace_fields(py::Tracer& t) const
 {
     Generator<std::pair<T, Iterator<T>*>, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
+    py::trace(t, this->now);
     py::trace(t, this->advance_1);
     py::trace(t, this->item_1);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->grouper_1);
 }
 
@@ -338,43 +339,70 @@ template <class T> void GroupBy_<T>::init_(Iterator<T>* it, fn<T(T)> key)
     this->it = py::stored<Iterator<T>*>(this, it);
     this->key = py::stored<fn<T(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
     this->value = py::stored<list<T>>(this, list<T>());
+    this->fresh = false;
     this->currkey = py::stored<list<T>>(this, list<T>());
     this->tgtkey = py::stored<list<T>>(this, list<T>());
     this->same = false;
     this->id = 0;
 }
 
-// L239: def advance(self) -> bool:
+// L240: def advance(self) -> bool:
 template <class T> bool GroupBy_<T>::advance()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (list<T>) got, (fn<T(T)>) k);
+    SNK_LIB_FRAME(bool);
 
-    list<T> got = itertools::_take<T>(this->it);  SNK_KEEP(got); SNK_CHECK(240);
-    if (py::len(got) == 0) {
-        return false;
+    T v = py::unset<T>();
+    // L241: for v in self.it:
+    //           if self.value:
+    //               self.value[0] = v
+    //           else:
+    //               self.value.append(v)
+    //           self.fresh = True
+    //           k = self.key
+    //           now = v if k is None else k(v)
+    //           if self.currkey:
+    //               self.currkey[0] = now
+    //           else:
+    //               self.currkey.append(now)
+    //           self.same = False
+    //           return True
+    Iterator<T>* generator_1 = this->it;
+            SNK_ROOTS_IN(py::ctx(), this, v, generator_1, (fn<T(T)>) k);
+    while (generator_1->next(v)) {  SNK_KEEP(v);
+        if (py::len(this->value) != 0) {
+            this->value.set_unchecked(0, v);
+        } else {
+            this->value.append(v);
+        }
+        this->fresh = true;
+        fn<T(T)> k = this->key;  SNK_KEEP(k);
+        T now = k == none ? v : k(v);  SNK_DROP(k);
+        if (py::len(this->currkey) != 0) {
+            this->currkey.set_unchecked(0, now);
+        } else {
+            this->currkey.append(now);
+        }
+        this->same = false;
+        return true;
     }
-    this->value = py::stored<list<T>>(this, got);
-    fn<T(T)> k = this->key;  SNK_KEEP(k);
-    this->currkey = py::stored<list<T>>(this,
-            list<T>{k == none ? got.unchecked(0) : k(got.unchecked(0))});
-    this->same = false;
-    return true;
+            SNK_KEEP(v); SNK_CHECK(241);
+    return false;
 }
 
-// L249: def same_key(self) -> bool:
+// L257: def same_key(self) -> bool:
 // CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==.
 template <class T> bool GroupBy_<T>::same_key()
 {
     return this->same || py::py_eq(this->tgtkey, this->currkey);
 }
 
-// L253: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+// L261: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 template <class T> Iterator<std::pair<T, Iterator<T>*>>* GroupBy_<T>::groups()
 {
     return py::make<itertools::GroupBy_Zugroups<T>>(this);
 }
 
-// L264: def grouper(self, id: int) -> Iterator[T]:
+// L276: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 template <class T> Iterator<T>* GroupBy_<T>::grouper(Int id)
 {
@@ -401,26 +429,6 @@ template <class T> SNK_SMALL Iterator<std::pair<T, Iterator<T>*>>* groupby(Itera
     SNK_ROOTS_IN(py::ctx(), iterable, key);
 
     return py::init_rooted(py::make<GroupBy_<T>>(), iterable, key)->groups();
-}
-
-}  // namespace snk::itertools
-
-namespace snk::itertools {
-
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
-template <class T> list<T> _take(Iterator<T>* it)
-{
-    SNK_LIB_FRAME(list<T>);
-
-    T x = py::unset<T>();
-    // L377: for x in it:
-    //           return [x]
-    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
-        return list<T>{x};
-    }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
-    return list<T>();
 }
 
 }  // namespace snk::itertools

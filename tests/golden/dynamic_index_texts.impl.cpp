@@ -145,7 +145,7 @@ void snk_h_top()
     Any held51 = py::dyn::add(dynamic_index_texts::n->snk_u_ZuZugetitem_Zu(py::box(Int(2))),
             py::box(Int(1)));  SNK_KEEP(held51); SNK_CHECK_GC(51);
     ::snk::_dyn_string::Template* template_1 =
-            py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$a")));
+            py::init_rooted(py::make<::snk::_dyn_string::Template>(), py::box(str("$a")));
             SNK_KEEP(template_1); SNK_CHECK_GC(51);
     Any held51_2 = template_1->substitute(py::box(dynamic_index_texts::n), dict<str, Any>());
             SNK_KEEP(held51_2); SNK_CHECK_GC(51);

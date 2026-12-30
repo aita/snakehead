@@ -237,7 +237,7 @@ template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", 
         &accumulate<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<accumulate<T>>};
 
-// L609: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
+// L662: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
 //         Iterator[R]:
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
@@ -256,7 +256,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
     using py::Generator<R, py::NoneType, py::NoneType>::returned;
     fn<R(A, B)> function;
     Iterator<std::pair<A, B>>* iterable = nullptr;
-    std::pair<A, B> snk_h_item614_8;
+    std::pair<A, B> snk_h_item667_8;
     A a = snakehead::unset<A>();
     B b = snakehead::unset<B>();
     std::pair<A, B> values_1;
@@ -267,7 +267,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
 
     starmap(fn<R(A, B)> function, Iterator<std::pair<A, B>>* iterable);
 
-    // L614: for: the body, to its next yield (false when it ends)
+    // L667: for: the body, to its next yield (false when it ends)
     bool body_1(R& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -293,17 +293,17 @@ template <class A, class B, class R> starmap<A, B, R>::starmap(fn<R(A, B)> funct
 {
 }
 
-// L614: for: the body, to its next yield (false when it ends)
+// L667: for: the body, to its next yield (false when it ends)
 template <class A, class B, class R> bool starmap<A, B, R>::body_1(R& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(snk_h_item614_8)) {
-            // L614: for a, b in iterable:
-            values_1 = snk_h_item614_8;
+        while (generator_1->next(snk_h_item667_8)) {
+            // L667: for a, b in iterable:
+            values_1 = snk_h_item667_8;
             a = values_1.first;
             b = values_1.second;
-            // L615: yield function(a, b)
+            // L668: yield function(a, b)
             result_1 = function(a, b);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -336,7 +336,7 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L614: for a, b in iterable:
+        // L667: for a, b in iterable:
         generator_1 = iterable;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -379,7 +379,7 @@ template <class A, class B, class R> void starmap<A, B, R>::trace_fields(py::Tra
     Generator<R, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->function);
     py::trace(t, this->iterable);
-    py::trace(t, this->snk_h_item614_8);
+    py::trace(t, this->snk_h_item667_8);
     py::trace(t, this->a);
     py::trace(t, this->b);
     py::trace(t, this->values_1);
@@ -401,19 +401,19 @@ template <class A, class B, class R> const py::Descriptor starmap<A, B, R>::desc
 
 namespace snk::itertools {
 
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
+// L402: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L377: for x in it:
+    // L403: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_DROP(generator_1, x); SNK_CHECK(403);
     return list<T>();
 }
 

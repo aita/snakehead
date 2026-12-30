@@ -54,10 +54,14 @@ struct Template : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any template_{};
+    Any _snk_read{};
+    Any _snk_parts{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     void init_(Any template_);
+
+    SNK_SMALL Any _snk_known();
 
     SNK_SMALL Generator<Any, Any, Any>* _snk_pieces();
 
@@ -78,7 +82,7 @@ inline Any _nothing{};
 inline Any snk_u_Zudyndef_TemplateZd_substituteZd_mapping{};
 inline Any snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping{};
 
-// L31: def _snk_pieces(self):
+// L40: def _snk_pieces(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Template_Zusnk_pieces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;

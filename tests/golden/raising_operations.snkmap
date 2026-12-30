@@ -152,59 +152,65 @@ file math.impl.cpp ../../stdlib/math.py
 676 742 d = c >> s
 678 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
 690 745 return a - 1 if a > n // a else a
-707 748 def comb(n: int, k: int, /) -> int:
-711 761 if n < 0:
-713 762 raise ValueError("n must be a non-negative integer")
-716 763 if k < 0:
-718 764 raise ValueError("k must be a non-negative integer")
-721 765 if k > n:
-722 766 return 0
-724 767 k = min(k, n - k)
-725 772 factors = [n - k + j for j in range(1, k + 1)]
-746 773 composite = [False] * (k + 1)
-748 774 first = n - k + 1
-768 775 for p in range(2, k + 1):
-778 776 if composite[p]:
-779 777 continue
-781 778 m = 2 * p
-782 779 while m <= k:
-783 780 composite[m] = True
-784 781 m += p
-786 782 e = 0
-787 783 q = k
-788 784 while q > 0:
-789 785 q //= p
-790 786 e += q
-792 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-795 788 while e > 0:
-799 789 while e > 0 and factors[j] % p == 0:
-808 790 factors[j] //= p
-810 791 e -= 1
-812 792 j += p
-817 776 if composite[p]:
-818 777 continue
-820 778 m = 2 * p
-821 779 while m <= k:
-822 780 composite[m] = True
-823 781 m += p
-825 782 e = 0
-826 783 q = k
-827 784 while q > 0:
-828 785 q //= p
-829 786 e += q
-831 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-832 788 while e > 0:
-836 789 while e > 0 and factors[j] % p == 0:
-845 790 factors[j] //= p
-847 791 e -= 1
-849 792 j += p
-853 793 r = 1
-854 794 for f in factors:
-855 795 r *= f
-857 796 return r
-861 46 inf: Final = float("inf")
-869 47 nan: Final = float("nan")
-875 46 inf: Final = float("inf")
+707 752 def comb(n: int, k: int, /) -> int:
+711 765 if n < 0:
+713 766 raise ValueError("n must be a non-negative integer")
+716 767 if k < 0:
+718 768 raise ValueError("k must be a non-negative integer")
+721 769 if k > n:
+722 770 return 0
+724 771 k = min(k, n - k)
+726 772 if n <= _COMB_SMALL:   # (each product is a whole number of the row, and below an int's size)
+727 773 r = 1
+730 774 for i in range(k):
+740 775 r = r * (n - i) // (i + 1)
+747 776 return r
+749 781 factors = [n - k + j for j in range(1, k + 1)]
+770 782 composite = [False] * (k + 1)
+772 783 first = n - k + 1
+792 784 for p in range(2, k + 1):
+802 785 if composite[p]:
+803 786 continue
+805 787 m = 2 * p
+806 788 while m <= k:
+807 789 composite[m] = True
+808 790 m += p
+810 791 e = 0
+811 792 q = k
+812 793 while q > 0:
+813 794 q //= p
+814 795 e += q
+816 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+819 797 while e > 0:
+823 798 while e > 0 and factors[j] % p == 0:
+832 799 factors[j] //= p
+834 800 e -= 1
+836 801 j += p
+841 785 if composite[p]:
+842 786 continue
+844 787 m = 2 * p
+845 788 while m <= k:
+846 789 composite[m] = True
+847 790 m += p
+849 791 e = 0
+850 792 q = k
+851 793 while q > 0:
+852 794 q //= p
+853 795 e += q
+855 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+856 797 while e > 0:
+860 798 while e > 0 and factors[j] % p == 0:
+869 799 factors[j] //= p
+871 800 e -= 1
+873 801 j += p
+877 802 r = 1
+878 803 for f in factors:
+879 804 r *= f
+881 805 return r
+885 46 inf: Final = float("inf")
+893 47 nan: Final = float("nan")
+896 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+901 46 inf: Final = float("inf")
 file raising_operations.cppm raising_operations.py
 file raising_operations.impl.cpp raising_operations.py
 31 9 def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:

@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file dynamic_translate_once.cppm dynamic_translate_once.py
+30 6 class Counting:
+file dynamic_translate_once.impl.cpp dynamic_translate_once.py
+29 7 def __init__(self):
+33 8 self.asked = []
+f 30 34 7 __init__
+37 10 def __getitem__(self, code):
+41 11 self.asked.append(code)
+44 12 if code == 98:
+47 13 raise LookupError
+50 14 return len(self.asked) + 64 if code < 128 else "?"
+f 38 52 10 __getitem__
+55 17 text = "abcabcabc é€a\0b"
+74 18 print(text.translate({97: "X", 98: None, 99: "long", 233: "e", 0: "0"}))
+82 19 print(text.translate({97: 233, 98: "é", 32: 0x1F600}), text.translate({}), "".translate({97: 1}))
+98 20 print(repr(text.translate(str.maketrans("ab", "ba", "c"))))
+104 21 print("aaa".translate({97: ""}) == "", "abab".translate({97: 98, 98: 97}))
+114 22 for bad in ({97: 0x110000}, {97: -1}, {97: 1.5}):
+127 23 try:
+129 24 print(text.translate(bad))
+l 128 133
+135 26 print(type(e).__name__, e)
+l 134 138
+142 27 c = Counting()
+147 28 print("aacaé".translate(c), c.asked)
+f 56 151 1 <module>
+155 17 text = "abcabcabc é€a\0b"
+g 203
+204 17 text = "abcabcabc é€a\0b"
+g 206
+207 17 text = "abcabcabc é€a\0b"

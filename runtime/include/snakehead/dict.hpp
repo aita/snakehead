@@ -2923,14 +2923,13 @@ bool append_translated(std::string& out, const std::variant<Ts...>& v)
 template <class V>
 bool translate_into(std::string& out, const str& s, const dict<Int, V>& table)
 {
-    for (const char32_t c : code_points_of(s)) {
+    const auto append = [&](std::string& to, char32_t c) {
         const Int code = static_cast<std::int64_t>(c);
         if (!table.contains(code))
-            append_code_point(out, c);
-        else if (!append_translated(out, table[code]))
-            return false;
-    }
-    return true;
+            return append_code_point(to, c), true;
+        return append_translated(to, table[code]);
+    };
+    return translate_text(out, s, append);
 }
 template <class V>
 dict<Int, V> maketrans_points(const str& x, const str& y)

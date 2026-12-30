@@ -41,10 +41,10 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 
-// L229: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L235: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
-// L245: lambda wrapper:
+// L251: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
     Any operator()(Any wrapper);
@@ -52,7 +52,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L243: def wraps(wrapped, assigned=None, updated=None):
+// L249: def wraps(wrapped, assigned=None, updated=None):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned = Any(), Any updated = Any());
 

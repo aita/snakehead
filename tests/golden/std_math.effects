@@ -69,8 +69,8 @@ gcd: noraise; may allocate: line 706 makes an int that has no range (`_gcd2(g, a
 lcm: may raise ZeroDivisionError; may allocate: line 721 allocates the tuple of *args
 _bit_length: noraise; noalloc
 isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 737 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError; may allocate: line 767 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-perm: may raise ValueError, OverflowError; may allocate: line 812 calls factorial, which may make an int outside the small range ([1, 2**63]), a big int, which allocates (line 692)
+comb: may raise ValueError, MemoryError, IndexError; may allocate: line 771 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+perm: may raise ValueError, OverflowError; may allocate: line 821 calls factorial, which may make an int outside the small range ([1, 2**63]), a big int, which allocates (line 692)
 $init: may raise ValueError; noalloc
 [std_math.py]
 show: noraise; may allocate: line 10 allocates a str
