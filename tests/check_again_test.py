@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 """What a run of the inference leaves out changes nothing (compiler/ocaml/src/semantic/unchanged.ml).
 
-    python tests/check_again_test.py [--shard K/N] [--forms as-is,unhinted,dynamic] [-j N] [NAME ...]
+    python tests/check_again_test.py [--shard K/N] [--forms as-is,unhinted,dynamic] [--verify] [-j N] [NAME ...]
 
-A run of the inference does not check a body again that it is known to say nothing new of; with SNAKEHEAD_CHECK_AGAIN=1 every run checks every
-body. Both give the same for each program of the tests: the exit code, the errors and warnings, and the whole checked
+A run of the inference does not check a body again that it is known to say nothing new of, and a load of the program takes the trees of the
+standard modules from the load before; with SNAKEHEAD_CHECK_AGAIN=1 every run checks every body and every load makes every tree. Both give the same for each program of the tests: the exit code, the errors and warnings, and the whole checked
 program as JSON (`snakehead hir`), which the C++ and the VM's image are made from. Each program is taken as it is, without the
 hints of its functions, and without them as dynamic code, which takes the most runs. The test fails too if nothing was left out.
 """
@@ -34,12 +34,12 @@ ENDLESS = {("rejects/class_attribute_classvar.py", "dynamic"), ("rejects/class_d
 STATS = re.compile(r"^check: .*?program: \d+ statements, (\d+) checked.*?standard library: \d+ statements, (\d+) checked.*\n", re.M)
 
 
-def result(cmd: list[str], cwd: Path, again: bool) -> tuple[str, str, int]:
+def result(cmd: list[str], cwd: Path, again: str) -> tuple[str, str, int]:
     """What the command gives in one mode: a digest of its output, the messages, and the statements checked."""
     env = {**os.environ, "SNAKEHEAD_CHECK_STATS": "1"}
     env.pop("SNAKEHEAD_CHECK_AGAIN", None)
     if again:
-        env["SNAKEHEAD_CHECK_AGAIN"] = "1"
+        env["SNAKEHEAD_CHECK_AGAIN"] = again
     try:
         r = subprocess.run(cmd, capture_output=True, cwd=cwd, env=env, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -53,6 +53,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("names", nargs="*", metavar="NAME", help="programs whose path under tests/ has one of these in it (default: all)")
     ap.add_argument("--forms", default=",".join(FORMS))
+    ap.add_argument("--verify", action="store_true", help="and with what would be left out done and compared, thing by thing (=verify)")
     ap.add_argument("--snakehead", type=Path, default=SNAKEHEAD)
     ap.add_argument("-j", type=int, default=os.cpu_count() or 2)
     shard.add_option(ap)
@@ -78,10 +79,15 @@ def main() -> int:
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(text, encoding="utf-8")
             cmd = [str(args.snakehead.resolve()), "hir", str(file), *options]
-            now, now_said, less = result(cmd, ROOT, again=False)
-            ref, ref_said, most = result(cmd, ROOT, again=True)
+            now, now_said, less = result(cmd, ROOT, again="")
+            ref, ref_said, most = result(cmd, ROOT, again="1")
             wrong = ""
-            if now_said != ref_said:
+            if args.verify:
+                _, told, _ = result(cmd, ROOT, again="verify")
+                wrong = "\n".join(sorted({x for x in told.splitlines() if "internal error" in x and x not in ref_said}))
+            if wrong:
+                wrong = f"{p.relative_to(ROOT)} ({form}): {wrong[:1500]}"
+            elif now_said != ref_said:
                 wrong = f"{p.relative_to(ROOT)} ({form}): what is said differs\n--- now\n{now_said[-1500:]}\n--- every body checked\n{ref_said[-1500:]}"
             elif now != ref:
                 wrong = f"{p.relative_to(ROOT)} ({form}): the checked program differs"

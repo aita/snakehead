@@ -323,7 +323,7 @@ python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--rele
                                                     # by CPython and by a build of the same program; a difference is reduced to the steps it needs
 python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
 python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
-python tests/check_again_test.py [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out change nothing: every program of the tests, as it is, without
+python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out, and the trees kept from load to load, change nothing: every program of the tests, as it is, without
                                                     # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives

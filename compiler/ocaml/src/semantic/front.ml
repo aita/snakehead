@@ -85,19 +85,19 @@ type unit_ = {
   rel : string;  (** the file as tracebacks and the source map name it *)
   package : string option;  (** the package relative imports start from *)
   mutable ast : A.module_;
-  defs : (string, A.stmt) Hashtbl.t;  (** its top-level definitions *)
-  names : (string, target * A.loc) Hashtbl.t;  (** names its imports bind, and "m.x" for m.x *)
-  aliases : (string, string) Hashtbl.t;  (** module names its imports make usable: "geometry.vec" -> module *)
-  exported : (string, unit) Hashtbl.t;
+  mutable defs : (string, A.stmt) Hashtbl.t;  (** its top-level definitions *)
+  mutable names : (string, target * A.loc) Hashtbl.t;  (** names its imports bind, and "m.x" for m.x *)
+  mutable aliases : (string, string) Hashtbl.t;  (** module names its imports make usable: "geometry.vec" -> module *)
+  mutable exported : (string, unit) Hashtbl.t;
       (** names its imports bind that it re-exports (mypy --strict, no_implicit_reexport): imported
           as themselves (`from m import x as x`, `import m as m`) or by `from m import *` *)
   mutable deps : string list;  (** the modules it imports (Python names) *)
-  top_lines : (string, int * bool) Hashtbl.t;
+  mutable top_lines : (string, int * bool) Hashtbl.t;
       (** the names its top binds by a def or a class (false) or an import of one of the program's
           modules (true): the line of the first statement that binds each (W.top_uses) *)
-  foreign : (string, unit) Hashtbl.t;  (** names its imports bind to other modules' variables (W.module_foreign) *)
+  mutable foreign : (string, unit) Hashtbl.t;  (** names its imports bind to other modules' variables (W.module_foreign) *)
   mutable parsed : A.module_;  (** the module as parsed (without its __future__ imports), for a second pass *)
-  defs0 : (string, A.stmt) Hashtbl.t;  (** [defs] before its imports are walked, for a second pass *)
+  mutable defs0 : (string, A.stmt) Hashtbl.t;  (** [defs] before its imports are walked, for a second pass *)
   mutable stack_at : string list;  (** the modules being loaded when it was, itself first (a second pass sees the same) *)
   mutable types_at : string list;  (** ... and those of them whose `if TYPE_CHECKING:` imports were *)
   mutable types_only : string list;  (** the names that only its `if TYPE_CHECKING:` blocks import *)
@@ -707,6 +707,36 @@ let reach_of = ref 0   (* with how many typed functions that calls ask for (Synt
 let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
 let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
+(* What the loading of a standard module made of it, for the next load of the program to take (load_unit): a load that looks for Anys
+   changes the program's own trees, seldom one of these. Not of a dynamic module, one of an import cycle or one below such: each module
+   it imports is one kept too, of the same version. What the loading tells other modules in tables that a load starts anew is told again:
+   the passes that only read the tree run on it as they had it ([noted], [constants], [scanned]), the entries of the others are held.
+   Lifetime: one program. SNAKEHEAD_CHECK_AGAIN=1 is without, =verify compares each with what a loading makes (Unchanged) *)
+type kept = {
+  version : int;
+  key : kept_key;
+  kdeps : (string * int) list;  (** in the order it asked for them *)
+  kast : A.module_; kparsed : A.module_;
+  kdefs : (string, A.stmt) Hashtbl.t; kdefs0 : (string, A.stmt) Hashtbl.t;
+  knames : (string, target * A.loc) Hashtbl.t; kaliases : (string, string) Hashtbl.t; kexported : (string, unit) Hashtbl.t;
+  ktop_lines : (string, int * bool) Hashtbl.t; kforeign : (string, unit) Hashtbl.t;
+  noted : A.module_; constants : A.module_; scanned : A.module_;
+  kreads : (string * A.loc) list;
+  kuses : ((string * int * int) * W.top_use list) list;
+  told : Class_consts.told;
+}
+(* What of the program's state a standard module's tree goes by *)
+and kept_key = { held : Class_consts.held; defaults : (string * int * int) list; typed : (string * string) list }
+
+let kept_units : (string, kept) Hashtbl.t = Hashtbl.create 16   (* by path: the last *)
+let versions = ref 0
+(* the version of each module of this load that has one, by its Python name *)
+let version_of : (string, int) Hashtbl.t = Hashtbl.create 16
+
+let key_now (u : unit_) =
+  { held = Class_consts.held ~md:u.cname; defaults = Def_defaults.computed_in u.display;
+    typed = List.sort compare (Hashtbl.fold (fun k () l -> k :: l) Syntax.Twins.wanted []) }
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -913,6 +943,74 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
   { A.body = List.concat_map stmt m.body }
 
 and load_unit ?(again = false) st (u : unit_) =
+  let may = not again && Lazy.force Unchanged.enabled && Stdmods.in_dir u.path && !loading_types = [] && Hashtbl.length Const_params.copies = 0 in
+  match if may && not (Lazy.force Unchanged.verified) then Hashtbl.find_opt kept_units u.path else None with
+  | Some k when k.key = key_now u && take_kept st u k -> ()
+  | _ -> load_unit_anew ~again ~may st u
+
+(* [u] as [k] has it; whether it could be: a module that it imports may be another now, and [u] is loaded then *)
+and take_kept st (u : unit_) (k : kept) =
+  let hoisted = st.hoisted in
+  Syntax.Diag.file := u.display;
+  Hashtbl.replace st.units u.pyname u;
+  st.stack <- u.pyname :: st.stack;
+  u.stack_at <- st.stack; u.types_at <- [];
+  Hashtbl.replace st.provisional u.pyname ();
+  Syntax.Dyn_protocols.forget u.cname;
+  (* (a module it imports is loaded now, for the first time, or was before) *)
+  List.iter (fun (n, _) -> ignore (require st u n A.no_loc)) k.kdeps;
+  st.stack <- List.tl st.stack;
+  if not (List.for_all (fun (n, v) -> Hashtbl.find_opt version_of n = Some v) k.kdeps) then begin
+    u.deps <- []; Hashtbl.remove st.units u.pyname; Hashtbl.remove st.provisional u.pyname; st.hoisted <- hoisted;
+    false
+  end
+  else begin
+    Syntax.Diag.file := u.display;
+    Dynamic.note_bases ~dynamic:false k.noted.body;
+    Whose.note k.noted.body;
+    Class_consts.note_assignments ~standard:true k.constants;
+    Class_consts.tell k.told;
+    Ffi.scan ~cname:u.cname k.scanned.body;
+    (* (copies, as this load may add to them) *)
+    u.defs <- Hashtbl.copy k.kdefs; u.defs0 <- Hashtbl.copy k.kdefs0; u.names <- Hashtbl.copy k.knames; u.aliases <- Hashtbl.copy k.kaliases;
+    u.exported <- Hashtbl.copy k.kexported; u.top_lines <- Hashtbl.copy k.ktop_lines; u.foreign <- Hashtbl.copy k.kforeign;
+    u.ast <- k.kast; u.parsed <- k.kparsed;
+    Hashtbl.replace type_only_reads u.cname k.kreads;
+    List.iter (fun (at, uses) -> Hashtbl.replace W.top_uses at uses) k.kuses;
+    st.order <- st.order @ [ u ];
+    Hashtbl.remove st.provisional u.pyname;
+    Hashtbl.replace version_of u.pyname k.version;
+    true
+  end
+
+(* [u], just loaded, for the next load *)
+and keep st (u : unit_) key (noted, constants, scanned) =
+  let ours = List.map (fun n -> (n, Hashtbl.find_opt version_of n)) u.deps in
+  if not (Hashtbl.mem st.incomplete u.pyname) && u.types_only = [] && List.for_all (fun (_, v) -> v <> None) ours
+     && not (Hashtbl.fold (fun (file, _, _) _ any -> any || file = u.display) Syntax.Typing_forms.declared_twice false) then begin
+    incr versions;
+    let k = { version = !versions; key; kdeps = List.map (fun (n, v) -> (n, Option.get v)) ours; kast = u.ast; kparsed = u.parsed;
+              kdefs = Hashtbl.copy u.defs; kdefs0 = Hashtbl.copy u.defs0; knames = Hashtbl.copy u.names; kaliases = Hashtbl.copy u.aliases;
+              kexported = Hashtbl.copy u.exported; ktop_lines = Hashtbl.copy u.top_lines; kforeign = Hashtbl.copy u.foreign; noted; constants; scanned;
+              kreads = Option.value (Hashtbl.find_opt type_only_reads u.cname) ~default:[];
+              kuses = Hashtbl.fold (fun ((c, _, _) as at) uses l -> if c = u.cname then (at, uses) :: l else l) W.top_uses [];
+              told = Class_consts.told ~md:u.cname } in
+    let version = match Hashtbl.find_opt kept_units u.path with
+      | Some b when Lazy.force Unchanged.verified && b.key = key && b.kdeps = k.kdeps ->
+        let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t []) in
+        let as_text k = (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
+                         (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned), k.kreads, List.sort compare k.kuses, k.told) in
+        if compare (as_text b) (as_text k) <> 0 then
+          prerr_endline (Printf.sprintf "%s: internal error: the module %s is not loaded as it was in the load before" u.display u.pyname);
+        b.version
+      | _ -> k.version in
+    Hashtbl.replace kept_units u.path { k with version };
+    Hashtbl.replace version_of u.pyname version
+  end
+
+and load_unit_anew ~again ~may st (u : unit_) =
+  let key = if may then Some (key_now u) else None in
+  let typed = ref false and noted = ref A.{ body = [] } and constants = ref A.{ body = [] } and scanned = ref A.{ body = [] } in
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
   Syntax.Diag.file := u.display;
@@ -1037,6 +1135,8 @@ and load_unit ?(again = false) st (u : unit_) =
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.note_bases ~dynamic ast.body;
       Whose.note ast.body;
+      typed := not (dynamic || marked);
+      noted := ast;
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
@@ -1061,10 +1161,12 @@ and load_unit ?(again = false) st (u : unit_) =
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
+          constants := ast;
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
+      scanned := ast;
       let ast = { A.body = Cdata_check.callbacks ~cname:u.cname ast.body } in
       (* as parsed: a module of an import cycle may be read (its __all__, its `global`s) before
          it is loaded. An `if TYPE_CHECKING:` block's imports of the program's modules are not
@@ -1336,7 +1438,8 @@ and load_unit ?(again = false) st (u : unit_) =
     st.stack <- List.tl st.stack;
     st.order <- st.order @ [ u ]
   end;
-  if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname
+  if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname;
+  if !typed then Option.iter (fun key -> keep st u key (!noted, !constants, !scanned)) key
 
 (* `P = D | other.C`, a union with a class (or an alias) of another module, which its spelling alone
    does not show (it may be `other.FLAG`): written `P: TypeAlias = ...` for all that read the module,
@@ -3321,7 +3424,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
-  forget_sources (); Unchanged.reset (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
+  forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
@@ -3393,7 +3496,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; go again
     | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when !Typed_loops.dropped -> go again
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
-    | exception Pools.Load_again -> forget_sources (); go again
+    | exception Pools.Load_again -> forget_sources (); Hashtbl.reset kept_units; go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
       when not !Types.typed_rules && (Hashtbl.length Types.marked_mods > 0 || Hashtbl.fold (fun p () any -> any || not (Hashtbl.mem Anys.whole p)) Anys.some false) ->
       (match e with
@@ -3666,7 +3769,7 @@ and load_program_once ~first ~again ~project source : program =
   Hashtbl.reset mod_private;
   Hashtbl.reset rebound_vars;
   Hashtbl.reset mod_pynames;
-  Hashtbl.reset W.top_uses;
+  Hashtbl.reset W.top_uses; Hashtbl.reset version_of;
   Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars;
   reset_generic_tables ();
