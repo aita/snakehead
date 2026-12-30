@@ -906,9 +906,7 @@ class Pieces:
         "TestNormalDist.test_pickle": "no pickle"}),
     "textwrap": Suite(["test_textwrap.py"], not_run={
         "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
-        "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",
-        **{f"IndentTestCase.test_indent_{name}": "a predicate held in an untyped name of dynamic code" for name in (
-            "nomargin_all_lines", "no_lines", "all_lines", "empty_lines")}}),
+        "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling"}),
     "urllib": Suite(["test_urlparse.py"], not_run={
         **dict.fromkeys([
             "UrlParseTestCase.test_qsl",
