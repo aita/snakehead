@@ -172,7 +172,7 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 
 
 - **types-and-options.md**: changed with this page (1, P2, 9, 10.2, 12, 13, 14). Its sections 6 and 8 wait for the answer on the literal, and 5.2 for the one on sources.
-- **On its own branch, not changed**: **`check-cache.md`**: H1 is kept in no image (its section 3), and its section 8 loses "in the REPL it runs in the REPL's mode".
+- **`check-cache.md`** (`claude/05-check-cache`): changed too. Its section 3 has H1 in no image, and its section 8 a loaded module that keeps its mode in the REPL.
 
 ## 9. How it was measured
 

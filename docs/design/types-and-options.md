@@ -404,7 +404,7 @@ Not changed by this note.
 - **docs/**: options.md and source-options.md (the tables of options; the order for the mode), no-hints.md (dynamic code becomes the `cpython` mode), differences.md (the rows on bools, ints and lists that cross
   between typed and dynamic code; the REPL's hints), usage.md (loaded modules, `--open-containers`), build.md (the cache).
 - **Design notes**: loading.md 9 and 13 (a loaded module has a mode and its hints; open containers), trust-hints.md 1, 5 and 7, SC 3, 6 and 12, pedantic.md 2.7, 2.8 and 4 (the two tags), check-cache.md
-  3, 4, 6 and 12 (done on its branch with this), and since section 9 changed its 3 (no H1 in an image) and 8 (a loaded module in the REPL), which is not done.
+  3, 4, 6 and 12 (done on its branch with this; so are its 3 and 8 since section 9 changed: no H1 in an image, a loaded module in the REPL).
 
 ## 15. The questions of `claude/05-loading`
 
