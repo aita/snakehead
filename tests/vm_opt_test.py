@@ -164,9 +164,71 @@ main()
 '''}
 
 
+OBJECTS = """
+class Pt:
+    def __init__(self, n: int, x: float) -> None:
+        self.n = n
+        self.x = x
+
+    def add(self, o: "Pt") -> "Pt":
+        return Pt((self.n + o.n) % 100003, self.x + o.x)
+
+    def moved(self, n: int, x: float) -> "Pt":
+        if n % 5 == 0:
+            return self
+        return Pt(n, self.x - x)
+
+    def dot(self, o: "Pt") -> float:
+        return self.x * o.x + float(self.n % 1000) * float(o.n % 1000)
+
+    def bump(self, k: int) -> None:
+        self.n = self.n + k
+
+
+class Shape:
+    def __init__(self, k: int) -> None:
+        self.k = k
+
+    def area(self, n: int) -> int:
+        return n
+
+
+class Sq(Shape):
+    def area(self, n: int) -> int:
+        return self.k * self.k + n % 10
+
+
+class Tri(Shape):
+    def __init__(self, k: int, m: int) -> None:
+        super().__init__(k)
+        self.m = m
+
+    def area(self, n: int) -> int:
+        return self.k * (self.m % 100) // 2
+
+
+class Node:
+    def __init__(self, next: "Node | None", v: int) -> None:
+        self.next = next
+        self.v = v
+
+
+class Pair:
+    def __init__(self, a: Pt, b: Pt) -> None:
+        self.a = a
+        self.b = b
+
+
+def two(a: int, x: float) -> tuple[int, float]:
+    return a % 1000, x * 0.5
+"""
+
+
 class Program:
-    def __init__(self, r: random.Random, dynamic: bool, calls: bool) -> None:
-        self.with_calls = calls
+    def __init__(self, r: random.Random, dynamic: bool, calls: bool, objects: bool = False) -> None:
+        self.with_calls = calls or objects
+        self.with_objects = objects
+        self.objects = False
         self.r = r
         self.dynamic = dynamic
         self.out: list[str] = []
@@ -241,7 +303,9 @@ class Program:
     def statement(self, depth: int, left: int) -> None:
         r = self.r
         k = r.randrange(14)
-        if k < 4:
+        if self.objects and r.random() < 0.45:
+            self.object(depth)
+        elif k < 4:
             self.line(depth, f"i{r.randrange(3)} = {self.int_(2)}")
         elif k < 7:
             self.line(depth, f"x{r.randrange(3)} = {self.float_(2)}")
@@ -264,6 +328,19 @@ class Program:
                 self.statement(depth + 1, left - 1)
         else:
             self.line(depth, f"if {self.cond()}: {r.choice(['break', 'i1 += 1', 'x2 = x2 + 1.0'])}")
+
+    # objects made in the loop: dropped, kept over rounds, shared by two names, stored, compared; a method by its class's table; tuples
+    def object(self, depth: int) -> None:
+        r = self.r
+        a, x = self.int_(1), self.float_(1)
+        self.line(depth, r.choice([
+            f"w = Pt({a}, {x})", f"w = Pt({a}, {x})", f"u = Pt({a}, {x})", f"w = w.add(Pt({a}, {x}))", "w = w.add(u)", f"w = w.moved({a}, {x})", "u = w", "w, u = u, w",
+            f"w.n = {a}", f"u.x = {x}", "u.n += w.n % 7", "w.bump(k)", "keep.append(w)", "keep.append(u)", "x0 = w.dot(u)", "i1 = w.n", "x2 = u.x",
+            "if w is u: i2 += 1", "if w is not u: u = w", f"if {self.cond()}: u = w", f"if {self.cond()}: keep.append(w)", f"if {self.cond()}: w = Pt(k, 1.0)",
+            f"sh = Sq(k) if k % 3 else Tri(k, {a})", f"sh = Sq({a})", "i0 = sh.area(i1)", "i2 = sh.area(3) % 1000", f"link = Node(link, {a})", "if link is not None: i0 = link.v",
+            "if link is not None and link.next is not None: link = link.next", f"t = two({a}, {x})", "i1, x1 = t", f"i0, x0 = two(i1, {x})", f"t = ({a}, w.x)", "w = keep[k % len(keep)] if keep else w",
+            f"box = Pair(w, Pt({a}, 0.5))", "w = box.a", "box.b.n += 1", "box = Pair(box.b, box.a)", "u = box.b", f"x1 = Pt({a}, {x}).dot(Pt(k, 2.0))", "s0 = str(k % 5) + s0[:3]", "d[k % 5] = d.get(k % 3, 0) + 1",
+        ]))
 
     def loop(self, depth: int, left: int) -> None:
         r = self.r
@@ -335,6 +412,11 @@ class Program:
         self.line(2, r.choice(["self.x = self.x * 0.5 + a", "self.x = a"]))
         self.line(2, "return self.x / 3.0" if r.random() < 0.5 else "return a / self.x")
         self.out += ["", ""]
+        if self.with_objects:
+            text = OBJECTS
+            if self.dynamic:
+                text = re.sub(r"(\w): [^,)=\n]+(?=[,)])", r"\1", re.sub(r" -> [^:]+:", ":", text))
+            self.out += text.strip().splitlines() + ["", ""]
 
     def function(self, name: str) -> None:
         hint = "" if self.dynamic else ": int, i1: int, x0: float, x1: float"
@@ -354,6 +436,11 @@ class Program:
             self.line(1, "o = held['o']" if held else "p = Obj(2, 1.5)")
             if held:
                 self.line(1, "p = held['p']")
+        if self.with_objects:
+            t = (lambda hint: "") if self.dynamic else (lambda hint: hint)
+            for text in ["w = Pt(1, 0.5)", "u = Pt(2, 0.25)", f"keep{t(': list[Pt]')} = []", f"sh{t(': Shape')} = Sq(2)", f"link{t(': Node | None')} = None",
+                         "t = two(3, 0.5)", "box = Pair(w, u)", "s0 = 'ab'", f"d{t(': dict[int, int]')} = {{}}"]:
+                self.line(1, text)
         self.line(1, "try:")
         self.loop(2, self.r.choice([0, 1, 1, 2]))
         self.line(1, "except (IndexError, ZeroDivisionError, OverflowError, ValueError, TypeError) as e:")
@@ -361,6 +448,13 @@ class Program:
         # (a big int or a nan ends as itself; long ones are cut)
         if self.calls:
             self.line(1, "print(str(o.n)[:60], o.x, str(p.n)[:60], p.x)")
+        if self.with_objects:
+            self.line(1, "print(str(w.n)[:60], w.x, str(u.n)[:60], u.x, w is u, len(keep), [(str(q.n)[:20], q.x, q is w, q is u, q is keep[0]) for q in keep[-9:]])")
+            self.line(1, "print(str(sh.area(7))[:60], t[0], t[1], box.a is w, box.b is u, str(box.a.n)[:60], str(box.b.n)[:60], s0, d)")
+            self.line(1, "for _ in range(6):")
+            self.line(2, "if link is not None:")
+            self.line(3, "print(str(link.v)[:60])")
+            self.line(3, "link = link.next")
         self.line(1, "return ' '.join([str(i0 % 1000003), str(i1 % 1000003), str(i2 % 1000003), str(x0), str(x1), str(x2), str(k), str(sum(ns) % 1000003), str(fs[:14]), str(bs)])"
                   if not self.dynamic else "return ' '.join([str(v)[:60] for v in (i0, i1, i2, x0, x1, x2, k, ns[:14], fs[:14], bs)])")
         self.out += ["", ""]
@@ -371,6 +465,7 @@ class Program:
         if self.with_calls:
             self.helpers()
             self.calls = True
+            self.objects = self.with_objects
         names = [f"f{n}" for n in range(6)]
         for n in names:
             self.function(n)
@@ -388,7 +483,7 @@ class Program:
 def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool, modes: list[tuple[str, str]]) -> tuple[str, str]:
     r = random.Random(seed)
     src = tmp / f"loops_{seed}.py"
-    src.write_text(list(EDGES.values())[-1 - seed].strip() + "\n" if seed < 0 else Program(r, seed % 2 == 1, seed % 4 >= 2).text())
+    src.write_text(list(EDGES.values())[-1 - seed].strip() + "\n" if seed < 0 else Program(r, seed % 2 == 1, seed % 4 >= 2, seed % 8 >= 4).text())
     image = src.with_suffix(".shbc")
     made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if made.returncode != 0:

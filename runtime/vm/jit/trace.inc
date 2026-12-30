@@ -792,6 +792,9 @@ void Unit::one_value()
 
 bool Unit::translate_ways()
 {
+    fn = loop->fn, im = fn->image, code = fn->jit, nregs = fn->nregs, base = 0, info = infos.at(nullptr).get();
+    inside.clear();
+    outer.clear();
     vals.clear();
     blocks.clear();
     states.clear();
