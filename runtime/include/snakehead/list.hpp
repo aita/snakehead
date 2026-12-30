@@ -215,10 +215,28 @@ struct ListObject : ContainerObject {
 #endif
     void trace_fields(Tracer& t) const
     {
-        for (const auto& x : items)
-            trace(t, detail::ListSlot<T>::get(traced(x)));
+#if defined(SNAKEHEAD_THREADS)
+        if (!unshared_ones(t))
+#endif
+            for (const auto& x : items)
+                trace(t, detail::ListSlot<T>::get(traced(x)));
         items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
+#if defined(SNAKEHEAD_THREADS)
+    // The elements traced where the list is being published, which asks for the ones that are not shared yet: of a list made anew of
+    // what a shared one held most are, and say so themselves. False: this is another trace, or the elements are no plain references.
+    bool unshared_ones(Tracer& t) const
+    {
+        if constexpr (std::is_pointer_v<T> && std::is_convertible_v<T, const snakehead::gc::Object*>)
+            if (t.promotes()) {
+                for (const auto& x : items)
+                    if (const snakehead::gc::Object* const o = x; o != nullptr && !o->type.may_be_shared())
+                        trace(t, x);
+                return true;
+            }
+        return false;
+    }
+#endif
     // An element as a trace reads it: of an open list another thread may be storing a small int over another
     static decltype(auto) traced(const typename detail::ListSlot<T>::type& x)
     {
@@ -246,6 +264,10 @@ struct ListObject : ContainerObject {
         const std::size_t left = items.size() - from;
         const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();
         std::size_t i = from;
+#if defined(SNAKEHEAD_THREADS)
+        if (unshared_ones(t))
+            return snakehead::gc::trace_done;
+#endif
         while (i < end) {
             if constexpr (requires(const T* p) { T::past_numbers(p, p); }) {
                 i = static_cast<std::size_t>(T::past_numbers(&items[i], &items[0] + end) - &items[0]);

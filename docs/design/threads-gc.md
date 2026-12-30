@@ -1055,7 +1055,7 @@ and after, each store says that it is under way. Most of such lists are made onc
   that each close a list would wait for each other.
 - *A tracer* looks at an open list with no lock: its thread is at a safe point, so nobody closes the list to the end before the tracer is through. The stores that go on meanwhile put a small int in the place of one.
 
-*How often.* Closing takes some 20 microseconds, and as long as the slowest thread needs to its next safe point. So a list is opened again after five times no more, and no list is once more than one in 64 of those that
+*How often.* Closing takes some 20 microseconds, and as long as the slowest thread needs to its next safe point. So a list is opened again after five times no more, and no list is once more than one in 256 of those that
 threads asked for were closed (and eight).
 
 *What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
@@ -1087,3 +1087,28 @@ With nothing shared the times are the same. `churn` and `pool` make their lists 
 - `tests/hosts/enters`: a host's frames and a worker that closes the lists they use, also while the host collects; `tests/host_shares_test.py` has the host break its word. Without the wait for a host's collecting
   thread no run fails: that line is the model's alone.
 - Not tested: ARM64.
+
+## 18. A list made anew of shared objects
+
+**The question.** `churn` still took three times as long as without threads. Each frame it makes a new list of the particles that live on and stores it where the last one was, `self.particles = kept`. All 2,400 particles
+but a hundred are shared already, and the store that publishes the list looked each of them up in its page's bits: a third of the frame.
+
+**Built.**
+
+- *A trace that publishes passes over what is shared by the object's header* (`Tracer::promotes`, `ListObject::unshared_ones`): one load and one test for each element of a list of objects. The header says so of every
+  shared object that anything refers to (`published_before`, core.hpp). Other containers and fields come to the same test in `Tracer::other`.
+- *One word of a field of several is read by itself* (`Lexpr.loaded_part`): `self.pos.x`, where `pos` is a value of two floats, is one atomic load of `x`, where it was a load of both, with the questions of section 16.
+  An item of a tuple in a field too.
+
+**Measured,** `churn` as a program of its own with the class `Vec` a value, all data shared, a second thread there, us a frame, in the middle and on average (clang 18, `--release`):
+
+| | one thread | before | after |
+|---|---|---|---|
+| in the middle | 10.5 | 28.8 | 19.7 |
+| on average | 13.0 | 36 | 26.5 |
+
+**What is left.** In the middle, the loop over the particles, which lie further apart than in a heap that only one thread uses, as the shared one gives cells back once in some 30 frames. On average, that cycle: it marks an object in
+about 80 ns, half of which are the two ends of the object's lock. An object whose fields that refer to something are all of one word would need none.
+
+**Tested:** `tests/cases/threads_republish.py`: lists of shared objects, new ones and None by turns, stored where another thread walks all that is below them; also with a whole collection at every safe point and freed cells poisoned. With new
+elements passed over as well each run fails.

@@ -1056,6 +1056,10 @@ void Tracer::other(const Object *o) noexcept
         shared_visit(*static_cast<SharedTrace *>(context_), nullptr, o);
         break;
     case Mode::collect:
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+        if (o != nullptr && o->type.may_be_shared())
+            break;  /* (Tracer::promotes()) */
+#endif
         if (o != nullptr)
             static_cast<std::vector<const Object *> *>(context_)->push_back(o);
         break;

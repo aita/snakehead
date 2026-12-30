@@ -1745,8 +1745,8 @@ void unlend_alone(std::atomic<LockWord>& b) noexcept
 bool begin_opening(std::atomic<LockWord>& b) noexcept
 {
     // Closing takes some 20 microseconds, or longer where a thread comes to no safe point soon. What opening saves is a nanosecond or two
-    // for each element: so one more is opened for each 64 times that a thread asks, which is after 1024 elements.
-    constexpr std::uint64_t asked_for_one = 64, first_ones = 8;
+    // for each element: so one more is opened for each 256 times that a thread asks, which is after 1024 elements.
+    constexpr std::uint64_t asked_for_one = 256, first_ones = 8;
     const std::uint64_t asked = times_asked.fetch_add(1, std::memory_order_relaxed);
     if (!lends_soon && times_closed.load(std::memory_order_relaxed) > first_ones + asked / asked_for_one)
         return false;

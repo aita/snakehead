@@ -321,7 +321,7 @@ Int change(Store* s, Int i, Int k)
     if (was.index() == 0) {
         out_.append(*std::get_if<0>(&was));  SNK_GC();
     }
-    out_.append(std::get<0>(py::load(s->both)));  SNK_GC();
+    out_.append(py::load(std::get<0>(s->both)));  SNK_GC();
     // L128: s.both = (pair(n), "both" + name)
     Node* pair_10 = threads_racefree_marks::pair(n);  SNK_KEEP(pair_10); SNK_CHECK(128);
     py::store(s, s->both, py::stored<std::pair<Node*, str>>(s,
