@@ -14,6 +14,7 @@
 
 const void* make_unit(Word* R, OptLoop* loop);
 std::uint64_t leave_unit(ExitRec* x);
+bool not_compiled_yet = false;   // (the last unit that was refused calls a function that has no code yet)
 
 // -- the translation ---------------------------------------------------------------------------------------
 
@@ -770,13 +771,26 @@ void recorded(Word* R, bool closes, std::uint32_t pc, std::uint32_t depth, std::
     if (make_unit(R, loop) == nullptr && side) {
         t.paths.pop_back();
         t.top = top;
-        t.tried[from] = 100;
+        if (!not_compiled_yet)
+            t.tried[from] = 100;
+        for (const auto& x : loop->exits)
+            if (x->path == from.first && x->step == from.second)
+                x->left = not_compiled_yet ? static_cast<std::int32_t>(opt.side) * 8 : INT32_MAX;
     }
 }
 
 std::uint64_t seen_of(Word w)
 {
     return anyw::is_int48(w) ? 1 : anyw::is_float(w) ? 2 : w.u == 0 ? 3 : w.u <= 7 || (w.u >> 48) != 0 ? 4 : static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(w.p->type));
+}
+
+// (a function that a way goes into has to have code, for its cells: at this call, then)
+void soon(const Func* f)
+{
+    if (f != nullptr && f->jit == nullptr && f->countdown != ~0u) {
+        f->met = true;
+        f->countdown = 1;
+    }
 }
 
 // An instruction that the interpreter is about to run while a way is recorded; false: the record is at its end
@@ -821,6 +835,7 @@ bool record(Frame* fr, const std::uint32_t* ip, Word* R)
         for (std::uint32_t k = 0; k < std::min(c, 3u); k++)
             s.seen[k] = seen_of(R[b + k]);
         break;
+    case CALL: soon(f->image->funcrefs[ip[1]]); break;
     case CALLV: case CALLM: s.seen[0] = seen_of(R[a]); break;
     case ISINST: case ANYIS: case UNBOX: case DYNTO: s.seen[0] = seen_of(R[b]); break;
     default: break;

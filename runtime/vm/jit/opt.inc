@@ -2069,6 +2069,7 @@ const void* make_unit(Word* R, OptLoop* loop)
     opt.nanoseconds += static_cast<std::uint64_t>((t1.tv_sec - t0.tv_sec) * 1000000000ll + (t1.tv_nsec - t0.tv_nsec));
     if (!ok) {
         opt.refused++;
+        not_compiled_yet = u.not_yet;
         if (u.never)
             loop->asked = 5;
         loop->left = std::int64_t{opt.after} * 16;
