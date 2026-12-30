@@ -901,7 +901,9 @@ struct TableKind {
     void (*put)(Object* of, const Any& key, const Any& value);          // ... which are given then
     bool (*take)(Object* of, const Any& key, Any* value);               // a key of its type out, with its value; false: it is not there
     void (*clear)(Object* of);
-    bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^); false: `other` is no set of its type
+    bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^), or = for the elements of `other` in its own's place, slot for slot; false: `other` is no set of its type
+    bool (*pop)(Object* of, Any* key);                                  // of a set: false where it is empty
+    std::uint32_t* (*finger)(Object* of);                               // of a set: where its next pop() begins to look
 };
 enum class TableOf : std::uint8_t { Dict, Set, Frozenset };
 struct TypedTable final : Object {
@@ -1094,6 +1096,8 @@ struct TableAs<dict<HK, HV>> {
     }
     static void clear(Object* of) { dict<K, V>::of_object(at(of)).clear(); }
     static constexpr bool (*change)(Object*, char, const Any&) = nullptr;
+    static constexpr bool (*pop)(Object*, Any*) = nullptr;
+    static constexpr std::uint32_t* (*finger)(Object*) = nullptr;
 };
 template <class S, class H>
 struct SetAs {
@@ -1156,6 +1160,14 @@ struct SetAs {
     }
     static void clear(Object* of) { set<T>::of_object(at(of)).clear(); }
     static bool change(Object* of, char op, const Any& other);
+    static bool pop(Object* of, Any* key)
+    {
+        const std::optional<T> x = set<T>::of_object(at(of)).pop_found();
+        if (x)
+            *key = boxed_as<H>(*x);
+        return x.has_value();
+    }
+    static std::uint32_t* finger(Object* of) { return &at(of)->table.finger; }
 };
 template <class T>
 struct TableAs<set<T>> : SetAs<set<Stored<T>>, T> {
@@ -1167,7 +1179,8 @@ struct TableAs<frozenset<T>> : SetAs<frozenset<Stored<T>>, T> {
 };
 template <class C>
 inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, Hint<C>::nones, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
-                                         &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change};
+                                         &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change,
+                                         TableAs<C>::pop, TableAs<C>::finger};
 template <class C>
 Any box_table(Object* of)
 {
@@ -1750,6 +1763,7 @@ bool SetAs<S, H>::change(Object* of, char op, const Any& other)
     case '|': s |= from; break;
     case '&': s &= from; break;
     case '-': s -= from; break;
+    case '=': s.become(from); break;
     default: s ^= from; break;
     }
     return true;

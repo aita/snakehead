@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file dynamic_typed_set_changes.cppm dynamic_typed_set_changes.py
+23 48 def some():
+file dynamic_typed_set_changes.impl.cpp dynamic_typed_set_changes.py
+39 49 yield 1
+50 50 raise ValueError("stops")
+c 29 57 48 some
+88 5 def pops():
+98 6 s = {5, 3, 17, 9, 33, 1, 100, -1, -7}
+114 7 print(s)
+116 8 print(s.pop(), s.pop(), s)
+121 9 s.add(1000)
+122 10 s.add(33)
+124 11 print(s.pop(), s)
+127 12 while s:
+129 13 print(s.pop(), len(s))
+133 14 try:
+135 15 s.pop()
+l 134 137
+138 17 print("KE", e)
+l 138 139
+140 18 s.add(4)
+142 19 print(s, s.pop(), s)
+f 89 147 5 pops
+150 22 def updates():
+174 23 s = {5, 3, 17, 9, 33, 1, 100, -1, -7}
+183 24 print(s)
+184 25 s.intersection_update([5, 9, 33, 1, 100, 1000], (9, 5, 100, 1))
+190 26 print(s)
+192 27 s.difference_update([9, 12, 12], (1,), range(3))
+199 28 print(s)
+200 29 s.symmetric_difference_update([33, 34, 34, 5])
+204 30 print(s)
+206 31 s.update({7: "a", 41: "b"}, {8, 16})
+213 32 print(s)
+215 33 s.update(range(200, 400, 7))
+221 34 s.difference_update(range(0, 390))
+226 35 print(s, s.pop(), s)
+230 36 s.symmetric_difference_update({8: 1})
+236 37 s.intersection_update({8: 1, 9: 2})
+245 38 print(s)
+246 39 s.intersection_update()
+247 40 s.difference_update()
+248 41 print(s)
+f 151 249 22 updates
+251 48 def some():
+f 252 256 48 some
+259 44 def raises():
+271 45 s = {1, 2, 3}
+278 46 print(s)
+280 48 def some():
+289 52 for change in (s.intersection_update, s.symmetric_difference_update, s.difference_update):
+299 53 try:
+301 54 change(some())
+l 300 304
+306 56 print(e, s)
+l 305 308
+318 57 for change in (s.intersection_update, s.difference_update, s.symmetric_difference_update):
+326 58 try:
+327 59 change([[1]])
+l 327 329
+330 61 print("TE", s)
+l 330 331
+f 260 334 44 raises
+337 64 def texts():
+347 65 t = {"a", "b", "c", "d"}
+355 66 print(len(t))
+358 67 taken = [t.pop(), t.pop()]
+362 68 print(len(t), sorted(taken + list(t)))
+369 69 t.difference_update(["zz"], taken)
+372 70 t.intersection_update("abcd")
+373 71 t.symmetric_difference_update("ab")
+376 72 print(len(t), all(x in "abcd" for x in t))
+l 380 391
+l 392 398
+f 338 400 64 texts
+403 75 pops()
+408 76 updates()
+409 77 raises()
+410 78 texts()
+f 404 411 1 <module>
+415 75 pops()

@@ -6309,8 +6309,9 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     return attribute_error(self, name), Any();
 }
 
+Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n);
 // A method that changes a set that typed code holds
-Any change_typed_set(const TypedTable* t, std::string_view name, const Any* args, std::size_t n)
+Any change_typed_set(const Any& self, const TypedTable* t, std::string_view name, const Any* args, std::size_t n)
 {
     const auto put = [&](const Any& x) { typed_put(t, x, Any(), "set element"); };
     if (name == "add" && n == 1)
@@ -6324,19 +6325,40 @@ Any change_typed_set(const TypedTable* t, std::string_view name, const Any* args
     }
     if (name == "clear" && n == 0)
         return t->kind->clear(t->of), Any();
+    if (name == "pop" && n == 0) {
+        Any key;
+        return t->kind->pop(t->of, &key) ? key : (detail::raise_key_of(str("pop from an empty set")), Any());
+    }
     const char op = name == "update" ? '|' : name == "intersection_update" ? '&' : name == "difference_update" ? '-' : name == "symmetric_difference_update" ? '^' : 0;
+    const auto refuse = [&](const Any& x) { return refuse_table(t, std::string(name) + "() with a " + type_name(x) + " of other elements"), Any(); };
+    // what the method makes of a set of dynamic code with these slots, which are the typed one's then: the order is CPython's
+    const auto by_copy = [&](const Any* xs, std::size_t count) {
+        const Any now = set_any(set_read(self));
+        (void)set_method(now, name, xs, count);
+        return !raised() && (t->kind->change(t->of, '=', now) || raised());
+    };
+    if (op == '&' && (n != 1 || !is_set(args[0])))   // (unchanged where an argument raises)
+        return n == 0 || by_copy(args, n) || raised() ? Any() : refuse(args[0]);
     for (std::size_t i = 0; op != 0 && i < n && !raised(); i++) {
-        if (is_set(args[i])) {
-            if (!t->kind->change(t->of, op, args[i]) && !raised())
-                return refuse_table(t, std::string(name) + "() with a " + type_name(args[i]) + " of other elements"), Any();
-        } else if (op == '|' && !is_dict(args[i])) {
-            each_value(args[i], [&](const Any& x) { return put(x), true; });
-        } else {
-            return refuse_table(t, std::string(name) + "() with a " + type_name(args[i])), Any();
+        const Any& x = args[i];
+        if (is_set(x) && (t->kind->change(t->of, op, x) || raised()))
+            continue;
+        if (op == '-') {
+            const auto take = [&](const Any& k) {
+                if (!typed_take(t, k, nullptr, "set element") && !raised())
+                    (void)py_hash(k, "set element");
+                return !raised();
+            };
+            each_value(x, take);
+            if (!raised())
+                (void)t->kind->change(t->of, op, set_any(new_set()));   // (the table made anew where many are gone)
+        } else if (op == '|' && !is_set(x) && !is_dict(x)) {
+            each_value(x, [&](const Any& k) { return put(k), true; });
+        } else if ((op == '|' && is_set(x)) || (!by_copy(&x, 1) && !raised())) {
+            return refuse(x);
         }
     }
-    // (a pop() takes them in an order that depends on the pops before)
-    return op != 0 ? Any() : (refuse_table(t, std::string(name) + "()"), Any());
+    return op != 0 ? Any() : (attribute_error(self, name), Any());
 }
 
 Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n)
@@ -6346,7 +6368,7 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
     const bool change = !is_frozenset(self) && std::find(std::begin(changing), std::end(changing), name) != std::end(changing);
     SetObj* const so = change ? set_write(self) : set_read(self);
     if (so == nullptr)
-        return change_typed_set(typed_of(self), name, args, n);
+        return change_typed_set(self, typed_of(self), name, args, n);
     if (is_frozenset(self)) {
         if (!has_builtin_method("frozenset", name))
             return attribute_error(self, name), Any();
@@ -11388,6 +11410,7 @@ bool become(const Any& a, const Any& typed, const list<Any>& was, bool same)
                                     if (i != was.size().value() || s->now != nullptr)
                                         return false;
                                     s->now = stored(s, static_cast<Object*>(t));
+                                    *t->kind->finger(t->of) = static_cast<std::uint32_t>(s->finger);
                                     table_reset(s, 8);
                                     s->fill = s->used = 0;
                                     return true;

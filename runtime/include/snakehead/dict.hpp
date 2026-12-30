@@ -466,6 +466,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     std::int64_t used = 0;    // live elements
     std::int64_t fill = 0;    // and dummies
     std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
+    std::uint32_t finger = 0;   // the slot at which the next pop() begins to look
 
     // whether hashing or comparing elements may run the program's code, which may raise
     static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
@@ -566,6 +567,17 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         s = Slot{dummy, -1};
         used -= 1;
         changed();
+    }
+    // set_pop: the element at the finger or next after it, taken out (there is one)
+    K pop()
+    {
+        std::size_t i = static_cast<std::size_t>(finger & mask());
+        while (slots[i].at < 0)
+            i = i + 1 > mask() ? 0 : i + 1;
+        const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+        discard_at(i);
+        finger = static_cast<std::uint32_t>(i + 1);
+        return key;
     }
 
     void clear()
@@ -2561,6 +2573,18 @@ public:
     {
         const LockedWrite hold(o_);
         o_->table.clear();
+    }
+
+    // dynamic code's s.pop() (typed code has none): the element, or nothing where there is none
+    std::optional<T> pop_found() const
+    {
+        const LockedWrite hold(o_);
+        return o_->table.used == 0 ? std::nullopt : std::optional<T>(o_->table.pop());
+    }
+    // other's table in the place of this one, slot for slot
+    void become(const set& other) const
+    {
+        change(other, [](detail::SetTable<T>& mine, const detail::SetTable<T>& now) { mine.become(now); });
     }
 
     // its items as they lie in it (a set of a thread pool's Futures, whose order says nothing in CPython either)

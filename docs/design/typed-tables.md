@@ -55,4 +55,4 @@ A program without dynamic code has the C++ it had. One with it grows where a cla
 
 ## Not yet
 
-`pop()` of a typed set by dynamic code, whose order depends on the pops before; `intersection_update()`, `difference_update()` and `symmetric_difference_update()` of one with what is no set; `TypedDict`s; the VM's typed dicts.
+`TypedDict`s; the VM's typed dicts.
