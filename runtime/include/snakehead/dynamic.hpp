@@ -666,6 +666,16 @@ template <class T>
 bool item_from(const Any& x, tuple_of<T>& out);
 template <class T>
 bool item_from(const Any& x, list<T>& out);
+template <class T>
+struct ItemMade;
+template <class T>
+concept ItemOfAny = ItemMade<T>::value;
+template <class... Ts>
+    requires (ItemOfAny<Ts> && ...)
+bool item_from(const Any& x, std::tuple<Ts...>& out);
+template <class A, class B>
+    requires (ItemOfAny<A> && ItemOfAny<B>)
+bool item_from(const Any& x, std::pair<A, B>& out);
 template <bool OrNone, class T>
 bool item_as(const Any& x, T& out)
 {
@@ -683,7 +693,32 @@ bool item_as(const Any& x, T& out)
     }
 }
 template <class T>
-concept ItemOfAny = std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); };
+struct ItemMade : std::bool_constant<std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); }> {};
+// ... a tuple where each of its items is one
+list<Any> items_given(const Any& a);   // (a list's or a tuple's)
+template <class... Ts>
+struct ItemMade<std::tuple<Ts...>> : std::conjunction<ItemMade<Ts>...> {};
+template <class A, class B>
+struct ItemMade<std::pair<A, B>> : std::conjunction<ItemMade<A>, ItemMade<B>> {};
+template <class... Ts>
+    requires (ItemOfAny<Ts> && ...)
+bool item_from(const Any& x, std::tuple<Ts...>& out)
+{
+    if (!is_any_tuple(x))
+        return false;
+    const list<Any> xs = items_given(x);
+    std::int64_t i = 0;
+    return xs.size() == Int(static_cast<std::int64_t>(sizeof...(Ts))) && std::apply([&](auto&... ys) { return (item_as<false>(xs[Int(i++)], ys) && ...); }, out);
+}
+template <class A, class B>
+    requires (ItemOfAny<A> && ItemOfAny<B>)
+bool item_from(const Any& x, std::pair<A, B>& out)
+{
+    if (!is_any_tuple(x))
+        return false;
+    const list<Any> xs = items_given(x);
+    return xs.size() == Int(2) && item_as<false>(xs[Int(0)], out.first) && item_as<false>(xs[Int(1)], out.second);
+}
 // A list of dynamic code where a list[T] is expected becomes a new list. What typed code does with it (Semantic.Given)
 // says what becomes of the one it was made of (docs/design/dynamic-speed.md, 4)
 enum class Given : std::uint8_t {
@@ -890,7 +925,6 @@ int keys_as(const list<Any>& xs, std::tuple<Ts...>& out, std::index_sequence<I..
     ((all = all == 1 ? key_as(xs[Int(static_cast<std::int64_t>(I))], std::get<I>(out)) : all), ...);
     return all;
 }
-list<Any> items_given(const Any& a);   // (a list's or a tuple's)
 template <class K>
 struct KeyOf {
     static int of(const Any& x, K& out)
