@@ -59,7 +59,12 @@ let no_repeats (body : Cppgen.Cpp.stmt list) : Cppgen.Cpp.stmt list =
   let module C = Cppgen.Cpp in
   (* `L12: text` and what follows: the first line's number, and the lines *)
   let quoted = function
-    | first :: rest -> (match Scanf.sscanf_opt first "L%u: %n" (fun n k -> (n, k)) with
+    | first :: rest ->
+      let n = String.length first in
+      let rec digits i = if i < n && first.[i] >= '0' && first.[i] <= '9' then digits (i + 1) else i in
+      let rec blanks i = if i < n && first.[i] = ' ' then blanks (i + 1) else i in
+      let stop = digits 1 in
+      (match if n > 0 && first.[0] = 'L' && stop > 1 && stop < n && first.[stop] = ':' then Some (int_of_string (String.sub first 1 (stop - 1)), blanks (stop + 1)) else None with
         | Some (n, k) -> Some (n, List.map String.trim (String.sub first k (String.length first - k) :: rest))
         | None -> None)
     | [] -> None in

@@ -1854,6 +1854,13 @@ class Lazy[T]:
     v: Some[T] | None
 
 
+def lazy_from_val[T](x: T) -> Lazy[T]:
+    def again() -> T:
+        return x
+
+    return Lazy[T](again, Some[T](x))
+
+
 def lazy_force[T](z: Lazy[T]) -> T:
     v = z.v
     if v is not None:
@@ -2277,6 +2284,10 @@ def char_quoted(c: int) -> bytes:
 
 def float_sign_bit(x: float) -> bool:
     return math.copysign(1.0, x) < 0.0
+
+
+def float_is_nan(x: float) -> bool:
+    return x != x
 
 
 def float_is_integer(x: float) -> bool:
@@ -3209,6 +3220,25 @@ def buffer_nth(b: bytearray, i: int) -> int:
     if i < 0 or i >= len(b):
         raise InvalidArgument(b"Buffer.nth")
     return b[i]
+
+
+def buffer_truncate(b: bytearray, n: int) -> None:
+    if n < 0 or n > len(b):
+        raise InvalidArgument(b"Buffer.truncate")
+    while len(b) > n:
+        b.pop()
+
+
+def buffer_add_substring(b: bytearray, s: bytes, i: int, n: int) -> None:
+    if i < 0 or n < 0 or i > len(s) - n:
+        raise InvalidArgument(b"Buffer.add_substring")
+    b.extend(s[i:i + n])
+
+
+def string_contains_from(s: bytes, i: int, c: int) -> bool:
+    if i < 0 or i > len(s):
+        raise InvalidArgument(b"String.contains_from / Bytes.contains_from")
+    return c in s[i:]
 
 
 def buffer_output_buffer(oc: Out_channel, b: bytearray) -> None:
