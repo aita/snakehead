@@ -2077,7 +2077,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/corpus/stored_names_std.py::H.handle_starttag": DYNAMIC_MODULE,
     "tests/corpus/own_private_places.py::read": BY_DESIGN_PROTOCOL,
     "tests/corpus/own_private_places.py::write": BY_DESIGN_PROTOCOL,
-    "tests/corpus/own_private_names_threads.py::Numbers._put": "a method that only the library calls (queue.Queue.put) is not inferred",
     "tests/corpus/own_private_names_dynamic.py::Random.__init__": DYNAMIC_MODULE,
     "tests/corpus/own_private_names_dynamic.py::Random._next": DYNAMIC_MODULE,
     "tests/corpus/own_private_names_dynamic.py::Random._state": DYNAMIC_MODULE,
