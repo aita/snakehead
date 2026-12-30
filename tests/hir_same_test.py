@@ -10,6 +10,7 @@ Default: tests/cases tests/rejects tests/infer tests/modules
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shutil
 import subprocess
@@ -39,9 +40,10 @@ def main() -> int:
     shard, shards = map(int, args.shard.split("/"))
     # (a path without blanks, relative to the root: both run on this tree's programs)
     sources = [os.path.relpath(q.resolve(), ROOT) for p in args.paths for q in (sorted(Path(p).rglob("*.py")) if Path(p).is_dir() else [Path(p)])][shard - 1::shards]
-    names = [s.replace("/", "+") for s in sources]
     jobs = os.cpu_count() or 2
     chunks = [range(i, min(i + 40, len(sources))) for i in range(0, len(sources), 40)]
+    # (a document's numbers depend on the programs read before it in the same process: a kept one is that of the same list)
+    names = [hashlib.sha1("\n".join(sources[j] for j in c).encode()).hexdigest()[:8] + "+" + sources[i].replace("/", "+") for c in chunks for i in c]
     with tempfile.TemporaryDirectory() as made:
         tmp = args.keep or Path(made)
         tmp.mkdir(parents=True, exist_ok=True)
