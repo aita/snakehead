@@ -1,9 +1,9 @@
-# indexes: 4828 of 5768; 4382 of 5337; 1833 of 2009
-# divisors: 254 of 255; 178 of 179; 109 of 109
-# shift counts: 639 of 641; 431 of 431; 124 of 138
-# pop()s: 176 of 223; 174 of 220; 89 of 94
-# bounds: 42794 of 44971; none claimed; none claimed
-# programs with threads, not checked: 112 of 1867; 112 of 1853; 98 of 1690
+# indexes: 4974 of 5923; 4517 of 5482; 1938 of 2123
+# divisors: 259 of 260; 181 of 182; 113 of 113
+# shift counts: 647 of 649; 435 of 435; 130 of 145
+# pop()s: 186 of 233; 184 of 230; 96 of 101
+# bounds: 43236 of 45488; none claimed; none claimed
+# programs with threads, not checked: 112 of 1880; 112 of 1866; 98 of 1702
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -322,6 +322,12 @@ tests/cases/dynamic_below_list_direct.py:
 tests/cases/dynamic_below_list_field.py:
 tests/cases/dynamic_below_list_slices.py:
 tests/cases/dynamic_below_namedtuple.py:
+tests/cases/dynamic_beside_any.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  given: index (x2)
 tests/cases/dynamic_bool_in_union.py:
 tests/cases/dynamic_built_ins_rebound.py:
 tests/cases/dynamic_bytes.py:
@@ -375,6 +381,7 @@ tests/cases/dynamic_class_scope.py:
 tests/cases/dynamic_class_unions.py:
 tests/cases/dynamic_class_value_methods.py:
 tests/cases/dynamic_codec_name_surrogate.py:
+tests/cases/dynamic_collections_types.py:
 tests/cases/dynamic_compare_types.py:
 tests/cases/dynamic_computed_names.py:
 tests/cases/dynamic_constant_branches.py:
@@ -421,6 +428,7 @@ tests/cases/dynamic_default_factories.py:
 tests/cases/dynamic_default_text_names.py:
 tests/cases/dynamic_defaultdict_inside.py:
 tests/cases/dynamic_defaults_left_out.py:
+  main: index (x3)
 tests/cases/dynamic_del_name.py:
 tests/cases/dynamic_delete_refused.py:
 tests/cases/dynamic_deque_items.py:
@@ -435,9 +443,11 @@ tests/cases/dynamic_early_reads.py:
 tests/cases/dynamic_ellipsis_body.py:
 tests/cases/dynamic_enum_call.py:
 tests/cases/dynamic_enum_flow.py:
+tests/cases/dynamic_enum_loops.py:
 tests/cases/dynamic_enum_mixed_values.py:
 tests/cases/dynamic_enum_mixins.py:
 tests/cases/dynamic_enum_reflected.py:
+tests/cases/dynamic_enum_set_member.py:
 tests/cases/dynamic_eq_declined.py:
 tests/cases/dynamic_eq_no_method.py:
 tests/cases/dynamic_equal_raises.py:
@@ -546,6 +556,7 @@ tests/cases/dynamic_getattr_names.py:
 tests/cases/dynamic_getattr_special.py:
 tests/cases/dynamic_globals_read.py:
 tests/cases/dynamic_groupby_nan.py:
+  _GroupBy_groups: index
 tests/cases/dynamic_groupindex.py:
   Match._expand: index
   Pattern._state: pop()
@@ -604,13 +615,16 @@ tests/cases/dynamic_int_or_float_more.py:
 tests/cases/dynamic_is_objects.py:
 tests/cases/dynamic_isinstance_unions.py:
 tests/cases/dynamic_item_equality.py:
+tests/cases/dynamic_iterator_any.py:
 tests/cases/dynamic_iterator_parameter.py:
 tests/cases/dynamic_itertools_any.py:
   --int 32 _permutations: index
   --int 64 _permutations: index
 tests/cases/dynamic_itertools_given.py:
 tests/cases/dynamic_itertools_held.py:
+  _GroupBy_groups: index
 tests/cases/dynamic_itertools_of_generators.py:
+  _GroupBy_groups: index
 tests/cases/dynamic_json_raw_index.py:
 tests/cases/dynamic_json_shared_keys.py:
 tests/cases/dynamic_lambda_defaults.py:
@@ -619,6 +633,7 @@ tests/cases/dynamic_library_names.py:
 tests/cases/dynamic_list_from_itself.py:
   Counter.step: index
 tests/cases/dynamic_list_items_stored.py:
+tests/cases/dynamic_list_narrowed.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_lists_by_reference.py:
 tests/cases/dynamic_lists_common_base.py:
@@ -666,6 +681,7 @@ tests/cases/dynamic_object_index.py:
 tests/cases/dynamic_object_text.py:
 tests/cases/dynamic_operator_defaults.py:
 tests/cases/dynamic_operator_order.py:
+tests/cases/dynamic_optional_text_raises.py:
 tests/cases/dynamic_orders_above.py:
 tests/cases/dynamic_orders_inherited.py:
 tests/cases/dynamic_override_defaults.py:
@@ -744,7 +760,9 @@ tests/cases/dynamic_paths_files.py:
 tests/cases/dynamic_percent_huge_width.py:
 tests/cases/dynamic_percent_plain.py:
 tests/cases/dynamic_pickle_plain.py:
+  digest: bound 0 to 2147483646
 tests/cases/dynamic_pickle_plain_sizes.py:
+  digest: bound 0 to 2147483646
 tests/cases/dynamic_plain_keys.py:
 tests/cases/dynamic_pprint_formats.py:
 tests/cases/dynamic_print_keywords.py:
@@ -1044,7 +1062,9 @@ tests/cases/dynamic_unbound_globals.py:
 tests/cases/dynamic_unbound_instances.py:
 tests/cases/dynamic_unbound_main.py:
 tests/cases/dynamic_unhashable_below.py:
+tests/cases/dynamic_unicode_errors.py:
 tests/cases/dynamic_union_alias.py:
+tests/cases/dynamic_union_fields.py:
 tests/cases/dynamic_unpack_texts.py:
 tests/cases/dynamic_unreached_attribute.py:
   TextIOWrapper._line: bound 0 to 281474976710656
@@ -1314,6 +1334,7 @@ tests/cases/generic_base.py:
 tests/cases/generic_base_match.py:
 tests/cases/generic_base_members.py:
 tests/cases/generic_base_operators.py:
+tests/cases/generic_base_override_bare.py:
 tests/cases/generic_base_text.py:
 tests/cases/generic_class_bounds.py:
 tests/cases/generic_class_constrained.py:
@@ -1659,6 +1680,7 @@ tests/cases/keyerror_tuple_key.py:
 tests/cases/keys.py:
 tests/cases/large_tuple_list.py:
 tests/cases/layout_and_literals.py:
+tests/cases/len_past_64_bits.py:
 tests/cases/lines_of_operations.py:
 tests/cases/list_asks_length.py:
 tests/cases/list_display_add.py:
@@ -1718,6 +1740,7 @@ tests/cases/match_args_fields.py:
 tests/cases/match_classes.py:
 tests/cases/match_closures.py:
 tests/cases/match_flow.py:
+tests/cases/match_many_tuples.py:
 tests/cases/match_object_sequences.py:
 tests/cases/match_or_nested.py:
 tests/cases/match_or_tested.py:
@@ -2772,50 +2795,51 @@ tests/cases/std_shutil.py:
 tests/cases/std_sqlite3.py:
   factories: index (x2)
 tests/cases/std_sqlite3_functions.py:
+tests/cases/std_sqlite3_many.py:
 tests/cases/std_string.py:
 tests/cases/std_struct.py:
 tests/cases/std_struct_array.py:
 tests/cases/std_struct_bytes_format.py:
 tests/cases/std_struct_dynamic.py:
-  t0: bound 0 to 281474976710655
-  t10: bound 0 to 281474976710655
-  t11: bound 0 to 281474976710655
-  t12: bound 0 to 281474976710655
-  t13: bound 0 to 281474976710655
-  t14: bound 0 to 281474976710655 (x6)
-  t14: bound 1 to 281474976710656
-  t14: bound 3 to 281474976710658
-  t14: bound 5 to 281474976710660
-  t14: bound 7 to 281474976710662
-  t15: bound 0 to 281474976710655
-  t16: bound 0 to 281474976710655 (x8)
-  t16: bound 12 to 281474976710667
-  t16: bound 20 to 281474976710675
-  t16: bound 28 to 281474976710683
-  t16: bound 36 to 281474976710691
-  t16: bound 4 to 281474976710659
-  t16: bound 8 to 281474976710663
-  t17: bound 0 to 281474976710655
-  t18: bound 0 to 281474976710655
-  t19: bound 0 to 281474976710655
-  t1: bound 0 to 281474976710655 (x5)
-  t1: bound 4 to 281474976710659
-  t1: bound 7 to 281474976710662
-  t1: bound 8 to 281474976710663
-  t20: bound 0 to 281474976710655
-  t21: bound 0 to 281474976710655
-  t22: bound 0 to 281474976710655
-  t23: bound 0 to 281474976710655
-  t2: bound 0 to 281474976710655 (x4)
-  t2: bound 12 to 281474976710667
-  t2: bound 4 to 281474976710659
-  t3: bound 0 to 281474976710655
-  t4: bound 0 to 281474976710655
-  t5: bound 0 to 281474976710655
-  t6: bound 0 to 281474976710655
-  t7: bound 0 to 281474976710655
-  t8: bound 0 to 281474976710655
-  t9: bound 0 to 281474976710655
+  t0: bound 0 to 281474976710655 (x2)
+  t10: bound 0 to 281474976710655 (x2)
+  t11: bound 0 to 281474976710655 (x2)
+  t12: bound 0 to 281474976710655 (x2)
+  t13: bound 0 to 281474976710655 (x2)
+  t14: bound 0 to 281474976710655 (x13)
+  t14: bound 1 to 281474976710656 (x2)
+  t14: bound 3 to 281474976710658 (x2)
+  t14: bound 5 to 281474976710660 (x2)
+  t14: bound 7 to 281474976710662 (x2)
+  t15: bound 0 to 281474976710655 (x2)
+  t16: bound 0 to 281474976710655 (x23)
+  t16: bound 12 to 281474976710667 (x3)
+  t16: bound 20 to 281474976710675 (x3)
+  t16: bound 28 to 281474976710683 (x3)
+  t16: bound 36 to 281474976710691 (x3)
+  t16: bound 4 to 281474976710659 (x3)
+  t16: bound 8 to 281474976710663 (x3)
+  t17: bound 0 to 281474976710655 (x2)
+  t18: bound 0 to 281474976710655 (x2)
+  t19: bound 0 to 281474976710655 (x2)
+  t1: bound 0 to 281474976710655 (x11)
+  t1: bound 4 to 281474976710659 (x2)
+  t1: bound 7 to 281474976710662 (x2)
+  t1: bound 8 to 281474976710663 (x2)
+  t20: bound 0 to 281474976710655 (x2)
+  t21: bound 0 to 281474976710655 (x2)
+  t22: bound 0 to 281474976710655 (x2)
+  t23: bound 0 to 281474976710655 (x2)
+  t2: bound 0 to 281474976710655 (x7)
+  t2: bound 12 to 281474976710667 (x2)
+  t2: bound 4 to 281474976710659 (x2)
+  t3: bound 0 to 281474976710655 (x2)
+  t4: bound 0 to 281474976710655 (x2)
+  t5: bound 0 to 281474976710655 (x2)
+  t6: bound 0 to 281474976710655 (x2)
+  t7: bound 0 to 281474976710655 (x2)
+  t8: bound 0 to 281474976710655 (x2)
+  t9: bound 0 to 281474976710655 (x2)
 tests/cases/std_struct_dynamic_formats.py:
 tests/cases/std_struct_formats.py:
   main: bound 0 to 281474976710655 (x5)
