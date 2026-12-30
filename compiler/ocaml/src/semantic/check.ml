@@ -10444,7 +10444,8 @@ and mixed_variant fs (fn : func) (args : A.expr list) kws : (func * A.expr list)
     | ("product" | "zip_longest"), _ :: _ :: _, [] when List.length args <= 4 -> (
       let items = List.map item args in
       match items with
-      | Some t :: _ when List.for_all Option.is_some items && List.exists (fun u -> not (equal_ty t (Option.get u))) items ->
+      (* (one of no type yet, an empty list's, takes that of the others) *)
+      | Some t :: _ when List.for_all (function Some t -> not (Implicit.mentions_placeholder t) | None -> false) items && List.exists (fun u -> not (equal_ty t (Option.get u))) items ->
         Option.map (fun g -> (g, args)) (find (if fn.name = "product" then "_" ^ string_of_int (List.length args) else ""))
       | _ -> None)
     | "groupby", [ xs; key ], [] | "groupby", [ xs ], [ { arg = Some "key"; value = key; _ } ] -> (
