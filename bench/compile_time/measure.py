@@ -2,6 +2,7 @@
 """How long Snakehead, Go and Rust take to compile one program, by its size.
 
     python bench/compile_time/measure.py [--sizes 1000 10000 ...] [--tree DIR] [--limit 600] [--json FILE] [--only NAME ...]
+                                           [--commands check vm dev release]
 
 generate.py writes the program. A clean build has the runtime and the standard library compiled already, as they are
 after the first program on a machine: Snakehead's and Go's caches are warmed by another program, and Rust's standard
@@ -65,6 +66,7 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--limit", type=float, default=600)
     ap.add_argument("--only", nargs="+", choices=["typed", "untyped", "go", "rust"], default=["typed", "untyped", "go", "rust"])
+    ap.add_argument("--commands", nargs="+", choices=["check", "vm", "dev", "release"], default=["check", "vm", "dev", "release"])
     ap.add_argument("--json", type=Path)
     a = ap.parse_args()
     exe = str(a.tree / "_build/default/compiler/ocaml/src/cli/main.exe")
@@ -98,6 +100,8 @@ def main() -> int:
         count = len(list(source.rglob("part*.*")))
         middle = next(iter(sorted(source.rglob(f"part{count // 2}.*"))), None) or next(iter(source.rglob("part0.*")))
         for name, (command, edited) in commands(kind, out).items():
+            if name not in a.commands:
+                continue
             env = caches(warmed)
             if not warm:
                 env = caches(OUT / "cache" / f"{size}-{kind}-{name}")
