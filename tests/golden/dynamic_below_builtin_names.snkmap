@@ -634,229 +634,235 @@ g 331
 470 125 return reversed(self._snk_l)
 480 127 def __contains__(self, value):
 485 128 return value in self._snk_l
-494 130 def __getitem__(self, i):
-499 131 return self._snk_l[i]
-518 133 def __setitem__(self, i, value):
-523 134 self._snk_l[i] = value
-540 136 def __delitem__(self, i):
-545 137 del self._snk_l[i]
-563 139 def __eq__(self, other):
-568 140 items = _items(other)
-571 141 return NotImplemented if items is None else self._snk_l == items
-588 143 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
-592 144 items = _items(other)
-595 145 return NotImplemented if items is None else self._snk_l != items
-612 147 def __lt__(self, other):
-617 148 items = _items(other)
-620 149 return NotImplemented if items is None else self._snk_l < items
-637 151 def __le__(self, other):
-641 152 items = _items(other)
-644 153 return NotImplemented if items is None else self._snk_l <= items
-661 155 def __gt__(self, other):
-665 156 items = _items(other)
-668 157 return NotImplemented if items is None else self._snk_l > items
-685 159 def __ge__(self, other):
-689 160 items = _items(other)
-692 161 return NotImplemented if items is None else self._snk_l >= items
-709 163 def __add__(self, other):
-714 164 items = _items(other)
-716 165 if items is None:
-719 166 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-727 167 return self._snk_l + items
-736 169 def __radd__(self, other):
-740 170 items = _items(other)
-743 171 return NotImplemented if items is None else items + self._snk_l
-758 173 def __iadd__(self, other):
-763 174 _extend(self._snk_l, other)
-769 175 return self
-774 177 def __mul__(self, n):
-780 178 return self._snk_l * n
-790 180 def __rmul__(self, n):
-795 181 return self._snk_l * n
-805 183 def __imul__(self, n):
-810 184 self._snk_l[:] = self._snk_l * n
-821 185 return self
-827 187 def append(self, value, /):
-832 189 self._snk_l.append(value)
-839 191 def extend(self, iterable, /):
-844 193 _extend(self._snk_l, iterable)
-853 195 def insert(self, index, value, /):
-859 197 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
-864 198 items.insert(index, value)
-874 200 def pop(self, index=-1, /):
-880 205 if isinstance(index, int) and not isinstance(index, bool):
-882 206 return self._snk_l.pop(index)
-890 207 items: Any = self._snk_l
-895 208 return items.pop(index)
-905 210 def remove(self, value, /):
-911 215 self._snk_l.remove(value)
-920 217 def clear(self):
-925 219 self._snk_l.clear()
-931 221 def index(self, value, /, *where):
-941 226 items: Any = self._snk_l
-946 227 return items.index(value, *where)
-953 229 def count(self, value, /):
-959 231 return self._snk_l.count(value)
-969 233 def sort(self, *, key=None, reverse=False):
-974 235 items: Any = self._snk_l
-979 236 items.sort(key=key, reverse=reverse)
-984 238 def reverse(self):
-989 240 self._snk_l.reverse()
-996 242 def copy(self):
-1001 244 return self._snk_l[:]
-1013 74 def _items(x):
-1029 76 if isinstance(x, ListObject):
-1031 77 return x._snk_l
-1038 78 return x if type(x) is list else None
-1045 84 def _extend(items: Any, iterable):
-1053 85 items.extend(_given(iterable))
-1062 88 def _given(x):
-1066 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-1067 90 items = _items(x)
-1068 91 return x if items is None else items
-1076 10 from _dyn_collections import DictBase
-1079 0 
-1083 81 _EMPTY = ()   # (what list() is given where nothing is)
-1084 95 def __init__(self, iterable=_EMPTY, /):
-1090 10 from _dyn_collections import DictBase
-g 1150
-1151 10 from _dyn_collections import DictBase
-g 1155
-1156 10 from _dyn_collections import DictBase
-g 1158
-1159 10 from _dyn_collections import DictBase
-g 1161
-1162 10 from _dyn_collections import DictBase
-g 1164
-1165 10 from _dyn_collections import DictBase
-g 1167
-1168 10 from _dyn_collections import DictBase
-g 1170
-1171 10 from _dyn_collections import DictBase
-g 1173
-1174 10 from _dyn_collections import DictBase
-g 1178
-1179 10 from _dyn_collections import DictBase
-g 1181
-1182 10 from _dyn_collections import DictBase
-g 1184
-1185 10 from _dyn_collections import DictBase
-g 1187
-1188 10 from _dyn_collections import DictBase
-g 1239
-1240 10 from _dyn_collections import DictBase
-g 1244
-1245 10 from _dyn_collections import DictBase
-g 1247
-1248 10 from _dyn_collections import DictBase
-g 1250
-1251 10 from _dyn_collections import DictBase
-g 1253
-1254 10 from _dyn_collections import DictBase
-g 1256
-1257 10 from _dyn_collections import DictBase
-g 1259
-1260 10 from _dyn_collections import DictBase
-g 1262
-1263 10 from _dyn_collections import DictBase
-g 1265
-1266 10 from _dyn_collections import DictBase
-g 1268
-1269 10 from _dyn_collections import DictBase
-g 1271
-1272 10 from _dyn_collections import DictBase
-g 1274
-1275 10 from _dyn_collections import DictBase
-g 1277
-1278 10 from _dyn_collections import DictBase
-g 1280
-1281 10 from _dyn_collections import DictBase
-g 1283
-1284 10 from _dyn_collections import DictBase
-g 1286
-1287 10 from _dyn_collections import DictBase
-g 1289
-1290 10 from _dyn_collections import DictBase
-g 1292
-1293 10 from _dyn_collections import DictBase
-g 1295
-1296 10 from _dyn_collections import DictBase
-g 1298
-1299 10 from _dyn_collections import DictBase
-g 1301
-1302 10 from _dyn_collections import DictBase
-g 1304
-1305 10 from _dyn_collections import DictBase
-g 1307
-1308 10 from _dyn_collections import DictBase
-g 1310
-1311 10 from _dyn_collections import DictBase
-g 1313
-1314 10 from _dyn_collections import DictBase
-g 1316
-1317 10 from _dyn_collections import DictBase
-g 1319
-1320 10 from _dyn_collections import DictBase
-g 1322
-1323 10 from _dyn_collections import DictBase
-g 1325
-1326 10 from _dyn_collections import DictBase
-g 1330
-1331 10 from _dyn_collections import DictBase
-g 1333
-1334 10 from _dyn_collections import DictBase
-g 1336
-1337 10 from _dyn_collections import DictBase
-g 1340
-1341 10 from _dyn_collections import DictBase
-g 1343
-1344 10 from _dyn_collections import DictBase
-g 1349
-1350 10 from _dyn_collections import DictBase
-g 1352
-1353 10 from _dyn_collections import DictBase
+494 131 def __getitem__(self, i):
+503 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+509 133 return i._snk_get(self._snk_l)
+519 134 return self._snk_l[i]
+538 136 def __setitem__(self, i, value):
+549 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+558 138 i._snk_set(self._snk_l, value)
+566 140 self._snk_l[i] = value
+584 142 def __delitem__(self, i):
+595 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+604 144 i._snk_del(self._snk_l)
+612 146 del self._snk_l[i]
+630 148 def __eq__(self, other):
+635 149 items = _items(other)
+638 150 return NotImplemented if items is None else self._snk_l == items
+655 152 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+659 153 items = _items(other)
+662 154 return NotImplemented if items is None else self._snk_l != items
+679 156 def __lt__(self, other):
+684 157 items = _items(other)
+687 158 return NotImplemented if items is None else self._snk_l < items
+704 160 def __le__(self, other):
+708 161 items = _items(other)
+711 162 return NotImplemented if items is None else self._snk_l <= items
+728 164 def __gt__(self, other):
+732 165 items = _items(other)
+735 166 return NotImplemented if items is None else self._snk_l > items
+752 168 def __ge__(self, other):
+756 169 items = _items(other)
+759 170 return NotImplemented if items is None else self._snk_l >= items
+776 172 def __add__(self, other):
+781 173 items = _items(other)
+783 174 if items is None:
+786 175 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+794 176 return self._snk_l + items
+803 178 def __radd__(self, other):
+807 179 items = _items(other)
+810 180 return NotImplemented if items is None else items + self._snk_l
+825 182 def __iadd__(self, other):
+830 183 _extend(self._snk_l, other)
+836 184 return self
+841 186 def __mul__(self, n):
+847 187 return self._snk_l * n
+857 189 def __rmul__(self, n):
+862 190 return self._snk_l * n
+872 192 def __imul__(self, n):
+877 193 self._snk_l[:] = self._snk_l * n
+888 194 return self
+894 196 def append(self, value, /):
+899 198 self._snk_l.append(value)
+906 200 def extend(self, iterable, /):
+911 202 _extend(self._snk_l, iterable)
+920 204 def insert(self, index, value, /):
+926 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+931 207 items.insert(index, value)
+941 209 def pop(self, index=-1, /):
+947 214 if isinstance(index, int) and not isinstance(index, bool):
+949 215 return self._snk_l.pop(index)
+957 216 items: Any = self._snk_l
+962 217 return items.pop(index)
+972 219 def remove(self, value, /):
+978 224 self._snk_l.remove(value)
+987 226 def clear(self):
+992 228 self._snk_l.clear()
+998 230 def index(self, value, /, *where):
+1008 235 items: Any = self._snk_l
+1013 236 return items.index(value, *where)
+1020 238 def count(self, value, /):
+1026 240 return self._snk_l.count(value)
+1036 242 def sort(self, *, key=None, reverse=False):
+1041 244 items: Any = self._snk_l
+1046 245 items.sort(key=key, reverse=reverse)
+1051 247 def reverse(self):
+1056 249 self._snk_l.reverse()
+1063 251 def copy(self):
+1068 253 return self._snk_l[:]
+1080 74 def _items(x):
+1096 76 if isinstance(x, ListObject):
+1098 77 return x._snk_l
+1105 78 return x if type(x) is list else None
+1112 84 def _extend(items: Any, iterable):
+1120 85 items.extend(_given(iterable))
+1129 88 def _given(x):
+1133 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+1134 90 items = _items(x)
+1135 91 return x if items is None else items
+1143 10 from _dyn_collections import DictBase
+1146 0 
+1150 81 _EMPTY = ()   # (what list() is given where nothing is)
+1151 95 def __init__(self, iterable=_EMPTY, /):
+1157 10 from _dyn_collections import DictBase
+g 1217
+1218 10 from _dyn_collections import DictBase
+g 1222
+1223 10 from _dyn_collections import DictBase
+g 1225
+1226 10 from _dyn_collections import DictBase
+g 1228
+1229 10 from _dyn_collections import DictBase
+g 1231
+1232 10 from _dyn_collections import DictBase
+g 1234
+1235 10 from _dyn_collections import DictBase
+g 1237
+1238 10 from _dyn_collections import DictBase
+g 1240
+1241 10 from _dyn_collections import DictBase
+g 1245
+1246 10 from _dyn_collections import DictBase
+g 1248
+1249 10 from _dyn_collections import DictBase
+g 1251
+1252 10 from _dyn_collections import DictBase
+g 1254
+1255 10 from _dyn_collections import DictBase
+g 1306
+1307 10 from _dyn_collections import DictBase
+g 1311
+1312 10 from _dyn_collections import DictBase
+g 1314
+1315 10 from _dyn_collections import DictBase
+g 1317
+1318 10 from _dyn_collections import DictBase
+g 1320
+1321 10 from _dyn_collections import DictBase
+g 1323
+1324 10 from _dyn_collections import DictBase
+g 1326
+1327 10 from _dyn_collections import DictBase
+g 1329
+1330 10 from _dyn_collections import DictBase
+g 1332
+1333 10 from _dyn_collections import DictBase
+g 1335
+1336 10 from _dyn_collections import DictBase
+g 1338
+1339 10 from _dyn_collections import DictBase
+g 1341
+1342 10 from _dyn_collections import DictBase
+g 1344
+1345 10 from _dyn_collections import DictBase
+g 1347
+1348 10 from _dyn_collections import DictBase
+g 1350
+1351 10 from _dyn_collections import DictBase
+g 1353
+1354 10 from _dyn_collections import DictBase
+g 1356
+1357 10 from _dyn_collections import DictBase
+g 1359
+1360 10 from _dyn_collections import DictBase
+g 1362
+1363 10 from _dyn_collections import DictBase
+g 1365
+1366 10 from _dyn_collections import DictBase
+g 1368
+1369 10 from _dyn_collections import DictBase
+g 1371
+1372 10 from _dyn_collections import DictBase
+g 1374
+1375 10 from _dyn_collections import DictBase
+g 1377
+1378 10 from _dyn_collections import DictBase
+g 1380
+1381 10 from _dyn_collections import DictBase
+g 1383
+1384 10 from _dyn_collections import DictBase
+g 1386
+1387 10 from _dyn_collections import DictBase
+g 1389
+1390 10 from _dyn_collections import DictBase
+g 1392
+1393 10 from _dyn_collections import DictBase
+g 1397
+1398 10 from _dyn_collections import DictBase
+g 1400
+1401 10 from _dyn_collections import DictBase
+g 1403
+1404 10 from _dyn_collections import DictBase
+g 1407
+1408 10 from _dyn_collections import DictBase
+g 1410
+1411 10 from _dyn_collections import DictBase
+g 1416
+1417 10 from _dyn_collections import DictBase
+g 1419
+1420 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-29 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-38 198 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-55 201 kwds = {}
-87 202 for part in keywords:
-96 203 for key in part:
-102 204 if key in kwds:
-106 205 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-117 206 kwds[key] = part[key]
-123 207 values = list(defaults)
-124 208 have = [c == "1" for c in given]
-135 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-156 210 for i, value in zip(positional, args):
-163 211 values[i] = value
-164 212 have[i] = True
-175 213 if "*" in kinds:
-178 214 values[kinds.index("*")] = tuple(args[len(positional):])
-193 215 elif len(args) > len(positional):
-197 216 least = len([i for i in positional if given[i] == "0"]) + 1
-234 217 most = len(positional) + 1
-238 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-255 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-267 220 rest = {}
-280 221 for key in kwds:
-283 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-329 223 if at:
-333 224 if at[0] in positional[:len(args)]:
-342 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-352 226 values[at[0]] = kwds[key]
-356 227 have[at[0]] = True
-364 228 elif "K" in kinds:
-367 229 rest[key] = kwds[key]
-371 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-385 232 if "K" in kinds:
-388 233 values[kinds.index("K")] = rest
-392 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-401 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-435 236 if missing:
-437 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-494 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-513 239 return values
+29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+55 215 kwds = {}
+87 216 for part in keywords:
+96 217 for key in part:
+102 218 if key in kwds:
+106 219 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+117 220 kwds[key] = part[key]
+123 221 values = list(defaults)
+124 222 have = [c == "1" for c in given]
+135 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+156 224 for i, value in zip(positional, args):
+163 225 values[i] = value
+164 226 have[i] = True
+175 227 if "*" in kinds:
+178 228 values[kinds.index("*")] = tuple(args[len(positional):])
+193 229 elif len(args) > len(positional):
+197 230 least = len([i for i in positional if given[i] == "0"]) + 1
+234 231 most = len(positional) + 1
+238 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+255 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+267 234 rest = {}
+280 235 for key in kwds:
+283 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+329 237 if at:
+333 238 if at[0] in positional[:len(args)]:
+342 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+352 240 values[at[0]] = kwds[key]
+356 241 have[at[0]] = True
+364 242 elif "K" in kinds:
+367 243 rest[key] = kwds[key]
+371 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+385 246 if "K" in kinds:
+388 247 values[kinds.index("K")] = rest
+392 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+401 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+435 250 if missing:
+437 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+494 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+513 253 return values
 file dynamic_below_builtin_names.cppm dynamic_below_builtin_names.py
 31 7 class D(dict):
 72 18 class L(list):

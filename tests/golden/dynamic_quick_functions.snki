@@ -20,8 +20,8 @@ def show(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeErr
 def fails_late(v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes v
 class Shape: heap
   field at: Vec
-  field size: Any
-  def __init__(at: Vec, size: Any) -> None: noalloc; escapes at, size
+  field size: float | int
+  def __init__(at: Vec, size: float | int) -> None: noalloc; escapes at, size
 class Disc(Shape): heap
   def hit(p: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes p
 class Box(Shape): heap
@@ -52,4 +52,4 @@ def get_two(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, Ind
 def tells(f: Any, o: Put) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, o
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 36df358e59d74f2c181c98671f4ccee7
+cpp-interface 22d03c41a1a8084b1b461224b3ac198f
