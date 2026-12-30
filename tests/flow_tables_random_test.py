@@ -82,8 +82,7 @@ class Maker:
             elif kind < 0.82:
                 out += [f"for j{depth} in range({r.randint(0, 3)}):", "    i += 1", *self.inside(depth, True, names)]
                 if r.random() < 0.2:
-                    # (without a `continue` or a `break` of the loop around: such a one is compiled wrong, whatever the types)
-                    out += ["else:", *self.inside(depth, False, names)]
+                    out += ["else:", *self.inside(depth, loop, names)]
             elif kind < 0.88:
                 out += [f"n{depth} = 0", f"while n{depth} < {r.randint(1, 3)}:", f"    n{depth} += 1", "    i += 1", *self.inside(depth, True, names)]
             elif kind < 0.94:
