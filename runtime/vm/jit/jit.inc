@@ -1226,7 +1226,7 @@ struct Opt {
     bool trace = false;           // by recorded ways (trace.inc), not by whole loops
     bool objects = true, peels = true, sides = true;
     std::uint32_t side = 50;      // how often an exit is taken before its way is recorded (and more the longer the unit took to make)
-    std::uint64_t recorded = 0, given_up = 0, ways = 0;
+    std::uint64_t recorded = 0, given_up = 0, ways = 0, steps = 0, record_ns = 0;
     std::uint32_t guards = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;

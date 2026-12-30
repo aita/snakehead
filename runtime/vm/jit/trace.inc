@@ -244,7 +244,8 @@ void Unit::to_vm(std::uint32_t r)
 }
 int Unit::helped(std::uint32_t pc, Helper f, int result, std::uint32_t next)
 {
-    helps.push_back({f, base, pc, fn});
+    const auto cell = code->cell_at.find(pc);
+    helps.push_back({f, base, pc, fn, cell != code->cell_at.end() ? cell->second : nullptr});
     const int s = state_of(at, before);
     states[static_cast<std::size_t>(s)].raises = true;
     put({.op = V::help, .imm = static_cast<std::int64_t>(helps.size()) - 1, .state = s});
@@ -337,7 +338,7 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
         to_vm(c);
         helped(pc, op == EQS ? &h_eqs : op == NES ? &h_nes : op == SGET ? &h_sget : op == CONCAT ? &h_concat : op == POWF ? &h_powf : &h_more, static_cast<int>(a), next);
         return true;
-    case STRLEN: case PARSEI: case PARSEF: case FIXED:
+    case STRLEN: case PARSEI: case PARSEF: case FIXED: case DLEN:
         to_vm(b);
         helped(pc, op == STRLEN ? &h_strlen : &h_more, static_cast<int>(a), next);
         return true;
@@ -376,8 +377,14 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
     }
     case IS: {
         const int x = reg(b), y = reg(c);
-        if (!is_obj(x) && !is_obj(y))
-            return false;
+        if (!is_obj(x) && !is_obj(y)) {
+            if (const int k = y >= 0 ? y : x; constant(k) && val(k).imm == 0)
+                return false;
+            to_vm(b);
+            to_vm(c);
+            helped(pc, &h_is, static_cast<int>(a), next);
+            return true;
+        }
         set(a, ki(x == y ? 2 : 0, T::B));
         return true;
     }
@@ -389,8 +396,12 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
                 set(a, compare(EQ, get(b, T::A), ki(0, T::W)));
             else if ((tag == T_INT || tag == T_FLOAT) && seen <= 2 && seen != 0 && reg(b) >= 0 && (val(reg(b)).ty == T::H || val(reg(b)).ty == T::G))
                 set(a, ki((val(reg(b)).ty == T::H) == (tag == T_INT) ? 2 : 0, T::B));
-            else
+            else if (tag == T_ANY || sure_list(w, false) || code->cell_at.find(pc) == code->cell_at.end())
                 return false;
+            else {
+                to_vm(b);
+                helped(pc, &h_anyis, static_cast<int>(a), next);
+            }
             return true;
         }
         if (!a_class()) {
@@ -951,6 +962,12 @@ constexpr std::size_t steps_most = 1500;
 void recorded(Word* R, bool closes, std::uint32_t pc, std::uint32_t depth, std::size_t upto)
 {
     recorder.on = false;
+    if (opt.stats) {
+        struct timespec now_;
+        clock_gettime(CLOCK_MONOTONIC, &now_);
+        opt.record_ns += static_cast<std::uint64_t>((now_.tv_sec - recorder.began.tv_sec) * 1000000000ll + (now_.tv_nsec - recorder.began.tv_nsec));
+        opt.steps += recorder.steps.size();
+    }
     OptLoop* const loop = recorder.loop;
     Tree& t = *loop->tree;
     Path p;
@@ -1031,6 +1048,8 @@ bool record(Frame* fr, const std::uint32_t* ip, Word* R)
     const Func* const f = fr->fn;
     const auto pc = static_cast<std::uint32_t>(ip - f->code);
     const int depth = nframes - r.depth;
+    if (opt.stats && r.steps.empty())
+        clock_gettime(CLOCK_MONOTONIC, &r.began);
     if (depth < 0) {
         r.on = r.on && !r.steps.empty();
         if (r.on)

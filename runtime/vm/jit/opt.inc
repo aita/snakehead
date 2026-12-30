@@ -57,6 +57,7 @@ struct Help {
     Helper f;
     std::uint32_t base, pc;    // the registers of its function, from the unit's
     const Func* fn;
+    const Cell* cell;
 };
 struct State {
     bool raises = false;       // after a Help
@@ -126,6 +127,7 @@ struct Recorder {
     std::vector<std::array<std::uint32_t, 4>> heads;   // the loops' heads met: the pc, the depth, the step, how often
     std::vector<std::uint8_t> kinds;
     std::uint32_t top = 0;
+    struct timespec began{};
 } recorder;
 void assumed_no_more(const void* what)
 {
@@ -519,7 +521,7 @@ struct Unit {
                     return k;
         }
         v.block = cur;
-        if (v.op == V::stop && tracing) {   // (a state of its own: a safe point says nothing against the code)
+        if ((v.op == V::stop || v.op == V::app) && tracing) {   // (a state of its own: a safe point or a full list says nothing against the code)
             v.state = state_of(at, before);
             states[static_cast<std::size_t>(v.state)].quiet = true;
         }
@@ -2135,7 +2137,7 @@ const void* make_unit(Word* R, OptLoop* loop)
 void print_opt_stats()
 {
     snakehead::write_line(snakehead::Stream::err, "opt: " + std::to_string(opt.loops) + " loops compiled, " + std::to_string(opt.refused) + " refused, " + std::to_string(opt.dropped) + " dropped, "
-                          + std::to_string(opt.bytes) + " bytes, " + std::to_string(opt.nanoseconds / 1000) + " us" + (opt.trace ? "; " + std::to_string(opt.recorded) + " ways recorded, " + std::to_string(opt.given_up) + " given up, " + std::to_string(opt.ways) + " in the last units" : std::string()));
+                          + std::to_string(opt.bytes) + " bytes, " + std::to_string(opt.nanoseconds / 1000) + " us" + (opt.trace ? "; " + std::to_string(opt.recorded) + " ways recorded (" + std::to_string(opt.steps) + " instructions, " + std::to_string(opt.record_ns / 1000) + " us), " + std::to_string(opt.given_up) + " given up, " + std::to_string(opt.ways) + " in the last units" : std::string()));
 }
 
 // SNAKEHEAD_VM_OPT: the rounds of a loop in the baseline's code before it is asked for, twice (1000 say), then any of

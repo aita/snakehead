@@ -847,7 +847,7 @@ struct X86 {
                 movi(RSI, h.fn->code[h.pc]);
                 movi(RDX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(h.fn->image)));
                 movi(RCX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(h.fn->code + h.pc)));
-                movi(R8, 0);
+                movi(R8, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(h.cell)));
             });
             test(RAX, RAX);
             leave_if(NEq, v.state);
