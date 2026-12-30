@@ -196,7 +196,7 @@ JOBS = [
         py("tests/output_test.py"),
         py("tests/hash_seed_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
-    ]),
+    ], 2),
     Job("programs-clang", PUSH, DEBUG, [
         py("tests/native_test.py", "--fetch"),
         py("tests/stubgen_test.py"),
@@ -256,7 +256,7 @@ JOBS = [
     ]),
     expect("clang", PUSH, LLVM),
     expect("clang-stress", NIGHT, LLVM, "--stress"),
-    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=5),
+    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=6),
     corpus("clang-modules", TURN[0], LLVM, "--cc", "clang", "--modules", machines=3),
     # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
     # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
@@ -271,8 +271,9 @@ JOBS = [
     # and the VM's below run it rewritten
     corpus("clang-no-opt", WEEK, LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
-    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
-                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
+    # (the two of the corpus on a machine each: at once on one they took twice as long)
+    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
+                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py")], 2),
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
@@ -422,7 +423,7 @@ def requested() -> str:
 
 
 # a few minutes each: they are started after the others, as a push has more jobs than GitHub runs at once
-SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free", "ffi-linux")
+SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
 STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
