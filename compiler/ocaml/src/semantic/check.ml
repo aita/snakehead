@@ -246,6 +246,16 @@ let def_time_var_read loc n =
   | None ->
     error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later
 
+(* The variables of other modules that a field's default reads, each with its file and place. Lifetime: one program's check *)
+let field_defaults : (string * A.loc * var) list ref = ref []
+(* ... one that its module sets again is refused, which is known once all are checked *)
+let check_field_defaults () =
+  List.iter (fun (file, loc, v) ->
+      if Hir.is_rebound v then begin
+        Syntax.Diag.file := file;
+        error loc "%s, a variable that its module sets again, as a field's default: not supported yet, as the field would have the value of each time (CPython's has that of the class statement): default it to None and set it in __post_init__" v.vname
+      end) (List.rev !field_defaults)
+
 (* The scope of the module's top being checked (module_init): its except clauses' `as` names are
    module variables in CPython (clause_name_read). *)
 let top_scope : fscope option ref = ref None
@@ -2358,6 +2368,13 @@ and check_name fs loc n =
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GVar v) when !Decl.in_def_time && v.vglobal = Some !cur_mod && Hashtbl.mem (W.module_var_names ()) n ->
         def_time_var_read loc n
+      | Some (GVar v) when !Decl.in_def_time && v.vglobal <> Some !cur_mod && !Def_defaults.checking <> None ->
+        (* (another module's, which its functions may set: read once, when the def runs) *)
+        Def_defaults.turn_out_computed ();
+        mk (Local v) v.vty loc
+      | Some (GVar v) when !Decl.in_def_time && !Decl.in_field_default && v.vglobal <> Some !cur_mod ->
+        field_defaults := (!Syntax.Diag.file, loc, v) :: !field_defaults;
+        local_expr fs v loc
       | Some (GVar v) when dynamic_now () -> mk (Local v) v.vty loc
       | Some (GVar v) -> local_expr fs v loc   (* a module variable, which a test narrows as it does a local that functions share *)
       | Some (GFunc f) when implicit_func f ->
