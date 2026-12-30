@@ -99,6 +99,19 @@ module RSet = Set.Make (struct
 
 let show_set s = "{" ^ show_ints (IS.elements s) ^ "}"
 
+(* A place that is emptied, and filled by the functions called since *)
+let found : int list ref = ref []
+type notes = { mutable words : string list; mutable last : int option }
+let found_by f =
+  let outer = !found in
+  found := [];
+  Fun.protect ~finally:(fun () -> found := outer) (fun () -> f (); !found)
+let noted (n : notes) f =
+  n.words <- [];
+  n.last <- None;
+  f n;
+  (List.length n.words, match n.last with Some i -> i | None -> -1)
+
 let () =
   (* lists *)
   print_endline ("list.map " ^ show_ints (List.map (fun x -> x * 2 + 1) ints));
@@ -408,4 +421,9 @@ let () =
   print_endline ("lazy.function " ^ string_of_int (Lazy.force add 3 4));
   print_endline ("compare.array " ^ show_ints (List.map Array.length (List.sort compare [ [| 1; 2 |]; [| 9 |]; [| 1; 1; 1 |] ])));
   let shown = function `Red -> "red" | `Blue -> "blue" | `Mixed n -> "mixed" ^ string_of_int n in
-  print_endline ("compare.variant " ^ show_words (List.map shown (List.sort compare [ `Mixed 2; `Red; `Mixed 1; `Blue ])))
+  print_endline ("compare.variant " ^ show_words (List.map shown (List.sort compare [ `Mixed 2; `Red; `Mixed 1; `Blue ])));
+  let inner = ref [] in
+  let filled = found_by (fun () -> found := 1 :: !found; inner := found_by (fun () -> found := [ 5; 6 ]); found := 2 :: !found) in
+  print_endline ("place.ref " ^ show_ints filled ^ " " ^ show_ints !inner ^ " " ^ show_ints !found);
+  let count, last = noted { words = [ "x" ]; last = Some 1 } (fun n -> n.words <- "a" :: "b" :: n.words; n.last <- Some 3) in
+  print_endline ("place.field " ^ show_ints [ count; last ])

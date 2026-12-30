@@ -568,6 +568,7 @@ let given : program option ref = ref None
 exception Unproven
 
 let analyse_once ~trial ~again (p : program) =
+  Runtime_calls.keeping_classes @@ fun () ->
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;

@@ -900,7 +900,21 @@ type dest =
   | Drop
   | Set of string * string * bool ref      (* a variable of this type; is it still to be annotated? *)
 
+(* The value of a type as one that says no more than the type: a function of it that gives it back *)
+let whole_of text = registered ("whole " ^ text) "whole" (fun n -> [ B (strf "def %s(x: %s) -> %s:" n text text, [ L "return x" ]) ])
+
+(* What is stored in a field or a ref, where its type is a union: Snakehead takes the place to hold the one member that it
+   was just given, whatever the functions called since have stored there, and mypy does. [t]: the type, or "" *)
+let stored t (v : pe) =
+  let is_call =
+    let stop = match String.index_opt v.t '(' with Some i -> i | None -> 0 in
+    let start = match String.rindex_from_opt v.t (max 0 (stop - 1)) '.' with Some i -> i + 1 | None -> 0 in
+    v.p = 14 && stop > 0 && start < stop && v.t.[start] >= 'a' && v.t.[start] <= 'z' in
+  if t = "" || is_call then v.t else strf "%s(%s)" (whole_of t) v.t
+let stored_type (v : expression) = let t = ty v.exp_type in if tvars v.exp_type [] = [] && has_union t then t else ""
+
 let finish env d (v : pe) : block = match d with
+  | Set (n, t, _) when String.contains n '.' -> [ L (strf "%s = %s" n (stored t v)) ]
   | Ret -> [ L (if v.t = "None" then "return None" else "return " ^ v.t) ]
   | Done -> (if v.k = Eff then [ L v.t ] else []) @ (if env.tail <> None then [ L "return" ] else [])
   | Drop -> if v.k = Eff then [ L v.t ] else []
@@ -1318,13 +1332,13 @@ and stmt_ env d e : block = match e.exp_desc with
           let x = Option.get (find_var env i) in
           if x.owner != env.f then env.f.nonlocals <- SS.add x.py env.f.nonlocals;
           stmt env' (Set (x.py, "", ref false)) v
-        | _ -> pre @ stmt env' (Set (r'.t ^ ".v", "", ref false)) v)
+        | _ -> pre @ stmt env' (Set (r'.t ^ ".v", stored_type v, ref false)) v)
        @ finish env d none
      | _ -> assert false)
   | Texp_setfield (r, _, l, v) ->
     let env' = { env with tail = None } in
     let pre, r' = value env' r in
-    pre @ stmt env' (Set (paren 14 r' ^ "." ^ field_name e.exp_loc l, "", ref false)) v @ finish env d none
+    pre @ stmt env' (Set (paren 14 r' ^ "." ^ field_name e.exp_loc l, stored_type v, ref false)) v @ finish env d none
   | Texp_array [] -> finish env d (atom "[]")
   | Texp_function _ when (match d with Set (_, _, _) -> true | _ -> false) ->
     (match d with Set (n, _, note) when not (String.contains n '.') -> note := false; define env n None e e.exp_type | _ -> default env d e)
@@ -2012,7 +2026,7 @@ and stdcall ?result ~params env n f args : block * pe =
   | ("List.rev" | "List.length"), [ { exp_desc = Texp_apply ({ exp_desc = Texp_ident (Path.Pdot (_, "!"), _, _); _ }, _); _ } as a ]
     when tvars a.exp_type [] = [] ->
     let text = ty a.exp_type in
-    let whole = registered ("whole " ^ text) "whole" (fun n -> [ B (strf "def %s(x: %s) -> %s:" n text text, [ L "return x" ]) ]) in
+    let whole = whole_of text in
     one (fun a -> call ~k:Const (std_function loc n) [ call ~k:Read whole [ a ] ])
   (* a value of any type that a module which is given holds, as one of the type it is known to have *)
   | "Obj.obj", [ _ ] when Hashtbl.length given > 0 && result <> None ->

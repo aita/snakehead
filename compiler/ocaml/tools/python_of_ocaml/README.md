@@ -91,7 +91,7 @@ calls too. Else it stays a function of Python, whose object and shared variables
 `tests/questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
 `Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
 channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
-CPython and compiled too; its 168 lines include a set of another order, 63-bit wraparound, a channel read a line at a
+CPython and compiled too; its 170 lines include a set of another order, 63-bit wraparound, a channel read a line at a
 time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
 a format written in a variable, a partly applied `Hashtbl.replace`, and exceptions whose `when` does not hold.
 
@@ -100,8 +100,9 @@ checker also runs, under CPython: `tests/questions/check_q.ml`, translated with 
 program (each function's result and exceptions, the place and type of every expression, or the error), and the test asks it
 of programs of `tests/cases` and `tests/rejects`, where the answer and the warnings are the OCaml's. It is some hundred
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
-time; those are counted, not compared. `snakehead check` takes the whole checker, in some five minutes; its C++ has not been
-compiled yet: `format_parse`, `bigint`, `lexer` (with the parser beside it) and `stdlib_q` are.
+time; those are counted, not compared. The whole checker also compiles by Snakehead: without optimisation, it gave the OCaml's
+answer for 768 programs of `tests/cases` and `tests/rejects`, and 11 more were not done in 60 s. The test does not build it,
+for its C++ is 140 MB (`check.ml`'s alone 41 MB) and takes most of an hour and 6 GB.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:

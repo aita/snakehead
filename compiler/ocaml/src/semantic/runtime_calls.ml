@@ -12,7 +12,7 @@ let rec generated_fields (c : cls) : field list =
 (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
    __eq__ and __hash__ reach). *)
-let classes_in (t : ty) =
+let classes_reached (t : ty) =
   (* (by their names as well: a type of a tree with many classes reaches them all) *)
   let seen = ref [] and names : (string, cls) Hashtbl.t = Hashtbl.create 8 in
   let is_seen (g : cls) = List.memq g (Hashtbl.find_all names g.cname) in
@@ -35,6 +35,21 @@ let classes_in (t : ty) =
     List.iter (fun (c : cls) -> if not (is_seen (generic_of c)) then go (TClass c)) !Type_args.classes in
   go t;
   List.rev !seen
+
+(* ... kept by the type within [keeping_classes], where no class changes: the analyses ask it of every expression, again
+   at each round *)
+let kept_classes : (int, ty * cls list) Hashtbl.t option ref = ref None
+let classes_in (t : ty) = match !kept_classes with
+  | None -> classes_reached t
+  | Some table ->
+    let key = Types.shape 3 t in
+    match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all table key) with
+    | Some (_, l) -> l
+    | None -> let l = classes_reached t in Hashtbl.add table key (t, l); l
+let keeping_classes f =
+  let before = !kept_classes in
+  kept_classes := Some (Hashtbl.create 256);
+  Fun.protect ~finally:(fun () -> kept_classes := before) f
 
 (* Whether the text of a value of type [t] may run code of the program's: a __str__ or a __repr__ *)
 let runs_text (t : ty) =
