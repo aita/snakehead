@@ -186,6 +186,7 @@ INTERP_GAPS = {
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
+    ("tests/cases/dynamic_translate_once.py", "Counting.__getitem__"): "the character that str.translate() asks its table for",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
     ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
@@ -297,7 +298,9 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {# (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
+DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
+            ("dynamic_star_calls.py", "$init"), ("dynamic_tuples_put.py", "main"),
+            # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_protocol_classes.py", "either"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
