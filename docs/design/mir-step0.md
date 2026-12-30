@@ -186,3 +186,74 @@ The weighted scan had the two loops and 116 of 120 random programs, 4 too slow.
 
 **[Proposed]** For the JIT the linear scan stays, with the weight. Go's way is for code compiled ahead of time, or a hot loop compiled a second time. **Where it may win in a JIT is a loop with calls**, which empty the
 registers: a scan over whole lives keeps a value that lives across one on the stack for good, Go's only around it. Step 0 has no calls, so step 6 of the MIR note should measure the two again.
+
+## 9. Basic blocks, compiled when they are first reached
+
+Asked for after the report: `backend/step0/bbv.py` (`SNAKEHEAD_VM_MIR=1000,blocks`), lazy basic block versioning, as Ruby's YJIT has it.
+
+- **A branch ends in two edges.** An edge that runs for the first time asks for the block behind it, for what is known there: which VM registers are small ints or floats, and which machine register holds each. The jump is then patched.
+- **The same pc with other knowledge is another version**, up to a limit (`,versions=4`). Past it a version that is there is taken, and the values are moved to where it wants them.
+- **One walk forward, no SSA and no loop.** Values stay in machine registers from block to block, and are written home on the ways out.
+- **An instruction it does not know is the baseline's**: everything goes home, the baseline's code runs it, and a way back in stands behind it.
+- **It knows more than the loop compiler here**: `list` items (`int`, `float`, `bool`, objects read; `float` and `bool` stored), `len`, tests of a bool. These took some 150 lines and no change elsewhere.
+
+### What it gives
+
+Milliseconds, the fastest (and the median); `typed.py 3`, 9 runs, and the loops of section 8, 11 runs, in a random order:
+
+| ms | JIT | one loop at once | **blocks** | C++ experiment |
+|---|---|---|---|---|
+| int_loop | 12.4 (17.9) | 7.5 (7.8) | 6.9 (8.2) | 7.8 (8.4) |
+| float_loop | 36.8 (48.6) | 14.1 (17.3) | 13.6 (16.9) | 16.0 (17.4) |
+| sieve | 55.3 (66.9) | not taken | **37.8** (40.5) | 35.9 (41.4) |
+| matmul | 89.7 (122.1) | not taken | 81.7 (102.5) | **48.8** (57.6) |
+| 16 ints in a ring | 29.3 (31.6) | 9.0 (9.9) | 8.5 (10.6) | 10.5 (12.3) |
+| 20 floats in a ring | 20.4 (21.2) | 10.5 (11.1) | 7.0 (8.9) | 5.7 (6.8) |
+| a loop in a loop | 19.8 (22.2) | 8.5 (8.9) | 9.4 (12.3) | 8.0 (9.1) |
+| a rare branch | 9.9 (11.6) | 6.6 (7.0) | 6.0 (7.4) | 6.0 (6.9) |
+| dobjects (dynamic) | 11.4 (11.6) | not taken | **14.4** (15.3) | 3.3 (3.5) |
+
+- **On loops of numbers it is as fast as a whole loop compiled at once.** The second version of a loop's head has its values in registers and the tests behind it: a loop peeled once, without asking for it.
+- **Nothing moves out of a loop.** `matmul` reads `a[i]` and tests each index in every round, and hardly gains; the C++ experiment, which moves these, is 1.7 times as fast.
+
+### What it costs
+
+| | one loop at once | blocks |
+|---|---|---|
+| 300 loops of 8 lines, for each | 58 µs | **290 to 350 µs** |
+| ... the same, counted | 1 request | 12 requests, 9 blocks |
+| a request | | 23 µs: 13 in the compiler, 10 to write the code and fill in places |
+| a function's opening | | some 43 µs: what each register is read for, and room for the code |
+| code of these loops | 0.28 MB | 0.17 MB hot and 0.30 of ways out |
+| memory at the end | 14 MB | 49 MB: 32 KB of room a function, twice, and what the compiler keeps of it |
+| lines | 1,000 | 1,200, and the encoder of the other |
+
+- **Writing code is dear a block at a time.** The cache's pages are never writable, so each write makes a page anew (`put`). The same memory mapped twice, once to write, would end that; it was not tried.
+- **Two versions are enough here.** With one, `int_loop` takes 16 ms and not 10, for each round tests its ints again; with two, four or eight there is no difference beyond the noise. Two versions made 32 blocks at 21 pcs, four made 37.
+
+### Does going back to the baseline make more loops worth taking?
+
+**No.** All loops can be entered, but that is not a gain:
+
+- Of 371 hot loops in 186 programs of the repository **3 have only instructions that it knows** (the loop compiler: 1). In half of the loops it knows 69% of the instructions or less.
+- **A round trip costs more than the instructions between two save.** Before it knew lists, `sieve` and `matmul` went back to the baseline for each item and took about twice the baseline's time; with these few instructions added `sieve` is 1.5 times as fast as the baseline.
+  `dobjects`, which still goes back and forth, is 1.3 times as slow. So a loop is worth taking when nearly all of it is known, and the way back is for what is rare.
+
+### Is it right?
+
+| | |
+|---|---|
+| the two loops, 147 ways, with 1 version and with 4 | the interpreter's output |
+| random programs, with lists too, up to 4 versions and with 1 | 2,300 programs, 2,289 the same, 11 too slow to compare; the last 700 after the final change |
+| the corpus, two ways of setting it, each in 3 modes | 1,679 and 1,678 the same, the rest differ from themselves or do not compile. 54,000 and 106,000 loops were entered |
+| one register left out of each way out | 60 of 60 noticed |
+
+Two errors were found on the way. **A handler reads registers that nothing else does**, found by random programs with lists. **The baseline may let one machine register stand for two VM registers**, of which only one is live: found by the corpus, in some 19 programs with four
+versions and more with two, while 1,600 random ones passed. This time the corpus was the better test, as nearly every loop was entered.
+
+### What this says (**[Proposed]**)
+
+1. **Not as the optimising tier.** It gives what a loop compiler gives on plain numbers, at five times the compile, and has no place to move a test or a load out of a loop. Ruby gave the same reason for ZJIT, which compiles whole methods, after YJIT.
+2. **Not in the baseline's place** either, as built: the baseline takes 20 to 40 µs a *function*.
+3. **What to take from it into MIR:** a loop's head in two versions, the first of which does the tests (peeling); knowing an int to be small along a path; and adding an instruction in one place, which is what `op`s with a body are to give.
+4. **Where it could still win is dynamic code**, whose types are not in the bytecode. Here `Any` was not built, so that is not known. If it is asked, it is the next thing to measure, with memory mapped twice first.
