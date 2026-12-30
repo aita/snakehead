@@ -171,10 +171,10 @@ Optional<double> snk_h_ov200_work(Int a, Int b)
         if (py::log::on<"log_dynamic", 40>()) {
             Optional<dict<str, Any>> made_31_20000036_ =
                     py::log::emit("log_dynamic", 40, "failed", "error", "log_dynamic.py", 31,
-                    "<module>", e);  SNK_KEEP(made_31_20000036_); SNK_GC();
+                    "work", e);  SNK_KEEP(made_31_20000036_); SNK_GC();
             if (made_31_20000036_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_20000036_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "<module>");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_GC();
             }
                     SNK_DROP(made_31_20000036_);
         }
@@ -235,10 +235,10 @@ Optional<double> snk_h_ov250_work(Int a, double b)
         if (py::log::on<"log_dynamic", 40>()) {
             Optional<dict<str, Any>> made_31_25000036_ =
                     py::log::emit("log_dynamic", 40, "failed", "error", "log_dynamic.py", 31,
-                    "<module>", e);  SNK_KEEP(made_31_25000036_); SNK_GC();
+                    "work", e);  SNK_KEEP(made_31_25000036_); SNK_GC();
             if (made_31_25000036_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_25000036_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "<module>");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_GC();
             }
                     SNK_DROP(made_31_25000036_);
         }

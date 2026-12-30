@@ -134,6 +134,7 @@ let scopes_of path =
 
 (* The function a call at [loc] of the module [m] is written in *)
 let func_at m (loc : A.loc) =
+  let loc = A.written loc in   (* (in a copy too: the ranges are the file's) *)
   let path = match Hashtbl.find_opt places m with Some (_, _, path) -> path | None -> "" in
   List.fold_left (fun found (a, b, n) -> if within loc a b then n else found) "<module>" (scopes_of path)
 
