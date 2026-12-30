@@ -1145,9 +1145,9 @@ text_format keeps (dynamic): C_text_format_keeps: heap (it escapes: passed to C_
 text_format keeps (dynamic): C_text_format_keeps: frame
 text_format reads (dynamic): C_text_format_reads: frame
 text_format reads (dynamic): C_text_format_reads: frame
-text_format_optional keeps (dynamic): C_text_format_optional_keeps: heap (it escapes: printed by a __str__ that keeps it at line 51)
+text_format_optional keeps (dynamic): C_text_format_optional_keeps: heap (it escapes: passed to a built-in at line 51)
 text_format_optional keeps (dynamic): C_text_format_optional_keeps: frame
-text_format_optional reads (dynamic): C_text_format_optional_reads: frame
+text_format_optional reads (dynamic): C_text_format_optional_reads: heap (it escapes: passed to a built-in at line 51)
 text_format_optional reads (dynamic): C_text_format_optional_reads: frame
 text_format_union keeps (dynamic): C_text_format_union_keeps: heap (it escapes: passed to a built-in at line 51)
 text_format_union keeps (dynamic): C_text_format_union_keeps: frame
