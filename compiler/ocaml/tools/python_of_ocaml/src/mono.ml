@@ -11,7 +11,9 @@ let matches = Trans.matches
 let orders_any ordering e =
   let found = ref false in
   Trans.iter_exprs (fun e -> (match e.exp_desc with
-      | Texp_apply (f, (_, Some a) :: _) when List.mem (Trans.std_ident f) [ Some "compare"; Some "<"; Some ">"; Some "<="; Some ">="; Some "min"; Some "max"; Some "="; Some "<>" ] ->
+      | Texp_apply (f, (_, Some a) :: _) when List.mem (Trans.std_ident f) [ Some "compare"; Some "<"; Some ">"; Some "<="; Some ">="; Some "min"; Some "max"; Some "="; Some "<>";
+                                                                        Some "List.mem"; Some "List.assoc"; Some "List.assoc_opt"; Some "List.mem_assoc"; Some "List.remove_assoc";
+                                                                        Some "List.memq"; Some "List.assq"; Some "List.assq_opt"; Some "List.mem_assq"; Some "=="; Some "!=" ] ->
         (match T.get_desc a.exp_type with T.Tvar _ -> found := true | _ -> ())
       (* (compare handed on: List.sort_uniq compare) *)
       | Texp_ident _ when Trans.std_ident e = Some "compare" ->
@@ -37,6 +39,15 @@ let result_alone t =
   ps <> [] && (match T.get_desc res with T.Tvar _ -> false | _ -> true)
   && List.exists (fun v -> generic v && not (List.exists (fun (p : Trans.param) -> Trans.occurs v p.pty) ps)) (Trans.tvars res [])
 
+let is_unit_type t = match T.get_desc t with T.Tconstr (p, [], _) -> Path.last p = "unit" | _ -> false
+
+(* Whether a function of the type [t], whose result is of a type it leaves open, is used, as one of [uses], with a unit for
+   that: None says no type to Snakehead. (Where the result only holds such values, they are bools.) *)
+let unit_given t uses =
+  let ps, res = Trans.signature t in
+  (* (one whose result no parameter says never returns) *)
+  generic res && List.exists (fun (p : Trans.param) -> Trans.occurs res p.pty) ps && List.exists (fun u -> let l = ref [] in matches l t u; List.exists (fun (_, i) -> is_unit_type i) !l) uses
+
 (* What the other modules use a module's values as: "Module.value", its types *)
 let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
   let t = Hashtbl.create 1024 in
@@ -59,23 +70,27 @@ let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
 let run (str : structure) =
   let uses : (string, T.type_expr) Hashtbl.t = Hashtbl.create 64 in
   let depth = ref 0 and defs = ref [] and ordering = Hashtbl.create 8 in
+  let from_elsewhere id = match !Names.current with
+    | Some m -> List.map snd (Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))
+    | None -> [] in
   let it = { Tast_iterator.default_iterator with
              expr = (fun self e ->
                  (match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.add uses (Ident.unique_name i) e.exp_type | _ -> ());
                  incr depth; Tast_iterator.default_iterator.expr self e; decr depth);
              value_binding = (fun self vb ->
                  (match vb.vb_pat.pat_desc with
-                  | Tpat_var (id, _, _) when !depth > 0 || orders_any ordering vb.vb_expr || keys_any vb.vb_expr || (!depth = 0 && result_alone vb.vb_pat.pat_type) ->
-                    if !depth = 0 then
-                      Option.iter (fun (m : Names.modinfo) -> List.iter (fun (_, t) -> Hashtbl.add uses (Ident.unique_name id) t) (Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) !Names.current;
+                  | Tpat_var (id, _, _) when !depth > 0 || orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone vb.vb_pat.pat_type
+                                             || unit_given vb.vb_pat.pat_type (from_elsewhere id) ->
                     if !depth = 0 then Hashtbl.replace ordering (Ident.unique_name id) ();
-                    defs := (id, vb.vb_pat.pat_type) :: !defs
+                    if !depth = 0 then
+                      List.iter (Hashtbl.add uses (Ident.unique_name id)) (from_elsewhere id);
+                    defs := (id, vb.vb_pat.pat_type, !depth = 0) :: !defs
                   | _ -> ());
                  Tast_iterator.default_iterator.value_binding self vb) } in
   it.structure it str;
   (* from the outside in: an outer one's types are those of the inner's uses; and once more, for a function of the
      module that a later one uses *)
-  let link () = List.iter (fun (id, t) ->
+  let link () = List.iter (fun (id, t, top) ->
       let l = Hashtbl.find_all uses (Ident.unique_name id) |> List.map (fun u -> let acc = ref [] in matches acc t u; !acc) in
       match l with
       | [] -> ()
@@ -83,7 +98,9 @@ let run (str : structure) =
         List.iter (fun (v, i) ->
             let others = List.filter_map (fun m -> List.find_opt (fun (w, _) -> w == v || T.get_id w = T.get_id v) m) rest |> List.map snd in
             let others = List.filter (fun o -> T.get_id o <> T.get_id v) others in
-            if T.get_id i <> T.get_id v && generic v && List.for_all (fun o -> (try Ctype.is_equal Env.empty false [ o ] [ i ] with _ -> false)
+            if T.get_id i <> T.get_id v && generic v
+               (* (a unit that the result only holds is a bool there: the function does not know it) *)
+               && not (top && is_unit_type i && T.get_id (snd (Trans.signature t)) <> T.get_id v) && List.for_all (fun o -> (try Ctype.is_equal Env.empty false [ o ] [ i ] with _ -> false)
                                                                                   (* (an abbreviation of the module's, and what it stands for) *)
                                                                                   || (Trans.tvars o [] = [] && Trans.tvars i [] = [] && Trans.ty o = Trans.ty i)) others then T.link_type v i) first)
     (List.rev !defs) in
@@ -101,7 +118,8 @@ let variants (m : Names.modinfo) =
   List.iter (fun it -> match it.str_desc with
       | Tstr_value (_, vbs) ->
         List.iter (fun vb -> match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
-            | Tpat_var (id, _, _), Texp_function _ when orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone vb.vb_pat.pat_type ->
+            | Tpat_var (id, _, _), Texp_function _ when orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone vb.vb_pat.pat_type
+                                                        || unit_given vb.vb_pat.pat_type (List.map snd (Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) ->
               Hashtbl.replace ordering (Ident.unique_name id) ();
               let t = vb.vb_pat.pat_type in
               let all = Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id) in

@@ -145,6 +145,12 @@ let expand e = match e.exp_desc with
                 Some (given ~types:!types vb pats (List.filter_map snd args) body)
               | _ -> None) rest)
         | _ -> None)
+     (* (let all = List.for_all: another name of a function of any type is that function, at each type) *)
+     | None when Trans.tvars vb.vb_pat.pat_type [] <> [] ->
+       (match vb.vb_expr.exp_desc with
+        | Texp_ident _ as f when Types.(match get_desc vb.vb_pat.pat_type with Tarrow _ -> true | _ -> false) ->
+          Some (replace (fun e -> if is id e then Some { e with exp_desc = f } else None) rest)
+        | _ -> None)
      | None -> None)
   | _ -> None
 

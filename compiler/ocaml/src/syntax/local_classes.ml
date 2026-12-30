@@ -112,7 +112,7 @@ let stores_in n (s : A.stmt) =
   stmt s
 
 (* What makes the class [c] of the statement [s] another one in each call, or what the module cannot hold *)
-let check ~known ~around ~above (s : A.stmt) (c : A.classdef) =
+let check ~(known : string -> [ `Known | `Other ]) ~around ~above (s : A.stmt) (c : A.classdef) =
   let refuse loc fmt = Printf.ksprintf (fun why -> error loc "the class %s, defined in a function, %s: not supported yet (define it in the module)" c.cname why) fmt in
   Option.iter (fun k -> refuse s.sloc "is a kind of %s" k) (Nested.kind c);
   if c.ctype_params <> [] then refuse s.sloc "has type parameters";

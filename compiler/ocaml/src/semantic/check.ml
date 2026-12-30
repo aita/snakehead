@@ -330,7 +330,7 @@ let any_display = ref false
 let stmt_call : A.expr option ref = ref None   (* the expression that is the statement being checked *)
 let not_starred (e : A.expr) = match e.desc with A.Starred _ -> false | _ -> true
 
-let displays_any expected = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
+let displays_any (expected : ty option) = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
 
 (* What a value of type `T | Any` (Hir.TMaybe) raises for None in the arguments of a built-in
    function being checked: by the argument, as written *)
@@ -406,7 +406,7 @@ let rec of_inner_class loc (c : cls) attr =
 
 (* (Crossing.ask: where the parts of this knot ask one another) *)
 let rec check_expr fs ?expected (e : A.expr) : expr =
-  Crossing.ask fs (Expr (e, expected)) (fun () ->
+  Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () ->
       let x = checked fs ?expected e in
       (match x.e with Call (Func f, _, _) when gc_function "collect" f -> collected_count x.loc | _ -> ());
       none_of_call ?expected x)
@@ -452,7 +452,7 @@ and as_callable fs (x : expr) (c : cls) pts r =
     mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, r)) loc
 
 (* an expression that is a statement: a call of it may return nothing *)
-and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> checked fs ?expected e)
+and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () -> checked fs ?expected e)
 
 and checked fs ?expected (e : A.expr) : expr =
   let outer = !Types.scope in
@@ -1363,7 +1363,7 @@ and none_probe fs (e : A.expr) = match check_expr fs e with x when may_be_none x
 
 (* What [none] makes of a statement or an expression of dynamic code on a `T | None`, or else what [plain] does. A
    module whose types all are known passes as typed code does, and is the same with the marker: [plain] first there *)
-and none_or_plain : 'a. (unit -> 'a option) -> (unit -> 'a) -> 'a = fun none plain ->
+and none_or_plain (none : unit -> stmt list option) (plain : unit -> stmt list) : stmt list =
   if not (types_looked_for ()) then plain ()
   else if mixed_now () then (match none () with Some r -> r | None -> plain ())
   else match plain () with
@@ -2043,7 +2043,7 @@ and expr_stmt (x : expr) loc =
   | _ -> [ mk_stmt (ExprStmt x) loc ]
 
 (* A condition: any value Python takes as true or false. *)
-and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
+and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) Crossing.an_expr (fun () -> check_cond_ fs e)
 
 (* The condition [e], checked to [x]: where it is a call of a function whose result is a TypeIs[T], with a name or a path of names
    as the first argument, that one is a T where it holds and none where it does not. The function is not believed alone, since
@@ -2085,11 +2085,11 @@ and told fs (e : A.expr) (x : expr) : expr =
               (mk (Local v) TBool loc, mk_stmt (Assign (v, value)) loc, v) in
             let said, call, _ = hidden "said" x and is, asked, answer = hidden "is" test in
             let t = match ts with [ t ] -> t | ts -> TUnion ts in
-            let wrong text =
-              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf text name (ty_name t)))) loc ], [])) loc)), None)) loc in
+            let wrong gave =
+              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf "%s() gave %s TypeIs[%s]" name gave (ty_name t)))) loc ], [])) loc)), None)) loc in
             let c = mk (Comp ([ call; asked;
-                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "%s() gave True for a value that is not of its TypeIs[%s]" ], [])) loc;
-                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "%s() gave False for a value of its TypeIs[%s]" ], [])) loc ],
+                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "True for a value that is not of its" ], [])) loc;
+                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "False for a value of its" ], [])) loc ],
                               answer)) TBool loc in
             Narrow.told_by := (c, test) :: !Narrow.told_by;
             c
@@ -4867,7 +4867,7 @@ and re_find fs name (args : A.expr list) (kws : A.keyword list) : (A.expr * A.ex
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
-  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () -> check_any_call fs ?expected loc f args kws)
+  Crossing.ask fs (Call (loc, f, args, kws, expected)) Crossing.an_expr (fun () -> check_any_call fs ?expected loc f args kws)
 
 (* f( *xs, k=g()) of dynamic code, where g may change xs: CPython passes xs itself, and makes the tuple once the
    keywords' values are there. So xs and those are held, in that order. None: another call *)
@@ -11456,7 +11456,7 @@ and factory_value (c : cls) ty (fx : A.expr) =
 
 and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
-  if not c.fields_done then Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader)
+  if not c.fields_done then ignore (Crossing.ask reader (Fields c) Crossing.nothing (fun () -> find_fields menv c ~reader; true))
 
 and find_fields menv (c : cls) ~reader =
   begin
@@ -11606,7 +11606,7 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) (fun () -> check_block_ fs body)
+and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) Crossing.stmts (fun () -> check_block_ fs body)
 
 and check_block_ fs (body : A.stmt list) =
   match body with
@@ -12277,14 +12277,14 @@ and check_stmt fs (st : A.stmt) : stmt list =
   match Typed_loops.choice st with
   | Some loop when Typed_loops.is_refused loop -> check_stmt fs loop
   | Some loop ->
-    (try Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+    (try Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
      with Syntax.Diag.Error (l, m) when A.in_loop_copy l ->
        if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
        Typed_loops.dropped := true;
        check_stmt fs loop)
   | None ->
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.statement ~std:(Stdmods.in_std_module ()) !cur_mod st.sloc.line st.sloc.col;
-    Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+    Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
 
 (* The attributes of locals that evaluating [e] reads whatever its values are: (d, n) of d.n *)
 and surely_read (e : A.expr) : (string * string) list =
@@ -14508,7 +14508,7 @@ and own_dynamic_modules () = Hashtbl.fold (fun m () own -> own || not (Stdmods.i
    subject out before testing it further, sets a flag that the later cases test instead (CPython
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
-  Crossing.ask fs (Match (loc, subject, cases)) (fun () -> check_match_ fs loc subject cases)
+  Crossing.ask fs (Match (loc, subject, cases)) Crossing.stmts (fun () -> check_match_ fs loc subject cases)
 
 and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
   let cases = covering_match fs subject cases in

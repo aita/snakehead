@@ -82,7 +82,7 @@ let tests_of (b : A.stmt list) =
   if !match_narrowing <> [] then block b;
   List.rev !out
 
-let question : type a. a Crossing.asked -> question = fun asked ->
+let question (asked : Crossing.asked) : question =
   let q ?expected ?about ?(tests = []) what loc text = { what; text; expected; about; loc; tests } in
   match asked with
   | Expr (e, expected) -> q ?expected "expr" e.loc (whole Tree_text.expr e)
@@ -93,11 +93,7 @@ let question : type a. a Crossing.asked -> question = fun asked ->
   | Match (loc, x, cs) -> q "match" loc (Tree_text.block [ { A.s = A.Match (x, cs); sloc = loc } ])
   | Fields c -> q "fields" c.cloc "" ~about:c
 
-let answer : type a. a Crossing.asked -> a -> answer = fun asked v ->
-  match asked with
-  | Expr _ -> Value v | Cond _ -> Value v | Call _ -> Value v
-  | Block _ -> Block v | Stmt _ -> Block v | Match _ -> Block v
-  | Fields _ -> Unit
+let answer : Crossing.gave -> answer = function An_expr e -> Value e | Stmts b -> Block b | Nothing -> Unit
 
 (* the part under test, and whether it answers a question *)
 let part = ref ""
@@ -110,15 +106,15 @@ let log : crossing list ref = ref []
 (* who is answering, innermost first: whether the part is, and what is being written of its answer *)
 let stack : crossing option list ref = ref []
 
-let name : type a. a Crossing.asked -> string = function
+let name : Crossing.asked -> string = function
   | Expr _ -> "expr" | Cond _ -> "cond" | Call _ -> "call" | Block _ -> "block" | Stmt _ -> "stmt" | Match _ -> "match" | Fields _ -> "fields"
 
 (* the load of the program that the log is of. A program may be loaded several times (names that become Anys, the
    types that Flow tries), each with classes of its own, and what is written beside the log is the last load's *)
 let load = ref 0
 
-let hear : type a. fscope -> a Crossing.asked -> (unit -> a) -> a = fun fs asked k ->
-  if !Implicit.active then k ()
+let hear fs (asked : Crossing.asked) k =
+  if !Implicit.active then ignore (k ())
   else begin
     if !load <> !Flow.every_load && !stack = [] then (load := !Flow.every_load; log := []);
     let ours = mine (name asked) and asker = match !stack with [] -> None | c :: _ -> c in
@@ -136,7 +132,7 @@ let hear : type a. fscope -> a Crossing.asked -> (unit -> a) -> a = fun fs asked
           match asker with Some p -> p.inner <- c :: p.inner | None -> log := c :: !log) made in
     stack := (if not ours then None else if Option.is_none asker then made else asker) :: !stack;
     match k () with
-    | v -> finish (answer asked v); v
+    | v -> finish (answer v)
     | exception Syntax.Diag.Error (l, m) -> finish (Error (l, m)); raise (Syntax.Diag.Error (l, m))
     | exception e -> stack := List.tl !stack; raise e
   end

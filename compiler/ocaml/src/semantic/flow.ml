@@ -1973,7 +1973,7 @@ let doubt_names ctx (body : A.stmt list) =
   let rec test (c : A.expr) = match c.desc with
     | A.UnaryOp (A.Not, x) -> test x
     | A.BoolOp (_, xs) -> List.iter test xs
-    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when cond ctx c <> ([], []) -> ()
+    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when (match cond ctx c with [], [] -> false | _ -> true) -> ()
     | _ -> mark c in
   let rec expr (e : A.expr) =
     (match e.desc with

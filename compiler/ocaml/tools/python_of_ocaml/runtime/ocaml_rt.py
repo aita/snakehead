@@ -1069,17 +1069,17 @@ def set_singleton[A](x: A) -> list[A]:
     return [x]
 
 
-def set_add[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+def set_add[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
     return s if found else s[:i] + [x] + s[i:]
 
 
-def set_remove[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+def set_remove[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
     return s[:i] + s[i + 1:] if found else s
 
 
-def set_mem[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> bool:
+def set_mem[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> bool:
     return _set_index(s, x, cmp)[1]
 
 

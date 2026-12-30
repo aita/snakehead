@@ -370,6 +370,7 @@ let rec type_of_path p = match declared_type p with
 
 and declared_type p =
   let by_id = match p with
+    | Path.Pident id when Ident.is_predef id -> None
     | Path.Pident id ->
       (match !current with
        | Some m when Hashtbl.mem m.type_ids (Ident.unique_name id) ->
