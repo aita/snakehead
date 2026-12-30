@@ -19,6 +19,13 @@ let ellipsis_name = "_snk_ellipsis"
 
 let args_of (a : A.arguments) = a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg
 
+(* @x.deleter def x(self): what `del o.x` calls, by the name _snk_del_x (the runtimes' delete_attribute) *)
+let deleter_prefix = "_snk_del_"
+let deleter (s : A.stmt) = match s.s with
+  | A.FunctionDef ({ decorators = [ { desc = A.Attribute ({ desc = A.Name x; _ }, "deleter"); _ } ]; _ } as f) when x = f.fname ->
+    { s with s = A.FunctionDef { f with fname = deleter_prefix ^ x; decorators = [] } }
+  | _ -> s
+
 let property_methods (c : A.classdef) (body : A.stmt list) =
   let methods = List.filter_map (fun (s : A.stmt) -> match s.s with
       | A.FunctionDef ({ decorators = []; _ } as f) when List.length (args_of f.fargs) >= 1 -> Some f.fname | _ -> None) body in
@@ -37,7 +44,7 @@ let property_methods (c : A.classdef) (body : A.stmt list) =
           | Some { desc = A.Constant A.None_; _ } | None -> `None
           | Some e -> (match accessor e with Some a -> `Some a | None -> `Other) in
         (match part "fget", part "fset", part "fdel" with
-         | `Some get, ((`Some _ | `None) as set), `None when List.length given <= 4 && List.for_all (fun (n, _) -> n <> None && List.mem (Option.get n) names) bound ->
+         | `Some get, ((`Some _ | `None) as set), ((`Some _ | `None) as del) when List.length given <= 4 && List.for_all (fun (n, _) -> n <> None && List.mem (Option.get n) names) bound ->
            let at k d = A.mk d { loc with A.end_col = loc.end_col + k } in
            let def k name params decorators (made : A.expr) returned =
              let l = (at k (A.Name "")).loc in
@@ -52,11 +59,14 @@ let property_methods (c : A.classdef) (body : A.stmt list) =
                let news = List.combine (self :: List.map (fun (a : A.arg) -> a.name) more) params in
                W.replace_names (fun n l -> Option.map (fun p -> A.mk (A.Name p) l) (List.assoc_opt n news)) b in
            let fits a n = match a with `Lambda (_, more, _) -> List.length more = n - 1 | `Method _ -> true in
-           if not (fits get 1 && (match set with `Some a -> fits a 2 | `None -> true)) then [ s ]
+           if not (fits get 1 && (match set with `Some a -> fits a 2 | `None -> true) && (match del with `Some a -> fits a 1 | `None -> true)) then [ s ]
            else
              def 1 x [ "self" ] [ at 1 (A.Name "property") ] (call 1 get [ "self" ]) true
              :: (match set with
                  | `Some a -> [ def 2 x [ "self"; "value" ] [ at 2 (A.Attribute (at 2 (A.Name x), "setter")) ] (call 2 a [ "self"; "value" ]) false ]
+                 | `None -> [])
+             @ (match del with
+                 | `Some a -> [ def 3 (deleter_prefix ^ x) [ "self" ] [] (call 3 a [ "self" ]) false ]
                  | `None -> [])
          | _ -> [ s ])
       | _ -> [ s ]) body
@@ -97,7 +107,7 @@ let module_ (m : A.module_) : A.module_ =
     | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map classes f.body } }
     | A.ClassDef c ->
       let body = List.map (fun (b : A.stmt) -> match (classes b).s with A.FunctionDef _ as d -> in_class c.cname { b with s = d } | d -> { b with s = d }) c.cbody in
-      { s with s = A.ClassDef { c with cbody = List.map (no_hash c) (if own "property" then body else property_methods c body) } }
+      { s with s = A.ClassDef { c with cbody = List.map (fun s -> deleter (no_hash c s)) (if own "property" then body else property_methods c body) } }
     | _ -> W.map_blocks (List.map classes) s in
   let body = List.map (fun s -> Ctxmgr.map_stmt value (classes s)) m.body in
   if not !used then { A.body }

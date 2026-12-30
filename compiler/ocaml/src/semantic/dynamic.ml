@@ -398,6 +398,24 @@ let note_module (m : A.module_) =
   Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
+(* The attributes that some module deletes (del o.x): no fields, but attributes that an object may not have. Lifetime: a program. *)
+let deleted = Late_fields.deleted
+let note_deleted (body : A.stmt list) =
+  let named_delattr = ref 0 and constant = ref 0 in
+  let expr (e : A.expr) = (match e.desc with
+      | A.Call ({ desc = A.Name "delattr"; _ }, [ _; { desc = A.Constant (A.Str n); _ } ], []) -> Hashtbl.replace deleted n (); incr constant
+      | A.Name "delattr" -> incr named_delattr   (* (each call's own among them) *)
+      | _ -> ()); e in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.Delete ts -> List.iter (fun (t : A.expr) -> match t.desc with A.Attribute (_, n) -> Hashtbl.replace deleted n () | _ -> ()) ts
+     | A.FunctionDef f -> List.iter stmt f.body
+     | A.ClassDef c -> List.iter stmt c.cbody
+     | _ -> ());
+    List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter (fun s -> stmt s; ignore (Ctxmgr.map_stmt expr s)) body;
+  if !named_delattr > !constant then Late_fields.any_deleted := true
+
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
   (* (a special method is called with whatever a dynamic operation meets; an operator's own, and an index's, keeps the type that the solver has for
      what it meets, which such a call converts to) *)
@@ -493,6 +511,13 @@ and cls (c : A.classdef) : A.classdef =
         when not (List.exists (fun (d : A.expr) -> match d.desc with A.Name ("property" | "cached_property") | A.Attribute _ -> true | _ -> false) decorators) ->
         Some fname
       | _ -> None) c.cbody in
+  let methods = if may_lack then List.of_seq (Hashtbl.to_seq_keys deleted) @ methods else methods in
+  (* (such an attribute comes after the fields, wherever __init__ sets it) *)
+  if may_lack && Hashtbl.length deleted > 0 then
+    List.iter (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef ({ fname = "__init__"; _ } as f) ->
+          (match List.filter (Hashtbl.mem deleted) (assigned_fields ~surely:false f.body) with [] -> () | ns -> not_in_order ("+" ^ c.cname) ns)
+        | _ -> ()) c.cbody;
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
@@ -1704,6 +1729,21 @@ let computed_handlers (body : A.stmt list) =
     List.map stmt body in
   scope ~top:true [] body
 
+(* del x at the module's top: x is read, which raises where it is unbound, and is unbound from there on. A module's name (import os; del os)
+   stays: nothing is freed by taking it away *)
+let deleted_names (body : A.stmt list) =
+  let imported = List.concat_map Ast_walk.import_names body in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> [ s ]
+    | A.Delete ts ->
+      let rec flat (t : A.expr) = match t.desc with A.Tuple xs | A.List xs -> List.concat_map flat xs | _ -> [ t ] in
+      List.concat_map (fun (t : A.expr) -> match t.desc with
+          | A.Name n when List.mem n imported -> [ { s with s = A.Pass } ]
+          | A.Name _ -> [ { A.s = A.Expr t; sloc = t.loc }; { A.s = A.Assign ([ t ], A.mk (A.Name unbound_name) t.loc); sloc = { t.loc with col = t.loc.end_col } } ]
+          | _ -> [ { s with s = A.Delete [ t ] } ]) (List.concat_map flat ts)
+    | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
+  List.concat_map stmt body
+
 (* except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
    given first and which unbinds e as it ends:
 
@@ -2458,9 +2498,10 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   path := p;
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
   note_stores ~std:(Stdmods.in_dir p) m.body;
+  if not (Stdmods.in_dir p) then note_deleted m.body;
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args body))))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (deleted_names (computed_handlers (own_match_args body)))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

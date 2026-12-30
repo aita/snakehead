@@ -2969,6 +2969,32 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     return true;
 }
 
+// delattr(v, name): a property's deleter, or an attribute that v holds beside its fields. The compiler gives an attribute
+// that its module deletes no field (Semantic.Dynamic.deleted).
+void delete_attribute(const Any& v, const std::string& name)
+{
+    if (has_table(v)) {
+        if (const ClassMember c = find_member(v, "_snk_del_" + name); c.method != nullptr) {
+            (void)call_bound(v, c.method, nullptr, 0, nullptr, 0);
+            return;
+        }
+        if (Any* const slot = extras_of(v); slot != nullptr && !load(*slot).is_none())
+            if (const auto own = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*slot).object())); own.contains(str(name)))
+                return own.erase(str(name));
+        for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
+                const std::string text = "cannot delete field '" + name + "'";
+                return raise_text<FrozenInstanceError>(text.data(), text.size());
+            }
+        if (find_field(v, name) != nullptr)
+            return refusal("deleting '" + name + "' of a " + quoted(v) + ", which is set in another module or has a hint, is not supported in dynamic code yet");
+        if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
+            return raise_built(FaultKind::AttributeError, [&] { return "property '" + name + "' of " + quoted(v) + " object has no deleter"; });
+    } else if (v.kind() == Kind::Type || v.object() != nullptr)
+        return refusal("deleting an attribute of a " + quoted(v) + " is not supported in dynamic code yet");
+    return raise_built(FaultKind::AttributeError, [&] { return quoted(v) + " object has no attribute '" + name + "'"; });
+}
+
 // Whether a is an object of a class of the program, no NamedTuple, without a __hash__ and an __eq__, written or generated:
 // it hashes by its identity, and is equal to itself alone. (A class's methods stay as they are, so its answers do.)
 inline bool by_identity(const Any& a)
@@ -7136,6 +7162,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
         note_fixed(x[0], str_of(x[1]).view());
         return attribute_store_error(x[0], str_of(x[1]).view()), Any();
+    }
+    if (is("delattr")) {
+        if (!only({}) || !arity(2, 2))
+            return Any();
+        if (x[1].kind() != Kind::Str)
+            return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
+        return delete_attribute(x[0], std::string(str_of(x[1]).view())), Any();
     }
     if (is("callable"))
         return Any::of_bool(callable(x[0]));

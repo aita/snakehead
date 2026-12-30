@@ -41,13 +41,19 @@ let defines (s : A.stmt) = match s.s with
   | A.ClassDef c -> Some c.cname
   | _ -> None
 
-(* The names a scope's own statements define more than once *)
+(* The names a scope's own statements define more than once, or define and delete *)
 let twice (body : A.stmt list) =
   let seen = Hashtbl.create 16 and found = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) =
     Option.iter (fun n -> if Hashtbl.mem seen n then Hashtbl.replace found n () else Hashtbl.replace seen n ()) (defines s);
     match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
   List.iter stmt body;
+  (* (a definition that a `del` takes away is a variable too) *)
+  let rec gone (s : A.stmt) = match s.s with
+    | A.Delete ts -> List.iter (fun n -> if Hashtbl.mem seen n then Hashtbl.replace found n ()) (List.concat_map W.target_names ts)
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | _ -> List.iter (List.iter gone) (W.blocks s) in
+  List.iter gone body;
   found
 
 let any loc = A.mk (A.Name Decorate.any_name) loc
