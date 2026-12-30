@@ -410,6 +410,8 @@ bool find_image(const std::string& name)
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "
                                             + file + "`)");
+        } else if (!SNAKEHEAD_BIGINT && lists("decimal ipaddress statistics", name)) {   // (Given_std.too_large)
+            throw_refused<ModuleNotFoundError>("No module named '" + name + "' (it needs ints of any size, and this program's have a fixed one: --int)");
         } else if (lists("bz2 lzma zlib gzip sqlite3 compression", name)) {   // (Semantic.Given_std.with_library)
             throw_refused<ModuleNotFoundError>("No module named '" + name + "' (it needs a C library: a program that imports it itself gives it to the modules that it loads)");
         } else {

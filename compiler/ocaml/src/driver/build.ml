@@ -1204,7 +1204,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
-      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ standard_image () @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
+      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ standard_image () @ (if !Syntax.Int_mode.bigint then jit_flags t ~runtime ~dir else [])) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     (* (the runtime's stamps say when it was built: not a program's own) *)
     let runtime_stamps = if keyed then List.map (fun _ -> "") runtime_stamps else runtime_stamps and pch_made = if keyed then "" else pch_made in
     let include_dir = Filename.concat runtime "include" in

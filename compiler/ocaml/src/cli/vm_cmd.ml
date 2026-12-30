@@ -267,7 +267,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
    Driver.Standard runs this, once for each version. *)
 let vm_standard ~out =
   let root = "<standard>.py" in
-  let text steps = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text alone) in
+  let text steps = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text (alone ())) in
   Syntax.Diag.warning_view := (fun _ -> None);
   (* (loaded once for what its classes have: Driver.Adapters, and for the iterators that it takes) *)
   let load steps adapters =
@@ -279,8 +279,8 @@ let vm_standard ~out =
     Semantic.Front.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
     Semantic.Front.load_program ~project:Semantic.Project.empty root in
   ignore (load "" []);
-  let steps = Driver.Exports.steps Semantic.Given_std.alone in
-  let p = Driver.Exports.with_adapters (Driver.Exports.classes Semantic.Given_std.alone) (load steps) in
+  let steps = Driver.Exports.steps (Semantic.Given_std.alone ()) in
+  let p = Driver.Exports.with_adapters (Driver.Exports.classes (Semantic.Given_std.alone ())) (load steps) in
   ignore (Opt.run ~vm:true p);
   match Vmgen.compile_standard p with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1

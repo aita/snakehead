@@ -3307,7 +3307,9 @@ Int _scaled(Int n, double x)
 {
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), n, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
+            (Int) k, (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6, (Int) q, (Int) rest,
+            (Int) half, (std::tuple<Int, Int, Int>) values_2);
 
     if (!::snk::datetime::FIXED_ || !py::math::isfinite(x)) {
         auto held = ::snk::datetime::_ratio(x);  SNK_KEEP(held);
@@ -3322,72 +3324,83 @@ Int _scaled(Int n, double x)
     ::snk::datetime::_check_span(value_1 * x);  SNK_CHECK(257);
     auto held_2 = ::snk::math::frexp(py::math::fabs(x));  SNK_KEEP(held_2);
     auto& [m, e] = held_2;
-    // L259: f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-    std::int64_t tmp_1 = py::trunc_bits(m * 9007199254740992.0);  SNK_CHECK(259);
-    auto held_3 = std::pair<std::uint64_t, std::uint64_t>{static_cast<std::uint64_t>(tmp_1),
-            static_cast<std::uint64_t>(static_cast<std::int64_t>(py::abs_int(n).low_bits()))};
+    Int f = py::to_int(m * 9007199254740992.0);  SNK_CHECK(259);
+    Int g = py::abs_int(n);
+    Int k = 53 - e;  SNK_KEEP(k);
+    auto held_3 = std::tuple<Int, Int, Int, Int>{
+            static_cast<std::int64_t>(f.low_bits() & 134217727ULL), py::rshift(f, Int(27)),
+            static_cast<std::int64_t>(g.low_bits() & 4294967295ULL), py::rshift(g, Int(32))};
             SNK_KEEP(held_3);
-    auto& [f, g] = held_3;
-    e -= 53;  SNK_KEEP(held_2);
-    std::uint64_t low = py::fixed_mul<std::uint64_t>(f, g);
-    std::uint64_t q;
-    if (e >= 0) {
-        q = py::cmp_ne(low, 0) ? py::fixed_lshift<std::uint64_t>(low, e.clamped())
-                : static_cast<std::uint64_t>(0);
-    } else if (e <= -128) {
-        q = static_cast<std::uint64_t>(0);
-    } else {
-        auto held_4 = std::tuple<std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t>{
-                py::fixed_and<std::uint64_t>(f, static_cast<std::uint64_t>(4294967295)),
-                py::fixed_rshift<std::uint64_t>(f, 32),
-                py::fixed_and<std::uint64_t>(g, static_cast<std::uint64_t>(4294967295)),
-                py::fixed_rshift<std::uint64_t>(g, 32)};  SNK_KEEP(held_4);
-        auto& [f0, f1, g0, g1] = held_4;
-        std::uint64_t middle = py::fixed_add<std::uint64_t>(py::fixed_mul<std::uint64_t>(f1, g0),
-                py::fixed_rshift<std::uint64_t>(py::fixed_mul<std::uint64_t>(f0, g0), 32));
-        std::uint64_t high = py::fixed_add<std::uint64_t>(
-                py::fixed_add<std::uint64_t>(py::fixed_mul<std::uint64_t>(f1, g1),
-                py::fixed_rshift<std::uint64_t>(middle, 32)),
-                py::fixed_rshift<std::uint64_t>(
-                py::fixed_add<std::uint64_t>(
-                py::fixed_and<std::uint64_t>(middle, static_cast<std::uint64_t>(4294967295)),
-                py::fixed_mul<std::uint64_t>(f0, g1)), 32));
-        std::int64_t k = -e.value();
-        std::uint64_t rest;
-        if (k > 64) {
-            std::uint64_t sticky = py::cmp_ne(low, 0) ? static_cast<std::uint64_t>(1)
-                    : static_cast<std::uint64_t>(0);
-            // L273: q, rest = high >> (k - 64), (high << (128 - k)) | sticky
-            std::pair<std::uint64_t, std::uint64_t> values_1 =
-                    std::pair<std::uint64_t, std::uint64_t>{
-                    py::fixed_rshift<std::uint64_t>(high, k - 64),
-                    py::fixed_or<std::uint64_t>(py::fixed_lshift<std::uint64_t>(high, 128 - k),
-                    sticky)};
-            q = values_1.first;
-            rest = values_1.second;
-        } else if (k == 64) {
-            // L275: q, rest = high, low
-            std::pair<std::uint64_t, std::uint64_t> values_2 =
-                    std::pair<std::uint64_t, std::uint64_t>{high, low};
-            q = values_2.first;
-            rest = values_2.second;
-        } else {
-            // L277: q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
-            std::pair<std::uint64_t, std::uint64_t> values_3 =
-                    std::pair<std::uint64_t, std::uint64_t>{
-                    py::fixed_or<std::uint64_t>(py::fixed_lshift<std::uint64_t>(high, 64 - k),
-                    py::fixed_rshift<std::uint64_t>(low, k)),
-                    py::fixed_lshift<std::uint64_t>(low, 64 - k)};
-            q = values_3.first;
-            rest = values_3.second;
-        }
-        std::uint64_t half = py::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
-        if (py::cmp_gt(rest, half) || py::cmp_eq(rest, half) &&
-                py::cmp_eq(py::fixed_and<std::uint64_t>(q, static_cast<std::uint64_t>(1)), 1)) {
-            q = py::fixed_add<std::uint64_t>(q, static_cast<std::uint64_t>(1));
+    auto& [f0, f1, g0, g1] = held_3;
+    auto held_4 = std::pair<Int, Int>{0, f0.value() * g0.value()};  SNK_KEEP(held_4);
+    auto& [high, low] = held_4;
+    // L264: for part, shift in ((f1 * g0, 27), (f0 * g1, 32), (f1 * g1, 59)):
+    {
+        auto&& held_5 = list<std::pair<Int, Int>>{std::pair<Int, Int>{f1 * g0, 27},
+                std::pair<Int, Int>{f0 * g1, 32}, std::pair<Int, Int>{f1 * g1, 59}};
+                SNK_KEEP(held_5);
+        for (auto held_6 : held_5) {  SNK_KEEP(held_6);
+            auto& [part, shift] = held_6;
+            // L265: low += (part & ((1 << (62 - shift)) - 1)) << shift
+            Int lshift_1{};
+            SNK_REQUIRE(py::lshift(Int(1), 62 - shift, lshift_1), 265);
+            Int lshift_2{};
+            SNK_REQUIRE(py::lshift(py::own::and_<2>(part, py::own::sub<1>(lshift_1, Int(1))), shift,
+                    lshift_2), 265);
+            low = py::own::add<3>(low, lshift_2);  SNK_KEEP(held_4);
+            // L266: high += (part >> (62 - shift)) + (low >> 62)
+            Int rshift_1{};
+            SNK_REQUIRE(py::rshift(part, 62 - shift, rshift_1), 266);
+            high = py::own::add<3>(high, py::own::add<3>(rshift_1, py::rshift(low, Int(62))));
+                    SNK_KEEP(held_4);
+            low = py::own::and_<1>(low, Int(std::int64_t{4611686018427387903}));  SNK_KEEP(held_4);
         }
     }
-    return n < 0 != x < 0.0 ? -Int::from_u64(q) : Int::from_u64(q);
+    Int q;  SNK_KEEP(q);
+    bool up;
+    if (k <= 0) {
+        // L269: q, up = low << min(-k, 62), False
+        Int lshift_3{};
+        SNK_REQUIRE(py::lshift(low, py::min_of<Int>(-k, 62), lshift_3), 269);
+        std::pair<Int, bool> values_1 = std::pair<Int, bool>{lshift_3, false};
+        q = values_1.first;  SNK_KEEP(q);
+        up = values_1.second;
+    } else {
+        Int rest;  SNK_KEEP(rest);
+        Int half;  SNK_KEEP(half);
+        if (k <= 62) {
+            // L271: q, rest, half = (high << (62 - k)) | (low >> k), low & ((1 << k) - 1), 1 << (k
+            //         - 1)
+            std::tuple<Int, Int, Int> values_2 =
+                    std::tuple<Int, Int, Int>{py::own::or_<3>(
+                    py::lshift(high, py::small(62 - k.value())), py::rshift(low, k)),
+                    low & py::small(py::lshift64(1, k.value()) - 1),
+                    py::lshift64(1, k.value() - 1)};  SNK_KEEP(values_2, k);
+            q = std::get<0>(values_2);  SNK_KEEP(q);
+            rest = std::get<1>(values_2);  SNK_KEEP(rest);
+            half = std::get<2>(values_2);  SNK_KEEP(half);
+            up = rest > half || rest == half && static_cast<std::int64_t>(q.low_bits() & 1ULL) == 1;
+        } else if (k <= 122) {
+            // L274: q, rest = high >> (k - 62), high & ((1 << (k - 62)) - 1)
+            std::pair<Int, Int> values_3 =
+                    std::pair<Int, Int>{py::rshift(high, py::small(k.value() - 62)),
+                    high & py::small(py::lshift64(1, k.value() - 62) - 1)};
+            q = values_3.first;  SNK_KEEP(q);
+            rest = values_3.second;  SNK_KEEP(rest);
+            half = py::small(py::lshift64(1, k.value() - 63));  SNK_KEEP(half);
+            up = rest > half || rest == half &&
+                    (low > 0 || static_cast<std::int64_t>(q.low_bits() & 1ULL) == 1);
+        } else {
+            // L278: q, up = 0, False
+            std::pair<Int, bool> values_4 = std::pair<Int, bool>{0, false};
+            q = values_4.first;  SNK_KEEP(q);
+            up = values_4.second;
+        }
+    }
+    if (up) {
+        q += 1;  SNK_KEEP(q);
+    }
+    return n < 0 != x < 0.0 ? -q : q;
 }
 
 // L284: def _class_name(name: str) -> str:

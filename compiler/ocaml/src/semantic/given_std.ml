@@ -19,14 +19,19 @@ module A = Syntax.Ast
 
 (* The modules, but those that need a C library (Stdmods.native_modules and what is made of them), which only a program that
    imports them itself has *)
-let alone = [
+let any_size = [
   "_snakehead_plain";   "abc"; "argparse"; "base64"; "binascii"; "bisect"; "calendar"; "collections"; "colorsys"; "configparser"; "contextlib"; "copy"; "csv"; "datetime"; "decimal";
   "difflib"; "errno"; "fnmatch"; "fractions"; "functools"; "gc"; "getopt"; "glob"; "graphlib"; "hashlib"; "heapq"; "hmac"; "html"; "html.entities"; "html.parser"; "http"; "io";
   "ipaddress"; "itertools"; "json"; "json.decoder"; "json.encoder"; "keyword"; "logging"; "math"; "mimetypes"; "mmap"; "ntpath"; "operator"; "os"; "os.path";
   "pathlib"; "pickle"; "posixpath"; "pprint"; "quopri"; "random"; "re"; "shlex"; "shutil"; "stat"; "statistics"; "string"; "struct"; "subprocess"; "tempfile";
   "textwrap"; "time"; "tomllib"; "traceback"; "urllib"; "urllib.parse"; "xml"; "xml.etree"; "xml.etree.ElementTree"; "xml.etree.ElementPath" ]
 let with_library = [ "bz2"; "lzma"; "zlib"; "gzip"; "sqlite3"; "compression"; "compression.zstd" ]
-let all = alone @ with_library
+(* Those that need ints of any size (Stdmods): not there in a program whose int has a fixed one, --int 64 *)
+let too_large = [ "decimal"; "ipaddress"; "statistics" ]
+(* (whether the image that is being made is for such a program: Cli.Main) *)
+let for_fixed = ref false
+let alone () = if !Syntax.Int_mode.bigint && not !for_fixed then any_size else List.filter (fun m -> not (List.mem m too_large)) any_size
+let all = any_size @ with_library
 let has m = List.mem m all
 
 (* Those whose objects are the others': a program that shares one shares the rest with it, as a date of tomllib's would

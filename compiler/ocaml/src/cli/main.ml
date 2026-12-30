@@ -797,6 +797,11 @@ let () =
       if o.show_options then show_options o ~project file p;
       print_endline (file ^ ": ok")
     | "vm" ->
+      (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
+      if o.vm_module then begin
+        Semantic.Given_std.for_fixed := not !Syntax.Int_mode.bigint;
+        Syntax.Int_mode.set Syntax.Int_mode.Big
+      end;
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       if o.gc <> None && not o.vm_run then
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";

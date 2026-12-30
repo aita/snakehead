@@ -226,6 +226,12 @@ let handlers ~scope names (hs : A.handler list) =
 let no_derived (c : A.classdef) what loc =
   Diag.error loc "class %s: %s is not supported yet in a class that derives from one of a module imported while the program runs" c.cname what
 
+(* A default value that is evaluated twice where a class has a second form ([twin_of]) *)
+let rec does_nothing (e : A.expr) = match e.desc with
+  | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true
+  | A.Tuple xs -> List.for_all does_nothing xs
+  | _ -> false
+
 (* What @dataclass, [d], gives the class [c] that derives from [base]: the methods that dataclass() writes, which ask _snakehead_data as they
    run; and what gives the class, once it is made, its fields *)
 let data = "_snakehead_data"
@@ -259,7 +265,7 @@ let data_class ~at ?of_ (c : A.classdef) (base : A.expr) (d : A.expr) : A.classd
         let e desc = A.mk desc loc in
         let kind, given = match !value, !factory with
           (* (the class has the value; a second form, whose class has it and may not say it, evaluates again what does nothing) *)
-          | Some { desc = A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) | A.UnaryOp (_, { desc = A.Constant _; _ }) | A.Tuple []; _ } as v, _ when of_ <> None -> ("4", Option.get v)
+          | Some v, _ when of_ <> None && does_nothing v -> ("4", v)
           | Some _, _ -> ("1", e (A.Constant A.None_)) | None, Some f -> ("2", f) | None, None -> ("0", e (A.Constant A.None_)) in
         fields := e (A.Tuple [ text n loc; e (A.Constant (A.Int (string_of_int !opts))); e (A.Constant (A.Int kind)); given ]) :: !fields;
         match !value with Some v -> [ { s with s = A.Assign ([ t ], v) } ] | None -> []
@@ -443,7 +449,7 @@ let twin_of ~known (c : A.classdef) at =
     List.for_all (fun (d : A.expr) -> match d.desc with
         | A.Name ("property" | "staticmethod" | "classmethod" | "abstractmethod" | "override" | "final") | A.Attribute (_, ("setter" | "abstractmethod" | "override" | "final")) -> true
         | _ -> false) f.decorators
-    && not (List.exists (names_one bound) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) in
+    && List.for_all (fun e -> does_nothing e && not (names_one bound e)) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) in
   let data = List.exists (fun d -> last (match d.A.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators in
   if List.for_all plain c.bases && List.for_all decorator c.cdecorators
      && List.for_all (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> of_method f | A.ClassDef _ -> false | _ -> true) c.cbody then

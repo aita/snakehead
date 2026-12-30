@@ -128,7 +128,7 @@ let text (chosen : Settable.chosen list) =
   Buffer.contents b
 
 (* The names of the standard modules that a program gives from their image, and those that it refuses, as the runtime takes them *)
-let beside (project : Semantic.Project.t) = (Semantic.Given_std.alone, project.refuse)
+let beside (project : Semantic.Project.t) = (Semantic.Given_std.alone (), project.refuse)
 let check_refused (project : Semantic.Project.t) =
   List.iter (fun m ->
       if not (Semantic.Given_std.has m) || List.mem m Syntax.Loaded.compiled then

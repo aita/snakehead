@@ -225,6 +225,13 @@ inline Word wI(Int v) { return wraw(v.word()); }
 inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
+// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (--int 64), an OverflowError
+inline Word u64_word(std::uint64_t v)
+{
+    if (!SNAKEHEAD_BIGINT && v > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) [[unlikely]]
+        return snakehead::raise_kind(snakehead::FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int"), wI(Int(0));
+    return wI(Int::from_u64(v));
+}
 // the word of an int (a bool: 0 or 1) given as a machine integer
 inline Word wi(std::int64_t v) { return wI(Int(v)); }
 // A word that holds an int, traced where it is: a big int's word is an edge to its Big, which a
@@ -3437,7 +3444,7 @@ constexpr NativeEntry native_table[] = {
         const auto x = static_cast<std::int64_t>(iv(a[0]).low_bits());
         const auto y = shift ? iv(a[1]).clamped() : static_cast<std::int64_t>(iv(a[1]).low_bits());
         // a u64 (width 7): an int up to 2**64 - 1, a big one above 2**63 - 1
-        *r = (code & 15) == 7 ? wI(Int::from_u64(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y))))
+        *r = (code & 15) == 7 ? u64_word(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y)))
                               : wi(fixed_op(x, y, code)); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     // a for loop's step over a dict: its size as at the start (CPython's dictiter), the dict again
@@ -7615,7 +7622,7 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
         case 6: k = static_cast<std::uint32_t>(x); break;
         default: k = static_cast<std::int64_t>(x); break;
         }
-        w = width == 7 ? wI(Int::from_u64(x)) : wi(k);   // (a u64: an int up to 2**64 - 1)
+        w = width == 7 ? u64_word(x) : wi(k);   // (a u64: an int up to 2**64 - 1)
     } else if (width == 8) {
         const double x = w.f;
         const float f = static_cast<float>(x);

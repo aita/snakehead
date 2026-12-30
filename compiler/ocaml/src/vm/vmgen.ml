@@ -4873,7 +4873,7 @@ let emit_class (c : cls) =
         let o = f.fopts in
         u32 b (index_of name);
         Buffer.add_uint8 b ((if o.finit then 1 else 0) lor (if o.frepr then 2 else 0) lor (if o.fcompare then 4 else 0)
-                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0) lor (if f.fdefault <> None || o.ffactory <> None then 64 else 0));
+                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0) lor (if (in_loaded || !Semantic.Front.loads) && (f.fdefault <> None || o.ffactory <> None) then 64 else 0));
         let o = if in_loaded then { o with ftags = []; fmeta = [] } else o in
         u32 b (List.length o.ftags); List.iter (tag_value b f.floc) o.ftags;
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
