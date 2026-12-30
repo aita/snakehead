@@ -18517,6 +18517,31 @@ let () =
           error loc "a %s where a %s is expected: they are held apart, so the value is not passed on as it is: give it that type where it is made (name: %s = ...)"
             (ty_name e.ty) (ty_name target) (ty_name target) in
       match target, e.ty with
+      (* an iterator of dynamic code: a generator that walks it. (CPython takes any value, which a hint that says otherwise
+         would let be walked twice) *)
+      | (TIter TAny | TOptional (TIter TAny)), TAny ->
+        let e_ d = A.mk d l in
+        let call f xs = e_ (A.Call (a_name f l, xs, [])) and str s = e_ (A.Constant (A.Str s)) in
+        Some (bind_first ~always:true fs "settled" l e (fun x ->
+            let x = a_name (match x.e with Local v -> v.vname | _ -> assert false) l in
+            let none = e_ (A.Compare (x, [ A.Is ], [ e_ (A.Constant A.None_) ])) in
+            let other = e_ (A.UnaryOp (A.Not, call "hasattr" [ x; str "__next__" ])) in
+            let optional = target <> TIter TAny in
+            let test = if optional then e_ (A.BoolOp (A.And, [ e_ (A.UnaryOp (A.Not, none)); other ])) else other in
+            let text = e_ (A.BinOp (str ("expected " ^ ty_name target ^ ", got "), A.Add, e_ (A.Attribute (call "type" [ x ], "__name__")))) in
+            let parts = check_stmt fs (a_if test [ { A.s = A.Raise (Some (call "TypeError" [ text ]), None); sloc = l } ] [] l) in
+            let walk = e_ (A.GeneratorExp (v, gen v x)) in
+            let made = match check_expr fs walk with
+              | { e = Comp (made, _); _ } as c -> (
+                match List.rev made with
+                | { s = Assign (_, { e = Call (Builtin { bk = AnyBox; _ }, [ g ], _); _ }); _ } :: before ->
+                  let v = new_var (Hidden.part "settled_walk" l) (TIter TAny) in
+                  { c with e = Comp (List.rev (mk_stmt (Assign (v, expect_ty l ~target:(TIter TAny) g)) l :: before), v); ty = TIter TAny }
+                | _ -> error loc "internal error: a generator expression without its box")
+              | _ -> error loc "internal error: a generator expression without its box" in
+            let made = if optional then mk (IfExp (check_expr fs none, mk None_ target l, expect_ty l ~target made)) target l else made in
+            let v = new_var (Hidden.part "settled_iter" l) target in
+            mk (Comp (parts @ [ mk_stmt (Assign (v, made)) l ], v)) target l))
       | TList t, TList _ -> must_be_fresh (); Some (held (items t))
       | TTupleOf _, TTuple ts when not checked && not (dynamic_now ()) ->
         (* (a local's own items, read where it is) *)
