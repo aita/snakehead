@@ -22,6 +22,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
   So is one given to a `deque`, `defaultdict`, `Queue` or another object of the library that holds floats
   (`deque([1.0])`, then `append(2)`). In dynamic code such an object keeps the int, unless a hint says that it holds floats.
+  Of ints, `mean()`, `median()`, `variance()` and `pvariance()` of `statistics` give a float in typed code (`mean([1, 2, 3])` is
+  `2.0`), without a warning; in dynamic code the int that CPython gives.
 - A bool read as an int out of an `Any` (`isinstance(x, int)` holds for it) is a `TypeError`: test
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,

@@ -1140,7 +1140,13 @@ and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   List.iter (fun (x : A.arg) -> add (Var (id, x.name)) Top) (Option.to_list a.vararg);
   if star then List.iter (fun (p : A.arg) -> give id p.name Top) (ps @ a.kwonlyargs);
   reach id;
-  ret id
+  (* (the hint says a float, and dynamic code has another form of it, whose result takes the type of the data: the mean of
+     [1, 2, 3] is 2; Check.result_by_values) *)
+  if f.ext && f.u.std && f.u.py = "statistics" && List.mem f.name (Option.value (List.assoc_opt f.u.py Syntax.Twins.names) ~default:[]) then
+    (match pos, kw with
+     | [ x ], [] when not star && f.name <> "harmonic_mean" && (match items x with Of y -> S.for_all (fun a -> a = Float) y | Top -> false) -> ret id
+     | _ -> Top)
+  else ret id
 
 (* The dict that `**kwargs` of the function is: one for all of its calls *)
 and keywords (f : fn) =
