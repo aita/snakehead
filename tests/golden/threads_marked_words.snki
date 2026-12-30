@@ -1,0 +1,28 @@
+snakehead-interface 1
+module threads_marked_words (threads_marked_words.py)
+imports threading
+class Leaf: heap
+  field n: int
+  field text: str
+  field big: int
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+class Slot: heap
+  field leaf: Leaf | None
+  field next: Slot | None
+  field text: str
+  field big: int
+  field many: list[Leaf]
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+class Mixed: heap
+  field either: int | str
+  field leaf: Leaf
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+class World: heap
+  field slots: list[Slot]
+  field mixed: list[Mixed]
+  def __init__() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def check(leaf: Leaf | None) -> None: may raise ValueError, RecursionError; may allocate
+def move(w: World, me: int, rounds: int) -> None: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+cpp-interface 2b4bbfe0a0f4fc317ceec59f9ad50da6

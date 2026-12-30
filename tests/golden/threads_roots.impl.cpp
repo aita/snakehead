@@ -504,14 +504,14 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void Base::trace_fields(py::Tracer&) const {}
 

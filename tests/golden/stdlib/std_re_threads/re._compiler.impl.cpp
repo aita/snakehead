@@ -1750,8 +1750,9 @@ void Prefix_::trace_fields(py::Tracer& t) const
     py::trace(t, this->got_all);
 }
 
-const py::GcType Prefix_::gc_type{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
-        &Prefix_::descriptor};
+const py::GcType Prefix_::gc_type =
+        py::by_words(py::GcType{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
+        &Prefix_::descriptor});
 const py::Descriptor Prefix_::descriptor{"re._compiler._Prefix", nullptr, &Prefix_::gc_type,
         "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Prefix_>};

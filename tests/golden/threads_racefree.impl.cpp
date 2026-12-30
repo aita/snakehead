@@ -467,7 +467,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->names);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Account::trace_fields(py::Tracer& t) const
 {
@@ -476,7 +476,7 @@ void Account::trace_fields(py::Tracer& t) const
     py::trace(t, this->log);
 }
 
-SNK_CLASS_TABLES(Account, "Account", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Account, "Account", "__main__");
 
 void Channel::trace_fields(py::Tracer& t) const
 {
@@ -486,6 +486,6 @@ void Channel::trace_fields(py::Tracer& t) const
     py::trace(t, this->closed);
 }
 
-SNK_CLASS_TABLES(Channel, "Channel", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Channel, "Channel", "__main__");
 
 }  // namespace snk::threads_racefree

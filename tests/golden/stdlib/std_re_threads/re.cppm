@@ -234,8 +234,10 @@ template <class AnyStr> void Template_<AnyStr>::trace_fields(py::Tracer& t) cons
     py::trace(t, this->groups);
 }
 
-template <class AnyStr> const py::GcType Template_<AnyStr>::gc_type{sizeof(Template_<AnyStr>),
-        &py::trace_object<Template_<AnyStr>>, nullptr, false, 0, &Template_<AnyStr>::descriptor};
+template <class AnyStr> const py::GcType Template_<AnyStr>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(Template_<AnyStr>),
+        &snakehead::trace_object<Template_<AnyStr>>, nullptr, false, 0,
+        &Template_<AnyStr>::descriptor});
 template <class AnyStr> const py::Descriptor Template_<AnyStr>::descriptor{"re._Template", nullptr,
         &Template_<AnyStr>::gc_type, "re", py::type_id("re", "_Template"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Template_<AnyStr>>};

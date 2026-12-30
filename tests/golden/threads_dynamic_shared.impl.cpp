@@ -641,7 +641,7 @@ void Thing::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Thing, "Thing", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Thing, "Thing", "__main__");
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
         0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,

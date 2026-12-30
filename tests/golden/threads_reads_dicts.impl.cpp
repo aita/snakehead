@@ -525,7 +525,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Dicts::trace_fields(py::Tracer& t) const
 {
@@ -538,13 +538,13 @@ void Dicts::trace_fields(py::Tracer& t) const
     py::trace(t, this->by_pair);
 }
 
-SNK_CLASS_TABLES(Dicts, "Dicts", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Dicts, "Dicts", "__main__");
 
 void Random::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(Random, "Random", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Random, "Random", "__main__");
 
 }  // namespace snk::threads_reads_dicts

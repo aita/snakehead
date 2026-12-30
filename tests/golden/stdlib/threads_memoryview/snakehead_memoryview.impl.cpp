@@ -1503,8 +1503,9 @@ void Export::trace_fields(py::Tracer& t) const
     py::trace(t, this->readonly);
 }
 
-const py::GcType Export::gc_type{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
-        &Export::descriptor};
+const py::GcType Export::gc_type =
+        py::by_words(py::GcType{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
+        &Export::descriptor});
 const py::Descriptor Export::descriptor{"snakehead_memoryview.Export", nullptr, &Export::gc_type,
         "snakehead_memoryview", py::type_id("snakehead_memoryview", "Export"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Export>};

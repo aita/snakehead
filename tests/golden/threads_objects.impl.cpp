@@ -508,8 +508,8 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
-        &Point::descriptor};
+const py::GcType Point::gc_type = py::by_words(
+        py::GcType{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0, &Point::descriptor});
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
@@ -548,6 +548,6 @@ void Queue::trace_fields(py::Tracer& t) const
     py::trace(t, this->closed);
 }
 
-SNK_CLASS_TABLES(Queue, "Queue", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Queue, "Queue", "__main__");
 
 }  // namespace snk::threads_objects

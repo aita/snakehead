@@ -2915,8 +2915,9 @@ void Linker_::trace_fields(py::Tracer& t) const
     py::trace(t, this->refers);
 }
 
-const py::GcType Linker_::gc_type{sizeof(Linker_), &py::trace_object<Linker_>, nullptr, false, 0,
-        &Linker_::descriptor};
+const py::GcType Linker_::gc_type =
+        py::by_words(py::GcType{sizeof(Linker_), &py::trace_object<Linker_>, nullptr, false, 0,
+        &Linker_::descriptor});
 const py::Descriptor Linker_::descriptor{"re._engine._Linker", nullptr, &Linker_::gc_type,
         "re._engine", py::type_id("re._engine", "_Linker"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Linker_>};
@@ -2964,8 +2965,9 @@ void Repeat_::trace_fields(py::Tracer& t) const
     py::trace(t, this->last_ptr);
 }
 
-const py::GcType Repeat_::gc_type{sizeof(Repeat_), &py::trace_object<Repeat_>, nullptr, false, 0,
-        &Repeat_::descriptor};
+const py::GcType Repeat_::gc_type =
+        py::by_words(py::GcType{sizeof(Repeat_), &py::trace_object<Repeat_>, nullptr, false, 0,
+        &Repeat_::descriptor});
 const py::Descriptor Repeat_::descriptor{"re._engine._Repeat", nullptr, &Repeat_::gc_type,
         "re._engine", py::type_id("re._engine", "_Repeat"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Repeat_>};
@@ -2985,8 +2987,9 @@ void Frame_::trace_fields(py::Tracer& t) const
     py::trace(t, this->above);
 }
 
-const py::GcType Frame_::gc_type{sizeof(Frame_), &py::trace_object<Frame_>, nullptr, false, 0,
-        &Frame_::descriptor};
+const py::GcType Frame_::gc_type =
+        py::by_words(py::GcType{sizeof(Frame_), &py::trace_object<Frame_>, nullptr, false, 0,
+        &Frame_::descriptor});
 const py::Descriptor Frame_::descriptor{"re._engine._Frame", nullptr, &Frame_::gc_type,
         "re._engine", py::type_id("re._engine", "_Frame"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Frame_>};

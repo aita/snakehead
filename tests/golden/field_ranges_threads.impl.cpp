@@ -203,6 +203,6 @@ void Shared::trace_fields(py::Tracer& t) const
     py::trace(t, this->turns);
 }
 
-SNK_CLASS_TABLES(Shared, "Shared", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shared, "Shared", "__main__");
 
 }  // namespace snk::field_ranges_threads

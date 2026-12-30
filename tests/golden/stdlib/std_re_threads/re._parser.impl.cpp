@@ -3044,8 +3044,8 @@ void State::trace_fields(py::Tracer& t) const
     py::trace(t, this->grouprefpos);
 }
 
-const py::GcType State::gc_type{sizeof(State), &py::trace_object<State>, nullptr, false, 0,
-        &State::descriptor};
+const py::GcType State::gc_type = py::by_words(
+        py::GcType{sizeof(State), &py::trace_object<State>, nullptr, false, 0, &State::descriptor});
 const py::Descriptor State::descriptor{"re._parser.State", nullptr, &State::gc_type, "re._parser",
         py::type_id("re._parser", "State"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<State>};
@@ -3058,8 +3058,9 @@ void SubPattern::trace_fields(py::Tracer& t) const
     py::trace(t, this->hi);
 }
 
-const py::GcType SubPattern::gc_type{sizeof(SubPattern), &py::trace_object<SubPattern>, nullptr,
-        false, 0, &SubPattern::descriptor};
+const py::GcType SubPattern::gc_type =
+        py::by_words(py::GcType{sizeof(SubPattern), &py::trace_object<SubPattern>, nullptr, false,
+        0, &SubPattern::descriptor});
 const py::Descriptor SubPattern::descriptor{"re._parser.SubPattern", nullptr, &SubPattern::gc_type,
         "re._parser", py::type_id("re._parser", "SubPattern"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<SubPattern>};

@@ -228,7 +228,7 @@ void Note::trace_fields(py::Tracer& t) const
     py::trace(t, this->before);
 }
 
-SNK_CLASS_TABLES(Note, "Note", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Note, "Note", "__main__");
 
 void Board::trace_fields(py::Tracer& t) const
 {

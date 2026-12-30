@@ -187,6 +187,6 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(W, "W", "__main__");
 
 }  // namespace snk::threads_first_start_repr

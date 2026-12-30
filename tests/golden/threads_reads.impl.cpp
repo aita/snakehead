@@ -503,7 +503,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Lists::trace_fields(py::Tracer& t) const
 {
@@ -516,14 +516,14 @@ void Lists::trace_fields(py::Tracer& t) const
     py::trace(t, this->inner);
 }
 
-SNK_CLASS_TABLES(Lists, "Lists", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Lists, "Lists", "__main__");
 
 void Random::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(Random, "Random", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Random, "Random", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

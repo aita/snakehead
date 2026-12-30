@@ -485,7 +485,7 @@ void Own::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Own, "Own", "__main__");
 
 void OwnBelow::trace_fields(py::Tracer& t) const
 {
@@ -493,8 +493,9 @@ void OwnBelow::trace_fields(py::Tracer& t) const
     py::trace(t, this->more);
 }
 
-const py::GcType OwnBelow::gc_type{sizeof(OwnBelow), &py::trace_object<OwnBelow>,
-        Own::gc_type.finalize, false, 0, &OwnBelow::descriptor};
+const py::GcType OwnBelow::gc_type =
+        py::by_words(py::GcType{sizeof(OwnBelow), &py::trace_object<OwnBelow>,
+        Own::gc_type.finalize, false, 0, &OwnBelow::descriptor});
 const py::Descriptor OwnBelow::descriptor{"OwnBelow", &Own::descriptor, &OwnBelow::gc_type,
         "__main__", py::type_id("__main__", "OwnBelow"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<OwnBelow>, 1, py::ancestors<Own>};
@@ -505,8 +506,9 @@ void OwnData::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-const py::GcType OwnData::gc_type{sizeof(OwnData), &py::trace_object<OwnData>, nullptr, false, 0,
-        &OwnData::descriptor};
+const py::GcType OwnData::gc_type =
+        py::by_words(py::GcType{sizeof(OwnData), &py::trace_object<OwnData>, nullptr, false, 0,
+        &OwnData::descriptor});
 const py::Descriptor OwnData::descriptor{"OwnData", nullptr, &OwnData::gc_type, "__main__",
         py::type_id("__main__", "OwnData"), py::Kind::Class, 0, py::object_offset_of<OwnData>};
 
@@ -515,35 +517,35 @@ void Given::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Given, "Given", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Given, "Given", "__main__");
 
 void InField::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InField, "InField", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InField, "InField", "__main__");
 
 void Holds::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->field);
 }
 
-SNK_CLASS_TABLES(Holds, "Holds", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Holds, "Holds", "__main__");
 
 void InGlobal::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InGlobal, "InGlobal", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InGlobal, "InGlobal", "__main__");
 
 void Base::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Base, "Base", "__main__");
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -551,8 +553,9 @@ void Below::trace_fields(py::Tracer& t) const
     py::trace(t, this->inner);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type = py::by_words(
+        py::GcType{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize, false, 0,
+        &Below::descriptor});
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Base>};
@@ -562,35 +565,35 @@ void InBelow::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InBelow, "InBelow", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InBelow, "InBelow", "__main__");
 
 void Captured::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Captured, "Captured", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Captured, "Captured", "__main__");
 
 void Bound::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Bound, "Bound", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bound, "Bound", "__main__");
 
 void InBox::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InBox, "InBox", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InBox, "InBox", "__main__");
 
 void CapturedLater::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(CapturedLater, "CapturedLater", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(CapturedLater, "CapturedLater", "__main__");
 
 void Later::trace_fields(py::Tracer& t) const
 {
@@ -604,14 +607,14 @@ void MadeThere::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(MadeThere, "MadeThere", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(MadeThere, "MadeThere", "__main__");
 
 void RunsArgument::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(RunsArgument, "RunsArgument", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(RunsArgument, "RunsArgument", "__main__");
 
 void Runs::trace_fields(py::Tracer& t) const
 {

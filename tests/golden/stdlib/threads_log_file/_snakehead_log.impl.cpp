@@ -718,8 +718,9 @@ void Record::trace_fields(py::Tracer& t) const
     py::trace(t, this->span_id);
 }
 
-const py::GcType Record::gc_type{sizeof(Record), &py::trace_object<Record>, nullptr, false, 0,
-        &Record::descriptor};
+const py::GcType Record::gc_type =
+        py::by_words(py::GcType{sizeof(Record), &py::trace_object<Record>, nullptr, false, 0,
+        &Record::descriptor});
 const py::Descriptor Record::descriptor{"_snakehead_log.Record", nullptr, &Record::gc_type,
         "_snakehead_log", py::type_id("_snakehead_log", "Record"), py::Kind::Class, 0,
         py::object_offset_of<Record>};
@@ -742,8 +743,9 @@ void Planned_::trace_fields(py::Tracer& t) const
     py::trace(t, this->plan);
 }
 
-const py::GcType Planned_::gc_type{sizeof(Planned_), &py::trace_object<Planned_>, nullptr, false, 0,
-        &Planned_::descriptor};
+const py::GcType Planned_::gc_type =
+        py::by_words(py::GcType{sizeof(Planned_), &py::trace_object<Planned_>, nullptr, false, 0,
+        &Planned_::descriptor});
 const py::Descriptor Planned_::descriptor{"_snakehead_log._Planned", nullptr, &Planned_::gc_type,
         "_snakehead_log", py::type_id("_snakehead_log", "_Planned"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Planned_>};
@@ -766,8 +768,9 @@ void Logger::trace_fields(py::Tracer& t) const
     py::trace(t, this->_values);
 }
 
-const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
-        &Logger::descriptor};
+const py::GcType Logger::gc_type =
+        py::by_words(py::GcType{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
+        &Logger::descriptor});
 const py::Descriptor Logger::descriptor{"_snakehead_log.Logger", nullptr, &Logger::gc_type,
         "_snakehead_log", py::type_id("_snakehead_log", "Logger"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Logger>};

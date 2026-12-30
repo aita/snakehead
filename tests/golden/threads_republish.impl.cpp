@@ -463,7 +463,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->names);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Data::trace_fields(py::Tracer& t) const
 {
@@ -473,6 +473,6 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->round);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Data, "Data", "__main__");
 
 }  // namespace snk::threads_republish

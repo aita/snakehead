@@ -584,7 +584,7 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->word);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Item, "Item", "__main__");
 
 void Gate::trace_fields(py::Tracer& t) const
 {
@@ -593,7 +593,7 @@ void Gate::trace_fields(py::Tracer& t) const
     py::trace(t, this->inside);
 }
 
-SNK_CLASS_TABLES(Gate, "Gate", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Gate, "Gate", "__main__");
 
 void State::trace_fields(py::Tracer& t) const
 {
@@ -604,6 +604,6 @@ void State::trace_fields(py::Tracer& t) const
     py::trace(t, this->lock);
 }
 
-SNK_CLASS_TABLES(State, "State", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(State, "State", "__main__");
 
 }  // namespace snk::threads_loops

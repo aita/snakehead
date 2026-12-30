@@ -296,6 +296,10 @@ struct Type {
     /* Not null: called of an object of it once, by the thread that promotes it, before any other can reach it
      * (T7's store entry). A list's hides its length there. */
     void (*on_share)(Object *) noexcept = nullptr;
+    /* Each of its references is one word, which a store into a shared object writes with one atomic operation that also
+     * gives what was there, to be shaded while a cycle marks: so the shared cycle traces it with no lock, and
+     * two tracers at once do no harm. (Read for a type with `trace` and neither `trace_range` nor an own lock.) */
+    bool by_words = false;
 };
 
 /* The heap's layout. */

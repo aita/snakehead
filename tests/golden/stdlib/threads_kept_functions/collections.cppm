@@ -162,8 +162,9 @@ template <class T> void deque<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->_in_repr);
 }
 
-template <class T> const py::GcType deque<T>::gc_type{sizeof(deque<T>), &py::trace_object<deque<T>>,
-        nullptr, false, 0, &deque<T>::descriptor};
+template <class T> const py::GcType deque<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(deque<T>), &snakehead::trace_object<deque<T>>,
+        nullptr, false, 0, &deque<T>::descriptor});
 template <class T> const py::Descriptor deque<T>::descriptor{"collections.deque", nullptr,
         &deque<T>::gc_type, "collections", py::type_id("collections", "deque"), py::Kind::Class, 0,
         py::object_offset_of<deque<T>>};

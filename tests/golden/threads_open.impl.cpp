@@ -612,6 +612,6 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->done);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Data, "Data", "__main__");
 
 }  // namespace snk::threads_open

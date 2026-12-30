@@ -432,6 +432,6 @@ void Counter::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Counter, "Counter", "__main__");
 
 }  // namespace snk::threads_opt

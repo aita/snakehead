@@ -1102,7 +1102,7 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Cell, "Cell", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -1114,7 +1114,7 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->began);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void drain_closure_0::trace_fields(py::Tracer& t) const
 {

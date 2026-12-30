@@ -242,6 +242,13 @@
 #define SNK_CLASS_TABLES(C, name, module)                                                          \
     const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false,     \
                                        0, &C::descriptor};                                         \
+    SNK_CLASS_DESCRIPTOR_(C, name, module)
+// (one whose references are a word each: snakehead::by_words)
+#define SNK_CLASS_TABLES_BY_WORDS(C, name, module)                                                 \
+    const snakehead::GcType C::gc_type = snakehead::by_words(snakehead::GcType{                    \
+        sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0, &C::descriptor});               \
+    SNK_CLASS_DESCRIPTOR_(C, name, module)
+#define SNK_CLASS_DESCRIPTOR_(C, name, module)                                                     \
     const snakehead::Descriptor C::descriptor{name, nullptr, &C::gc_type, module,                  \
                                               snakehead::type_id(module, name),                    \
                                               snakehead::Kind::Class,                              \

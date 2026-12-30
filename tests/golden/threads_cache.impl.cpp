@@ -477,6 +477,6 @@ void Shape::trace_fields(py::Tracer& t) const
     py::trace(t, this->side);
 }
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shape, "Shape", "__main__");
 
 }  // namespace snk::threads_cache

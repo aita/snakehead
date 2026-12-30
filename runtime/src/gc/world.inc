@@ -454,6 +454,18 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
             continue;
         const Cell c = cell_of(o);
         Bits *b = bits_of(c.page);
+        if (type->by_words && type->trace_range == nullptr && !type->own_lock) {
+            /* (who shades it puts it on a stack once, so nobody asks whether it was traced) */
+            ctx.parent_unscanned = is_unscanned(o);
+            type->trace(o, t);
+            if (grey.chunks > own_most) {
+                lock_pool(s);
+                while (grey.chunks > 1)
+                    s.grey.take_chunk(grey);
+                unlock_pool(s);
+            }
+            continue;
+        }
         if (test_bit(b->traced, c))
             continue;
         std::atomic<LockWord> &lock = type->own_lock ? *detail::own_lock(o) : b->locks[c.index];

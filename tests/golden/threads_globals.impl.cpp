@@ -384,7 +384,7 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void _contextmanager_box::trace_fields(py::Tracer& t) const
 {

@@ -745,6 +745,10 @@ struct ListIter final : Iterator<T> {
     }
     void trace_fields(Tracer& t) const { trace(t, xs); }
 };
+#if defined(SNAKEHEAD_THREADS)
+// (what the compiler takes for one word: Lower.Decls.by_words)
+static_assert(detail::one_word<Int> && detail::one_word<str> && detail::one_word<list<Int>> && detail::one_word<dict<Int, Int>> && detail::one_word<Object*>);
+#endif
 template <class T>
 const GcType ListIter<T>::gc_type = heap_type<ListIter<T>>();
 template <class T>

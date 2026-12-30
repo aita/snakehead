@@ -2000,8 +2000,9 @@ void Environ::trace_fields(py::Tracer& t) const
     py::trace(t, this->_data);
 }
 
-const py::GcType Environ::gc_type{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
-        &Environ::descriptor};
+const py::GcType Environ::gc_type =
+        py::by_words(py::GcType{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
+        &Environ::descriptor});
 const py::Descriptor Environ::descriptor{"snakehead_osbase.Environ", nullptr, &Environ::gc_type,
         "snakehead_osbase", py::type_id("snakehead_osbase", "Environ"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Environ>};

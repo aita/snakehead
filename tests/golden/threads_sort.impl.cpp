@@ -459,7 +459,7 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->word);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Item, "Item", "__main__");
 
 void Shelf::trace_fields(py::Tracer& t) const
 {
@@ -467,7 +467,7 @@ void Shelf::trace_fields(py::Tracer& t) const
     py::trace(t, this->lists);
 }
 
-SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shelf, "Shelf", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

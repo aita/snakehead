@@ -485,7 +485,7 @@ void Lines::trace_fields(py::Tracer& t) const
     py::trace(t, this->lines);
 }
 
-SNK_CLASS_TABLES(Lines, "Lines", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Lines, "Lines", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

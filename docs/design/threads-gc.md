@@ -1108,7 +1108,7 @@ but a hundred are shared already, and the store that publishes the list looked e
 | on average | 13.0 | 36 | 26.5 |
 
 **What is left.** In the middle, the loop over the particles, which lie further apart than in a heap that only one thread uses, as the shared one gives cells back once in some 30 frames. On average, that cycle: it marks an object in
-about 80 ns, half of which are the two ends of the object's lock. An object whose fields that refer to something are all of one word would need none.
+about 80 ns, half of which are the two ends of the object's lock (section 20).
 
 **Tested:** `tests/cases/threads_republish.py`: lists of shared objects, new ones and None by turns, stored where another thread walks all that is below them; also with a whole collection at every safe point and freed cells poisoned. With new
 elements passed over as well each run fails.
@@ -1132,3 +1132,21 @@ asked for the length and the room again and again.
 | `for x in xs` over 1,000 ints, us | | | 1.39 | 0.80 |
 
 **Tested:** by the programs of sections 14 to 17. Without the count of either operation `tests/cases/threads_noted.py` fails in each run.
+
+## 20. An object traced with no lock
+
+**The question.** A tracer takes the lock of each object that it traces, so that it sees no change half done, and says afterwards that the object was traced: three atomic read-modify-writes, beside the one that marks what it
+finds.
+
+**Built.** An object whose references are a word each needs none of the three (`Type::by_words`, `Lower.Decls.by_words`). A store into such a field while a cycle marks is one exchange, which gives back what was there, to be shaded
+(`store_marking`); a tracer that reads the field before it or after it is right, and no other operation changes the object under its lock. An object comes onto a tracer's stack once, from who marked it, so nobody asks
+whether it was traced; were two at it, they would find the same.
+
+The compiler says so of a class whose fields, and those of the classes above it, are numbers, `str`, lists, dicts, objects of the program's classes or None, and values with no reference in them. Not of a class with a tuple or
+a union that may refer to something, nor of one below a host's class or an exception. Containers keep their locks.
+
+**Measured** (clang 18, `--release`, a second thread there): 3 million objects made and stored into a shared list of chains, 400,000 objects live: 375 ms for 418. `churn` on average 25.3 us a frame for 26.5; in the middle, where no cycle marks, the same.
+The half of section 18's 80 ns was a guess from samples and too high: most of what is left is waiting for the objects' memory.
+
+**Tested:** `runtime/tests/gc/test_gc_concurrent.cpp` makes half of its data objects such ones: 4,000 random interleavings miss none, and each barrier left out is found. `tests/cases/threads_marked_words.py` has four threads move references from object to
+object while cycles mark, under ThreadSanitizer and with a collection at every safe point as well; a barrier left out it does not find, that is the first one's.

@@ -557,15 +557,15 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 

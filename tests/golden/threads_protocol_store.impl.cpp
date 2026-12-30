@@ -227,7 +227,7 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->parts);
 }
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bag, "Bag", "__main__");
 
 void Rope::trace_fields(py::Tracer& t) const
 {
@@ -236,6 +236,6 @@ void Rope::trace_fields(py::Tracer& t) const
     py::trace(t, this->unit);
 }
 
-SNK_CLASS_TABLES(Rope, "Rope", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Rope, "Rope", "__main__");
 
 }  // namespace snk::threads_protocol_store

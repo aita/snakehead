@@ -468,7 +468,7 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Cell, "Cell", "__main__");
 
 void Data::trace_fields(py::Tracer& t) const
 {
@@ -479,6 +479,6 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->turn);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Data, "Data", "__main__");
 
 }  // namespace snk::threads_noted

@@ -586,7 +586,7 @@ void Pooled::trace_fields(py::Tracer& t) const
     py::trace(t, this->pool);
 }
 
-SNK_CLASS_TABLES(Pooled, "Pooled", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Pooled, "Pooled", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

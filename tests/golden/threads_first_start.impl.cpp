@@ -508,7 +508,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->more);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void counting::trace_fields(py::Tracer& t) const
 {

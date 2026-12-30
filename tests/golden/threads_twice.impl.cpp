@@ -924,8 +924,8 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
@@ -934,7 +934,7 @@ void Value::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(Value, "Value", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Value, "Value", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

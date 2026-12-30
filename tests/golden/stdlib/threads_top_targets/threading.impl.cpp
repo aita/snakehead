@@ -215,8 +215,8 @@ void Lock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_state);
 }
 
-const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
-        &Lock::descriptor};
+const py::GcType Lock::gc_type = py::by_words(
+        py::GcType{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0, &Lock::descriptor});
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lock>};

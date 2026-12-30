@@ -1584,6 +1584,13 @@ constexpr GcType never_shared(GcType type)
     type.on_share = &detail::shared_against_proof;
     return type;
 }
+// The type of a class each of whose references is one word of the object, stored whole (the compiler's Lower.Decls.by_words): the shared heap's
+// tracers take no lock of it.
+constexpr GcType by_words(GcType type)
+{
+    type.by_words = true;
+    return type;
+}
 template <class T>
 SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {

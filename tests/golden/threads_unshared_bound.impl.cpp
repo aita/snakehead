@@ -125,20 +125,20 @@ void Held::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Held, "Held", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Held, "Held", "__main__");
 
 void Bound::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
 }
 
-SNK_CLASS_TABLES(Bound, "Bound", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bound, "Bound", "__main__");
 
 void Own::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Own, "Own", "__main__");
 
 }  // namespace snk::threads_unshared_bound

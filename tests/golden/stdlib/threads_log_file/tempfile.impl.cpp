@@ -2150,8 +2150,9 @@ void TemporaryDirectory::trace_fields(py::Tracer& t) const
     py::trace(t, this->_doomed);
 }
 
-const py::GcType TemporaryDirectory::gc_type{sizeof(TemporaryDirectory),
-        &py::trace_object<TemporaryDirectory>, nullptr, false, 0, &TemporaryDirectory::descriptor};
+const py::GcType TemporaryDirectory::gc_type =
+        py::by_words(py::GcType{sizeof(TemporaryDirectory), &py::trace_object<TemporaryDirectory>,
+        nullptr, false, 0, &TemporaryDirectory::descriptor});
 const py::Descriptor TemporaryDirectory::descriptor{"tempfile.TemporaryDirectory", nullptr,
         &TemporaryDirectory::gc_type, "tempfile", py::type_id("tempfile", "TemporaryDirectory"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TemporaryDirectory>};

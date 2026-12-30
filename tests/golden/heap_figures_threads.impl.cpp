@@ -267,7 +267,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

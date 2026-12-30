@@ -2777,8 +2777,9 @@ void Pipes_::trace_fields(py::Tracer& t) const
     py::trace(t, this->pipes);
 }
 
-const py::GcType Pipes_::gc_type{sizeof(Pipes_), &py::trace_object<Pipes_>, nullptr, false, 0,
-        &Pipes_::descriptor};
+const py::GcType Pipes_::gc_type =
+        py::by_words(py::GcType{sizeof(Pipes_), &py::trace_object<Pipes_>, nullptr, false, 0,
+        &Pipes_::descriptor});
 const py::Descriptor Pipes_::descriptor{"subprocess._Pipes", nullptr, &Pipes_::gc_type,
         "subprocess", py::type_id("subprocess", "_Pipes"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Pipes_>};
@@ -2791,9 +2792,10 @@ void _snk_class_Popen_bytes::trace_fields(py::Tracer& t) const
     py::trace(t, this->stderr_);
 }
 
-const py::GcType _snk_class_Popen_bytes::gc_type{sizeof(_snk_class_Popen_bytes),
+const py::GcType _snk_class_Popen_bytes::gc_type =
+        py::by_words(py::GcType{sizeof(_snk_class_Popen_bytes),
         &py::trace_object<_snk_class_Popen_bytes>, Popen<bytes>::gc_type.finalize, false, 0,
-        &_snk_class_Popen_bytes::descriptor};
+        &_snk_class_Popen_bytes::descriptor});
 const py::Descriptor _snk_class_Popen_bytes::descriptor{"subprocess._snk_class_Popen_bytes",
         &Popen<bytes>::descriptor, &_snk_class_Popen_bytes::gc_type, "subprocess",
         py::type_id("subprocess", "_snk_class_Popen_bytes"), py::Kind::Class,
@@ -2808,9 +2810,10 @@ void _snk_class_Popen_str::trace_fields(py::Tracer& t) const
     py::trace(t, this->stderr_);
 }
 
-const py::GcType _snk_class_Popen_str::gc_type{sizeof(_snk_class_Popen_str),
+const py::GcType _snk_class_Popen_str::gc_type =
+        py::by_words(py::GcType{sizeof(_snk_class_Popen_str),
         &py::trace_object<_snk_class_Popen_str>, Popen<str>::gc_type.finalize, false, 0,
-        &_snk_class_Popen_str::descriptor};
+        &_snk_class_Popen_str::descriptor});
 const py::Descriptor _snk_class_Popen_str::descriptor{"subprocess._snk_class_Popen_str",
         &Popen<str>::descriptor, &_snk_class_Popen_str::gc_type, "subprocess",
         py::type_id("subprocess", "_snk_class_Popen_str"), py::Kind::Class,
