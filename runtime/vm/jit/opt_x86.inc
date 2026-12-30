@@ -209,7 +209,7 @@ struct X86 {
     }
     static bool nothing(V op)   // (no value of its own: a test, a store, or one that is read as what it tested)
     {
-        return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::stop || op == V::ste || op == V::stf
+        return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::cls || op == V::hasbit || op == V::exact || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::stop || op == V::ste || op == V::stf
                || op == V::stg || op == V::app;
     }
     void allocate()
@@ -714,6 +714,30 @@ struct X86 {
             leave_if(NEq, v.state);
             break;
         }
+        case V::cls: {
+            const int a = g(v.a, RCX);
+            mov(RAX, a);
+            shift(5, RAX, 48);
+            leave_if(NEq, v.state);
+            alu_i(CMP, a, 7);
+            leave_if(BE, v.state);
+            movi(RAX, v.imm);
+            rm(0, true, 0x3b, RAX, a, 0);
+            leave_if(NEq, v.state);
+            break;
+        }
+        case V::exact:
+            movi(RAX, std::int64_t{1} << 54);
+            alu(ADD, RAX, g(v.a, RCX));
+            movi(RCX, std::int64_t{1} << 55);
+            alu(CMP, RAX, RCX);
+            leave_if(Ab, v.state);
+            break;
+        case V::hasbit:
+            movi(RCX, v.imm);
+            test(g(v.a, RAX), RCX);
+            leave_if(E, v.state);
+            break;
         case V::idx:
             if (imm(v.a, &k) && k < 0) {
                 const int d = dst(id, RAX);
@@ -1079,6 +1103,11 @@ struct X86 {
                 jump(2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(cache.base + e.at)));
             } else {
                 movi(RAX, s.pc);
+                if (u.deepest != 0) {   // (the frames to make: kept with the loop)
+                    if (!s.frames.empty())
+                        made.push_back(std::make_unique<std::vector<Inlined>>(s.frames));
+                    movi(RDX, s.frames.empty() ? 0 : static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(made.back().get())));
+                }
                 jump(1, out);
                 any = true;
             }
@@ -1098,13 +1127,45 @@ struct X86 {
             bind(fine);
         }
         restore();
+        if (u.deepest != 0) {
+            const int none = label();
+            test(RDX, RDX);
+            jcc(E, 1, none);
+            byte(0x50);
+            mov(RDI, RDX);
+            byte(0xe8);
+            fixes.push_back({b.size(), 2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&make_frames)), 0});
+            d32(0);
+            byte(0x58);
+            bind(none);
+        }
         byte(0xc3);
+    }
+    std::vector<std::unique_ptr<std::vector<Inlined>>> made;
+    // no room for the frames that an exit may have to make: the round is the baseline's, which says so where it is due
+    void room_for_frames()
+    {
+        if (u.deepest == 0)
+            return;
+        const int no = label(), yes = label();
+        rm(0, true, 0x8d, RAX, RSI, static_cast<std::int64_t>((u.deepest - 1) * sizeof(Frame)));
+        rip(true, 0x3b, RAX, &frame_last, 0);
+        jcc(AE, 1, no);
+        rm(0, true, 0x8d, RAX, RDI, std::int64_t{u.top} * 8);
+        rip(true, 0x8d, RCX, regs + SNAKEHEAD_VM_REGISTERS, 0);
+        alu(CMP, RAX, RCX);
+        jcc(BE, 1, yes);
+        bind(no);
+        movi(RAX, u.loop->pc);
+        byte(0xc3);
+        bind(yes);
     }
 
     bool run()
     {
         intervals();
         allocate();
+        room_for_frames();
         for (const int r : saved) {
             if (r > 7)
                 byte(0x41);
@@ -1149,6 +1210,7 @@ struct X86 {
             return false;
         }
         taken(start, b.size());
+        u.loop->frames = std::move(made);
         u.loop->at = static_cast<std::uint32_t>(start);
         u.loop->size = static_cast<std::uint32_t>(b.size());
         u.loop->stores = stores ? 1 : 0;

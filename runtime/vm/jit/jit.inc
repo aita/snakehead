@@ -59,8 +59,17 @@ struct Cached {
 
 }  // namespace
 
+// A frame that an exit makes: of a function that the unit has in it
+struct Inlined {
+    const Func* fn;
+    std::uint32_t base;          // its registers, from the unit's
+    std::uint16_t ret;           // its caller's register for the result
+    ResumeMode mode;
+    std::uint32_t resume;        // where its caller goes on
+};
 // A loop's head and what the optimising tier made of it
 struct OptLoop : Loop {
+    std::vector<std::unique_ptr<std::vector<Inlined>>> frames;   // what its exits make
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     std::uint32_t asked = 0;          // how often the tier was asked
@@ -78,6 +87,8 @@ struct FnCode {
     std::vector<std::unique_ptr<CallCell>> call_cells;
     std::vector<std::unique_ptr<OptLoop>> loops;   // (opt.inc)
     std::unique_ptr<std::uint8_t[]> came;          // by pc: what came to a dynamic operation (stencils.cpp: RECORD)
+    std::map<std::uint32_t, const Cell*> cell_at;  // the cells, by pc
+    std::map<std::uint32_t, const CallCell*> call_at;
 };
 
 namespace {
@@ -1164,7 +1175,7 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 struct Opt {
     std::uint32_t after = 0;      // the second count's rounds; 0: the tier is off
     std::uint32_t fail = 0;       // a test of the tests: every so many guards (a power of two), one fails on purpose
-    bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false;
+    bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false, inlines = true;
     std::uint32_t guards = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;
@@ -1263,10 +1274,15 @@ struct Compiler {
     std::vector<std::unique_ptr<CallCell>> call_cells;
     std::vector<std::unique_ptr<OptLoop>> loops;
     std::unique_ptr<std::uint8_t[]> came;
+    std::map<std::uint32_t, const Cell*> cell_at;
+    std::map<std::uint32_t, const CallCell*> call_at;
+    std::uint32_t pc_now = 0;              // the instruction that new_cell() is asked for
     std::vector<std::uint8_t> head;        // by pc: a loop's (where the optimising tier is on)
     std::uint64_t new_cell()
     {
         cells.push_back(std::make_unique<Cell>());
+        if (opt.after != 0)
+            cell_at[pc_now] = cells.back().get();
         return reinterpret_cast<std::uint64_t>(cells.back().get());
     }
     std::uint64_t new_call_cell()
@@ -1274,6 +1290,8 @@ struct Compiler {
         call_cells.push_back(std::make_unique<CallCell>());
         for (const Target*& to : call_cells.back()->target)
             to = &no_target;
+        if (opt.after != 0)
+            call_at[pc_now] = call_cells.back().get();
         return reinterpret_cast<std::uint64_t>(call_cells.back().get());
     }
 
@@ -1976,6 +1994,7 @@ bool Compiler::run(FnCode* out)
             known.fill(false);
         }
         first[pc] = static_cast<int>(pieces.size());
+        pc_now = pc;
         entries[pc].t = static_cast<std::int16_t>(now.any_t());
         entries[pc].f = static_cast<std::int16_t>(now.any_f());
         if (head[pc] != 0) {
@@ -2124,6 +2143,8 @@ bool Compiler::run(FnCode* out)
     out->call_cells = std::move(call_cells);
     out->loops = std::move(loops);
     out->came = std::move(came);
+    out->cell_at = std::move(cell_at);
+    out->call_at = std::move(call_at);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
@@ -2230,9 +2251,11 @@ void free_retired()
             if (frames[i].fn == r.first)
                 return false;
         give_back(r.second->at, r.second->size);
-        for (const auto& l : r.second->loops)
+        for (const auto& l : r.second->loops) {
+            not_assumed(l.get());
             if (l->size != 0)
                 give_back(l->at, l->size);
+        }
         cache.freed++;
         delete r.second;
         return true;
@@ -2247,12 +2270,14 @@ void hides(const VClass* c)
     for (auto& [of, t] : targets)
         if (std::get<0>(of) == c)
             __atomic_store_n(&t.cls, nullptr, __ATOMIC_RELEASE);
+    assumed_no_more(&c->gctype);
 }
 
 void forget(const Func* f)
 {
     f->countdown = 1;
     f->met = false;
+    assumed_no_more(f);
     if (f->jit == nullptr)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));
@@ -2311,6 +2336,8 @@ void forgotten()
                 reset(f->jit);
     for (const auto& [f, code] : retired)   // (a frame may run it still)
         reset(code);
+    for (const auto& [what, loop] : assumed)   // (its cells are asked anew)
+        loop->code = nullptr, loop->left = opt.after;
     free_retired();
     if (cache.stats)
         snakehead::write_line(snakehead::Stream::err, "jit: " + std::to_string(cache.freed) + " functions' code freed, " + std::to_string(retired.size())

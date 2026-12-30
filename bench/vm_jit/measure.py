@@ -48,7 +48,8 @@ def main() -> int:
     rows: dict[str, dict[str, list[float]]] = {}
     programs = [(p, [a.scale] if p.stem in ("typed", "dyn") else args) for p, args in PROGRAMS]
     if a.opt:
-        programs += [(HERE / "loops.py", [a.scale]), (HERE / "loops_dyn.py", [a.scale])]
+        programs += [(HERE / "loops.py", [a.scale]), (HERE / "loops_dyn.py", [a.scale]),
+                     (HERE / "calls.py", [a.scale]), (HERE / "calls_dyn.py", [a.scale])]
     for src, args in programs:
         if a.only and src.stem not in a.only.split(","):
             continue

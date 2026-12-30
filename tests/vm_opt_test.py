@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The register VM's optimising tier for loops (an experiment: docs/design/opt-jit.md) on random programs: loops
-within loops over ints, floats, lists and Anys, whose values reach the limits (62 bits of an int, 48 of an Any's,
+within loops over ints, floats, lists, Anys and small functions and methods, whose values reach the limits (62 bits of an int, 48 of an Any's,
 nan, a zero divisor, an index out of range) and change their type on the way. Each is run interpreted, which is
 the reference, and with every loop compiled at once, late, and while tests fail on purpose.
 
@@ -12,23 +12,164 @@ import argparse
 import concurrent.futures
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODES = [("1", "1"), ("1", "1,fail=2"), ("1", "3,fail=8"), ("5", "20"), ("5", "20,fail=64"), ("1", "2,nohoist"), ("1", "2,norecord")]
+MODES = [("1", "1"), ("1", "1,fail=2"), ("1", "3,fail=8"), ("5", "20"), ("5", "20,fail=64"), ("1", "2,nohoist"), ("1", "2,norecord"), ("1", "2,nocalls")]
 INTS = ["0", "1", "-1", "2", "3", "7", "-5", "64", "1000", "2**31", "2**46", "2**47 - 1", "-(2**47)", "2**60", "2**62 - 1", "-(2**62)", "2**64"]
 FLOATS = ["0.0", "-0.0", "0.5", "-1.25", "3.0", "1e10", "1e300", "float('nan')", "float('inf')", "-1e-300"]
 
 
+# What only functions taken into a loop can get wrong: a traceback through them, the recursion limit, a method hidden
+# or a global changed between two runs of the loop, and objects made right after an exit inside one
+EDGES = {"typed": '''
+import traceback
+
+
+class Box:
+    def __init__(self, items: list[int], name: str) -> None:
+        self.items = items
+        self.name = name
+
+    def at(self, i: int) -> int:
+        return self.items[i]
+
+    def label(self, i: int) -> str:
+        v = self.at(i)
+        if v % 50 == 0:
+            return self.name + str(v)
+        return self.name
+
+
+def inner(b: Box, i: int) -> int:
+    got = b.at(i)
+    return got * 2
+
+
+def outer(b: Box, i: int) -> int:
+    return inner(b, i) + 1
+
+
+def walk(b: Box, n: int) -> int:
+    t = 0
+    for i in range(n):
+        t += outer(b, i)
+    return t
+
+
+def small(x: int) -> int:
+    return x + 1
+
+
+def deep(d: int) -> int:
+    t = 0
+    for i in range(40):
+        t = small(t)
+    if d == 0:
+        return t
+    return t + deep(d - 1)
+
+
+def kept(b: Box, n: int) -> int:
+    held: list[str] = []
+    size = 0
+    for i in range(n):
+        s = b.label(i)
+        size += i
+        held.append(s)
+    return size + len("".join(held))
+
+
+def main() -> None:
+    b = Box([k * 3 for k in range(500)], "box")
+    for n in (500, 501, 400, 777):
+        try:
+            print(walk(b, n))
+        except IndexError:
+            print(traceback.format_exc())
+    print(deep(100))
+    try:
+        print(deep(100000))
+    except RecursionError as e:
+        print("RecursionError", e)
+    print(deep(50), kept(b, 500), kept(b, 500))
+    b.items[250] = 2 ** 63
+    print(walk(b, 500))
+
+
+main()
+''', "dynamic": '''
+# snakehead: dynamic
+import traceback
+
+
+class P:
+    def __init__(self, n):
+        self.n = n
+        self.extra = None
+
+    def bump(self, k):
+        self.n = self.n + k
+        return self.n
+
+
+class Q:
+    def __init__(self):
+        self.n = 0.5
+
+    def bump(self, k):
+        self.n = self.n + k * 2
+        return self.n
+
+
+def run(o, n):
+    t = 0
+    for i in range(n):
+        t = t + o.bump(i)
+    return t
+
+
+def fails(o, xs):
+    t = 0
+    for x in xs:
+        t = t + o.bump(x)
+    return t
+
+
+def main():
+    held = {"p": P(1), "q": Q(), "s": "text"}
+    p = held["p"]
+    print(run(p, 300), run(p, 300))
+    p.bump = lambda k: 1000
+    print(run(p, 300))
+    p = P(3)
+    print(run(p, 300))
+    print(run(held["q"], 300), run(p, 50))
+    r = P(2 ** 47 - 100)
+    print(run(r, 300), r.n)
+    for xs in ([1, 2, 3] * 60, [1] * 90 + ["x"], [0.5] * 100 + [2] * 20):
+        try:
+            print(fails(Q(), xs))
+        except TypeError:
+            print(traceback.format_exc())
+
+
+main()
+'''}
+
+
 class Program:
-    def __init__(self, r: random.Random, dynamic: bool) -> None:
+    def __init__(self, r: random.Random, dynamic: bool, calls: bool) -> None:
+        self.with_calls = calls
         self.r = r
         self.dynamic = dynamic
         self.out: list[str] = []
         self.counters = 0
+        self.calls = False
 
     def line(self, depth: int, text: str) -> None:
         self.out.append("    " * depth + text)
@@ -40,6 +181,9 @@ class Program:
             return r.choice(["i0", "i1", "i2", "k", "len(ns)", str(r.choice([0, 1, 2, 3, 5, 8, 100, 1 << 20]))])
         k = r.randrange(12)
         a = self.int_(d - 1)
+        if self.calls and r.random() < 0.2:
+            b = self.int_(d - 1)
+            return r.choice([f"h0({a}, {b})", f"h1({a}, k)", f"o.put({a})", "o.get()", f"p.put({a})", f"o.both({a}, {b})"])
         if k < 3:
             return f"({a} + {self.int_(d - 1)})"
         if k < 5:
@@ -67,6 +211,8 @@ class Program:
             return r.choice(["x0", "x1", "x2", "0.5", "1.0", "-2.0", "1e-3"])
         k = r.randrange(9)
         a, b = self.float_(d - 1), self.float_(d - 1)
+        if self.calls and r.random() < 0.2:
+            return r.choice([f"g0({a}, {b})", f"g1({a}, k)", f"o.scale({a})", "o.x", "p.x"])
         if k < 5:
             return f"({a} {r.choice('+-*')} {b})"
         if k == 5:
@@ -140,6 +286,54 @@ class Program:
                 if r.random() < 0.6:
                     self.statement(depth + 1, 1)
 
+    # what the loops call: two functions of ints, two of floats, and a class
+    def helpers(self) -> None:
+        t = (lambda hint: "") if self.dynamic else (lambda hint: hint)
+        r = self.r
+
+        def body(ints: list[str], floats: list[str], result: str) -> None:
+            def e(d: int) -> str:
+                while True:
+                    text = self.int_(d) if result == "int" else self.float_(d)
+                    if not re.search(r"\b(ns|fs|bs|o|p)\b", text):
+                        return re.sub(r"\b(i\d|k|x\d)\b", lambda m: r.choice(floats if m.group(0)[0] == "x" else ints), text)
+            if r.random() < 0.6:
+                self.line(1 + self.at, f"if {r.choice(ints)} {r.choice(['<', '==', '>='])} {r.choice(['0', '3', '100'])}:")
+                self.line(2 + self.at, f"return {e(1)}")
+            self.line(1 + self.at, f"v = {e(2)}")
+            self.line(1 + self.at, f"return v {'+ 1' if result == 'int' else '* 0.5'}")
+        self.at = 0
+        for n in range(2):
+            self.line(0, f"def h{n}(a{t(': int')}, b{t(': int')}){t(' -> int')}:")
+            body(["a", "b"], ["1.0"], "int")
+            self.out += ["", ""]
+        for n in range(2):
+            second = "float" if n == 0 else "int"
+            self.line(0, f"def g{n}(a{t(': float')}, b{t(': ' + second)}){t(' -> float')}:")
+            if n == 0:
+                body(["7"], ["a", "b"], "float")
+            else:
+                self.line(1, "b = h0(b, 3) % 1000")
+                body(["b"], ["a"], "float")
+            self.out += ["", ""]
+        self.line(0, "class Obj:")
+        self.line(1, f"def __init__(self, n{t(': int')}, x{t(': float')}){t(' -> None')}:")
+        self.line(2, "self.n = n")
+        self.line(2, "self.x = x")
+        self.at = 1
+        self.line(1, f"def put(self, a{t(': int')}){t(' -> int')}:")
+        self.line(2, "old = self.n")
+        self.line(2, r.choice(["self.n = a", "self.n = self.n + a % 100", "self.n = (self.n * 31 + a) % 1000003"]))
+        self.line(2, r.choice(["return old", "return self.n", "return old - a"]))
+        self.line(1, f"def get(self){t(' -> int')}:")
+        self.line(2, "return self.n")
+        self.line(1, f"def both(self, a{t(': int')}, b{t(': int')}){t(' -> int')}:")
+        self.line(2, "return self.put(a) + h1(b, self.get())")
+        self.line(1, f"def scale(self, a{t(': float')}){t(' -> float')}:")
+        self.line(2, r.choice(["self.x = self.x * 0.5 + a", "self.x = a"]))
+        self.line(2, "return self.x / 3.0" if r.random() < 0.5 else "return a / self.x")
+        self.out += ["", ""]
+
     def function(self, name: str) -> None:
         hint = "" if self.dynamic else ": int, i1: int, x0: float, x1: float"
         self.line(0, f"def {name}(i0{hint}):" if hint else f"def {name}(i0, i1, x0, x1):")
@@ -151,11 +345,20 @@ class Program:
         self.line(1, "ns = [n * 3 for n in range(12)]")
         self.line(1, "fs = [n * 0.25 for n in range(12)]")
         self.line(1, "bs = [n % 3 == 0 for n in range(7)]")
+        if self.calls:
+            # (in dynamic code half of them from a dict of all sorts: nobody knows their class)
+            held = self.dynamic and self.r.random() < 0.5
+            self.line(1, "held = {'o': Obj(1, 0.5), 'p': Obj(2, 1.5), 's': 'x'}" if held else "o = Obj(1, 0.5)")
+            self.line(1, "o = held['o']" if held else "p = Obj(2, 1.5)")
+            if held:
+                self.line(1, "p = held['p']")
         self.line(1, "try:")
         self.loop(2, self.r.choice([0, 1, 1, 2]))
         self.line(1, "except (IndexError, ZeroDivisionError, OverflowError, ValueError, TypeError) as e:")
         self.line(2, "print(type(e).__name__, e)")
         # (a big int or a nan ends as itself; long ones are cut)
+        if self.calls:
+            self.line(1, "print(str(o.n)[:60], o.x, str(p.n)[:60], p.x)")
         self.line(1, "return ' '.join([str(i0 % 1000003), str(i1 % 1000003), str(i2 % 1000003), str(x0), str(x1), str(x2), str(k), str(sum(ns) % 1000003), str(fs[:14]), str(bs)])"
                   if not self.dynamic else "return ' '.join([str(v)[:60] for v in (i0, i1, i2, x0, x1, x2, k, ns[:14], fs[:14], bs)])")
         self.out += ["", ""]
@@ -163,6 +366,9 @@ class Program:
     def text(self) -> str:
         if self.dynamic:
             self.out.append("# snakehead: dynamic")
+        if self.with_calls:
+            self.helpers()
+            self.calls = True
         names = [f"f{n}" for n in range(6)]
         for n in names:
             self.function(n)
@@ -180,7 +386,7 @@ class Program:
 def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool) -> tuple[str, str]:
     r = random.Random(seed)
     src = tmp / f"loops_{seed}.py"
-    src.write_text(Program(r, seed % 2 == 1).text())
+    src.write_text(list(EDGES.values())[-1 - seed].strip() + "\n" if seed < 0 else Program(r, seed % 2 == 1, seed % 4 >= 2).text())
     image = src.with_suffix(".shbc")
     made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if made.returncode != 0:
@@ -217,10 +423,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as t, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         tmp = a.keep or Path(t)
         tmp.mkdir(parents=True, exist_ok=True)
-        seeds = range(a.first, a.first + a.seeds)
+        seeds = [*range(-len(EDGES), 0), *range(a.first, a.first + a.seeds)]   # (below 0: EDGES)
         for seed, (what, why) in zip(seeds, pool.map(lambda s: check(s, a.snakehead, a.shvm, tmp, a.lose), seeds)):
             count[what] = count.get(what, 0) + 1
-            if (what == "differs" and not a.lose) or (what == "refused" and count[what] == 1):
+            if (what == "differs" and not a.lose) or (what == "refused" and (seed < 0 or count[what] == 1)):
                 print(f"seed {seed}: {what}: {why}")
     print("vm_opt_test:", ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
     if a.lose:
