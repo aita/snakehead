@@ -30,159 +30,165 @@ g 32
 160 121 return reversed(self._snk_l)
 170 123 def __contains__(self, value):
 175 124 return value in self._snk_l
-184 126 def __getitem__(self, i):
-189 127 return self._snk_l[i]
-208 129 def __setitem__(self, i, value):
-213 130 self._snk_l[i] = value
-230 132 def __delitem__(self, i):
-235 133 del self._snk_l[i]
-253 135 def __eq__(self, other):
-258 136 items = _items(other)
-261 137 return NotImplemented if items is None else self._snk_l == items
-278 139 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
-282 140 items = _items(other)
-285 141 return NotImplemented if items is None else self._snk_l != items
-302 143 def __lt__(self, other):
-307 144 items = _items(other)
-310 145 return NotImplemented if items is None else self._snk_l < items
-327 147 def __le__(self, other):
-331 148 items = _items(other)
-334 149 return NotImplemented if items is None else self._snk_l <= items
-351 151 def __gt__(self, other):
-355 152 items = _items(other)
-358 153 return NotImplemented if items is None else self._snk_l > items
-375 155 def __ge__(self, other):
-379 156 items = _items(other)
-382 157 return NotImplemented if items is None else self._snk_l >= items
-399 159 def __add__(self, other):
-404 160 items = _items(other)
-406 161 if items is None:
-409 162 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-417 163 return self._snk_l + items
-426 165 def __radd__(self, other):
-430 166 items = _items(other)
-433 167 return NotImplemented if items is None else items + self._snk_l
-448 169 def __iadd__(self, other):
-453 170 _extend(self._snk_l, other)
-459 171 return self
-464 173 def __mul__(self, n):
-470 174 return self._snk_l * n
-480 176 def __rmul__(self, n):
-485 177 return self._snk_l * n
-495 179 def __imul__(self, n):
-500 180 self._snk_l[:] = self._snk_l * n
-511 181 return self
-517 183 def append(self, value, /):
-522 185 self._snk_l.append(value)
-529 187 def extend(self, iterable, /):
-534 189 _extend(self._snk_l, iterable)
-543 191 def insert(self, index, value, /):
-549 193 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
-554 194 items.insert(index, value)
-564 196 def pop(self, index=-1, /):
-570 201 items: Any = self._snk_l
-576 202 return items.pop(index)
-586 204 def remove(self, value, /):
-592 209 self._snk_l.remove(value)
-601 211 def clear(self):
-606 213 self._snk_l.clear()
-612 215 def index(self, value, /, *where):
-622 220 items: Any = self._snk_l
-627 221 return items.index(value, *where)
-637 223 def count(self, value, /):
-643 225 return self._snk_l.count(value)
-653 227 def sort(self, *, key=None, reverse=False):
-658 229 items: Any = self._snk_l
-663 230 items.sort(key=key, reverse=reverse)
-668 232 def reverse(self):
-673 234 self._snk_l.reverse()
-680 236 def copy(self):
-685 238 return self._snk_l[:]
-697 74 def _items(x):
-701 76 if isinstance(x, ListObject):
-703 77 return x._snk_l
-710 78 return x if type(x) is list else None
-717 84 def _extend(items: Any, iterable):
-724 85 items.extend(_given(iterable))
-732 88 def _given(x):
-736 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-737 90 items = _items(x)
-738 91 return x if items is None else items
-746 10 from _dyn_collections import DictBase
-749 0 
-753 81 _EMPTY = ()   # (what list() is given where nothing is)
-754 95 def __init__(self, iterable=_EMPTY, /):
-760 10 from _dyn_collections import DictBase
-g 830
-831 10 from _dyn_collections import DictBase
-g 835
-836 10 from _dyn_collections import DictBase
-g 838
-839 10 from _dyn_collections import DictBase
-g 841
-842 10 from _dyn_collections import DictBase
-g 844
-845 10 from _dyn_collections import DictBase
-g 847
-848 10 from _dyn_collections import DictBase
-g 850
-851 10 from _dyn_collections import DictBase
-g 853
-854 10 from _dyn_collections import DictBase
-g 856
-857 10 from _dyn_collections import DictBase
-g 859
-860 10 from _dyn_collections import DictBase
-g 862
-863 10 from _dyn_collections import DictBase
-g 865
-866 10 from _dyn_collections import DictBase
-g 868
-869 10 from _dyn_collections import DictBase
-g 871
-872 10 from _dyn_collections import DictBase
-g 874
-875 10 from _dyn_collections import DictBase
-g 877
-878 10 from _dyn_collections import DictBase
-g 880
-881 10 from _dyn_collections import DictBase
-g 883
-884 10 from _dyn_collections import DictBase
-g 886
-887 10 from _dyn_collections import DictBase
-g 889
-890 10 from _dyn_collections import DictBase
-g 892
-893 10 from _dyn_collections import DictBase
-g 895
-896 10 from _dyn_collections import DictBase
-g 898
-899 10 from _dyn_collections import DictBase
-g 901
-902 10 from _dyn_collections import DictBase
-g 904
-905 10 from _dyn_collections import DictBase
+184 127 def __getitem__(self, i):
+193 128 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+199 129 return i._snk_get(self._snk_l)
+210 130 return self._snk_l[i]
+229 132 def __setitem__(self, i, value):
+240 133 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+249 134 i._snk_set(self._snk_l, value)
+259 136 self._snk_l[i] = value
+277 138 def __delitem__(self, i):
+288 139 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+297 140 i._snk_del(self._snk_l)
+307 142 del self._snk_l[i]
+325 144 def __eq__(self, other):
+330 145 items = _items(other)
+333 146 return NotImplemented if items is None else self._snk_l == items
+350 148 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+354 149 items = _items(other)
+357 150 return NotImplemented if items is None else self._snk_l != items
+374 152 def __lt__(self, other):
+379 153 items = _items(other)
+382 154 return NotImplemented if items is None else self._snk_l < items
+399 156 def __le__(self, other):
+403 157 items = _items(other)
+406 158 return NotImplemented if items is None else self._snk_l <= items
+423 160 def __gt__(self, other):
+427 161 items = _items(other)
+430 162 return NotImplemented if items is None else self._snk_l > items
+447 164 def __ge__(self, other):
+451 165 items = _items(other)
+454 166 return NotImplemented if items is None else self._snk_l >= items
+471 168 def __add__(self, other):
+476 169 items = _items(other)
+478 170 if items is None:
+481 171 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+489 172 return self._snk_l + items
+498 174 def __radd__(self, other):
+502 175 items = _items(other)
+505 176 return NotImplemented if items is None else items + self._snk_l
+520 178 def __iadd__(self, other):
+525 179 _extend(self._snk_l, other)
+531 180 return self
+536 182 def __mul__(self, n):
+542 183 return self._snk_l * n
+552 185 def __rmul__(self, n):
+557 186 return self._snk_l * n
+567 188 def __imul__(self, n):
+572 189 self._snk_l[:] = self._snk_l * n
+583 190 return self
+589 192 def append(self, value, /):
+594 194 self._snk_l.append(value)
+601 196 def extend(self, iterable, /):
+606 198 _extend(self._snk_l, iterable)
+615 200 def insert(self, index, value, /):
+621 202 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+626 203 items.insert(index, value)
+636 205 def pop(self, index=-1, /):
+642 210 items: Any = self._snk_l
+648 211 return items.pop(index)
+658 213 def remove(self, value, /):
+664 218 self._snk_l.remove(value)
+673 220 def clear(self):
+678 222 self._snk_l.clear()
+684 224 def index(self, value, /, *where):
+694 229 items: Any = self._snk_l
+699 230 return items.index(value, *where)
+709 232 def count(self, value, /):
+715 234 return self._snk_l.count(value)
+725 236 def sort(self, *, key=None, reverse=False):
+730 238 items: Any = self._snk_l
+735 239 items.sort(key=key, reverse=reverse)
+740 241 def reverse(self):
+745 243 self._snk_l.reverse()
+752 245 def copy(self):
+757 247 return self._snk_l[:]
+769 74 def _items(x):
+773 76 if isinstance(x, ListObject):
+775 77 return x._snk_l
+782 78 return x if type(x) is list else None
+789 84 def _extend(items: Any, iterable):
+796 85 items.extend(_given(iterable))
+804 88 def _given(x):
+808 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+809 90 items = _items(x)
+810 91 return x if items is None else items
+818 10 from _dyn_collections import DictBase
+821 0 
+825 81 _EMPTY = ()   # (what list() is given where nothing is)
+826 95 def __init__(self, iterable=_EMPTY, /):
+832 10 from _dyn_collections import DictBase
+g 902
+903 10 from _dyn_collections import DictBase
 g 907
 908 10 from _dyn_collections import DictBase
 g 910
 911 10 from _dyn_collections import DictBase
 g 913
 914 10 from _dyn_collections import DictBase
-g 918
-919 10 from _dyn_collections import DictBase
-g 921
-922 10 from _dyn_collections import DictBase
-g 924
-925 10 from _dyn_collections import DictBase
+g 916
+917 10 from _dyn_collections import DictBase
+g 919
+920 10 from _dyn_collections import DictBase
+g 922
+923 10 from _dyn_collections import DictBase
+g 925
+926 10 from _dyn_collections import DictBase
 g 928
 929 10 from _dyn_collections import DictBase
 g 931
 932 10 from _dyn_collections import DictBase
+g 934
+935 10 from _dyn_collections import DictBase
 g 937
 938 10 from _dyn_collections import DictBase
 g 940
 941 10 from _dyn_collections import DictBase
+g 943
+944 10 from _dyn_collections import DictBase
+g 946
+947 10 from _dyn_collections import DictBase
+g 949
+950 10 from _dyn_collections import DictBase
+g 952
+953 10 from _dyn_collections import DictBase
+g 955
+956 10 from _dyn_collections import DictBase
+g 958
+959 10 from _dyn_collections import DictBase
+g 961
+962 10 from _dyn_collections import DictBase
+g 964
+965 10 from _dyn_collections import DictBase
+g 967
+968 10 from _dyn_collections import DictBase
+g 970
+971 10 from _dyn_collections import DictBase
+g 973
+974 10 from _dyn_collections import DictBase
+g 976
+977 10 from _dyn_collections import DictBase
+g 979
+980 10 from _dyn_collections import DictBase
+g 982
+983 10 from _dyn_collections import DictBase
+g 985
+986 10 from _dyn_collections import DictBase
+g 990
+991 10 from _dyn_collections import DictBase
+g 993
+994 10 from _dyn_collections import DictBase
+g 996
+997 10 from _dyn_collections import DictBase
+g 1000
+1001 10 from _dyn_collections import DictBase
+g 1003
+1004 10 from _dyn_collections import DictBase
+g 1009
+1010 10 from _dyn_collections import DictBase
+g 1012
+1013 10 from _dyn_collections import DictBase
 file dynamic_below_list_direct.cppm dynamic_below_list_direct.py
 27 6 class Quiet(list):
 38 14 class Node:

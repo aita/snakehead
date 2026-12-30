@@ -1272,6 +1272,7 @@ let decorated_methods (body : A.stmt list) =
             let whose = Printf.sprintf "%s_%s%s_snk_as_%s" file (word c.cname) (if nth = 0 then "" else string_of_int nth) f.fname in
             let plain = plain_method ^ whose and make = "_snk_function_" ^ whose in
             Ctxmgr.name_source plain b.sloc.line f.fname;
+            Ctxmgr.name_source make (st 0 A.Pass).sloc.line (Syntax.Made.of_class ^ Syntax.Nested.own_name c.cname);
             let arg name = { A.name; annotation = None; aloc = l } in
             let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
             let call = e 1 (A.Call (e 1 (A.Attribute (e 1 (A.Name c.cname), plain)), [ e 1 (A.Name "self"); e 2 (A.Starred (e 2 (A.Name "a"))) ],
