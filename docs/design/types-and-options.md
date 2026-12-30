@@ -409,7 +409,27 @@ The project file states three kinds of thing, one call each, and the command lin
 - **trust-hints.md, 5**: "fewer types in dev than in release: what is tested would not be what ships" is not proposed there. With P3 what ships gives the same results; what differs is speed, which a
   release build is measured for anyway.
 - **docs/build.md, the cache, and SPEC.md 3.5**: `snakehead.hints` is one of a build's inputs. It goes (5.2).
-- **check-cache.md** was not read. Two things that it should hold to, or say why not: findings are stored before levels are applied (P9), and no key has an option of diagnostics in it.
+- **check-cache.md**: 11.8.
+
+### 11.8 Held against check-cache.md (`claude/05-check-cache`, `c620b960`)
+
+Read after the above was written. It is the mechanism under this section, and where the two say the same thing it is the one to follow: what is kept ends at the checked tree (its H2), with no toolchain and no
+profile in it; findings are kept with their tags whether shown or not, so that no option of diagnostics is in a key; for dev a unit's C++ is made once, open, for a toolchain, and for release with the program
+whole; the standard library is shipped checked. "What is specialised for speed may differ between dev and release, what is specialised for meaning may not" (its section 6) is P11.
+
+Where they differ:
+
+| check-cache.md | Here | |
+|---|---|---|
+| the key has `dynamic`, `ignore-hints`, open containers and `snakehead.hints` (its section 4) | those are gone; the key has the module's `mode`, `int=`, threads | follows from section 13 |
+| the key has "whether the program loads modules"; its section 12 fears a configuration of its own for programs with dynamic code | a unit built beforehand is always open (11.4), and a module's mode is its own, not the program's | to be held against its step 1: whether the library's text can be one for all programs |
+| "the usual configurations are two", some 30 MB shipped | 13.6 asks for the library's modules **in both modes**, for a REPL in `cpython`: four, or the library is left out of 13.6's rule | **a cost that 13.6 did not state**; question 9 of 13.9 |
+| the rule stays that "what a program means may depend on where its units' borders are"; an unhinted public function is instances and a template (H1), an unhinted public class an obligation (its section 6) | 13.7 proposes that what a static unit shows is written, and a `cpython` unit shows boxes: no meaning depends on a border, and those two rows are not needed | the owner's, 13.9 question 5 |
+| a package of a third party comes as source alone: a checked tree from outside is not read until there is a verifier for it, and no file is read across versions of the compiler | 11.5 offered a built library as a product, without source | **check-cache.md is right**: 11.5's built form is for what this compiler wrote on this machine, and for what is shipped with it, until the verifier exists. Section 9's question 10 waits for that |
+| a plug-in is compiled against `app.exports`, the shapes of the registered modules; the image carries **the digest of each name it uses**, so that a program that only adds names still takes old plug-ins | section 6 and 13.5 said "the digest of the interface" | check-cache.md's is the better form; taken |
+| a plug-in's code "stays dynamic code" at first | a plug-in is built in the mode its author names (13.4) | the first is a step on the way to the second |
+| an image has no tree | 13.6 has an image carry its tree for the REPL: that is its **H1** (names resolved, not yet checked), which does not depend on the mode | to be added to ir-layers.md's form if 13.6 is taken |
+| 49 modules of the standard library are dynamic code, and 1,359 of their 1,809 functions have no hint (**measured** there) | 13.5 said the library is written in the static mode | **wrong here, and mended in 13.5** |
 
 ## 12. The questions of `claude/05-loading`, answered by the model
 
@@ -504,8 +524,11 @@ One rule: **a static module's hints are tested where a value enters from a place
   container that is to take anything is written `list[Any]`, and static code narrows what it reads from it. Open containers, `--open-exports` and the module that changes its kind are not needed.
 - Containers are shared and never copied. One made by static code refuses, at the store, a value that a `cpython` module or a plug-in gives it and that does not fit. One made by `cpython` code and given to a
   static `list[int]` is tested there, item by item, and refuses misfits from then on (section 6).
-- The standard library is written in the static mode. A `cpython` program therefore meets a `TypeError` of a hint only where it gives the library a value that the library's hint refuses. Each place where
-  CPython's own function takes more than ours is a fault of the library's hint, to be mended there.
+- **A call from static code into a `cpython` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it is
+  an `Any`, which static code narrows.
+- The standard library is of both kinds: its typed modules are static, and 49 of its modules are dynamic code today, most of their functions without hints (check-cache.md, 6), which makes them `cpython`
+  modules. So a static program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand cannot have). And a
+  `cpython` program meets a `TypeError` of a hint where it gives a static module of the library a value that its hint refuses; each place where CPython's own function takes more is a fault of that hint.
 
 ### 13.6 The REPL: what it loads runs in its mode
 
@@ -536,7 +559,7 @@ Line 7: whichever mode an image was built in, in the REPL it behaves as the inte
 | `cpython` | static | checked as a static program | it passes: it runs as static code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail. A text written for `cpython` that gives a name two types is no static program, and no mechanism makes it one |
 | either, **without its tree** (a firmware's bundle, an image made with the tree left out) | the other mode | an `ImportError` that says the image was built for the other mode and has no tree | |
 
-- The standard library is there in both modes, made when Snakehead is; a REPL in `cpython` has the library's `cpython` form, so that line 7 holds for it too.
+- The standard library: 13.9, question 9. Proposed is that its modules keep their mode in the REPL too, as part of the interpreter; the other way it is shipped twice.
 - State is never carried over: the choice is made when a module is first imported, so no object of one form meets code of the other.
 - A program compiled to C++ that holds the VM to load modules (loading.md, 10) is no REPL: its images keep their mode.
 - `repl --typed` is `repl --mode=static`.
@@ -575,6 +598,8 @@ Settled by the owner's lines: section 9's questions 1, 2, 3, 4 and 6 (1 as 13.3 
 6. **The names**: `mode`, `static`, `cpython`.
 7. **Integer literals** (13.10): that a name **without a hint** which floats are also written to is a float (`total = 0`, then `total += price`), where today it is an error that says to write `0.0`; and that an
    int literal too large to be a float exactly fails the build.
+9. **The standard library and 13.6**: shipped in both modes, so that a REPL in `cpython` has no static module in it (twice the size, 11.8), or the library's static modules stay static there, as built-in
+   functions are what they are. Proposed: the second; the library is the implementation's.
 8. Section 9's 5 (a loaded module is compiled against the program's interface), 7 (`snakehead.hints` goes), 8 (fixed widths), 9 (no copies of containers) and 10 to 13 (libraries and the build) stay open as they were.
 
 ### 13.10 Numbers in the static mode: integer literals take the type of their place
