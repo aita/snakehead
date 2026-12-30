@@ -9171,8 +9171,9 @@ struct PairView : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any a, b, pair;
-    std::int64_t at = 0, size = 0, a_from = 0, b_from = 0;
-    bool views = true;   // the program's own lists, not copies
+    std::int64_t at = 0, size = 0, a_from = 0, b_from = 0;   // (size: of the slices, those of the two that are)
+    bool a_live = false, b_live = false;   // no slice: the list as it is at each step
+    bool views = true;   // slices of the program's own lists, not copies
     void trace_fields(Tracer& t) const { trace(t, a); trace(t, b); trace(t, pair); }
 };
 const GcType PairView::gc_type = heap_type<PairView>();
@@ -9194,16 +9195,18 @@ Any before_own_code(const Any& key)
         return key;
     if (v->views) {
         const auto part = [&](const Any& s, std::int64_t from) { return list_any(list_of(s).slice(Bound(Int(from)), Bound(Int(from + v->size)), Int(1))); };
-        v->a = stored(v, part(v->a, v->a_from));
-        v->b = stored(v, part(v->b, v->b_from));
-        v->a_from = v->b_from = 0;
+        if (!v->a_live)
+            v->a = stored(v, part(v->a, v->a_from)), v->a_from = 0;
+        if (!v->b_live)
+            v->b = stored(v, part(v->b, v->b_from)), v->b_from = 0;
         v->views = false;
     }
     return tuple_any(list<Any>{view_item(key, 0), view_item(key, 1)});
 }
 bool step_pair(PairView* v, Any& out)
 {
-    if (v->at >= v->size) {
+    const auto length = [](const Any& s) { return static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(s.object_unchecked())->items.size()); };
+    if (v->at >= v->size || (v->a_live && v->at >= length(v->a)) || (v->b_live && v->at >= length(v->b))) {
         v->a = v->b = Any();
         auto& items = static_cast<ListObject<Any>*>(v->pair.object_unchecked())->items;
         items.in_place(0) = items.in_place(1) = Any();
@@ -9248,8 +9251,10 @@ Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
         v->b = stored(v, b);
         v->at = 0;
         v->views = true;
-        const std::int64_t n = part(a, a_from, a_to, v->a_from);
-        v->size = std::min(n, part(b, b_from, b_to, v->b_from));
+        v->a_live = a_from.is_none() && a_to.is_none();
+        v->b_live = b_from.is_none() && b_to.is_none();
+        const std::int64_t n = part(a, a_from, a_to, v->a_from), m = part(b, b_from, b_to, v->b_from);
+        v->size = std::min(v->a_live ? INT64_MAX : n, v->b_live ? INT64_MAX : m);
         Loop l;
         l.of_ = Loop::Of::pairs;
         l.over_ = Any::of_object(&PairView::descriptor, v);

@@ -2828,7 +2828,7 @@ private:
     Of of_ = Of::nothing;
 };
 Loop loop(Any v);
-// for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out), of a loop that looks at each pair and gives it to aug_item()
+// for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out; both: the sequence itself, no slice of it), of a loop that looks at each pair and gives it to aug_item()
 // alone: the pair is one again and again, and lists are read where they are, until code of the program's is about to run (before_own_code)
 Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
 SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }

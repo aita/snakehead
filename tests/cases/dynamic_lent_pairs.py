@@ -71,6 +71,32 @@ def same(items):
     return d, items
 
 
+def live(items, d):
+    for pair in zip(items, items[:]):
+        d[pair] += 1
+    for other in zip(items, items):
+        d[other] += 1
+    return d, items
+
+
+class Grows(dict):
+    def __missing__(self, key):
+        if len(self.list_) < 9:
+            self.list_.append(len(self.list_))
+        return 0
+
+
+def growing(items):
+    d = [Grows(), None][0]
+    d.list_ = items
+    for pair in zip(items, items):
+        d[pair] += 1
+    n = len(d)
+    for other in zip(items[1:], items):
+        d[other] += 1
+    return n, dict(d), items
+
+
 def known(a, b, c):
     n = {}
     for x in a:
@@ -105,6 +131,8 @@ attempt(count, [3])
 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
 attempt(odd, [1, 2, 3, 1, 2])
 attempt(same, [])
+attempt(live, [1, 2, 3], collections.defaultdict(int))
+attempt(growing, [0])
 attempt(known, [1, 1, 1], [1, 1, 1], 0)
 attempt(known, [1, 1, 1], [1, 1, 2], -5)
 attempt(known, "aaa", "aaa", 1)
