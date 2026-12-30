@@ -15416,7 +15416,10 @@ and nested_generator fs loc (f : A.funcdef) =
       match owner fs with
       | None -> error loc "%s is a comprehension's variable: a nested generator sharing it is not supported yet" v.vname
       | Some s ->
-        let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
+        (* (less dynamic code's own declaration, which gives no value: Dynamic.local_declaration) *)
+        let given = List.filter (fun (d : A.stmt) -> match d.s with
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some { desc = A.Name u; _ }, _) -> not (n = v.vname && u = Dynamic.unbound_name) | _ -> true) s.body_ast in
+        let n = W.assignments given v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         if n > 1 || v.boxed then
           error loc "%s is assigned again: a nested generator sharing it is not supported yet (copy it into a local first)" v.vname)
     inner.captures;
@@ -15434,6 +15437,8 @@ and nested_generator fs loc (f : A.funcdef) =
              @ List.map (fun p -> mk (Local p.pvar) p.pty loc) params in
   let call = mk (Call (Func lifted, args, List.init (List.length args) Fun.id)) fsig.ret loc in
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
+  (* (given one value, as was seen above: the closure and the generator, whose parameters are the same variables, take it) *)
+  List.iter (fun (v : var) -> v.boxed <- false) inner.captures;
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
 (* `yield from g` of a value of dynamic code, any iterable: a generator of dynamic code runs inside this one, as a typed one

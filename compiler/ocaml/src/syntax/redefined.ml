@@ -18,23 +18,7 @@
 module A = Ast
 module W = Ast_walk
 
-(* A name, or a text with names in it, as the program wrote it *)
-let written_name s =
-  if not (String.contains s '$') then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
-    let rec go i =
-      if i < n then
-        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
-          let j = ref (i + 1) in
-          while digit !j do incr j done;
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
+let written_name = Made.written_name
 
 let defines (s : A.stmt) = match s.s with
   | A.FunctionDef f when not (List.exists Overloads.is_overload f.decorators) -> Some f.fname

@@ -443,7 +443,8 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
   (* (at the REPL's prompt a later chunk's class may override any: a call looks a plain method up by its
      name, and the others give an Any for it) *)
   let more = (Hashtbl.mem gives_more (!path, Anys.at at) || (!Class_consts.open_ended && not looked_up && not (returns_value f.body)))
-             && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false) in
+             && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false)
+             || Hashtbl.mem Class_consts.without_end (!path, Anys.at at) in
   let returns = match f.returns with
     | Some r when not more -> Some r
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
@@ -1904,6 +1905,8 @@ let class_attrs (body : A.stmt list) =
               when String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n && n <> "__doc__" ->
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when Hashtbl.mem Class_consts.stored_hinted n && c.cdecorators = [] && Syntax.Nested.kind c = None ->
+              Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
         let rest = slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in

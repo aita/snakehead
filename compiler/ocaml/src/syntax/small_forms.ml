@@ -83,7 +83,69 @@ let no_hash (c : A.classdef) (s : A.stmt) = match s.s with
                                  body = [ { s with s = A.Raise (Some (e (A.Call (e (A.Name "TypeError"), [ e (A.Constant (A.Str text)) ], []))), None) } ] } }
   | _ -> s
 
+(* @staticmethod (or @classmethod) over a decorator of the program's: the decorated function is the module's, before the class, and the
+   method calls it. Not one with a default that the class's body computes *)
+let known = [ "property"; "abstractmethod"; "override"; "final"; "overload"; "cache"; "lru_cache"; "cached_property"; "contextmanager";
+              "asynccontextmanager"; "no_type_check"; "deprecated"; "noraise"; "noalloc"; "setter"; "getter"; "deleter"; "staticmethod"; "classmethod" ]
+let decorated_static (c : A.classdef) : A.stmt list * A.stmt list =
+  let name_of (d : A.expr) = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with A.Name n | A.Attribute (_, n) -> n | _ -> "" in
+  let inside = W.assigned_names c.cbody in
+  let reads_class (e : A.expr) = W.exists_expr (fun (x : A.expr) -> match x.desc with
+      | A.Name n -> Hashtbl.mem inside n || List.exists (fun s -> W.def_name s = Some n) c.cbody | _ -> false) e in
+  let made = ref [] in
+  let body = List.map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef ({ decorators = ({ desc = A.Name ("staticmethod" | "classmethod" as kind); _ } as first) :: (_ :: _ as ds); is_async = false; _ } as f)
+        when not (List.exists (fun d -> List.mem (name_of d) known || reads_class d) ds)
+             && not (List.exists reads_class (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) ->
+        (* (numbered above Redefined's: a program sees the name as it is written) *)
+        let hidden = Printf.sprintf "%s$%d" f.fname (100_000 + s.sloc.line) in
+        Hashtbl.replace Diag.shown_names hidden f.fname;
+        made := { s with s = A.FunctionDef { f with fname = hidden; decorators = ds } } :: !made;
+        let at = { first.loc with col = first.loc.col + 1 } in
+        let e d = A.mk d at in
+        let arg n = { A.name = n; annotation = None; aloc = at } in
+        let own = if kind = "classmethod" then [ "cls" ] else [] in
+        { A.sloc = at;
+          s = A.FunctionDef { f with decorators = [ first ]; returns = None; type_params = [];
+                                     fargs = { posonlyargs = []; args = List.map arg own; vararg = Some (arg "a"); kwonlyargs = []; kw_defaults = []; kwarg = Some (arg "k"); defaults = [] };
+                                     body = [ { A.sloc = at; s = A.Return (Some (e (A.Call (e (A.Name hidden),
+                                                                                            List.map (fun n -> e (A.Name n)) own @ [ e (A.Starred (e (A.Name "a"))) ],
+                                                                                            [ { A.arg = None; value = e (A.Name "k"); kloc = at } ])))) } ] } }
+      | _ -> s) c.cbody in
+  (List.rev !made, body)
+
+(* for o.x in xs, for d[k], v in xs, with a as o.x: the value has a name first *)
+let rec plain_targets (s : A.stmt) : A.stmt =
+  let rec plain (t : A.expr) = match t.desc with
+    | A.Name _ -> true
+    | A.Tuple xs | A.List xs -> List.for_all plain xs
+    | A.Starred x -> plain x
+    | _ -> false in
+  let named (t : A.expr) =
+    let n = A.mk (A.Name (Printf.sprintf "_snk_target_%d_%d" t.loc.line t.loc.col)) t.loc in
+    (n, { A.s = A.Assign ([ t ], n); sloc = t.loc }) in
+  match s.s with
+  | A.For (t, it, b, o) when not (plain t) ->
+    let n, set = named t in
+    { s with s = A.For (n, it, set :: List.map plain_targets b, List.map plain_targets o) }
+  | A.With (items, b) when List.exists (fun (i : A.withitem) -> Option.fold ~none:false ~some:(fun t -> not (plain t)) i.optional_vars) items ->
+    (* (each in a with of its own, for the next item's value may read it) *)
+    let rec go = function
+      | [] -> List.map plain_targets b
+      | ({ A.optional_vars = Some t; _ } as i) :: rest when not (plain t) ->
+        let n, set = named t in
+        [ { s with s = A.With ([ { i with optional_vars = Some n } ], set :: go rest) } ]
+      | i :: rest -> [ { s with s = A.With ([ i ], go rest) } ] in
+    (match go items with [ w ] -> w | _ -> s)
+  | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map plain_targets f.body } }
+  | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map plain_targets c.cbody } }
+  | _ -> W.map_blocks (List.map plain_targets) s
+
 let module_ (m : A.module_) : A.module_ =
+  let m = { A.body = List.map plain_targets m.body } in
+  let m = { A.body = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c -> let before, cbody = decorated_static c in before @ [ { s with s = A.ClassDef { c with cbody } } ]
+      | _ -> [ s ]) m.body } in
   let used = ref false in
   let tops = W.assigned_names m.body in
   List.iter (fun (s : A.stmt) -> Option.iter (fun n -> Hashtbl.replace tops n ()) (W.def_name s); List.iter (fun n -> Hashtbl.replace tops n ()) (W.import_names s)) m.body;
