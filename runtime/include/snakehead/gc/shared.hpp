@@ -409,7 +409,7 @@ struct SharedSettings {
      * in it after the last cycle (at least 1). */
     double limit = 3.0;
     /* The least "live" the limit and the cycle's trigger are set against. */
-    std::uint64_t floor_bytes = std::uint64_t{1} << 20;
+    std::uint64_t floor_bytes = std::uint64_t{1} << 21;
     /* Hold (N5 (c)): no cycle starts while held, until the shared heap passes
      * hold_cap times what was live (at least `limit`). */
     bool hold = false;

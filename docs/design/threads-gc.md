@@ -942,6 +942,10 @@ Letting a lock go with a plain store instead of an exchange would give half the 
 **A promotion without read-modify-writes.** `churn` publishes each object it makes, and three tenths of its time were the atomic operations on the page's bits. Which of a
 region's objects are promoted and scanned is written by its own thread alone, where every store publishes, so two plain steps do it (`put_own_bits`).
 
+**A cycle of the shared heap after 2 MiB, not 1.** While a cycle marks, each store into a shared object shades what it overwrites and what it stores, and in `churn` a cycle marked in a third
+of the frames. With 2 MiB promoted between two cycles (or as much as is live, if that is more) a frame of `churn` takes a quarter less time in the middle and a tenth less on average;
+4 MiB gave no more to speak of for more memory, and with 8 the caches hold less of it and it is slower again. What did not help: shorter waits between the marking's steps, and more steps in a host's one.
+
 **Tested.**
 
 - `tests/lend_model_test.py` goes through every interleaving of the lending with the stores' buffers of x86-64 in it, and finds each line left out.

@@ -1371,6 +1371,42 @@ void publish_whole(const Object *o) noexcept
 
 namespace {
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+/* promote_alone() where nothing is to be made or settled first, as for nearly every object: no cycle marks, and its page has had a promoted one
+ * since the last cycle. The same steps in the same order, each word of the page looked up once. False: nothing was done. */
+SNAKEHEAD_GC_INLINE bool promote_quickly(Heap &h, const Object *value) noexcept
+{
+    const Type *const type = value->type;
+    if (h.records == nullptr || type == nullptr || type->trace != nullptr || type->trace_range != nullptr || type->region_bound ||
+        type->rescan || detail::entry_of(value) != (h.state.id | mixed_bit) || detail::shared_marking.load(std::memory_order_acquire))
+        return false;
+    const std::uintptr_t a = reinterpret_cast<std::uintptr_t>(value);
+    PageHeader *const pg = detail::page_of(value);
+    Bits *const b = pg->bits.load(std::memory_order_acquire);
+    if (b == nullptr || b->settled.load(std::memory_order_acquire) != g_marks.load(std::memory_order_acquire) ||
+        pg->kind == detail::PageKind::run)
+        return false;
+    const std::size_t at = (a & (page_size - 1)) - page_header, index = detail::cell_index(pg, at), w = index >> 6;
+    const std::uint64_t bit = std::uint64_t{1} << (index & 63);
+    const std::uint64_t was = b->shared[w].load(std::memory_order_relaxed);
+    if (((was | b->local[w].load(std::memory_order_acquire) | b->offset[w].load(std::memory_order_relaxed)) & bit) != 0 ||
+        at != index * std::size_t{pg->cell})
+        return false;
+    b->shared[w].store(was | bit, std::memory_order_release);
+    if (type->on_share != nullptr)
+        type->on_share(const_cast<Object *>(value));
+    if (!value->type.may_be_shared())
+        const_cast<Object *>(value)->type.set_shared();
+    b->scanned[w].store(b->scanned[w].load(std::memory_order_relaxed) | bit, std::memory_order_release);
+    Records &r = *h.records;
+    r.promoted_in_mark = true;
+    r.promoted_bytes += pg->cell;
+    r.uncounted_bytes += pg->cell;
+    r.uncounted_objects += 1;
+    return true;
+}
+#endif
+
 /* promote_graph() of the thread's own object that refers to nothing, which most of what is stored is: no walk, no list.
  * False: value is no such object, or shared already. */
 bool promote_alone(Heap &h, const Object *value) noexcept
@@ -1399,6 +1435,12 @@ Access promote_graph(const Object *value) noexcept
 {
     /* (W1's half for the stored value: one shared already; promotion shades the rest) */
     Access a = Access::ok;
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (promote_quickly(*detail::current, value)) [[likely]] {
+        if (detail::current->records->uncounted_bytes < count_at)
+            return a;
+    } else
+#endif
     if (!promote_alone(*detail::current, value)) {
         if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(50)) [[unlikely]]
             shade_if_shared(value);
