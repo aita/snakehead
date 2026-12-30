@@ -85,6 +85,7 @@ log_claims: snakehead.log keeps times in nanoseconds, past 32 bits
 log_colors: snakehead.log keeps times in nanoseconds, past 32 bits
 log_dynamic: snakehead.log keeps times in nanoseconds, past 32 bits
 log_file: snakehead.log keeps times in nanoseconds, past 32 bits
+log_in_copies: snakehead.log keeps times in nanoseconds, past 32 bits
 log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
 log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
 log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
