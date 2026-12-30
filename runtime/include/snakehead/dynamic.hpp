@@ -2693,6 +2693,8 @@ inline bool said_no(Asking& asking, const Any& result)
 // Whether the pending exception says no more than that an operator's or an order's method `name` of a class of a standard
 // module (t) does not take this operand, where CPython's returns NotImplemented: then nothing is pending any more
 bool operand_declined(const Descriptor* t, std::string_view name);
+// ... whether t is such a class, or below one
+bool of_declining_module(const Descriptor* t);
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a

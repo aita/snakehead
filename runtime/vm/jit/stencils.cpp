@@ -47,6 +47,8 @@ u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
 u64 J_BOXED(W*, F*, i64, double);    // this instruction's third, BOXED
 u64 J_fill(W* R, u32 ins, const u32* ip, CallCell* cell, void* cont, void* boxed);
+u64 J_OPERS_AT(W*, F*, i64, double);   // OPERS' code
+extern char J_frames[];
 u64 J_boxed(const void* callee, W* at);
 u64 J_convert(W* base, const Target* to);
 u64 J_new(void* cls);
@@ -1403,6 +1405,30 @@ STENCIL(BOXED)
     REG(A).i = t;
     NEXT;
 }
+// An operation that an operand's class may have a method for, in the cold code of its stencil or alone: OPERS, which is in the
+// cache once, does it (t: its ip). J_oper pushes the method's frame, or has done the operation, and says where to go on
+struct Going {
+    u64 code, t;
+};
+extern "C" Going J_oper(W* R, const u32* ip);
+extern "C" Going J_operated(u64 v);
+STENCIL(OPER)
+{
+    t = static_cast<i64>(H64(J_IP));
+    [[clang::musttail]] return J_OPERS_AT(R, fr, t, f);
+}
+#define GO_ON(going) \
+    const Going g = going; \
+    fr = reinterpret_cast<F*>(NEAR(J_frames)) + (J_nframes - 1); \
+    R = fr->base; \
+    t = static_cast<i64>(g.t); \
+    __asm__("" : "=x"(f)); \
+    [[clang::musttail]] return reinterpret_cast<Code>(g.code)(R, fr, t, f)
+STENCIL(OPERS) { GO_ON(J_oper(R, reinterpret_cast<const u32*>(t))); }
+// ... where the method returns to, its result in t
+STENCIL(OPERATED) { GO_ON(J_operated(static_cast<u64>(t))); }
+// ... and out of compiled code, with t as the answer
+STENCIL(LEAVES) { return static_cast<u64>(t); }
 // o.m(args) of an object of the first class the cell holds, or of another (DCALL_MORE), a method that takes its
 // arguments as they are (J_fill says so and fills the cell; else it makes the call itself)
 #define CALL_TO(to) \

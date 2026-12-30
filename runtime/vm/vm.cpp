@@ -8081,6 +8081,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             im = fr->fn->image;
             VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
+#if SNAKEHEAD_VM_JIT
+                if (mode == M_OPER || mode == M_OPERIN) [[unlikely]] {   // (a frame of compiled code's: h_oper)
+                    fr->ip = ip - 2;   // the DYN or the DYN2
+                    jit::operated(R, fr->ip, frames[done].fn, mode, v);
+                    if (raised())
+                        return {false, {}};
+                } else
+#endif
                 R[ret] = mode == M_BOXRET ? box_dynamic(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (raised()) [[unlikely]] {   // (a typed dict that no Any holds)
                     fr->ip = ip - 2;   // the DYN

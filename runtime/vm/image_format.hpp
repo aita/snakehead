@@ -82,6 +82,9 @@ enum ResumeMode : std::uint8_t {
                  // it delegates to is suspended, then as M_FOR
     M_BOXRET,  // not a generator's: a call dynamic code made in the loop (DYN), its result
                // boxed as an Any by the function's return type
+    M_OPER,    // ... and an operator's method that compiled code called (operator_result, dynamic.inc): of the
+               // operand's class, for a op b, a op= b without an __iop__, or reflected
+    M_OPERIN,  // ... the __iop__ of a op= b
 };
 
 }  // namespace snakehead::vm
