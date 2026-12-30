@@ -91,26 +91,26 @@ struct PurePath : Object {
     // L77: def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
     void init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> args);
 
-    // L119: def _is_windows(self) -> bool:
+    // L121: def _is_windows(self) -> bool:
     virtual bool _is_windows();
 
-    // L122: def _made(self, path: str) -> Self:
+    // L124: def _made(self, path: str) -> Self:
     SNK_SMALL PurePath* _made(str path);
 
-    // L125: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
+    // L127: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
     SNK_SMALL PurePath* _of_parts(str drv, str root, list<str> tail);
 
-    // L128: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
+    // L130: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
     str _joined(list<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> others);
 
-    // L135: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
+    // L137: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
     // Construct a new path object from any number of path-like objects.
     // Subclasses may override this method to customize how new path objects
     // are created from methods like `iterdir()`.
     PurePath* with_segments(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> pathsegments);
 
-    // L145: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
+    // L147: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
     // Combine this path with one or several arguments, and return a
     // new path representing either a subpath (if all arguments are relative
     // paths) or a totally different path (if one of the arguments is
@@ -118,126 +118,126 @@ struct PurePath : Object {
     SNK_SMALL PurePath* joinpath(
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> pathsegments);
 
-    // L152: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+    // L154: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
     SNK_SMALL PurePath* operator/(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key);
 
-    // L155: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+    // L157: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
     PurePath* snk_u_ZuZurtruediv_Zu(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key);
 
-    // L159: def _kind(self) -> str:
+    // L161: def _kind(self) -> str:
     // The class's name in CPython.
     SNK_SMALL str _kind();
 
-    // L168: def __repr__(self) -> str:
+    // L170: def __repr__(self) -> str:
     str repr_();
 
-    // L171: def __fspath__(self) -> str:
+    // L173: def __fspath__(self) -> str:
     SNK_SMALL str snk_u_ZuZufspath_Zu();
 
-    // L174: def __str__(self) -> str:
+    // L176: def __str__(self) -> str:
     // Return the string representation of the path, suitable for
     // passing to system calls.
     SNK_SMALL str str_();
 
-    // L179: def _normcase(self) -> str:
+    // L181: def _normcase(self) -> str:
     SNK_SMALL str _normcase();
 
-    // L182: def __hash__(self) -> int:
+    // L184: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
 
-    // L185: def __eq__(self, other: object) -> bool:
+    // L187: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(PurePath* other);
 
-    // L190: def _compared(self, other: "PurePath") -> int:
+    // L192: def _compared(self, other: "PurePath") -> int:
     Int _compared(PurePath* other);
 
-    // L198: def _snk_sort_key(self) -> list[str]:
+    // L200: def _snk_sort_key(self) -> list[str]:
     // What sorted() compares (Check.own_sort_key).
     SNK_SMALL list<str> _snk_sort_key();
 
-    // L202: def __lt__(self, other: "PurePath") -> bool:
+    // L204: def __lt__(self, other: "PurePath") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(PurePath* other);
 
-    // L205: def __le__(self, other: "PurePath") -> bool:
+    // L207: def __le__(self, other: "PurePath") -> bool:
     SNK_SMALL bool snk_u_ZuZule_Zu(PurePath* other);
 
-    // L208: def __gt__(self, other: "PurePath") -> bool:
+    // L210: def __gt__(self, other: "PurePath") -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(PurePath* other);
 
-    // L211: def __ge__(self, other: "PurePath") -> bool:
+    // L213: def __ge__(self, other: "PurePath") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(PurePath* other);
 
-    // L214: def as_posix(self) -> str:
+    // L216: def as_posix(self) -> str:
     // Return the string representation of the path with forward (/)
     // slashes.
     SNK_SMALL str as_posix();
 
-    // L220: def drive(self) -> str:
+    // L222: def drive(self) -> str:
     // The drive prefix (letter or UNC path), if any.
     SNK_SMALL str drive();
 
-    // L225: def root(self) -> str:
+    // L227: def root(self) -> str:
     // The root of the path, if any.
     SNK_SMALL str root();
 
-    // L230: def anchor(self) -> str:
+    // L232: def anchor(self) -> str:
     // The concatenation of the drive and root, or ''.
     SNK_SMALL str anchor();
 
-    // L235: def parts(self) -> tuple[str, ...]:
+    // L237: def parts(self) -> tuple[str, ...]:
     // An object providing sequence-like access to the
     // components in the filesystem path.
     SNK_SMALL tuple_of<str> parts();
 
-    // L242: def parent(self) -> Self:
+    // L244: def parent(self) -> Self:
     // The logical parent of the path.
     SNK_SMALL PurePath* parent();
 
-    // L249: def parents(self) -> tuple["PurePath", ...]:
+    // L251: def parents(self) -> tuple["PurePath", ...]:
     // A sequence of this path's logical parents.
     tuple_of<PurePath*> parents();
 
-    // L257: def name(self) -> str:
+    // L259: def name(self) -> str:
     // The final path component, if any.
     SNK_SMALL str name();
 
-    // L261: def with_name(self, name: str) -> Self:
+    // L263: def with_name(self, name: str) -> Self:
     // Return a new path with the file name changed.
     PurePath* with_name(str name);
 
-    // L269: def with_stem(self, stem: str) -> Self:
+    // L271: def with_stem(self, stem: str) -> Self:
     // Return a new path with the stem changed.
     PurePath* with_stem(str stem);
 
-    // L279: def with_suffix(self, suffix: str) -> Self:
+    // L281: def with_suffix(self, suffix: str) -> Self:
     // Return a new path with the file suffix changed.  If the path
     // has no suffix, add given suffix.  If the given suffix is an empty
     // string, remove the suffix from the path.
     PurePath* with_suffix(str suffix);
 
-    // L292: def stem(self) -> str:
+    // L294: def stem(self) -> str:
     // The final path component, minus its last suffix.
     str stem();
 
-    // L304: def suffix(self) -> str:
+    // L306: def suffix(self) -> str:
     // The final component's last suffix, if any.
     //
     // This includes the leading period. For example: '.txt'
     SNK_SMALL str suffix();
 
-    // L315: def suffixes(self) -> list[str]:
+    // L317: def suffixes(self) -> list[str]:
     // A list of the final component's suffixes, if any.
     //
     // These include the leading periods. For example: ['.tar', '.gz']
     list<str> suffixes();
 
-    // L323: def _starts_with(self, other: "PurePath") -> bool:
+    // L325: def _starts_with(self, other: "PurePath") -> bool:
     // Whether other is this path or one of its parents.
     bool _starts_with(PurePath* other);
 
-    // L330: def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool =
+    // L332: def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool =
     //         False) -> Self:
     // Return the relative path to another path identified by the passed
     // arguments.  If the operation is not possible (because this is not
@@ -248,31 +248,31 @@ struct PurePath : Object {
     PurePath* relative_to(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other,
             bool walk_up = false);
 
-    // L351: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
+    // L353: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
     // Return True if the path is relative to another path or False.
     SNK_SMALL bool is_relative_to(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other);
 
-    // L355: def is_absolute(self) -> bool:
+    // L357: def is_absolute(self) -> bool:
     // True if the path is absolute (has both a root and, if applicable,
     // a drive).
     SNK_SMALL bool is_absolute();
 
-    // L360: def as_uri(self) -> str:
+    // L362: def as_uri(self) -> str:
     // Return the path as a URI.
     str as_uri();
 
-    // L374: def _folds(self, case_sensitive: bool | None) -> bool:
+    // L376: def _folds(self, case_sensitive: bool | None) -> bool:
     SNK_SMALL bool _folds(Optional<bool> case_sensitive);
 
-    // L377: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
+    // L379: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
     // Return True if this path matches the given glob-style pattern. The
     // pattern is matched against the entire path.
     bool full_match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> pattern,
             Optional<bool> case_sensitive = Optional<bool>{py::nothing});
 
-    // L387: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
+    // L389: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
     // Return True if this path matches the given pattern. If the pattern is
     // relative, matching is done from the right; otherwise, the entire path
@@ -281,7 +281,7 @@ struct PurePath : Object {
     bool match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> path_pattern,
             Optional<bool> case_sensitive = Optional<bool>{py::nothing});
 
-    // L122: def _made(self, path: str) -> Self:
+    // L124: def _made(self, path: str) -> Self:
     virtual PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> snk_h_maker_arg0);
 
@@ -290,7 +290,7 @@ struct PurePath : Object {
 inline std::uint64_t hash_key(PurePath* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(PurePath* a, PurePath* b) { return py::py_eq(a, b); }
 
-// L416: class PurePosixPath(PurePath):
+// L418: class PurePosixPath(PurePath):
 // PurePath subclass for non-Windows systems.
 //
 // On a POSIX system, instantiating a PurePath should return this object.
@@ -299,10 +299,10 @@ struct PurePosixPath : PurePath {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L423: def _is_windows(self) -> bool:
+    // L425: def _is_windows(self) -> bool:
     SNK_SMALL bool _is_windows() override;
 
-    // L416: class PurePosixPath(PurePath):
+    // L418: class PurePosixPath(PurePath):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -310,7 +310,7 @@ struct PurePosixPath : PurePath {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L427: class PureWindowsPath(PurePath):
+// L429: class PureWindowsPath(PurePath):
 // PurePath subclass for Windows systems.
 //
 // On a Windows system, instantiating a PurePath should return this object.
@@ -319,10 +319,10 @@ struct PureWindowsPath : PurePath {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L434: def _is_windows(self) -> bool:
+    // L436: def _is_windows(self) -> bool:
     SNK_SMALL bool _is_windows() override;
 
-    // L427: class PureWindowsPath(PurePath):
+    // L429: class PureWindowsPath(PurePath):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -330,7 +330,7 @@ struct PureWindowsPath : PurePath {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L438: class Path(PurePath):
+// L440: class Path(PurePath):
 // PurePath subclass that can make system calls.
 //
 // Path represents a filesystem path but unlike PurePath, also offers
@@ -394,6 +394,8 @@ struct Path : PurePath {
     Int write_text(str data, Optional<str> encoding = Optional<str>{py::nothing},
             Optional<str> errors = Optional<str>{py::nothing},
             Optional<str> newline = Optional<str>{py::nothing});
+
+    Path* _child(str name);
 
     Iterator<Path*>* iterdir();
 
@@ -470,7 +472,7 @@ struct Path : PurePath {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L846: class PosixPath(Path):
+// L865: class PosixPath(Path):
 // Path subclass for non-Windows systems.
 //
 // On a POSIX system, instantiating a Path should return this object.
@@ -478,15 +480,15 @@ struct PosixPath : Path {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L852: def _is_windows(self) -> bool:
+    // L871: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L846: class PosixPath(Path):
+    // L865: class PosixPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
 
-    // L846: class PosixPath(Path):
+    // L865: class PosixPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -494,7 +496,7 @@ struct PosixPath : Path {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L858: class WindowsPath(Path):
+// L877: class WindowsPath(Path):
 // Path subclass for Windows systems.
 //
 // On a Windows system, instantiating a Path should return this object.
@@ -502,15 +504,15 @@ struct WindowsPath : Path {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L864: def _is_windows(self) -> bool:
+    // L883: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L858: class WindowsPath(Path):
+    // L877: class WindowsPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
 
-    // L858: class WindowsPath(Path):
+    // L877: class WindowsPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -518,7 +520,7 @@ struct WindowsPath : Path {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L589: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
+// L604: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
 //         -> Iterator["Path"]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
@@ -534,6 +536,8 @@ struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
     str start;
     str path;
     ::snk::snakehead_glob::Globber_select* Globber_select_1 = nullptr;
+    Path* _child_1 = nullptr;
+    ::snk::snakehead_glob::Globber_select* Globber_select_2 = nullptr;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
 
@@ -553,7 +557,7 @@ struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L607: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+// L626: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 //         follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
 // Walk the directory tree from this directory, similar to os.walk().
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -613,14 +617,14 @@ SNK_SMALL str _text_of(std::variant<::snk::snakehead_files::PathLike*, PurePath*
 // L57: def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
 str _format(bool windows, str drv, str root, list<str> tail);
 
-// L407: def _quoted(path: str) -> str:
+// L409: def _quoted(path: str) -> str:
 str _quoted(str path);
 
 }  // namespace snk::pathlib
 
 export namespace snk::pathlib {
 
-// L839: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
+// L858: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
 //         = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO
 //         | BufferedReader | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as

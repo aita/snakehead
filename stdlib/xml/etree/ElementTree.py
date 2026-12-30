@@ -475,7 +475,7 @@ def SubElement(parent, tag, attrib={}, **extra):
         raise TypeError("SubElement() argument 3 must be dict, not %s" % _type_name(attrib))
     if extra:
         attrib = {**attrib, **extra}
-    element = parent.makeelement(tag, attrib)
+    element = Element(tag, attrib)   # (which copies the dict; not the parent's makeelement(), as in C)
     parent.append(element)
     return element
 
@@ -834,7 +834,7 @@ def _namespaces(elem, default_namespace=None):
             _raise_serialization_error(qname)
 
     # populate qname and namespaces table
-    for elem in elem.iter():
+    for elem in _snk_elements(elem):
         tag = elem.tag
         if isinstance(tag, QName):
             if tag.text not in qnames:
@@ -865,13 +865,24 @@ def _snk_text(text: Any) -> str:
     "_escape_cdata(), of a str that needs no escape at once"
     if isinstance(text, str) and _snk_plain(text, False):
         return text
-    return _escape_cdata(text)
+    escaped = _escape_cdata(text)
+    if not isinstance(escaped, str):
+        raise TypeError("write() argument must be str, not %s" % _type_name(escaped))
+    return escaped
 
 
 def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
     "_serialize_xml() into the list that ElementTree.write() joins"
+    if type(elem) is not Element:   # (its class may answer for itself)
+        _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
+    else:
+        _snk_write_plain(out, elem, qnames, namespaces, short_empty_elements)
+
+
+def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
     tag = elem.tag
     text = elem.text
+    children: list[Any] = elem._snk_children
     if tag is Comment:
         out.append("<!--%s-->" % text)
     elif tag is ProcessingInstruction:
@@ -881,19 +892,19 @@ def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_em
         if name is None:
             if text:
                 out.append(_snk_text(text))
-            for e in elem:
+            for e in children:
                 _snk_write(out, e, qnames, None, short_empty_elements)
         else:
-            out.append("<" + name)
-            items = elem.items()
-            if items or namespaces:
-                if namespaces:
-                    for v, k in sorted(namespaces.items(),
-                                       key=lambda x: x[1]):  # sort on prefix
-                        if k:
-                            k = ":" + k
-                        out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
-                for k, v in items:
+            out.append(f"<{name}")
+            items = elem.attrib
+            if namespaces:
+                for v, k in sorted(namespaces.items(),
+                                   key=lambda x: x[1]):  # sort on prefix
+                    if k:
+                        k = ":" + k
+                    out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
+            if items:
+                for k, v in items.items():
                     if isinstance(k, QName):
                         k = k.text
                     if isinstance(v, QName):
@@ -901,17 +912,36 @@ def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_em
                     elif not (isinstance(v, str) and _snk_plain(v, True)):
                         v = _escape_attrib(v)
                     out.append(f" {qnames[k]}=\"{v}\"")
-            if text or len(elem) or not short_empty_elements:
+            if text or children or not short_empty_elements:
                 out.append(">")
                 if text:
                     out.append(_snk_text(text))
-                for e in elem:
+                for e in children:
                     _snk_write(out, e, qnames, None, short_empty_elements)
                 out.append(f"</{name}>")
             else:
                 out.append(" />")
     if elem.tail:
         out.append(_snk_text(elem.tail))
+
+
+def _snk_elements(root: Any) -> Any:
+    "root.iter(), as a list where the elements are of no class below Element"
+    found: list[Any] = []
+    if type(root) is not Element:
+        return root.iter()
+    left: list[Any] = [root]   # (those still to come, the next one last)
+    while left:
+        elem = left.pop()
+        if type(elem) is not Element:
+            return root.iter()
+        found.append(elem)
+        children: list[Any] = elem._snk_children
+        at = len(children)
+        while at > 0:
+            at -= 1
+            left.append(children[at])
+    return found
 
 
 def _serialize_xml(write, elem, qnames, namespaces,

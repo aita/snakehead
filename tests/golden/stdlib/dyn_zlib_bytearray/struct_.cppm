@@ -54,9 +54,11 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::bytearray, py::bytes, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str,
+        py::tuple_of;
 
 str _limits(Int size, bool signed_);
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
 
 constexpr std::int64_t MAX_ = std::int64_t{9223372036854775807};
 
@@ -76,6 +78,8 @@ inline Int AS_INT_{};
 inline Int AS_FLOAT_{};
 inline Int AS_BOOL_{};
 inline Int TYPE_NAME_{};
+inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
+        dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 
 // L87: def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None:
 SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value);
@@ -135,34 +139,38 @@ namespace snk::struct_ {
 // the size of one item of code (0: no such code here)
 Int _item_size(str code, bool native);
 
-// L238: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-// The groups of a format, (code, count, offset, size of one item), and its size
-std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
+// L242: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// The groups of a format, (code, count, offset, size of one item), and its size; the list is not to
+//         be changed
+SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
 
-// L278: def _text(format: str | bytes) -> str:
+// L253: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
+
+// L292: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format);
 
-// L322: def _as_int(value: Any) -> int:
+// L338: def _as_int(value: Any) -> int:
 Int _as_int(Any value);
 
-// L333: def _as_float(value: Any) -> float:
+// L349: def _as_float(value: Any) -> float:
 double _as_float(Any value);
 
-// L350: def _as_bytes(value: Any, code: str) -> bytes:
+// L366: def _as_bytes(value: Any, code: str) -> bytes:
 bytes _as_bytes(Any value, str code);
 
-// L360: def _truth(value: Any) -> bool:
+// L376: def _truth(value: Any) -> bool:
 bool _truth(Any value);
 
-// L385: def _unchanged(out: bytearray, length: int) -> None:
+// L401: def _unchanged(out: bytearray, length: int) -> None:
 // The program's __index__ may have resized the buffer whose offsets were checked
 void _unchanged(bytearray out_, Int length);
 
-// L391: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+// L407: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
 void _fill(str format, bytearray out_, Int start, tuple_of<Any> values);
 
-// L423: def _expected(format: str) -> int:
+// L439: def _expected(format: str) -> int:
 // How many values pack() takes
 Int _expected(str format);
 
@@ -170,7 +178,7 @@ Int _expected(str format);
 
 export namespace snk::struct_ {
 
-// L470: def pack(format: str | bytes, /, *values: Any) -> bytes:
+// L486: def pack(format: str | bytes, /, *values: Any) -> bytes:
 // Return a bytes object containing the values packed according to the format string.
 bytes pack(std::variant<bytes, str> format, tuple_of<Any> values);
 
@@ -181,6 +189,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, AS_FLOAT_);
     py::trace(tracer, AS_BOOL_);
     py::trace(tracer, TYPE_NAME_);
+    py::trace(tracer, _known);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.

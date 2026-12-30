@@ -77,7 +77,7 @@ Any bad(Any data, Any fmt);
 std::tuple<Int> snk_h_ov200_bad(bytes data, str fmt);
 
 // L37: def size(fmt):
-Int size(str fmt);
+SNK_SMALL Int size(str fmt);
 
 // L41: def pick(o, name):
 SNK_SMALL Any pick(Int o, Any name);

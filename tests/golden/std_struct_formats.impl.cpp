@@ -374,19 +374,18 @@ void at_top()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::struct_::Struct*) struct_1, (::snk::struct_::Struct*) struct_2,
+            (bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) part_struct_buffer,
+            (Int) part_struct_at, (bytes) tmp_1, (std::pair<Int, Int>) item60_4,
+            (bytes) part_struct_buffer_2, (list<std::pair<Int, Int>>) part_struct_all,
+            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (Iterator<std::pair<Int, Int>>*) part_struct_struct_3,
+            (Iterator<std::pair<Int, Int>>*) generator_1);
 
-    ::snk::struct_::snk_h_init();
-            SNK_ROOTS((::snk::struct_::Struct*) struct_1, (::snk::struct_::Struct*) struct_2,
-                    (bytearray) part_struct_out, (bytes) part_struct_struct,
-                    (bytes) part_struct_buffer, (Int) part_struct_at, (bytes) tmp_1,
-                    (std::pair<Int, Int>) item60_4, (bytes) part_struct_buffer_2,
-                    (list<std::pair<Int, Int>>) part_struct_all, (Int) part_struct_record_from_1,
-                    (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-                    (Int) part_struct_record_big_1,
-                    (Iterator<std::pair<Int, Int>>*) part_struct_struct_3,
-                    (Iterator<std::pair<Int, Int>>*) generator_1);
+    ::snk::struct_::snk_h_init();  SNK_GC();
+
     // L8: HEADER = struct.Struct("<4sii")
-
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<4sii"});

@@ -1,0 +1,4 @@
+snakehead-interface 1
+module xml (../../stdlib/xml/__init__.py)
+imports 
+cpp-interface 819fa09a11261f68cd8ea083d6b9aff1

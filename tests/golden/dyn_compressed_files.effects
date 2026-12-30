@@ -413,7 +413,7 @@ getenv: noraise; may allocate: line 636 calls Environ.get, which calls Environ._
 urandom: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 668 makes an int that has no range (`lib.sys_random(size)` is a call's result of plain int), which may be a big int, which allocates
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/struct.py]
-$init: noraise; noalloc
+$init: noraise; may allocate: line 239 allocates a dict
 [../../stdlib/time.py]
 time: noraise; noalloc
 [../../stdlib/zlib.py]
@@ -460,7 +460,7 @@ _number: may raise IndexError; noalloc
 _past_text: noraise; may allocate: line 47 makes an int that has no range (`data.find(b"\0", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _header_end: may raise BadGzipFile, EOFError, IndexError; may allocate: line 52 allocates a bytes
 decompress: may raise BadGzipFile, EOFError, IndexError, OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 95 allocates a list
-$init: noraise; may allocate: line 15 calls $init, which allocates a str (line 127)
+$init: noraise; may allocate: line 13 calls $init, which allocates a dict (line 239)
 [../../stdlib/gzip.py]
 _number: may raise ValueError; may allocate: line 35 may allocate a big int
 _DeflateDecoder.__init__: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 40 allocates a _ZlibDecompressor object (it escapes: stored in a field at line 40)

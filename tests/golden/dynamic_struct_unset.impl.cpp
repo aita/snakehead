@@ -599,7 +599,7 @@ void snk_h_top()
     py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
     static constinit const py::dyn::Site site_take_1{"take"};
     static constinit const py::dyn::Site site_take_2{"take"};
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
     dynamic_struct_unset::D = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_unset::LATE = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_unset::snk_h_set_LATE = false;

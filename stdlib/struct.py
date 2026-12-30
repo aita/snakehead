@@ -235,8 +235,22 @@ def _item_size(code: str, native: bool) -> int:
     return 0
 
 
+# what _groups() gave for the formats read last, as CPython keeps their compiled forms
+_known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+
+
 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-    """The groups of a format, (code, count, offset, size of one item), and its size"""
+    """The groups of a format, (code, count, offset, size of one item), and its size; the list is not to be changed"""
+    known = _known.get(format)
+    if known is None:
+        known = _read_groups(format)
+        if len(_known) >= 100:
+            _known.clear()
+        _known[format] = known
+    return known
+
+
+def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
     groups: list[tuple[str, int, int, int]] = []
     native = True
     i = 0
@@ -279,6 +293,8 @@ def _text(format: str | bytes) -> str:
     """A format as a str, which its errors before its first character are of"""
     if isinstance(format, bytes):
         text = format.decode("latin-1")
+    elif format in _known:
+        return format
     else:
         format.encode("ascii")
         text = format

@@ -351,7 +351,7 @@ void snk_h_top()
 
     py::stack<M> m_obj;  SNK_KEEP(m_obj);
     py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
     dynamic_struct_parameters::snk_u_Zudyndef_accZd_got =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_parameters::snk_u_Zudyndef_MZd_acc2Zd_got =

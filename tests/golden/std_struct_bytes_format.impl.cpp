@@ -107,11 +107,11 @@ void main()
 // std_struct_bytes_format.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
 
-    ::snk::struct_::snk_h_init();  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
+    ::snk::struct_::snk_h_init();  SNK_GC();
+
     // L5: H = struct.Struct(b"<4sI")
-
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"<4sI">()});

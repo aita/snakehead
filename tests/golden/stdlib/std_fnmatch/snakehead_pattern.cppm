@@ -17,6 +17,7 @@
 // Changes: a pattern is a list of pieces, not a regular expression.
 module;
 
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -60,6 +61,9 @@ struct Pattern : Object {
     str _sep{};
     bool _fold{};
     list<Piece*> _pieces{};
+    bool _ends{};
+    str _before{};
+    str _after{};
 
     void init_(str pattern, bool fold, str sep = "");
 
@@ -84,11 +88,11 @@ namespace snk::snakehead_pattern {
 // The piece of [stuff].
 Piece* _set(str stuff);
 
-// L196: def _set_end(pat: str, i: int) -> int:
+// L203: def _set_end(pat: str, i: int) -> int:
 // The place of the ] that ends the set whose text starts at i, or pat's length.
 Int _set_end(str pat, Int i);
 
-// L209: def _chunks(pat: str, i: int, j: int) -> list[str]:
+// L216: def _chunks(pat: str, i: int, j: int) -> list[str]:
 // The text of a set, pat[i:j], cut at the hyphens that make ranges: each range is from the
 // last character of a chunk to the first of the next.
 list<str> _chunks(str pat, Int i, Int j);
@@ -97,10 +101,10 @@ list<str> _chunks(str pat, Int i, Int j);
 
 export namespace snk::snakehead_pattern {
 
-// L236: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+// L243: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
 std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_mark);
 
-// L286: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+// L293: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
 str join_translated_parts(list<str> parts, list<Int> star_indices);
 
 // The module variables that hold references: roots of the collector.
