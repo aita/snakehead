@@ -2724,6 +2724,8 @@ inline bool is_same(const Any& a, const Any& b)
         return true;
     return is_same_other(a, b);
 }
+// {}
+Any empty_dict();
 // type(a), and id(a)
 Any type_of_other(Any a);
 inline Any type_of(Any a)
@@ -2843,6 +2845,7 @@ public:
 private:
     enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
     friend Loop loop(Any v);
+    friend Loop loop_other(Any v);
     friend Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
     bool step(Any& out);
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
@@ -2850,10 +2853,34 @@ private:
     std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
     Of of_ = Of::nothing;
 };
-Loop loop(Any v);
+Loop loop_other(Any v);
+// (made at the place where it is of a list: one that a function gives is written in halves and read whole)
+inline Loop loop(Any v)
+{
+    if ((v.type() == &ListObject<Any>::descriptor && !is_lent(v.object_unchecked())) || v.type() == &tuple_type) [[likely]] {
+        Loop l;
+        l.of_ = Loop::Of::sequence;
+        l.over_ = v;
+        return l;
+    }
+    return loop_other(v);
+}
 // for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out; both: the sequence itself, no slice of it), of a loop that looks at each pair and gives it to aug_item()
 // alone: the pair is one again and again, and lists are read where they are, until code of the program's is about to run (before_own_code)
-Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to);
+extern const Descriptor* const pairs_type;
+struct PairBounds {
+    Any a_from, a_to, b_from, b_to;
+};
+Any pairs_over(Any a, Any b, const PairBounds& bounds);   // the lists by the pair, or zip()'s iterator; None: raised
+inline Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
+{
+    const Any over = pairs_over(a, b, PairBounds{a_from, a_to, b_from, b_to});
+    Loop l;
+    if (!over.is_none())
+        l.of_ = over.type() == pairs_type ? Loop::Of::pairs : Loop::Of::iterator;
+    l.over_ = over;
+    return l;
+}
 SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
 
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another

@@ -3416,6 +3416,14 @@ const ClassTable* plain_named(const Any& a)
 
 // Keys whose hash and == run no code of the program's: a str, a small int, a bool, a float, None, bytes, and a tuple or a NamedTuple of such
 // values (`deep` levels). false: another key.
+// The hash of a str or a bytes that has it
+SNAKEHEAD_INLINE bool hash_kept(const Any& a, std::int64_t& h)
+{
+    const std::int64_t kept = a.type() == &BytesObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const BytesObject*>(a.object_unchecked())->kept_hash()
+        : a.type() == &StrObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const StrObject*>(a.object_unchecked())->kept_hash() : 0;
+    h = detail::hash_seen_word(kept);
+    return kept != 0;
+}
 bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
 {
     if (a.type() == &StrObject::descriptor) {
@@ -3443,7 +3451,7 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
         const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
         for (std::size_t i = 0; i < items.size(); i++) {
             std::int64_t lane;
-            if (!plain_hash(items[i], lane, deep - 1))
+            if (!hash_kept(items[i], lane) && !plain_hash(items[i], lane, deep - 1))
                 return false;
             acc = snk_hash_tuple_add(acc, lane);
         }
@@ -3501,8 +3509,9 @@ int plain_same(const Any& a, const Any& b, int deep = 6)
         if (deep == 0)
             return -1;
         for (std::size_t i = 0; i < x.size(); i++)
-            if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
-                return same;
+            if (!x[i].same_bits(y[i]))   // (an object is what it is, whatever its ==)
+                if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+                    return same;
         return 1;
     }
     const ClassTable* const t = plain_named(a);
@@ -9226,8 +9235,10 @@ bool step_pair(PairView* v, Any& out)
     out = v->pair;
     return true;
 }
-Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
+const Descriptor* const pairs_type = &PairView::descriptor;
+Any pairs_over(Any a, Any b, const PairBounds& bounds)
 {
+    const auto& [a_from, a_to, b_from, b_to] = bounds;
     const auto plain = [](const Any& x) { return x.type() == &tuple_type || (x.type() == list_desc() && !is_lent(x.object_unchecked()) && !watching_lists); };
     const auto bound = [](const Any& x) { return x.is_none() || two_small(x, x); };
     if (plain(a) && plain(b) && bound(a_from) && bound(a_to) && bound(b_from) && bound(b_to) && !quick_poll()) [[likely]] {
@@ -9255,10 +9266,7 @@ Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
         v->b_live = b_from.is_none() && b_to.is_none();
         const std::int64_t n = part(a, a_from, a_to, v->a_from), m = part(b, b_from, b_to, v->b_from);
         v->size = std::min(v->a_live ? INT64_MAX : n, v->b_live ? INT64_MAX : m);
-        Loop l;
-        l.of_ = Loop::Of::pairs;
-        l.over_ = Any::of_object(&PairView::descriptor, v);
-        return l;
+        return Any::of_object(&PairView::descriptor, v);
     }
     // (as written: each slice, zip() and its iterator)
     Context& c = ctx();
@@ -9267,16 +9275,16 @@ Loop loop_pairs(Any a, Any a_from, Any a_to, Any b, Any b_from, Any b_to)
     shadow::root<1>(roots, b);
     const Any x = a_from.is_none() && a_to.is_none() ? a : getslice(a, a_from, a_to, Any());
     if (raised())
-        return Loop();
+        return Any();
     shadow::root<0>(roots, x);
     const Any y = b_from.is_none() && b_to.is_none() ? b : getslice(b, b_from, b_to, Any());
     if (raised())
-        return Loop();
+        return Any();
     shadow::root<1>(roots, y);
     const Any z = zip_of(x, y);
-    return raised() ? Loop() : loop(z);
+    return raised() ? Any() : z;   // (an iterator)
 }
-Loop loop(Any v)
+Loop loop_other(Any v)
 {
     Loop l;
     if ((v.type() == list_desc() && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
@@ -10143,6 +10151,8 @@ bool truth_of(Any a)
         return !str_of(a).view().empty();
     if (items_here(a))
         return items_in(a)->items.size() != 0;
+    if (is_dict(a))
+        return dict_len(a) != 0;
     const bool r = truth_value(a);
     settle();
     return r;
@@ -10609,6 +10619,8 @@ Int len_other(Any a)
 {
     if (items_here(a))
         return Int::of_size(items_in(a)->items.size());
+    if (is_dict(a))
+        return Int(dict_len(a));
     if (a.type() == &StrObject::descriptor)
         return str_of(a).size();
     if (a.type() == &BytesObject::descriptor)
@@ -10626,6 +10638,12 @@ Any unpacked_other(Any v, std::int64_t n)
     return settled(unpack(v, n));
 }
 
+Any empty_dict()
+{
+    set_dynamic_repr(repr_dynamic);
+    dyn_dict_hook = str_dict;
+    return box_adict(ADict());
+}
 Any lesser(Any a, Any b)
 {
     if (two_small(a, b))
