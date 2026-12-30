@@ -2656,6 +2656,7 @@ constexpr NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
+    {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},

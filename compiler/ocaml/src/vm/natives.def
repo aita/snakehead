@@ -136,6 +136,7 @@ dict.prev_pos
 dict.setdefault
 dict.update
 divmod_f
+dyn.bump = snakehead::dyn::bump
 dyn.hand = snakehead::dyn::hand
 dyn.handed = snakehead::dyn::handed_over
 encode_ascii = snakehead::encode_ascii

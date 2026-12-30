@@ -528,6 +528,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
     (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
   | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
+  | "builtin", n, [ o; k; v ] when String.starts_with ~prefix:"aug_item+" n ->
+    let op = String.sub n 9 (String.length n - 9) in
+    let general = f "aug_item" [ C.Id (Printf.sprintf "snakehead::dyn::Op(%s)" op); o; k; v ] in
+    ((if List.assoc "iadd" Semantic.Dynamic.ops = int_of_string op then Known_classes.bump o k v general else general), TNone)
   | "builtin", "zip", [ _; _ ] -> (f "zip_of" xs, TAny)
   | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
     (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)

@@ -1683,8 +1683,12 @@ struct ZipIter final : DynIterator {
     static const Descriptor descriptor;
     Any its;   // a list of iterators
     bool strict = false;
+    // zip(a, b) of lists or tuples: the two (None once one ended), and the place in both, with no iterators
+    Any a, b;
+    std::int64_t at = 0;
     bool next(Any& out) override;
-    void trace_fields(Tracer& t) const { trace(t, its); }
+    bool next_pair(Any& out);
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); }
 };
 const GcType ZipIter::gc_type = heap_type<ZipIter>();
 const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
@@ -4313,8 +4317,30 @@ void ends_together(const list<Any>& its, std::size_t ended, const char* name)
     raise_built(FaultKind::ValueError, [&] { return uneven_text(name, other, ended != 0); });
 }
 
+bool ZipIter::next_pair(Any& out)
+{
+    const Any x = load(a), y = load(b);   // (load, store: another thread may step it too)
+    if (x.is_none() || y.is_none())
+        return false;
+    const std::int64_t i = load(at);
+    const auto item = [&](const Any& s) { return list<Any>::of_object(static_cast<ListObject<Any>*>(s.object())).at_now(i); };
+    const std::optional<Any> v = item(x);
+    const std::optional<Any> w = v ? item(y) : std::nullopt;
+    if (!w) {
+        store(a, stored(this, Any()));
+        for (const Any& s : {x, y})
+            if (s.type() == list_desc() && is_lent(s.object()))
+                check_kept(s.object());
+        return false;
+    }
+    store(at, i + 1);
+    out = tuple_any(list<Any>{*v, *w});
+    return true;
+}
 bool ZipIter::next(Any& out)
 {
+    if (its.is_none())
+        return next_pair(out);
     const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
     if (l.size().value() == 0)
         return false;
@@ -10504,8 +10530,48 @@ Any zip_of(Any a, Any b)
     if (!plain(a) || !plain(b))
         return run(Op::Builtin, "zip", {a, b});
     ZipIter* const z = make<ZipIter>();
-    z->its = stored_new(z, list_any(list<Any>{seq_iter(a), seq_iter(b)}));
+    z->a = stored_new(z, a);
+    z->b = stored_new(z, b);
     return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
+}
+// d[key] op= v for the dict d in one look, where the value there and v are small ints, or (`counts`) none is there and v is
+// one: false is any other case, with nothing done
+static bool add_in_place(const Any& d, const Any& key, const Any& v, bool counts)
+{
+    AnyTable* const t = own_table(d);
+    if (t == nullptr || !two_small(v, v))
+        return false;
+    const Place p = place_of(*t, key);
+    if (p.at == AnyTable::ask || (p.at < 0 && !counts))
+        return false;
+    if (p.at < 0)
+        return put_at(*t, p, key, v), true;
+    const Any was = t->entries[static_cast<std::size_t>(p.at)].value;
+    if (!two_small(was, v))
+        return false;
+    return put_at(*t, p, key, Any::of_int(was.int_value() + v.int_value())), true;
+}
+void aug_item(Op op, Any o, Any key, Any v)
+{
+    if (op == Op::IAdd && add_in_place(o, key, v, false)) [[likely]]
+        return settle();
+    Any item = getitem(o, key);
+    if (raised())
+        return;
+    item = op == Op::IAdd ? iadd(item, v) : op == Op::ISub ? isub(item, v) : arith(op, item, v);
+    if (!raised())
+        setitem(o, key, item);
+}
+void bump(Any d, Any key, Any v)
+{
+    if (add_in_place(d, key, v, true)) [[likely]]
+        return settle();
+    const std::optional<Any> was = dict_find(d, key);
+    if (raised())
+        return;
+    const Any sum = iadd(was ? *was : Any::of_int(Int(0)), v);
+    if (!raised())
+        dict_set(d, key, sum);
 }
 // x looked for in c by its table (1: there, 0: not), or -1: by the operation
 int in_table(const Any& x, const Any& c)

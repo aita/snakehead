@@ -2628,6 +2628,9 @@ Any greater(Any a, Any b);
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
+// o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
+void aug_item(Op op, Any o, Any key, Any v);
+void bump(Any d, Any key, Any v);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop

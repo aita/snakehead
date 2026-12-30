@@ -69,8 +69,37 @@ let body cx (b : stmt list) =
     | _ -> x
   and block ?(comp = false) (b : stmt list) =
     let after = List.concat_map stmt b in
+    let after = if comp || !Fuse.for_vm then after else items after in
     let after = if comp then after else live after in
     if after = [] && b <> [] then [ stmt_at (List.hd b).sloc Pass ] else after
+  (* `o[k] op= v` of dynamic code, which the checker writes as three statements, by a v that is there already *)
+  and items = function
+    | ({ s = Assign (item, { e = Call (Builtin { bk = Dyn "getitem"; _ }, [ o; k ], _); _ }); _ } as s)
+      :: ({ s = Assign (item', { e = Call (Builtin { bk = Dyn op; _ }, [ { e = Local i1; _ }; v ], _); _ }); _ } as s2)
+      :: ({ s = ExprStmt { e = Call (Builtin { bk = Dyn "setitem"; _ }, [ o'; k'; { e = Local i2; _ } ], _); _ }; _ } as s3) :: rest
+      when item.vid = item'.vid && item.vid = i1.vid && item.vid = i2.vid && Semantic.Names.is_hidden item.vname && plain item
+           && same_place o o' && same_place k k' && there v
+           && (match List.assoc_opt op Semantic.Dynamic.ops with Some n -> n >= List.assoc "iadd" Semantic.Dynamic.ops | None -> false)
+           && not (List.exists (exists_stmt (fun s -> mentions item [ s ] > 0)) rest) ->
+      let n = List.assoc op Semantic.Dynamic.ops in
+      candidate cx ~at:s.sloc ~what:"an item changed by a value" ~keep:(s :: s2 :: s3 :: items rest) (fun () ->
+          { s with s = ExprStmt (Semantic.Builtin_facts.call (Dyn (Printf.sprintf "builtin:aug_item+%d" n)) TNone s.sloc [ o; k; v ]) } :: items rest)
+    | s :: rest -> s :: items rest
+    | [] -> []
+  (* the same local or constant, which nothing between two reads changes; a value that is there: reading it runs nothing *)
+  and same_place (x : expr) (y : expr) = match x.e, y.e with
+    | Local v, Local w -> v.vid = w.vid && (plain v || v.boxed)
+    | Call (Builtin { bk = AnyBox; _ }, [ x ], _), Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there x && same_place x y
+    | Int a, Int b -> a = b
+    | Str a, Str b -> a = b
+    | Bool a, Bool b -> a = b
+    | None_, None_ -> true
+    | _ -> false
+  and there (x : expr) = match x.e with
+    | Local v -> plain v
+    | Int _ | Str _ | Bool _ | None_ | Float _ -> true
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there y
+    | _ -> false
   (* the statements of a block some path reaches *)
   and live = function
     | s :: (next :: _ as rest) when leaves s ->

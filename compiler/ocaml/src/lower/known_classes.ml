@@ -213,3 +213,16 @@ let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general
       | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
       | Some f, Some (t, x) when not frozen && not (Semantic.Field_ranges.is_machine c f) && goes ~target:f.fty t -> set f x
       | _ -> None)
+
+(* o[k] += v, of a class of the library that has a method for it: _snk_bump (Counter) *)
+let bump (o : C.expr) (k : C.expr) (v : C.expr) (general : C.expr) =
+  match List.find_opt (fun (m : module_) -> m.mod_name = !here) !program with
+  | Some mine when asks o ->
+    List.fold_left (fun rest (m : module_) ->
+        if not (List.mem m.mod_name mine.imports) then rest
+        else List.fold_left (fun rest item -> match item with
+            | IClass c when own_method c "_snk_bump" <> None && not (own_attr c "__getitem__" || own_attr c "__setitem__") ->
+              C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::is_exactly_plainly<%s>" (cls_cpp c)), [ o ]),
+                      C.Call (C.Arrow (as_class ~of_:TAny c o, Semantic.Names.cpp "_snk_bump"), [ k; v ]), rest)
+            | _ -> rest) rest m.items) general !program
+  | _ -> general
