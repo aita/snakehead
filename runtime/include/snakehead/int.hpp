@@ -1787,6 +1787,18 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
 // beyond double a catchable OverflowError (SPEC.md 4.3), as CPython raises. A negative base
 // to a fractional power is a nan, with no error (SPEC.md 4.3 row 5: CPython gives a complex number there; math.pow and
 // math.sqrt keep CPython's ValueError).
+// The C library's pow(). The C++ compiler has rules of its own where it knows an operand, whose last digit is another at times: x * x for
+// pow(x, 2.0), 1.0 / x for pow(x, -1.0), exp2(x) for pow(2.0, x). So it is not told.
+SNAKEHEAD_INLINE double library_pow(double a, double b)
+{
+#if defined(__clang__) || defined(__GNUC__)
+    __asm__("" : "+m"(a), "+m"(b));
+    return std::pow(a, b);
+#else
+    const volatile double x = a, y = b;
+    return std::pow(x, y);
+#endif
+}
 // a ** 2.0 as the C library's pow() gives it. glibc's is off by less than 0.55 of the last place, so where the exact square is not near
 // the middle of two doubles that is a * a: its error, computed exactly, says so (about nine of ten). Another library's: its own.
 SNAKEHEAD_INLINE double squared(double a)
@@ -1803,14 +1815,14 @@ SNAKEHEAD_INLINE double squared(double a)
     if (std::fabs(e) < 0.44 * unit && r > 1e-280 && r < 1e280) [[likely]]
         return r;
 #endif
-    return std::pow(a, 2.0);
+    return library_pow(a, 2.0);
 }
 
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fpow(double a, double b, double& out)
 {
     if (a == 0.0 && b < 0.0 && std::isfinite(b)) [[unlikely]]   // (to minus infinity: inf)
         return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
-    const double r = b == 2.0 ? squared(a) : std::pow(a, b);
+    const double r = b == 2.0 ? squared(a) : library_pow(a, b);
     if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
         return raise_float_range(), false;
     out = r;

@@ -38,7 +38,7 @@ SNK_SMALL Money* Money::operator+(Any other)
     static constinit const py::dyn::Site site_cents_1{"cents"};
             SNK_ROOTS(this, other, (Money*) value_1, (Money*) value_2, (Any) snk_u);
     if (py::any_is_int(other)) {
-        Money* value_1;
+        Money* value_1 = py::unset<Money*>();  SNK_KEEP(value_1);
         bool quick_1 = false;
         if (!py::shadow::step_due()) {
             while (!quick_1) {
@@ -72,7 +72,7 @@ SNK_SMALL Money* Money::operator+(Any other)
         return value_1;
     }
             SNK_GC();
-    Money* value_2;
+    Money* value_2 = py::unset<Money*>();  SNK_KEEP(value_2);
     bool quick_2 = false;
     if (!py::shadow::step_due()) {
         while (!quick_2) {

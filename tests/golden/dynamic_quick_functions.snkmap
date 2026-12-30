@@ -59,7 +59,7 @@ f 554 566 38 told
 577 96 self.at = at
 578 97 self.size = size
 582 101 def hit(self, p):
-590 102 d = Vec(p.x - self.at.x, p.y - self.at.y)
+588 102 d = Vec(p.x - self.at.x, p.y - self.at.y)
 692 103 return self.size * self.size - d.dot(d)
 f 583 700 101 hit
 703 107 def hit(self, p):

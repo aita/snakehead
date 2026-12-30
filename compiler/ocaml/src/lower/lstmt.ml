@@ -234,8 +234,10 @@ and quick_value fx sx (s : stmt) =
        let value = { (Semantic.Context.new_var into x.ty) with cname_ = into } in
        let pre, c, k = lexpr_k fx sx x in
        let general = pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id into, (if x.ty = TInt then as_int_k c k else c)))) ] @ (if raises_call x then [ check_stmt fx sx ] else []) in
+       (* (where the quick way leaves, the local is in its root with no value yet) *)
+       let empty = match x.ty with TAny | TInt | TFloat | TBool -> C.NoInit | t -> unset_value (cty t) in
        let start = with_src s.id
-           [ C.s (C.Decl (cty x.ty, into, C.NoInit)); begun finished; first; C.s (C.If (C.Un ("!", C.Id finished), general, [])) ] in
+           [ C.s (C.Decl (cty x.ty, into, empty)); begun finished; first; C.s (C.If (C.Un ("!", C.Id finished), general, [])) ] in
        Some (start @ lstmt_ fx sx { s with s = again { x with e = Local value } }))
   (* (a call for what it does, where a loop makes it many times) *)
   | None, ExprStmt ({ e = Call ((Method _ | Builtin { bk = Dyn _; _ }), _, _); _ } as x) when sx.loop <> None && Twin.weight x >= 1 ->

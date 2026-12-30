@@ -233,7 +233,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double pow(double x, double y)
             return -y;   // +inf
         return 0.0;
     }
-    const double r = std::pow(x, y);
+    const double r = library_pow(x, y);
     if (!std::isfinite(r)) [[unlikely]] {
         // a nan: a negative number to a non-integer power; an infinity: zero to a negative power
         // (a domain error), or an overflow

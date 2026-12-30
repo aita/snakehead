@@ -1,0 +1,12 @@
+[../../stdlib/math.py]
+pow: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[float_pow_last_digit.py]
+square: may raise OverflowError, ZeroDivisionError; noalloc
+square_by_float: may raise OverflowError, ZeroDivisionError; noalloc
+inverse: may raise OverflowError, ZeroDivisionError; noalloc
+power_of_two: may raise OverflowError, ZeroDivisionError; noalloc
+by_math: may raise ValueError, OverflowError; noalloc
+by_name: may raise OverflowError, ZeroDivisionError; noalloc
+$init: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 37 makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates
+$start: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 4 calls $init, which makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates (line 37)
