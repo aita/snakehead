@@ -34,68 +34,68 @@ f 95 121 19 go
 f 131 142 27 go
 145 33 def __init__(self, n):
 149 34 self.cells = [None for _ in range(n)]
-178 35 self.rows = None
-f 146 180 33 __init__
-183 36 def fill(self):
-188 37 for i in range(len(self.cells)): self.cells[i] = i * 2
-216 38 self.rows = {}
-219 39 self.rows["a"] = [1]
-224 40 return len(self.cells), self.cells[1] + self.cells[2]
-f 184 247 36 fill
-250 41 def table(n):
-254 42 t = [None for _ in range(n)]
-287 43 for i in range(n): t[i] = str(i)
-312 44 return t
-f 251 313 41 table
-316 45 def early(n):
-323 46 xs = [None] * n
-326 47 try: print(xs[0] + 1)
-l 327 333
-335 48 except TypeError as e: print(e)
-l 334 337
-338 49 xs[0] = 1
-340 50 print(xs[0] + 1, xs)
-f 317 344 45 early
-347 51 def leaf(n): return [None] * n
-f 348 355 51 leaf
-358 62 def build(depth):
-363 63 if depth == 1:
-364 64 return [None] * 3
-366 65 arr = [None] * 4
-367 66 for i in range(4):
-371 67 arr[i] = build(depth - 1)
-376 68 return arr
-f 359 377 62 build
-380 24 print(Piles().go())
-393 31 print(Late().go())
-396 52 c = Cells(4)
-399 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-409 54 g = Cells(2)
-411 55 print(g.cells, g.rows)
-413 56 try: g.rows["x"]
-l 414 419
-421 57 except TypeError as e: print(e)
-l 420 423
-424 58 early(2)
-427 71 tree = build(3)
-430 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 381 440 1 <module>
-444 24 print(Piles().go())
-g 518
-519 24 print(Piles().go())
-g 553
-554 24 print(Piles().go())
-g 556
-557 24 print(Piles().go())
-g 561
-562 24 print(Piles().go())
-g 565
-566 24 print(Piles().go())
-g 591
-592 24 print(Piles().go())
-g 594
-595 24 print(Piles().go())
-g 631
-632 24 print(Piles().go())
-g 635
-636 24 print(Piles().go())
+152 35 self.rows = None
+f 146 154 33 __init__
+157 36 def fill(self):
+162 37 for i in range(len(self.cells)): self.cells[i] = i * 2
+190 38 self.rows = {}
+193 39 self.rows["a"] = [1]
+198 40 return len(self.cells), self.cells[1] + self.cells[2]
+f 158 221 36 fill
+224 41 def table(n):
+230 42 t = [None for _ in range(n)]
+234 43 for i in range(n): t[i] = str(i)
+259 44 return t
+f 225 260 41 table
+263 45 def early(n):
+270 46 xs = [None] * n
+273 47 try: print(xs[0] + 1)
+l 274 280
+282 48 except TypeError as e: print(e)
+l 281 284
+285 49 xs[0] = 1
+287 50 print(xs[0] + 1, xs)
+f 264 291 45 early
+294 51 def leaf(n): return [None] * n
+f 295 302 51 leaf
+305 62 def build(depth):
+310 63 if depth == 1:
+311 64 return [None] * 3
+313 65 arr = [None] * 4
+314 66 for i in range(4):
+318 67 arr[i] = build(depth - 1)
+323 68 return arr
+f 306 324 62 build
+327 24 print(Piles().go())
+340 31 print(Late().go())
+343 52 c = Cells(4)
+346 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+356 54 g = Cells(2)
+358 55 print(g.cells, g.rows)
+360 56 try: g.rows["x"]
+l 361 366
+368 57 except TypeError as e: print(e)
+l 367 370
+371 58 early(2)
+374 71 tree = build(3)
+377 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 328 387 1 <module>
+391 24 print(Piles().go())
+g 465
+466 24 print(Piles().go())
+g 500
+501 24 print(Piles().go())
+g 503
+504 24 print(Piles().go())
+g 508
+509 24 print(Piles().go())
+g 512
+513 24 print(Piles().go())
+g 538
+539 24 print(Piles().go())
+g 541
+542 24 print(Piles().go())
+g 578
+579 24 print(Piles().go())
+g 582
+583 24 print(Piles().go())

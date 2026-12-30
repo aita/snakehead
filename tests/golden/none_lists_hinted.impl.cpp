@@ -8,7 +8,6 @@
 // [None] * n where the hint is a list of T | None.
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -33,43 +32,20 @@ SNK_SMALL void D::init_(Int n)
 Int f(Int k)
 {
     SNK_DEF("f", 4, Int);
+    SNK_ROOTS(k, (list<D*>) value_1, (list<D*>) xs, (list<Optional<Int>>) comp,
+            (list<Optional<Int>>) ys, (list<Optional<str>>) zs, (list<Optional<Int>>) ws);
 
     // L5: xs: list[D | None] = [None] * k
-    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(k, value_1);
-    list<D*> xs = value_1;
-    list<Optional<Int>> comp;
-    // L6: [None for _ in range(k)]
-    Int ZuZu6_27_from_1 = Int(0);
-    Int ZuZu6_27_to_1 = k;
-    std::int64_t ZuZu6_27_a_1 = 0;
-    std::int64_t ZuZu6_27_b_1 = 0;
-    bool ZuZu6_27_cut_1 = false;
-    py::range_bounds(ZuZu6_27_from_1, ZuZu6_27_to_1, 1, ZuZu6_27_a_1, ZuZu6_27_b_1, nullptr,
-            &ZuZu6_27_cut_1);
-    if (ZuZu6_27_cut_1) {
-        py::RangeLoop<true> ZuZu6_27_range_1 =
-                py::RangeLoop<true>(ZuZu6_27_from_1, ZuZu6_27_to_1, 1);
-                SNK_GC_WITH(xs, comp, ZuZu6_27_range_1);
-        Int ZuZu6_27_big_1;
-        for (; ZuZu6_27_range_1.next(ZuZu6_27_big_1); ) {
-                    SNK_GC_WITH(xs, comp, ZuZu6_27_range_1, ZuZu6_27_big_1); SNK_POLL(6);
-            comp.append(Optional<Int>{py::nothing});
-        }
-                SNK_GC_WITH(xs, comp);
-    } else {
-        for (std::int64_t ZuZu6_27 = ZuZu6_27_a_1; ZuZu6_27 < ZuZu6_27_b_1; ) {
-                    SNK_GC_WITH(xs, comp); SNK_POLL(6);
-            const std::int64_t ZuZu6_27_end_1 = py::range_block_end(ZuZu6_27, ZuZu6_27_b_1, 1);
-            for (; ZuZu6_27 < ZuZu6_27_end_1; ZuZu6_27++) {  SNK_GC_WITH(xs, comp);
-                comp.append(Optional<Int>{py::nothing});
-            }
-        }
-    }
-    list<Optional<Int>> ys = comp;
-    list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};
-    list<Optional<Int>> ws = list<Optional<Int>>{Optional<Int>{py::nothing}} * 3;
+    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_KEEP(value_1); SNK_CHECK_GC(5);
+    list<D*> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
+    list<Optional<Int>> comp = list<Optional<Int>>::same(k, Optional<Int>{py::nothing});
+            SNK_KEEP(comp); SNK_DROP(k); SNK_GC();
+    list<Optional<Int>> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
+    list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};  SNK_KEEP(zs);
+    list<Optional<Int>> ws = list<Optional<Int>>::filled(3, Optional<Int>{py::nothing});
+            SNK_KEEP(ws);
     SNK_REQUIRE(xs.put(0, py::init(py::make<D>(), 3)), 9);
-    SNK_REQUIRE(ys.put(1, Optional<Int>{py::some, 5}), 9);  SNK_GC_WITH(xs, ys, zs, ws);
+    SNK_REQUIRE(ys.put(1, Optional<Int>{py::some, 5}), 9);  SNK_GC();
     zs.set_unchecked(0, Optional<str>{py::some, "a"});
     ws.set_unchecked(2, Optional<Int>{py::some, 1});
     D* x = xs.unchecked(0);

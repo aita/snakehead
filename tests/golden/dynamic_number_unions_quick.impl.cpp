@@ -1284,8 +1284,9 @@ std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n)
 
     // L77: u = [1] * n
     list<std::variant<double, Int>> value_1 =
-            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1}} *
-            n;  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+            list<std::variant<double, Int>>::filled(n,
+            std::variant<double, Int>{std::in_place_index<1>, 1});
+            SNK_KEEP(value_1); SNK_CHECK_GC(77);
     list<std::variant<double, Int>> u = value_1;  SNK_KEEP(u);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(78);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);

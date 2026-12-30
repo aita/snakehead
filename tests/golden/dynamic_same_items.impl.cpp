@@ -50,41 +50,15 @@ std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>
     SNK_DEF("typed", 11,
             std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>>);
     SNK_ROOTS(n, (list<Int>) comp, (list<double>) comp_2, (list<bool>) comp_3,
-            (list<Optional<Int>>) comp_4, (Int) ZuZu12_89_from_1, (Int) ZuZu12_89_to_1,
-            (py::RangeLoop<true>) ZuZu12_89_range_1, (Int) ZuZu12_89_big_1, (list<Node*>) comp_5);
+            (list<Optional<Int>>) comp_4, (list<Node*>) comp_5);
 
     // L12: return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)],
     //         [None for _ in range(n)], [None for _ in range(n)])
     list<Int> comp = list<Int>::same(n, 7);  SNK_KEEP(comp); SNK_GC();
     list<double> comp_2 = list<double>::same(n, 0.5);  SNK_KEEP(comp_2); SNK_GC();
     list<bool> comp_3 = list<bool>::same(n, true);  SNK_KEEP(comp_3); SNK_GC();
-    list<Optional<Int>> comp_4;  SNK_KEEP(comp_4);
-    Int ZuZu12_89_from_1 = Int(0);  SNK_KEEP(ZuZu12_89_from_1);
-    Int ZuZu12_89_to_1 = n;  SNK_KEEP(ZuZu12_89_to_1);
-    std::int64_t ZuZu12_89_a_1 = 0;
-    std::int64_t ZuZu12_89_b_1 = 0;
-    bool ZuZu12_89_cut_1 = false;
-    py::range_bounds(ZuZu12_89_from_1, ZuZu12_89_to_1, 1, ZuZu12_89_a_1, ZuZu12_89_b_1, nullptr,
-            &ZuZu12_89_cut_1);  SNK_KEEP(ZuZu12_89_from_1, ZuZu12_89_to_1);
-    if (ZuZu12_89_cut_1) {
-        py::RangeLoop<true> ZuZu12_89_range_1 =
-                py::RangeLoop<true>(ZuZu12_89_from_1, ZuZu12_89_to_1, 1);
-                SNK_KEEP(ZuZu12_89_range_1); SNK_GC();
-        Int ZuZu12_89_big_1;  SNK_KEEP(ZuZu12_89_big_1);
-        for (; ZuZu12_89_range_1.next(ZuZu12_89_big_1); ) {
-                    SNK_KEEP(ZuZu12_89_big_1); SNK_KEEP_MOVED(ZuZu12_89_range_1); SNK_GC_POLL(12);
-            comp_4.append(Optional<Int>{py::nothing});
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t ZuZu12_89 = ZuZu12_89_a_1; ZuZu12_89 < ZuZu12_89_b_1; ) {
-                    SNK_GC_POLL(12);
-            const std::int64_t ZuZu12_89_end_1 = py::range_block_end(ZuZu12_89, ZuZu12_89_b_1, 1);
-            for (; ZuZu12_89 < ZuZu12_89_end_1; ZuZu12_89++) {  SNK_GC();
-                comp_4.append(Optional<Int>{py::nothing});
-            }
-        }
-    }
+    list<Optional<Int>> comp_4 = list<Optional<Int>>::same(n, Optional<Int>{py::nothing});
+            SNK_KEEP(comp_4); SNK_GC();
     list<Node*> comp_5 = list<Node*>::same(n, none);  SNK_KEEP(comp_5); SNK_DROP(n); SNK_GC();
     return {comp, comp_2, comp_3, comp_4, comp_5};
 }

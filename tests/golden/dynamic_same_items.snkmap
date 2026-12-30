@@ -8,42 +8,42 @@ f 27 32 7 __init__
 35 6 class Node:
 f 36 44 6 __repr__
 48 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
-58 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
-f 49 90 11 typed
-93 15 def loose(n):
-105 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
-f 94 184 15 loose
-187 19 def others(n: int) -> list[list[int]]:
-191 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
-208 21 rows[0][1] = 5
-213 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
-f 188 298 19 others
-301 25 print(typed(3))
-324 26 print(typed(0), typed(-4))
-330 27 print(loose(3))
-333 28 print(loose(-1))
-336 29 print(others(4))
-340 31 root = Node(3)
-343 32 root.children[1] = Node(2)
-346 33 print(len(root.children), [c is None for c in root.children])
-355 34 root.children.append(None)
-356 35 print(len(root.children))
-358 37 a = [0 for _ in range(100)]
-361 38 b = [0 for _ in range(100)]
-363 39 a[99] = 1
-364 40 a.append(2)
-365 41 print(sum(a), len(a), sum(b), len(b))
-368 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
-378 44 for bad in ("3", None, 2.0):
-387 45 try:
-389 46 loose(bad)
-l 388 391
-392 48 print("TypeError:", e)
-l 392 393
-397 49 print(loose(True)[0])
-f 302 401 1 <module>
-405 25 print(typed(3))
-g 461
-462 25 print(typed(3))
-g 465
-466 25 print(typed(3))
+57 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
+f 49 64 11 typed
+67 15 def loose(n):
+79 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
+f 68 158 15 loose
+161 19 def others(n: int) -> list[list[int]]:
+165 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
+182 21 rows[0][1] = 5
+187 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 162 272 19 others
+275 25 print(typed(3))
+298 26 print(typed(0), typed(-4))
+304 27 print(loose(3))
+307 28 print(loose(-1))
+310 29 print(others(4))
+314 31 root = Node(3)
+317 32 root.children[1] = Node(2)
+320 33 print(len(root.children), [c is None for c in root.children])
+329 34 root.children.append(None)
+330 35 print(len(root.children))
+332 37 a = [0 for _ in range(100)]
+335 38 b = [0 for _ in range(100)]
+337 39 a[99] = 1
+338 40 a.append(2)
+339 41 print(sum(a), len(a), sum(b), len(b))
+342 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+352 44 for bad in ("3", None, 2.0):
+361 45 try:
+363 46 loose(bad)
+l 362 365
+366 48 print("TypeError:", e)
+l 366 367
+371 49 print(loose(True)[0])
+f 276 375 1 <module>
+379 25 print(typed(3))
+g 435
+436 25 print(typed(3))
+g 439
+440 25 print(typed(3))

@@ -60,7 +60,7 @@ let rec fits_int (x : expr) =
 let rec constant_item (x : expr) = match x.e with
   | None_ | Int _ | Float _ | Bool _ -> true
   | Neg { e = Int _ | Float _; _ } -> true
-  | Widen y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
+  | Widen y | ToUnion (_, y) | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
   | _ -> false
 
 let binop_text = function
