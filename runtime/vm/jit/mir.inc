@@ -9,7 +9,7 @@
 extern "C" [[gnu::weak]] long snkmir_open(const unsigned char* bytes, std::size_t size);
 // Code for the loop at `head` of a function: how many numbers are in `out` (0: not taken; why, in `said`)
 extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs, long fail,
-                                          long every, long regs, long lose, std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
+                                          long every, long regs, long lose, long fields, std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
 
 constexpr std::size_t mir_room = std::size_t{1} << 20;
 constexpr std::int64_t mir_fails = 200;   // the guards of a loop's code that may fail before it is given up
@@ -61,6 +61,17 @@ long mir_image(const Image* im)
     return number;
 }
 
+// Where the fields of an object start, if that is the same for all but exceptions (whose classes the compiler knows by their bases);
+// 0: it is not (a host's class)
+long mir_fields()
+{
+    const std::size_t plain = align8(sizeof(VObj));
+    for (const auto& [name, c] : linker.classes)
+        if (!c->exception && c->field_offset != plain)
+            return 0;
+    return static_cast<long>(plain);
+}
+
 const void* optimise(Word* R, Frame*, MirLoop* loop)
 {
     if (loop->code != nullptr) {   // it left by guards too often
@@ -86,7 +97,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     char said[200] = "";
     const std::uint64_t t0 = mir_now();
     const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc, reinterpret_cast<const std::int64_t*>(R), fn->nregs, mir.fail, mir.every, mir.regs,
-                               mir.lose, out.get(), mir_room, said, sizeof said);
+                               mir.lose, mir_fields(), out.get(), mir_room, said, sizeof said);
     if (mir.why)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(loop->pc) + (n > 0 ? ": compiled" : std::string(": ") + said));
     if (n <= 0) {

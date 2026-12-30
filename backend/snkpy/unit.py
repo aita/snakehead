@@ -32,7 +32,7 @@ from snkx64.emit import compile_flat
 ALLOWED = [False] * 256
 for number in [NOP, MOV, LOADK, LOADI, LOADB, ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR, NEGI, INVI, ADDF, SUBF, MULF, DIVF, NEGF]:
     ALLOWED[number] = True
-for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR]:
+for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR, LOADNIL, IS, GETF, NOTNONE]:
     ALLOWED[number] = True
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
@@ -56,9 +56,9 @@ class Way:
 
 
 class Unit(Front):
-    def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int) -> None:
+    def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int, fields: int) -> None:
         """`known`: the types of the registers before each instruction; `held`: what the registers hold now, a word each. A test: guard
-        `fail` (-2: each) fails every so many times, a power of two."""
+        `fail` (-2: each) fails every so many times, a power of two. `fields`: where an object's fields start; 0: that depends."""
         super().__init__(kinds, func, True, head, False)
         self.known = self.plain = known
         self.now = held
@@ -68,13 +68,53 @@ class Unit(Front):
         self.stop: list[bool] = [False] * len(func.code)  # not taken: the unit is left before it
         self.touched = 0  # the registers that the loop reads or writes
         self.loaded = [-1] * func.nregs  # what they held at first
+        self.twins: dict[int, list[tuple[int, int]]] = {}  # by pc: registers that nothing reads, and one that holds the same
         self.out: list[Way] = []
         self.failed: Way | None = None  # of the instruction at hand
         self.file = -1  # the VM's registers
         self.lose = False
         self.int = K_SMALL
+        self.header = fields
 
     # ---- which blocks
+
+    def find_twins(self) -> None:
+        """Today's JIT goes on behind the way out with a value that it keeps in the processor's registers, and takes it from any of the VM's
+        registers that a MOV gave it: one that nothing reads later too. So such a one has to be written."""
+        n = len(self.f.code)
+        led = [False] * (n + 1)
+        for pc in range(n):
+            if self.at[pc] >= 0 and self.jump(pc) >= 0:
+                led[self.jump(pc)] = True
+        groups: list[list[int]] = []  # of registers that hold the same, by a MOV since the last place a jump leads to
+        pc = 0
+        while pc < n:
+            if led[pc]:
+                groups = []
+            live = self.live[pc]
+            for g in groups:
+                q = -1
+                for r in g:
+                    if live >> r & 1:
+                        q = r
+                if q >= 0:
+                    for r in g:
+                        if not live >> r & 1:
+                            if pc not in self.twins:
+                                self.twins[pc] = []
+                            self.twins[pc].append((r, q))
+            w = self.writes(pc)
+            if w >= 0:
+                op, a, b, _ = self.parts(pc)
+                if op != MOV or a != b:
+                    groups = [[r for r in g if r != w] for g in groups]
+                if op == MOV and a != b:
+                    of = [g for g in groups if b in g]
+                    if of:
+                        of[0].append(a)
+                    else:
+                        groups.append([b, a])
+            pc = self.at[pc]
 
     def find_loop(self) -> None:
         """The blocks that lead back to the head without passing it."""
@@ -135,6 +175,10 @@ class Unit(Front):
             x = self.image.constants[k]
             if not isinstance(x, (int, float)) or k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62:
                 raise Refused("a constant that is an object")
+        if op == GETF and not self.plain_class(b):
+            raise Refused("a field of an object that has them elsewhere")
+        if op == IS:  # (of two objects of which nothing is known, both may be types: the VM compares what is in them)
+            self.words(b, c)
         super().step(pc)
         if op == DYN and self.f.code[pc + 1] & 255 != D_LEN:
             raise Refused("a dynamic operation")
@@ -148,6 +192,33 @@ class Unit(Front):
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
 
+    def plain_class(self, r: int) -> bool:
+        """Whether the fields of the object in register r start where most objects' do: not an exception's or a host class's."""
+        t = self.type_of(r)
+        if t[0] == im.OPT:
+            t = self.k.all[self.k.at(t[1])]
+        if self.header == 0 or t[0] != im.CLASS or t[1] >= len(self.image.classrefs):
+            return False
+        name = self.image.classrefs[t[1]]
+        while name in self.image.classes:
+            name = self.image.classes[name].base
+        return name == ""
+
+    def words(self, b: int, c: int) -> bool:
+        """IS: whether it compares the two words; else they are known to differ."""
+        t, u = self.get(b), self.get(c)
+        if t == K_NONE or u == K_NONE:
+            other = u if t == K_NONE else t
+            if other <= K_BOOL:
+                r = c if t == K_NONE else b
+                if self.known[self.pc][r] != K_ANY and self.known[self.pc][r] != UNSET:
+                    raise Refused("a number that may be None")
+                return False
+            return True
+        if t <= K_BOOL or u <= K_BOOL or t in [K_ANY, K_OBJECT] and u in [K_ANY, K_OBJECT]:
+            raise Refused("whether two things that may be types are one")
+        return True
+
     def types(self) -> None:
         for s in self.starts:
             self.before[s] = []
@@ -159,6 +230,7 @@ class Unit(Front):
             pcs = self.block(s)
             gone = False
             for pc in pcs:
+                self.pc = pc
                 if self.stop[pc]:
                     gone = True
                     break
@@ -242,6 +314,8 @@ class Unit(Front):
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "eq")
         if name == "not below":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "sge")
+        if name == "word of":
+            return kit.simple("ptoi", i64, [T_PTR], [T_I64])
         if name == "load byte":
             return kit.simple("load", kit.types[T_I8], [T_PTR], [T_I8])
         return super().core_shape(name)
@@ -252,10 +326,28 @@ class Unit(Front):
         op, a, _, _ = self.parts(pc)
         if op == BOX or op == DYN2:
             self.fails()  # (with what the registers hold before)
+        if op == IS:
+            _, _, b, c = self.parts(pc)
+            same = self.b.number(T_I8, 0)
+            if self.words(b, c):
+                same = self.core("none of", [self.as_word(b), self.as_word(c)])
+            self.env[a] = same
+            return
+        if op == NOTNONE:
+            if self.get(a) == K_NONE or self.get(a) > K_BOOL:
+                self.guard(self.core("none of", [self.as_word(a), self.b.number(T_I64, 0)]))
+            return
         super().one(pc)
         # an int that goes where the VM has an Any: it has to fit one
         if (op == BOX or op == DYN2) and self.regs_after[a] <= K_INT and self.regs_after[a] >= 0:
             self.env[a] = self.tested("py::int::try_short", [self.env[a]])[0]
+
+    def as_word(self, r: int) -> int:
+        """What the VM's register r would hold, of a None, an Any or an object."""
+        t = self.get(r)
+        if t == K_NONE:
+            return self.b.number(T_I64, 0)
+        return self.have(r) if t == K_ANY else self.core("word of", [self.have(r)])
 
     def poll(self, pc: int) -> None:
         """At a loop's head: leaves where the VM has something to do."""
@@ -300,12 +392,14 @@ class Unit(Front):
     def build(self) -> Flat:
         """Raises Refused where an instruction turns out not to be taken: `stop` says which, and it can be begun again."""
         self.decode()
+        self.flow.at, self.flow.starts = self.at, self.starts
         self.liveness()
         caught = 0
         for h in self.f.handlers:  # (what a handler reads is wanted wherever the loop is left)
             caught |= self.live[h.target]
         if caught:
             self.live = [x | caught for x in self.live]
+        self.find_twins()
         self.find_loop()
         first = [self.kind_now(r) for r in range(self.f.nregs)]
         self.regs = list(first)
@@ -381,6 +475,9 @@ class Unit(Front):
             lost = self.lose
             for r in range(len(w.env)):
                 if w.env[r] < 0:
+                    if w.kinds[r] == K_NONE and self.live[w.pc] >> r & 1:
+                        at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
+                        self.core("store word", [m.number(T_I64, 0), at])
                     continue
                 x = held[k]
                 k += 1
@@ -391,6 +488,12 @@ class Unit(Front):
                     continue
                 at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
                 self.write(x, w.kinds[r], plain[r], at)
+            for r, q in self.twins.get(w.pc, []):
+                at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
+                if w.env[q] >= 0:
+                    self.write(held[sum([1 for x in w.env[:q] if x >= 0])], w.kinds[q], plain[q], at)
+                elif w.kinds[q] == K_NONE:
+                    self.core("store word", [m.number(T_I64, 0), at])
             m.give([m.number(T_I64, w.pc)])
 
     def write(self, x: int, t: int, to: int, at: int) -> None:
@@ -470,7 +573,7 @@ class Session:
         have[func.name] = out
         return out
 
-    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool) -> Flat | None:
+    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, fields: int) -> Flat | None:
         kinds = self.images[number]
         func = kinds.image.functions[name]
         if func.nregs > MOST:
@@ -483,7 +586,7 @@ class Session:
             return None
         stop = [False] * len(func.code)
         for _ in range(FEW):
-            u = Unit(kinds, func, head, known, held, fail, every)
+            u = Unit(kinds, func, head, known, held, fail, every, fields)
             u.stop = stop
             u.versions = versions
             u.lose = lose
@@ -501,13 +604,13 @@ class Session:
                 return None
         return None
 
-    def compile(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, registers: int, lose: bool) -> list[int]:
+    def compile(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, registers: int, lose: bool, fields: int) -> list[int]:
         """The guards, how many places want an address, each of these and which one (PLACES); then the bytes. []: the loop is not taken.
-        `lose`: a test, in which each way out forgets a register."""
+        `lose`: a test, in which each way out forgets a register. `fields`: see Unit."""
         code = b""
         symbols: list[tuple[int, str]] = []
         for versions in [VERSIONS, 1]:  # (blocks of several versions may make a loop with two ways in)
-            f = self.unit(number, name, head, held, fail, every, versions, lose)
+            f = self.unit(number, name, head, held, fail, every, versions, lose, fields)
             if f is None:
                 return []
             try:

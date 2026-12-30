@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -46,11 +48,33 @@ def main() -> int:
     flags = ["-std=c++20", a.opt, "-DNDEBUG", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti", "-fvisibility=hidden", "-fPIC", "-ffunction-sections",
              "-fdata-sections", "-DSNAKEHEAD_NO_MODULES", *DEFINES[a.int], f"-I{RUNTIME / 'include'}", f"-I{gen}", "-w"]  # fmt: skip
 
+    headers = sorted((RUNTIME / "include").rglob("*.hpp"))
+    runtime_is = str([(str(f), f.stat().st_mtime_ns) for f in headers]).encode()
+    includes: dict[pathlib.Path, list[pathlib.Path]] = {}
+
+    def needs(s: pathlib.Path) -> list[pathlib.Path]:
+        """A generated file, and those that it includes."""
+        seen = [s]
+        for f in seen:
+            if f not in includes:
+                includes[f] = [gen / n for n in re.findall(r'^#include "([^"]+)"', f.read_text(), re.M) if (gen / n).exists()]
+            seen += [x for x in includes[f] if x not in seen]
+        return seen
+
     def one(s: pathlib.Path) -> str:
         o = obj / (s.stem + ".o")
+        made = obj / (s.stem + ".of")
+        if s.parent == gen or s == HERE / "shim.cpp":
+            # (all are written anew each time: what they say tells whether the object is still theirs)
+            said = hashlib.sha256(b"\0".join([f.read_bytes() for f in sorted(needs(s))]) + runtime_is).hexdigest()
+            if o.exists() and made.exists() and made.read_text() == said:
+                return ""
+            made.unlink(missing_ok=True)
         if s.parent != gen and s != HERE / "shim.cpp" and o.exists() and o.stat().st_mtime > s.stat().st_mtime:
             return ""  # (the runtime's, as it was)
         r = subprocess.run(["clang++", *flags, "-c", str(s), "-o", str(obj / (s.stem + ".o"))], capture_output=True, text=True)
+        if r.returncode == 0 and (s.parent == gen or s == HERE / "shim.cpp"):
+            made.write_text(said)
         return r.stderr if r.returncode != 0 else ""
 
     with concurrent.futures.ThreadPoolExecutor(4) as ex:

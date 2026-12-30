@@ -157,6 +157,7 @@ class Front(Code):
         self.exits: list[Exit] = []
         self.exit = -1  # of the instruction at hand
         self.left: dict[int, list[int]] = {}  # by pc: the parameters of the general form from there
+        self.header = HEADER
         self.int = K_INT  # what an int is that an operation gives: in the guarded form a small one
         self.f_ = Flat(kinds.kit, func.name if entry < 0 or guarded else f"{func.name}${entry}")
         self.f_.plain = named
@@ -282,9 +283,10 @@ class Front(Code):
         if plain == K_ANY:
             return K_ANY
         ref = self.k.ref
-        if a == K_NONE or b == K_NONE:
-            return K_OBJECT if self.mir(b if a == K_NONE else a) == ref else K_CLASH
-        return K_OBJECT if self.mir(a) == ref and self.mir(b) == ref else K_CLASH
+        if a != K_NONE and self.mir(a) != ref or b != K_NONE and self.mir(b) != ref:
+            return K_CLASH
+        # (the general form knows more of it, where it is a variable: its declared type)
+        return plain if plain >= 0 and self.k.mir[plain] == ref else K_OBJECT
 
     def mir(self, t: int) -> int:
         m = self.k.mir[t]
@@ -1032,7 +1034,7 @@ class Front(Code):
         elif op == GETF or op == SETF:
             ft = self.mir(self.field(b if op == GETF else a, c if op == GETF else b))
             p = self.pointer(self.read(b if op == GETF else a, K.ref))
-            at = self.core("ptradd", [p, m.number(T_I64, HEADER + 8 * (c if op == GETF else b))])
+            at = self.core("ptradd", [p, m.number(T_I64, self.header + 8 * (c if op == GETF else b))])
             if ft == T_I8:  # (the word of 0 or 1)
                 if op == GETF:
                     out = self.core("set", [self.core("load word", [at]), m.number(T_I64, 0)])

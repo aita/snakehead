@@ -55,11 +55,37 @@ main()
 '''
 
 
+OBJECTS = """
+class P:
+    def __init__(self, v: int, w: float, b: bool, o: int | None) -> None:
+        self.v = v
+        self.w = w
+        self.b = b
+        self.o: int | None = o
+        self.big = 2 ** (v * 20)
+        self.next: P | None = None
+
+
+class Q(P):
+    def __init__(self, v: int) -> None:
+        super().__init__(v, 2.5, True, None)
+        self.more = v
+
+
+def make() -> list[P]:
+    ps: list[P] = [P(1, 0.5, True, None), P(2, 1.5, False, 7), Q(3), P(4, -0.0, False, 2 ** 50)]
+    ps[1].next = ps[0]
+    ps[2].next = ps[1]
+    return ps
+"""
+
+
 class Program:
     """Loops in loops over three ints and three floats, whose values reach a small int's limits."""
 
-    def __init__(self, r: random.Random, lists: bool = False, dynamic: bool = False) -> None:
+    def __init__(self, r: random.Random, lists: bool = False, dynamic: bool = False, objects: bool = False) -> None:
         self.r = r
+        self.objects = objects
         self.dynamic = dynamic
         self.lists = lists
         self.out: list[str] = []
@@ -77,6 +103,8 @@ class Program:
             return r.choice([self.float_(d - 1), f"gs[{self.index()}]", f"(i0 / {r.choice([2, 4, 3])})", f"({self.int_(d - 1)} // 7)"])
         if self.lists and d > 0 and r.random() < 0.15:
             return r.choice([f"ns[{self.index()}]", "len(fs)", "len(ns)"])
+        if self.objects and d > 0 and r.random() < 0.2:
+            return r.choice(["a.v", "a.v", "a.big", "ps[k & 3].v"])
         if d <= 0 or r.random() < 0.25:
             return r.choice(["i0", "i1", "i2", "k", "n", str(r.choice([0, 1, 2, 3, 5, 100, 1 << 20, 1 << 33, 2147483647]))])
         k = r.randrange(12)
@@ -93,6 +121,8 @@ class Program:
         r = self.r
         if self.lists and d > 0 and r.random() < 0.25:
             return f"fs[{self.index()}]"
+        if self.objects and d > 0 and r.random() < 0.2:
+            return "a.w"
         if d <= 0 or r.random() < 0.3:
             return r.choice(["x0", "x1", "x2", "0.5", "1.0", "-2.0", "1e-3"])
         k = r.randrange(8)
@@ -103,6 +133,8 @@ class Program:
     def cond(self) -> str:
         if self.lists and self.r.random() < 0.3:
             return self.r.choice([f"bs[{self.index()}]", f"not bs[{self.index()}]"])
+        if self.objects and self.r.random() < 0.4:
+            return self.r.choice(["p is None", "p is not None", "p is q", "a is p", "a is not ps[k & 3]", "a.b", "not a.b", "a.o is None", "a.o is not None", "a.next is p"])
         op = self.r.choice(["<", "<=", ">", ">=", "==", "!="])
         if self.r.random() < 0.6:
             return f"{self.int_(1)} {op} {self.int_(1)}"
@@ -113,6 +145,20 @@ class Program:
         if self.lists and r.random() < 0.3:
             self.line(depth, r.choice([f"fs[{self.index()}] = {self.float_(1)}", f"bs[{self.index()}] = {self.cond()}", f"bs[{self.index()}] = True",
                                        f"ns[{self.index()}] = i1 % 1024", "fs, gs = gs, fs"]))
+            return
+        if self.objects and r.random() < 0.4:
+            k = r.randrange(16)
+            if k < 11:
+                some = ["a = ps[k & 3]", "a = ps[i0 & 3]", "p = a.next", "p = a.next", "p = None", "p, q = q, p", "p = a", "q = p", "a.v = i0", "a.w = x0", "a.next = p"]
+                self.line(depth, some[k] if k < 8 or r.random() < 0.4 else r.choice(some[:8]))
+            elif k < 14:
+                self.line(depth, r.choice(["if p is not None:", "while p is not None:"]))
+                self.line(depth + 1, r.choice(["a = p", "i1 += p.v", "x1 += p.w", "i0 = p.v & 255"]))
+                self.line(depth + 1, r.choice(["p = p.next", "p = None"]))
+            else:
+                self.line(depth, "o = a.o")
+                self.line(depth, "if o is not None:")
+                self.line(depth + 1, r.choice(["i2 += o", "i1 = o & 1023"]))
             return
         k = r.randrange(13)
         if k < 4:
@@ -157,6 +203,8 @@ class Program:
             self.line(1, "return v % 1000000007")
             self.line(0, "")
             self.line(0, "")
+        if self.objects:
+            self.out += OBJECTS.strip("\n").split("\n") + ["", ""]
         self.line(0, "def f(n, i0, i1, i2, x0, x1, x2):" if self.dynamic else "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
         self.line(1, "k = 0")
         at = 1
@@ -164,6 +212,9 @@ class Program:
             for text in ("ns = [1, 2.5, 3, 2 ** 40, 5, -0.5, 7, 2 ** 46]" if self.dynamic else "ns = [1, -2, 3, 2 ** 70, 5, 6, 7, 2 ** 61]", "fs = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]", "gs = [k * 0.25 for k in range(8)]", "bs = [k % 3 == 0 for k in range(8)]", "try:"):  # fmt: skip
                 self.line(1, text)
             at = 2
+        if self.objects:
+            for text in ("ps = make()", "a = ps[1]", "p: P | None = ps[2]", "q: P | None = None"):
+                self.line(at, text)
         self.loop(at, 2)
         if self.r.random() < 0.5:
             self.loop(at, 2)
@@ -171,6 +222,8 @@ class Program:
             self.line(1, "except (IndexError, TypeError, ZeroDivisionError, OverflowError) as e:" if self.dynamic else "except IndexError:")
             self.line(2, "print(type(e).__name__)" if self.dynamic else "print('index')")
             self.line(1, "print([show(n) for n in ns], fs, gs, bs)" if self.dynamic else "print([n % 1000003 for n in ns], fs, gs, bs)")
+        if self.objects:
+            self.line(at, "print([p is x for x in ps], q is None, [a is x for x in ps], [(x.v % 1000000007, x.w, x.next is None) for x in ps])")
         self.line(1, "print(show(i0), show(i1), show(i2), i0 > 0, k, x0, x1, x2)" if self.dynamic else "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
         self.line(0, "")
         self.line(0, "")
@@ -188,6 +241,8 @@ class Runner:
         self.more = more
         self.lists = False
         self.dynamic = False
+        self.objects = False
+        self.patience = 5.0
         self.shvm = shvm
         self.snakehead = snakehead
 
@@ -201,7 +256,7 @@ class Runner:
         if mir != "":
             env["SNAKEHEAD_VM_MIR"] = mir + self.more + ",stats"
         try:
-            r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=5, cwd=cwd, stdin=subprocess.DEVNULL)
+            r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=self.patience, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return -999, "", "", (0, 0, 0, 0)
         err = r.stderr.decode(errors="replace")
@@ -230,10 +285,12 @@ MODES = ["1", "2,regs=2", "1,regs=4", "1,fail=-2,every=4", "1,fail=-2,every=16,r
 
 
 def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
+    t.patience = 1.5  # (numbers that grow without end, a list of objects that goes round)
+
     def one(seed: int) -> tuple[int, str, int]:
         r = random.Random(seed)
         src = d / f"r{seed}.py"
-        src.write_text(Program(r, t.lists or t.dynamic, t.dynamic).text())
+        src.write_text(Program(r, t.lists or t.dynamic, t.dynamic, t.objects).text())
         image = t.image(src)
         if image is None:
             return seed, "no image", 0
@@ -262,14 +319,18 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
     return count["same"] if lose else count["differs"]
 
 
-def corpus(t: Runner, d: Path) -> int:
+def corpus(t: Runner, d: Path, images: Path | None) -> int:
     programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
     modes = ["1", "1,fail=-2,every=4", "1,regs=4"]
 
     def one(p: Path) -> tuple[str, str, int]:
-        out = d / (p.parent.name + "_" + p.stem + ".shbc")
-        r = subprocess.run([t.snakehead, "vm", str(p), "-o", str(out)], capture_output=True, cwd=ROOT)
-        if r.returncode != 0:
+        out = (images or d) / (p.parent.name + "_" + p.stem + ".shbc")
+        none = out.with_suffix(".none")
+        if images is None or not out.exists() and not none.exists():
+            r = subprocess.run([t.snakehead, "vm", str(p), "-o", str(out)], capture_output=True, cwd=ROOT)
+            if r.returncode != 0:
+                none.touch()
+        if none.exists():
             return p.name, "no image", 0
         want = t.run(out, "1", "", d)
         if want[0] == -999:
@@ -305,18 +366,24 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=100)
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--more", default="", help="added to each way SNAKEHEAD_VM_MIR is set: ,why")
+    ap.add_argument("--images", type=Path, help="corpus: where to keep the images from run to run (of the same compiler)")
     ap.add_argument("--lists", action="store_true", help="random programs with lists too")
     ap.add_argument("--dynamic", action="store_true", help="... without hints, ints and floats mixed")
+    ap.add_argument("--objects", action="store_true", help="... with fields, None and `is`")
     a = ap.parse_args()
     t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
     t.lists = a.lists
     t.dynamic = a.dynamic
+    t.objects = a.objects
+    if a.images is not None:
+        a.images = a.images.resolve()
+        a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         if a.what == "two":
             bad = two(t, d)
         elif a.what == "corpus":
-            bad = corpus(t, d)
+            bad = corpus(t, d, a.images)
         else:
             bad = randoms(t, d, a.first, a.seeds, a.what == "lose")
     return 1 if bad else 0

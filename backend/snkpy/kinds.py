@@ -49,7 +49,13 @@ class Kinds:
             self.numbers[key] = n
             self.all.append(t)
             self.mir.append(-1)
-            self.mir[n] = self.made_of(t)
+            m = self.made_of(t)
+            if m == self.any and m >= 0 and n > K_ANY:  # (`int | None`, a union: the same word as an Any's, and no more is known of it)
+                self.numbers[key] = K_ANY
+                self.all.pop()
+                self.mir.pop()
+                return K_ANY
+            self.mir[n] = m
         return n
 
     def at(self, i: int) -> int:

@@ -144,6 +144,8 @@ class Flow(Code):
         return T_INT if op == 28 else T_ANY
 
     def fields(self, t: list[int]) -> list[int]:
+        if t[0] == im.OPT:  # (it was asked whether it is None)
+            t = self.typed(t[1])
         if t[0] != im.CLASS or t[1] >= len(self.image.classrefs):
             return []
         name = self.image.classrefs[t[1]]
