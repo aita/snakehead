@@ -787,10 +787,8 @@ override_narrower_result keeps (dynamic): C_override_narrower_result_keeps: heap
 override_narrower_result reads (dynamic): N: heap (it escapes: returned at line 44)
 override_narrower_result reads (dynamic): N: heap (it escapes: passed to f_override_narrower_result_reads, which keeps it at line 58)
 override_narrower_result reads (dynamic): C_override_narrower_result_reads: heap (it escapes: passed to f_override_narrower_result_reads, which keeps it at line 58)
-override_gives_self keeps (dynamic): N: heap (it escapes: returned at line 44)
 override_gives_self keeps (dynamic): N: frame
 override_gives_self keeps (dynamic): C_override_gives_self_keeps: heap (it escapes: passed to f_override_gives_self_keeps, which keeps it at line 57)
-override_gives_self reads (dynamic): N: heap (it escapes: returned at line 44)
 override_gives_self reads (dynamic): N: frame
 override_gives_self reads (dynamic): C_override_gives_self_reads: heap (it escapes: passed to f_override_gives_self_reads, which keeps it at line 57)
 override_operator keeps (dynamic): N: heap (it escapes: returned at line 44)
