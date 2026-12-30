@@ -87,7 +87,10 @@ Status each_region(Region *regions, RegionFn fn, std::uint32_t *count) noexcept
         Heap *const outer = enter_heap(*r->heap);
         /* (a frame that holds references in no root is the caller's to refuse) */
         const std::uint32_t frames = r->heap->state.unrooted_frames;
-        r->heap->state.unrooted_frames = 0;
+        /* (of a host's thread that is outside it is 0, and is not written: the thread asks for it as it enters, before it waits
+         * for the stop's end) */
+        if (frames != 0)
+            r->heap->state.unrooted_frames = 0;
         if (r->enter != nullptr)
             r->enter(r->data);
         const Status one = fn(*r->heap, count);
@@ -95,7 +98,8 @@ Status each_region(Region *regions, RegionFn fn, std::uint32_t *count) noexcept
             st = one;
         if (r->leave != nullptr)
             r->leave(r->data);
-        r->heap->state.unrooted_frames = frames;
+        if (frames != 0)
+            r->heap->state.unrooted_frames = frames;
         leave_heap(outer);
     }
     return st;
