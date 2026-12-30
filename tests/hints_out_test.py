@@ -44,6 +44,7 @@ GAPS = {
 # (on the VM alone)
 ONLY_VM = {
     "cases/many_locals": "a function of more than 256 registers",
+    "cases/enum_isinstance_union": "isinstance() of a union that has an IntFlag",
 }
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
