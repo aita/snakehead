@@ -17,7 +17,6 @@ from snkbe.ir import Module
 from snkbe.passes import Pass
 from snkbe.shape import *
 from snkbe.table import Table
-from snkbe.tidy import drop_unused, join_blocks, skip_empty
 
 
 @dataclass(frozen=True)
@@ -520,13 +519,14 @@ def low_bits(n: int) -> int:
     return n.bit_length() if n > 0 and n & (n + 1) == 0 else 0
 
 
-def find_ranges(f: Flat) -> None:
+def find_ranges(f: Flat) -> Ranges:
     r = Ranges(f)
     for p in f.params:
         if r.is_int[p]:
             r.grow(p, r.least[f.type[p]], r.most[f.type[p]], 0)
     r.run()
     r.apply()
+    return r
 
 
 def ranges(module: Module, table: Table, assumed: dict[str, dict[str, Range]]) -> None:
@@ -551,11 +551,3 @@ def ranges(module: Module, table: Table, assumed: dict[str, dict[str, Range]]) -
 
 
 RANGES = Pass("ranges", lambda module, table: ranges(module, table, {}), ["core-types"], [])
-
-
-def improve(f: Flat) -> None:
-    """All that a JIT does with a function that was built as core MIR."""
-    find_ranges(f)
-    skip_empty(f)
-    join_blocks(f)
-    drop_unused(f)

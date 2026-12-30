@@ -306,6 +306,12 @@ pub op of_int(a: py::int) -> py::any {
     'large { return call snk_box_int(a); }
 }
 
+// an int that is known to have 48 bits
+#[pure]
+pub op of_small(a: py::int) -> py::any {
+    reinterpret::<py::any>(or(and(ashr(reinterpret::<i64>(a), 1), 0xffffffffffff), 0xffff000000000000))
+}
+
 #[pure]
 pub op of_float(a: f64) -> py::any {
     w = add(bitsf::<i64>(a), 0x2000000000000);

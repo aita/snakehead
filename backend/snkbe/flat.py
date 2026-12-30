@@ -158,7 +158,7 @@ class Flat:
             if same[a] != a:
                 a = self.find(a)
                 args[i] = a
-            if known and self.what[a] != INT:
+            if known and self.what[a] != INT and self.what[a] != FLOAT:
                 known = False
         if known:
             r = self.fold(sh, args)
@@ -174,12 +174,15 @@ class Flat:
         return out
 
     def fold(self, sh: Shape, args: list[int]) -> int:
-        """Its results as constants, for operands that are ints; -1 where they are not to be had."""
+        """Its results as constants, for operands that are ones; -1 where they are not to be had."""
         some: list[Scalar] = []
         for a in args:
-            if not self.shapes.ints[self.type[a]]:
+            if self.what[a] == FLOAT:
+                some.append(bits_float(self.num[a], 64))
+            elif self.shapes.ints[self.type[a]]:
+                some.append(self.num[a])
+            else:
                 return -1
-            some.append(self.num[a])
         got = self.shapes.work_out(sh, some)
         if not got:
             return -1

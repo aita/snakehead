@@ -133,3 +133,8 @@ def drop_unused(f: Flat) -> None:
         f.insts[b] = kept
 
 
+def tidy(f: Flat) -> None:
+    """What is left to do when the ranges are known."""
+    skip_empty(f)
+    join_blocks(f)
+    drop_unused(f)

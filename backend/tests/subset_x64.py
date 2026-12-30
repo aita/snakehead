@@ -12,26 +12,26 @@ import time
 from snkbe.flat import Flat
 from snkbe.ranges import find_ranges
 from snkbe.table import core_table
-from snkbe.tidy import drop_unused, join_blocks, skip_empty
-from snkpy.front import translate_flat
+from snkbe.tidy import tidy
+from snkpy.front import begin
 from snkpy.image import read_image
 from snkpy.kinds import Kinds
 from snkpy.ops import extend
 from snkx64.alloc import Allocation
 from snkx64.emit import compile_flat
 
-NAMES = ["translate", "ranges", "tidy", "registers", "registers and code"]
+NAMES = ["translate", "ranges", "exits and tidy", "registers", "registers and code"]
 
 
 def once(kinds: Kinds, name: str, seen: dict[str, dict[int, list[str]]], times: list[list[float]]) -> tuple[bytes, Flat]:
     t0 = time.perf_counter()
-    f = translate_flat(kinds, name, True, seen)
+    front = begin(kinds, name, True, seen)
+    f = front.translate()
     t1 = time.perf_counter()
-    find_ranges(f)
+    r = find_ranges(f)
     t2 = time.perf_counter()
-    skip_empty(f)
-    join_blocks(f)
-    drop_unused(f)
+    front.write_exits(r)
+    tidy(f)
     t3 = time.perf_counter()
     a = Allocation(f)
     t4 = time.perf_counter()

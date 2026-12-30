@@ -22,14 +22,14 @@ What is made is held in numbers (`flat.py`). `translate` gives a module in the n
 
 from __future__ import annotations
 
-from snkbe.flat import FLOAT, Flat, Kit, unflatten
+from snkbe.flat import FLOAT, MADE, Flat, Kit, unflatten
 from snkbe.ir import Function, Generic, Inst, Module, Value
 from snkbe.layout import DataLayout
 from snkbe import shape as shapes
-from snkbe.ranges import improve
+from snkbe.ranges import Ranges, find_ranges
 from snkbe.shape import T_F64, T_I8, T_I32, T_I64, T_PTR
 from snkbe.table import Table, bind
-from snkbe.tidy import reduce_params
+from snkbe.tidy import reduce_params, tidy
 from snkbe.ty import CODE, DATA, core_type
 from snkpy import image as im
 from snkpy.flow import T_TYPE, UNKNOWN, Flow
@@ -742,23 +742,54 @@ class Front(Code):
         return self.op(name, args, self.raised)[0]
 
     def leave(self) -> None:
-        """The blocks behind the guards."""
-        reached = [False] * len(self.b.insts)
-        for to in self.b.to:
-            if to >= 0:
-                reached[to] = True
+        """The blocks behind the guards. What a JIT builds only has what they will need: most guards turn out never to fail, and the others
+        are written by `write_exits`."""
+        m = self.b
         for x in self.exits:
-            if not reached[x.block]:
+            if not x.used:
                 continue
-            self.b.start(x.block)
-            plain = self.left[x.pc]
-            args: list[int] = []
+            m.start(x.block)
             for i in range(len(x.regs)):
                 if x.values[i] < 0 or x.kinds[i] == UNSET:
                     raise Refused(f"register {x.regs[i]} is read and holds nothing")
-                args.append(self.convert(x.values[i], x.kinds[i], plain[x.regs[i]]))
-            got = self.called(f"{self.f.name}${x.pc}", args, [self.k.mir[plain[r]] for r in x.regs], self.results(self.f))
-            self.b.give(got)
+            if self.named:
+                plain = self.left[x.pc]
+                self.leave_with(x, [self.convert(x.values[i], x.kinds[i], plain[x.regs[i]]) for i in range(len(x.regs))])
+            else:
+                args = [m.find(v) for v in x.values]
+                m.inst(self.kit.simple("unreachable", None, [m.type[v] for v in args], []), args)
+                m.here = -1
+
+    def leave_with(self, x: Exit, args: list[int]) -> None:
+        plain = self.left[x.pc]
+        self.b.give(self.called(f"{self.f.name}${x.pc}", args, [self.k.mir[plain[r]] for r in x.regs], self.results(self.f)))
+
+    def write_exits(self, r: Ranges) -> None:
+        m = self.b
+        m.at = 0
+        for x in self.exits:
+            if not x.used or r.graph.rank[x.block] < 0 or x.block not in m.order:
+                continue
+            held = m.args[m.insts[x.block].pop()]
+            m.here = x.block
+            plain = self.left[x.pc]
+            args: list[int] = []
+            for i in range(len(held)):
+                v, t, to = held[i], x.kinds[i], plain[x.regs[i]]
+                if t == K_INT and to == K_ANY and m.what[v] == MADE:
+                    r.fact(v, x.block)
+                    if r.z and -(1 << 48) <= r.a and r.b < 1 << 48:
+                        args.append(self.op("py::any::of_small", [v])[0])
+                        continue
+                args.append(self.convert(v, t, to))
+            self.leave_with(x, args)
+
+    def improved(self) -> Flat:
+        """All that a JIT does with it."""
+        f = self.translate()
+        self.write_exits(find_ranges(f))
+        tidy(f)
+        return f
 
     def called(self, name: str, args: list[int], types: list[int], results: list[int]) -> list[int]:
         """A call of a function of the program."""
@@ -1201,12 +1232,12 @@ class Front(Code):
         return True
 
 
-def translate_flat(kinds: Kinds, name: str, guarded: bool, seen: dict[str, dict[int, list[str]]]) -> Flat:
-    """One function as core MIR; what it calls and leaves to is named by its calls."""
+def begin(kinds: Kinds, name: str, guarded: bool, seen: dict[str, dict[int, list[str]]]) -> Front:
+    """For a JIT: `improved()` of this is the function as core MIR; what it calls and leaves to is named by its calls."""
     front = Front(kinds, kinds.image.functions[name], guarded, -1, False)
     if name in seen:
         front.seen = seen[name]
-    return front.translate()
+    return front
 
 
 def translate(image: Image, table: Table, names: list[str], guarded: bool = False, forced: tuple[str, int] = ("", -1), alone: bool = False, seen: dict[str, dict[int, list[str]]] | None = None, record: bool = False, direct: bool = False) -> Module:
@@ -1230,14 +1261,12 @@ def translate(image: Image, table: Table, names: list[str], guarded: bool = Fals
             front.recording = kinds.functions[name]
         if forced[0] == name:
             front.forced = forced[1]
-        made = [front.translate()]
+        made = [front.improved() if direct else front.translate()]
         for pc in front.left if not alone else {}:
             rest = Front(kinds, image.functions[name], False, pc, not direct)
             rest.regs = list(front.left[pc])
-            made.append(rest.translate())
+            made.append(rest.improved() if direct else rest.translate())
         for f in made:
-            if direct:
-                improve(f)
             for used in f.uses:
                 declared[used] = f.uses[used]
             for b in f.order:
