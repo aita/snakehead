@@ -1,4 +1,29 @@
 snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+59 47 if len(args) > 1:
+61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+65 49 it = iter(iterable)
+67 50 if len(args) == 1:
+68 51 value = args[0]
+70 53 first = _take(it)
+71 54 if len(first) == 0:
+73 55 raise TypeError("reduce() of empty iterable with no initial value")
+76 56 value = first[0]
+82 57 for element in it:
+85 58 value = function(value, element)
+89 59 return value
+97 62 def _take[T](it: Iterable[T]) -> list[T]:
+104 63 for x in it:
+106 64 return [x]
+109 65 return []
+file functools.impl.cpp ../../stdlib/functools.py
+file operator_.cppm ../../stdlib/operator.py
+41 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
+45 58 return a + b
+50 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
+52 68 return a * b
+file operator_.impl.cpp ../../stdlib/operator.py
 file copy.cppm ../../stdlib/copy.py
 95 66 class Error(Exception):
 108 129 class _Nothing:
@@ -136,57 +161,53 @@ g 551
 917 255 if kept is not _nil:
 919 256 kept.append(x)
 922 259 memo[id(memo)]=[x]
-929 262 def _reconstruct(x, memo, func, args,
-940 264 deep = memo is not None
-958 265 if deep and args:
-962 266 args = [_deepcopy(arg, memo) for arg in args]
-974 267 y = func(*args)
-980 268 if deep:
-983 269 memo[id(x)] = y
-987 271 if state is not None:
-990 272 if deep:
-992 273 state = _deepcopy(state, memo)
-1007 274 if hasattr(y, '__setstate__'):
-1011 275 y.__setstate__(state)
-1017 277 if isinstance(state, tuple) and len(state) == 2:
-1025 278 state, slotstate = state
-1030 280 slotstate = None
-1032 281 if state is not None:
-1036 282 for key, value in state.items():
-1044 283 __put__(y, key, value)
-1049 284 if slotstate is not None:
-1053 285 for key, value in slotstate.items():
-1062 286 __put__(y, key, value)
-1072 288 if listiter is not None:
-1080 289 if deep:
-1086 290 for item in listiter:
-1089 291 item = _deepcopy(item, memo)
-1090 292 y.append(item)
-1097 294 for item in listiter:
-1100 295 y.append(item)
-1106 296 if dictiter is not None:
-1115 297 if deep:
-1122 298 for key, value in dictiter:
-1128 299 key = _deepcopy(key, memo)
-1129 300 value = _deepcopy(value, memo)
-1130 301 y[key] = value
-1137 303 for key, value in dictiter:
-1143 304 y[key] = value
-1149 305 return y
-1157 308 def replace(obj: Any, /, **changes: Any) -> Any:
-1161 309 """Return a new object replacing specified fields with new values.
-1163 314 func = getattr(obj, '__replace__', None)
-1165 315 if func is None:
-1167 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1173 317 return func(**changes)
-1181 0 
-1187 68 error = Error   # backward compatibility
-1189 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1194 0 
-file operator_.cppm ../../stdlib/operator.py
-file operator_.impl.cpp ../../stdlib/operator.py
-file functools.cppm ../../stdlib/functools.py
-file functools.impl.cpp ../../stdlib/functools.py
+930 262 def _reconstruct(x, memo, func, args,
+941 264 deep = memo is not None
+959 265 if deep and args:
+963 266 args = [_deepcopy(arg, memo) for arg in args]
+975 267 y = func(*args)
+981 268 if deep:
+984 269 memo[id(x)] = y
+988 271 if state is not None:
+991 272 if deep:
+993 273 state = _deepcopy(state, memo)
+1008 274 if hasattr(y, '__setstate__'):
+1012 275 y.__setstate__(state)
+1018 277 if isinstance(state, tuple) and len(state) == 2:
+1026 278 state, slotstate = state
+1031 280 slotstate = None
+1033 281 if state is not None:
+1037 282 for key, value in state.items():
+1045 283 __put__(y, key, value)
+1050 284 if slotstate is not None:
+1054 285 for key, value in slotstate.items():
+1063 286 __put__(y, key, value)
+1073 288 if listiter is not None:
+1081 289 if deep:
+1087 290 for item in listiter:
+1090 291 item = _deepcopy(item, memo)
+1091 292 y.append(item)
+1098 294 for item in listiter:
+1101 295 y.append(item)
+1107 296 if dictiter is not None:
+1116 297 if deep:
+1123 298 for key, value in dictiter:
+1129 299 key = _deepcopy(key, memo)
+1130 300 value = _deepcopy(value, memo)
+1131 301 y[key] = value
+1138 303 for key, value in dictiter:
+1144 304 y[key] = value
+1150 305 return y
+1158 308 def replace(obj: Any, /, **changes: Any) -> Any:
+1162 309 """Return a new object replacing specified fields with new values.
+1164 314 func = getattr(obj, '__replace__', None)
+1166 315 if func is None:
+1168 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1174 317 return func(**changes)
+1182 0 
+1188 68 error = Error   # backward compatibility
+1190 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1195 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 101 def _print_texts(sep, end):
@@ -275,7 +296,8 @@ f 226 236 11 __add__
 g 251
 252 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
 f 239 261 11 <lambda>
-264 4 import copy, operator, functools
+264 0 
+278 4 import copy, operator, functools
 280 0 
 286 6 __slots__ = ("x", "y")
 290 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
@@ -293,26 +315,15 @@ l 354 357
 g 376
 377 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
 f 265 410 1 <module>
-414 4 import copy, operator, functools
+414 0 
 g 479
-480 4 import copy, operator, functools
 g 484
-485 4 import copy, operator, functools
 g 487
-488 4 import copy, operator, functools
 g 490
-491 4 import copy, operator, functools
 g 493
-494 4 import copy, operator, functools
 g 496
-497 4 import copy, operator, functools
 g 499
-500 4 import copy, operator, functools
 g 502
-503 4 import copy, operator, functools
 g 507
-508 4 import copy, operator, functools
 g 510
-511 4 import copy, operator, functools
 g 513
-514 4 import copy, operator, functools

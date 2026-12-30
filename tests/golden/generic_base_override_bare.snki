@@ -1,0 +1,23 @@
+snakehead-interface 1
+module generic_base_override_bare (generic_base_override_bare.py)
+imports queue
+class Base: heap
+  field xs: list[T]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def _put(item: T) -> None: virtual; may allocate; escapes item; overridden in generic_base_override_bare.Numbers, generic_base_override_bare.Texts
+  def put(item: T) -> None: may raise RecursionError; may allocate; escapes item
+class Middle(Base): heap
+class Numbers(Base): heap
+  def _put(item: int) -> None: may raise RecursionError; may allocate
+class Texts(Middle): heap
+  def _put(item: str) -> None: may raise RecursionError; may allocate
+class Pairs: heap
+  def shown(key: K, value: V) -> str: virtual; noalloc; overridden in generic_base_override_bare.Own
+  def text(key: K, value: V) -> str: may raise ValueError, RecursionError; may allocate
+class Own(Pairs): heap
+  def shown(key: str, value: int) -> str: may raise ValueError, RecursionError; may allocate
+class Queue(queue.Queue): heap
+  def _put(item: int) -> None: may raise IndexError, ValueError, KeyError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError, OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty; may allocate
+def $start() -> None: may raise RecursionError, OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty; may allocate
+cpp-interface 503a879228375abf9db40f52ba644858

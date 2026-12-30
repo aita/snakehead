@@ -429,12 +429,12 @@ void snk_h_init()
     }
 }
 
-// L4: import copy
+// L0: import copy
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_program_vector::snk_h_init();  SNK_CHECK(4);
+    dynamic_program_vector::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

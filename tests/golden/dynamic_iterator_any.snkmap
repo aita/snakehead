@@ -1,52 +1,52 @@
 snakehead-sourcemap 1
 file dynamic_iterator_any.cppm dynamic_iterator_any.py
-29 55 r = Reader(g)
-35 40 class Reader:
-51 92 class Up:
-82 18 def gen():
-105 48 def ints():
-129 106 def bad():
-157 23 print(total(iter([1])))
-193 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-301 26 print(first(a), first(a), next(a))
-373 29 first(reversed([1, 2])),
-409 30 first(iter({1: 2})),
-445 31 first(map(str, [1])),
-481 32 first(zip([1], "a")),
-517 55 r = Reader(g)
-553 57 print(some(iter([1, 2])), some())
-589 60 print(x, first(b))
-625 61 print(first(b) if False else list(b))
-661 63 first(iter([0][:0]))
-697 73 print(next(back(c)), next(c), list(back(c)))
-913 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-1021 113 print(two(None), two(iter([])), two(iter({1, 2})))
-1093 115 print(first_or(b))
-1129 117 first_or(b)
-1165 120 print(first_or(b))
-1201 122 print([two(x) for x in xs])
-1237 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-1273 125 print([first_or(k) for _ in range(6)])
-1330 23 print(total(iter([1])))
-1337 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-1358 26 print(first(a), first(a), next(a))
-1372 29 first(reversed([1, 2])),
-1379 30 first(iter({1: 2})),
-1386 31 first(map(str, [1])),
+28 40 class Reader:
+44 92 class Up:
+75 18 def gen():
+98 48 def ints():
+122 106 def bad():
+150 23 print(total(iter([1])))
+186 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+294 26 print(first(a), first(a), next(a))
+366 29 first(reversed([1, 2])),
+402 30 first(iter({1: 2})),
+438 31 first(map(str, [1])),
+474 32 first(zip([1], "a")),
+510 55 r = Reader(g)
+546 57 print(some(iter([1, 2])), some())
+582 60 print(x, first(b))
+618 61 print(first(b) if False else list(b))
+654 63 first(iter([0][:0]))
+690 73 print(next(back(c)), next(c), list(back(c)))
+906 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+1014 113 print(two(None), two(iter([])), two(iter({1, 2})))
+1086 115 print(first_or(b))
+1122 117 first_or(b)
+1158 120 print(first_or(b))
+1194 122 print([two(x) for x in xs])
+1230 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+1266 125 print([first_or(k) for _ in range(6)])
+1323 23 print(total(iter([1])))
+1330 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+1351 26 print(first(a), first(a), next(a))
+1365 29 first(reversed([1, 2])),
+1372 30 first(iter({1: 2})),
+1379 31 first(map(str, [1])),
 1393 32 first(zip([1], "a")),
-1400 57 print(some(iter([1, 2])), some())
-1407 60 print(x, first(b))
-1414 61 print(first(b) if False else list(b))
-1421 63 first(iter([0][:0]))
-1428 73 print(next(back(c)), next(c), list(back(c)))
-1470 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-1491 113 print(two(None), two(iter([])), two(iter({1, 2})))
-1505 115 print(first_or(b))
-1512 117 first_or(b)
-1519 120 print(first_or(b))
-1526 122 print([two(x) for x in xs])
-1533 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-1540 125 print([first_or(k) for _ in range(6)])
+1400 55 r = Reader(g)
+1407 57 print(some(iter([1, 2])), some())
+1414 60 print(x, first(b))
+1421 61 print(first(b) if False else list(b))
+1428 63 first(iter([0][:0]))
+1435 73 print(next(back(c)), next(c), list(back(c)))
+1477 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+1498 113 print(two(None), two(iter([])), two(iter({1, 2})))
+1512 115 print(first_or(b))
+1519 117 first_or(b)
+1526 120 print(first_or(b))
+1533 122 print([two(x) for x in xs])
+1540 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+1547 125 print([first_or(k) for _ in range(6)])
 file dynamic_iterator_any.impl.cpp dynamic_iterator_any.py
 26 41 def __init__(self, lines: Iterator[Any]) -> None:
 30 42 self.lines = lines
@@ -65,230 +65,231 @@ f 46 50 93 __init__
 70 102 self.n += 1
 74 103 return self.n
 f 60 75 99 __next__
-78 55 r = Reader(g)
-f 79 83 55 <genexpr>
-99 19 yield 1
-110 20 yield "a"
-c 89 123 18 gen
-162 49 for i in range(3):
-163 50 print("made", i)
-165 51 yield i
-c 153 173 48 ints
-213 107 yield 1
-223 108 1 // 0
-c 203 232 106 bad
-272 23 print(total(iter([1])))
-c 266 296 23 <genexpr>
-c 300 332 23 <genexpr>
-375 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-c 369 398 24 <genexpr>
-c 402 433 24 <genexpr>
-c 470 499 24 <genexpr>
-c 503 534 24 <genexpr>
-c 571 600 24 <genexpr>
-c 604 635 24 <genexpr>
-678 26 print(first(a), first(a), next(a))
-c 672 701 26 <genexpr>
-c 705 736 26 <genexpr>
-c 773 802 26 <genexpr>
-c 806 837 26 <genexpr>
-880 29 first(reversed([1, 2])),
-c 874 903 29 <genexpr>
-c 907 938 29 <genexpr>
-981 30 first(iter({1: 2})),
-c 975 1004 30 <genexpr>
-c 1008 1039 30 <genexpr>
-1082 31 first(map(str, [1])),
-c 1076 1105 31 <genexpr>
-c 1109 1140 31 <genexpr>
-1183 32 first(zip([1], "a")),
-c 1177 1206 32 <genexpr>
-c 1210 1241 32 <genexpr>
-1284 55 r = Reader(g)
-c 1278 1307 55 <genexpr>
-c 1311 1342 55 <genexpr>
-1385 57 print(some(iter([1, 2])), some())
-c 1379 1408 57 <genexpr>
-c 1412 1443 57 <genexpr>
-1486 60 print(x, first(b))
-c 1480 1509 60 <genexpr>
-c 1513 1544 60 <genexpr>
-1587 61 print(first(b) if False else list(b))
-c 1581 1610 61 <genexpr>
-c 1614 1645 61 <genexpr>
-1688 63 first(iter([0][:0]))
-c 1682 1711 63 <genexpr>
-c 1715 1746 63 <genexpr>
-1789 73 print(next(back(c)), next(c), list(back(c)))
-c 1783 1812 73 <genexpr>
-c 1816 1847 73 <genexpr>
-c 1884 1913 73 <genexpr>
-c 1917 1948 73 <genexpr>
-c 1985 2014 73 <genexpr>
-c 2018 2049 73 <genexpr>
-c 2086 2115 73 <genexpr>
-c 2119 2150 73 <genexpr>
-c 2187 2216 73 <genexpr>
-c 2220 2251 73 <genexpr>
-c 2288 2317 73 <genexpr>
-c 2321 2352 73 <genexpr>
-2395 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-c 2389 2418 112 <genexpr>
-c 2422 2453 112 <genexpr>
-c 2490 2519 112 <genexpr>
-c 2523 2554 112 <genexpr>
-c 2591 2620 112 <genexpr>
-c 2624 2655 112 <genexpr>
-2698 113 print(two(None), two(iter([])), two(iter({1, 2})))
-c 2692 2721 113 <genexpr>
-c 2725 2756 113 <genexpr>
-c 2793 2822 113 <genexpr>
-c 2826 2857 113 <genexpr>
-2900 115 print(first_or(b))
-c 2894 2923 115 <genexpr>
-c 2927 2958 115 <genexpr>
-3001 117 first_or(b)
-c 2995 3024 117 <genexpr>
-c 3028 3059 117 <genexpr>
-3102 120 print(first_or(b))
-c 3096 3125 120 <genexpr>
-c 3129 3160 120 <genexpr>
-3203 122 print([two(x) for x in xs])
-c 3197 3226 122 <genexpr>
-c 3230 3261 122 <genexpr>
-3304 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-c 3298 3327 123 <genexpr>
-c 3331 3362 123 <genexpr>
-3405 125 print([first_or(k) for _ in range(6)])
-c 3399 3428 125 <genexpr>
-c 3432 3463 125 <genexpr>
-3501 7 def total(it: Iterator[Any]) -> int:
-3505 8 n = 0
-3510 9 for x in it:
-3512 10 n += x
-3516 11 return n
-f 3502 3518 7 total
-3521 14 def first(it: Iterator[Any]) -> Any:
-3526 15 return next(it)
-f 3522 3528 14 first
-3531 36 def some(it: Iterator[Any] | None = None) -> int:
-3536 37 return 0 if it is None else len(list(it))
-f 3532 3546 36 some
-3549 68 def back(it: Iterator[Any]) -> Iterator[Any]:
-3551 69 return it
-3555 76 def first_or(it: Iterator[Any]) -> Any:
-3560 77 try:
-3562 78 return next(it)
-l 3561 3564
-3565 80 return "none"
-l 3565 3566
-3567 77 try:
-f 3556 3568 76 first_or
-3571 83 def two(it: Iterator[Any] | None) -> int:
-3575 84 if it is None:
-3576 85 return -1
-3578 86 n = 0
-3582 87 for _ in it:
-3584 88 n += 1
-3587 89 return n
-f 3572 3588 83 two
-3590 23 print(total(iter([1])))
-f 3591 3595 23 <genexpr>
-3597 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-f 3598 3602 24 <genexpr>
-f 3605 3609 24 <genexpr>
-f 3612 3616 24 <genexpr>
-3618 26 print(first(a), first(a), next(a))
-f 3619 3623 26 <genexpr>
-f 3626 3630 26 <genexpr>
-3632 29 first(reversed([1, 2])),
-f 3633 3637 29 <genexpr>
-3639 30 first(iter({1: 2})),
-f 3640 3644 30 <genexpr>
-3646 31 first(map(str, [1])),
-f 3647 3651 31 <genexpr>
-3653 32 first(zip([1], "a")),
-f 3654 3658 32 <genexpr>
-3660 57 print(some(iter([1, 2])), some())
-f 3661 3665 57 <genexpr>
-3667 60 print(x, first(b))
-f 3668 3672 60 <genexpr>
-3674 61 print(first(b) if False else list(b))
-f 3675 3679 61 <genexpr>
-3681 63 first(iter([0][:0]))
-f 3682 3686 63 <genexpr>
-3688 73 print(next(back(c)), next(c), list(back(c)))
-f 3689 3693 73 <genexpr>
-f 3696 3700 73 <genexpr>
-f 3703 3707 73 <genexpr>
-f 3710 3714 73 <genexpr>
-f 3717 3721 73 <genexpr>
-f 3724 3728 73 <genexpr>
-3730 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-f 3731 3735 112 <genexpr>
-f 3738 3742 112 <genexpr>
-f 3745 3749 112 <genexpr>
-3751 113 print(two(None), two(iter([])), two(iter({1, 2})))
-f 3752 3756 113 <genexpr>
-f 3759 3763 113 <genexpr>
-3765 115 print(first_or(b))
-f 3766 3770 115 <genexpr>
-3772 117 first_or(b)
-f 3773 3777 117 <genexpr>
-3779 120 print(first_or(b))
-f 3780 3784 120 <genexpr>
-3786 122 print([two(x) for x in xs])
-f 3787 3791 122 <genexpr>
-3793 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-f 3794 3798 123 <genexpr>
-3800 125 print([first_or(k) for _ in range(6)])
-f 3801 3805 125 <genexpr>
-3808 0 
-3925 23 print(total(iter([1])))
-3952 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-4012 25 a = iter([1, 2, 3])
-4017 26 print(first(a), first(a), next(a))
-4057 27 print(first(gen()))
-4066 29 first(reversed([1, 2])),
-4086 30 first(iter({1: 2})),
-4106 31 first(map(str, [1])),
-4128 32 first(zip([1], "a")),
-4147 28 print(
-4149 54 g = ints()
-4152 55 r = Reader(g)
-4173 56 print(r.line(), next(g), r.line(), r.line(), r.line())
-4180 57 print(some(iter([1, 2])), some())
-4217 58 b = iter([1, 2, 3, 4])
-4223 59 for x in b:
-4228 60 print(x, first(b))
-4254 59 for x in b:
-4256 61 print(first(b) if False else list(b))
-4287 62 try:
-4289 63 first(iter([0][:0]))
-l 4288 4314
-4315 65 print("stop")
-l 4315 4316
-4319 72 c = iter("xyz")
-4322 73 print(next(back(c)), next(c), list(back(c)))
-4364 111 u = Up(1)
-4367 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-4447 113 print(two(None), two(iter([])), two(iter({1, 2})))
-4515 114 b = bad()
-4518 115 print(first_or(b))
-4538 116 try:
-4540 117 first_or(b)
-l 4539 4562
-4564 119 print(e)
-l 4563 4566
-4568 120 print(first_or(b))
-4589 121 xs = [iter([1, 2]), iter("ab"), None, enumerate([5, 6, 7])]
-4599 122 print([two(x) for x in xs])
-4640 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-4678 124 k = iter(range(5))
-4683 125 print([first_or(k) for _ in range(6)])
-f 3809 4756 1 <module>
-4760 0 
-g 5475
-g 5492
-g 5496
-g 5499
+91 19 yield 1
+102 20 yield "a"
+c 81 115 18 gen
+154 49 for i in range(3):
+155 50 print("made", i)
+157 51 yield i
+c 145 165 48 ints
+205 107 yield 1
+215 108 1 // 0
+c 195 224 106 bad
+264 23 print(total(iter([1])))
+c 258 288 23 <genexpr>
+c 292 324 23 <genexpr>
+367 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+c 361 390 24 <genexpr>
+c 394 425 24 <genexpr>
+c 462 491 24 <genexpr>
+c 495 526 24 <genexpr>
+c 563 592 24 <genexpr>
+c 596 627 24 <genexpr>
+670 26 print(first(a), first(a), next(a))
+c 664 693 26 <genexpr>
+c 697 728 26 <genexpr>
+c 765 794 26 <genexpr>
+c 798 829 26 <genexpr>
+872 29 first(reversed([1, 2])),
+c 866 895 29 <genexpr>
+c 899 930 29 <genexpr>
+973 30 first(iter({1: 2})),
+c 967 996 30 <genexpr>
+c 1000 1031 30 <genexpr>
+1074 31 first(map(str, [1])),
+c 1068 1097 31 <genexpr>
+c 1101 1132 31 <genexpr>
+1175 32 first(zip([1], "a")),
+c 1169 1198 32 <genexpr>
+c 1202 1233 32 <genexpr>
+1276 55 r = Reader(g)
+c 1270 1299 55 <genexpr>
+c 1303 1334 55 <genexpr>
+1377 57 print(some(iter([1, 2])), some())
+c 1371 1400 57 <genexpr>
+c 1404 1435 57 <genexpr>
+1478 60 print(x, first(b))
+c 1472 1501 60 <genexpr>
+c 1505 1536 60 <genexpr>
+1579 61 print(first(b) if False else list(b))
+c 1573 1602 61 <genexpr>
+c 1606 1637 61 <genexpr>
+1680 63 first(iter([0][:0]))
+c 1674 1703 63 <genexpr>
+c 1707 1738 63 <genexpr>
+1781 73 print(next(back(c)), next(c), list(back(c)))
+c 1775 1804 73 <genexpr>
+c 1808 1839 73 <genexpr>
+c 1876 1905 73 <genexpr>
+c 1909 1940 73 <genexpr>
+c 1977 2006 73 <genexpr>
+c 2010 2041 73 <genexpr>
+c 2078 2107 73 <genexpr>
+c 2111 2142 73 <genexpr>
+c 2179 2208 73 <genexpr>
+c 2212 2243 73 <genexpr>
+c 2280 2309 73 <genexpr>
+c 2313 2344 73 <genexpr>
+2387 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+c 2381 2410 112 <genexpr>
+c 2414 2445 112 <genexpr>
+c 2482 2511 112 <genexpr>
+c 2515 2546 112 <genexpr>
+c 2583 2612 112 <genexpr>
+c 2616 2647 112 <genexpr>
+2690 113 print(two(None), two(iter([])), two(iter({1, 2})))
+c 2684 2713 113 <genexpr>
+c 2717 2748 113 <genexpr>
+c 2785 2814 113 <genexpr>
+c 2818 2849 113 <genexpr>
+2892 115 print(first_or(b))
+c 2886 2915 115 <genexpr>
+c 2919 2950 115 <genexpr>
+2993 117 first_or(b)
+c 2987 3016 117 <genexpr>
+c 3020 3051 117 <genexpr>
+3094 120 print(first_or(b))
+c 3088 3117 120 <genexpr>
+c 3121 3152 120 <genexpr>
+3195 122 print([two(x) for x in xs])
+c 3189 3218 122 <genexpr>
+c 3222 3253 122 <genexpr>
+3296 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+c 3290 3319 123 <genexpr>
+c 3323 3354 123 <genexpr>
+3397 125 print([first_or(k) for _ in range(6)])
+c 3391 3420 125 <genexpr>
+c 3424 3455 125 <genexpr>
+3493 7 def total(it: Iterator[Any]) -> int:
+3497 8 n = 0
+3502 9 for x in it:
+3504 10 n += x
+3508 11 return n
+f 3494 3510 7 total
+3513 14 def first(it: Iterator[Any]) -> Any:
+3518 15 return next(it)
+f 3514 3520 14 first
+3523 36 def some(it: Iterator[Any] | None = None) -> int:
+3528 37 return 0 if it is None else len(list(it))
+f 3524 3538 36 some
+3541 68 def back(it: Iterator[Any]) -> Iterator[Any]:
+3543 69 return it
+3547 76 def first_or(it: Iterator[Any]) -> Any:
+3552 77 try:
+3554 78 return next(it)
+l 3553 3556
+3557 80 return "none"
+l 3557 3558
+3559 77 try:
+f 3548 3560 76 first_or
+3563 83 def two(it: Iterator[Any] | None) -> int:
+3567 84 if it is None:
+3568 85 return -1
+3570 86 n = 0
+3574 87 for _ in it:
+3576 88 n += 1
+3579 89 return n
+f 3564 3580 83 two
+3582 23 print(total(iter([1])))
+f 3583 3587 23 <genexpr>
+3589 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+f 3590 3594 24 <genexpr>
+f 3597 3601 24 <genexpr>
+f 3604 3608 24 <genexpr>
+3610 26 print(first(a), first(a), next(a))
+f 3611 3615 26 <genexpr>
+f 3618 3622 26 <genexpr>
+3624 29 first(reversed([1, 2])),
+f 3625 3629 29 <genexpr>
+3631 30 first(iter({1: 2})),
+f 3632 3636 30 <genexpr>
+3638 31 first(map(str, [1])),
+f 3639 3645 31 <lambda>
+f 3648 3652 31 <genexpr>
+3654 32 first(zip([1], "a")),
+f 3655 3659 32 <genexpr>
+3661 55 r = Reader(g)
+f 3662 3666 55 <genexpr>
+3668 57 print(some(iter([1, 2])), some())
+f 3669 3673 57 <genexpr>
+3675 60 print(x, first(b))
+f 3676 3680 60 <genexpr>
+3682 61 print(first(b) if False else list(b))
+f 3683 3687 61 <genexpr>
+3689 63 first(iter([0][:0]))
+f 3690 3694 63 <genexpr>
+3696 73 print(next(back(c)), next(c), list(back(c)))
+f 3697 3701 73 <genexpr>
+f 3704 3708 73 <genexpr>
+f 3711 3715 73 <genexpr>
+f 3718 3722 73 <genexpr>
+f 3725 3729 73 <genexpr>
+f 3732 3736 73 <genexpr>
+3738 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+f 3739 3743 112 <genexpr>
+f 3746 3750 112 <genexpr>
+f 3753 3757 112 <genexpr>
+3759 113 print(two(None), two(iter([])), two(iter({1, 2})))
+f 3760 3764 113 <genexpr>
+f 3767 3771 113 <genexpr>
+3773 115 print(first_or(b))
+f 3774 3778 115 <genexpr>
+3780 117 first_or(b)
+f 3781 3785 117 <genexpr>
+3787 120 print(first_or(b))
+f 3788 3792 120 <genexpr>
+3794 122 print([two(x) for x in xs])
+f 3795 3799 122 <genexpr>
+3801 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+f 3802 3806 123 <genexpr>
+3808 125 print([first_or(k) for _ in range(6)])
+f 3809 3813 125 <genexpr>
+3816 0 
+3933 23 print(total(iter([1])))
+3960 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+4020 25 a = iter([1, 2, 3])
+4025 26 print(first(a), first(a), next(a))
+4065 27 print(first(gen()))
+4074 29 first(reversed([1, 2])),
+4094 30 first(iter({1: 2})),
+4114 31 first(map(str, [1])),
+4136 32 first(zip([1], "a")),
+4155 28 print(
+4157 54 g = ints()
+4160 55 r = Reader(g)
+4181 56 print(r.line(), next(g), r.line(), r.line(), r.line())
+4188 57 print(some(iter([1, 2])), some())
+4225 58 b = iter([1, 2, 3, 4])
+4231 59 for x in b:
+4236 60 print(x, first(b))
+4262 59 for x in b:
+4264 61 print(first(b) if False else list(b))
+4295 62 try:
+4297 63 first(iter([0][:0]))
+l 4296 4322
+4323 65 print("stop")
+l 4323 4324
+4326 72 c = iter("xyz")
+4329 73 print(next(back(c)), next(c), list(back(c)))
+4372 111 u = Up(1)
+4375 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+4455 113 print(two(None), two(iter([])), two(iter({1, 2})))
+4523 114 b = bad()
+4526 115 print(first_or(b))
+4546 116 try:
+4548 117 first_or(b)
+l 4547 4570
+4572 119 print(e)
+l 4571 4574
+4576 120 print(first_or(b))
+4597 121 xs = [iter([1, 2]), iter("ab"), None, enumerate([5, 6, 7])]
+4607 122 print([two(x) for x in xs])
+4648 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+4686 124 k = iter(range(5))
+4691 125 print([first_or(k) for _ in range(6)])
+f 3817 4764 1 <module>
+4768 0 
+g 5485
+g 5502
+g 5506
+g 5509

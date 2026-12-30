@@ -1,3 +1,9 @@
+[../../stdlib/functools.py]
+reduce: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise ValueError; may allocate: line 63 resumes a generator, which may do anything
+[../../stdlib/operator.py]
+add: noraise; may allocate: line 58 allocates a str where T is str
+mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
 [../../stdlib/copy.py]
 copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 78 runs a dynamic operation, which may do anything
 _reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 104 runs a dynamic operation, which may do anything
@@ -12,8 +18,6 @@ _keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, KeyErr
 _reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 265 runs a dynamic operation, which may do anything
 replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 314 runs a dynamic operation, which may do anything
 $init: noraise; may allocate: line 133 allocates a _Nothing object (it escapes: stored in a module variable at line 133)
-[../../stdlib/operator.py]
-[../../stdlib/functools.py]
 [../../stdlib/_dyn_builtins.py]
 _print_texts: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 102 allocates a list
 print_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 110 calls _print_texts, which allocates a list (line 102)
@@ -37,5 +41,5 @@ Vec.__invert__: noraise; may allocate: line 17 allocates a Vec object (it escape
 Vec.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 11 runs a dynamic operation, which may do anything
 Vec___iter__: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 4 calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 133) (line 133)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 4 calls $init, which calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 133) (line 133)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 0 calls $init, which calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 133) (line 133)
 lambda (line 11): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 11 makes a function value, which allocates

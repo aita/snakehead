@@ -222,14 +222,39 @@ let class_def (units : unit_in list) (u : unit_in) name : (unit_in * A.classdef)
       | None -> None)
     | None -> Option.map (fun c -> (u, c)) (Hashtbl.find_opt stub_classes name))
 
+(* ... its hints with what the class gives the base's type parameters: class Numbers(Queue[int]) *)
 let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option =
+  let named b = match b.A.desc with
+    | A.Subscript (g, i) -> (g, match i.desc with A.Tuple xs -> xs | _ -> [ i ])
+    | _ -> (b, []) in
   match c.bases with
   | b :: _ -> (
-    match Option.bind (W.dotted_name b) (fun n -> class_def units u n) with
-    | Some (v, bc) -> (
-      match List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when f.fname = name -> Some f | _ -> None) bc.cbody with
-      | Some f -> Some f
-      | None -> base_method units v bc name)
+    let b, args = named b in
+    let found n = match class_def units u n, String.rindex_opt n '.' with
+      | None, Some i ->
+        let md = String.sub n 0 i and x = String.sub n (i + 1) (String.length n - i - 1) in
+        List.find_map (fun (v : unit_in) -> if v.py = md then class_def units v x else None) units
+      | r, _ -> r in
+    match Option.bind (W.dotted_name b) found with
+    | Some (v, bc) ->
+      (* (one with the mark of the program's own names overrides what CPython's class has by the name as written: Decl) *)
+      let plain = Syntax.Own_member.unmarked name in
+      let same n = n = name || (n = plain && not (!Syntax.Own_member.is_ours v.py bc.cname plain)) in
+      let f = match List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when same f.fname -> Some f | _ -> None) bc.cbody with
+        | Some f -> Some f
+        | None -> base_method units v bc name in
+      (match f with
+       | Some f when args <> [] && List.length args = List.length bc.ctype_params ->
+         let given = List.map2 (fun (p : A.type_param) a -> (p.tname, a)) bc.ctype_params args in
+         let hint = Option.map (W.replace_names (fun n _ -> List.assoc_opt n given)) in
+         let arg (x : A.arg) = { x with annotation = hint x.annotation } in
+         let fa = f.fargs in
+         Some { f with returns = hint f.returns;
+                       fargs = { fa with posonlyargs = List.map arg fa.posonlyargs; args = List.map arg fa.args; kwonlyargs = List.map arg fa.kwonlyargs;
+                                         vararg = Option.map arg fa.vararg; kwarg = Option.map arg fa.kwarg } }
+       (* (a generic class's own names say nothing in the class below) *)
+       | Some _ when bc.ctype_params <> [] -> None
+       | f -> f)
     | None -> None)
   | [] -> None
 

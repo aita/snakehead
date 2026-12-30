@@ -6,7 +6,7 @@ class R: heap
   field h: Any
   field z: Any
   field k: Any
-  def __init__(w: int, h: int | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
+  def __init__(w: int, h: int | None) -> None: may raise RecursionError; noalloc; escapes w, h
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration; may allocate; escapes self
 class S(R): heap
   field y: Any

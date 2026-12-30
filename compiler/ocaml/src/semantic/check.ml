@@ -12750,8 +12750,10 @@ and seen_name fs (base : A.expr) attr =
     let c = match base.desc with
       | A.Name n when lookup_local fs n = None -> (match global_of fs n with Some (GClass c) -> Some c | _ -> None)
       | _ -> None in
+    let above = match base.desc with A.Call ({ desc = A.Name "super"; _ }, _, _) -> builtin_name fs "super" | _ -> false in
     let c = match c with
       | Some _ -> c
+      | None when above -> Option.bind fs.self_cls (fun c -> c.base)   (* (no value of its own) *)
       | None -> (match (check_expr_ fs base).ty with TClass c | TOptional (TClass c) -> ensure_fields fs.menv c ~reader:fs; Some c | _ -> None) in
     match c with
     | Some c -> seen_of c attr

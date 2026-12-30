@@ -4,4 +4,4 @@ imports traceback
 def show[T](e: T) -> None: may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeDecodeError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeDecodeError, UnicodeEncodeError; may allocate
-cpp-interface b90b2ac400f81342e744e0c973aa8c87
+cpp-interface 8e5bbb12e069c09a99d14139eddb63b6

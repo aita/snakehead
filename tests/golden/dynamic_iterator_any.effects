@@ -54,8 +54,10 @@ _genexpr_26_12 (line 26): noraise; may allocate: line 26 creates a generator, wh
 _genexpr_26_22 (line 26): noraise; may allocate: line 26 creates a generator, which allocates its frame
 _genexpr_29_10 (line 29): noraise; may allocate: line 29 creates a generator, which allocates its frame
 _genexpr_30_10 (line 30): noraise; may allocate: line 30 creates a generator, which allocates its frame
+lambda (line 31): noraise; may allocate: line 31 allocates a str
 _genexpr_31_10 (line 31): noraise; may allocate: line 31 creates a generator, which allocates its frame
 _genexpr_32_10 (line 32): noraise; may allocate: line 32 creates a generator, which allocates its frame
+_genexpr_55_11 (line 55): noraise; may allocate: line 55 creates a generator, which allocates its frame
 _genexpr_57_11 (line 57): noraise; may allocate: line 57 creates a generator, which allocates its frame
 _genexpr_60_19 (line 60): noraise; may allocate: line 60 creates a generator, which allocates its frame
 _genexpr_61_12 (line 61): noraise; may allocate: line 61 creates a generator, which allocates its frame
@@ -77,4 +79,3 @@ _genexpr_120_15 (line 120): noraise; may allocate: line 120 creates a generator,
 _genexpr_122_11 (line 122): noraise; may allocate: line 122 creates a generator, which allocates its frame
 _genexpr_123_16 (line 123): noraise; may allocate: line 123 creates a generator, which allocates its frame
 _genexpr_125_16 (line 125): noraise; may allocate: line 125 creates a generator, which allocates its frame
-_genexpr_55_11 (line 55): noraise; may allocate: line 55 creates a generator, which allocates its frame

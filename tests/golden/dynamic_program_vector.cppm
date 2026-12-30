@@ -117,7 +117,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import copy
+// L0: import copy
 void snk_h_start();
 
 }  // namespace snk::dynamic_program_vector

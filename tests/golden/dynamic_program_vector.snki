@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_program_vector (dynamic_program_vector.py)
-imports copy operator_ functools _dyn_operator _dyn_functools _dyn_builtins
+imports functools operator_ copy _dyn_operator _dyn_functools _dyn_builtins
 class Vec: heap
   field x: Any
   field y: Any

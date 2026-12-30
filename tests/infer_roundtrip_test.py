@@ -157,6 +157,11 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/generic_base_override_bare.py::Base.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_override_bare.py::Base._put": GENERIC_CLASSES,
+    "tests/cases/generic_base_override_bare.py::Pairs.shown": GENERIC_CLASSES,
+    "tests/cases/generic_base_override_bare.py::Pairs.text": GENERIC_CLASSES,
+    "tests/cases/match_many_tuples.py::which": "a match of a union by tuples: the calls give no one type",
     "tests/cases/dynamic_iterator_any.py::total": BY_DESIGN_ANY,
     "tests/cases/dynamic_iterator_any.py::first": BY_DESIGN_ANY,
     "tests/cases/dynamic_iterator_any.py::some": BY_DESIGN_ANY,

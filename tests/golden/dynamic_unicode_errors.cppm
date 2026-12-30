@@ -47,7 +47,7 @@ template <> inline void show<UnicodeDecodeError*>(UnicodeDecodeError* e)
     str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
     str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, py::box(list<Any>{py::box(tmp_4)}));
+    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
             SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
     // L28: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
@@ -68,7 +68,7 @@ template <> inline void show<UnicodeEncodeError*>(UnicodeEncodeError* e)
     str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
     str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, py::box(list<Any>{py::box(tmp_4)}));
+    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
             SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
     // L28: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
@@ -89,7 +89,7 @@ template <> inline void show<py::UnicodeTranslateError*>(py::UnicodeTranslateErr
     str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
     str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, py::box(list<Any>{py::box(tmp_4)}));
+    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
             SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
     // L28: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
@@ -110,7 +110,7 @@ template <> inline void show<OSError*>(OSError* e)
     str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     str snk_u = py::format(tmp_3);  SNK_KEEP(snk_u); SNK_DROP(tmp_3); SNK_GC();
     str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, snk_u, py::box(list<Any>{py::box(tmp_4)}));
+    py::print(tmp_1, tmp_2, snk_u, list<str>{tmp_4});
             SNK_DROP(snk_u, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(27);
     // L28: print("".join(traceback.format_exception_only(e)), end="")
     list<str> format_exception_only_1 = ::snk::traceback::format_exception_only(e);
