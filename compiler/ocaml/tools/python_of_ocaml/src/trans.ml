@@ -1809,6 +1809,11 @@ and stdcall ?result ~params env n f args : block * pe =
        let c = call ~k:(worse s.k (worse i.k t.k)) (paren 14 s ^ ".startswith") (if i.t = "0" then [ t ] else [ t; i ]) in
        (pre, if n = "=" then c else { c with t = "not " ^ c.t; p = 4 })
      | _ -> assert false)
+  (* (whether a list is empty needs no comparison of its items) *)
+  | ("=" | "<>"), [ a; { exp_desc = Texp_construct (_, { cstr_name = "[]"; _ }, []); _ } ] when (match a.exp_desc with Texp_construct _ -> false | _ -> true) ->
+    let pre, v = value env a in
+    let is = call ~k:v.k "isinstance" [ v; atom (rt "Nil") ] in
+    (pre, if n = "=" then is else { t = "not " ^ is.t; p = 4; k = is.k })
   (* an exception is no other of its class to Python *)
   | ("=" | "<>"), [ a; { exp_desc = Texp_construct (_, ({ cstr_tag = Cstr_extension _; _ } as c), []); _ } ] ->
     let pre, v = value env a in
