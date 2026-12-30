@@ -17671,9 +17671,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       Hashtbl.replace inited f.fmod ();
       List.iter (fun (s : stmt) -> Option.iter run_init (import_of s)) f.body
     end in
-  (* the modules an import inside a function runs: its own, and those its top imports *)
+  (* the modules an import inside a function runs: its own, and those its top imports. Not those that have run already:
+     a function would be followed again for each way there through them *)
   let rec imported_by acc (f : func) =
-    if List.mem f.fmod acc then acc
+    if Hashtbl.mem inited f.fmod || List.mem f.fmod acc then acc
     else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
   (* the function values made so far: their types, and the modules their makers' imports had run
      (as local_inited), which have run whenever one is called *)
@@ -17844,7 +17845,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       and follow who md (b : stmt list) =
         let saved = !reader and ran = !local_inited in
         reader := md;
-        if md <> mod_name then local_inited := (match Hashtbl.find_opt mod_inits md with Some g -> imported_by ran g | None -> md :: ran);
+        if md <> mod_name then local_inited := (match Hashtbl.find_opt mod_inits md with Some g -> imported_by ran g | None -> if Hashtbl.mem inited md then ran else md :: ran);
         scoped who b;
         reader := saved;
         local_inited := ran
