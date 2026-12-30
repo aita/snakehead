@@ -17,12 +17,13 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / "tests")]
 
 import any_test
+from py_runtime import load_image
 from py_test import COMPILER, ROOT, passes
 from snkbe.cgen import COptions, mangle, write_c
 from snkbe.passes import run_passes
 from snkbe.table import core_table
 from snkpy.front import T_ANY, translate
-from snkpy.image import INT, read_image
+from snkpy.image import INT
 from snkpy.ops import extend
 
 K = 20
@@ -79,7 +80,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         data, _ = any_test.make_image(COMPILER, folder)
-        image = read_image(data)
+        image = load_image(data)
         rows: dict[str, list[str]] = {}
         results: dict[str, list[str]] = {}
         for label, name, call in RUNS:

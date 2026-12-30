@@ -1,0 +1,263 @@
+# SPDX-License-Identifier: MIT
+"""What each register holds, by the bytecode and the image alone: a walk forward, without a run.
+
+A type is one of the image's (its tag first), or REFERENCE (an object, of what is not known in full), UNKNOWN,
+or CLASH (it depends on the way here). What a native gives is its signature's (`natives.py`).
+"""
+
+from __future__ import annotations
+
+from snkpy import image as im
+from snkpy.image import Func, Image
+from snkpy.natives import Signature
+from snkpy.opcodes import *
+
+T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR = [im.INT], [im.FLOAT], [im.BOOL], [im.NONE], [im.STR]
+T_EXC, T_GEN, T_FUNC, T_ANY, T_TYPE = [10], [11], [12], [13], [17]
+T_BYTES, T_BYTEARRAY = [20, 0], [20, 1]
+REFERENCE = [-1]
+CLASH = [-2]
+UNKNOWN = [-3]
+KINDS = [UNKNOWN, T_INT, T_FLOAT, T_BOOL]  # what a list of kind 1, 2, 3 holds
+
+INTS = [LOADI, ADDI, SUBI, MULI, FDIVI, MODI, POWI, BAND, BOR, BXOR, SHL, SHR, NEGI, INVI, LLEN, DLEN, STRLEN, F2I, PARSEI, ABSI]
+INTS += [FORLT, FORGT, LGETI]
+FLOATS = [ADDF, SUBF, MULF, DIVF, FDIVF, MODF, POWF, NEGF, I2F, DIVI, PARSEF, ABSF, LGETF]
+BOOLS = [LOADB, EQI, NEI, LTI, LEI, GTI, GEI, EQF, NEF, LTF, LEF, GTF, GEF, EQS, NES, LTS, LES, GTS, GES, CMPIF, EQT, IS, NOT]
+BOOLS += [LIN, DIN, SIN, TRUTH, ISINST, ANYIS, LGETB]
+STRS = [SGET, CONCAT, STRMUL, SLICE, JOIN, TOSTR, REPR, FIXED, EXCSTR]
+NOTHING = [NOP, SETG, JMP, JT, JF, LOOP, RET, RET0, SETF, SETFS, LSET, LAPPEND, LSETI, LSETF, LSETB, LSETR, LAPPENDI, LAPPENDF]
+NOTHING += [LAPPENDB, LAPPENDR, LSETV, LAPPENDV, DSET, DDEL, PRINT, RAISE, RERAISE, ECHO, CHECK, NOTNONE, GEN, HALT]
+NOTHING += [JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF, JFLTF, JFLEF, JFGTF, JFGEF]
+
+Types = dict[int, list[int]]
+Shape = tuple[int, ...]
+
+
+class Flow(Code):
+    def __init__(self, image: Image, func: Func, natives: dict[str, Signature]) -> None:
+        super().__init__(func)
+        self.image = image
+        self.natives = natives
+        self.before: dict[int, Types] = {}
+        self.regs: Types = {}
+
+    def typed(self, i: int) -> list[int]:
+        return self.image.types[i] if 0 <= i < len(self.image.types) else UNKNOWN
+
+    def get(self, r: int) -> list[int]:
+        return self.regs.get(r, UNKNOWN)
+
+    def index_of(self, t: list[int]) -> int:
+        return self.image.types.index(t) if t in self.image.types else -1
+
+    def element(self, t: list[int]) -> list[int]:
+        """Of a list, a tuple of any length."""
+        if t[0] == im.LIST and t[1] >= 0 or t[0] == 14:
+            return self.typed(t[1])
+        if t[0] == im.LIST and 1 <= t[2] <= 3:
+            return KINDS[t[2]]
+        return UNKNOWN
+
+    def list_of(self, t: list[int], kind: int) -> list[int]:
+        return [im.LIST, self.index_of(t), kind]
+
+    def result(self, pc: int) -> list[int]:
+        """The type of what the instruction writes in its first register; [] if it writes none."""
+        op, a, b, c = self.parts(pc)
+        bx = self.f.code[pc] >> 16
+        word = self.f.code[pc + 1] if self.at[pc] > pc + 1 else 0
+        if op in NOTHING:
+            return []
+        if op in INTS or op == ORD:
+            return T_BOOL if op == ORD and word >> 29 else T_INT
+        if op in FLOATS:
+            return T_FLOAT
+        if op in BOOLS:
+            return T_BOOL
+        if op in STRS:
+            return T_STR
+        if op == MOV:
+            return self.get(b)
+        if op == LOADNIL:
+            return T_NONE
+        if op == LOADK:
+            x = self.image.constants[bx]
+            if bx in self.image.raw:  # (a float, or an Any's word: whoever reads it knows)
+                return T_FLOAT
+            return T_INT if isinstance(x, int) else T_STR if isinstance(x, str) else T_BYTES
+        if op == GETG:
+            return self.typed(self.image.globals[bx][1])
+        if op in [CALL, CALLV]:
+            name = self.callee(pc)
+            return self.typed(self.image.functions[name].result) if name in self.image.functions else UNKNOWN
+        if op == CALLN:
+            return self.of_native(pc, self.image.natives[word], a, b)
+        if op == NEW:
+            return [im.CLASS, bx]
+        if op == NEWEXC:
+            return [im.CLASS, word]
+        if op in [GETF, GETFC]:
+            t = self.get(b)
+            fields = self.fields(t)
+            return self.typed(fields[c]) if c < len(fields) else UNKNOWN
+        if op == NEWLIST:
+            return [im.LIST, -1, word]
+        if op == NEWDICT:
+            return [im.DICT, -1, -1]
+        if op in [LGET, LGETR, LGETV]:
+            t = self.element(self.get(b))
+            return REFERENCE if t == UNKNOWN and op == LGETR else t
+        if op == LSLICE:
+            return self.get(b)
+        if op in [DGET, DKEYS, DVALUES, DITEMS]:
+            t = self.get(b)
+            if op == DGET:
+                return self.typed(t[2]) if t[0] == im.DICT else UNKNOWN
+            if op == DITEMS:
+                return REFERENCE
+            k = (t[1] if op == DKEYS else t[2]) if t[0] == im.DICT else -1
+            return [im.LIST, k, c]
+        if op == NEWTUP:
+            return self.typed(word)
+        if op == TGET:
+            t = self.get(b)
+            return self.typed(t[1 + c]) if t[0] == im.TUPLE and 1 + c < len(t) else UNKNOWN
+        if op == LFIND:
+            return T_NONE if word >> 30 == 2 else T_INT
+        if op in [FUNC, BIND, BINDV]:
+            return T_FUNC
+        if op == DYN or op == DYN2:
+            return self.of_dynamic(word & 255)
+        if op == BOX:
+            return T_ANY
+        if op in [UNBOX, DYNTO]:
+            if op == UNBOX and c & 1:
+                return [im.CLASS, word]
+            return self.typed(word)
+        return UNKNOWN  # YIELD, RESUME, CALLF, CALLM
+
+    def of_dynamic(self, op: int) -> list[int]:
+        """(runtime/include/snakehead/dynamic.hpp, Op)"""
+        if 13 <= op <= 22 or op == 27:
+            return T_BOOL
+        return T_INT if op == 28 else T_ANY
+
+    def fields(self, t: list[int]) -> list[int]:
+        if t[0] != im.CLASS or t[1] >= len(self.image.classrefs):
+            return []
+        name = self.image.classrefs[t[1]]
+        return [f[1] for f in self.image.classes[name].fields] if name in self.image.classes else []
+
+    def callee(self, pc: int) -> str:
+        op, a, _, _ = self.parts(pc)
+        word = self.f.code[pc + 1]
+        if op == CALL:
+            return self.image.funcrefs[word]
+        t = self.get(a)
+        if t[0] != im.CLASS or t[1] >= len(self.image.classrefs):
+            return ""
+        name = self.image.classrefs[t[1]]
+        table = self.image.classes[name].vtable if name in self.image.classes else []
+        return table[word] if word < len(table) else ""
+
+    def constant(self, pc: int, r: int) -> int:
+        """The number that a LOADI above in the block has put in a register, or -1."""
+        s = [s for s in self.starts if s <= pc][-1]
+        found = -1
+        for p in self.block(s):
+            if p >= pc:
+                break
+            if self.f.code[p] >> 8 & 255 == r and self.f.code[p] & 255 not in NOTHING:
+                found = (self.f.code[p] >> 16) - 32768 if self.f.code[p] & 255 == LOADI else -1
+        return found
+
+    def of_native(self, pc: int, name: str, a: int, n: int) -> list[int]:
+        sig = self.natives.get(name)
+        if sig is None:
+            return UNKNOWN
+        first = self.get(a) if n else UNKNOWN
+        simple = {"i": T_INT, "f": T_FLOAT, "b": T_BOOL, "s": T_STR, "n": T_NONE, "a": T_ANY, "e": T_EXC, "E": T_EXC, "T": T_TYPE}
+        lists = {"S": self.list_of(T_STR, 4), "J": self.list_of(T_INT, 1), "F": self.list_of(T_FLOAT, 2), "L": self.list_of(T_ANY, 0)}
+        r = sig.result
+        if r in simple:
+            return simple[r]
+        if r in lists:
+            return lists[r]
+        if r == "M" or r == "A":
+            return T_BYTES if r == "M" else T_BYTEARRAY
+        if r in ["=", "B"]:
+            return first
+        if r == "1":
+            return self.element(first)
+        if r == "w":  # (0, 1, 2: the key, the value, a tuple of a type that follows)
+            which = self.constant(pc, a + 2)
+            if which == 2:
+                return self.typed(self.constant(pc, a + 3))
+            r = "k" if which == 0 else "v" if which == 1 else "?"
+        if r in ["k", "v"]:
+            return self.typed(first[1 if r == "k" else 2]) if first[0] == im.DICT else UNKNOWN
+        return REFERENCE if r == "r" else UNKNOWN
+
+    def joined(self, a: list[int], b: list[int]) -> list[int]:
+        if a == b:
+            return a
+        if a[0] == b[0] and a[0] in [im.LIST, im.DICT]:
+            # one that was just made, and one whose type is known
+            return a if -1 in b[1:] else b if -1 in a[1:] else REFERENCE
+        return CLASH
+
+    def step(self, pc: int) -> None:
+        t = self.result(pc)
+        if not t:
+            return
+        a = self.f.code[pc] >> 8 & 255
+        if a in self.f.declared:  # a variable's register
+            t = self.typed(self.f.declared[a])
+        self.regs[a] = t
+        if self.f.code[pc] & 255 == RESUME and self.f.code[pc + 1] & 127 in [1, 6, 7]:
+            self.regs[a + 1] = T_INT
+
+    def run(self) -> None:
+        self.decode()
+        for i in range(len(self.f.params)):
+            self.regs[i] = self.typed(self.f.params[i])
+        first = dict(self.regs)
+        for r in self.f.declared:
+            first[r] = self.typed(self.f.declared[r])
+        self.before = {0: dict(first)}
+        todo = [0]
+        for h in self.f.handlers:
+            # (what a temporary holds there is not asked)
+            regs = {r: self.typed(self.f.declared[r]) for r in self.f.declared}
+            regs[h.register] = T_EXC
+            self.before[h.target] = regs
+            todo.append(h.target)
+        while todo:
+            s = todo.pop()
+            self.regs = dict(self.before[s])
+            pcs = self.block(s)
+            for pc in pcs:
+                self.step(pc)
+            for to in self.ends(pcs[-1]):
+                if to not in self.before:
+                    self.before[to] = dict(self.regs)
+                    todo.append(to)
+                    continue
+                have = self.before[to]
+                now: Types = {}
+                for r in have:
+                    if r in self.regs:
+                        now[r] = self.joined(have[r], self.regs[r])
+                if now != have:
+                    self.before[to] = now
+                    todo.append(to)
+
+
+def grade(t: list[int]) -> str:
+    """How much is known: "exact", "reference" or "unknown"."""
+    if t in [UNKNOWN, CLASH]:
+        return "unknown"
+    if t in [REFERENCE, T_GEN, T_FUNC, T_EXC] or t[0] in [im.LIST, im.DICT] and -1 in t[1:]:
+        return "reference"
+    return "exact"

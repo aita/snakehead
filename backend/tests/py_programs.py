@@ -72,3 +72,43 @@ def mean(n: int) -> float:
         if x != 1.0:
             t = t + x if x < 2.5 else t - x
     return t
+
+
+def text(n: int) -> int:
+    s = "abc"
+    count = 0
+    for i in range(n):
+        s = s + "xyz"[i % 3]
+        if "cx" in s and s[-1] == "y":
+            count += len(s)
+        elif s > "b" or s[1:3] != "bc":
+            count -= 1
+    return count * 2 + len(str(n).zfill(5)) + s.find("zx") + abs(-n)
+
+
+def halves(n: int) -> float:
+    x = abs(1.5 - n) / 2
+    return x if int(x) % 2 == 0 else -x
+
+
+def largest(n: int) -> int:
+    xs = [i * 7 % 5 for i in range(n)]
+    ys = sorted(xs)
+    xs.reverse()
+    return max(xs) * 100 + ys[0] + min(3, n) + (1 if 4 in xs else 0)
+
+
+class Switch:
+    def __init__(self, on: bool, name: str) -> None:
+        self.on = on
+        self.name = name
+
+
+def refuses(n: int) -> int:
+    s = Switch(n > 4, "many")
+    if s.on and n % 2 == 0:
+        raise ValueError(s.name)
+    s.on = not s.on
+    if n > 100:
+        raise ZeroDivisionError
+    return 10 if s.on else 20

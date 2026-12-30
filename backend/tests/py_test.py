@@ -20,7 +20,7 @@ from pathlib import Path
 
 import harness  # which puts the package on the path
 from harness import HERE
-from py_runtime import Runtime
+from py_runtime import Runtime, load_image
 from snkbe.expand import ERASE, EXPAND
 from snkbe.interp import Host, Interpreter
 from snkbe.ir import Module
@@ -33,7 +33,7 @@ from snkbe.table import Table, core_table
 from snkbe.thread import THREAD
 from snkpy import front
 from snkpy.front import translate
-from snkpy.image import Image, read_image
+from snkpy.image import Image
 from snkpy.ops import extend
 
 ROOT = HERE.parent.parent
@@ -41,7 +41,8 @@ COMPILER = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / 
 TYPED = {"fib": [0, 1, 9], "float_loop": [0, 60], "int_loop": [0, 1, 80], "sieve": [2, 90], "matmul": [1, 6]}
 TYPED |= {"words": [0, 30], "objects": [0, 12]}
 OURS = {"grows": [0, 3, 40], "edge": [0, 3, 12], "signs": [0, 25], "counted": [5, 1 << 70], "down": [-2, 0, 20]}
-OURS |= {"back": [0, 9, 1 << 40], "beyond": [0, 2, 3, -3, -4, 1 << 70], "by_zero": [3, 4, 9], "mean": [0, 20]}
+OURS |= {"back": [0, 9, 1 << 40], "beyond": [0, 2, 3, -3, -4, 1 << 70], "by_zero": [3, 4, 9], "mean": [0, 20], "text": [0, 3, 14], "halves": [1, 4, 9], "largest": [1, 6]}
+OURS |= {"refuses": [2, 5, 6], "largest": [0, 1, 6]}
 FEW = {"sieve": [2], "matmul": [1], "words": [0, 30], "counted": [1 << 70]}
 BIG = 2 << 40  # the word of 2^40
 
@@ -55,7 +56,7 @@ def make_image(compiler: Path, folder: Path) -> tuple[bytes, list[str]]:
     lines = ["def main() -> None:"]
     for name, inputs in (TYPED | OURS).items():
         for n in inputs:
-            lines += ["    try:", f"        print({name}({n}))", "    except (IndexError, ZeroDivisionError) as e:"]
+            lines += ["    try:", f"        print({name}({n}))", "    except (IndexError, ValueError, ZeroDivisionError) as e:"]
             lines += ["        print(type(e).__name__)"]
     path = folder / "programs.py"
     path.write_text(both + "\n".join([*lines, "", "", "main()", ""]))
@@ -82,7 +83,7 @@ def passes(known: dict[str, dict[str, Range]], spent: list[float]) -> list[Pass]
 
 def run(m: Module, table: Table, image: Image, name: str, n: int, force: Host | None = None) -> tuple[str, int]:
     """What the call gives, as the VM prints it; and how many instructions ran."""
-    rt = Runtime(image.constants, [len(image.classes[c].fields) if c in image.classes else 0 for c in image.classrefs])
+    rt = Runtime(image.constants, [len(image.classes[c].fields) if c in image.classes else 0 for c in image.classrefs], image.classrefs)
     hosts = rt.hosts()
     if force is not None:
         hosts["snk_force"] = force
@@ -112,7 +113,7 @@ def fail_in_turn(job: tuple[bytes, str, list[int], list[str]]) -> tuple[int, int
     """Each guard of the function made to fail, at the first, second or fifth time it is asked: the general
     form goes on from there, and the result is the same. How many guards; how many of the runs did fail."""
     data, name, inputs, want = job
-    image = read_image(data)
+    image = load_image(data)
     table = core_table()
     extend(table)
     k = failed = 0
@@ -153,7 +154,7 @@ def main() -> None:
     extend(table)
     with tempfile.TemporaryDirectory() as tmp:
         image_bytes, printed = make_image(opts.snakehead, Path(tmp))
-    image = read_image(image_bytes)
+    image = load_image(image_bytes)
     k = 0
     compared = 0
     jobs: list[tuple[bytes, str, list[int], list[str]]] = []

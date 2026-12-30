@@ -6,10 +6,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from snkbe.bits import bits_float
+from snkpy.natives import Signature
 
 VERSION = 33
 # a type's tag (runtime/vm/image_format.hpp)
 INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
+
+
+@dataclass
+class Handler:
+    start: int
+    end: int
+    target: int
+    of: int  # the class it is for, a classref
+    register: int  # which gets the exception
 
 
 @dataclass
@@ -20,7 +30,7 @@ class Func:
     result: int
     code: list[int]
     lines: list[tuple[int, int]]  # from which word on, the source line
-    handlers: int
+    handlers: list[Handler]
     declared: dict[int, int]  # a variable's register: its type
 
 
@@ -28,6 +38,8 @@ class Func:
 class Class:
     name: str
     fields: list[tuple[str, int]]  # and each one's type
+    vtable: list[str]  # its methods' functions, by slot
+    base: str
 
 
 @dataclass
@@ -38,7 +50,9 @@ class Image:
     classes: dict[str, Class] = field(default_factory=dict)
     funcrefs: list[str] = field(default_factory=list)
     classrefs: list[str] = field(default_factory=list)
+    globals: list[tuple[str, int]] = field(default_factory=list)  # and each one's type
     natives: list[str] = field(default_factory=list)
+    signatures: dict[str, Signature] = field(default_factory=dict)  # of natives; whoever reads the image gives them
     raw: dict[int, int] = field(default_factory=dict)  # the bits of a float constant: it may be an Any's word
 
 
@@ -122,8 +136,10 @@ def read_function(r: Reader) -> Func:
     r.at += -r.at % 4
     code = [r.u32() for _ in range(size)]
     lines = [(r.u32(), r.u32()) for _ in range(r.u32())]
-    handlers = r.u32()
-    r.at += 20 * handlers
+    handlers: list[Handler] = []
+    for _ in range(r.u32()):
+        handlers.append(Handler(r.u32(), r.u32(), r.u32(), r.u32(), r.number(2)))
+        r.number(2)
     declared: dict[int, int] = {}
     for _ in range(r.u32()):
         reg = r.number(2)
@@ -133,34 +149,46 @@ def read_function(r: Reader) -> Func:
     return Func(name, nregs, params, types[nparams], code, lines, handlers, declared)
 
 
+def skip_facts(r: Reader) -> None:
+    """What reflection knows of the fields."""
+    n = r.u32()
+    r.at += 8 * n
+    r.u8()
+    for _ in range(r.u32()):
+        r.u32()
+        r.u8()
+        if r.u32() or r.u32():
+            raise ValueError("a field with metadata, which is not read here")
+
+
 def read_class(r: Reader) -> Class:
     name = r.text()
-    for _ in range(4):
+    for _ in range(3):
         r.text()
+    base = r.text()
     fields: list[tuple[str, int]] = []
     for _ in range(r.u32()):
         f = r.ztext()
         fields.append((f, r.u32()))
     flags = r.u8()
-    if flags & 128:
-        raise ValueError(f"the class {name} has facts for reflection, which are not read here")
     for bit in [1, 2]:
         if flags & bit:
             n = r.u32() & 0xFFFFFFF
             r.at += 4 * n
     if flags & 16:
         r.words()
+    if flags & 128:
+        skip_facts(r)
     for _ in range(r.u32()):
         r.text()
         if r.u8() in [2, 3]:
             r.at += 8
     n = r.u32()
     r.at += 8 * n
-    for _ in range(r.u32()):
-        r.text()
+    vtable = [r.text() for _ in range(r.u32())]
     r.text()
     r.text()
-    return Class(name, fields)
+    return Class(name, fields, vtable, base)
 
 
 def read_image(data: bytes) -> Image:
@@ -189,7 +217,6 @@ def read_image(data: bytes) -> Image:
     im.funcrefs = [r.text() for _ in range(r.u32())]
     im.classrefs = [r.text() for _ in range(r.u32())]
     for _ in range(r.u32()):
-        r.text()
-        r.u32()
+        im.globals.append((r.text(), r.u32()))
     im.natives = [r.text() for _ in range(r.u32())]
     return im

@@ -9,9 +9,12 @@ from __future__ import annotations
 import operator
 import struct
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from snkbe.interp import Host
+from snkpy.image import Image, read_image
+from snkpy.natives import read_signatures
 from snkbe.machine import Machine, Ptr, Scalar
 from snkbe.ty import DATA, F64, I8, I64, PTR, Type
 
@@ -27,15 +30,31 @@ DYNAMIC: dict[int, Callable[[Any, Any], Any]] = {
 }  # fmt: skip
 
 
+STRS: dict[str, Callable[..., Any]] = {
+    "snk_str_add": operator.add, "snk_str_item": operator.getitem, "snk_str_slice": lambda s, i, j: s[i:j], "snk_str_in": lambda x, s: x in s,
+    "snk_str_eq": operator.eq, "snk_str_ne": operator.ne, "snk_str_gt": operator.gt, "snk_str_zfill": str.zfill, "snk_str_find": str.find,
+    "snk_int_abs": abs, "snk_min2_i": min,
+}  # fmt: skip
+PURE = ["snk_str_find", "snk_min2_i"]  # they cannot raise: their signature says so
+BACK = {"snk_str_item": "s", "snk_str_slice": "s"}
+
+
 def signed(w: int) -> int:
     w &= (1 << 64) - 1
     return w - (1 << 64) if w >> 63 else w
 
 
+def load_image(data: bytes) -> Image:
+    image = read_image(data)
+    image.signatures = read_signatures((Path(__file__).resolve().parent.parent / "snkpy" / "natives.sig").read_text())
+    return image
+
+
 class Runtime:
-    def __init__(self, constants: list[int | float | str | bytes], fields: list[int]) -> None:
+    def __init__(self, constants: list[int | float | str | bytes], fields: list[int], classrefs: list[str] | None = None) -> None:
         self.constants = constants
         self.fields = fields  # of each class, how many
+        self.classrefs = classrefs or []
         self.large: list[int] = []
         self.objects: dict[int, object] = {}
         self.calls: dict[str, int] = {}
@@ -160,6 +179,67 @@ class Runtime:
         self.raised = "ZeroDivisionError"
         return []
 
+    # what works on strs and numbers alone, by the name that front.py gives it
+
+    def plain(self, name: str) -> Host:
+        def text(p: Scalar) -> str:
+            assert isinstance(p, Ptr)
+            return str(self.objects[p.addr])
+
+        def call(m: Machine, a: list[Scalar]) -> list[Scalar]:
+            args: list[Any] = [text(x) if isinstance(x, Ptr) and x.addr in self.objects else x for x in a]
+            self.calls[name] = self.calls.get(name, 0) + 1
+            try:
+                x = STRS[name](*[self.number(v) if isinstance(v, int) else v for v in args])
+            except (IndexError, ValueError, OverflowError) as e:
+                self.raised = type(e).__name__
+                x = None
+                kind = BACK[name]
+                return [m.find(DATA, 0) if kind == "s" else 0.0 if kind == "f" else 0, 1]
+            out: Scalar = self.object(m, x) if isinstance(x, str) else int(x) if isinstance(x, bool) else self.word(x) if isinstance(x, int) else x
+            return [out] if name in PURE else [out, 0]
+
+        return call
+
+    def snk_new_exception(self, m: Machine, of: int, *_said: Scalar) -> list[Scalar]:
+        return [self.object(m, self.classrefs[of])]
+
+    def snk_raise(self, m: Machine, p: Ptr) -> list[Scalar]:
+        self.raised = str(self.objects[p.addr])
+        return []
+
+    def snk_str_of(self, m: Machine, a: Scalar, t: int) -> list[Scalar]:
+        return [self.object(m, str(self.number(a))), 0]  # (of an int alone)
+
+    def snk_float_to_int(self, m: Machine, x: float) -> list[Scalar]:
+        return [self.word(int(x)), 0]
+
+    def items(self, m: Machine, p: Ptr) -> list[Scalar]:
+        data = self.at(m, PTR, p, 8)
+        assert isinstance(data, Ptr)
+        return [self.at(m, I64, data, 8 * i) for i in range(self.size(m, p, 16))]
+
+    def snk_list_reverse(self, m: Machine, p: Ptr) -> list[Scalar]:
+        for i, v in enumerate(reversed(self.items(m, p))):
+            self.set_word(m, p, i, I64, v)
+        return [0]
+
+    def snk_sorted_i(self, m: Machine, p: Ptr, *_more: Scalar) -> list[Scalar]:
+        out = self.new_list(m, 1, 0)
+        for n in sorted(self.number(v) for v in self.items(m, p)):
+            self.append(m, out, I64, self.word(n))
+        return [out]
+
+    def snk_max_i(self, m: Machine, p: Ptr, *_more: Scalar) -> list[Scalar]:
+        some = self.items(m, p)
+        if some:
+            return [self.word(max(self.number(v) for v in some)), 0]
+        self.raised = "ValueError"
+        return [0, 1]
+
+    def snk_list_in(self, m: Machine, v: Scalar, p: Ptr, t: int) -> list[Scalar]:
+        return [int(self.number(v) in [self.number(x) for x in self.items(m, p)]), 0]
+
     # lists: the type, the data, the size, the capacity
 
     def new_list(self, m: Machine, kind: int, size: int) -> Ptr:
@@ -209,7 +289,11 @@ class Runtime:
         out: dict[str, Host] = {}
         for name in dir(self):
             if name.startswith("snk_"):
-                out[name] = self.counted(name)
+                # (front.py has a name for each number and type of arguments)
+                for more in ["", "_2", "_3"]:
+                    out[name + more] = self.counted(name)
+        for name in STRS:
+            out[name] = self.plain(name)
         for op in ["add", "sub", "mul", "and", "or", "xor", "mod", "floordiv", "eq", "lt"]:
             out[f"snk_int_{op}"] = self.arithmetic(op)
         return out

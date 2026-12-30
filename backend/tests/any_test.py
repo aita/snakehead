@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import harness  # which puts the package on the path
-from py_runtime import Runtime
+from py_runtime import Runtime, load_image
 from py_test import COMPILER, ROOT, passes
 from snkbe.interp import Host, Interpreter
 from snkbe.ir import Module
@@ -25,7 +25,7 @@ from snkbe.passes import run_passes
 from snkbe.table import Table, core_table
 from snkpy import image as im
 from snkpy.front import T_ANY, translate
-from snkpy.image import Func, Image, read_image
+from snkpy.image import Func, Image
 from snkpy.ops import extend
 
 LONG = ["(4, 5, 2.0, 30)"]  # not run for each guard
@@ -123,7 +123,7 @@ def with_rest(m: Module, rest: Module) -> Module:
 
 def fail_in_turn(job: tuple[bytes, str, dict[tuple[str, str], str], int]) -> tuple[int, int]:
     data, name, printed, first = job
-    image = read_image(data)
+    image = load_image(data)
     table = core_table()
     extend(table)
     seen, links = recorded(image, table, name)
@@ -167,7 +167,7 @@ def main() -> None:
     extend(table)
     with tempfile.TemporaryDirectory() as tmp:
         data, printed = make_image(opts.snakehead, Path(tmp))
-    image = read_image(data)
+    image = load_image(data)
     names = opts.only or list(CALLS)
     compared = 0
     for name in names:

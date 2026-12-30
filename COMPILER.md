@@ -122,6 +122,7 @@ experiment (made to measure, not a part of a release); dropped.
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | MIR, step 1: ops and types defined in MIR | experiment | [docs/design/mir-step1.md](docs/design/mir-step1.md) |
+| MIR, step 2: the natives' signatures | experiment | [docs/design/mir-step2.md](docs/design/mir-step2.md) |
 | MIR, step 3: Python's operations as an extension, from bytecode | experiment | [docs/design/mir-step3.md](docs/design/mir-step3.md) |
 | MIR, step 4: guards, as calls of the general form | experiment | [docs/design/mir-step4.md](docs/design/mir-step4.md) |
 | MIR: `Any` with guards, a trial | experiment | [docs/design/mir-any.md](docs/design/mir-any.md) |
