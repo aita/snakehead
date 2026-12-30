@@ -1,0 +1,269 @@
+
+--- runtime/include/snakehead/any.hpp
++++ runtime/include/snakehead/any.hpp
+@@ -112,6 +112,21 @@
+     inline const Descriptor* type_value() const { return d_; }
+ 
+ #if !defined(SNAKEHEAD_THREADS)
++    // The kind of what it holds, as a bit: a small int, a bigger one, a float, a bool, None, a str, any other object
++    static constexpr unsigned small_ints = 1, big_ints = 2, floats = 4, bools = 8, nones = 16, strs = 32, others = 64;
++    SNAKEHEAD_INLINE unsigned kind_bit() const
++    {
++        if (type_ == &int_type) {
++            std::uint64_t w;
++            std::memcpy(&w, &i_, sizeof w);
++            return 1u << (w & 1);
++        }
++        if (type_ == &float_type)
++            return floats;
++        if (type_ == nullptr)
++            return nones;
++        return type_->kind == Kind::Str ? strs : type_->kind == Kind::Bool ? bools : others;
++    }
+     // The first of [p, end) that a trace has to look at: groups of small ints and of floats, which
+     // hold no reference, are passed over (a long list of numbers: ListObject::trace_from).
+     static inline const Any* past_numbers(const Any* p, const Any* end)
+
+--- runtime/include/snakehead/core.hpp
++++ runtime/include/snakehead/core.hpp
+@@ -1784,6 +1784,10 @@
+ // that asks whether the list is shared. An operation of a list that is not asks nothing. Its length is then
+ // in behind_, 0 before, and its capacity in the block, so that size() and capacity() are right of both. Nobody
+ // writes size_ and capacity_ after the promotion, which the list's one thread does before another can reach it.
++// A list of Anys keeps the kinds of all that was ever put in (Any::kind_bit), one bit each: never fewer than are in it (a removal
++// takes none away; an empty list begins anew).
++template <class T>
++inline constexpr bool keeps_kinds = std::is_same_v<T, Any>;
+ template <class T, bool Hides = false>
+ class HeapVec {
+     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
+@@ -1799,8 +1803,32 @@
+     HeapVec(const HeapVec&) = delete;
+     HeapVec& operator=(const HeapVec&) = delete;
+ 
+-    T* begin() { return data_; }
+-    T* end() { return data_ + size(); }
++    static constexpr bool kinds = keeps_kinds<T>;
++    using Place = std::conditional_t<kinds, const T*, T*>;
++    Place begin() { return data_; }
++    Place end() { return data_ + size(); }
++    unsigned kinds_now() const { return kinds_; }
++    template <class It>
++    void note(It first, It last)
++    {
++        if constexpr (kinds)
++            for (; first != last; ++first)
++                kinds_ |= T(*first).kind_bit();
++    }
++    SNAKEHEAD_INLINE void note(const T& v)
++    {
++        if constexpr (kinds) {
++            const unsigned k = v.kind_bit();
++            if ((kinds_ & k) == 0) [[unlikely]]
++                kinds_ |= k;
++        }
++    }
++    // a place that is written with what is not known here
++    T* begin_to_write()
++    {
++        kinds_ = ~0u;
++        return data_;
++    }
+     const T* begin() const { return data_; }
+     const T* end() const { return data_ + size(); }
+     std::size_t size() const
+@@ -1837,11 +1865,20 @@
+ #if defined(SNAKEHEAD_THREADS)
+     std::conditional_t<std::is_arithmetic_v<T>, T&, const T&> operator[](std::size_t i) { return data_[i]; }
+ #else
+-    T& operator[](std::size_t i) { return data_[i]; }
++    std::conditional_t<kinds, const T&, T&> operator[](std::size_t i) { return data_[i]; }
+ #endif
+     const T& operator[](std::size_t i) const { return data_[i]; }
+-    T& in_place(std::size_t i) { return data_[i]; }
+-    T& back() { return data_[size() - 1]; }
++    T& in_place(std::size_t i)
++    {
++        kinds_ = ~0u;
++        return data_[i];
++    }
++    T& in_place(std::size_t i, const T& v)   // (v is what goes there)
++    {
++        note(v);
++        return data_[i];
++    }
++    std::conditional_t<kinds, const T&, T&> back() { return data_[size() - 1]; }
+ 
+     void reserve(std::size_t n)
+     {
+@@ -1854,6 +1891,7 @@
+         if (size() == capacity())
+             grow(size() + 1);
+         publish(&copy, &copy + 1);
++        note(copy);
+         write_item(data_ + size(), copy);
+         write_size(size() + 1);
+     }
+@@ -1863,19 +1901,25 @@
+         const T copy = v;
+         if (size_ == capacity_) [[unlikely]]
+             grow(size_ + 1);
++        note(copy);
+         ::new (static_cast<void*>(data_ + size_)) T(copy);
+         ++size_;
+     }
+     // (the same, where shown_full() said no)
+     SNAKEHEAD_INLINE void push_back_room(const T& v)
+     {
++        note(v);
+         ::new (static_cast<void*>(data_ + size_)) T(v);
+         ++size_;
+     }
+     void pop_back_unshared() { --size_; }
+     void pop_back() { write_size(size() - 1); }
+-    void clear() { write_size(0); }
+-    T* insert(T* pos, const T& v)
++    void clear()
++    {
++        write_size(0);
++        kinds_ = 0;
++    }
++    T* insert(const T* pos, const T& v)
+     {
+         const auto at = static_cast<std::size_t>(pos - data_);
+         const T* one = &v;
+@@ -1883,7 +1927,7 @@
+         return data_ + at;
+     }
+     template <class It>
+-    void insert(T* pos, It first, It last)
++    void insert(const T* pos, It first, It last)
+     {
+         const auto at = static_cast<std::size_t>(pos - data_);
+         if (overlaps(first, last)) {   // this one's own elements: copied out first
+@@ -1897,6 +1941,7 @@
+         if (size() + n > capacity())
+             grow(size() + n);
+         publish(first, last);
++        note(first, last);
+         if constexpr (by_bytes && std::is_pointer_v<It>) {
+             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
+                 move_items(data_ + at + n, data_ + at, size() - at);
+@@ -1912,7 +1957,7 @@
+         }
+         write_size(size() + n);
+     }
+-    T* erase(T* pos)
++    T* erase(const T* pos)
+     {
+         const auto at = static_cast<std::size_t>(pos - data_);
+         erase(at, 1);
+@@ -1927,6 +1972,7 @@
+     void overwrite(std::size_t at, const T* first, std::size_t n)
+     {
+         publish(first, first + n);
++        note(first, first + n);
+         shift_down(data_ + at, first, n);
+     }
+     // whole elements, so that a read without the lock may look on
+@@ -1962,6 +2008,8 @@
+         write_size(0);
+         reserve(static_cast<std::size_t>(std::distance(first, last)));
+         publish(first, last);
++        kinds_ = 0;
++        note(first, last);
+         if constexpr (by_bytes && std::is_pointer_v<It>) {
+             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
+                 move_items(data_, first, static_cast<std::size_t>(last - first));
+@@ -1984,6 +2032,8 @@
+         for (std::size_t k = 0; k < n; k++)
+             write_item(data_ + k, copy);
+         write_size(n);
++        kinds_ = 0;
++        note(copy);
+     }
+ 
+     // the block, and the elements' pointer into it, which a moving collector's update of
+@@ -2011,6 +2061,7 @@
+     {
+         data_ = place;
+         capacity_ = room;
++        kinds_ = 0;
+     }
+ 
+     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
+@@ -2037,6 +2088,7 @@
+             other.write_size(size);
+             std::swap(capacity_, other.capacity_);
+         }
++        std::swap(kinds_, other.kinds_);
+         publish_all();
+         other.publish_all();
+     }
+@@ -2217,6 +2269,7 @@
+     T* data_ = nullptr;
+     std::size_t size_ = 0;
+     std::size_t capacity_ = 0;
++    std::uint32_t kinds_ = 0;
+     // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
+     union {
+         Object* buffer_ = nullptr;
+
+--- runtime/include/snakehead/dynamic.hpp
++++ runtime/include/snakehead/dynamic.hpp
+@@ -2750,7 +2750,7 @@
+         auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
+         const std::int64_t i = key.int_value().value();
+         if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+-            return &items.in_place(static_cast<std::size_t>(i));
++            return const_cast<Any*>(&items.begin()[i]);
+     }
+     return nullptr;
+ }
+@@ -3015,6 +3015,7 @@
+     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
+         if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+             *p = v;
++            static_cast<ListObject<Any>*>(a.object_unchecked())->items.note(v);
+             return;
+         }
+     }
+@@ -3085,7 +3086,7 @@
+         if (of_ == Of::sequence) [[likely]] {
+             auto* const o = static_cast<ListObject<Any>*>(over_.object_unchecked());
+             if (!snakehead::detail::shared_now(o) && static_cast<std::uint64_t>(at_) < o->items.size()) [[likely]] {
+-                out = o->items.in_place(static_cast<std::size_t>(at_));
++                out = o->items[static_cast<std::size_t>(at_)];
+                 at_++;
+                 return true;
+             }
+
+--- runtime/include/snakehead/list.hpp
++++ runtime/include/snakehead/list.hpp
+@@ -492,7 +492,7 @@
+                 return false;
+         }
+         (void)in_place(value);
+-        o_->items.in_place(static_cast<std::size_t>(i)) = typename Slot::type(std::move(value));
++        o_->items.in_place(static_cast<std::size_t>(i), value) = typename Slot::type(std::move(value));
+         return true;
+     }
+     SNAKEHEAD_NOINLINE bool store_shared(std::int64_t at, T value) const
+@@ -679,7 +679,7 @@
+     void set_unchecked(std::int64_t i, T value) const 
+     {
+         if (changing()) [[likely]]
+-            Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value));
++            Slot::get(o_->items.in_place(static_cast<std::size_t>(i), value)) = stored(o_, std::move(value));
+     }
+     SNAKEHEAD_INLINE void append(T value, [[maybe_unused]] Asked asked = {}) const
+     {
+@@ -1111,7 +1111,7 @@
+             const std::int64_t i = r.start + k * r.step;
+             detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+             (void)stored(o_, Slot::get(v[k]));
+-            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[k]);
++            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i), v[k]), v[k]);
+         }
+         return true;
+     }

@@ -24,6 +24,8 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 static_assert(offsetof(TupleHead, n) == offsetof(VObj, nfields));
+static_assert(offsetof(Walk, src) == offsetof(DynIter, src) && offsetof(Walk, index) == offsetof(DynIter, index) && offsetof(Walk, kind) == offsetof(DynIter, kind)
+              && offsetof(Walk, back) == offsetof(DynIter, back) && walks_sequence == DI_SEQ);
 static_assert(sizeof(BytesObject) == bytes_head && offsetof(BytesObject, size) == 8);
 static_assert(sizeof(StrObject) == 24);   // (its text follows: same_value, stencils.cpp)
 static_assert(UNBOUND == 4);   // (BOUND, stencils.cpp)
@@ -1707,7 +1709,10 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case RESUME:
-        emit(ST_RESUME, pc);
+        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY)
+            emit(ST_RESUME_FOR, pc).slow = ST_RESUME;
+        else
+            emit(ST_RESUME, pc);
         now = Cached{};
         forget_from(a);
         now.set_t(a);
@@ -2015,6 +2020,7 @@ bool Compiler::run(FnCode* out)
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
             case H_str_type: v = reinterpret_cast<std::uint64_t>(&StrObject::gc_type); break;
+            case H_dyniter_type: v = reinterpret_cast<std::uint64_t>(&dyniter_class.gctype); break;
             case H_tuple_type: v = reinterpret_cast<std::uint64_t>(&tuple_class.gctype); break;
             case H_bytes_type: v = reinterpret_cast<std::uint64_t>(&BytesObject::gc_type); break;
 #if defined(SNAKEHEAD_THREADS)   // (one's bytes are read under its lock)

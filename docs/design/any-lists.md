@@ -60,6 +60,31 @@ Written by hand on the runtime's lists: nanoseconds an item, lists of 1,000 and 
 PyPy and V8 pack because their boxes are objects on the heap: a list of floats is a list of pointers there, and packing saves an allocation an item. An
 `Any` here holds its number in itself, so what packing leaves to gain is memory and cache misses, for lists beyond the cache.
 
+### The kinds kept as a set
+
+Another form of the summary: each list keeps the set of the kinds that were ever put in, a bit each (a small int, a big one, a float, a bool, None, a str, an object). A loop asks once; where
+the set is one kind that fits a word, it takes the items without a test. Built on the C++ runtime (`bench/any_lists/kinds.patch`, not applied here), every way in noted
+in `HeapVec`, whose `begin()` gives no place to write any more, so that a forgotten way does not compile.
+
+| ns an item, 1,000 items | test at each item | kinds kept |
+|---|---:|---:|
+| sum of small ints | 1.06; 0.77 with the int left as its tagged word | 0.37 |
+| the same, the body calls what may write (asked again at each round) | 1.25 | 1.30 |
+| sum of floats | 0.67 | 0.65 (the summary's loop) |
+| `xs[i] = v` in code that knows nothing | 0.95 | **1.67** |
+| `append(v)`, the same | 1.38 | **1.94** |
+| the program's `xs[i] = xs[i] + 1`; `append` in a loop | 2.73; 4.14 | **3.46; 4.66** |
+
+- **What a loop's body calls** may put anything in, so the set, the length and the place are read again after each such call. Nothing is gained there.
+- **A removal** takes no bit away: it is safe, and costs only the quick loop. `clear()` begins anew. In 300,000 random operations on 400 lists the set was wider than the
+  truth in 283 of 75,497 lists that a collection met, and never narrower (that is what the test looks for).
+- **A float in an `Any`** is a plain double in C++ (16 bytes, the kind in the first eight), so a cast is a load, as for an int. Its loop waits for the addition, not for the test: no gain. On the VM a
+  float is its bits plus 2\*\*49, so the subtraction stays, and an int has 48 bits to be extended: only one compare and one jump would go.
+- **The list's object** has 48 bytes for 40. **Threads**: the bit has to be seen before the item is, by a reader without the lock.
+
+It gains 0.4 to 0.7 ns an item for small ints alone, in loops that call nothing, and costs 0.6 to 0.7 ns at every write of every list. A list has to be read whole by such loops
+more often than it is written.
+
 ## What real programs have
 
 - Eleven programs of pyperformance 1.14.0 with `--dynamic` (richards, nqueens, fannkuch, nbody, chaos, deltablue, spectral_norm, go, hexiom, scimark's FFT,
@@ -69,6 +94,36 @@ PyPy and V8 pack because their boxes are objects on the heap: a list of floats i
 
 So the premise holds (the lists are of one kind), and the gain is in programs whose time is loops over numbers of unknown origin (parsed files, JSON), and in the built-ins.
 
+## Loaded modules
+
+A container that a loaded module shows to others is to be an `Any` where it has no hint, as anyone may put anything in. Does that make it slower? **No, as all is an `Any` there
+already**: `Syntax.Loaded` takes the hints off, and even a local that nothing else sees has no type. The same module four times (no hints, `Any`, exact hints, locals first) runs at the
+same speed, at the tip of `claude/05-loading` (4d054c66) too. What it costs against the same code in the program (VM with the JIT, ns an item):
+
+| | loaded, before | loaded, prototype | in the program, `Any` | in the program, typed |
+|---|---:|---:|---:|---:|
+| `for x in TABLE: t += x` | 13.3 | 3.0 | 3.0 | 2.6 |
+| the same, floats | 14.2 | 3.8 | 3.5 | 2.8 |
+| `t += (x*x + 3*x) % 7` | 17.8 | 8.8 | 8.8 | 5.0 |
+| a list of lists | 17.5 | 4.1 | 16.5 | 2.6 |
+| `if s == "ab3"` | 20.1 | 7.9 | 7.3 | 5.9 |
+| `t += COUNTS[k]` | 33.9 | 20.4 | 30.9 | 17.5 |
+| by index, two reads | 7.9 | 7.8 | 9.6 | 2.8 |
+| `sum() + max()` | 39 | 2.2 | 40 | 2.8 |
+| `append` to a local list | 6.3 | 6.3 | 5.0 | 3.2 |
+| a loop over a local list, by index | 10.4 | 10.4 | | 4.9 |
+
+Two thirds and more of the difference was one thing: `for` over a value of no known type called the VM for each step. The step over a list is in the compiled code now (`RESUME_FOR` in
+`stencils.cpp`): the list's type, its length and the item as they are at that step, as in CPython, so a list that grows, shrinks or is cleared in the loop is walked as there.
+
+What keeps CPython's behaviour and gains more, in this order:
+
+1. The step above, and the built-ins. Nothing about the program has to be known.
+2. **Only what is shown is an `Any`**: a local that is not returned, stored or passed on keeps the type that inference finds. That is half the time of a loop over a local list.
+   (A module's variable, a class's attribute, a parameter and a result can be reached from outside, whatever their name: `_x` is a custom, not a wall.)
+3. A loop written twice, the test before it, for lists that are shown: at most what "typed" gains over "`Any`" in the table, 1.2 to 1.8 times, and less by the tests.
+4. Another form of storage: nothing for the VM, whose `Any` has 8 bytes.
+
 ## The prototype
 
 1. `twin.ml`: a local declared `unbound` had kept each function with `t = 0; for x in xs: t += x` from having a quick way at all. It has one now; the local has
@@ -76,9 +131,11 @@ So the premise holds (the lists are of one kind), and the gain is in programs wh
 2. `twin.ml`: a third way, for ints alone, beside those for floats and for any numbers. Text of the program of 19 kernels: 0.3% more.
 3. `sum()` of ints or of floats alone, in both engines; `min()` and `max()` in the VM (the C++ runtime had it).
 4. `%` and `//` of floats, and `==` of two strs, at the place.
+5. The JIT's step of a `for` over a list that has no known type ("Loaded modules").
 
 Compared with CPython 3.14: 320 random loops over 18 lists and 6 arguments each, on both engines, no difference; `quick_random_test.py` (4 seeds) and
-`typed_loops_random_test.py` (12) agree. The whole test suite and the goldens were not run, and the goldens of loops that have a quick way now will differ.
+`typed_loops_random_test.py` (12) agree, and so do `vm_jit_test.py`, `loading_test.py` (`--corpus 40 --fuzz 200`) and lists that change while a loop walks
+them (`bench/any_lists/loading/changing.py`, the JIT off and from 1, 30 and 1,000 calls). The whole test suite and the goldens were not run, and the goldens of loops that have a quick way now will differ.
 
 **What is wrong with it.** A way that leaves begins again from the function's start. A list of 999 ints and a float costs 3.1 ns an item where it was 1.7, one with a big int at
 its end 5.5 where it was 1.9. The ordinary loop has to go on at the round where the way stopped, as [quick-loops.md](quick-loops.md)'s does. And a long `sum()` asks for no interrupt.
@@ -87,8 +144,8 @@ its end 5.5 where it was 1.9. The ordinary loop has to go on at the round where 
 
 The test at each item, further: no write costs more, no memory, no new state for threads, and nothing to forget.
 
-1. The built-ins (3 and 4 above): small, both engines, up to 17 times. `sorted`, `index`, `count`, `in` and `join` are to be measured next.
+1. The built-ins and the JIT's step (3 to 5 above): small, both engines, up to 17 times. `sorted`, `index`, `count`, `in` and `join` are to be measured next.
 2. Quick ways as in the prototype, that hand over at the round where they stop; then stores into the list (`xs[i] = v`, `append`), which have none yet
    and are the largest gap left (3.5 and 2 times).
 3. The same tests in `typed_loops.ml` for the VM only if 1 leaves something to gain there.
-4. No summary. No packed form now: worth another look for programs with lists of millions of numbers, where it halves the memory and a loop is some 3 times as fast.
+4. No summary, as a set of kinds neither. No packed form now: worth another look for programs with lists of millions of numbers, where it halves the memory and a loop is some 3 times as fast.

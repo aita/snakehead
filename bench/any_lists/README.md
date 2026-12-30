@@ -7,3 +7,5 @@ What [docs/design/any-lists.md](../../docs/design/any-lists.md) measured. Each p
 - `near.py`: lists of one kind but for one item.
 - `random_loops.py SEED COUNT`: a program of random loops, to compare with CPython 3.14.
 - `designs.inc`: the three designs by hand, in C++ on the runtime's lists: included in a program's generated C++, its `designs::run()` called.
+- `kinds.patch`: a list that keeps the set of its items' kinds (`patch -p0`); `designs_kinds.inc` measures it; `churn.py` changes lists at random.
+- `loading/`: a module that is loaded. `snakehead vm --module plug.py -o plug.shbc`, `snakehead vm app.py`, then `shvm app.shbc . plug`, the VM built with `--loading`.
