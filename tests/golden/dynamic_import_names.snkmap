@@ -557,46 +557,46 @@ g 3356
 g 3360
 3361 80 return isinstance(v, (int, float))
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-43 189 return lambda f: self.register(cls, f)
-54 158 class singledispatch:
+43 195 return lambda f: self.register(cls, f)
+54 164 class singledispatch:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 162 def __init__(self, func):
-43 163 self.__wrapped__ = func
-46 164 self.__name__ = func.__name__
-51 165 self.registry = {object: func}
-57 166 self._snk_found = {}
-62 168 def dispatch(self, cls):
-66 169 """The implementation for a class: that registered for it, or for the nearest class above it."""
-72 170 if cls in self._snk_found:
-75 171 return self._snk_found[cls]
-78 172 best = object
-87 173 for t in self.registry:
-95 174 if t is not object and issubclass(cls, t):
-106 175 if issubclass(t, best):
-109 176 best = t
-113 177 elif not issubclass(best, t):
-118 178 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-133 179 self._snk_found[cls] = self.registry[best]
-136 180 return self.registry[best]
-142 182 def register(self, cls, func=None):
-154 184 if not isinstance(cls, type):
-158 185 if func is None:
-161 186 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-170 187 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-175 188 if func is None:
-177 189 return lambda f: self.register(cls, f)
+38 168 def __init__(self, func):
+43 169 self.__wrapped__ = func
+46 170 self.__name__ = func.__name__
+51 171 self.registry = {object: func}
+57 172 self._snk_found = {}
+62 174 def dispatch(self, cls):
+66 175 """The implementation for a class: that registered for it, or for the nearest class above it."""
+72 176 if cls in self._snk_found:
+75 177 return self._snk_found[cls]
+78 178 best = object
+87 179 for t in self.registry:
+95 180 if t is not object and issubclass(cls, t):
+106 181 if issubclass(t, best):
+109 182 best = t
+113 183 elif not issubclass(best, t):
+118 184 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+133 185 self._snk_found[cls] = self.registry[best]
+136 186 return self.registry[best]
+142 188 def register(self, cls, func=None):
+154 190 if not isinstance(cls, type):
+158 191 if func is None:
+161 192 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+170 193 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+175 194 if func is None:
+177 195 return lambda f: self.register(cls, f)
 g 182
-183 189 return lambda f: self.register(cls, f)
-187 190 self.registry[cls] = func
-188 191 self._snk_found.clear()
-189 192 return func
-193 194 def __call__(self, *args, **kw):
-204 195 if not args:
-207 196 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-213 197 return self.dispatch(type(args[0]))(*args, **kw)
-222 199 def __repr__(self):
-228 200 return repr(self.__wrapped__)
-233 189 return lambda f: self.register(cls, f)
+183 195 return lambda f: self.register(cls, f)
+187 196 self.registry[cls] = func
+188 197 self._snk_found.clear()
+189 198 return func
+193 200 def __call__(self, *args, **kw):
+204 201 if not args:
+207 202 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+213 203 return self.dispatch(type(args[0]))(*args, **kw)
+222 205 def __repr__(self):
+228 206 return repr(self.__wrapped__)
+233 195 return lambda f: self.register(cls, f)
 243 0 
 253 15 _missing = object()
 256 18 def reduce(function, iterable, initial=_missing, /):

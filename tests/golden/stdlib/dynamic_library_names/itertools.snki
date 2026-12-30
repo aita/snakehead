@@ -7,5 +7,4 @@ def chain[T](iterables: tuple[Iterator[T], ...]) -> Iterator[T]: generator; may 
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 193322d404b42a65abc3d89e7b91c02b
+cpp-interface 88d42a726c7533d10a29c9b2cc8f67e4

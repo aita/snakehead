@@ -96,8 +96,7 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
     Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
     Any name = py::dyn::unbound();  SNK_KEEP(name);
     // L327: self._snk_attrs = (attr,) + attrs
-    Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);
-            SNK_DROP(attr, attrs); SNK_CHECK(327);
+    Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);  SNK_CHECK(327);
     this->_snk_attrs = py::stored<Any>(this, tmp_1);
     Any _dyn_name_328_8;  SNK_KEEP(_dyn_name_328_8);
     // L328: for name in self._snk_attrs:
@@ -112,57 +111,72 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
                     py::box(str("attribute name must be a string"))), 330);
         }
     }
-            SNK_KEEP(_dyn_name_328_8); SNK_CHECK(328);
+            SNK_DROP(_dyn_name_328_8, loop_1, name); SNK_CHECK(328);
+    // L331: self._snk_name = attr if not attrs and "." not in attr else None   # (the one plain
+    //         name)
+    bool tmp_2 = py::dyn::truth(attrs);  SNK_DROP(attrs); SNK_CHECK(331);
+    bool and_1 = !tmp_2;
+    if (and_1) {
+        bool tmp_3 = py::dyn::is_not_in(py::box(str(".")), attr);  SNK_CHECK(331);
+        and_1 = tmp_3;
+    }
+    this->_snk_name = py::stored<Any>(this, and_1 ? attr : Any());
 }
 
-// L332: def __call__(self, obj, /):
+// L333: def __call__(self, obj, /):
 Any attrgetter::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) a,
+    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_2, (list<Any>) comp, (Any) a,
             (py::dyn::Loop) loop_1);
 
-    // L333: if len(self._snk_attrs) == 1:
+    if (!this->_snk_name.is_none()) {
+        // L335: return getattr(obj, self._snk_name)
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
+                SNK_CHECK(335);
+        return tmp_1;
+    }
+    // L336: if len(self._snk_attrs) == 1:
     //           return _resolve(obj, self._snk_attrs[0])
-    Int tmp_1 = py::dyn::len(this->_snk_attrs);  SNK_KEEP(tmp_1); SNK_CHECK(333);
-    if (tmp_1 == 1) {
-        // L334: return _resolve(obj, self._snk_attrs[0])
-        Any tmp_2 = py::dyn::getitem(this->_snk_attrs, py::box(Int(0)));  SNK_CHECK(334);
-        Any _resolve_1 = _dyn_operator::_resolve(obj, tmp_2);  SNK_CHECK(334);
+    Int tmp_2 = py::dyn::len(this->_snk_attrs);  SNK_KEEP(tmp_2); SNK_CHECK(336);
+    if (tmp_2 == 1) {
+        // L337: return _resolve(obj, self._snk_attrs[0])
+        Any tmp_3 = py::dyn::getitem(this->_snk_attrs, py::box(Int(0)));  SNK_CHECK(337);
+        Any _resolve_1 = _dyn_operator::_resolve(obj, tmp_3);  SNK_CHECK(337);
         return _resolve_1;
     }
-    // L335: return tuple([_resolve(obj, a) for a in self._snk_attrs])
+    // L338: return tuple([_resolve(obj, a) for a in self._snk_attrs])
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(335);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(338);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        Any _resolve_2 = _dyn_operator::_resolve(obj, a);  SNK_CHECK(335);
-        comp.append(_resolve_2);  SNK_CHECK(335);
+        Any _resolve_2 = _dyn_operator::_resolve(obj, a);  SNK_CHECK(338);
+        comp.append(_resolve_2);  SNK_CHECK(338);
     }
-            SNK_KEEP(a); SNK_CHECK(335);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(335);
-    return tmp_3;
+            SNK_KEEP(a); SNK_CHECK(338);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(338);
+    return tmp_4;
 }
 
-// L337: def __repr__(self):
+// L340: def __repr__(self):
 str attrgetter::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L338: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+    // L341: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
     list<str> comp;
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(338);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(341);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(338);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(341);
         comp.append(tmp_1);
     }
-            SNK_KEEP(a); SNK_CHECK(338);
+            SNK_KEEP(a); SNK_CHECK(341);
     return py::format("operator.attrgetter(", str(", ").join(comp), ")");
 }
 
-// L349: def __init__(self, name, /, *args, **kwargs):
+// L352: def __init__(self, name, /, *args, **kwargs):
 void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
 {
     SNK_LIB_FRAME(void);
@@ -172,29 +186,29 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any kwargs = py::box(_dyn_kwargs);
     this->_snk_name = py::stored<Any>(this, name);
     if (!py::any_is_str(this->_snk_name)) {
-        // L352: raise TypeError("method name must be a string")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 352);
+        // L355: raise TypeError("method name must be a string")
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 355);
     }
     this->_snk_args = py::stored<Any>(this, args);
     this->_snk_kwargs = py::stored<Any>(this, kwargs);
 }
 
-// L356: def __call__(self, obj, /):
+// L359: def __call__(self, obj, /):
 SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
 
-    // L357: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+    // L360: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
-            SNK_KEEP(tmp_1); SNK_CHECK(357);
+            SNK_KEEP(tmp_1); SNK_CHECK(360);
     Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(357);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(357);
+            SNK_KEEP(tmp_2); SNK_CHECK(360);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(360);
     return tmp_3;
 }
 
-// L359: def __repr__(self):
+// L362: def __repr__(self):
 str methodcaller::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -209,48 +223,48 @@ str methodcaller::repr_()
     Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
                     (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (list<Any>) comp_2, (Any) item362_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
+                    (list<Any>) comp_2, (Any) item365_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (Any) tmp_9,
                     (str) tmp_10);
-    // L360: args = [repr(self._snk_name)]
+    // L363: args = [repr(self._snk_name)]
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->_snk_name));
-            SNK_KEEP(tmp_1); SNK_CHECK(360);
+            SNK_KEEP(tmp_1); SNK_CHECK(363);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L361: args.extend([repr(a) for a in self._snk_args])
-    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
+    // L364: args.extend([repr(a) for a in self._snk_args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(364);
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(361);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(364);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(361);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(364);
+        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(364);
     }
-            SNK_KEEP(a); SNK_CHECK(361);
+            SNK_KEEP(a); SNK_CHECK(364);
     Any tmp_4 = py::dyn::callmethod(site_extend_2, tmp_2, {py::dyn::hand(py::box(comp), -99)});
-            SNK_KEEP(tmp_4); SNK_CHECK(361);
+            SNK_KEEP(tmp_4); SNK_CHECK(364);
     py::dyn::handed_over(tmp_4);
-    // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
-    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(362);
+    // L365: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(365);
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    Any item362_38;  SNK_KEEP(item362_38);
+    Any item365_38;  SNK_KEEP(item365_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
-            SNK_KEEP(tmp_6); SNK_CHECK(362);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(362);
-    while (loop_2.next(item362_38)) {  SNK_KEEP(item362_38);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
-        auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_7); SNK_CHECK(362);
-        str tmp_8 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_8); SNK_CHECK(362);
+            SNK_KEEP(tmp_6); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
+        auto& [k, v] = held;  SNK_CHECK(365);
+        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_7); SNK_CHECK(365);
+        str tmp_8 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_8); SNK_CHECK(365);
         comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
-                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(362);
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(365);
     }
-            SNK_KEEP(item362_38); SNK_CHECK(362);
+            SNK_KEEP(item365_38); SNK_CHECK(365);
     Any tmp_9 = py::dyn::callmethod(site_extend_4, tmp_5, {py::dyn::hand(py::box(comp_2), -99)});
-            SNK_KEEP(tmp_9); SNK_CHECK(362);
+            SNK_KEEP(tmp_9); SNK_CHECK(365);
     py::dyn::handed_over(tmp_9);
-    // L363: return f"operator.methodcaller({', '.join(args)})"
+    // L366: return f"operator.methodcaller({', '.join(args)})"
     str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_10); SNK_CHECK(363);
+            SNK_KEEP(tmp_10); SNK_CHECK(366);
     return py::format("operator.methodcaller(", tmp_10, ")");
 }
 
@@ -656,6 +670,7 @@ const py::Descriptor itemgetter::descriptor{"operator.itemgetter", nullptr, &ite
 void attrgetter::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_snk_attrs);
+    py::trace(t, this->_snk_name);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -714,6 +729,8 @@ static const bool snk_dyn_itemgetter_registered_ = py::dyn::register_class(&snk_
 static const py::dyn::Field snk_dyn_attrgetter_fields_[] = {
     py::dyn::any_field("_snk_attrs",
         [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_snk_attrs; }),
+    py::dyn::any_field("_snk_name",
+        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_snk_name; }),
 };
 static const py::dyn::Param snk_dyn_attrgetter_params0_[] =
         {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
@@ -733,7 +750,7 @@ static const py::dyn::Method snk_dyn_attrgetter_methods_[] = {
 static const py::dyn::Param snk_dyn_attrgetter_init_[] =
         {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
 static const py::dyn::ClassTable snk_dyn_attrgetter_{&attrgetter::descriptor,
-        snk_dyn_attrgetter_fields_, 1, snk_dyn_attrgetter_methods_, 3, nullptr, 0,
+        snk_dyn_attrgetter_fields_, 2, snk_dyn_attrgetter_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->dyn_attrs_; },
         snk_dyn_attrgetter_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);

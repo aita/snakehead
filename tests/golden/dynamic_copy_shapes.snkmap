@@ -989,41 +989,41 @@ g 724
 g 732
 733 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
 746 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-766 119 c = copy.deepcopy(collections.OrderedDict([("a", [1])]))
-776 120 print(c, copy.deepcopy(collections.defaultdict(list, {"a": [1]}))["a"], copy.deepcopy(collections.deque([[1], 2])))
-f 662 805 115 others
-808 123 def main():
-812 124 shared()
-813 125 circles()
-814 126 objects()
-815 127 own_memo()
-816 128 others()
-f 809 817 123 main
-820 4 import collections
-833 5 import copy
-834 0 
-837 50 Point = collections.namedtuple("Point", "x y")
-841 131 main()
-845 148 print(copy.deepcopy(Asked(1)), copy.deepcopy([BelowAsked(1)]), hasattr(Asked(1), "__copy__"), hasattr(Asked(1), "__deepcopy__"), getattr(Asked(2), "__setstate__", 4))
-f 821 868 1 <module>
-872 4 import collections
-g 1070
-1071 4 import collections
-g 1086
-1087 4 import collections
-g 1112
-1113 4 import collections
-g 1117
-1118 4 import collections
-g 1135
-1136 4 import collections
-g 1148
-1149 4 import collections
-g 1166
-1167 4 import collections
-g 1169
-1170 4 import collections
-g 1199
-1200 4 import collections
-g 1202
-1203 4 import collections
+765 119 c = copy.deepcopy(collections.OrderedDict([("a", [1])]))
+775 120 print(c, copy.deepcopy(collections.defaultdict(list, {"a": [1]}))["a"], copy.deepcopy(collections.deque([[1], 2])))
+f 662 804 115 others
+807 123 def main():
+811 124 shared()
+812 125 circles()
+813 126 objects()
+814 127 own_memo()
+815 128 others()
+f 808 816 123 main
+819 4 import collections
+832 5 import copy
+833 0 
+836 50 Point = collections.namedtuple("Point", "x y")
+840 131 main()
+844 148 print(copy.deepcopy(Asked(1)), copy.deepcopy([BelowAsked(1)]), hasattr(Asked(1), "__copy__"), hasattr(Asked(1), "__deepcopy__"), getattr(Asked(2), "__setstate__", 4))
+f 820 867 1 <module>
+871 4 import collections
+g 1069
+1070 4 import collections
+g 1085
+1086 4 import collections
+g 1111
+1112 4 import collections
+g 1116
+1117 4 import collections
+g 1134
+1135 4 import collections
+g 1147
+1148 4 import collections
+g 1165
+1166 4 import collections
+g 1168
+1169 4 import collections
+g 1198
+1199 4 import collections
+g 1201
+1202 4 import collections

@@ -555,6 +555,42 @@ namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
 std::vector<char32_t> code_points_of(const str& s);
 void append_code_point(std::string& out, char32_t c);   // UTF-8
+// The text of s.translate(): append(to, c) appends what c maps to, false at an error. With `once` it is asked
+// one time for an ASCII character, as CPython asks its table
+template <class Append>
+bool translate_text(std::string& out, const str& s, Append&& append, bool once = true)
+{
+    enum : unsigned char { Unknown, One, Dropped, Longer };
+    unsigned char kept[128] = {};
+    char to[128];
+    std::string text;
+    const auto step = [&](char32_t c) {
+        if (!once || c >= 128)
+            return static_cast<bool>(append(out, c));
+        if (kept[c] == Unknown || kept[c] == Longer) {
+            text.clear();
+            if (!append(text, c))
+                return false;
+            kept[c] = text.size() == 1 ? One : text.empty() ? Dropped : Longer;
+            to[c] = text.empty() ? '\0' : text[0];
+            out += text;
+        } else if (kept[c] == One) {
+            out.push_back(to[c]);
+        }
+        return true;
+    };
+    out.reserve(s.view().size());
+    if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
+        for (const char c : s.view())
+            if (!step(static_cast<unsigned char>(c)))
+                return false;
+        return true;
+    }
+    for (const char32_t c : code_points_of(s))
+        if (!step(c))
+            return false;
+    return true;
+}
 bool parse_float(std::string_view text, double& out);
 // int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
 int parse_int(std::string_view text, std::int64_t& out);

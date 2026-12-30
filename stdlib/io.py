@@ -604,7 +604,10 @@ class FileIO(RawIOBase):
     def _take(self, n: int) -> bytes:
         """One read of the system's, of up to n bytes."""
         if n >= 16384 and self._waits == 0:
-            return self._once(n)
+            left = lib.sys_size_left(self._fd)
+            if left >= 16384:
+                return self._once(min(n, left + 1))   # (no room for more than there is: it is cleared first)
+            n = min(n, 262144)
         r = lib.sys_read(self._fd, n, self._waits)
         while r == EINTR:
             check_signals()
@@ -617,8 +620,6 @@ class FileIO(RawIOBase):
 
     def _once(self, n: int) -> bytes:
         """The same of a file on a disk, read where the bytes stay."""
-        if n > 262144:
-            n = min(n, max(lib.sys_size_left(self._fd) + 1, 65536))   # (no room for more than there is)
         data = bytes(n)
         r = lib.sys_read_to(self._fd, data, 0, n)
         while r == EINTR:

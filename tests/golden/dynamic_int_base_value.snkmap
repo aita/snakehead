@@ -17,22 +17,28 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 78 143 self.args = args
 79 144 self.keywords = keywords
 83 146 def __call__(self, /, *args, **keywords):
-95 147 given = dict(self.keywords)
-98 148 given.update(keywords)
-100 149 return self.func(*self.args, *args, **given)
-110 151 def __repr__(self):
-121 152 args = [repr(self.func)]
-130 153 args.extend([repr(x) for x in self.args])
-141 154 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-158 155 return f"functools.partial({', '.join(args)})"
-164 0 
-174 15 _missing = object()
-177 18 def reduce(function, iterable, initial=_missing, /):
-181 35 _kwd_mark = (object(),)
-188 0 
-g 234
-g 239
-g 244
+96 147 if not self.keywords:
+106 148 func = self.func
+108 149 given = self.args + args if args else self.args
+119 150 if not keywords:
+122 151 return func(*given)
+131 152 return func(*given, **keywords)
+137 153 given = dict(self.keywords)
+139 154 given.update(keywords)
+141 155 return self.func(*self.args, *args, **given)
+152 157 def __repr__(self):
+163 158 args = [repr(self.func)]
+172 159 args.extend([repr(x) for x in self.args])
+183 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+200 161 return f"functools.partial({', '.join(args)})"
+206 0 
+216 15 _missing = object()
+219 18 def reduce(function, iterable, initial=_missing, /):
+223 35 _kwd_mark = (object(),)
+230 0 
+g 276
+g 281
+g 286
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py

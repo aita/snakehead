@@ -745,6 +745,10 @@ def isqrt(n: int, /) -> int:
     return a - 1 if a > n // a else a
 
 
+# the last n whose comb(n, k) * n fits 63 bits for every k; 31 bits, where an int has 32
+_COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+
+
 def comb(n: int, k: int, /) -> int:
     """Number of ways to choose k items from n items without repetition and without order.
 
@@ -765,6 +769,11 @@ def comb(n: int, k: int, /) -> int:
     if k > n:
         return 0
     k = min(k, n - k)
+    if n <= _COMB_SMALL:   # (each product is a whole number of the row, and below an int's size)
+        r = 1
+        for i in range(k):
+            r = r * (n - i) // (i + 1)
+        return r
     # (n - k + 1) * ... * n / k!, with no division of a product: each prime p <= k is taken
     # out of the factors as often as k! holds it (Legendre's formula), then the factors are
     # multiplied, so that with an int of a fixed size a result past it is CPython's value wrapped

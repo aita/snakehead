@@ -3,4 +3,4 @@ module math (../../stdlib/math.py)
 imports 
 const pi: float
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface d28515055d0061883f4cf431f2da2d45
+cpp-interface e0b845c0ed1776f30280b75f6717c8b1

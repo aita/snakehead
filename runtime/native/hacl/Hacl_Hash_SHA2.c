@@ -24,6 +24,8 @@
 
 
 #include "internal/Hacl_Hash_SHA2.h"
+#define SNAKEHEAD_SHA_256
+#include "snakehead_sha_x86.h"   /* (Snakehead: README.md) */
 
 #include "Hacl_Streaming_Types.h"
 
@@ -43,6 +45,7 @@ void Hacl_Hash_SHA2_sha256_init(uint32_t *hash)
 
 static inline void sha256_update(uint8_t *b, uint32_t *hash)
 {
+  if (snakehead_sha256(hash, b, 1U)) return;
   uint32_t hash_old[8U] = { 0U };
   uint32_t ws[16U] = { 0U };
   memcpy(hash_old, hash, 8U * sizeof (uint32_t));
@@ -150,6 +153,7 @@ static inline void sha256_update(uint8_t *b, uint32_t *hash)
 void Hacl_Hash_SHA2_sha256_update_nblocks(uint32_t len, uint8_t *b, uint32_t *st)
 {
   uint32_t blocks = len / 64U;
+  if (snakehead_sha256(st, b, blocks)) return;
   for (uint32_t i = 0U; i < blocks; i++)
   {
     uint8_t *b0 = b;

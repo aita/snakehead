@@ -10,10 +10,9 @@ def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError, MemoryError, OverflowError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate
-def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise ValueError, IndexError, MemoryError, OverflowError; may allocate; escapes function, iterable
-cpp-interface 639912726597424acc1f9781e08c8b98
+cpp-interface 67ec8b12bf2c62bd305a2de65a540fdf

@@ -1,0 +1,7 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const e: float
+def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError; may allocate; escapes k
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 55c518e4222382c6927167a48c300a9d

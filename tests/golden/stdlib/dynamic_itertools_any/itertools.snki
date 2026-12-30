@@ -29,8 +29,8 @@ class _TeeData: heap
   def fill(i: int) -> bool: may raise RuntimeError, ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
   def reader() -> Iterator[T]: may allocate; escapes self
 def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes repeat
-def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
+def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError, TypeError; may allocate; escapes given, repeat
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes r
-def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError, TypeError; may allocate; escapes pool, r
+def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise TypeError, IndexError; may allocate; escapes pool, r
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes self
-cpp-interface aa689d07d1c1beab287d10b58f528557
+cpp-interface ef38c528e6a2110c0c288e39e7397c75

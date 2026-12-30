@@ -1,0 +1,9 @@
+snakehead-sourcemap 1
+file str_translate_typed.cppm str_translate_typed.py
+file str_translate_typed.impl.cpp str_translate_typed.py
+27 5 text = "abcabcabc é€a\0b"
+35 6 print(text.translate({97: "X", 98: "", 99: "long", 233: "e", 0: "0"}))
+40 7 print(repr(text.translate(str.maketrans("ab", "ba", "c"))))
+46 8 print("aaa".translate({97: ""}) == "", "abab".translate({97: 98, 98: 97}))
+f 28 51 1 <module>
+55 5 text = "abcabcabc é€a\0b"

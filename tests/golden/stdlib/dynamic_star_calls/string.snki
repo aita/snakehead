@@ -1,0 +1,4 @@
+snakehead-interface 1
+module string (../../stdlib/string.py)
+imports 
+cpp-interface 59caf78ddb89b388b1cf0766fd82fabe

@@ -25,26 +25,26 @@ dropwhile: may raise ValueError, TypeError, IndexError, KeyError, AttributeError
 filterfalse: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 195 is a generator, whose call allocates its frame
 groupby: noraise; may allocate: line 220 allocates a _GroupBy object (its field it is a Iterator[T])
 _GroupBy.__init__: noraise; may allocate: line 231 allocates a list
-_GroupBy.advance: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, StopIteration; may allocate: line 240 calls _take, which resumes a generator, which may do anything (line 377)
+_GroupBy.advance: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, StopIteration; may allocate: line 241 resumes a generator, which may do anything
 _GroupBy.same_key: noraise; noalloc
-_GroupBy.groups: noraise; may allocate: line 253 creates a generator, which allocates its frame
-_GroupBy.grouper: noraise; may allocate: line 264 creates a generator, which allocates its frame
-zip_longest: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 276 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
-_islice: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 347 is a generator, whose call allocates its frame
-_advance: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 371 resumes a generator, which may do anything
-_take: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 377 resumes a generator, which may do anything
-pairwise: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 382 is a generator, whose call allocates its frame
-takewhile: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 397 is a generator, whose call allocates its frame
-tee: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 410 allocates a list
+_GroupBy.groups: noraise; may allocate: line 261 creates a generator, which allocates its frame
+_GroupBy.grouper: noraise; may allocate: line 276 creates a generator, which allocates its frame
+zip_longest: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 287 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 355 creates a generator, which allocates its frame
+_islice: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 358 is a generator, whose call allocates its frame
+_advance: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 397 resumes a generator, which may do anything
+_take: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 403 resumes a generator, which may do anything
+pairwise: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 408 is a generator, whose call allocates its frame
+takewhile: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 423 is a generator, whose call allocates its frame
+tee: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 436 allocates a list
 _copied: noraise; noalloc
-_TeeData.__init__: noraise; may allocate: line 436 allocates a list
-_TeeData.fill: may raise RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
-_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
-starmap: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 609 is a generator, whose call allocates its frame
-_GroupBy_groups: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 253 is a generator, whose call allocates its frame
-_GroupBy_grouper: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 264 is a generator, whose call allocates its frame
-_TeeData_reader: may raise RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 455 is a generator, whose call allocates its frame
+_TeeData.__init__: noraise; may allocate: line 462 allocates a list
+_TeeData.fill: may raise RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 472 calls _take, which resumes a generator, which may do anything (line 403)
+_TeeData.reader: noraise; may allocate: line 481 creates a generator, which allocates its frame
+starmap: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 662 is a generator, whose call allocates its frame
+_GroupBy_groups: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 261 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 276 is a generator, whose call allocates its frame
+_TeeData_reader: may raise RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 481 is a generator, whose call allocates its frame
 [../../stdlib/operator.py]
 add: noraise; may allocate: line 58 allocates a str where T is str
 [../../stdlib/_dyn_functools.py]
@@ -72,11 +72,11 @@ dropwhile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError
 filterfalse: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 93 is a generator, whose call allocates its frame
 _Groups.__init__: noraise; noalloc
 _Groups.advance: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything
-_Groups.in_group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 runs a dynamic operation, which may do anything
-_grouper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 is a generator, whose call allocates its frame
-groupby: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 132 is a generator, whose call allocates its frame
-starmap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 153 is a generator, whose call allocates its frame
-zip_longest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 159 is a generator, whose call allocates its frame
+_Groups.in_group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 124 runs a dynamic operation, which may do anything
+_grouper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 127 is a generator, whose call allocates its frame
+groupby: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 is a generator, whose call allocates its frame
+starmap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 160 is a generator, whose call allocates its frame
+zip_longest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 166 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_builtins.py]
 [../../stdlib/_dyn_operator.py]

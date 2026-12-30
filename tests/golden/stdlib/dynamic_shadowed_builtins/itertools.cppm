@@ -48,7 +48,7 @@ using py::BaseException, py::Generator, py::Iterator, py::fn;
 
 export namespace snk::itertools {
 
-// L397: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+// L423: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
 // Return successive entries from an iterable as long as the predicate evaluates to true for each
 //         entry.
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -71,7 +71,7 @@ struct takewhile final : Generator<T, py::NoneType, py::NoneType> {
 
     takewhile(fn<bool(T)> predicate, Iterator<T>* iterable);
 
-    // L399: for: the body, to its next yield (false when it ends)
+    // L425: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -96,14 +96,14 @@ template <class T> takewhile<T>::takewhile(fn<bool(T)> predicate, Iterator<T>* i
 {
 }
 
-// L399: for: the body, to its next yield (false when it ends)
+// L425: for: the body, to its next yield (false when it ends)
 template <class T> bool takewhile<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
             if (predicate(x)) {
-                // L401: yield x
+                // L427: yield x
                 out = x;
                 tstate_1 = 1;
                 return true;
@@ -134,7 +134,7 @@ template <class T> bool takewhile<T>::snk_h_step(T& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L399: for x in iterable:
+        // L425: for x in iterable:
         generator_1 = iterable;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {

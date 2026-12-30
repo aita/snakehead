@@ -924,38 +924,44 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 78 143 self.args = args
 79 144 self.keywords = keywords
 83 146 def __call__(self, /, *args, **keywords):
-95 147 given = dict(self.keywords)
-98 148 given.update(keywords)
-100 149 return self.func(*self.args, *args, **given)
-110 151 def __repr__(self):
-121 152 args = [repr(self.func)]
-131 153 args.extend([repr(x) for x in self.args])
-144 154 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-163 155 return f"functools.partial({', '.join(args)})"
-169 18 def reduce(function, iterable, initial=_missing, /):
-173 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-180 18 def reduce(function, iterable, initial=_missing, /):
-184 20 try:
-186 21 it = iter(iterable)
-l 185 188
-190 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 189 193
-200 24 if initial is _missing:
-202 25 value = next(it, _missing)
-206 26 if value is _missing:
-209 27 raise TypeError("reduce() of empty iterable with no initial value")
-213 29 value = initial
-219 30 for element in it:
-222 31 value = function(value, element)
-225 32 return value
-229 0 
-239 15 _missing = object()
-242 18 def reduce(function, iterable, initial=_missing, /):
-246 35 _kwd_mark = (object(),)
-253 0 
-g 302
-g 307
-g 312
+96 147 if not self.keywords:
+106 148 func = self.func
+108 149 given = self.args + args if args else self.args
+119 150 if not keywords:
+122 151 return func(*given)
+131 152 return func(*given, **keywords)
+137 153 given = dict(self.keywords)
+139 154 given.update(keywords)
+141 155 return self.func(*self.args, *args, **given)
+152 157 def __repr__(self):
+163 158 args = [repr(self.func)]
+173 159 args.extend([repr(x) for x in self.args])
+186 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+205 161 return f"functools.partial({', '.join(args)})"
+211 18 def reduce(function, iterable, initial=_missing, /):
+215 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+222 18 def reduce(function, iterable, initial=_missing, /):
+226 20 try:
+228 21 it = iter(iterable)
+l 227 230
+232 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 231 235
+242 24 if initial is _missing:
+244 25 value = next(it, _missing)
+248 26 if value is _missing:
+251 27 raise TypeError("reduce() of empty iterable with no initial value")
+255 29 value = initial
+261 30 for element in it:
+264 31 value = function(value, element)
+267 32 return value
+271 0 
+281 15 _missing = object()
+284 18 def reduce(function, iterable, initial=_missing, /):
+288 35 _kwd_mark = (object(),)
+295 0 
+g 344
+g 349
+g 354
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py

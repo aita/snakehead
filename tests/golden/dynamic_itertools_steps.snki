@@ -1,0 +1,6 @@
+snakehead-interface 1
+module dynamic_itertools_steps (dynamic_itertools_steps.py)
+imports itertools
+def $init() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, TypeError, StopIteration, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, TypeError, StopIteration, RecursionError; may allocate
+cpp-interface 8d79c4e1eaf0e2ca740655289393bd21

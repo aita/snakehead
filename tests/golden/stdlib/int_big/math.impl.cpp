@@ -227,7 +227,7 @@ Int isqrt(Int n)
     return a > floordiv_3 ? a - 1 : a;
 }
 
-// L748: def comb(n: int, k: int, /) -> int:
+// L752: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -244,21 +244,45 @@ Int comb(Int n, Int k)
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {
-        // L762: raise ValueError("n must be a non-negative integer")
+        // L766: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                762);
+                766);
     }
     if (k < 0) {
-        // L764: raise ValueError("k must be a non-negative integer")
+        // L768: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                764);
+                768);
     }
     if (k > n) {
         return 0;
     }
     k = py::min_of<Int>(k, n - k);
+    Int r;
+    if (n <= math::COMB_SMALL_) {
+        py::replace(r, Int(1));
+        // L774: for i in range(k):
+        //           r = r * (n - i) // (i + 1)
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
+        std::int64_t i_a_1 = 0;
+        std::int64_t i_b_1 = 0;
+        bool i_cut_1 = false;
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        if (i_cut_1) {
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {
+                py::replace(r, py::own::floordiv<3>(py::own::mul<2>(r, n - i_big_1), i_big_1 + 1));
+            }
+        } else {
+            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+                py::replace(r, py::own::floordiv<3>(py::own::mul<2>(r, n - i), Int(i) + 1));
+            }
+        }
+        return r;
+    }
     list<Int> comp;
-    // L772: [n - k + j for j in range(1, k + 1)]
+    // L781: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;
     std::int64_t j_a_1 = 0;
@@ -277,12 +301,12 @@ Int comb(Int n, Int k)
         }
     }
     list<Int> factors = comp;
-    // L773: composite = [False] * (k + 1)
-    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(773);
+    // L782: composite = [False] * (k + 1)
+    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(782);
     list<bool> composite = value_1;
     Int first = py::own::add<1>(n - k, Int(1));
     Int e;
-    // L775: for p in range(2, k + 1):
+    // L784: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
     //           m = 2 * p
@@ -328,14 +352,14 @@ Int comb(Int n, Int k)
                     py::small(py::mod64(p_big_1.value() - (first % p_big_1).value(),
                     p_big_1.value()));
             while (e > 0) {
-                // L789: while e > 0 and factors[j] % p == 0:
+                // L798: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_1 = e > 0;
                     if (and_1) {
                         Int item_1{};
-                        SNK_REQUIRE(factors.item(j, item_1), 789);
+                        SNK_REQUIRE(factors.item(j, item_1), 798);
                         and_1 = item_1 % p_big_1 == 0;
                     }
                     if (!and_1)
@@ -365,14 +389,14 @@ Int comb(Int n, Int k)
             }
             Int j = py::small(py::mod64(p - (first % py::small(p)).value(), p));
             while (e > 0) {
-                // L789: while e > 0 and factors[j] % p == 0:
+                // L798: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_2 = e > 0;
                     if (and_2) {
                         Int item_2{};
-                        SNK_REQUIRE(factors.item(j, item_2), 789);
+                        SNK_REQUIRE(factors.item(j, item_2), 798);
                         and_2 = item_2 % py::small(p) == 0;
                     }
                     if (!and_2)
@@ -385,7 +409,7 @@ Int comb(Int n, Int k)
             }
         }
     }
-    Int r = 1;
+    py::replace(r, Int(1));
     for (Int f : factors) {
         r = py::own::mul<1>(r, f);
     }
@@ -403,6 +427,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -414,6 +440,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

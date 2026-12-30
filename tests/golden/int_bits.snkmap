@@ -21,7 +21,8 @@ file math.impl.cpp ../../stdlib/math.py
 127 745 return a - 1 if a > n // a else a
 133 46 inf: Final = float("inf")
 141 47 nan: Final = float("nan")
-147 46 inf: Final = float("inf")
+144 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+149 46 inf: Final = float("inf")
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
 28 9 def bits(x: int) -> int:
