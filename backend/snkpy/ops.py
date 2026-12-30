@@ -293,6 +293,25 @@ pub op set<T: Scalar>(xs: py::ref, k: i64, v: T) {
 }
 """
 
+LIST += """
+// whether an item more needs another place for them all
+#[reads(size)]
+pub op full(xs: py::ref) -> i8 {
+    p: ptr = reinterpret(xs);
+    ge_u(load::<i64>(addr::<List>(p.size), mem: size), load::<i64>(addr::<List>(p.capacity), mem: size))
+}
+
+// `xs.append(v)` of one that is not full
+#[reads(size), writes(size, items)]
+pub op append<T: Scalar>(xs: py::ref, v: T) {
+    p: ptr = reinterpret(xs);
+    n: i64 = load(addr::<List>(p.size), mem: size);
+    data: ptr = load(addr::<List>(p.data), mem: size);
+    store(v, addr::<[T; _]>(data[n]), mem: items);
+    store(add(n, 1), addr::<List>(p.size), mem: size);
+}
+"""
+
 
 ANY = """#![mir(1)]
 #![layout(ptr = 64, code = 64)]
@@ -335,6 +354,13 @@ pub op try_number(a: py::any) -> (f64, i8) {
         return stof::<f64>(ashr(shl(w, 16), 16)), 0;
     }
     return f, 0;
+}
+
+#[pure]
+pub op try_ref(a: py::any) -> (py::ref, i8) {
+    w: i64 = reinterpret(a);
+    if ge_u(sub(w, 8), 0xfffffffffff8) { return null::<py::ref>, 1; }
+    return reinterpret::<py::ref>(itop::<ptr>(w)), 0;
 }
 
 // the object, if it is one whose first word is `head`

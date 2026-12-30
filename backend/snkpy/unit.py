@@ -4,11 +4,13 @@
 It is the guarded form of `front.py` for the instructions of one loop, and differs in how it begins and ends:
 
 - **it begins** with what the VM's registers hold there. An `Any` is taken to be of the type it has at that moment, and tested;
+  What an `Any` is that comes from a list, a field or a global is not known then: the code records such a word (SEEN), and where that is
+  wanted, it is left at once and made anew with what was recorded;
 - **it ends** by writing back the registers that it changed, and gives the pc from which the interpreter goes on: where a test fails, where the
   loop is left, at an instruction that is not taken (ALLOWED), and at a loop's head where the VM wants a safe point.
 
-**It calls nothing and makes no object**, so it needs no word with the collector: a reference is only read, or moved from register to
-register. An int that goes to a register of `Any`s is tested to have 48 bits, since a larger one would have to be an object.
+**It calls nothing and makes no object**, so the collector does nothing while it runs: a reference is stored as any word is, and code that
+stores one is only entered while the collector does not mark (`begin`). An int that goes to a register of `Any`s is tested to have 48 bits, since a larger one would have to be an object.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from snkbe.table import core_table
 from snkbe.tidy import reduce_params, tidy
 from snkpy import image as im
 from snkpy.flow import Flow
-from snkpy.front import D_EQ, D_GE, D_LEN, VERSIONS, Front, Refused
+from snkpy.front import D_EQ, D_GE, D_ITEM, D_LEN, VERSIONS, Front, Refused
 from snkpy.image import Func, read_image
 from snkpy.kinds import *
 from snkpy.opcodes import *
@@ -34,12 +36,17 @@ for number in [NOP, MOV, LOADK, LOADI, LOADB, ADDI, SUBI, MULI, FDIVI, MODI, BAN
     ALLOWED[number] = True
 for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR, LOADNIL, IS, GETF, NOTNONE]:
     ALLOWED[number] = True
+for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, *range(LAPPENDI, LAPPENDR + 1)]:
+    ALLOWED[number] = True
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
 
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count"]
-INTERRUPT, TO_STEP, FAILS, COUNT = range(4)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS = range(6)
+SEEN = 32  # and up: the slots for the words of Anys
+GLOBAL = 100  # and up: the slots of the image's globals
+MOST_SEEN = 16  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
 
@@ -53,19 +60,21 @@ class Way:
         self.env = env
         self.kinds = kinds
         self.counts = counts  # a guard that failed, or an instruction that is not taken
+        self.asks = False  # ... for which it might be enough to know what was recorded
 
 
 class Unit(Front):
-    def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int, fields: int) -> None:
+    def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int, layout: int, seen: dict[int, int]) -> None:
         """`known`: the types of the registers before each instruction; `held`: what the registers hold now, a word each. A test: guard
-        `fail` (-2: each) fails every so many times, a power of two. `fields`: where an object's fields start; 0: that depends."""
+        `fail` (-2: each) fails every so many times, a power of two. `layout`: where an object's fields start (0: that depends), and 65536 times where a class has the
+        number of its field "<set>". `seen`: by pc, an Any's word that was met there."""
         super().__init__(kinds, func, True, head, False)
         self.known = self.plain = known
         self.now = held
         self.fail = fail
         self.every = every
         self.body: list[bool] = []  # by pc: a block of the loop begins there
-        self.stop: list[bool] = [False] * len(func.code)  # not taken: the unit is left before it
+        self.stop: list[str] = [""] * len(func.code)  # why it is not taken: the unit is left before it
         self.touched = 0  # the registers that the loop reads or writes
         self.loaded = [-1] * func.nregs  # what they held at first
         self.twins: dict[int, list[tuple[int, int]]] = {}  # by pc: registers that nothing reads, and one that holds the same
@@ -74,7 +83,10 @@ class Unit(Front):
         self.file = -1  # the VM's registers
         self.lose = False
         self.int = K_SMALL
-        self.header = fields
+        self.header = layout & 0xFFFF
+        self.set_slot = layout >> 16
+        self.seen_words = seen
+        self.recorded: list[int] = []  # the pcs whose words are recorded
 
     # ---- which blocks
 
@@ -175,22 +187,51 @@ class Unit(Front):
             x = self.image.constants[k]
             if not isinstance(x, (int, float)) or k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62:
                 raise Refused("a constant that is an object")
-        if op == GETF and not self.plain_class(b):
+        if op in [GETF, GETFC] and not self.plain_class(b) or op in [SETF, SETFS] and not self.plain_class(a):
             raise Refused("a field of an object that has them elsewhere")
+        if op == DYNTO:
+            self.fits(self.get(b), self.f.code[pc + 1])
+            self.regs[a] = self.get(b)
+            return
+        if op == LGET:
+            self.regs[a] = K_ANY
+        elif op == DYN2 and self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT:
+            self.regs[a] = K_ANY
+        elif op == TGET:
+            self.regs[a] = self.given(pc)
+        else:
+            super().step(pc)
+        if (op in [LGET, GETF, GETFC, TGET, GETG] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
+            held = self.inside(self.seen_words[pc])[0]
+            self.regs[a] = K_SMALL if held == K_INT else held
+            return
         if op == IS:  # (of two objects of which nothing is known, both may be types: the VM compares what is in them)
             self.words(b, c)
-        super().step(pc)
         if op == DYN and self.f.code[pc + 1] & 255 != D_LEN:
             raise Refused("a dynamic operation")
         if op == DYN and self.k.all[self.get(b)][0] != im.LIST:
             raise Refused("the length of an Any")
-        if op == DYN2:
+        if op == DYN2 and not (self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT):
             if not self.numbers(self.get(b), self.get(c)) or not D_EQ <= self.dynamic_op(pc) <= D_GE and self.regs[a] == K_ANY:
                 raise Refused("a dynamic operation on what is no number")
         if op == UNBOX and (self.get(b) == K_ANY or self.regs[a] != self.get(b) and not (self.regs[a] <= K_INT and self.get(b) <= K_INT)):
             raise Refused("an Any as another type")
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
+
+    def fits(self, t: int, to: int) -> None:
+        """DYNTO: a number that is one of a union's members, or what is wanted, stays as it is."""
+        want = self.image.types[to]
+        tag = im.INT if t <= K_INT else im.FLOAT if t == K_FLOAT else im.BOOL if t == K_BOOL else im.NONE if t == K_NONE else -1
+        if want == [tag] or want == T_ANY and tag >= 0:
+            return
+        if tag >= 0 and want[0] in [18, 21] and any([self.image.types[m] == [tag] for m in want[1:]]):
+            return
+        raise Refused("an Any as another type")
+
+    def any_list(self, r: int) -> bool:
+        """Whether what register r holds is taken for a list of Anys (which is then tested)."""
+        return self.get(r) == K_ANY or self.type_of(r)[0] == im.LIST and self.type_of(r)[2] == 0
 
     def plain_class(self, r: int) -> bool:
         """Whether the fields of the object in register r start where most objects' do: not an exception's or a host class's."""
@@ -236,8 +277,9 @@ class Unit(Front):
                     break
                 try:
                     self.step(pc)
-                except Refused:
-                    self.stop[pc] = gone = True
+                except Refused as e:
+                    self.stop[pc] = str(e)
+                    gone = True
                     break
             if gone:
                 continue
@@ -261,7 +303,7 @@ class Unit(Front):
         return self.failed
 
     def place(self, which: int) -> int:
-        return self.b.symbol(T_PTR, PLACES[which])
+        return self.b.symbol(T_PTR, PLACES[which] if which < SEEN else f"vm {which}")
 
     def forces(self) -> bool:
         return self.fail == -2 or self.guards == self.fail
@@ -308,12 +350,14 @@ class Unit(Front):
     def core_shape(self, name: str) -> int:
         kit = self.kit
         i64 = kit.types[T_I64]
-        if name in ["add", "and"]:
+        if name in ["add", "and", "mul"]:
             return kit.simple(name, i64, [T_I64, T_I64], [T_I64])
         if name == "none of":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "eq")
         if name == "not below":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "sge")
+        if name == "is set":
+            return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ne")
         if name == "word of":
             return kit.simple("ptoi", i64, [T_PTR], [T_I64])
         if name == "load byte":
@@ -337,10 +381,130 @@ class Unit(Front):
             if self.get(a) == K_NONE or self.get(a) > K_BOOL:
                 self.guard(self.core("none of", [self.as_word(a), self.b.number(T_I64, 0)]))
             return
+        if self.more(pc):
+            return
         super().one(pc)
         # an int that goes where the VM has an Any: it has to fit one
         if (op == BOX or op == DYN2) and self.regs_after[a] <= K_INT and self.regs_after[a] >= 0:
             self.env[a] = self.tested("py::int::try_short", [self.env[a]])[0]
+
+    def more(self, pc: int) -> bool:
+        """The instructions that touch objects; False: it is another. What stores comes last: where a guard fails nothing was done."""
+        op, a, b, c = self.parts(pc)
+        n = self.f.code[pc] >> 16
+        gives = self.regs_after[a]
+        if op == DYNTO:
+            self.env[a] = self.env[b]
+        elif op == CHECK:
+            if self.get(a) != K_BOOL:
+                raise Refused("a test of what is no bool")
+            self.guard(self.core("not", [self.have(a), self.b.number(T_I8, 0)]))
+        elif op == GETF or op == GETFC:
+            p = self.read(b, self.k.ref)
+            if op == GETFC:
+                self.guard(self.unset(p, c))
+            self.env[a] = self.loaded_from(pc, self.offset(p, self.header + 8 * c), self.field(b, c), gives)
+        elif op == TGET:
+            self.env[a] = self.loaded_from(pc, self.offset(self.read(b, self.k.ref), self.header + 8 * c), self.given(pc), gives)
+        elif op == GETG:
+            self.env[a] = self.loaded_from(pc, self.place(GLOBAL + n), self.given(pc), gives)
+        elif op == SETF or op == SETFS:
+            p = self.read(a, self.k.ref)
+            t = self.field(a, b)
+            x = self.stored(c, t)
+            if op == SETFS:
+                self.guard(self.unset(p, b))
+            self.put_word(x, self.mir(t), self.offset(p, self.header + 8 * b))
+        elif op == SETG:
+            t = self.k.at(self.image.globals[n][1])
+            self.put_word(self.stored(a, t), self.mir(t), self.place(GLOBAL + n))
+        elif op == LGET or op == DYN2 and self.dynamic_op(pc) == D_ITEM:
+            xs = self.words_list(b)
+            x = self.op("py::list::get<any>", [xs, self.item(xs, self.read(c, self.k.int))])[0]
+            self.env[a] = self.recorded_as(pc, x, gives)
+        elif op == LSET or op == LSETI or op == LSETR or op == LSETF or op == LSETB:
+            xs = self.words_list(a) if op == LSET else self.read(a, self.k.ref)
+            x = self.stored(c, self.item_type(op, LSETI))
+            self.op(f"py::list::set<{self.item_word(op, LSETI)}>", [xs, self.item(xs, self.read(b, self.k.int)), x])
+        elif op == LAPPEND or LAPPENDI <= op <= LAPPENDR:
+            xs = self.words_list(a) if op == LAPPEND else self.read(a, self.k.ref)
+            x = self.stored(b, self.item_type(op, LAPPENDI))
+            self.guard(self.op("py::list::full", [xs])[0])
+            self.op(f"py::list::append<{self.item_word(op, LAPPENDI)}>", [xs, x])
+        else:
+            return False
+        return True
+
+    def item_word(self, op: int, first: int) -> str:
+        return self.word(op - first) if op >= first else "any"
+
+    def item_type(self, op: int, first: int) -> int:
+        """What a list's instruction takes, by its place behind the first that is for one type."""
+        return [K_INT, K_FLOAT, K_BOOL, K_OBJECT][op - first] if op >= first else K_ANY
+
+    def offset(self, p: int, n: int) -> int:
+        return self.core("ptradd", [p, self.b.number(T_I64, n)])
+
+    def words_list(self, r: int) -> int:
+        """A list of Anys: one that typed code has a copy of, or that is another's, has another type."""
+        xs = self.tested("py::any::try_ref", [self.have(r)])[0] if self.get(r) == K_ANY else self.read(r, self.k.ref)
+        self.guard(self.core("is set", [self.core("load word", [xs]), self.core("load word", [self.place(WORDS)])]))
+        return xs
+
+    def unset(self, p: int, field: int) -> int:
+        """Whether the object's class does not record its fields' writes, or this field was not written."""
+        b = self.b
+        cls = self.core("load ptr", [p])
+        slot = self.core("and", [self.core("load word", [self.offset(cls, self.set_slot)]), b.number(T_I64, 0xFFFFFFFF)])
+        self.guard(self.core("not below", [slot, b.number(T_I64, 1 << 16)]))
+        at = self.core("ptradd", [p, self.core("mul", [slot, b.number(T_I64, 8)])])
+        w = self.core("load word", [self.offset(at, self.header + 8 * (field // 60))])
+        return self.core("none of", [self.core("and", [w, b.number(T_I64, 2 << field % 60)]), b.number(T_I64, 0)])
+
+    def loaded_from(self, pc: int, at: int, t: int, gives: int) -> int:
+        """The word at an address, which holds a value of type t."""
+        m = self.mir(t)
+        if m == T_I8:
+            return self.core("set", [self.core("load word", [at]), self.b.number(T_I64, 0)])
+        x = self.core("load " + self.word_of(m), [at])
+        return self.recorded_as(pc, x, gives) if t == K_ANY else x
+
+    def recorded_as(self, pc: int, x: int, gives: int) -> int:
+        """An Any that was just read, as what was met there before; or its word is recorded."""
+        if gives == K_SMALL or gives == K_FLOAT:
+            return self.tested("py::any::try_int" if gives == K_SMALL else "py::any::try_float", [x])[0]
+        if gives == K_BOOL or gives == K_NONE:
+            raise Refused("an Any that is taken for no number")
+        if pc not in self.seen_words:
+            if pc not in self.recorded and len(self.recorded) < MOST_SEEN:
+                self.recorded.append(pc)
+            if pc in self.recorded:
+                self.core("store any", [x, self.place(SEEN + self.recorded.index(pc))])
+        return x
+
+    def stored(self, r: int, t: int) -> int:
+        """What register r holds, as a field or an item of type t gets it."""
+        have = self.get(r)
+        if t == K_ANY and have not in [K_SMALL, K_INT, K_FLOAT, K_BOOL, K_NONE, K_ANY]:
+            raise Refused("an object made an Any")
+        if t == K_ANY and have <= K_INT:
+            return self.convert(self.tested("py::int::try_short", [self.have(r)])[0], K_SMALL, K_ANY)
+        return self.value(r, t)
+
+    def put_word(self, x: int, m: int, at: int) -> None:
+        if m == T_I8:
+            x = self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)])
+        self.core("store word" if m == T_I8 else "store " + self.word_of(m), [x, at])
+
+    def keeps(self) -> bool:
+        """Whether the loop stores what may be a reference: a large int is one too."""
+        for s in self.starts:
+            if self.body[s]:
+                for pc in self.block(s):
+                    op = self.f.code[pc] & 255
+                    if op in [SETF, SETFS, LSET, LAPPEND, LSETI, LSETR, LAPPENDI, LAPPENDR]:
+                        return True
+        return False
 
     def as_word(self, r: int) -> int:
         """What the VM's register r would hold, of a None, an Any or an object."""
@@ -373,6 +537,10 @@ class Unit(Front):
         self.regs = [UNSET] * len(first)
         self.env = [-1] * len(first)
         self.pc = self.entry
+        if self.keeps():
+            way = self.leaves(self.pc, self.regs, False)
+            _, on = self.b.branch(self.core("load byte", [self.place(MARKING)]), way.block, [], -1, [])
+            self.b.enter([on] if on >= 0 else [], [], 0)
         for r in range(len(first)):
             t = first[r]
             if t == UNSET:
@@ -444,15 +612,17 @@ class Unit(Front):
             self.failed = None
             if self.stop[pc]:
                 # (it counts as a guard does: code that is left all the time is slower than none)
-                self.b.go(self.leaves(pc, self.regs, True).block, [])
+                way = self.leaves(pc, self.regs, True)
+                way.asks = True
+                self.b.go(way.block, [])
                 return
             was = list(self.regs)
             self.step(pc)
             self.regs_after, self.regs = self.regs, was
             try:
                 self.one(pc)
-            except Refused:
-                self.stop[pc] = True
+            except Refused as e:
+                self.stop[pc] = str(e)
                 raise
             self.regs = self.regs_after
         if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in LEAVES:
@@ -469,7 +639,8 @@ class Unit(Front):
             m.here = w.block
             if w.counts:
                 at = self.place(FAILS)
-                self.core("store word", [self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)]), at])
+                left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)])
+                self.core("store word", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
             plain = self.known[w.pc]
             k = 0
             lost = self.lose
@@ -504,9 +675,7 @@ class Unit(Front):
             self.core("store word", [x, at])
         elif to == K_ANY:
             self.core("store word", [self.convert(x, t, to), at])
-        elif to == UNSET or to == K_CLASH:
-            return  # (nothing can read it)
-        elif self.k.mir[to] != self.k.mir[t]:
+        elif to != UNSET and to != K_CLASH and self.k.mir[to] != self.k.mir[t]:
             raise Refused("a register whose type is not known where the loop is left")
         elif t == K_FLOAT:
             self.core("store float", [x, at])
@@ -522,8 +691,8 @@ class Unit(Front):
         assert r.now >= -1
         tidy(f)
         g = f.graph()
-        if not any([g.back_edge(p, b) for b in g.order for p in g.preds[b]]):
-            raise Refused("a loop that is always left")
+        if not self.recorded and not any([g.back_edge(p, b) for b in g.order for p in g.preds[b]]):
+            raise Refused("; ".join(["always left"] + [f"{pc}: {self.stop[pc]}" for pc in range(len(self.stop)) if self.stop[pc]]))
         return f
 
 
@@ -537,6 +706,7 @@ class Session:
         self.known: list[dict[str, list[list[int]]]] = []  # by image and function: the registers' types before each instruction
         self.said = ""  # why the last loop was refused
         self.guards = 0
+        self.recorded: list[int] = []
 
     def open(self, data: bytes) -> int:
         self.images.append(Kinds(read_image(data), self.table))
@@ -573,7 +743,7 @@ class Session:
         have[func.name] = out
         return out
 
-    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, fields: int) -> Flat | None:
+    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, layout: int, seen: dict[int, int]) -> Flat | None:
         kinds = self.images[number]
         func = kinds.image.functions[name]
         if func.nregs > MOST:
@@ -584,9 +754,9 @@ class Session:
         if not known[head]:
             self.said = "nothing leads there"
             return None
-        stop = [False] * len(func.code)
+        stop = [""] * len(func.code)
         for _ in range(FEW):
-            u = Unit(kinds, func, head, known, held, fail, every, fields)
+            u = Unit(kinds, func, head, known, held, fail, every, layout, seen)
             u.stop = stop
             u.versions = versions
             u.lose = lose
@@ -594,6 +764,7 @@ class Session:
             try:
                 f = u.finished()
                 self.guards = u.guards
+                self.recorded = u.recorded
                 return f
             except Refused as e:
                 self.said = str(e)
@@ -604,13 +775,15 @@ class Session:
                 return None
         return None
 
-    def compile(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, registers: int, lose: bool, fields: int) -> list[int]:
-        """The guards, how many places want an address, each of these and which one (PLACES); then the bytes. []: the loop is not taken.
-        `lose`: a test, in which each way out forgets a register. `fields`: see Unit."""
+    def compile(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, registers: int, lose: bool, layout: int, seen: list[int]) -> list[int]:
+        """The guards, how many places want an address, each of these and which one (PLACES); then the bytes; then the pcs whose Anys it
+        records, and how many. []: the loop is not taken. `lose`: a test, in which each way out forgets a register. `layout`: see Unit. `seen`:
+        pcs, each with the word that was recorded there."""
         code = b""
         symbols: list[tuple[int, str]] = []
+        words = {seen[i]: seen[i + 1] for i in range(0, len(seen), 2)}
         for versions in [VERSIONS, 1]:  # (blocks of several versions may make a loop with two ways in)
-            f = self.unit(number, name, head, held, fail, every, versions, lose, fields)
+            f = self.unit(number, name, head, held, fail, every, versions, lose, layout, words)
             if f is None:
                 return []
             try:
@@ -622,7 +795,7 @@ class Session:
             return []
         out = [self.guards, len(symbols)]
         for at, symbol in symbols:
-            out += [at, PLACES.index(symbol)]
+            out += [at, int(symbol[3:]) if symbol.startswith("vm ") else PLACES.index(symbol)]
         for b in code:
             out.append(b)
-        return out
+        return out + self.recorded + [len(self.recorded)]

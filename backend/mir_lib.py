@@ -14,8 +14,8 @@ def open_image(data: list[int]) -> int:
     return session.open(bytes(data))
 
 
-def compile_loop(image: int, name: list[int], head: int, held: list[int], fail: int, every: int, registers: int, lose: int, fields: int) -> list[int]:
-    return session.compile(image, bytes(name).decode("utf-8", "surrogateescape"), head, held, fail, every, registers, lose != 0, fields)
+def compile_loop(image: int, name: list[int], head: int, held: list[int], fail: int, every: int, registers: int, lose: int, layout: int, seen: list[int]) -> list[int]:
+    return session.compile(image, bytes(name).decode("utf-8", "surrogateescape"), head, held, fail, every, registers, lose != 0, layout, seen)
 
 
 def said() -> list[int]:
@@ -24,4 +24,4 @@ def said() -> list[int]:
 
 
 if len(sys.argv) > 5:  # (never so in the VM; without a use the functions would not be compiled)
-    print(open_image([]), compile_loop(0, [], 0, [], 0, 1, 99, 0, 0), said())
+    print(open_image([]), compile_loop(0, [], 0, [], 0, 1, 99, 0, 0, []), said())

@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, (\d+) guards.*\n?")
+STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, \d+ learnt, (\d+) guards.*\n?")
 
 TWO = '''
 def float_loop(n: int, x: float) -> float:
@@ -56,6 +56,10 @@ main()
 
 
 OBJECTS = """
+G = 3
+H: P | None = None
+
+
 class P:
     def __init__(self, v: int, w: float, b: bool, o: int | None) -> None:
         self.v = v
@@ -63,6 +67,9 @@ class P:
         self.b = b
         self.o: int | None = o
         self.big = 2 ** (v * 20)
+        self.z: Any = None
+        if v < 3:
+            self.z = w if b else v
         self.next: P | None = None
 
 
@@ -70,6 +77,12 @@ class Q(P):
     def __init__(self, v: int) -> None:
         super().__init__(v, 2.5, True, None)
         self.more = v
+
+
+def said(z: Any) -> str:
+    if isinstance(z, float):
+        return repr(z)
+    return str(z % 1000000007) if isinstance(z, int) else "None"
 
 
 def make() -> list[P]:
@@ -147,8 +160,18 @@ class Program:
                                        f"ns[{self.index()}] = i1 % 1024", "fs, gs = gs, fs"]))
             return
         if self.objects and r.random() < 0.4:
-            k = r.randrange(16)
-            if k < 11:
+            k = r.randrange(24)
+            if k >= 16:
+                if r.random() < 0.3:
+                    self.line(depth, r.choice(["z = a.z", "z = zs[k & 3]"]))
+                    self.line(depth, "if isinstance(z, int):")
+                    self.line(depth + 1, r.choice(["i2 = z", "i1 += z"]))
+                else:
+                    some = ["ps[k & 3] = a", "ps[i0 & 3] = ps[k & 3]", "G = G + 1", "G = i0 & 63", "i1 += G", "H = a", "H = p", "p = H", "a.v = i1", "a.w = x1", "a.b = not a.b",
+                            "a.next = p", "a.next = None", "a.o = None", "a.o = i1", "a.z = i0", "a.z = x0", "a.z = None", "zs[k & 3] = i0", "zs[k & 3] = x2", "zs.append(k)", "us.append(i0 & 255)", "vs.append(x0)",
+                            "ts.append(a.b)", "cs.append(a)", "us[k & 1] = i2"]  # fmt: skip
+                    self.line(depth, r.choice(some))
+            elif k < 11:
                 some = ["a = ps[k & 3]", "a = ps[i0 & 3]", "p = a.next", "p = a.next", "p = None", "p, q = q, p", "p = a", "q = p", "a.v = i0", "a.w = x0", "a.next = p"]
                 self.line(depth, some[k] if k < 8 or r.random() < 0.4 else r.choice(some[:8]))
             elif k < 14:
@@ -204,8 +227,11 @@ class Program:
             self.line(0, "")
             self.line(0, "")
         if self.objects:
+            self.out += ["from __future__ import annotations", "from typing import Any", ""]
             self.out += OBJECTS.strip("\n").split("\n") + ["", ""]
         self.line(0, "def f(n, i0, i1, i2, x0, x1, x2):" if self.dynamic else "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
+        if self.objects:
+            self.line(1, "global G, H")
         self.line(1, "k = 0")
         at = 1
         if self.lists:
@@ -213,7 +239,7 @@ class Program:
                 self.line(1, text)
             at = 2
         if self.objects:
-            for text in ("ps = make()", "a = ps[1]", "p: P | None = ps[2]", "q: P | None = None"):
+            for text in ("ps = make()", "a = ps[1]", "p: P | None = ps[2]", "q: P | None = None", "zs: list[Any] = [1, 2.5, None, True]", "us = [1, 2]", "vs = [0.5]", "ts = [True]", "cs = [a]"):
                 self.line(at, text)
         self.loop(at, 2)
         if self.r.random() < 0.5:
@@ -223,7 +249,8 @@ class Program:
             self.line(2, "print(type(e).__name__)" if self.dynamic else "print('index')")
             self.line(1, "print([show(n) for n in ns], fs, gs, bs)" if self.dynamic else "print([n % 1000003 for n in ns], fs, gs, bs)")
         if self.objects:
-            self.line(at, "print([p is x for x in ps], q is None, [a is x for x in ps], [(x.v % 1000000007, x.w, x.next is None) for x in ps])")
+            self.line(at, "print([p is x for x in ps], q is None, [a is x for x in ps], [(x.v % 1000000007, x.w, x.next is None, x.o, said(x.z), x.b) for x in ps])")
+            self.line(at, "print(G, H is a, [said(z) for z in zs[:20]], len(zs), us[:9], us[-1], len(us), vs[-1], len(vs), sum([1 for t in ts if t]), len(cs), cs[-1] is a, sum([c.v % 1009 for c in cs]))")
         self.line(1, "print(show(i0), show(i1), show(i2), i0 > 0, k, x0, x1, x2)" if self.dynamic else "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
         self.line(0, "")
         self.line(0, "")

@@ -64,8 +64,10 @@ struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     bool asked = false;
-    int tries = 0;
+    int tries = 0, learns = 0;
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
+    std::int64_t seen[16] = {};       // Anys' words that the code met, at the pcs `recorded`
+    std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
 };
 struct FnCode {
     struct Entry {

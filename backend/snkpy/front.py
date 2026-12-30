@@ -72,7 +72,7 @@ R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC
 READS = [R_BC] * 256
 for code in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
     READS[code] = R_NONE
-for code in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS]:
+for code in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS, GETFC, DYNTO]:
     READS[code] = R_B
 for code in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
     READS[code] = R_B
@@ -84,18 +84,18 @@ for code in [NEWLIST, DYN, JOIN, NEWTUP]:
     READS[code] = R_FROM_B
 for code in [SLICE, LSLICE]:
     READS[code] = R_SLICE
-for code in [DDEL, *range(JFEQI, JFGEF + 1), *range(LAPPENDI, LAPPENDR + 1)]:
+for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR + 1)]:
     READS[code] = R_AB
-for code in [FORLT, FORGT, DSET, *range(LSETI, LSETR + 1)]:
+for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1)]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLV, CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LSET, LAPPEND, LFIND, SETFS, GETFC, DYNTO, QDYN]:
+for code in [CALLV, CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LFIND, QDYN]:
     READS[code] = R_ANY
 for code in [LGETV, LSETV, LAPPENDV, HALT]:
     READS[code] = R_ANY
-READS[SETF], READS[NEWEXC], READS[CHECK] = R_AC, R_NEWEXC, R_CHECK
+READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
-for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE]:
+for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND]:
     WRITES[code] = False
 for code in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
     WRITES[code] = False
@@ -331,7 +331,7 @@ class Front(Code):
             self.set(a, self.given(pc))
         elif op == NEW:
             self.set(a, self.k.of([im.CLASS, k]))
-        elif op == GETF:
+        elif op == GETF or op == GETFC:
             self.set(a, self.field(b, c))
         elif op == LGETR:
             xs = self.type_of(b)

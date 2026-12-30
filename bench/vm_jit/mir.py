@@ -35,7 +35,7 @@ import fetch  # noqa: E402
 OUT = ROOT / "build" / "mir_vm"
 WAYS = {"interpreter": {"SNAKEHEAD_VM_JIT": "off"}, "JIT": {}, "MIR": {"SNAKEHEAD_VM_MIR": "1000,stats"}}
 ENGINES = [*WAYS, "CPython", "PyPy"]
-STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, \d+ guards, (\d+) bytes, (\d+) us, the first (\d+), reading images (\d+)")
+STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, \d+ learnt, \d+ guards, (\d+) bytes, (\d+) us, the first (\d+), reading images (\d+)")
 LOOPS = {"typed": 3, "anys": 20}
 
 

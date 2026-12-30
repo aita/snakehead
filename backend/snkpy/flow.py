@@ -41,6 +41,7 @@ class Flow(Code):
         self.natives = natives
         self.before: dict[int, Types] = {}
         self.regs: Types = {}
+        self.at_write = False  # the instruction before wrote a register
 
     def typed(self, i: int) -> list[int]:
         return self.image.types[i] if 0 <= i < len(self.image.types) else UNKNOWN
@@ -209,7 +210,18 @@ class Flow(Code):
         if a[0] == b[0] and a[0] in [im.LIST, im.DICT]:
             # one that was just made, and one whose type is known
             return a if -1 in b[1:] else b if -1 in a[1:] else REFERENCE
-        return CLASH
+        x, y = self.held_as(a), self.held_as(b)
+        if x == 1 and y in [1, 3] or y == 1 and x == 3:
+            return REFERENCE
+        return T_ANY if x == 2 and y in [2, 3] or y == 2 and x == 3 else CLASH
+
+    def held_as(self, t: list[int]) -> int:
+        """1: an object's address, or 0; 2: an Any's word; 3: None, which is 0 as either; 0: another."""
+        if t[0] == im.OPT:
+            return 1 if self.held_as(self.typed(t[1])) == 1 else 2
+        if t[0] in [im.STR, im.LIST, im.DICT, im.CLASS, im.TUPLE, 10, 11, 12, 14, 16, 20, -1]:
+            return 1
+        return 2 if t[0] in [13, 18, 21] else 3 if t[0] == im.NONE else 0
 
     def step(self, pc: int) -> None:
         t = self.result(pc)
@@ -231,31 +243,38 @@ class Flow(Code):
             first[r] = self.typed(self.f.declared[r])
         self.before = {0: dict(first)}
         todo = [0]
-        for h in self.f.handlers:
-            # (what a temporary holds there is not asked)
-            regs = {r: self.typed(self.f.declared[r]) for r in self.f.declared}
-            regs[h.register] = T_EXC
-            self.before[h.target] = regs
-            todo.append(h.target)
         while todo:
             s = todo.pop()
             self.regs = dict(self.before[s])
             pcs = self.block(s)
             for pc in pcs:
+                for h in self.f.handlers:
+                    # (what raises has written nothing: a handler is reached with what was there before any of its instructions)
+                    if h.start <= pc < h.end and (pc == s or pc == h.start or self.at_write):
+                        regs = dict(self.regs)
+                        regs[h.register] = T_EXC
+                        if self.reach(h.target, regs):
+                            todo.append(h.target)
+                self.at_write = self.f.code[pc] & 255 not in NOTHING
                 self.step(pc)
             for to in self.ends(pcs[-1]):
-                if to not in self.before:
-                    self.before[to] = dict(self.regs)
+                if self.reach(to, self.regs):
                     todo.append(to)
-                    continue
-                have = self.before[to]
-                now: Types = {}
-                for r in have:
-                    if r in self.regs:
-                        now[r] = self.joined(have[r], self.regs[r])
-                if now != have:
-                    self.before[to] = now
-                    todo.append(to)
+
+    def reach(self, to: int, regs: Types) -> bool:
+        """The block is reached with these: whether that changes what is known there."""
+        if to not in self.before:
+            self.before[to] = dict(regs)
+            return True
+        have = self.before[to]
+        now: Types = {}
+        for r in have:
+            if r in regs:
+                now[r] = self.joined(have[r], regs[r])
+        if now == have:
+            return False
+        self.before[to] = now
+        return True
 
 
 def grade(t: list[int]) -> str:

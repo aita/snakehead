@@ -41,17 +41,18 @@ extern "C" [[gnu::visibility("default")]] long snkmir_open(const unsigned char* 
 }
 
 extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs,
-                                                          long fail, long every, long regs, long lose, long fields, std::int64_t* out, std::size_t room, char* said,
+                                                          long fail, long every, long regs, long lose, long layout, const std::int64_t* seen, std::size_t nseen, std::int64_t* out, std::size_t room, char* said,
                                                           std::size_t said_room)
 {
     long n = 0;
     const bool raised = snakehead::guarded_call([&] {
         SNK_DEF("loop", 1, void);
-        py::list<py::Int> a, b, r, why;
-        SNK_ROOTS(a, b, r, why);
+        py::list<py::Int> a, b, c, r, why;
+        SNK_ROOTS(a, b, c, r, why);
         fill(a, reinterpret_cast<const unsigned char*>(name), length);
         fill(b, held, nregs);
-        r = snk::mir_lib::compile_loop(py::Int(image), a, py::Int(head), b, py::Int(fail), py::Int(every), py::Int(regs), py::Int(lose), py::Int(fields));
+        fill(c, seen, nseen);
+        r = snk::mir_lib::compile_loop(py::Int(image), a, py::Int(head), b, py::Int(fail), py::Int(every), py::Int(regs), py::Int(lose), py::Int(layout), c);
         if (snakehead::raised())
             return;
         n = static_cast<long>(r.size().value());
