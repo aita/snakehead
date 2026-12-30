@@ -36,6 +36,13 @@ let calls : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let fields : (string * A.loc, string) Hashtbl.t = Hashtbl.create 16
 let decided = ref false
 let barred = ref false   (* (while a program is loaded that has to stay as it is: Class_consts.Together) *)
+(* The places of an index whose object turned out to have no known type, as the program with something apart was loaded: the
+   classes that such a place is of stay as they are written, and the others are put apart all the same. Lifetime: the loads
+   of one program, each inside the one that failed (Front.load_program) *)
+let refused : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 4
+let failed : (string * A.loc) option ref = ref None   (* the last of them that a load met *)
+let fails file loc = failed := Some (file, A.written_there loc); raise Class_consts.Together
+let retries = 3   (* (each is a load from the start) *)
 let forget () = Hashtbl.reset methods; Hashtbl.reset calls; Hashtbl.reset fields
 let reset () = forget (); decided := false
 let any () = Hashtbl.length methods + Hashtbl.length fields > 0
@@ -345,7 +352,9 @@ let decide (units : unit_in list) =
                    | None when Hashtbl.find_opt st.values (u.cname, i.loc) = None && not (Hashtbl.mem run (u.cname, i.loc)) -> ()
                    | Some (a, b) when a <> b && movable
                                       && S.for_all (function Obj (c, _) as x -> ours x && (match target c with Some d -> List.mem d tests && copied d | None -> false) | _ -> false) s ->
-                     found := (Hashtbl.find file_of u.cname, e.loc) :: !found
+                     let place = (Hashtbl.find file_of u.cname, e.loc) in
+                     if Hashtbl.mem refused place then raise Unsure;
+                     found := place :: !found
                    | _ -> raise Unsure)
             | _ -> () in
           List.iter (fun (u, (s : A.stmt)) ->
