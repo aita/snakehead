@@ -252,10 +252,17 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
 let vm_standard ~out =
   let root = "<standard>.py" in
   let text = "# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.(text alone) in
-  let tree = Syntax.Parse.module_ text in
-  Semantic.Front.given := (fun path -> if path = root then Some (text, tree) else None);
   Syntax.Diag.warning_view := (fun _ -> None);
-  let p = Semantic.Front.load_program ~project:Semantic.Project.empty root in
+  (* (loaded once for what its classes have: Driver.Adapters) *)
+  let load adapters =
+    let own = if adapters = [] then text else text ^ Driver.Exports.derivable adapters in
+    let made = (root, own) :: List.map (fun (m : Driver.Adapters.made) -> (m.path, m.text)) adapters in
+    let trees = List.map (fun (path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
+    Semantic.Front.given := (fun path -> List.assoc_opt path trees);
+    Semantic.Front.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
+    Semantic.Front.load_program ~project:Semantic.Project.empty root in
+  ignore (load []);
+  let p = Driver.Exports.with_adapters (Driver.Exports.classes Semantic.Given_std.alone) load in
   ignore (Opt.run ~vm:true p);
   match Vmgen.compile_standard p with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1

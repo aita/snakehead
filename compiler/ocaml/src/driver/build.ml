@@ -601,9 +601,12 @@ let vm_options = [ "-DSNAKEHEAD_VM_IMAGE_RAM=1"; "-DSNAKEHEAD_VM_QUICKEN=1"; "-D
 
 (* The image of the standard modules (Standard), which runtime/vm/standard.cpp puts into the program *)
 let standard_image () =
-  Printf.sprintf "-DSNAKEHEAD_STANDARD_IMAGE=\"%s\"" (String.map (fun c -> if c = '\\' then '/' else c) (Lazy.force Standard.path))
+  let path = Lazy.force Standard.path in
+  let flag = Printf.sprintf "-DSNAKEHEAD_STANDARD_IMAGE=\"%s\"" (String.map (fun c -> if c = '\\' then '/' else c) path) in
+  (* (the flags say what an object was made of, and the file that SNAKEHEAD_STANDARD_IMAGE names may be another later) *)
+  [ flag; "-DSNAKEHEAD_STANDARD_IMAGE_IS=" ^ Digest.to_hex (Digest.file path) ]
 
-(* The flags of vm.cpp for its JIT, whose stencils a Python script and clang make (docs/design/jit.md), once for each
+(* The flags of vm.cpp for its JIT, whose stencils clang makes (Stencils; docs/design/jit.md), once for each
    clang: none where the JIT is not for the system, or where they cannot be made, which is said. *)
 let jit_flags (t : Toolchain.t) ~runtime ~dir =
   let out prog args = match Toolchain.capture prog args with
@@ -614,31 +617,26 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
       | "x86_64" :: rest -> List.mem "linux" rest && not (List.exists (String.starts_with ~prefix:"android") rest)
       | _ -> false) ->
     let jit = Filename.concat runtime "vm/jit" in
-    let script = Filename.concat jit "build_stencils.py" in
-    let key = Summary.digest (String.concat "\n" (out clang [ "--version" ] :: List.map digest_file [ script; Filename.concat jit "stencils.cpp"; Filename.concat jit "abi.hpp" ])) in
+    let key = Summary.digest (String.concat "\n" (out clang [ "--version" ] :: List.map digest_file [ Sys.executable_name; Filename.concat jit "stencils.cpp"; Filename.concat jit "abi.hpp" ])) in
     let place = Filename.concat (match cache_root () with Some root -> Filename.concat root "stencils" | None -> Filename.concat dir "stencils") (String.sub key 0 24) in
     let header = Filename.concat place "jit_stencils.h" in
     if not (Sys.file_exists header) then begin
       Toolchain.mkdir_p place;
-      let python = Option.value (Sys.getenv_opt "PYTHON") ~default:"python3" in
-      let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
-      ignore (out python [ script; "-o"; made; "--cxx"; clang; "--gc"; "incremental"; "--border" ]);
-      if Sys.file_exists made then Sys.rename made header
-      else prerr_endline "note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md)"
+      match Stencils.make ~clang ~jit ~dir:place with
+      | text ->
+        let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
+        Out_channel.with_open_bin made (fun oc -> output_string oc text);
+        Sys.rename made header
+      | exception (Failure why | Sys_error why) ->
+        prerr_endline ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
   | _ -> []
 
-(* The functions of the system that the standard modules' image calls, as natives of the VM: the C unit and the C++ one, which
-   runtime/vm/system.py writes into [dir] *)
+(* The functions of the system that the standard modules' image calls, as natives of the VM: the C unit and the C++ one, written into [dir] *)
 let system_natives ~runtime ~dir =
-  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
-  let write = "import pathlib, sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import system; system.write(pathlib.Path(sys.argv[2]))" in
-  (match Toolchain.capture python [ "-c"; write; Filename.concat runtime "vm"; dir ] with
-   | _ -> ()
-   | exception (Failure _ | Sys_error _ | Unix.Unix_error _) ->
-     failwith (Printf.sprintf "a program that loads modules (importlib.import_module) is built with Python: %s cannot run runtime/vm/system.py (PYTHON names another)" python));
-  (Filename.concat dir "system_unit.c", Filename.concat dir "system_natives.cpp")
+  let stdlib = match Lazy.force Semantic.Stdmods.dir with Some d -> d | None -> failwith "stdlib/ is not found" in
+  Vm_system.write ~build_file:(Filename.concat stdlib "snakehead_system_build.py") ~vm:(Filename.concat runtime "vm") ~dir
 
 (* What the VM in a program needs of the build *)
 let check_loads (t : Toolchain.t) ~modules =
@@ -1206,7 +1204,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
-      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ [ standard_image () ] @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
+      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ standard_image () @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     (* (the runtime's stamps say when it was built: not a program's own) *)
     let runtime_stamps = if keyed then List.map (fun _ -> "") runtime_stamps else runtime_stamps and pch_made = if keyed then "" else pch_made in
     let include_dir = Filename.concat runtime "include" in

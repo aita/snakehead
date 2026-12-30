@@ -45,19 +45,19 @@ class subprocess_Popen:
         self.text_mode = bool(encoding or errors or text or universal_newlines)
         given = None if env is None else {os.fsdecode(k): os.fsdecode(v) for k, v in dict(env).items()}
         if self.text_mode:
-            self._process = _snk_given_text(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
+            self._snk_process = _snk_given_text(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
                                          start_new_session, list(pass_fds), umask, process_group, encoding, errors)
         else:
-            self._process = _snk_given_bytes(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
+            self._snk_process = _snk_given_bytes(_command(args, shell), bufsize, _path(executable), stdin, stdout, stderr, close_fds, shell, _path(cwd), given, restore_signals,
                                           start_new_session, list(pass_fds), umask, process_group)
-        self.stdin = self._process.stdin
-        self.stdout = self._process.stdout
-        self.stderr = self._process.stderr
-        self.pid = self._process.pid
+        self.stdin = self._snk_process.stdin
+        self.stdout = self._snk_process.stdout
+        self.stderr = self._snk_process.stderr
+        self.pid = self._snk_process.pid
 
     @property
     def returncode(self):
-        return self._process.returncode
+        return self._snk_process.returncode
 
     def __repr__(self):
         shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
@@ -79,29 +79,29 @@ class subprocess_Popen:
 
     def poll(self):
         """Check if child process has terminated. Set and return returncode attribute."""
-        return self._process.poll()
+        return self._snk_process.poll()
 
     def wait(self, timeout=None):
         """Wait for child process to terminate; returns self.returncode."""
-        return self._process.wait(timeout)
+        return self._snk_process.wait(timeout)
 
     def communicate(self, input=None, timeout=None):
         """Interact with process: Send data to stdin and close it. Read data from stdout and stderr, until end-of-file is reached.
         Wait for process to terminate."""
-        out, err = self._process.communicate(input, timeout)
+        out, err = self._snk_process.communicate(input, timeout)
         return (None if self.stdout is None else out, None if self.stderr is None else err)
 
     def send_signal(self, sig):
         """Send a signal to the process."""
-        self._process.send_signal(sig)
+        self._snk_process.send_signal(sig)
 
     def terminate(self):
         """Terminate the process with SIGTERM"""
-        self._process.terminate()
+        self._snk_process.terminate()
 
     def kill(self):
         """Kill the process with SIGKILL"""
-        self._process.kill()
+        self._snk_process.kill()
 
 
 class subprocess_CompletedProcess:

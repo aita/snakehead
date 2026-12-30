@@ -21,13 +21,13 @@ class contextlib_suppress:
     """Context manager to suppress specified exceptions"""
 
     def __init__(self, *exceptions):
-        self._exceptions = exceptions
+        self._snk_exceptions = exceptions
 
     def __enter__(self):
         pass
 
     def __exit__(self, exctype, excinst, exctb):
-        return isinstance(excinst, self._exceptions)
+        return isinstance(excinst, self._snk_exceptions)
 
 
 class contextlib_closing:

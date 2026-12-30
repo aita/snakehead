@@ -400,7 +400,7 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 time: noraise; noalloc
 time_ns: noraise; noalloc
 [../../stdlib/subprocess.py]
-_snk_on_this_system: may raise Exception, ImportError; may allocate: line 79 makes an int that has no range (`lib.sys_no_children()` is a call's result of plain int), which may be a big int, which allocates
+_snk_on_this_system: may raise Exception, ImportError; may allocate: line 80 makes an int that has no range (`lib.sys_no_children()` is a call's result of plain int), which may be a big int, which allocates
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 48 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/snakehead_pattern.py]
 Piece.__init__: noraise; noalloc

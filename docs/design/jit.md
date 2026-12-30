@@ -43,7 +43,8 @@ browsers, and jit.inc refuses to compile for them.
 |---|---|
 | `runtime/vm/jit/stencils.cpp` | the stencils: a C++ function per instruction and per place its operands are in |
 | `runtime/vm/jit/abi.hpp` | the layouts and the answer code that stencils and VM share |
-| `runtime/vm/jit/build_stencils.py` | clang to assembly, hot and cold parts, the object's relocations: a header of bytes and holes |
+| `runtime/vm/jit/build_stencils.py` | clang to assembly, hot and cold parts, the object's relocations: a header of bytes and holes, for `shvm` |
+| `compiler/ocaml/src/driver/stencils.ml` | the same for a program compiled to C++ that holds the VM, whose build needs no Python; `tests/loading_test.py` compares the two |
 | `runtime/vm/jit/jit.inc` | part of vm.cpp: the code cache, the compiler, the helpers |
 | `runtime/vm/vm.cpp` | 100 lines under `#if SNAKEHEAD_VM_JIT` |
 

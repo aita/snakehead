@@ -141,6 +141,8 @@ let rec to_text (t : ty) (v : string) =
   (* raise x of an Any *)
   | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
     Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))
+  | (TClass k | TOptional (TClass k)) when !callables && k.cbuiltin && Hir.subclass k Semantic.Exceptions.base_exc ->   (* (an exception that a loaded module gives) *)
+    Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::%s>(%s, %b)" k.cname v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when to_text e "x" <> None ->

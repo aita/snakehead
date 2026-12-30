@@ -114,8 +114,20 @@ CPython runs the same files, from `greet.py`.
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
-  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
-  its own or a built-in exception, not from one of the program's yet.
+  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
+- **Its classes derive from the program's** (`class Star(api.Shape):`), those of the modules that `build(register=[...])` names, and from classes of the standard library that
+  programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,
+  `csv.Dialect`, `datetime`'s, `random.Random`, `configparser`'s, `io`'s and every exception. The program calls the methods that such a class has, `super()` works, and an object of it is one of
+  the program's class to both sides. What the program's typed code gets of a method or a class attribute (`kind = "star"`) is converted to the type of its
+  hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `vm --module`:
+  - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; one of another loaded module that derives from none of the program's; `@dataclass` on the class
+    itself, a second base, `__new__`;
+  - another version of a static or class method, a property with a setter, a method claimed `@noalloc`, one of a type that dynamic code has no form for, or the `__repr__` that
+    `@dataclass` wrote; and another default value for a parameter: the program gives its own where a call leaves the argument out;
+  - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.
+
+  A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
+  class with subclasses, which is slower than a direct call.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
   of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
 - **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
@@ -127,7 +139,7 @@ CPython runs the same files, from `greet.py`.
   - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
     `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
     is always refused.
-  - Not yet: a class that derives from one of the library's (`json.JSONEncoder`); `f.writelines()` of a list (write `"".join(lines)`); `gc.collect()` gives 0;
+  - Not yet: `f.writelines()` of a list (write `"".join(lines)`); `gc.collect()` gives 0;
     `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
@@ -141,8 +153,8 @@ CPython runs the same files, from `greet.py`.
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
   same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
-  grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. Building one needs Python, and the first build with a
-  version of Snakehead compiles the library, which takes half a minute. Not yet, each an error that says so:
+  grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
+  version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
   - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a

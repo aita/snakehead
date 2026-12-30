@@ -187,7 +187,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let props = List.filter_map (fun (me : meth) ->
         if not (Hir.is_user_property me) || me.mmono <> [] || not (shown me.mname) then None
         else
-          let call = Printf.sprintf "%s->%s()" cast (cpp_name me) in
+          (* (the class's own, as a method's below: super().name of a class of a loaded module) *)
+          let call = Printf.sprintf "%s->%s%s()" cast (if !Dyn_conv.callables && me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "") (cpp_name me) in
           let get = match (if me.msig.ret = TNone then Some (call ^ ", snakehead::Any()") else box_text me.msig.ret call) with
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }"
@@ -240,7 +241,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             | _ -> None) c.dfields in
     let attrs = props @ constants @ loaded @ defaults @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
-                                               && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
+                                               && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && (Semantic.Class_consts.is_adapter c.cmod || not (Hir.subclass c Semantic.Exceptions.base_exc))))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
                                                 && (Hir.shown_own me.mname <> me.mname || not (Semantic.Names.is_hidden me.mname)) && not (Semantic.Decl.is_bridge me)
                                                 && not (me.mast.type_params <> [] && List.exists (fun (o : meth) -> o != me && Hir.shown_own o.mname = me.mname) c.methods)) c.methods in
@@ -401,6 +402,8 @@ let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
   if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
   else
     let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
+    let text = if not (Semantic.Class_consts.is_adapter c.cmod) then text else
+        text ^ Printf.sprintf "\ninline const bool %sblank_ = snakehead::dyn::register_blank(&%s::descriptor, &snakehead::dyn::blank_object<%s>);" table (cls_cpp c) (cls_cpp c) in
     (* (pickle finds the program's own classes and makes objects of them: stdlib/_snakehead_pickle.py) *)
     if not (pickled c) then [ text ]
     else [ text ^ Printf.sprintf "\ninline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>, %s};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"

@@ -3094,10 +3094,10 @@ file time.impl.cpp ../../stdlib/time.py
 47 69 def time_ns() -> int:
 file subprocess.cppm ../../stdlib/subprocess.py
 file subprocess.impl.cpp ../../stdlib/subprocess.py
-1612 77 def _snk_on_this_system() -> None:
-1616 79 missing = lib.sys_no_children()
-1618 80 if missing:
-1621 81 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
+1612 78 def _snk_on_this_system() -> None:
+1616 80 missing = lib.sys_no_children()
+1618 81 if missing:
+1621 82 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
 1628 8 """Subprocesses with accessible I/O streams
 1633 48 import os
 1638 8 """Subprocesses with accessible I/O streams

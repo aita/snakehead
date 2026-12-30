@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -34,7 +34,7 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L73: def takewhile(predicate, iterable, /):
+// L88: def takewhile(predicate, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct takewhile final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -45,7 +45,7 @@ struct takewhile final : Generator<Any, Any, Any> {
     Any predicate;
     Any iterable;
     Any element;
-    Any _dyn_element_75_4;
+    Any _dyn_element_90_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     bool tmp_3;
@@ -55,7 +55,7 @@ struct takewhile final : Generator<Any, Any, Any> {
 
     takewhile(Any predicate, Any iterable);
 
-    // L75: for: the body, to its next yield (false when it ends)
+    // L90: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

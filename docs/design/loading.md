@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: decided, A and B for 0.4, C for 0.5** (2026-12-26). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
-run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not built.
+run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled, and section 11 how a loaded class derives from the program's. C is not built.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -224,7 +224,7 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 ## 10. What a program compiled to C++ would need to load modules
 
 **Built** (2026-12-25): [vm-in-programs.md](vm-in-programs.md) says how. This section is the plan from before, kept for its reasons; one thread, no class
-derived from the program's, and way (a) of item 3 are what was built.
+derived from the program's (section 11 has that now), and way (a) of item 3 are what was built.
 
 The verifier (`runtime/vm/verify.cpp`), the checks of the image's head and the search on `sys.path` assume nothing that only a
 VM program has: the verifier includes no header of the runtime's and is told what the program exports by names. They
@@ -284,3 +284,25 @@ That is 4,500 to 7,300 lines without the last row, the size of B as built or twi
 others not at all. The first step comes first and alone:
 the VM's tests on the threaded collector, with no C++ program yet.
 
+## 11. Classes that derive from the program's
+
+**Built for 0.5** (**[Proposed]**). Compiled code takes for granted that it knows each class below its own: which methods are virtual, what a method may raise, what a
+class attribute is. A class that comes later would make all of that false. So the class is there before:
+
+1. **For each class that a loaded module may derive from, the compiler writes one below it** (`compiler/ocaml/src/driver/adapters.ml`), the *adapter*, in dynamic code with
+   hints. Its methods ask whether the object's class has a method of its own (`_snakehead_derive.over`), call that, and else the program's. The hints convert what goes
+   in and out. To the rest of the compiler it is a class like any other, so nothing that it works out is wrong. The program is loaded twice for it, as it is for
+   what it exports; what the compiler does not take of an adapter is left out of it, with the reason, which the class statement then gives
+   (`SNAKEHEAD_SHOW_ADAPTERS=1` prints those, `=all` the text). The adapters of a module are imported when a class first derives from one.
+2. **The class statement** of the loaded module is compiled as a class that derives from nothing (`Syntax.Loaded.derived`): its methods take any object, and `super().m(...)` is a
+   call that finds `m` above. So the check of section 9 needs to know nothing of the program's class.
+3. **The class that Python code sees is made when the statement runs** (`runtime/vm/derived.inc`), below the adapter, with the members of the compiled one. An object of it is the
+   adapter's but for its type: on the VM an object of the VM's, in C++ the adapter's struct, with its virtual functions. Dynamic code finds its members first, as those of any class.
+4. **Before the program's `__init__` has run** its fields have no value, which typed code would read. The object is of another type until then, one that is below nothing: it
+   takes attributes, and typed code refuses it. An `__init__` that ends without that call, or that catches what the call raised, is a `TypeError`.
+5. **Class attributes** are read through a hidden method (`Check.const_getter`), and the adapter's asks the class.
+6. **A default value** is given by compiled code at the call, so one that differs in the loaded class would never be used: it is refused, as typed code's own is across modules.
+7. **The standard library's**: those of the image have their adapters in it, and those of a module that the program shares are made with the program's. They are a list
+   (`Exports.derived_from`) and the exceptions, as each makes the calls of its methods virtual, and the image longer to compile.
+
+The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.

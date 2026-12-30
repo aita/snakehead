@@ -1953,6 +1953,15 @@ const VClass* script_class(Word w)
     return class_of(w.p);
 }
 
+// the class above c, where it is one of the VM's
+const VClass* base_of(const VClass* c)
+{
+    if (c->derived != nullptr)   // (one below a class compiled to C++: what a loaded module has between)
+        return c->base_vc;
+    const Descriptor* b = c->descp->base;
+    return b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+}
+
 // the method `name` of class c or of a base
 const Func* find_method(const VClass* c, std::string_view name)
 {
@@ -1960,8 +1969,7 @@ const Func* find_method(const VClass* c, std::string_view name)
         for (const auto& [n, f] : c->methods)
             if (n == name)
                 return f;
-        const Descriptor* b = c->descp->base;
-        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+        c = base_of(c);
     }
     return nullptr;
 }
@@ -3549,18 +3557,12 @@ int class_attr_place(const VClass* c, std::string_view name, bool* passed = null
         }
         if (own)
             return -1;
-        const Descriptor* b = c->descp->base;
-        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+        c = base_of(c);
     }
     return -1;
 }
 
 // The class c's own class attribute is what its objects see before a base's method of the name, and so is a field
-const VClass* base_of(const VClass* c)
-{
-    const Descriptor* b = c->descp->base;
-    return b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
-}
 std::string attrs_prefix(const VClass* k)   // of the globals that are k's own class attributes (empty: it has none)
 {
     const std::size_t dot = module_end(k);
@@ -3687,8 +3689,7 @@ const Func* class_value(const VClass* c, std::string_view name)
             if (k != std::string_view::npos && k > 4 && m[k] == '_' && m.substr(k + 1) == name)
                 return f;
         }
-        const Descriptor* b = c->descp->base;
-        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+        c = base_of(c);
     }
     return nullptr;
 }
@@ -7542,6 +7543,10 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     }
 }
 
+#if SNAKEHEAD_VM_LOADING
+const VClass* derived_class(const Descriptor* d);   // (derived.inc)
+Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws);
+#endif
 // x[0](x[1]...), the last arguments by the keywords kws
 Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
 {
@@ -7638,6 +7643,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 return throw_text<TypeError>("Protocols cannot be instantiated"), Word();
             if (const std::string* const text = snakehead::dyn::abstract_text(d)) [[unlikely]]
                 return throw_text<TypeError>(*text), Word();
+#if SNAKEHEAD_VM_LOADING
+            if (const VClass* const k = derived_class(d)) [[unlikely]]
+                return make_derived(k->derived, x, n, kws);
+#endif
             if (Word members, m; enum_members(x[0], &members)) {   // an Enum: the member with that value
                 if (n != 2 || !kws.empty())
                     return throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value"), Word();

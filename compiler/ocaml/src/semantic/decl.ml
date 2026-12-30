@@ -2595,7 +2595,7 @@ let is_bridge (m : meth) =
     any x
   | _ -> false
 
-let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m
+let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m || Class_consts.is_adapter m.mcls.cmod
 
 let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
 

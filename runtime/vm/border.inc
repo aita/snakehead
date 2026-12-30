@@ -287,19 +287,28 @@ ClassOver* class_over(const VClass* c)
             return k;
     return nullptr;
 }
-ClassOver* class_over(const Object* self) { return class_over(class_of(self)); }
+// (an object of a loaded module's class that derives from the program's is C++'s: derived.inc)
+const VClass* derived_class(const Descriptor* d);
+const Func* derived_function(Object* self, const char* name);
+ClassOver* class_over(const Object* self) { return class_over(self->type->trace == trace_vobj ? class_of(self) : derived_class(descriptor_of(self))); }
 
 Any get_over(Object* self, const char* name)
 {
     const Entered entered;
-    const Word r = dyn_getattr(wp(self), name);
+    Word x = wp(self);
+    const Word r = foreign(x) ? dyn_call(derived_function(self, name), &x, 1, 1) : dyn_getattr(x, name);
     const Any out = raised() ? Any() : over(r);
     return out;
 }
 void set_over(Object* self, const char* name, const Any& v)
 {
     const Entered entered;
-    dyn_setattr(wp(self), name, back(v));
+    if (Word x[2] = {wp(self), back(v)}; !foreign(x[0]))
+        dyn_setattr(x[0], name, x[1]);
+    else if (const Func* const f = derived_function(self, ("$set_" + std::string(name)).c_str()); f != nullptr)
+        (void)dyn_call(f, x, 2, 1);
+    else
+        snakehead::dyn::no_setter(over(x[0]), name);
 }
 // A method that a class has without writing it (a dataclass's __eq__, a NamedTuple's __iter__)
 struct Special {
@@ -400,8 +409,14 @@ bool own_attribute(const Any& v, std::string_view name, Any& out)
     if (is_module_object(wp(v.object())))
         return module_attribute(wp(v.object()), name, out);
     const VClass* const c = script_class(wp(v.object()));
-    if (c == nullptr)
-        return false;
+    if (c == nullptr) {
+        const VClass* const k = foreign(wp(v.object())) ? derived_class(descriptor_of(v.object())) : nullptr;
+        const Word* const x = k == nullptr || seen_method(k, name) != nullptr ? nullptr : class_attr(k, name);
+        if (x == nullptr || snakehead::dyn::border::has_extra(v, name))
+            return false;
+        out = over(of_class(wp(v.object()), *x));
+        return true;
+    }
     const Word* x = extra_attr(c, v.object(), name);
     if (x == nullptr) {
         x = seen_method(c, name) == nullptr ? class_attr(c, name) : nullptr;

@@ -2708,12 +2708,27 @@ and class_constant fs loc (c : cls) attr (recv : expr option) =
   | None -> constant_value fs loc o attr
   | Some r ->
     let simple = match r.e with Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, _, _) -> true | _ -> false in
-    let fixed = List.mem attr o.finals || Decl.makes_itself (generic_of c) || not (Class_consts.maybe_overridden attr) in
+    let fixed = List.mem attr o.finals || Decl.makes_itself (generic_of c) || not (Class_consts.maybe_overridden attr || adapted c) in
     if simple && fixed then constant_value fs loc o attr
     else begin
       let m = const_getter fs loc o attr in
       mk (Call (Method m, [ r ], [ 0 ])) m.msig.ret loc
     end
+
+(* Whether a module that the program loads while it runs may derive a class from [c] or one below it (Driver.Adapters) *)
+and adapted (c : cls) =
+  let c = generic_of c in
+  Hashtbl.length Class_consts.adapted > 0
+  && (Hashtbl.mem Class_consts.adapted (c.cmod, c.cname)
+      || List.exists (fun (k : cls) -> Hashtbl.mem Class_consts.adapted (k.cmod, k.cname) && derives k c) !all_classes)
+
+(* What a class of such a module has for [attr], which its class below the program's asks for: [value], the program's, or its own *)
+and asked_constant (k : cls) attr (value : expr) loc =
+  match Option.bind (Hashtbl.find_opt pctx.module_globals "_snakehead_derive") (fun g -> Hashtbl.find_opt g "over_value") with
+  | Some (GFunc f) ->
+    let args = [ to_any loc (mk Self (TClass k) loc); mk (Str attr) TStr loc; to_any loc value ] in
+    mk (Call (Func f, args, [ 0; 1; 2 ])) TAny loc
+  | _ -> value
 
 (* The hidden class method that gives [attr], of the type it has in [o], for the class of its
    object: a method of the topmost class of [o]'s chain that gives it that type, overridden by each
@@ -2728,17 +2743,22 @@ and const_getter fs loc (o : cls) attr =
   let root = root o in
   let name = Class_consts.getter attr (Decl.depth root) in
   let has (k : cls) = List.find_opt (fun (m : meth) -> m.mname = name) k.methods in
-  let own = List.filter (fun (k : cls) -> derives k root && Hir.own_attribute k attr && k.origin = None) !all_classes in
+  let below (k : cls) = Class_consts.is_adapter k.cmod && (match const_owner k attr with Some o -> not (List.mem attr o.finals) && constant_known o attr | None -> false) in
+  let own = List.filter (fun (k : cls) -> derives k root && (Hir.own_attribute k attr || below k) && k.origin = None) !all_classes in
   let own = List.stable_sort (fun a b -> compare (Decl.depth a) (Decl.depth b)) own in
   List.iter (fun (k : cls) ->
       if has k = None && constant_known k attr then begin
-        if not (List.exists (fun (x : const) -> x.kname = attr) k.classvars || List.mem_assoc attr k.moved) then
+        if not (below k || List.exists (fun (x : const) -> x.kname = attr) k.classvars || List.mem_assoc attr k.moved) then
           error k.cloc "%s.%s, a constant of the class %s, is something else in %s: not supported" root.cname attr root.cname k.cname;
         let l = k.cloc in
         let args = { A.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
                      kw_defaults = []; kwarg = None; defaults = [] } in
         let mast = { A.fname = name; fargs = args; body = []; decorators = [ A.mk (A.Name "classmethod") l ]; returns = None; type_params = []; is_async = false } in
-        let value = expect_ty l ~target:ret (constant_value fs l k attr) in
+        let value = if not (below k) then constant_value fs l k attr
+          else
+            let own = constant_value fs l (Option.get (const_owner k attr)) attr in
+            if dyn_reads_as own.ty then asked_constant k attr own l else own in   (* (else Driver.Adapters lets none give it another) *)
+        let value = expect_ty l ~target:ret value in
         let m = { mname = name; mcls = k; msig = { params = []; ret }; mbody = [ mk_stmt (Return (Some value)) l ]; mloc = l; mdoc = None; mast;
                   mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
         (match Option.bind k.base (fun b -> find_method b name) with
@@ -2794,7 +2814,11 @@ and constant_getters fs classes =
             List.iter (fun (k : cls) ->
                 if List.exists (fun (m : meth) -> m.mname = Class_consts.getter attr (Decl.depth k)) k.methods then ignore (const_getter fs c.cloc k attr))
               (List.map generic_of (strict_ancestors c)))
-        (List.map (fun (k : const) -> k.kname) c.classvars @ List.map fst c.moved)) classes
+        (List.map (fun (k : const) -> k.kname) c.classvars @ List.map fst c.moved);
+      if Class_consts.is_adapter c.cmod then
+        List.iter (fun (o : cls) ->
+            List.iter (fun attr -> if not (List.mem attr o.finals) && (match const_owner c attr with Some k -> k == o | None -> false) then ignore (const_getter fs c.cloc o attr))
+              (List.map (fun (k : const) -> k.kname) o.classvars @ List.map fst o.moved)) (List.map generic_of (strict_ancestors c))) classes
 
 and check_attribute fs loc (base : A.expr) attr =
   match class_level_receiver fs base attr with
@@ -4463,7 +4487,10 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
         let looked_for = dynamic_now () || types_looked_for () in
         let x = check_expr fs ?expected:(match elt with Some TAny when looked_for -> None | _ -> Option.map (fun t -> TList t) elt) s in
         (* dynamic code's Any, all of it for *args: its values *)
-        let x = if x.ty = TAny && dynamic_now () && elt = Some TAny && !next >= npos then dyn_to s.loc ~target:(TList TAny) (dyn "builtin:list*1" TAny s.loc [ x ]) else x in
+        let x = match elt with
+          | Some t when x.ty = TAny && dynamic_now () && !next >= npos && (t = TAny || dyn_reads_as (TList t)) ->
+            dyn_to s.loc ~target:(TList t) (dyn "builtin:list*1" TAny s.loc [ x ])
+          | _ -> x in
         (* ... and a typed tuple's or list's, each made an Any: nothing keeps the tuple *)
         let boxed ts = List.exists (fun t -> t <> TAny) ts && List.for_all (fun t -> unboxable t = None && not (copied t)) ts in
         let x = match x.ty with
@@ -7823,6 +7850,8 @@ and type_value fs (e : A.expr) =
       if c.tparams <> [] then error loc "the generic class %s as a type object is not supported yet" n;
       mk (TypeRef (TClass c)) (TType (TClass c)) loc
     | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc
+    (* (a class that dynamic code was given: `from m import C` of a module loaded while the program runs) *)
+    | Some (GVar { vty = TAny; _ }) when dynamic_now () -> check_expr fs e
     | Some _ -> error loc "%s is not a type" n
     | None -> (
       let t = match n with

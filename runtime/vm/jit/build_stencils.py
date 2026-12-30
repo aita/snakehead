@@ -8,6 +8,9 @@ clang compiles stencils.cpp to assembly; here each function's blocks are parted 
 (the entry down to the jump to the next instruction, whose jump is dropped: the next instruction's
 code follows) and the rest, its cold part, which jit.inc puts after the whole function's hot code.
 Then the assembler makes an object, whose relocations are the holes.
+
+A program compiled to C++ that loads modules has the same header of the compiler's own (compiler/ocaml/src/driver/stencils.ml), so that its
+build needs no Python: a change here is one there. tests/loading_test.py compares them.
 """
 from __future__ import annotations
 

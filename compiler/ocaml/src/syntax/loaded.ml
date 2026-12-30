@@ -18,6 +18,17 @@
                                                           if isinstance(x, json.JSONDecodeError): (e is x) ...
                                                           else: raise
 
+   - a class that derives from something of such a module (docs/design/loading.md, 11) becomes a class of its own that derives
+     from nothing, of which the VM makes the class when the statement runs. Its methods take any object, and
+     super() is a function that finds what the class above has:
+
+       class Star(api.Shape):              -->    class _snk_own_Star:
+           def area(self):                            def area(self):
+               return super().area() * 2                  _snk_self = _snk_same(self)
+                                                          return _snk_above_call(_snk_class_Star, _snk_self, "area", (), {}) * 2
+                                                  _snk_class_Star = _snk_derive(_snk_own_Star, api.Shape, "Star", "")
+                                                  Star = _snk_class_Star
+
    - type parameters are left out: they mean nothing while the code runs.
 
    [own]: whether a module is compiled into the image: the package's own, and the standard modules whose names
@@ -66,16 +77,21 @@ let with_decorators (body : A.stmt list) =
 let helper = "_snakehead_load"
 let import_ = "_snk_import" and import_as = "_snk_import_as" and import_from = "_snk_import_from"
 
+let same = "_snk_same" and derive = "_snk_derive" and above = "_snk_above" and above_call = "_snk_above_call"
+let own_class c = Diag.own_class ^ c and made_class c = "_snk_class_" ^ c   (* (derived.inc knows the first) *)
+
 let name n loc = A.mk (A.Name n) loc
 let text s loc = A.mk (A.Constant (A.Str s)) loc
 let call f args loc = A.mk (A.Call (name f loc, args, [])) loc
 
+(* The name that a decorator or a base ends with *)
+let rec last (e : A.expr) = match e.desc with
+  | A.Name n | A.Attribute (_, n) -> n
+  | A.Call (f, _, _) | A.Subscript (f, _) -> last f
+  | _ -> ""
+
 (* The decorators and the bases that read a class body's hints *)
 let reads_hints (c : A.classdef) =
-  let rec last (e : A.expr) = match e.desc with
-    | A.Name n | A.Attribute (_, n) -> n
-    | A.Call (f, _, _) | A.Subscript (f, _) -> last f
-    | _ -> "" in
   List.exists (fun d -> last d = "dataclass") c.cdecorators || List.exists (fun b -> List.mem (last b) [ "NamedTuple"; "TypedDict"; "Protocol" ]) c.bases
 
 (* The names that the module binds by an import made when it runs, anywhere in it *)
@@ -98,6 +114,20 @@ let rec names_one names (e : A.expr) =
   match e.desc with
   | A.Name n -> Hashtbl.mem names n
   | _ -> List.exists (names_one names) (Ast_walk.children e)
+
+(* ... and the classes that derive from one of them, which are made then too *)
+let rec with_derived names (body : A.stmt list) =
+  let more = ref false in
+  let rec go (s : A.stmt) =
+    (match s.s with
+     | A.ClassDef c ->
+       if not (Hashtbl.mem names c.cname) && List.exists (names_one names) c.bases then (Hashtbl.replace names c.cname (); more := true);
+       List.iter go c.cbody
+     | A.FunctionDef { body; _ } -> List.iter go body
+     | _ -> ());
+    List.iter (List.iter go) (Ast_walk.blocks s) in
+  List.iter go body;
+  if !more then with_derived names body
 
 let tries = ref 0
 
@@ -132,7 +162,9 @@ let handlers ~scope names (hs : A.handler list) =
     incr tries;
     let caught = Printf.sprintf "_snk_caught%d" !tries in
     let at = first.hloc in
-    let st s = { A.s; sloc = at } in
+    (* (on the class's line, but a place of its own: Ast_walk.top_uses) *)
+  let after = { at with col = at.col + 1 } in
+  let st s = { A.s; sloc = after } in
     let rec tests = function
       | [] -> [ st (A.Raise (None, None)) ]
       | (h : A.handler) :: rest ->
@@ -148,11 +180,99 @@ let handlers ~scope names (hs : A.handler list) =
         | Some t -> [ { A.s = A.If (call "isinstance" [ name caught h.hloc; t ] h.hloc, body, tests rest); sloc = h.hloc } ] in
     known @ [ { A.htype = Some (name "BaseException" at); hname = Some caught; hbody = tests later; hloc = at } ]
 
+(* The class [c], whose base is made while the program runs: the class that is compiled, and what makes the class of it *)
+let derived (c : A.classdef) at =
+  let no what loc = Diag.error loc "class %s: %s is not supported yet in a class that derives from one of a module imported while the program runs" c.cname what in
+  (* (typing.Generic and abc.ABC mean nothing there) *)
+  let base = match List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases with
+    | [ b ] -> b
+    | _ :: b :: _ -> no "a second base" b.loc
+    | [] -> no "no other base" at in
+  let base = match base.desc with A.Subscript (b, _) -> b | _ -> base in
+  List.iter (fun (k : A.keyword) -> if not (k.arg = Some "metaclass" && last k.value = "ABCMeta") then no "a keyword beside the base" k.value.loc) c.keywords;
+  List.iter (fun d -> if last d = "dataclass" then no "@dataclass" d.loc) c.cdecorators;
+  let cls loc = name (made_class c.cname) loc in
+  let abstract = ref [] in
+  (* (its private names by its own name, before it gets another) *)
+  let c = match (Mangle.module_ { A.body = [ { A.s = A.ClassDef { c with bases = []; keywords = []; cdecorators = [] }; sloc = at } ] }).body with
+    | [ { s = A.ClassDef m; _ } ] -> { c with cbody = m.cbody }
+    | _ -> c in
+  let method_ (f : A.funcdef) (s : A.stmt) =
+    let has d = List.exists (fun x -> last x = d) f.decorators in
+    if has "abstractmethod" then abstract := f.fname :: !abstract;
+    let f = { f with decorators = List.filter (fun x -> not (List.mem (last x) [ "abstractmethod"; "override"; "final" ])) f.decorators } in
+    let a = f.fargs in
+    let kind = if f.fname = "__new__" then no "__new__" s.sloc else if has "staticmethod" then `Static
+      else if has "classmethod" || List.mem f.fname [ "__init_subclass__"; "__class_getitem__" ] then `Class else `Object in
+    if has "cached_property" then no "@cached_property" s.sloc;
+    (* (self and cls are the names that the compiler knows) *)
+    let known = if kind = `Class then "cls" else "self" and mine = "_snk_self" in
+    let first, fargs = match kind, a with
+      | `Static, _ -> (None, a)
+      | _, { posonlyargs = p :: rest; args; _ } -> (Some p.name, { a with posonlyargs = []; args = { p with name = known } :: rest @ args })
+      | _, { args = p :: rest; _ } -> (Some p.name, { a with args = { p with name = known } :: rest })
+      | _ -> no "a method whose object has no parameter of its own" s.sloc in
+    let object_ body = match first with
+      | None -> body
+      | Some p ->
+        let to_ from into (e : A.expr) = match e.desc with A.Name n when n = from -> { e with desc = A.Name into } | _ -> e in
+        let has (a : A.arguments) = List.exists (fun (x : A.arg) -> x.name = p) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+        (* (a function in it with a parameter of the name: its own) *)
+        let rename (e : A.expr) = match e.desc with
+          | A.Lambda (a, b) when has a -> { e with desc = A.Lambda (a, Ctxmgr.map_expr (to_ mine p) b) }
+          | _ -> to_ p mine e in
+        let rec back (s : A.stmt) = match s.s with
+          | A.FunctionDef g when has g.fargs -> { s with s = A.FunctionDef { g with body = List.map (Ctxmgr.map_stmt (to_ mine p)) g.body } }
+          | A.FunctionDef g -> { s with s = A.FunctionDef { g with body = List.map back g.body } }
+          | A.ClassDef k -> { s with s = A.ClassDef { k with cbody = List.map back k.cbody } }
+          | _ -> Ast_walk.map_blocks (List.map back) s in
+        List.map (fun s -> back (Ctxmgr.map_stmt rename s)) body in
+    let expr (e : A.expr) = match e.desc with
+      | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, args, []); _ }, n) when List.length args <> 1 -> (
+          match kind, first with
+          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ cls e.loc; name self e.loc; text n e.loc ], [])) e.loc
+          | _ -> no "super() in a static or a class method" e.loc)
+      (* (the attribute was made before the call it is in) *)
+      | A.Call ({ desc = A.Call ({ desc = A.Name f; _ }, [ c; self; n ], []); _ }, args, kws) when f = above ->
+        let keys = List.map (fun (k : A.keyword) -> Option.map (fun n -> text n k.kloc) k.arg) kws and values = List.map (fun (k : A.keyword) -> k.value) kws in
+        A.mk (A.Call (name above_call e.loc, [ c; self; n; A.mk (A.Tuple args) e.loc; A.mk (A.Dict (keys, values)) e.loc ], [])) e.loc
+      | A.Name "__class__" -> cls e.loc
+      | _ -> e in
+    let plain (e : A.expr) = match e.desc with A.Call ({ desc = A.Name "super"; _ }, _, _) -> no "super() without an attribute" e.loc | _ -> e in
+    let rec inner (s : A.stmt) = match s.s with
+      | A.ClassDef _ ->
+        ignore (Ctxmgr.map_stmt (fun e -> if e.desc = A.Name "super" then no "a class with super() inside a method" s.sloc else e) s)
+      | A.FunctionDef g -> List.iter inner g.body
+      | _ -> List.iter (List.iter inner) (Ast_walk.blocks s) in
+    List.iter inner f.body;
+    let body = List.map (fun s -> Ctxmgr.map_stmt plain (Ctxmgr.map_stmt expr s)) f.body in
+    let body = object_ body in
+    let at = match f.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> s.sloc in
+    let bind = match first with
+      | None -> []
+      | Some _ -> [ { A.s = A.Assign ([ name mine at ], if kind = `Class then cls at else call same [ name known at ] at); sloc = at } ] in
+    { s with s = A.FunctionDef { f with fargs; body = bind @ body } } in
+  let slots (s : A.stmt) = match s.s with
+    | A.Assign ([ { desc = A.Name "__slots__"; _ } ], _) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, _, _) -> true
+    | _ -> false in
+  let cbody = List.map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> method_ f s | _ -> s) (List.filter (fun s -> not (slots s)) c.cbody) in
+  let cbody = if cbody = [] then [ { A.s = A.Pass; sloc = at } ] else cbody in
+  (* (on the class's line, but a place of its own: Ast_walk.top_uses) *)
+  let after = { at with col = at.col + 1 } in
+  let st s = { A.s; sloc = after } in
+  let made = call derive [ name (own_class c.cname) at; base; text c.cname at; text (String.concat " " (List.rev !abstract)) at ] at in
+  let decorated = List.fold_right (fun (d : A.expr) x -> if last d = "final" then x else A.mk (A.Call (d, [ x ], [])) d.loc) c.cdecorators (cls at) in
+  [ { A.s = A.ClassDef { cname = own_class c.cname; bases = []; keywords = []; cbody; cdecorators = []; ctype_params = [] }; sloc = at };
+    st (A.Assign ([ name (made_class c.cname) at ], made));
+    st (A.Assign ([ name c.cname at ], decorated)) ]
+
 (* [standard]: whether a name is a module of the standard library that Snakehead has; [given]: one that the program gives (Given_std) *)
 let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : string -> bool) ~(absolute : A.stmt -> string option -> int -> string) (m : A.module_) : A.module_ =
   let m : A.module_ = { A.body = with_decorators m.body } in
   let used = ref false in
   let names = imported ~own ~absolute m.body in
+  with_derived names m.body;
+  let derives = ref false in
   let scope = ref m.body in
   let within body f = let outer = !scope in scope := body; Fun.protect ~finally:(fun () -> scope := outer) f in
   let outside at m =
@@ -173,10 +293,9 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
     | A.FunctionDef f ->
       [ { s with s = A.FunctionDef { f with type_params = []; fargs = arguments f.fargs; returns = None; body = within f.body (fun () -> block ~fields:false f.body) } } ]
     | A.ClassDef c ->
-      List.iter (fun (b : A.expr) ->
-          if names_one names b then
-            Diag.error b.loc "class %s: its base is of a module that is imported while the program runs, and a class of a loaded module derives only from its own and the built-in exceptions" c.cname) c.bases;
-      [ { s with s = A.ClassDef { c with ctype_params = []; cbody = block ~fields:(reads_hints c) c.cbody } } ]
+      let c = { c with ctype_params = []; cbody = block ~fields:(reads_hints c) c.cbody } in
+      if List.exists (names_one names) c.bases then (used := true; derives := true; derived c at)
+      else [ { s with s = A.ClassDef c } ]
     | A.AnnAssign (t, a, v, simple) when fields ->
       let class_var = (match a.desc with
           | A.Subscript ({ desc = A.Name "ClassVar" | A.Attribute (_, "ClassVar"); _ }, _) | A.Name "ClassVar" -> true
@@ -209,4 +328,5 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
     | _ -> [ Ast_walk.map_blocks (block ~fields:false) s ] in
   let body = List.concat_map (stmt ~fields:false) m.body in
   if not !used then { A.body }
-  else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body [ import_from; import_as; import_ ] }
+  else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body
+             ((if !derives then [ same; above; above_call; derive ] else []) @ [ import_from; import_as; import_ ]) }

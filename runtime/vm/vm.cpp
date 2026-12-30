@@ -1052,6 +1052,7 @@ struct VClass {
     // descriptor
     bool host_based = false;
     const VClass* base_vc = nullptr;   // its base, where that is a script class
+    struct Derived* derived = nullptr;   // of a loaded module's class that derives from the program's (derived.inc)
 };
 
 // Its __name__: B of a class A.B, defined inside another
@@ -2459,6 +2460,15 @@ bool foreign_to_typed(Word fn);
 // importlib.import_module and what stands for a module (loading.inc)
 Word import_module(const std::string& name, bool first);
 Word import_from(const std::string& module, const std::string& name);
+// The classes of a loaded module that derive from the program's (derived.inc)
+const VClass* derived_class(const Descriptor* d);
+void derivable_classes(const str& module, const str& facts, Word get);
+Word derive_class(Word own, Word base, const std::string& name, const std::string& abstract);
+Word above_get(Word cls, Word self, const std::string& name);
+Word above_call(Word cls, Word self, const std::string& name, Word args, Word kws);
+Word over_member(Object* self, std::string_view name);
+Word over_value(Object* self, std::string_view name, Word value);
+std::string plain_object_text(Object* o);
 Object* search_path();
 const Image* image_giving(std::string_view module);
 #if SNAKEHEAD_VM_BORDER
@@ -3025,6 +3035,14 @@ constexpr NativeEntry native_table[] = {
 #else
     {"import.provide", NV(x) provide_module(as_str(a[0]), as_str(a[1]), a[2], a[3]); *r = wp(nullptr); NE},
 #endif
+    {"import.derivable", NV(x) derivable_classes(as_str(a[0]), as_str(a[1]), a[2]); *r = wp(nullptr); NE},
+    {"import.derive", NV(x) *r = derive_class(a[0], a[1], as_str(a[2]).text(), as_str(a[3]).text()); NE},
+    {"import.above", NV(x) *r = above_get(a[0], a[1], as_str(a[2]).text()); NE},
+    {"import.above_call", NV(x) *r = above_call(a[0], a[1], as_str(a[2]).text(), a[3], a[4]); NE},
+    {"import.over", NV(x) *r = over_member(a[0].p, as_str(a[1]).view()); NE},
+    {"import.over_value", NV(x) *r = over_value(a[0].p, as_str(a[1]).view(), a[2]); NE},
+    {"import.plain_repr", NV(x) *r = of_str(str(std::string_view(plain_object_text(a[0].p)))); NE},
+    {"import.same", NV(x) *r = a[0]; NE},
     {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
@@ -3847,6 +3865,10 @@ std::string exc_own_text(BaseException* e, bool to_str)
             return snakehead::raised() ? std::string() : as_str(w).text();
         }
     }
+#if SNAKEHEAD_VM_LOADING
+    if (derived_class(descriptor_of(e)) != nullptr)   // (its own is dynamic code: derive_class registered it)
+        return (to_str ? snakehead::exception_own_str(e) : snakehead::exception_own_repr(e)).text();
+#endif
 #if SNAKEHEAD_VM_BORDER
     if (foreign_class(descriptor_of(e)))   // (compiled to C++)
         return (to_str ? snakehead::exception_own_str(e) : snakehead::exception_own_repr(e)).text();
@@ -9738,6 +9760,7 @@ snakehead::Any function(const char* name)
 #if SNAKEHEAD_VM_LOADING
 namespace {
 #include "loading.inc"
+#include "derived.inc"
 }  // namespace
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #if SNAKEHEAD_VM_BORDER
@@ -9747,6 +9770,27 @@ snakehead::Any import_module(const str& name)
     const Entered entered;
     const Word m = vm::import_module(name.text(), false);
     return raised() ? snakehead::Any() : over(m);
+}
+void derivable(const str& module, const str& facts, const Any& get) { derivable_facts(module, facts, get); }
+Any over_of(const Any& self, const str& name)
+{
+    Object* const o = self.object();
+    if (derived_of(o) == nullptr)
+        return Any();
+    const Entered entered;
+    const Word f = over_member(o, name.view());
+    return raised() || any_kind(f) == A_NONE ? Any() : over(f);
+}
+Any over_value_of(const Any& self, const str& name, const Any& value)
+{
+    Object* const o = self.object();
+    if (derived_of(o) == nullptr)
+        return value;
+    const Entered entered;
+    Word missing;
+    missing.u = UNBOUND;
+    const Word x = over_value(o, name.view(), missing);
+    return raised() ? Any() : x.u == UNBOUND ? value : over(x);
 }
 }  // namespace border
 #endif
@@ -9791,6 +9835,10 @@ namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
 void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
+void derivable(const str& module, const str& facts, const Any& get) { vm::border::derivable(module, facts, get); }
+Any over(const Any& self, const str& name) { return vm::border::over_of(self, name); }
+Any over_value(const Any& self, const str& name, const Any& value) { return vm::border::over_value_of(self, name, value); }
+str plain_repr(const Any& self) { return str(std::string_view(vm::plain_object_text(self.object()))); }
 void standard(const str& names, const str& refused)
 {
     static std::string kept[2];

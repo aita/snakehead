@@ -1905,6 +1905,9 @@ Any blank_object()
     else
         return Any();
 }
+// What makes one, of a class that a loaded module's may derive from (Driver.Adapters)
+bool register_blank(const Descriptor* type, Any (*blank)());
+Any blank_registered(const Descriptor* type);   // (None: of another class)
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".

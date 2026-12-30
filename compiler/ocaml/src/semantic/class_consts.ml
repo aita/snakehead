@@ -218,6 +218,12 @@ let getter_of n =
 (* Whether two classes of the program bind [n], one of them below some class. *)
 let open_ended = ref false   (* the REPL: a later chunk may add a class *)
 
+(* The modules of the classes below the program's that a module loaded while it runs derives from (Driver.Adapters), and the
+   classes that have one there, by C++ module and name: such a class may be given any constant later. Lifetime: one program *)
+let adapter_prefix = "_snakehead_sub"
+let is_adapter md = String.starts_with ~prefix:adapter_prefix md
+let adapted : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+
 let maybe_overridden n =
   !open_ended
   || match Hashtbl.find_opt binders n with

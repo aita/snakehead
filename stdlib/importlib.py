@@ -33,6 +33,12 @@ def _provide(name: str, names: str, get: Any, set: Any, /) -> None: ...
 def _standard(names: str, refused: str, /) -> None: ...
 
 
+# The classes that a loaded module may derive from: a module's name, what each class has (Driver.Adapters), and a function that gives by its
+# name the class below it that stands for those to come
+@cpp("snakehead::loading::derivable", raises=False, allocates="keeps the names")
+def _derivable(module: str, facts: str, get: Any, /) -> None: ...
+
+
 # The first thing since the last call that CPython does and Snakehead refused, by the message of the exception it raised
 # then; "" where there was none. For the runner of `snakehead test` (Driver.Tests).
 @cpp("snakehead::loading::refused", raises=False, allocates="a str")

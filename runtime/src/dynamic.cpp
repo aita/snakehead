@@ -10864,6 +10864,23 @@ dict<str, Any> to_dict_read(const Any& a) { return strs_dict(a, false); }
 
 namespace snakehead::dyn {
 
+static std::vector<std::pair<const Descriptor*, Any (*)()>>& blanks()
+{
+    static std::vector<std::pair<const Descriptor*, Any (*)()>> all;
+    return all;
+}
+bool register_blank(const Descriptor* type, Any (*blank)())
+{
+    blanks().emplace_back(type, blank);
+    return true;
+}
+Any blank_registered(const Descriptor* type)
+{
+    for (const auto& [t, blank] : blanks())
+        if (t == type)
+            return blank();
+    return Any();
+}
 static PickledClass* pickled_classes = nullptr;
 bool register_pickled(PickledClass* c)
 {

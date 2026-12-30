@@ -220,15 +220,16 @@ let find_in dirs pyname =
 
 (* A module that the compiler writes for the program, its name and its path for [given]: what a program that loads
    modules gives them (Driver.Exports) *)
-let made_module : (string * string) option ref = ref None
+let made_modules : (string * string) list ref = ref []
+
+let made (u : unit_) = List.mem_assoc u.pyname !made_modules
 
 (* The file of a module: in the first directory of the search path that has it. For an
    unshadowable name the standard modules' directory comes first. *)
 let find_file st pyname =
-  match Hashtbl.find_opt Enum_twins.made pyname, !made_module with
-  | Some (path, _), _ -> Some (path, false)
-  | None, Some (name, path) when name = pyname -> Some (path, false)
-  | None, _ ->
+  match Hashtbl.find_opt Enum_twins.made pyname, List.assoc_opt pyname !made_modules with
+  | Some (path, _), _ | None, Some path -> Some (path, false)
+  | None, None ->
   let first = List.hd (String.split_on_char '.' pyname) in
   let dirs = search_path st in
   let dirs = match Lazy.force Stdmods.dir with
@@ -1036,7 +1037,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
-      Dynamic.note_bases ~dynamic ast.body;
+      Dynamic.adapters := Class_consts.is_adapter u.pyname;
+      if not !Dynamic.adapters then Dynamic.note_bases ~dynamic ast.body;
       Whose.note ast.body;
       let ast =
         if dynamic then begin
@@ -1422,8 +1424,6 @@ and imports_name (v : unit_) x =
 (* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
    definition, or a name its imports bind that it re-exports. [through]: one that it does not, too, for the module that gives
    the program's names to those it loads ([made]): `app.Item` is there in CPython whoever defines Item. *)
-and made (u : unit_) = match !made_module with Some (name, _) -> u.pyname = name | None -> false
-
 and resolve ?(through = false) (v : unit_) x =
   if Hashtbl.mem v.defs x then Some (Def (v.pyname, x))
   else if hidden v x && not through then None

@@ -10,6 +10,9 @@ running it, and writes two files into DIR:
 - system_natives.cpp: `snakehead_vm_system_natives`, a native per function ("sys:NAME") and the few
   operations of cdata that stdlib/ uses with them ("sys:$NAME").
 
+A program compiled to C++ that loads modules has the same two files of the compiler's own (compiler/ocaml/src/driver/vm_system.ml), so
+that its build needs no Python; tests/loading_test.py compares them.
+
 The cdef of that file has only the types this reads: int64_t and pointers.
 """
 from __future__ import annotations
@@ -20,69 +23,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
-NATIVES = """// written by runtime/vm/system.py from stdlib/snakehead_system_build.py: do not edit
-#if defined(SNAKEHEAD_VM_MODULES)
-#include <cstdint>
-#include <string_view>
-import snakehead;
-#else
-#include "snakehead/snakehead.hpp"
-#endif
-#include "VMDIR/vm_host.hpp"
-
-using namespace snakehead;
-using vm::host::int_of_word;
-using vm::host::pointer_from_word;
-using vm::host::to_word;
-
-extern "C" {
-%s
-}
-
-namespace {
-constinit const ffi::CType file_type{"sys_file", ffi::CKind::record, 0, nullptr, -1, nullptr};
-constinit const ffi::CType file_pointer{"sys_file *", ffi::CKind::pointer, sizeof(void*), &file_type, -1, nullptr};
-
-std::uint64_t int_arg(std::uint64_t w)
-{
-    const Int v = int_of_word(w);
-    if (!ffi::in_range<std::int64_t>(v))
-        raise_kind(FaultKind::OverflowError, "int too big to convert");
-    return static_cast<std::uint64_t>(v.low_bits());
-}
-std::uint64_t pointer_arg(std::uint64_t w)
-{
-    return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(pointer_from_word<ffi::CData*>(w)->data));
-}
-void* pointer_of(std::uint64_t v) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(v)); }
-}  // namespace
-
-extern const vm::host::Entry snakehead_vm_system_natives[] = {
-%s
-    {"sys:$of_bytes", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(ffi::of_bytes(bytes::of_object(pointer_from_word<BytesObject*>(a[0])))); }},
-    {"sys:$buffer", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(ffi::buffer(pointer_from_word<ffi::CData*>(a[0]), int_of_word(a[1]))); }},
-    {"sys:$buffer_bytes", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(static_cast<const Object*>(ffi::buffer_bytes(pointer_from_word<ffi::Buffer*>(a[0])).object_or_empty())); }},
-    {"sys:$fill", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {   // (into a bytearray, from C's memory)
-        ffi::memmove(bytearray::of_object(pointer_from_word<ByteArrayObject*>(a[0])), pointer_from_word<ffi::CData*>(a[1]), int_of_word(a[2])); *r = 0; }},
-    {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
-    {"sys:$platform", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(sys_platform()); }},
-    {"sys:$program_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(program_file(str::of_object(pointer_from_word<StrObject*>(a[0])))); }},
-    {"sys:$write_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(write_output(int_of_word(a[0]), bytes::of_object(pointer_from_word<BytesObject*>(a[1])))); }},
-    {"sys:$flush_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(flush_output(int_of_word(a[0]))); }},
-    {"sys:$output_lines", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { output_lines(int_of_word(a[0]), a[1] != 0); *r = 0; }},
-    {"sys:$open_kept_output", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(open_kept_output()); }},
-    {"sys:$close_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { close_kept_output(int_of_word(a[0])); *r = 0; }},
-    {"sys:$take_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(take_kept_output(int_of_word(a[0]))); }},
-    {"sys:$push_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { push_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
-    {"sys:$pop_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { pop_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
-    {nullptr, nullptr},
-};
-"""
+NATIVES = (ROOT / "runtime" / "vm" / "system_natives.cpp.in").read_text(encoding="utf-8")
 
 # The functions that never wait for anything: where the program has threads, no other one gets a turn during them
 SHORT = {"sys_strerror", "sys_is_windows", "sys_no_children", "sys_utf8_whole", "sys_open_flag", "sys_errno", "sys_stat_field", "sys_pid", "sys_environ",
@@ -144,7 +85,8 @@ def write(where: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
     for path, text in ((unit, "/* written by runtime/vm/system.py from stdlib/snakehead_system_build.py: do not edit */\n"
                               "#define _GNU_SOURCE 1\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n"
                               + source + "\n" + "\n".join(wrappers) + "\n"),
-                       (natives, NATIVES.replace("VMDIR", (ROOT / "runtime" / "vm").as_posix()) % ("\n".join(prototypes), "\n".join(entries)))):
+                       (natives, NATIVES.replace("VMDIR", (ROOT / "runtime" / "vm").as_posix()).replace("\nPROTOTYPES\n", "\n" + "\n".join(prototypes) + "\n")
+                                .replace("\nENTRIES\n", "\n" + "\n".join(entries) + "\n"))):
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             path.write_text(text, encoding="utf-8")
     return unit, natives

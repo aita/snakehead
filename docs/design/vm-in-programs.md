@@ -89,7 +89,7 @@ not see. In a program that loads modules (`Front.loads`):
 | what running a function value or such an operation may change (Touches), its level, what escapes into it, whether it allocates | everything already, with modules or without |
 | the types of parameters, fields and results; `None` where the type has none | holds: what comes in is converted, or is a TypeError (`dyn::to_...`), before typed code sees it |
 | the range of an int | holds: a range comes from a function's own code, never from its callers |
-| which classes derive from a class, and what they override | holds: a loaded class derives from none of the program's |
+| which classes derive from a class, and what they override | holds: a loaded class derives from the one below the program's that is there for it (loading.md, section 11) |
 | that nobody sets a module's variable | holds: one that a loaded module can set has a function in its module that sets it (loading.md, section 9) |
 | which function is recursive, and so counts its depth | holds: a function that a module may call is a value in the made module, and what the VM pushes is counted |
 | what a function does with a list it is given (Given) | holds: a call of a function value counts as code that sees the list |
@@ -113,8 +113,7 @@ take them for the VM's without a test. In a VM with a border these three test th
 **A list that typed code holds.** A module of the standard library compiled with hints may hold a list while it crosses; its instructions are the
 same three. A list that is lent (`dyn::lend`) has another type in its header and does not cross yet.
 
-A loaded class derives from none of the program's yet: `snakehead vm --module` says so. (Decided for the first version: from an exception alone. That
-is not built either: an object of such a class would need the C++ struct of its base, whose fields typed code reads.)
+**A loaded class that derives from the program's** is of [loading.md](loading.md), section 11: its objects are C++'s, of a class that the compiler wrote below the program's.
 
 ### The rest
 
@@ -321,6 +320,6 @@ cells over the whole corpus before D.
 
 ## 7. Decided, and open
 
-1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Not built: section 3.)
+1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Built for 0.5, of all classes: loading.md, section 11.)
 2. A program with `threading` that loads modules is refused in 0.4, by an error that says so.
 3. `shvm` takes either collector, by `--gc`; the incremental one is the default on a PC (decided, 2026-12-25: the mini collector's pauses are too long), mini a board's.

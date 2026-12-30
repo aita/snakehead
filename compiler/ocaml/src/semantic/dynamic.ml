@@ -1987,6 +1987,9 @@ let own_namespace = ref false
 let computed_std = ref false
 let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
+(* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
+   object of theirs is given are none that typed code asks for *)
+let adapters = ref false
 let note_stores ~std (body : A.stmt list) =
   let at = ref None in
   let store n =
@@ -2457,7 +2460,7 @@ let built_in_values ~std ~known (body : A.stmt list) =
 let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
-  note_stores ~std:(Stdmods.in_dir p) m.body;
+  if not !adapters then note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
   let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args body))))))))))))) in

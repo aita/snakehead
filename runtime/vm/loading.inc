@@ -195,6 +195,7 @@ const Image* image_giving(std::string_view module)
     return any_kind(get) == A_OBJ && get.p->type == &fn_class_gctype() ? static_cast<const FnObj*>(get.p)->fn->image : nullptr;
 }
 
+void note_given_class(Word x);   // (derived.inc)
 // The value of `name` in a module that dynamic code gives
 Word given(const ModuleEntry* m, std::string_view name)
 {
@@ -247,8 +248,10 @@ bool module_getattr(Word w, std::string_view name, Word* out)
         case 6: case 10: *out = given(m, name); return true;
         case 7:
             if (m->got[n->at].u == UNBOUND)
-                if (const Word x = given(m, name); !raised())
+                if (const Word x = given(m, name); !raised()) {
+                    note_given_class(x);
                     m->got[n->at] = x;
+                }
             *out = m->got[n->at];
             return true;
         case 8:
@@ -351,6 +354,7 @@ Object* search_path()
 }
 
 #if SNAKEHEAD_VM_OWN_ROOTS
+void trace_derivables(Tracer& t) noexcept;   // (derived.inc)
 // What this file holds outside the heap: the modules' objects and sys.path (the mini collector scans the C heap)
 void trace_modules(Tracer& t) noexcept
 {
@@ -367,6 +371,7 @@ void trace_modules(Tracer& t) noexcept
             mark_raw(t, w);
     }
     mark_raw(t, search_path_slot());
+    trace_derivables(t);
 }
 #endif
 

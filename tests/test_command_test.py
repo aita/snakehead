@@ -50,9 +50,7 @@ REFUSED = {
            "test_method": "a dict[str, int] read by dynamic code is not supported yet",
            "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
     "native": {**BOTH,
-               "test_setmethod": "setting the attribute 'total' of the class",
-               "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
-               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++"},
+               "test_setmethod": "setting the attribute 'total' of the class"},
 }
 
 # (its verdicts, one a line: the name, then a failure's report, its frames without the harness's and the carets)

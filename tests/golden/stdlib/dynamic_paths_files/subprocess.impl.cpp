@@ -1607,20 +1607,20 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const py::
 
 namespace snk::subprocess {
 
-// L77: def _snk_on_this_system() -> None:
+// L78: def _snk_on_this_system() -> None:
 // What an import of the module runs (Syntax.Implicit_import.some_systems).
 void _snk_on_this_system()
 {
     SNK_LIB_FRAME(void);
 
     Int missing = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_no_children_));
-            SNK_CHECK(79);
+            SNK_CHECK(80);
     if (missing != 0) {
-        // L81: raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else
+        // L82: raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else
         //         'WebAssembly'} yet")
         SNK_RAISE(py::exception_with<ImportError>(
                 py::box(py::format("subprocess is not supported on ",
-                missing == 1 ? "Windows" : "WebAssembly", " yet"))), 81);
+                missing == 1 ? "Windows" : "WebAssembly", " yet"))), 82);
     }
 }
 

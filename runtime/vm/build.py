@@ -52,7 +52,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "threads.inc", HERE / "verify.hpp"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "derived.inc", HERE / "threads.inc", HERE / "verify.hpp"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 

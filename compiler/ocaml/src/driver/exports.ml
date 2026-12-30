@@ -102,28 +102,85 @@ let with_import (tree : A.module_) =
   let own = List.map (fun (s : A.stmt) -> { s with sloc = loc }) (Syntax.Parse.module_ ("import " ^ name ^ "\n")).body in
   ({ body = first @ own @ rest } : A.module_)
 
-(* The program of [file] with the module [name] of the text [own], which its first module imports before all others *)
+(* Classes of the standard library that a loaded module may derive from, beside the exceptions: those that programs derive from. (Each more makes
+   every call of its methods one that asks, and the image longer to compile.) *)
+let derived_from = [
+  ("argparse", [ "Action"; "ArgumentParser"; "HelpFormatter"; "RawDescriptionHelpFormatter"; "RawTextHelpFormatter"; "ArgumentDefaultsHelpFormatter"; "Namespace" ]);
+  ("calendar", [ "Calendar"; "TextCalendar"; "HTMLCalendar" ]); ("configparser", [ "RawConfigParser"; "ConfigParser"; "Interpolation"; "BasicInterpolation" ]);
+  ("contextlib", [ "ContextDecorator" ]); ("csv", [ "Dialect"; "excel"; "DictReader"; "DictWriter" ]); ("datetime", [ "date"; "datetime"; "time"; "timedelta"; "tzinfo" ]);
+  ("html.parser", [ "HTMLParser" ]); ("io", [ "StringIO"; "BytesIO"; "IOBase"; "RawIOBase"; "TextIOBase" ]);
+  ("json.encoder", [ "JSONEncoder" ]); ("json.decoder", [ "JSONDecoder" ]);
+  ("logging", [ "Handler"; "StreamHandler"; "FileHandler"; "Formatter"; "Filter"; "Logger"; "LoggerAdapter" ]);
+  ("random", [ "Random" ]); ("shlex", [ "shlex" ]); ("struct", [ "Struct" ]); ("xml.etree.ElementTree", [ "Element"; "TreeBuilder" ]) ]
+
+(* The classes that a loaded module may ask for, each with the module that defines it: of the standard modules [library], and of the program's *)
+let classes library =
+  let found = ref [] and library = List.filter (fun m -> not (List.mem m Syntax.Loaded.compiled || m = "http")) library in   (* (a loaded module has those itself) *)
+  (* (one of a package's may define what the package has: csv._core) *)
+  let within python m = python = m || String.starts_with ~prefix:(m ^ "._") python in
+  let add python (c : cls) = found := (python, c) :: !found in
+  let taken python (c : cls) = Hir.subclass c Semantic.Exceptions.base_exc || List.mem c.cname (List.concat_map (fun (m, cs) -> if within python m then cs else []) derived_from) in
+  Hashtbl.iter (fun cmod python ->
+      if List.exists (within python) library then
+        Option.iter (Hashtbl.iter (fun n g -> match g with
+            | Semantic.Context.GClass c when c.cmod = cmod && c.cname = n && not (String.starts_with ~prefix:"_" n) && taken python c -> add python c
+            | _ -> ())) (Hashtbl.find_opt Semantic.Context.pctx.module_globals cmod)) mod_pynames;
+  List.iter (fun (e : Front.export) ->
+      if e.shown && not (Semantic.Enum_twins.is_twin e.of_module) then
+        List.iter (fun (_, (t : Front.export_target), _) -> match t with
+            | Defined (m, x) -> (
+              match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x), Hashtbl.find_opt mod_pynames m with
+              | Some (Semantic.Context.GClass c), Some python when c.cmod = m && not (Semantic.Stdmods.is_std_module m) -> add python c
+              | _ -> ())
+            | _ -> ()) e.binds) !Front.exports;
+  List.sort_uniq (fun (p, (a : cls)) (q, (b : cls)) -> compare (p, a.cname) (q, b.cname)) !found
+
+(* [load] with the classes below those of [cs] (Adapters), whose modules it is given and what says of them (importlib._derivable). What the
+   compiler does not take of one is left out, and the program is loaded again *)
+let with_adapters cs load =
+  Hashtbl.reset Semantic.Class_consts.adapted;
+  let rec go again ms =
+    List.iter (fun (python, (c : cls)) ->
+        if List.exists (fun (m : Adapters.made) -> m.python = python && List.mem c.cname m.classes) ms then Hashtbl.replace Semantic.Class_consts.adapted (c.cmod, c.cname) ()) cs;
+    if Sys.getenv_opt "SNAKEHEAD_SHOW_ADAPTERS" = Some "all" then List.iter (fun (m : Adapters.made) -> Printf.eprintf "-- %s\n%s-- facts\n%s%!" m.path m.text m.facts) ms;
+    match load ms with
+    | p -> p
+    | exception (Syntax.Diag.Error (l, why) as e) -> (
+      match if again > 0 then Adapters.without ms !Syntax.Diag.file l.line why else None with
+      | Some ms -> go (again - 1) ms
+      | None -> raise e) in
+  (* (worked out while the program that they are of is there) *)
+  go 200 (Adapters.modules cs)
+
+(* The program of [file] with the module [name] of the text that [own] gives, which its first module imports before all others *)
 let with_made ~project ~view file own =
   let root, _, _, _, _, _ = Front.root_of file in
   let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
     | Some made -> made
     | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
-  let tree = with_import tree and own_tree = Syntax.Parse.module_ own in
-  fun () ->
+  let tree = with_import tree in
+  fun (adapters : Adapters.made list) ->
+    let made = (name, path, own adapters) :: List.map (fun (m : Adapters.made) -> (m.name, m.path, m.text)) adapters in
+    let trees = List.map (fun (_, path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
     let before = !Front.given in
     Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
-    Front.given := (fun f -> if f = root then Some (source, tree) else if f = path then Some (own, own_tree) else before f);
-    Front.made_module := Some (name, path);
-    Syntax.Diag.warning_view := (fun w -> if w.wfile = path || Filename.basename w.wfile = name ^ ".py" then None else view w);
-    Fun.protect ~finally:(fun () -> Front.made_module := None; Syntax.Diag.warning_view := view) @@ fun () ->
+    Front.given := (fun f -> if f = root then Some (source, tree) else match List.assoc_opt f trees with Some m -> Some m | None -> before f);
+    Front.made_modules := List.map (fun (name, path, _) -> (name, path)) made;
+    Syntax.Diag.warning_view := (fun w -> if List.exists (fun (n, p, _) -> w.wfile = p || Filename.basename w.wfile = n ^ ".py") made then None else view w);
+    Fun.protect ~finally:(fun () -> Front.made_modules := []; Syntax.Diag.warning_view := view) @@ fun () ->
     Front.load_program ~project file
 
 (* The program of [file] as it is, to see whether it loads modules and what it would give them; one that is loaded again warns then *)
 let first_load ~project ~view file =
   check_refused project;
+  Hashtbl.reset Semantic.Class_consts.adapted;
   Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
   Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
   Front.load_program ~project file
+
+let derivable = function
+  | [] -> ""
+  | adapters -> "\n\nfrom importlib import _derivable\n" ^ Adapters.given adapters
 
 (* The program of [file]; one that loads modules, with that module *)
 let load ~project file =
@@ -136,9 +193,11 @@ let load ~project file =
     let shares = !Front.shares in
     Settable.loading @@ fun chosen ->
     let names, refused = beside project in
-    with_made ~project ~view file
-      (text chosen ^ Semantic.Given_std.text shares
-       ^ Printf.sprintf "\n\nfrom importlib import _standard\n_standard(%S, %S)\n" (String.concat " " names) (String.concat " " refused))
+    let own = text chosen ^ Semantic.Given_std.text shares
+              ^ Printf.sprintf "\n\nfrom importlib import _standard\n_standard(%S, %S)\n" (String.concat " " names) (String.concat " " refused) in
+    let cs = classes shares in
+    let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
+    fun () -> with_adapters cs load
   end
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
@@ -150,8 +209,12 @@ let load_vm ~project file =
   else
     let shares = !Front.shares in
     Settable.loading @@ fun chosen ->
-    let again = if shares = [] then (fun () -> Front.load_program ~project file)
-      else with_made ~project ~view file ("# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.text shares) in
+    let cs = classes shares in
+    let again = if shares = [] && cs = [] then (fun () -> Front.load_program ~project file)
+      else
+        let own = "# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.text shares in
+        let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
+        fun () -> with_adapters cs load in
     fun () ->
     let p = again () in
     (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)

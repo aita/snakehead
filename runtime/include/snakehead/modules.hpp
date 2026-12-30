@@ -393,6 +393,11 @@ SNAKEHEAD_EXPORT namespace snakehead::loading {
 Any import_module(const str& name);
 list<str> search_path();
 void provide(const str& name, const str& names, const Any& get, const Any& set);   // a module of the program's (stdlib/importlib.py)
+// ... and the classes that a loaded module may derive from (runtime/vm/derived.inc)
+void derivable(const str& module, const str& facts, const Any& get);
+Any over(const Any& self, const str& name);
+Any over_value(const Any& self, const str& name, const Any& value);
+str plain_repr(const Any& self);
 void note_refused(std::string_view why);   // something that CPython does was refused, by the exception that is raised now
 void note_hint(std::string_view type, std::string_view got);   // ... a value of another type than a hint of the program's says
 str refused();                             // the first of them since the last call; "": none (`snakehead test`)

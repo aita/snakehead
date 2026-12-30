@@ -43,12 +43,38 @@ import vm_jit_test
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "runtime" / "vm"))
+
+import system  # noqa: E402 (runtime/vm/system.py)
+
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
+DERIVE = ("shapes", "plugins", "errors", "more", "std", "refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS))
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE))
+
+# what tests/loading/plugins/derive_refused.py prints
+DERIVE_REFUSED = """\
+static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method
+field: class C: 'name' of the class 'Shape' cannot be overridden by a loaded module: it is an attribute there, and a method or a property here
+default: class C: 'label' of the class 'Shape' cannot be overridden by a loaded module: its parameter prefix has another default value there: write the same one
+data_repr: class C: '__repr__' of the class 'Item' cannot be overridden by a loaded module: @dataclass wrote the class's
+kind: class C: 'twice' of the class 'Shape' cannot be overridden by a loaded module: it is a property there, and a method here
+closed: class C: a loaded module cannot derive from the class 'derive_api.Closed': it is final
+value: class C: a loaded module cannot derive from the class 'derive_api.Point': it is a frozen dataclass, whose objects are values
+function: class C: its base is a 'function', no class
+library: class C: a loaded module cannot derive from the class 'decimal.Decimal': it is none of those
+loaded: class C: a loaded module cannot derive from the class 'derive_more.Outer', which is another loaded module's
+none: the __init__ of the class 'Late' has not called super().__init__(): 'Shape' needs it
+read: super().area before super().__init__() has run: 'Shape' has no value of its own then
+give: expected Shape, got Late
+init: expected str, got int
+failed: the __init__ of the class 'Late' has not called super().__init__(): 'Shape' needs it
+result: expected float, got str
+attribute: expected str, got int
+""".splitlines()
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -56,7 +82,10 @@ NOT_COMPILED = {
     "standard": ("import queue\n", "import of queue: a module that is loaded while the program runs cannot have it yet"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
-    "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
+    "base": ("import api\n\n\nclass D:\n    pass\n\n\nclass C(D, api.Base):\n    pass\n", "class C: a second base is not supported yet in a class that derives from one of a module imported while the program runs"),
+    "base_data": ("import api\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass C(api.Base):\n    x: int = 0\n", "class C: @dataclass is not supported yet"),
+    "base_new": ("import api\n\n\nclass C(api.Base):\n    def __new__(cls):\n        return None\n", "class C: __new__ is not supported yet"),
+    "base_super": ("import api\n\n\nclass C(api.Base):\n    def f(self):\n        return super()\n", "class C: super() without an attribute is not supported yet"),
 }
 # What a program compiled to C++ cannot be, that loads modules
 NOT_BUILT = {
@@ -88,6 +117,8 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y an
     "io_binary", "io_text", "io_unnamed",   # (writelines() of a list)
     "std_html",   # (html.entities.codepoint2name: a dict[int, str])
     "std_subprocess_types",   # (Popen[str](...))
+    "std_configparser",   # (get(..., vars={...}): a dict[str, str])
+    "struct_size_unset",   # (what a class above has, before super().__init__())
 }
 # ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
 NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles",
@@ -248,6 +279,8 @@ class Suite:
     def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
         self.snakehead, self.shvm, self.out = snakehead, shvm, out
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
+        # (a program's build runs no Python)
+        self.build_env = {**os.environ, "PYTHON": str(out / "no-python")}
         self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
@@ -265,12 +298,28 @@ class Suite:
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, capture_output=True, text=True,
-                                   encoding="utf-8", timeout=1200)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env=self.build_env,
+                                   capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
                 sys.exit(f"the program {name} does not compile:\n{r.stdout[-3000:]}{r.stderr[-6000:]}")
         return self.programs[name]
+
+    def made_files(self) -> None:
+        """What the compiler makes for the VM in a program: the same as runtime/vm's scripts make for shvm."""
+        program = Path(self.program(HERE, "derive_app", "derive.build")[0])
+        scripts = self.out / "scripts"
+        scripts.mkdir()
+        for script in system.write(scripts):
+            if script.read_bytes() != (program.parent / script.name).read_bytes():
+                self.fail(f"{script.name}: compiler/ocaml/src/driver/vm_system.ml does not write what runtime/vm/system.py does")
+        cache = Path(os.environ.get("SNAKEHEAD_CACHE_DIR") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "snakehead")
+        made = sorted((cache / "stencils").glob("*/jit_stencils.h"), key=lambda f: f.stat().st_mtime)
+        if made and shutil.which("clang++") is not None:
+            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border"],
+                               capture_output=True, text=True, timeout=300)
+            if r.returncode == 0 and (scripts / "jit_stencils.h").read_bytes() != made[-1].read_bytes():
+                self.fail("jit_stencils.h: compiler/ocaml/src/driver/stencils.ml does not make what runtime/vm/jit/build_stencils.py does")
 
     def fail(self, what: str, detail: str = "") -> None:
         self.failures += 1
@@ -314,11 +363,15 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # a class of a module that derives from the program's: what it cannot have
+        g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "derive_refused"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        for says in DERIVE_REFUSED:
+            self.expect("derive_refused", g.stdout + g.stderr, says)
         # the standard modules that the program refuses (std.build), and those that it would have to import itself
         for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse= in its snakehead.build)"),
                            ("std_library", "ModuleNotFoundError No module named 'bz2' (it needs a C library: a program that imports it itself gives it to the modules that it loads)")]:
@@ -653,6 +706,8 @@ def main() -> int:
                 os.environ["SNAKEHEAD_CLANG_FLAGS"] = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1"
         s.caller()
         s.compare()
+        if a.compiled:
+            s.made_files()
         if not s.slow and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
             s.loops()
         s.refusals()
