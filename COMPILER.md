@@ -128,6 +128,7 @@ experiment (made to measure, not a part of a release); dropped.
 | MIR: `Any` with guards, a trial | experiment | [docs/design/mir-any.md](docs/design/mir-any.md) |
 | MIR to x86-64, a small trial | experiment | [docs/design/mir-x64.md](docs/design/mir-x64.md) |
 | MIR's routes: ahead of time beside C++, and a VM and a JIT in Snakehead | direction decided, details proposed | [docs/design/mir-routes.md](docs/design/mir-routes.md) |
+| The optimising JIT on a thread of its own | premise given, details proposed | [docs/design/mir-thread.md](docs/design/mir-thread.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |

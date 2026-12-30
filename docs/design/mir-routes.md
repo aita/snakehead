@@ -69,7 +69,7 @@ What it still lacks:
 | the image and the records of types | lists of numbers, copied in, with the image's whole table of constants | a view of memory that is the VM's, read only |
 | code | bytes copied out; C++ patches and places them | the same. Memory that can be run is an operating system's matter, and stays in the port layer |
 | the second runtime | whole, with operations on `Any` that are never used | the parts it uses |
-| another thread | not tried | [jit.md](jit.md) 9.9, step 7 |
+| another thread | not tried | **a premise since 2026-12-30** (「jit用のスレッドがいりそう」): it compiles on a thread of its own, [mir-thread.md](mir-thread.md) |
 
 **The baseline JIT is another matter.** Its stencils are C++ that clang compiles with `musttail` and a fixed set of registers (`runtime/vm/jit/`, 1,500 lines, and 2,300 that patch and place them).
 To write them in Snakehead, the core needs guaranteed tail calls, a calling convention that holds the VM's state in registers, and holes, constants filled in later. Until then they stay as they are.
@@ -141,6 +141,7 @@ C++ stays the way in which a VM in Snakehead is built, at first: a program's VM 
 ```
 
 - **The JIT does not wait for the VM's loop in Snakehead**, nor the loop for the JIT: they share the language and MIR's text alone. So either can be late without the other.
+- **The JIT's own thread is not among them**: it runs no code of the program, so it need not wait for threads in the VM ([mir-thread.md](mir-thread.md)).
 - **Threads touch both.** The JIT is designed with them from the start (jit.md 9.10), and a loop written anew should be. So they come before step 4 of the table above.
 - **The first to begin** after 0.4 are what waits for nothing: the recorded run, the natives' signatures, and `py`.
 - **It is much for one version.** If something has to give, step 4 can be cut down to the loop alone, as nothing else needs it.
