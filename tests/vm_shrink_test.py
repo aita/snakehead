@@ -65,12 +65,15 @@ def program(r: random.Random) -> str:
     names = "pqst"
 
     def number() -> str:
-        return r.choice(["i", "j", "k", "p.n", "q.n", "s.n", "p.both()", "(i * 5 + k) % 31", "k % 3", "(j - i) % 17", str(r.randrange(9))])
+        return r.choice(["i", "j", "k", "p.n", "q.n", "s.n", "p.both()", "(i * 5 + k) % 31", "k % 3", "(j - i) % 17", str(r.randrange(9)), "(i if k % 2 else j)", "(p.n if i > j else 3)"])
 
     def real() -> str:
         return r.choice(["x", "p.x", "q.x", "s.x * 0.5", "0.25", "k * 0.5", "x * 0.5 + 1.0"])
 
     def one(v: str, w: str, leak: bool) -> str:
+        if r.random() < 0.15:   # (an argument by two ways: they meet right before the call)
+            w = f"({w} if {number()} > 2 else {r.choice('pqs')})"
+            return r.choice([f"{v} = {v}.add({w})", f"{v} = {v}.pick({w})", f"b = Q({v}, {w})", f"b = Q({w}, {w})"])
         kinds = [f"{v} = P({number()}, {real()})"] * 3 + [
             f"{v} = {v}.add(P({number()}, {real()}))", f"{v} = {v}.add({w})", f"{v} = {w}", f"{v}, {w} = {w}, {v}", f"{v} = {v}.pick({w})", f"{v}.n = {number()}", f"{v}.x = {real()}",
             f"{v}.bump({number()})", f"i = ({number()} + {number()}) % 1009", f"x = {real()} * 0.5 + {w}.x * 0.25", f"j = ({v}.n + {w}.n) % 1009", f"i, j = split({v}.n + j)",

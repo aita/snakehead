@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
-(* An EXPERIMENT (docs/design/bytecode-opt.md, 7), off unless SNAKEHEAD_VM_INLINE is set: small functions in the place
-   of their calls, in the bytecode of a whole program, before its image is written.
+(* Small functions in the place of their calls, in the bytecode of a whole program, before its image is written
+   (docs/design/bytecode-opt.md, 7). Off unless SNAKEHEAD_VM_INLINE is set.
 
    A callee's registers are where its frame's would be (a CALL's window), so nothing is copied, and what lies above is
-   the callee's to write as before. Only a function that calls no other of the program's, once those it called are in it,
-   is taken in: so no frame that is left has one less above it, and a recursion ends at the depth it did (SPEC.md 4.3). Each instruction taken in keeps its line and names the function it is of: the
+   the callee's to write as before. Only a function that calls no other of the program's or a host's, once those it called
+   are in it, is taken in: so no frame that is left has one less above it, and a recursion ends at the depth it did (SPEC.md 4.3). Each instruction taken in keeps its line and names the function it is of: the
    VM makes the traceback's entries of the frames that are gone from these (entries_at, vm.cpp). *)
 
 exception Give of string
@@ -16,14 +16,6 @@ type ins = { mutable op : string; mutable a : int; mutable b : int; mutable c : 
              mutable k : int (* its index, set by [number] *) }
 
 type handler = { mutable hs : ins; mutable he : ins option; mutable ht : ins; hc : int; hr : int }
-
-type fn = {
-  link : string; nparams : int; head : string; regs_at : int; defline : int;
-  mutable code : ins array; mutable nregs : int; mutable handlers : handler list;
-  typed : int list; rtypes : string;   (* the typed registers, and their records as they are in the image *)
-  mutable state : int;   (* 0 as it was read, 1 under way, 2 done, 3 left as it was *)
-  mutable changed : bool;
-}
 
 (* -- what an instruction reads and writes (runtime/vm/opcodes.def) -- *)
 
@@ -95,58 +87,65 @@ let rename ?(defs = true) i f =
   else if sets o then i.c <- f i.c;
   if not (nothing o) && (defs || not d) then i.a <- f i.a
 
-(* -- an image's function, read and written -- *)
+(* -- a function as the compiler made it, and as its image has it -- *)
 
-let u32 s at = Int32.to_int (String.get_int32_le s at) land 0xffffffff
+type raw = {
+  name : string; params : int; count : int;             (* its registers *)
+  def_line : int;
+  words : int array;
+  lines : (int * int) list;                             (* from a pc on, its line *)
+  catches : (int * int * int * int * int) list;         (* start, end, target, class, register *)
+  types : (int * int) list;                             (* the typed registers, in order, and 1 + their types *)
+}
+
+type fn = {
+  raw : raw;
+  mutable code : ins array; mutable nregs : int; mutable handlers : handler list;
+  typed : int list;
+  mutable state : int;   (* 0 as it was read, 1 under way, 2 done, 3 left as it was *)
+  mutable changed : bool;
+}
+
 let signed w = if w land 0x80000000 <> 0 then w - 0x100000000 else w
 
-let read ops ~link ~nparams ~regs_at ~head ~rest =
-  let n = u32 head (String.length head - 4) in
-  let defline = u32 head (regs_at - 4) in
-  let lines_at = 4 * n in
-  let nl = u32 rest lines_at in
-  let line k = (u32 rest (lines_at + 4 + (8 * k)), u32 rest (lines_at + 8 + (8 * k))) in
+let read ops (r : raw) =
+  let n = Array.length r.words in
   let at = Array.make (n + 1) None in
   let code = ref [] and jumps = ref [] in
-  let pc = ref 0 and k = ref 0 and pos = ref { ln = defline; site = None } in
+  let pc = ref 0 and rest = ref r.lines and pos = ref { ln = r.def_line; site = None } in
+  let rec line () = match !rest with (p, l) :: more when p <= !pc -> pos := { ln = l; site = None }; rest := more; line () | _ -> () in
   while !pc < n do
-    while !k < nl && fst (line !k) <= !pc do pos := { ln = snd (line !k); site = None }; incr k done;
-    let w = u32 rest (4 * !pc) in
+    line ();
+    let w = r.words.(!pc) in
     let op = ops.(w land 255) in
     let m = words_after op in
     let bx = with_bx op in
-    let i = { op; a = (w lsr 8) land 255; b = (if bx then 0 else (w lsr 16) land 255); c = (if bx then 0 else w lsr 24); bx = (if bx then w lsr 16 else 0);
-              words = List.init m (fun j -> u32 rest (4 * (!pc + 1 + j))); dest = None; pos = !pos; k = 0 } in
+    let i = { op; a = (w lsr 8) land 255; b = (if bx then 0 else (w lsr 16) land 255); c = (if bx then 0 else (w lsr 24) land 255); bx = (if bx then (w lsr 16) land 0xffff else 0);
+              words = List.init m (fun j -> r.words.(!pc + 1 + j)); dest = None; pos = !pos; k = 0 } in
     at.(!pc) <- Some i;
     code := i :: !code;
     pc := !pc + 1 + m;
     if short op then jumps := (i, !pc + i.bx - 32768) :: !jumps
-    else if wide op then jumps := (i, !pc + signed (List.hd i.words)) :: !jumps
+    else if wide op then jumps := (i, !pc + signed (List.hd i.words land 0xffffffff)) :: !jumps
   done;
   let there pc = match at.(pc) with Some i -> i | None -> raise (Give "a jump into an instruction") in
   List.iter (fun (i, t) -> i.dest <- Some (there t)) !jumps;
-  let hs_at = lines_at + 4 + (8 * nl) in
-  let nh = u32 rest hs_at in
-  let handlers = List.init nh (fun j ->
-      let q = hs_at + 4 + (20 * j) in
-      { hs = there (u32 rest q); he = (let e = u32 rest (q + 4) in if e >= n then None else Some (there e)); ht = there (u32 rest (q + 8)); hc = u32 rest (q + 12);
-        hr = u32 rest (q + 16) land 0xffff }) in
-  let ty_at = hs_at + 4 + (20 * nh) in
-  let nt = u32 rest ty_at in
-  { link; nparams; head; regs_at; defline; code = Array.of_list (List.rev !code); nregs = String.get_uint16_le head (regs_at + 2); handlers;
-    typed = List.init nt (fun j -> u32 rest (ty_at + 4 + (8 * j)) land 0xffff); rtypes = String.sub rest ty_at (String.length rest - ty_at); state = 0; changed = false }
+  let handlers = List.map (fun (s, e, t, c, reg) -> { hs = there s; he = (if e >= n then None else Some (there e)); ht = there t; hc = c; hr = reg }) r.catches in
+  { raw = r; code = Array.of_list (List.rev !code); nregs = r.count; handlers; typed = List.map fst r.types; state = 0; changed = false }
 
 (* Lines: (from a pc on, its line). Of an instruction taken in, bit 31 and the place in this very table of what it is
-   of: two entries at its end, (bit 31 and the function's reference, the line in it), (all bits, the call's own value) *)
+   of: two entries at its end, (bit 31 and the function's reference, the line in it), (all bits, the call's own value: a line, or
+   such a place before this one) *)
+let mark = 0x80000000
+
 let write op_of fn =
   let pc = ref 0 in
   Array.iter (fun i -> i.k <- !pc; pc := !pc + 1 + List.length i.words) fn.code;
   let n = !pc in
-  let b = Buffer.create (4 * n) in
-  let w32 b v = Buffer.add_int32_le b (Int32.of_int v) in
+  let words = Array.make n 0 in
   let lines = ref [] in
   Array.iter (fun i ->
-      (match !lines with (_, p) :: _ when p = i.pos -> () | _ -> lines := (i.k, i.pos) :: !lines);
+      (match !lines with (_, p) :: _ when p == i.pos || p = i.pos -> () | _ -> lines := (i.k, i.pos) :: !lines);
       let after = i.k + 1 + List.length i.words in
       (match i.dest with
        | Some d when short i.op ->
@@ -155,8 +154,8 @@ let write op_of fn =
        | Some d -> i.words <- [ (d.k - after) land 0xffffffff ]
        | None -> ());
       if i.a > 255 || i.b > 255 || i.c > 255 then raise (Give "registers");
-      w32 b (op_of i.op lor (i.a lsl 8) lor (if with_bx i.op then i.bx lsl 16 else (i.b lsl 16) lor (i.c lsl 24)));
-      List.iter (w32 b) i.words) fn.code;
+      words.(i.k) <- op_of i.op lor (i.a lsl 8) lor (if with_bx i.op then i.bx lsl 16 else (i.b lsl 16) lor (i.c lsl 24));
+      List.iteri (fun j w -> words.(i.k + 1 + j) <- w) i.words) fn.code;
   let lines = List.rev !lines in
   let nl = List.length lines in
   let sites = Hashtbl.create 16 and more = ref [] and count = ref 0 in
@@ -167,21 +166,13 @@ let write op_of fn =
        | Some v -> v
        | None ->
          let up = value s.up in
-         let v = 0x80000000 lor (nl + (2 * !count)) in
+         let v = mark lor (nl + (2 * !count)) in
          incr count;
-         more := (0xffffffff, up) :: (0x80000000 lor s.callee, p.ln) :: !more;
+         more := (0xffffffff, up) :: (mark lor s.callee, p.ln) :: !more;
          Hashtbl.replace sites p v; v) in
   let own = List.map (fun (pc, p) -> (pc, value p)) lines in
-  let all = own @ List.rev !more in
-  w32 b (List.length all);
-  List.iter (fun (pc, v) -> w32 b pc; w32 b v) all;
-  w32 b (List.length fn.handlers);
-  List.iter (fun h -> w32 b h.hs.k; w32 b (match h.he with Some e -> e.k | None -> n); w32 b h.ht.k; w32 b h.hc; w32 b h.hr) fn.handlers;
-  Buffer.add_string b fn.rtypes;
-  let head = Bytes.of_string fn.head in
-  Bytes.set_uint16_le head (fn.regs_at + 2) (max fn.nregs (max fn.nparams 1));
-  Bytes.set_int32_le head (Bytes.length head - 4) (Int32.of_int n);
-  (Bytes.to_string head, Buffer.contents b)
+  { fn.raw with words; lines = own @ List.rev !more; count = max fn.nregs (max fn.raw.params 1);
+                catches = List.map (fun h -> (h.hs.k, (match h.he with Some e -> e.k | None -> n), h.ht.k, h.hc, h.hr)) fn.handlers }
 
 (* -- the flow of a function -- *)
 
@@ -348,7 +339,7 @@ let clean fn =
 (* -- calls taken in -- *)
 
 let limit = ref 60
-let nested = ref false                  (* to measure with: those that call too *)
+let quiet = ref (fun _ _ -> false)     (* an instruction with this word runs nothing of the program's or a host's *)
 let plain_type = ref (fun _ -> false)   (* a type whose str() runs nothing of the program's *)
 let taken = ref 0 and met = ref 0
 
@@ -358,7 +349,9 @@ let fits fn =
       Array.for_all (fun i ->
           (match i.op with "GEN" | "YIELD" | "RESUME" | "HALT" | "RERAISE" | "PRINT" | "ECHO" -> false
              | "TOSTR" -> !plain_type (List.hd i.words)
-             | _ -> !nested || clobbers i = None)
+             (* (what may run the program's code, by a method of an Any's class, or a host's) *)
+             | "DYN" | "DYN2" | "EQT" | "ORD" | "LIN" | "LFIND" | "REPR" | "EXCSTR" | "CALLN" -> !quiet i.op i.words
+             | _ -> clobbers i = None)
           && (match i.dest with Some d -> d.k > i.k | None -> true)) fn.code)
 
 let rec under callee up p = match p.site with
@@ -366,18 +359,48 @@ let rec under callee up p = match p.site with
   | Some s -> { p with site = Some { s with up = under callee up s.up } }
 
 let nregs_of fn =
-  let top = ref fn.nparams in
+  let top = ref fn.raw.params in
   let see r = if r + 1 > !top then top := r + 1 in
   Array.iter (fun i -> uses i see; see (defines i)) fn.code;
   List.iter (fun h -> see h.hr) fn.handlers;
   List.iter see fn.typed;
   !top
 
+(* What a function's parameters are in the place of a call whose window is at [base], from the code before it, the last first: the
+   register of the caller's that the argument was copied from, where neither is written since and the function does not write
+   the parameter. So the copy goes, if nothing needs it in the window, and the JIT knows the type of what is worked on *)
+let target = -1   (* ([k] of what something jumps to) *)
+let arguments g base before =
+  let from = Array.make 256 (-1) in
+  let open_ = Array.init 256 (fun r -> r < g.raw.params) in
+  Array.iter (fun i ->
+      let d = defines i in
+      if d >= 0 then open_.(d) <- false;
+      match clobbers i with Some c -> Array.fill open_ c (256 - c) false | None -> ()) g.code;
+  let written = Array.make 512 false in
+  let rec back n = function
+    | m :: more when n > 0 && not (ends m.op) && Array.exists Fun.id open_ ->
+      let d = defines m in
+      if d >= base && open_.(d - base) then begin
+        open_.(d - base) <- false;
+        if m.op = "MOV" && m.b < base && not written.(m.b) then from.(d - base) <- m.b
+      end;
+      if d >= 0 then written.(d) <- true;
+      (match clobbers m with
+       | Some c -> Array.fill written c (512 - c) true; if c < base + 256 then Array.fill open_ (max 0 (c - base)) (256 - max 0 (c - base)) false
+       | None -> ());
+      if m.k <> target then back (n - 1) more
+    | _ -> () in
+  back 100 before;
+  from
+
 let rec optimise find fn =
   if fn.state = 0 then begin
     fn.state <- 1;
     if Array.exists (fun i -> i.op = "GEN" || i.op = "YIELD" || i.op = "RESUME") fn.code then fn.state <- 3
     else begin
+      Array.iter (fun i -> match i.dest with Some d -> d.k <- target | None -> ()) fn.code;
+      List.iter (fun h -> h.ht.k <- target) fn.handlers;
       let out = ref [] and count = ref 0 in
       let put i = out := i :: !out; incr count in
       Array.iter (fun i ->
@@ -390,48 +413,50 @@ let rec optimise find fn =
             | Some g ->
               optimise find g;
               let top = i.a + g.nregs in
-              if g.state = 2 && i.b = g.nparams && top <= 250 && !count < 3000 && fits g && not (List.exists (fun r -> r >= i.a && r < top) fn.typed) then begin
+              if g.state = 2 && i.b = g.raw.params && top <= 250 && !count < 3000 && fits g && not (List.exists (fun r -> r >= i.a && r < top) fn.typed) then begin
                 incr taken;
                 fn.changed <- true;
                 let entry = (flow g).live_in.(0) in
                 let base = i.a and here = i.pos in
+                let from = arguments g base (if i.k = target then [] (* (ways meet here) *) else List.tl !out) in
                 let made op a b dest = { op; a; b; c = 0; bx = 0; words = []; dest; pos = here; k = 0 } in
+                let f r = if r < 256 && from.(r) >= 0 then from.(r) else r + base in
                 nop i;
-                for x = g.nparams to 255 do if live_at entry x then put (made "LOADNIL" (base + x) 0 None) done;
+                for x = g.raw.params to 255 do if live_at entry x then put (made "LOADNIL" (base + x) 0 None) done;
                 let copies = Array.map (fun x -> { x with k = 0 }) g.code in
-                let stop = made "NOP" 0 0 None in
+                let stop = { (made "NOP" 0 0 None) with k = target } in
                 let last = ref { ln = -1; site = None } and of_last = ref here in
                 Array.iteri (fun k y ->
-                    y.dest <- (match g.code.(k).dest with Some d -> Some copies.(d.k) | None -> None);
+                    y.dest <- (match g.code.(k).dest with Some d -> copies.(d.k).k <- target; Some copies.(d.k) | None -> None);
                     if y.pos != !last then (last := y.pos; of_last := under r here y.pos);
                     y.pos <- !of_last;
                     match y.op with
-                    | "RET" -> y.op <- "MOV"; y.b <- base + y.a; y.a <- base; y.c <- 0; put y; put (made "JMP" 0 0 (Some stop))
+                    | "RET" -> y.op <- "MOV"; y.b <- f y.a; y.a <- base; y.c <- 0; put y; put (made "JMP" 0 0 (Some stop))
                     | "RET0" -> y.op <- "LOADNIL"; y.a <- base; y.b <- 0; y.c <- 0; put y; put (made "JMP" 0 0 (Some stop))
-                    | _ -> rename y (fun r -> r + base); put y) copies;
+                    | _ -> rename y (if window y = None then f else fun r -> r + base); put y) copies;
                 put stop;
                 if top > fn.nregs then fn.nregs <- top
               end
           end) fn.code;
-      fn.code <- Array.of_list (List.rev !out);
-      clean fn;
-      fn.nregs <- nregs_of fn;
+      if fn.changed then begin
+        fn.code <- Array.of_list (List.rev !out);
+        clean fn;
+        fn.nregs <- nregs_of fn
+      end;
       fn.state <- 2
     end
   end
 
-(* The program's functions, each the head and the rest of its record in the image: the same, with small ones in the place
-   of their calls. [refs]: a reference's name *)
-let run ~ops ~op_of ~refs (funcs : (string * int * int * string * string) list) =
+(* The program's functions with small ones in the place of their calls. [refs]: a reference's name *)
+let run ~ops ~op_of ~refs (funcs : raw list) =
   let by_name = Hashtbl.create 256 in
-  let fns = List.map (fun (link, nparams, regs_at, head, rest) ->
-      let fn = try Some (read ops ~link ~nparams ~regs_at ~head ~rest) with Give _ -> None in
-      Option.iter (fun fn -> Hashtbl.replace by_name link fn) fn;
-      (fn, head, rest)) funcs in
+  let fns = List.map (fun r ->
+      let fn = try Some (read ops r) with Give _ -> None in
+      Option.iter (fun fn -> Hashtbl.replace by_name r.name fn) fn;
+      (r, fn)) funcs in
   let find r = Hashtbl.find_opt by_name refs.(r) in
-  List.iter (fun (fn, _, _) -> Option.iter (fun fn -> try optimise find fn with Give _ -> fn.state <- 3) fn) fns;
-  List.map (fun (fn, head, rest) ->
+  List.iter (fun (_, fn) -> Option.iter (fun fn -> try optimise find fn with Give _ -> fn.state <- 3) fn) fns;
+  List.map (fun (r, fn) ->
       match fn with
-      | Some fn when fn.state = 2 ->
-        (try write op_of fn with Give _ -> (head, rest))
-      | _ -> (head, rest)) fns
+      | Some fn when fn.state = 2 && fn.changed -> (try write op_of fn with Give _ -> r)
+      | _ -> r) fns

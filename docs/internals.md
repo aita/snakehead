@@ -377,6 +377,7 @@ python tests/gc_mini_test.py                        # the mini collector's own t
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
+python tests/vm_inline_test.py --shvm SHVM --seeds 200   # small functions in the place of their calls (SNAKEHEAD_VM_INLINE): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives

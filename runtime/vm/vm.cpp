@@ -947,8 +947,21 @@ struct Func {
     }
     // Where the compiler put a function in the place of its call (compiler/ocaml/src/vm/inline.ml), line_at() answers
     // `taken_in` and the place in `lines` of two entries at their end: (`taken_in` and the function's reference, the line in it) and
-    // (all bits, the call's line, or such an answer again)
+    // (all bits, the call's line, or such an answer again, whose place is before this one)
     static constexpr std::uint32_t taken_in = 0x80000000;
+    // the line in this function itself
+    std::uint32_t own_line_at(std::uint32_t pc) const
+    {
+        std::uint32_t line = line_at(pc);
+        for (std::uint32_t before = lines.n; (line & taken_in) != 0;) {
+            const std::uint32_t k = line & ~taken_in;
+            if (k + 1 >= before)
+                return static_cast<std::uint32_t>(tb.line);
+            before = k;
+            line = lines.p[k + 1].line;
+        }
+        return line;
+    }
 };
 
 // The length of the method's name in the hidden name of one behind a bridge (`$own_4_plus_B`: 4), 0 for another name
@@ -8767,13 +8780,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 void entries_at(const Func& f, std::uint32_t pc)
 {
     std::uint32_t line = f.line_at(pc);
-    while ((line & Func::taken_in) != 0) {
+    for (std::uint32_t before = f.lines.n; (line & Func::taken_in) != 0;) {
         const std::uint32_t k = line & ~Func::taken_in;
-        if (k + 1 >= f.lines.n || (f.lines.p[k].pc & ~Func::taken_in) >= f.image->funcrefs.size())
+        if (k + 1 >= before || (f.lines.p[k].pc & ~Func::taken_in) >= f.image->funcrefs.size())
             return;
         const Func* const in = f.image->funcrefs[f.lines.p[k].pc & ~Func::taken_in];
         if (in != nullptr && !in->file.empty())
             snakehead::tb_here(&in->tb, static_cast<std::int32_t>(f.lines.p[k].line));
+        before = k;
         line = f.lines.p[k + 1].line;
     }
     if (!f.file.empty())

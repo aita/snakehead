@@ -79,16 +79,15 @@ type img = {
   classrefs : string table;
   globals : (string * int) table;
   natives : string table;
-  mutable funcs : (Buffer.t * Buffer.t) list;  (* reversed: each record's head, then its code and tables *)
+  mutable funcs : (Buffer.t * int * Inline.raw) list;  (* reversed: each record's head, where in it the number of its registers stands, and the function *)
   mutable nfuncs : int;
-  mutable fheads : (string * int * int) list;  (* of each: its link, how many parameters, where its head says so (Inline) *)
   mutable classes : (string * string * Buffer.t) list;  (* reversed: each class's link, its base's and its record *)
   mutable nclasses : int;
 }
 
 let new_img () =
   { consts = table (); types = table (); funcrefs = table (); classrefs = table (); globals = table (); natives = table ();
-    funcs = []; nfuncs = 0; fheads = []; classes = []; nclasses = 0 }
+    funcs = []; nfuncs = 0; classes = []; nclasses = 0 }
 
 let img = ref (new_img ())
 
@@ -4056,8 +4055,8 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
   u32 b (max 0 (image_line !here_mod defloc.line));
-  let regs_at = Buffer.length b in
   u16 b nparams;
+  let regs_at = Buffer.length b in
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
      none, a method's self or a type dynamic code cannot pass) *)
@@ -4087,29 +4086,21 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
         u32 b (String.length p.pname); Buffer.add_string b p.pname;
         Buffer.add_uint8 b ((match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4) lor (lent lsl 4));
         default_word b p.pdefault) lents params;
-  u32 b fc.pc;
-  (* the code starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
+  (* the code, which follows, starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
      it in place, and a Cortex-M0+ has no unaligned loads *)
-  let hd = b in
-  let b = Buffer.create 256 in
-  for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
   List.iter (fun (_, l) ->
       if file <> "" && not (Hashtbl.mem src_lines (file, l)) then
         (match source_line file l with "" -> () | t -> Hashtbl.replace src_lines (file, l) t)) lines;
-  u32 b (List.length lines);
-  List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
-  u32 b (List.length fc.handlers);
-  List.iter (fun h -> u32 b h.hstart; u32 b h.hend; u32 b h.htarget; u32 b h.hcls; u16 b h.hreg; u16 b 0) fc.handlers;
   (* the typed registers: each its number and 1 + its type's index (a type the table cannot
      hold: left out, the register traced conservatively) *)
-  let typed = List.filter_map (fun (r, t) -> match type_index defloc t with
+  let types = List.filter_map (fun (r, t) -> match type_index defloc t with
       | i -> Some (r, i + 1)
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
-  u32 b (List.length typed);
-  List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) typed;
-  !img.fheads <- (!private_link link, nparams, regs_at) :: !img.fheads;
-  !img.funcs <- (hd, b) :: !img.funcs;
+  let raw = { Inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
+              words = Array.sub fc.code 0 fc.pc; lines; types;
+              catches = List.map (fun h -> (h.hstart, h.hend, h.htarget, h.hcls, h.hreg)) fc.handlers } in
+  !img.funcs <- (b, regs_at, raw) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
 (* A function body: its parameters in registers 0.. (self first for a method). *)
@@ -4892,20 +4883,46 @@ let exports_table ~name (p : program) =
                   Option.value found ~default:(5, 0, 0))) e.binds) shown;
   b
 
-(* Small functions in the place of their calls: an experiment, off by default (inline.ml) *)
-let inline_small () =
+(* A function's code and tables, after its record's head *)
+let put_code b (r : Inline.raw) =
+  u32 b (Array.length r.words);
+  while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
+  Array.iter (u32 b) r.words;
+  u32 b (List.length r.lines);
+  List.iter (fun (pc, l) -> u32 b pc; u32 b l) r.lines;
+  u32 b (List.length r.catches);
+  List.iter (fun (s, e, t, c, reg) -> u32 b s; u32 b e; u32 b t; u32 b c; u16 b reg; u16 b 0) r.catches;
+  u32 b (List.length r.types);
+  List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) r.types
+
+(* The image is for a board's firmware (--uses): its flash is small *)
+let for_board = ref false
+
+(* Small functions in the place of their calls (inline.ml), where SNAKEHEAD_VM_INLINE is set. `small`, and on a board: only
+   those that take about as much room as their call *)
+let inline_small how =
   let im = !img in
   let call = List.assoc "call" dyn_ops and meth = List.assoc "callmethod" dyn_ops in
   Inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
   let types = Array.of_list (items im.types) in
   Inline.plain_type := (fun t -> match types.(t) with DInt | DFloat | DBool | DStr -> true | _ -> false);
-  Inline.nested := Sys.getenv_opt "SNAKEHEAD_VM_INLINE" = Some "all";
-  let funcs = List.map2 (fun (link, n, regs_at) (hd, b) -> (link, n, regs_at, Buffer.contents hd, Buffer.contents b)) im.fheads im.funcs in
-  let buffer s = let b = Buffer.create (String.length s) in Buffer.add_string b s; b in
-  im.funcs <- List.map (fun (hd, b) -> (buffer hd, buffer b)) (Inline.run ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) funcs)
+  let natives = Array.of_list (items im.natives) in
+  let calm = [ "math."; "str."; "int."; "float."; "random."; "b."; "arr."; "time." ] in
+  let plain t = t < Array.length types && !Inline.plain_type t in
+  Inline.quiet := (fun o words ->
+      let w = match words with w :: _ -> w | [] -> 0 in
+      match o with
+      | "CALLN" -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) calm || List.mem natives.(w) [ "exc.setargs"; "dict.get"; "dict.len"; "list.pop"; "chr"; "ord"; "round"; "divmod_f"; "max2_i"; "min2_i"; "max2_f"; "min2_f" ]
+      | "EQT" | "ORD" | "LIN" | "LFIND" -> plain (w land 0x3fffffff)
+      | _ -> false);
+  Inline.limit := (if how = "small" || !for_board then 6 else 60);
+  let funcs = Inline.run ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
+  im.funcs <- List.map2 (fun (hd, at, _) r -> (hd, at, r)) im.funcs funcs
 
 let write_image ?exports ~entry () =
-  if Sys.getenv_opt "SNAKEHEAD_VM_INLINE" <> None && exports = None && not (loads_modules ()) then inline_small ();
+  (match Sys.getenv_opt "SNAKEHEAD_VM_INLINE" with
+   | Some how when how <> "0" && exports = None && not (loads_modules ()) -> inline_small how
+   | _ -> ());
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
@@ -4943,10 +4960,11 @@ let write_image ?exports ~entry () =
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
-  List.iter (fun (hd, rest) ->
-      Buffer.add_buffer b hd;
-      while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
-      Buffer.add_buffer b rest) (List.rev im.funcs);
+  List.iter (fun (hd, regs_at, (r : Inline.raw)) ->
+      let hd = Buffer.to_bytes hd in
+      Bytes.set_uint16_le hd regs_at r.count;
+      Buffer.add_bytes b hd;
+      put_code b r) (List.rev im.funcs);
   u32 b im.nclasses;
   (* each class after its base (a generic class's instance is made when something names it) *)
   let classes = List.rev im.classes in

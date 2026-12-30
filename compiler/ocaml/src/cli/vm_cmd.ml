@@ -242,6 +242,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
        print_endline out)
 
 let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
+  Vmgen.for_board := uses <> None;
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | _ when project.Semantic.Project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) ->

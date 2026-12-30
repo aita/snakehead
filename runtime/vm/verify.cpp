@@ -777,7 +777,12 @@ struct Verifier {
             f.code = r.p;
             r.p += std::size_t{f.ncode} * 4;
             const std::uint32_t lines = count(8);
-            r.p += std::size_t{lines} * 8;
+            for (std::uint32_t j = 0; j < lines; j++) {
+                (void)r.u32();
+                // (vm.cpp, Func::taken_in: the compiler takes no function into another in what is loaded)
+                if ((r.u32() >> 31) != 0)
+                    refuse(std::string(f.name) + ": a line out of range");
+            }
             const std::uint32_t nh = count(20);
             for (std::uint32_t j = 0; j < nh; j++) {
                 Fn::Catch h;

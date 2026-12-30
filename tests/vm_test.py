@@ -324,10 +324,11 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     # (after the header: its magic and version, a byte that may equal ADDF's)
     at = [i for i in range(6, code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
-    if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
+    if not at or vm.returncode != 0 or vm.stdout != "0.75\n":
         print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")
         return 1
-    data[at[0]] = addi
+    for i in at:   # (one more where mix() is taken into its caller too: SNAKEHEAD_VM_INLINE)
+        data[i] = addi
     bad = out / "verify_mix_bad.shbc"
     bad.write_bytes(bytes(data))
     vm = subprocess.run([str(shvm), str(bad)], capture_output=True, text=True, timeout=60)
