@@ -386,6 +386,7 @@ KNOWN = {
     "re.bytes_start": True,
     "re.code_at": True,
     "re.find_byte": True,
+    "re.find_heads": True,
     "re.find_part": True,
     "re.flag": True,
     "re.has_at": True,

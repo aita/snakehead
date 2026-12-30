@@ -15450,6 +15450,15 @@ and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
    or the awaited result. *)
 and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) option) : stmt list =
   let one s = [ mk_stmt s loc ] in
+  let own_iterator t (g : A.expr) =
+    match check_expr fs g with
+    | { ty = TClass c; _ } as x ->
+      (match Dunders.find x.ty "__iter__" with
+       | Some _ ->
+         let it = dunder_iter fs g.loc x c in
+         (match it.ty with TIter y | TGen (y, TNone, _) when equal_ty y t && (match fs.ret with TGen (_, s, _) -> s = TNone | _ -> true) -> Some it | _ -> None)
+       | None -> None)
+    | _ -> None in
   let coroutine = match fs.ret with TCoro _ -> true | _ -> false in
   let bind (got : ty) =
     match target with
@@ -15500,6 +15509,10 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
     (* (one whose result was inferred: an Any, for it to take what it is sent and hand on what its yields are thrown; Anys) *)
     | Some _ when dynamic_now () && delegate <> None && not (hinted_ret fs) && (check_expr fs g).ty = TAny ->
       error loc "the result of a generator that yields from an Any is not inferred: add a hint"
+    (* an object of the program whose __iter__ gives an iterator of the same values: that iterator, handed on as it is *)
+    | Some t when dynamic_now () && target = None && own_iterator t g <> None ->
+      let g' = Option.get (own_iterator t g) in
+      one (YieldFrom (g', None))
     | Some _ when dynamic_now () && target = None && (match (check_expr fs g).ty with TIter _ | TGen _ -> false | _ -> true) ->
       (* any iterable of dynamic code: each value yielded in turn (nothing is sent or thrown into it) *)
       let x = A.mk (A.Name (Printf.sprintf "_dyn_from_%d_%d" v.loc.line v.loc.col)) v.loc in

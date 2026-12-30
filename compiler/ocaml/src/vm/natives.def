@@ -391,6 +391,7 @@ re.byte_or_none
 re.bytes_start
 re.code_at
 re.find_byte
+re.find_heads
 re.find_part
 re.flag
 re.has_at

@@ -108,6 +108,22 @@ inline std::int64_t skip(const Any& t, std::int64_t at, std::int64_t end, const 
     return at;
 }
 
+// The first place in [at, end) that has its bytes at each of `places` places (8 at most): the byte c may be the k-th where bit
+// k of masks[c] (a table of 256 bytes) is set. `end` if there is none. (Shift-and: bit k of `held` says that the k + 1 bytes
+// read last may be the first k + 1.)
+inline std::int64_t find_heads(const Any& t, std::int64_t at, std::int64_t end, const bytes& masks, std::int64_t places)
+{
+    const unsigned char *p = detail::base(t), *m = masks.object()->data();
+    const unsigned whole = 1u << (places - 1);
+    unsigned held = 0;
+    for (; at < end; ++at) {
+        held = (held << 1 | 1u) & m[p[at]];
+        if ((held & whole) != 0)
+            return at - places + 1;
+    }
+    return end;
+}
+
 // The first place of the byte b in [at, end), or `end`; the last in [from, at], or -1 (the byte at
 // `at` is the text's too, or its NUL).
 inline std::int64_t find_byte(const Any& t, std::int64_t at, std::int64_t end, std::int64_t b)

@@ -2891,6 +2891,7 @@ constexpr NativeEntry native_table[] = {
     {"re.rfind_byte", NV(x) *r = wi(snakehead::re::rfind_byte(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value())); NE},
     {"re.has_at", NV(x) *r = wi(snakehead::re::has_at(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3])) ? 1 : 0); NE},
     {"re.find_part", NV(x) *r = wi(snakehead::re::find_part(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]))); NE},
+    {"re.find_heads", NV(x) *r = wi(snakehead::re::find_heads(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]), iv(a[4]).value())); NE},
     {"re.same_bytes", NV(x) *r = wi(snakehead::re::same_bytes(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value()) ? 1 : 0); NE},
     {"re.in_category", NV(x) *r = wi(snakehead::re::in_category(iv(a[0]).value(), iv(a[1]).value()) ? 1 : 0); NE},
     {"re.lower_char", NV(x) *r = wi(snakehead::re::lower_char(iv(a[0]).value())); NE},

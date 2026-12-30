@@ -91,6 +91,10 @@ def _has_at(t: Any, at: i64, end: i64, part: bytes, /) -> bool: ...
 def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64: ...
 
 
+@cpp("snakehead::re::find_heads", raises=False, pure=True, allocates=None)
+def _find_heads(t: Any, at: i64, end: i64, masks: bytes, places: i64, /) -> i64: ...
+
+
 @cpp("snakehead::re::same_bytes", raises=False, pure=True, allocates=None)
 def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool: ...
 
@@ -625,6 +629,73 @@ class _First:
                 self.known = False
 
 
+# The places that _Heads looks at: the bits of a byte
+_HEADS: Final = 8
+
+
+class _Heads:
+    """The bytes that each of a match's first places can have: bit k of masks[c] says that the byte at k may be c."""
+
+    def __init__(self) -> None:
+        self.masks = bytearray(256)
+        self.budget = 400   # nodes to look at
+
+    def one(self, node: _Node, at: int) -> bool:
+        """The character of the node at that place: whether it is one byte in every match."""
+        bit = 1 << at
+        if node.op == _BYTE:
+            self.masks[int(node.arg)] |= bit
+            return True
+        self.budget -= 12   # (256 bytes to look at)
+        table = node.table if node.high == _HIGH_NONE else node.wide
+        for c in range(256):
+            if table[c] != 0:
+                self.masks[c] |= bit
+        return node.high == _HIGH_NONE
+
+    def add(self, node: _Node, at: int) -> int:
+        """Marks what a match has from the at-th place on, where the node matches; gives how many places every such
+        match has bytes for that were marked."""
+        while at < _HEADS:
+            self.budget -= 1
+            op = int(node.op)
+            if self.budget < 0:
+                return at
+            if op == _BYTE or op == _SET:
+                if not self.one(node, at):
+                    return at + 1
+                at += 1
+            elif op == _TEXT:
+                for c in node.text:
+                    if at < _HEADS:
+                        self.masks[c] |= 1 << at
+                        at += 1
+            elif op == _REPEAT_ONE or op == _MIN_REPEAT_ONE or op == _POSSESSIVE_REPEAT_ONE:
+                if node.sub.op != _BYTE and node.sub.op != _SET:
+                    return at
+                for _ in range(min(int(node.lo), _HEADS)):
+                    if at == _HEADS:
+                        return at
+                    if not self.one(node.sub, at):
+                        return at + 1
+                    at += 1
+                if node.hi != node.lo:
+                    return at
+            elif op == _REPEAT or op == _POSSESSIVE_REPEAT:
+                return self.add(node.sub, at) if node.lo > 0 else at
+            elif op == _ATOMIC_GROUP:
+                return self.add(node.sub, at)
+            elif op == _BRANCH:
+                least = _HEADS
+                for alt in node.alts:
+                    least = min(least, self.add(alt.nxt, at))
+                return least
+            elif op != _MARK and op != _AT and op != _ASSERT and op != _ASSERT_NOT and op != _ALT:
+                return at   # (an end, a group, any character)
+            node = node.nxt
+        return at
+
+
 # How a search goes
 _SEARCH_ALL: Final = 0       # every place
 _SEARCH_BYTE: Final = 1      # the places of a byte
@@ -650,6 +721,8 @@ class Program:
         self.byte: i64 = i64(0)
         self.literal: bool = False   # the part is the whole pattern
         self.first: bytes = b""
+        self.heads: bytes = b""      # _Heads' masks, of so many places: none, or two or more
+        self.places: i64 = i64(0)
         self.set: _Node = head
         _mark_alternatives(self.node)
         self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
@@ -681,6 +754,7 @@ class Program:
                 self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
                 self.first = self.set.table if self.set.high == _HIGH_NONE else self.set.wide
                 self.search_kind = i64(_SEARCH_SET)
+                self._look_ahead()
                 return
         node = self.node
         if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
@@ -690,6 +764,22 @@ class Program:
         if first.known:
             self.first = bytes(first.table)
             self.search_kind = i64(_SEARCH_FIRST)
+            self._look_ahead()
+
+    def _look_ahead(self) -> None:
+        """The first places of a match, where more than the first are known: most places of a text are then passed over
+        without a try of the pattern."""
+        if self.run is not None:
+            return
+        heads = _Heads()
+        places = heads.add(self.node, 0)
+        if places < 2:
+            return
+        for c in range(256):   # (a match starts in `first` alone)
+            if self.first[c] == 0:
+                heads.masks[c] &= 0xFE
+        self.heads = bytes(heads.masks)
+        self.places = i64(places)
 
 
 def _mark_alternatives(start: _Node) -> None:
@@ -1643,9 +1733,13 @@ def _search(st: State) -> bool:
         # pattern starts with a character from a known set
         st.must_advance = False
         # an assertion that starts it is tested before the rest is tried
+        places = program.places
         asserts = (node.op == _ASSERT or node.op == _ASSERT_NOT) and node.lo == 1
         while True:
-            ptr = _skip(text, ptr, end, program.first)
+            if places != 0:
+                ptr = _find_heads(text, ptr, end, program.heads, places)
+            else:
+                ptr = _skip(text, ptr, end, program.first)
             if ptr >= end:
                 return False
             if asserts and not _stands(st, node, ptr):
