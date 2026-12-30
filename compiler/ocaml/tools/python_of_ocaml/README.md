@@ -92,6 +92,15 @@ times slower than the OCaml there, so a program that takes standard modules of m
 time; those are counted, not compared. The whole checker is not compiled by Snakehead yet: `format_parse`, `bigint`,
 `lexer` and `stdlib_q` are.
 
+Of the 104 modules, each given to `snakehead check` as a program, 47 pass. The others stop, most of them in a module that
+they import, at one of these:
+
+- Menhir's parser: its stack has another type at each call, and it calls itself for every token, which OCaml does in no
+  stack; a generic function of Snakehead has no such type, and C++ would need a stack as deep as the file is long.
+- OCaml's `==` of values whose class is a value to Snakehead (a frozen dataclass of plain fields), which has no identity.
+- A record field of a polymorphic function (`crossing.ml`), and a local function that is polymorphic (`certificates.ml`).
+- `NIL` or `None` given where nothing else says the type (`cdef.ml`, `implicit.ml`).
+
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
 

@@ -109,6 +109,10 @@ and split_union s =
       | _ -> ()) s;
   List.rev (String.trim (String.sub s !start (String.length s - !start)) :: !parts)
 
+let has_union s =
+  String.contains s '|' || List.exists (fun part -> Hashtbl.mem named part)
+    (String.split_on_char ' ' (String.map (function '[' | ']' | ',' -> ' ' | c -> c) s))
+
 let generic n = function [] -> n | l -> n ^ "[" ^ String.concat ", " l ^ "]"
 
 let rec ty t : string = match T.get_desc t with
@@ -433,6 +437,19 @@ let comparer_list : string list ref = ref []
 (* the comparisons a functor's argument module gave, made once, before the module's code *)
 let functor_defs : block list ref = ref []
 
+(* What a fold starts from, where it is one constructor of a union ([], None): it is named, with the union's type, for
+   Snakehead takes the fold's type from it, and would take the constructor's alone *)
+let starts : expression list ref = ref []
+let note_start f args = match f.exp_desc with
+  | _ when not (std_ident f = Some "Array.make" || match f.exp_desc with Texp_ident (p, _, _) -> List.mem (Path.last p) [ "fold_left"; "fold_right"; "fold"; "fold_left2"; "fold_right2" ] | _ -> false) -> ()
+  | _ ->
+    let start = match f.exp_desc, args with
+      | Texp_ident (p, _, _), _ when Path.last p = "fold_left" || Path.last p = "fold_left2" -> List.nth_opt args 1
+      | _ -> List.nth_opt (List.rev args) 0 in
+    match start with
+    | Some (_, Some ({ exp_desc = Texp_construct _ | Texp_tuple _; _ } as e)) when String.contains (ty e.exp_type) '|' && not (List.memq e !starts) -> starts := e :: !starts
+    | _ -> ()
+
 (* a let exception's class, by its name: its raise and its patterns name it by the ident the path keeps *)
 let local_exns : (string, string) Hashtbl.t = Hashtbl.create 8
 let local_exn_count = ref 0
@@ -572,6 +589,25 @@ let rec hashable visiting t =
           | _ -> false)
        | _ -> false)
 
+(* OCaml's ( == ) of a union's values: Python's `is` is between two objects of one class *)
+let same_object t : string option =
+  let text = ty t in
+  let parts = match desc t with
+    | T.Tconstr (p, args, _) when fst (head t) <> "option" ->
+      (match type_of_path p with
+       | User (m, _, ({ kind = Union (_ :: _ :: _ as cs); _ } as i)) -> List.map2 (fun s (_, c) -> (s, c.fields = [])) (split_union (union_text m i cs args)) cs
+       | Other "list" -> [ (rt "Cons", false); (rt "Nil", true) ]
+       | _ -> [])
+    | _ -> [] in
+  if parts = [] then None
+  else
+    Some (registered ("same " ^ text) "same" (fun n ->
+        let cls s = match String.index_opt s '[' with Some i -> String.sub s 0 i | None -> s in
+        [ B (strf "def %s(a: %s, b: %s) -> bool:" n text text,
+             List.map (fun (s, constant) ->
+                 B (strf "if isinstance(a, %s) and isinstance(b, %s):" (cls s) (cls s), [ L (if constant then "return True" else "return a is b") ])) parts
+             @ [ L "return False" ]) ]))
+
 (* the mix function of a type, made once; its name is reserved before its body, for recursive types *)
 let rec mix_name loc t : string option =
   let text = ty t in
@@ -589,7 +625,7 @@ let rec mix_name loc t : string option =
       match (try mix_body loc t with e -> forget (); raise e) with
       | Some body ->
         Hashtbl.replace comparers key
-          (n, [ B (strf "def %s(v: %s, h: Ref[int], q: list[Callable[[], None]], num: Ref[int]) -> None:" n text, body) ]);
+          (n, [ B (strf "def %s(v: %s, h: Ref[int], q: list[%s[[], None]], num: Ref[int]) -> None:" n text (std "Callable"), body) ]);
         Some n
       | None -> forget (); None
     end
@@ -657,7 +693,8 @@ and mix_body loc t : block option =
                     B (strf "case %s():" (qualify m c.cls),
                        [ L (strf "h.v = %s(h.v, %d)" (rt "hash_mix_int") i); L "num.v -= 1" ])) consts
                 @ List.mapi (fun i ((_, c), (d : T.constructor_declaration)) ->
-                    let binders = List.mapi (fun k _ -> strf "b%d" k) c.fields in
+                    (* (a name has one type in a function: each constructor has its own) *)
+                    let binders = List.mapi (fun k _ -> strf "b%d_%d" i k) c.fields in
                     B (strf "case %s(%s):" (qualify m c.cls) (String.concat ", " binders),
                        [ header (List.length c.fields) i ]
                        @ List.concat (List.map2 (fun f et -> queue loc (inst params et) f)
@@ -687,7 +724,7 @@ let hasher loc t : string option =
          Some (registered ("hash " ^ text) "hash" (fun n ->
              [ B (strf "def %s(a: %s) -> int:" n text,
                   [ L (strf "h: %s[int] = %s(0)" (rt "Ref") (rt "Ref"));
-                    L "q: list[Callable[[], None]] = []";
+                    L (strf "q: list[%s[[], None]] = []" (std "Callable"));
                     L (strf "num: %s[int] = %s(10)" (rt "Ref") (rt "Ref"));
                     L (strf "%s(a, h, q, num)" m);
                     L "i = 0";
@@ -826,7 +863,12 @@ let rec narrow e =
   match e.exp_desc with
   | Texp_construct (_, { cstr_name = "()" | "true" | "false"; _ }, _) -> false
   | Texp_construct _ | Texp_variant _ -> several e.exp_type
-  | Texp_tuple l -> List.exists narrow l
+  | Texp_tuple l ->
+    (* (a variable may hold what it was just given, one constructor) *)
+    let variable e = match e.exp_desc, desc e.exp_type with
+      | Texp_ident (Path.Pident _, _, _), T.Tconstr (p, _, _) -> (match type_of_path p with User (_, _, { kind = Union (_ :: _ :: _); _ }) -> true | _ -> false)
+      | _ -> false in
+    List.exists (fun e -> narrow e || variable e) l
   | Texp_ifthenelse (_, a, b) -> narrow a || Option.fold ~none:false ~some:narrow b
   | Texp_let (_, _, b) | Texp_sequence (_, b) | Texp_open (_, b) -> narrow b
   | Texp_match (_, cs, _, _) -> List.exists (fun c -> narrow c.c_rhs) cs
@@ -1057,7 +1099,10 @@ and stmt_ env d e : block = match e.exp_desc with
     let pre, vs = arguments env' (List.map (fun a -> (a, false)) given) in
     t.used_ := true;
     let moved = List.filter (fun (n, v) -> n <> v.t) (List.combine t.names vs) in
-    pre @ (if moved = [] then [] else [ L (String.concat ", " (List.map fst moved) ^ " = " ^ String.concat ", " (List.map (fun (_, v) -> paren 1 v) moved)) ]) @ [ L "continue" ]
+    (* (None and [] on lines of their own, after the others: in a tuple they have no type) *)
+    let empty, moved = List.partition (fun (_, v) -> v.t = "None" || v.t = "NIL") moved in
+    pre @ (if moved = [] then [] else [ L (String.concat ", " (List.map fst moved) ^ " = " ^ String.concat ", " (List.map (fun (_, v) -> paren 1 v) moved)) ])
+    @ List.map (fun (n, v) -> L (n ^ " = " ^ v.t)) empty @ [ L "continue" ]
   | Texp_apply (f, args) when full args && std_ident f = Some ":=" ->
     let env' = { env with tail = None } in
     (match the args with
@@ -1102,7 +1147,11 @@ and never_call env f args =
   | Some (("failwith" | "invalid_arg") as n), [ x ] ->
     let pre, v = value env x in pre @ [ L (strf "raise %s(%s)" (rt (if n = "failwith" then "Failure" else "InvalidArgument")) v.t) ]
   | Some "exit", [ x ] -> let pre, v = value env x in pre @ [ L (strf "raise SystemExit(%s)" v.t) ]
-  | _ -> let pre, v = apply env f args in pre @ [ L v.t ]
+  | _ ->
+    let pre, v = apply env f args in
+    (* (a function made in another says None: Snakehead takes NoReturn of a module's function alone) *)
+    let local = match f.exp_desc with Texp_ident (Path.Pident i, _, _) -> find_var env i <> None | _ -> false in
+    pre @ [ L v.t ] @ (if local then [ L ("raise " ^ rt "Unreachable" ^ "()") ] else [])
 
 (* a loop's body: a function of its own where one made in it is kept *)
 and loop_body env bound b =
@@ -1183,10 +1232,15 @@ and destructure env (p : pattern) (v : pe) : env * block =
     let env', n = bind env id (ty t) in
     let env', b = destructure env' q (atom n) in
     (env', L (n ^ " = " ^ v.t) :: b)
+  (* (a conditional's branches may each say less than the type: the whole is named with it) *)
+  | Tpat_tuple _ when v.p = 1 && String.contains (ty t) '|' ->
+    let env, pre, v = (let env, pre, v = spill env "t" t v in (env, pre, v)) in
+    let env', b = destructure env p v in (env', pre @ b)
   | Tpat_tuple ps ->
     let env', names, later = List.fold_left (fun (env', ns, later) q -> match q.pat_desc with
         | Tpat_var (id, _, _) | Tpat_alias ({ pat_desc = Tpat_any; _ }, id, _, _) -> let env', n = bind env' id (ty q.pat_type) in (env', ns @ [ n ], later)
-        | Tpat_any -> (env', ns @ [ "_" ], later)
+        (* (_ is a variable of one type too, a parameter's or another tuple's) *)
+        | Tpat_any -> (env', ns @ [ fresh env' "_" (ty q.pat_type) ], later)
         | _ -> let n = fresh env' "t" (ty q.pat_type) in (enter env' n, ns @ [ n ], later @ [ (q, n) ])) (env, [], []) ps in
     let env', b = List.fold_left (fun (env', b) (q, n) -> let env', b' = destructure env' q (atom n) in (env', b @ b')) (env', []) later in
     (env', L (String.concat ", " names ^ " = " ^ v.t) :: b)
@@ -1223,7 +1277,7 @@ and define env name self e t : block =
   let texts, result, body, _ = fn_body inner name self e t ps res in
   ignore result;
   let params = String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) texts) in
-  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (ty_res t res), nonlocal_line env inner @ body) ]
+  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if top then ty_res t res else if never t then "None" else ty res), nonlocal_line env inner @ body) ]
 
 (* The parameters, with their types, and the body *)
 and fn_body env name self e t ps res =
@@ -1298,7 +1352,7 @@ and closure env ~lam hint e t : block * pe =
       match peel e with
       (* (a lambda whose result is a union, an option, is a def: only a type written there makes the port's
          checker see what the function it is given to expects) *)
-      | fps, Expr b when simple b && not (String.contains (ty res) '|') && List.length fps = List.length ps && List.for_all (fun f -> f.default = None && match f.pat with
+      | fps, Expr b when simple b && not (has_union (ty res)) && List.length fps = List.length ps && List.for_all (fun f -> f.default = None && match f.pat with
           | Some { pat_desc = Tpat_any | Tpat_construct (_, { cstr_name = "()"; _ }, _, _); _ } -> true | Some p -> var_of p <> None | None -> false) fps && not (is_never b) ->
         let texts, _, _, inner = (match fn_body inner "" None { e with exp_desc = e.exp_desc } t ps res with x -> x) in
         let pre, v = value inner b in
@@ -1318,10 +1372,12 @@ and arguments ?perm env (es : (expression * bool) list) : block * pe list =
   let place i = match perm with Some p -> List.nth p i | None -> i in
   let env = ref env in
   let items = List.rev (List.mapi (fun i x -> (i, x)) es) |> List.map (fun (i, (e, lam)) ->
+      let union_start = List.memq e !starts || (match e.exp_desc with Texp_ifthenelse (_, _, Some _) -> String.contains (ty e.exp_type) '|' | _ -> false) in
       let e = plain_call e in
       let pre, v = match e.exp_desc with
         | Texp_function _ -> closure !env ~lam "fn" e e.exp_type
         | _ -> value !env e in
+      let pre, v = if union_start then let env', keep, v = spill !env "t" e.exp_type v in env := env'; (pre @ keep, v) else (pre, v) in
       List.iter (function
           | L s when String.contains s '=' ->
             (* the names this line gives, which a value computed before it must not write again *)
@@ -1344,6 +1400,7 @@ and object_list env (vs : pe list) : block * pe =
 and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
   let ps0, args = library_params f args in
+  note_start f args;
   match std_ident f with
   | Some n when full args -> stdcall ?result ~params:ps0 env n f (the args)
   | _ when full args && (match f.exp_desc with Texp_ident (p, _, _) -> functor_of_path p <> None | _ -> false) ->
@@ -1656,6 +1713,10 @@ and stdcall ?result ~params env n f args : block * pe =
      | _ -> assert false)
   | "=", _ -> if first_type () = Unknown then unsupported loc "= of values of any type"; two (binary "==" 5)
   | "<>", _ -> if first_type () = Unknown then unsupported loc "<> of values of any type"; two (binary "!=" 5)
+  | "!=", _ when same_object (List.hd args).exp_type <> None ->
+    two (fun a b -> { t = "not " ^ (call (Option.get (same_object (List.hd args).exp_type)) [ a; b ]).t; p = 4; k = Read })
+  | "==", _ when same_object (List.hd args).exp_type <> None ->
+    two (fun a b -> call ~k:Read (Option.get (same_object (List.hd args).exp_type)) [ a; b ])
   | "==", _ -> two (binary (if first_type () = Pointer then "is" else "==") 5)
   | "!=", _ -> two (binary (if first_type () = Pointer then "is not" else "!=") 5)
   | ("<" | "<=" | ">" | ">="), _ ->
@@ -1816,7 +1877,7 @@ and std_collections ?result env loc n f args : block * pe =
     let b = fresh_temp env "buckets" (strf "list[list[tuple[%s, int, bytes, %s]]]" ky vy) in
     (pre @ [ L (strf "%s = %s(%s)" s (rt "hashtbl_size") v.t);
              L (strf "%s: list[list[tuple[%s, int, bytes, %s]]] = []" b ky vy);
-             B (strf "for _ in range(%s):" s, [ L (strf "%s.append([])" b) ]) ],
+             B (strf "for %s in range(%s):" (fresh env "_" "int") s, [ L (strf "%s.append([])" b) ]) ],
      call ~k:Eff (generic (rt "Hashtbl") [ ky; vy ]) [ atom "0"; atom b; atom s ])
   | "Array.make", _ -> simple Read (function [ n; x ] -> binary "*" 11 (atom ("[" ^ x.t ^ "]")) n | _ -> assert false)
   | "Buffer.create", _ -> ([], { (call "bytearray" []) with k = Eff })
@@ -2065,7 +2126,8 @@ and match_ env d loc s cs partial =
     let n = fresh_temp env "t" t in
     let env' = { (enter env n) with tail = None } in
     let env_t = enter env n in
-    [ B ("try:", stmt env' (Set (n, t, ref true)) s) ] @ handlers env_t d excs @ [ B ("else:", cases_ env_t d loc (atom n) vals partial) ]
+    let set, v = if is_unit s.exp_type then (Drop, none) else (Set (n, t, ref true), atom n) in
+    [ B ("try:", stmt env' set s) ] @ handlers env_t d excs @ [ B ("else:", cases_ env_t d loc v vals partial) ]
   end
 
 and try_ env d b cs =
@@ -2207,7 +2269,7 @@ and pattern env guards (p : pattern) : string =
   match p.pat_desc with
   | Tpat_any -> "_"
   | Tpat_var (id, _, _) -> bind_pattern env id p.pat_type
-  | Tpat_alias (q, id, _, _) -> let s = sub q in let n = bind_pattern env id p.pat_type in if s = "_" then n else (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s) ^ " as " ^ n
+  | Tpat_alias (q, id, _, _) -> let s = sub q in let n = bind_pattern ~part:(match q.pat_desc with Tpat_or _ -> s | _ -> "") env id p.pat_type in if s = "_" then n else (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s) ^ " as " ^ n
   | Tpat_constant (Const_float _ as c) ->
     let e = const_expr p.pat_loc c in
     (* a float Python can write as a literal is one; nan and infinity are a test *)
@@ -2293,7 +2355,8 @@ and pattern_or env guards (a : pattern) (b : pattern) : string =
   end
   else String.concat " | " (List.map (fun p -> share p; sub p) l)
 
-and bind_pattern env id t =
+(* [part]: the constructors that the name stands for here, which are its type to Snakehead *)
+and bind_pattern ?(part = "") env id t =
   match Hashtbl.find_opt vars (Ident.unique_name id) with
   | Some v when SS.mem v.py !env.scope && v.owner == !env.f -> v.py       (* the other side of an | *)
-  | _ -> let env', n = bind !env id (ty t) in env := env'; n
+  | _ -> let env', n = bind !env id (ty t ^ part) in env := env'; n

@@ -161,6 +161,7 @@ let comments_of file =
       let ls = List.map String.trim (String.split_on_char '\n' (String.trim t)) in
       (* (what Snakehead reads as a comment of the type checker's) *)
       let ls = List.map (fun l -> String.concat "#-type:" (split_on "# type:" l)) ls in
+      let ls = List.map (fun l -> if String.starts_with ~prefix:"type:" l then "- " ^ l else l) ls in
       if not (List.exists (fun l -> String.starts_with ~prefix:"SPDX" l) ls) then out := (at, ls) :: !out
     end
     else next ()
