@@ -309,6 +309,9 @@ exception Absent of string * string * string list
    before the flow of types has had its turn, which comes in that load alone (load_program_once) *)
 let absent_read : (string * exn) option ref = ref None
 let absent_ended = ref false   (* (the load ended for it) *)
+let module_attribute loc m x =
+  let at desc = { A.desc; loc } in
+  at (A.Call (at (A.Name Names.module_attribute), [ at (A.Constant (A.Str (if m = "os.path" then "posixpath" else m))); at (A.Constant (A.Str x)) ], []))
 
 (* What a name stands for in a scope, as far as imports go: a module, another module's
    definition (the name the checker sees bound to it), or a local of the scope that hides
@@ -995,6 +998,7 @@ and load_unit ?(again = false) st (u : unit_) =
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       (* `import typing as t` and the like (Syntax.Module_forms) *)
       let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
+      let ast = if marked && not dynamic && not (Stdmods.in_dir u.path) then (Dynamic.path := u.path; { A.body = Dynamic.ordinary_tuples ast.body }) else ast in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_objects.module_ (Syntax.Function_attrs.module_ ast)) else ast in
@@ -1194,7 +1198,14 @@ and load_unit ?(again = false) st (u : unit_) =
                 let local = Option.value a.asname ~default:a.aname in
                 if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
                 bound_at s true local;
-                match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
+                match deferring st u ~none:None (fun () -> Some (import_target ~top:true st u absolute src a)) with
+                | exception Absent (m, x, _) ->
+                  (* (what an ordinary program has not, as `from functools import partial`: the solver sees whose name it is, and the load ends for it) *)
+                  if !absent_read = None then absent_read := (try no_name a.alias_loc m x with err -> Some (!Syntax.Diag.file, err));
+                  let copy = { A.s = A.Assign ([ A.mk (A.Name local) a.alias_loc ], module_attribute a.alias_loc m x); sloc = s.sloc } in
+                  Hashtbl.remove u.aliases local;
+                  Hashtbl.replace u.defs local copy;
+                  Some copy
                 | None -> None
                 | Some (Def (m, x) as t) when rebound st m x || cycle_variable st u m x ->
                   (* a variable a function of m rebinds (`global x`), or one of a module of this
@@ -1401,7 +1412,7 @@ and cycle_variable st (u : unit_) m x =
 
 (* What `from absolute import a` binds: a definition of the module (or one it re-exports), or
    a submodule. *)
-and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : target =
+and import_target ?(top = false) st (u : unit_) absolute (src : unit_ option) (a : A.alias) : target =
   if a.aname = "*" then error a.alias_loc "from %s import * must be the only name imported" absolute;
   let sub = absolute ^ "." ^ a.aname in
   match Option.bind src (fun v -> resolve v a.aname) with
@@ -1414,6 +1425,7 @@ and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : t
     else if (match src with Some v -> Hashtbl.mem st.incomplete v.pyname && imports_name v a.aname | None -> false) then
       (* the modules of an import cycle re-export it from each other, and none defines it *)
       error a.alias_loc "cannot import name %s from %s: the modules of an import cycle import it from each other, and none of them defines it" a.aname absolute
+    else if top && first_of_marked u && Stdmods.has absolute then raise (Absent (absolute, a.aname, []))
     else no_name a.alias_loc absolute a.aname
 
 (* Whether [v]'s top binds [x] by a from-import (one a cycle may have left unresolved). *)
@@ -1542,7 +1554,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
           | None ->
             (match find_file st m with Some _ -> miss st (require st u m loc) | None -> ());
             if (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) then not_reexported loc m x;
-            if absent st u m x then raise (Absent (m, x, tail));
+            if absent st u m x || first_of_marked u && Stdmods.has m then raise (Absent (m, x, tail));
             no_name loc m x)
     in
     walk (Option.get (module_of env first)) first rest
@@ -1809,7 +1821,7 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
       Syntax.Diag.warn Syntax.Diag.Raises e.loc ~hint:"test hasattr() of the module first"
         "module %s has no name %s: AttributeError when it runs, as in CPython" m x;
       let at desc = { A.desc; loc = e.loc } in
-      let raises = at (A.Call (at (A.Name Names.module_attribute), [ at (A.Constant (A.Str (if m = "os.path" then "posixpath" else m))); at (A.Constant (A.Str x)) ], [])) in
+      let raises = module_attribute e.loc m x in
       List.fold_left (fun acc x -> at (A.Attribute (acc, x))) raises tail)
   (* the names that OSError had before Python 3.3, and still has *)
   | A.Name ("EnvironmentError" | "IOError") when (match lookup env (match e.desc with A.Name n -> n | _ -> "") with None -> true | Some _ -> false) ->
@@ -3965,7 +3977,6 @@ and load_program_once ~first ~again ~project source : program =
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
     if Apart.found (flow_units units) then (Flow.reset (); raise Class_consts.Load_again)
   end;
-  Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   incr Flow.every_load; Types.converted := 0;
   let flow (units : Infer.unit_in list) =
     if not (!Anys.upgrading || !Flow.all_names) then ([], [])
@@ -3982,6 +3993,7 @@ and load_program_once ~first ~again ~project source : program =
      else (Flow.solve units; Flow.show ());
      exit 0
    | _ -> ());
+  Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   let record_path = match !Infer.record_file with
     | Some f -> f
     | None -> Infer.default_record ~pfile:project.pfile ~root_dir:(let _, d, _, _, _, _ = root_of source in d) in

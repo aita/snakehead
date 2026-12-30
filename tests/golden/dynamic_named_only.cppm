@@ -40,7 +40,7 @@ struct Tool : Object {
     SNK_SMALL str by_str(Any x);
 
     // L16: def by_caller(self, x):
-    SNK_SMALL str by_caller(Any x);
+    SNK_SMALL Any by_caller(Any x);
 
     // L21: def size(self):
     SNK_SMALL Any size();
@@ -49,7 +49,7 @@ struct Tool : Object {
     SNK_SMALL void snk_h_set_size(Any v);
 
     // L28: def key(self, x):
-    SNK_SMALL Any key(Any x);
+    SNK_SMALL Int key(Any x);
 
     // L32: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -106,7 +106,7 @@ SNK_SMALL Int last(list<Int> xs);
 
 // L88: t.key
 struct lambda_closure_0 {
-    Any operator()(Any snk_h_key);
+    Int operator()(Int snk_h_key);
 
     void trace_fields(py::Tracer&) const;
 };

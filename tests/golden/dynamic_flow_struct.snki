@@ -1,0 +1,16 @@
+snakehead-interface 1
+module dynamic_flow_struct (dynamic_flow_struct.py)
+imports struct_
+def head(b: bytes) -> tuple[int, float, bytes]: may raise ValueError, struct.error, RecursionError; may allocate
+def $ov200_by(fmt: str, b: bytes) -> tuple[int, int]: may raise ValueError, struct.error, RecursionError; may allocate
+def $ov250_by(fmt: str, b: bytes) -> tuple[float]: may raise ValueError, struct.error, RecursionError; may allocate
+class R: heap
+  field s: Struct
+  field b: bytes
+  field x: int
+  field y: int
+  def __init__(b: bytes) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, RecursionError; may allocate; escapes b
+  def rows() -> list[int]: may raise struct.error, ZeroDivisionError, KeyboardInterrupt, TypeError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, Exception, RecursionError, KeyboardInterrupt, NameError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, Exception, RecursionError, KeyboardInterrupt, NameError; may allocate
+cpp-interface 69e1a4a4dbc35a06a606f9d343d44134

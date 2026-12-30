@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_namedtuple_hash;
@@ -26,8 +27,6 @@ using py::Any, py::Int, py::Object, py::str;
 }  // namespace snk::dynamic_namedtuple_hash
 
 export namespace snk::dynamic_namedtuple_hash {
-
-inline constexpr const char* snk_file_ = "dynamic_namedtuple_hash.py";
 
 // L7: Point = collections.namedtuple("Point", ["x", "y"]) Nothing =
 //         collections.namedtuple("Nothing", []) Many = collections.namedtuple("Many", ["a", "b",
@@ -170,97 +169,8 @@ inline Any snk_u_Zudyncls_NothingZd_Zufields{};
 inline Any snk_u_Zudyncls_ManyZd_Zufields{};
 inline Any snk_u_Zudyncls_TypedZd_Zufields{};
 
-template <class T> SNK_SMALL bool same(T x);
-
-template <> inline bool same<Point*>(Point* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
-
-template <> inline bool same<Nothing*>(Nothing* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
-
-template <> inline bool same<Many*>(Many* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
-
-template <> inline bool same<Typed*>(Typed* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
-
-template <> inline bool same<Below*>(Below* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
-
-template <> inline bool same<Renamed*>(Renamed* x)
-{
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    // L48: return hash(x) == hash(tuple(x))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
-    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
-    return tmp_4;
-}
+// L47: def same(x):
+SNK_SMALL bool same(std::variant<Many*, Nothing*, Point*, Typed*> x);
 
 // L51: def refused(x):
 str refused(Point* x);

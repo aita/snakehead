@@ -374,17 +374,17 @@ file dynamic_struct_early.impl.cpp dynamic_struct_early.py
 37 10 return struct.Struct(LAST).unpack_from(D)
 f 30 47 9 field
 50 13 def tried(f):
-55 14 try:
-57 15 return f()
-l 56 59
-61 17 return str(e)
-l 60 63
-64 14 try:
-f 51 65 13 tried
-68 4 import struct
-74 6 D = b"\x01\x00"
-77 20 print(tried(field))
-79 21 LAST = "<h"
-82 22 print(tried(field))
-f 69 84 1 <module>
-88 4 import struct
+56 14 try:
+58 15 return f()
+l 57 61
+64 17 return str(e)
+l 62 67
+68 14 try:
+f 51 71 13 tried
+74 4 import struct
+80 6 D = b"\x01\x00"
+83 20 print(tried(field))
+85 21 LAST = "<h"
+88 22 print(tried(field))
+f 75 90 1 <module>
+94 4 import struct

@@ -51,17 +51,23 @@ Any tried(fn<Any()> f)
 {
     SNK_DEF("tried", 13, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1);
+    Any result = {};
+    bool returning = false;  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1);
     SNK_TRY {
         // L15: return f()
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-        result = result_1;  SNK_KEEP(result);
+        result = result_1;  SNK_KEEP(result); SNK_DROP(result_1);
+        returning = true;
     } SNK_EXCEPT(NameError, e) {
+        returning = false;
         // L17: return str(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
         result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-    } SNK_END_TRY
-    return result;
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 // dynamic_struct_early.py's top, which the initialisation runs.

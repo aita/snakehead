@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file dynamic_flow_named_tuples.cppm dynamic_flow_named_tuples.py
+60 6 P = namedtuple("P", ["x", "y"])
+79 7 Q = namedtuple("Q", "name size kids", defaults=[None])
+98 8 class C(NamedTuple):
+118 30 class Item:
+134 42 class Sub(P):
+file dynamic_flow_named_tuples.impl.cpp dynamic_flow_named_tuples.py
+41 6 P = namedtuple("P", ["x", "y"])
+f 42 51 6 __repr__
+62 7 Q = namedtuple("Q", "name size kids", defaults=[None])
+f 63 76 7 __repr__
+86 11 def total(self):
+91 12 return self.a + self.b
+f 87 94 11 total
+97 31 def __init__(self, v):
+99 32 self.v = v
+103 34 def __eq__(self, other):
+111 35 return self.v == other.v
+f 104 118 34 __eq__
+121 43 def both(self):
+125 44 return [self.x, self.y]
+f 122 126 43 both
+129 13 def norm(q):
+138 14 return q.x * q.x + q.y
+f 130 145 13 norm
+148 15 def split(q):
+213 16 x, y = q
+216 17 return x - y, q[0], q[1]
+f 149 221 15 split
+224 0 
+256 6 P = namedtuple("P", ["x", "y"])
+259 7 Q = namedtuple("Q", "name size kids", defaults=[None])
+263 8 class C(NamedTuple):
+266 18 p = P(1, y=2)
+269 19 print(p.x + p.y, p, norm(p), split(p))
+280 20 qs = [Q("a", 1), Q("b", 2, [3])]
+284 21 for q in qs:
+290 22 print(q.name, q.size + 1, q.kids)
+301 23 n, s, k = qs[0]
+309 24 print(n, s, k, C(1).total(), C(2, 3.5).b, len(p), p == P(1, 2), sorted([P(2, 1), P(1, 5)]))
+326 25 mixed = [1, "a", None]
+332 26 for m in mixed:
+339 27 print(m)
+346 38 pair = P(Item(1), Item("s"))
+357 39 print(pair == P(Item(1), Item("s")), pair.x.v, [type(i).__name__ for i in pair], pair[1].v, pair[-1].v)
+397 47 print(Sub(1.5, b"z").both(), Sub(*[3, 4]).x)
+f 225 405 1 <module>
+409 0 
+g 503
+g 537
+g 575
+g 610
+g 614
+g 630

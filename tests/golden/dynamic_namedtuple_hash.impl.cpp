@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_namedtuple_hash;
@@ -23,6 +24,8 @@ namespace snk::dynamic_namedtuple_hash {
 
 namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_namedtuple_hash.py";
 
 // (the __init__ @dataclass generates)
 void Point::init_(Any x, Any y)
@@ -178,6 +181,24 @@ SNK_SMALL bool Key::eq_(Any other)
     return and_1;
 }
 
+// L47: def same(x):
+SNK_SMALL bool same(std::variant<Many*, Nothing*, Point*, Typed*> x)
+{
+    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+
+    // L48: return hash(x) == hash(tuple(x))
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, x); SNK_CHECK_GC(48);
+    bool tmp_4 = py::dyn::eq(tmp_1, tmp_3);  SNK_CHECK(48);
+    return tmp_4;
+}
+
 // L51: def refused(x):
 str refused(Point* x)
 {
@@ -217,29 +238,35 @@ void main()
                     (Any) tmp_17, (Any) snk_u_1, (Any) tmp_18);
     // L60: print(same(Point(1, 2)), same(Nothing()), same(Many(1, "b", None, 2.5, (3, 4))),
     //         same(Typed(1 << 70, "n", (1, "p"))))
-    bool same_1 = dynamic_namedtuple_hash::same<Point*>(
-            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
+    bool same_1 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2)))});
             SNK_CHECK_GC(60);
-    bool same_2 = dynamic_namedtuple_hash::same<Nothing*>(py::init_rooted(py::make<Nothing>()));
-            SNK_CHECK_GC(60);
-    bool same_3 = dynamic_namedtuple_hash::same<Many*>(
+    bool same_2 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<1>,
+            py::init_rooted(py::make<Nothing>())});  SNK_CHECK_GC(60);
+    bool same_3 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<0>,
             py::init_rooted(py::make<Many>(), py::box(Int(1)), py::box(str("b")), Any(),
-            py::box(2.5), py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})));
+            py::box(2.5), py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))}))});
             SNK_CHECK_GC(60);
-    bool same_4 = dynamic_namedtuple_hash::same<Typed*>(
+    bool same_4 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<3>,
             py::init_rooted(py::make<Typed>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "n",
-            std::pair<Int, str>{1, "p"}));  SNK_CHECK_GC(60);
+            std::pair<Int, str>{1, "p"})});  SNK_CHECK_GC(60);
     py::print(same_1, same_2, same_3, same_4);  SNK_GC();
     // L61: print(same(Below(1, 2)), same(Renamed(-1, 2)), hash(Own(1, 2)), hash(Point(1, 2)) ==
     //         hash(Below(1, 2)))
-    bool held61 = dynamic_namedtuple_hash::same<Below*>(
-            py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))));
+    bool held61 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2)))});
             SNK_CHECK_GC(61);
-    bool held61_2 = dynamic_namedtuple_hash::same<Renamed*>(
-            py::init_rooted(py::make<Renamed>(), py::box(Int(-1)), py::box(Int(2))));
+    bool held61_2 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Renamed>(), py::box(Int(-1)), py::box(Int(2)))});
             SNK_CHECK_GC(61);
     Any held61_3 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(py::init_rooted(py::make<Own>(), py::box(Int(1)), py::box(Int(2))))});
@@ -262,7 +289,9 @@ void main()
     Any y = py::box(py::init_rooted(py::make<Below>(), x, tmp_3));  SNK_KEEP(y); SNK_GC();
     Point* nested = py::init_rooted(py::make<Point>(), x_1, y);  SNK_KEEP(nested); SNK_GC();
     // L63: print(same(nested), hash(nested) == hash(((1, (1, 2, 3, 4, 5)), ("a", Key(3)))))
-    bool same_5 = dynamic_namedtuple_hash::same<Point*>(nested);  SNK_CHECK(63);
+    bool same_5 = dynamic_namedtuple_hash::same(
+            std::variant<Many*, Nothing*, Point*, Typed*>{std::in_place_index<2>, nested});
+            SNK_CHECK(63);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(nested)});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(63);
     Any tmp_5 =

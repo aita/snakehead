@@ -6,10 +6,10 @@ class Tool: heap
   field log: Any
   def __init__(n: Any) -> None: may raise RecursionError; may allocate; escapes n
   def by_str(x: Any) -> str: noalloc; escapes x
-  def by_caller(x: Any) -> str: noalloc; escapes x
+  def by_caller(x: Any) -> Any: may raise RecursionError; noalloc; escapes x
   def size() -> Any: noalloc
   def $set_size(v: Any) -> None: noalloc; escapes v
-  def key(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def key(x: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
   def __len__() -> int: may raise RecursionError; noalloc
   def __contains__(x: Any) -> bool: may raise RecursionError; noalloc
   def hook() -> str: virtual; noalloc; overridden in dynamic_named_only.Sub
@@ -24,4 +24,4 @@ def handler(x: int) -> int: may raise ValueError, RecursionError; may allocate; 
 def last(xs: list[int]) -> int: noalloc
 def $init() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 2a1b33ab682041ecc4d637a803d2f2aa
+cpp-interface 428786d906ab4724118b8638f944a95a

@@ -717,6 +717,9 @@ let made_base = "<namedtuple>"   (* its base, until [named_tuples] *)
 let keywords = String.split_on_char ' '
     "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield"
 
+(* The type of a field of the class of that name, of the module being taken, that the flow of types knows, as text (Flow) *)
+let tuple_type : (string -> string -> string option) ref = ref (fun _ _ -> None)
+
 (* The class statement for P = namedtuple("P", fields), where [callee] is that function *)
 let made_tuple callee (s : A.stmt) : A.stmt option =
   match s.s with
@@ -741,7 +744,9 @@ let made_tuple callee (s : A.stmt) : A.stmt option =
           if List.mem n keywords then Syntax.Diag.error fields.loc "Type names and field names cannot be a keyword: '%s' (CPython raises ValueError)" n) names;
       if skip < 0 then Syntax.Diag.error loc "Got more default values than field names (CPython raises TypeError)";
       let body = List.mapi (fun i n ->
-          { s with A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, (if i >= skip then Some (List.nth defaults (i - skip)) else None), true) }) names in
+          { s with A.s = A.AnnAssign (A.mk (A.Name n) loc, (match !tuple_type target n with
+              | Some t -> Syntax.Ctxmgr.map_expr (fun (e : A.expr) -> { e with loc }) (Syntax.Ast_walk.expr_of_text t)
+              | None -> any_ann loc), (if i >= skip then Some (List.nth defaults (i - skip)) else None), true) }) names in
       Some { s with s = A.ClassDef { A.cname = target; bases = [ A.mk (A.Name made_base) loc ]; keywords = []; cdecorators = []; ctype_params = [];
                                      cbody = if body = [] then [ { s with s = A.Pass } ] else body } }
     | _ -> bad loc)
@@ -775,7 +780,7 @@ let tuple_members (c : A.classdef) (fields : (string * A.expr) list) loc : A.stm
   :: (if written || List.for_all (fun (_, a) -> plain a) fields then [] else [ repr () ])
 
 (* The module with its NamedTuples so, and whether a namedtuple() call is among them *)
-let named_tuples (body : A.stmt list) =
+let named_tuples ?(members = true) (body : A.stmt list) =
   let makers = ref [] and any = ref false and bases = ref [] in
   let body = List.map (fun (s : A.stmt) ->
       match s.s with
@@ -812,9 +817,27 @@ let named_tuples (body : A.stmt list) =
               if n.[0] = '_' then Syntax.Diag.error loc "Field names cannot start with an underscore: '%s' (CPython raises ValueError)" n;
               Some (n, a)
             | _ -> None) c.cbody in
-        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = c.cbody @ tuple_members c fields loc } }
+        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = (if members then c.cbody @ tuple_members c fields loc else c.cbody) } }
       | _ -> s) body in
   (body, !any)
+
+(* A marked module in the load that takes it as an ordinary one: each `P = namedtuple("P", "x y")` as the class NamedTuple of those
+   fields, which the solver follows (Flow) *)
+let ordinary_tuples (body : A.stmt list) =
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some c.cname | _ -> None) body in
+  let changed, any = named_tuples ~members:false body in
+  if not any then body
+  else
+    let at = (List.hd body).sloc in
+    let imports n = List.exists (fun (s : A.stmt) -> match s.s with A.ImportFrom (Some "typing", als, _) -> List.exists (fun (a : A.alias) -> a.aname = n && a.asname = None) als | _ -> false) body in
+    let wanted = List.filter (fun n -> not (imports n || List.mem n classes)) [ "Any"; "NamedTuple" ] in
+    if wanted = [] then changed
+    else
+      let import = { A.s = A.ImportFrom (Some "typing", List.map (fun n -> { A.aname = n; asname = None; alias_loc = at }) wanted, 0); sloc = at } in
+      let rec put acc = function
+        | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ } | A.ImportFrom (Some "__future__", _, _); _ } as s) :: rest -> put (s :: acc) rest
+        | rest -> List.rev_append acc (import :: rest) in
+      put [] changed
 
 (* What a class derived from an Enum may not define, which would change how its members are made *)
 let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subclass__"; "__set_name__" ]

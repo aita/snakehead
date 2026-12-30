@@ -1,0 +1,18 @@
+snakehead-interface 1
+module dynamic_flow_partial_getters (dynamic_flow_partial_getters.py)
+imports _dyn_functools _dyn_operator
+class P: heap dataclass frozen
+  field x: int
+  field y: str
+  dataclass eq repr; init(x: int, y: str)
+  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
+def add3(a: Any, b: Any, c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b, c
+def by_len(a: str, b: str) -> int: noalloc
+class Btn: heap
+  field cb: Any
+  def __init__(cb: Any) -> None: noalloc; escapes cb
+  def click() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def hello(who: str, mark: str) -> str: may raise RecursionError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 8b068409d264f4caf3271dd9bbc35211

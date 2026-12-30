@@ -99,8 +99,8 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             have = have | {"~StackSummary"}   # (traceback's, a list)
         if "set" in have:
             have = have | {"frozenset"}
-        # (the objects of collections that the solver follows: a library's classes to the record)
-        have = have | {"~" + h for h in have & {"Counter", "defaultdict", "OrderedDict", "deque"}}
+        # (the objects of collections, functools and operator that the solver follows: a library's classes to the record)
+        have = have | {"~" + h for h in have & {"Counter", "defaultdict", "OrderedDict", "deque", "partial", "KeyWrapper", "itemgetter", "attrgetter"}}
         for t in sorted(types - have):
             bad.append(f"{key}: {t.lstrip('~')} is not in {{{', '.join(sorted(have))}}}")
     return compared, bad

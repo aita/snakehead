@@ -514,8 +514,7 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_operator::itemgetter>(), py::box(str("a")),
             tuple_of<Any>());  SNK_KEEP(itemgetter_3); SNK_CHECK_GC(38);
     Any snk_u_5 = py::box(itemgetter_3);  SNK_KEEP(snk_u_5); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(5))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
+    Any tmp_8 = py::dyn::boxed(dict<str, Int>{{"a", 5}});  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
     Any held38_3 = py::dyn::call(snk_u_5, {tmp_8});  SNK_KEEP(held38_3); SNK_CHECK(38);
     py::print_in_turn(held38, held38_2, held38_3);  SNK_CHECK_GC(38);
     // L39: print(operator.attrgetter("x")(v), operator.attrgetter("x", "x")(v),

@@ -43,10 +43,12 @@ SNK_SMALL str Tool::by_str(Any x)
 }
 
 // L16: def by_caller(self, x):
-SNK_SMALL str Tool::by_caller(Any x)
+SNK_SMALL Any Tool::by_caller(Any x)
 {
+    SNK_DEF("by_caller", 16, Any);
+
     this->n = py::stored<Any>(this, x);
-    return "by_caller";
+    return py::box(str("by_caller"));
 }
 
 // L21: def size(self):
@@ -62,16 +64,17 @@ SNK_SMALL void Tool::snk_h_set_size(Any v)
 }
 
 // L28: def key(self, x):
-SNK_SMALL Any Tool::key(Any x)
+SNK_SMALL Int Tool::key(Any x)
 {
-    SNK_DEF("key", 28, Any);  SNK_ROOTS(this, x, (str) tmp_1);
+    SNK_DEF("key", 28, Int);  SNK_ROOTS(this, x, (str) tmp_1, (Int) tmp_3);
 
     // L29: self.n = str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     this->n = py::stored<Any>(this, py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     // L30: return -x
-    Any tmp_2 = py::dyn::neg(x);  SNK_CHECK(30);
-    return tmp_2;
+    Any tmp_2 = py::dyn::neg(x);  SNK_DROP(x); SNK_CHECK(30);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
+    return tmp_3;
 }
 
 // L32: def __len__(self):
@@ -190,12 +193,13 @@ SNK_SMALL Int last(list<Int> xs)
     return py::small(py::len(xs).value() - 1);
 }
 
-Any lambda_closure_0::operator()(Any key)
+Int lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) key_1);
+    SNK_DEF("<lambda>", 88, Int);  SNK_ROOTS(key, (Int) key_1);
 
     // L88: t.key
-    Any key_1 = dynamic_named_only::t->key(key);  SNK_KEEP(key_1); SNK_CHECK_GC(88);
+    Int key_1 = dynamic_named_only::t->key(py::box(key));
+            SNK_KEEP(key_1); SNK_DROP(key); SNK_CHECK_GC(88);
     return key_1;
 }
 
@@ -203,17 +207,16 @@ Any lambda_closure_0::operator()(Any key)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<Sub>) sub_obj, (Tool*) tool_1, (Any) held84, (Any) held84_2,
+            (Any) held84_3, (Any) tmp_1, (Any) held85, (Any) held85_2,
+            (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held86,
+            (Any) held86_2, (Any) held86_3, (Any) held88, (list<Int>) snk_u_1,
+            (fn<Int(Int)>) snk_u_2, (list<Int>) held88_2, (Any) held88_3, (Int) _len_1,
+            (Int) held89, (Any) held89_2, (Any) held89_4, (Sub*) sub_1, (str) run_hook_1,
+            (str) run_hook_2, (dict<str, fn<Int(Int)>>) tmp_2, (fn<Int(Int)>) item_1,
+            (Int) result_1, (Int) held92, (Any) held92_2, (Any) held92_3, (Any) held92_4,
+            (Any) part_object, (Any) tmp_3);
 
-    static constinit const py::dyn::Site site_key_1{"key"};
-            SNK_ROOTS((py::stack<Sub>) sub_obj, (Tool*) tool_1, (Any) held84, (Any) held84_2,
-                    (Any) held84_3, (Any) tmp_1, (Any) held85, (Any) held85_2,
-                    (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held86,
-                    (Any) held86_2, (Any) held86_3, (Any) held88, (Any) snk_u_1, (Any) tmp_2,
-                    (Any) held88_2, (Any) held88_3, (Int) _len_1, (Int) held89, (Any) held89_2,
-                    (Any) held89_4, (Sub*) sub_1, (str) run_hook_1, (str) run_hook_2,
-                    (dict<str, fn<Int(Int)>>) tmp_3, (fn<Int(Int)>) item_1, (Int) result_1,
-                    (Int) held92, (Any) held92_2, (Any) held92_3, (Any) held92_4, (Any) part_object,
-                    (Any) tmp_4);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     static constinit const py::dyn::Site site_hook_1{"hook"};
     dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
@@ -255,11 +258,9 @@ void snk_h_top()
     dynamic_named_only::t->snk_h_set_size(py::box(str("large")));  SNK_GC();
     // L88: print(t.size, sorted([1, 3, 2], key=t.key), t.n)
     Any held88 = dynamic_named_only::t->size();  SNK_KEEP(held88);
-    Any snk_u_1 = py::box(list<Any>{py::box(Int(1)), py::box(Int(3)), py::box(Int(2))});
-            SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_2 = py::dyn::getattr(site_key_1, py::box(dynamic_named_only::t));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(88);
-    Any held88_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_1, tmp_2});
+    list<Int> snk_u_1 = list<Int>{1, 3, 2};  SNK_KEEP(snk_u_1);
+    fn<Int(Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
+    list<Int> held88_2 = py::sorted_by(snk_u_1, snk_u_2, false);
             SNK_KEEP(held88_2); SNK_CHECK_GC(88);
     Any held88_3 = dynamic_named_only::t->n;  SNK_KEEP(held88_3);
     py::print_in_turn(held88, held88_2, held88_3);  SNK_CHECK_GC(88);
@@ -278,9 +279,9 @@ void snk_h_top()
     str run_hook_2 = dynamic_named_only::t->run_hook();  SNK_KEEP(run_hook_2); SNK_CHECK(90);
     py::print(run_hook_1, run_hook_2);  SNK_CHECK_GC(90);
     // L91: table = {"h": handler}
-    dict<str, fn<Int(Int)>> tmp_3 = dict<str, fn<Int(Int)>>{{"h", dynamic_named_only::handler}};
-            SNK_KEEP(tmp_3); SNK_CHECK(91);
-    dynamic_named_only::table = py::stored_global<dict<str, fn<Int(Int)>>>(tmp_3);  SNK_CHECK(91);
+    dict<str, fn<Int(Int)>> tmp_2 = dict<str, fn<Int(Int)>>{{"h", dynamic_named_only::handler}};
+            SNK_KEEP(tmp_2); SNK_CHECK(91);
+    dynamic_named_only::table = py::stored_global<dict<str, fn<Int(Int)>>>(tmp_2);  SNK_CHECK(91);
     // L92: print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
     fn<Int(Int)> item_1{};
     SNK_REQUIRE(dynamic_named_only::table.item("h", item_1), 92);  SNK_KEEP(item_1);
@@ -296,21 +297,21 @@ void snk_h_top()
     py::print_in_turn(held92, held92_2, held92_3, held92_4);  SNK_CHECK_GC(92);
     Any part_object = py::box(dynamic_named_only::t);  SNK_KEEP(part_object); SNK_GC();
     // L94: Tool(hook=h)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("hook"))});
-            SNK_KEEP(tmp_4);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("hook"))});
+            SNK_KEEP(tmp_3);
             SNK_DROP(item_1, methodcaller_1, run_hook_1, run_hook_2, held84_2, held84_3, held84);
             SNK_DROP(held85_2, held85, held86_2, held86_3, held86, held88_2, held88_3, held88);
-            SNK_DROP(held89_2, held89_4, held92_2, held92_3, held92_4, snk_u, snk_u_1, sub_1);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tool_1); SNK_CHECK_GC(94);
-    bool tmp_5 = py::dyn::truth(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(94);
-    if (tmp_5) {
-        Any tmp_6 = py::dyn::getattr(site_hook_1, part_object);  SNK_CHECK(94);
-        dynamic_named_only::h = py::stored_global<Any>(tmp_6);  SNK_CHECK(94);
+            SNK_DROP(held89_2, held89_4, held92_2, held92_3, held92_4, snk_u, snk_u_1, snk_u_2);
+            SNK_DROP(sub_1, tmp_1, tmp_2, tool_1); SNK_CHECK_GC(94);
+    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(94);
+    if (tmp_4) {
+        Any tmp_5 = py::dyn::getattr(site_hook_1, part_object);  SNK_CHECK(94);
+        dynamic_named_only::h = py::stored_global<Any>(tmp_5);  SNK_CHECK(94);
         dynamic_named_only::snk_h_set_h = true;
         // L95: print(h())
         Any h_1 = dynamic_named_only::h;
-        Any tmp_7 = py::dyn::call(h_1, {});  SNK_CHECK(95);
-        py::print(tmp_7);  SNK_CHECK_GC(95);
+        Any tmp_6 = py::dyn::call(h_1, {});  SNK_CHECK(95);
+        py::print(tmp_6);  SNK_CHECK_GC(95);
     }
 }
 
@@ -388,10 +389,10 @@ static const py::dyn::Method snk_dyn_Tool_methods_[] = {
          return py::box(static_cast<Tool*>(o)->by_str(a[0])); }},
     {"by_caller", snk_dyn_Tool_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Tool*>(o)->by_caller(a[0])); }},
+         return static_cast<Tool*>(o)->by_caller(a[0]); }},
     {"key", snk_dyn_Tool_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Tool*>(o)->key(a[0]); }},
+         return py::box(static_cast<Tool*>(o)->key(a[0])); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Tool*>(o)->snk_u_ZuZulen_Zu()); }},

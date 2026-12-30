@@ -1,0 +1,156 @@
+snakehead-sourcemap 1
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+44 128 class partial:
+69 203 class _Key:
+106 226 return lambda obj: _Key(mycmp, obj)
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 133 def __init__(self, func, /, *args, **keywords):
+53 134 if not callable(func):
+60 135 raise TypeError("the first argument must be callable")
+63 136 if isinstance(func, partial):
+65 137 args = func.args + args
+69 138 merged = dict(func.keywords)
+73 139 merged.update(keywords)
+74 140 keywords = merged
+75 141 func = func.func
+78 142 self.func = func
+79 143 self.args = args
+80 144 self.keywords = keywords
+84 146 def __call__(self, /, *args, **keywords):
+96 147 given = dict(self.keywords)
+99 148 given.update(keywords)
+101 149 return self.func(*self.args, *args, **given)
+111 151 def __repr__(self):
+122 152 args = [repr(self.func)]
+131 153 args.extend([repr(x) for x in self.args])
+142 154 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+159 155 return f"functools.partial({', '.join(args)})"
+169 204 def __init__(self, compare, obj):
+171 205 self._snk_compare = compare
+172 206 self.obj = obj
+176 208 def __lt__(self, other):
+183 209 return self._snk_compare(self.obj, other.obj) < 0
+194 211 def __gt__(self, other):
+200 212 return self._snk_compare(self.obj, other.obj) > 0
+211 214 def __eq__(self, other):
+218 215 return self._snk_compare(self.obj, other.obj) == 0
+229 217 def __le__(self, other):
+235 218 return self._snk_compare(self.obj, other.obj) <= 0
+246 220 def __ge__(self, other):
+252 221 return self._snk_compare(self.obj, other.obj) >= 0
+266 226 return lambda obj: _Key(mycmp, obj)
+277 224 def cmp_to_key(mycmp):
+282 226 return lambda obj: _Key(mycmp, obj)
+g 287
+293 0 
+303 15 _missing = object()
+306 18 def reduce(function, iterable, initial=_missing, /):
+310 35 _kwd_mark = (object(),)
+317 0 
+g 381
+g 386
+g 391
+g 420
+g 423
+g 426
+g 429
+g 432
+g 435
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+38 292 class itemgetter:
+62 317 class attrgetter:
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+31 299 def __init__(self, item, /, *items):
+37 300 self._snk_items = (item,) + items
+42 302 def __call__(self, obj, /):
+77 303 if len(self._snk_items) == 1:
+80 304 return obj[self._snk_items[0]]
+85 305 return tuple([obj[i] for i in self._snk_items])
+98 307 def __repr__(self):
+104 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
+116 326 def __init__(self, attr, /, *attrs):
+123 327 self._snk_attrs = (attr,) + attrs
+132 328 for name in self._snk_attrs:
+135 329 if not isinstance(name, str):
+137 330 raise TypeError("attribute name must be a string")
+145 332 def __call__(self, obj, /):
+153 333 if len(self._snk_attrs) == 1:
+156 334 return _resolve(obj, self._snk_attrs[0])
+161 335 return tuple([_resolve(obj, a) for a in self._snk_attrs])
+174 337 def __repr__(self):
+180 338 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+196 311 def _resolve(obj, attr):
+201 312 for name in attr.split("."):
+212 313 obj = getattr(obj, name)
+215 314 return obj
+g 257
+258 314 return obj
+g 261
+262 314 return obj
+g 264
+265 314 return obj
+g 289
+290 314 return obj
+g 293
+294 314 return obj
+g 296
+297 314 return obj
+file dynamic_flow_partial_getters.cppm dynamic_flow_partial_getters.py
+33 7 P = namedtuple("P", "x y")
+53 25 class Btn:
+file dynamic_flow_partial_getters.impl.cpp dynamic_flow_partial_getters.py
+38 7 P = namedtuple("P", "x y")
+f 39 52 7 _make
+55 26 def __init__(self, cb):
+57 27 self.cb = cb
+61 28 def click(self):
+66 29 return self.cb("!")
+f 62 69 28 click
+72 8 def add3(a, b, c):
+102 9 return a + b + c
+f 73 105 8 add3
+108 10 def by_len(a, b):
+110 11 return len(a) - len(b)
+114 30 def hello(who, mark):
+118 31 return "hi " + who + mark
+f 115 119 30 hello
+122 4 from functools import partial, cmp_to_key
+149 0 
+151 7 P = namedtuple("P", "x y")
+155 12 f = partial(add3, 1, c=3)
+g 162
+163 12 f = partial(add3, 1, c=3)
+171 13 g = partial(f, 5)
+178 14 print(f(2), g(), f(2, c=10))
+186 15 words = ["ccc", "a", "bb"]
+188 16 print(sorted(words, key=cmp_to_key(by_len)), max(words, key=cmp_to_key(by_len)))
+g 196
+197 16 print(sorted(words, key=cmp_to_key(by_len)), max(words, key=cmp_to_key(by_len)))
+g 210
+211 16 print(sorted(words, key=cmp_to_key(by_len)), max(words, key=cmp_to_key(by_len)))
+217 17 rows = [("a", 2, 1.5), ("b", 1, 2.5)]
+224 18 for name, n, w in sorted(rows, key=itemgetter(1, 2)):
+246 19 print(name, n + 1, w)
+255 20 second = itemgetter(1)
+261 21 print(second(rows[0]) + 1, itemgetter("k")({"k": 5}))
+273 22 ps = [P(2, "b"), P(1, "a")]
+277 23 ps.sort(key=attrgetter("x"))
+285 24 print(ps[0].x + 1, attrgetter("x", "y")(ps[1]))
+298 32 print(Btn(partial(hello, "bob")).click(), list(map(partial(add3, 1, 2), [3, 4])))
+g 304
+305 32 print(Btn(partial(hello, "bob")).click(), list(map(partial(add3, 1, 2), [3, 4])))
+g 321
+322 32 print(Btn(partial(hello, "bob")).click(), list(map(partial(add3, 1, 2), [3, 4])))
+335 33 print(partial(add3, 1).args)
+g 342
+343 33 print(partial(add3, 1).args)
+f 123 355 1 <module>
+359 4 from functools import partial, cmp_to_key
+g 417
+418 4 from functools import partial, cmp_to_key
+g 447
+448 4 from functools import partial, cmp_to_key
+g 450
+451 4 from functools import partial, cmp_to_key

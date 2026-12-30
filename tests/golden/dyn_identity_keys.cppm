@@ -37,6 +37,10 @@ struct Node : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(Node* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
+inline bool key_equal(Node* a, Node* b) { return a == b; }
+inline void hashes_by_identity(Node*) {}
 
 // L15: class Leaf(Node):
 struct Leaf : Node {
