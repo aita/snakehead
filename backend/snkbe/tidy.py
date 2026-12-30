@@ -10,15 +10,23 @@ from snkbe.flat import Flat
 
 def ways_in(f: Flat) -> list[list[int]]:
     """By block: the edges that go there from a block that is reached."""
-    out: list[list[int]] = [[] for _ in f.insts]
+    none: list[int] = []
+    out = [none] * len(f.insts)
     for b in f.order:
-        for e in f.out(b):
-            out[f.to[e]].append(e)
+        first = f.edges[f.insts[b][-1]]
+        for e in range(first, first + f.ways_out(b)):
+            to = f.to[e]
+            if out[to]:
+                out[to].append(e)
+            else:
+                out[to] = [e]
     return out
 
 
 def reduce_params(f: Flat) -> None:
     """Takes out the parameters of blocks that are always the same value."""
+    if not any([len(f.takes[b]) > 0 for b in f.order]):
+        return
     ways = ways_in(f)
     same = f.same
     some = False
@@ -51,6 +59,8 @@ def settle(f: Flat, ways: list[list[int]]) -> None:
     """Drops the parameters that are known to be another value."""
     for b in f.order:
         takes = f.takes[b]
+        if not takes:
+            continue
         kept = [k for k in range(len(takes)) if f.same[takes[k]] == takes[k]]
         if len(kept) == len(takes):
             continue
@@ -62,8 +72,10 @@ def settle(f: Flat, ways: list[list[int]]) -> None:
 
 def skip_empty(f: Flat) -> None:
     """An edge to a block that only goes on goes there at once (one with parameters stays: something else may read them)."""
+    changed = False
     for b in f.order:
-        for e in f.out(b):
+        first = f.edges[f.insts[b][-1]]
+        for e in range(first, first + f.ways_out(b)):
             to = f.to[e]
             left = len(f.order)  # (they may go round)
             while left and len(f.insts[to]) == 1 and not f.takes[to] and f.shape[f.insts[to][0]] == f.shapes.br:
@@ -71,15 +83,18 @@ def skip_empty(f: Flat) -> None:
                 left -= 1
                 f.to[e] = f.to[on]
                 f.given[e] = list(f.given[on])
+                changed = True
                 to = f.to[e]
-    f.drop_unreached()
+    if changed:
+        f.drop_unreached()
 
 
 def join_blocks(f: Flat) -> None:
     """A block that one `br` alone goes to is the rest of the block with the `br`."""
     ways = [0] * len(f.insts)
     for b in f.order:
-        for e in f.out(b):
+        first = f.edges[f.insts[b][-1]]
+        for e in range(first, first + f.ways_out(b)):
             ways[f.to[e]] += 1
     gone = [False] * len(f.insts)
     for b in f.order:
@@ -95,7 +110,8 @@ def join_blocks(f: Flat) -> None:
                 f.same[takes[k]] = f.find(f.given[e][k])
             f.insts[b].pop()
             f.insts[b] += f.insts[to]
-            for x in f.out(b):
+            first = f.edges[f.insts[b][-1]]
+            for x in range(first, first + f.ways_out(b)):
                 f.source[x] = b
             gone[to] = True
     f.order = [b for b in f.order if not gone[b]]
@@ -105,7 +121,8 @@ def drop_unused(f: Flat) -> None:
     """A walk up, so that what only fed something unused goes with it (around a loop it stays)."""
     used = [False] * len(f.type)
     for b in f.order:
-        for e in f.out(b):
+        first = f.edges[f.insts[b][-1]]
+        for e in range(first, first + f.ways_out(b)):
             given = f.given[e]
             for k in range(len(given)):
                 v = f.find(given[k])

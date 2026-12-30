@@ -51,6 +51,8 @@ class Shape:
         self.bits = inst.type.bits if inst.type is not None else 0
         self.pred = PREDS.index(inst.pred) if inst.pred in PREDS else FLOAT_PREDS.get(inst.pred, 0)
         self.def_ = d
+        # ... all of them ints of 8 or 64 bits, floats of 64 and addresses
+        self.plain = not any([t not in [T_I8, T_I64, T_F64, T_PTR, T_FNPTR] for t in args + results])
         self.folds = d.effect == Effect.PURE and d.meaning is not None and len(args) > 0
 
 
@@ -67,11 +69,13 @@ class Shapes:
         self.ids: dict[str, int] = {}
         self.machine = Machine(Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], []).layouts())
         self.nothing = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
-        self.br = self.brif = -1
+        self.returns: dict[int, int] = {}  # `ret`, by the types of what it gives as one number
+        self.br = self.brif = self.unreachable = -1
         for t in COMMON:
             self.type(t)
         self.br = self.simple("br", None, [], [])
         self.brif = self.simple("brif", None, [T_I8], [])
+        self.unreachable = self.simple("unreachable", None, [], [])
 
     def type(self, t: Type) -> int:
         n = self.numbers.get(t)
@@ -93,7 +97,14 @@ class Shapes:
         return self.of(Inst(op, t, [], [], pred, generics=[] if generics is None else generics), args, results, self.nothing)
 
     def ret(self, args: list[int]) -> int:
-        return self.simple("ret", None, args, [])
+        key = 1
+        for t in args:
+            key = key * 256 + t
+        s = self.returns.get(key, -1)
+        if s < 0:
+            s = self.simple("ret", None, args, [])
+            self.returns[key] = s
+        return s
 
     def call(self, name: str, args: list[int], results: list[int], module: Module) -> int:
         return self.of(Inst("call", callee=name), args, results, module)

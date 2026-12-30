@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from snkbe.flat import MADE, Flat
 from snkbe.shape import CALL, RET
-from snkbe.tidy import ways_in
 from snkx64.asm import *
 
 
@@ -41,8 +40,8 @@ class Allocation:
         self.hint = [-1] * n  # a value it would do well to share a place with, and which is placed before it
         self.values: list[int] = []  # by where they start
         self.slots = 0
+        self.todo: list[int] = []
         self.used = [False] * 16  # callee-saved registers
-        self.into = ways_in(f)
         self.arrange()
         self.live()
         self.scan()
@@ -59,40 +58,40 @@ class Allocation:
         if g.irreducible_edge():
             raise Refused("a loop with two ways in")
         n = len(self.f.insts)
-        looped = False
-        inside: list[list[int]] = [[] for _ in range(n)]  # by block: the ranks of the loops' heads around it
+        rest = g.order
         for h in g.order:
             tails = [p for p in g.preds[h] if g.rank[h] <= g.rank[p]]
             if not tails:
                 continue
             body = [False] * n
             body[h] = True
-            some = [h]
             while tails:
                 b = tails.pop()
                 if not body[b]:
                     body[b] = True
-                    some.append(b)
                     tails += g.preds[b]
-            for b in some:
-                inside[b].append(g.rank[h])
-            looped = True
+            # the loop's blocks come together, where its head is; an outer loop's head is met first
+            at = rest.index(h)
+            rest = rest[:at] + [b for b in rest if body[b]] + [b for b in rest[at:] if not body[b]]
         exits = [b for b in g.order if b != 0 and self.is_exit(b)]
         for b in exits:
             self.cold[b] = True
-        rest = [b for b in g.order if not self.cold[b]]
-        if looped:
-            rest.sort(key=lambda b: inside[b] + [g.rank[b]])
+        rest = [b for b in rest if not self.cold[b]]
         # an exit comes right behind the last block that goes there, so that what it reads does not live through the loop
         place = [0] * n
         for i in range(len(rest)):
             place[rest[i]] = i
-        behind: list[list[int]] = [[] for _ in rest]
+        none: list[int] = []
+        behind = [none] * len(rest)
         for b in exits:
-            behind[max([place[p] for p in g.preds[b]])].append(b)
+            k = 0
+            for p in g.preds[b]:
+                k = max(k, place[p])
+            behind[k] = behind[k] + [b]
         for i in range(len(rest)):
             self.order.append(rest[i])
-            self.order += behind[i]
+            if behind[i]:
+                self.order += behind[i]
 
     # ---- liveness
 
@@ -146,7 +145,8 @@ class Allocation:
                     self.hint[r] = args[0]
                 if sh.kind == CALL and not self.cold[b]:
                     calls.append(at)
-            for e in f.out(b):
+            some = f.edges[f.insts[b][-1]]
+            for e in range(some, some + f.ways_out(b)):
                 given = f.given[e]
                 for k in range(len(given)):
                     v = f.find(given[k])
@@ -170,7 +170,8 @@ class Allocation:
                     self.crosses[v] = True
         # (a parameter is placed before the values that come to it round the loop, and after those that come from above)
         for b in self.order:
-            for e in f.out(b):
+            some = f.edges[f.insts[b][-1]]
+            for e in range(some, some + f.ways_out(b)):
                 given = f.given[e]
                 takes = f.takes[f.to[e]]
                 for k in range(len(given)):
@@ -183,7 +184,8 @@ class Allocation:
             self.end[v] = at
         if seen[b] == v:
             return
-        todo = [b]
+        todo = self.todo
+        todo.append(b)
         seen[b] = v
         while todo:
             b = todo.pop()

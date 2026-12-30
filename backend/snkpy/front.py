@@ -133,11 +133,13 @@ class Front(Code):
         self.guards = 0
         n = len(func.code)
         # by block's pc: what the registers hold before it, each version; the blocks made of them; the edges that wait for one
-        self.before: list[list[list[int]]] = [[] for _ in range(n)]
-        self.made: list[list[int]] = [[] for _ in range(n)]
-        self.ways: list[list[list[int]]] = [[] for _ in range(n)]
+        none: list[int] = []
+        nothing: list[list[int]] = []
+        self.before = [nothing] * n
+        self.made = [none] * n
+        self.ways = [nothing] * n
         self.headed = [False] * (n + 1)  # an edge from further down comes here
-        self.plain: list[list[int]] = [[] for _ in range(n)]  # the general form's types, by instruction
+        self.plain = [none] * n  # the general form's types, by instruction
         self.live = [0] * n  # by pc: the registers read later, a bit each
         self.masks = [0] * n  # ... and those the instruction reads
         self.regs = [UNSET] * func.nregs  # types, and values
@@ -766,7 +768,7 @@ class Front(Code):
                 self.leave_with(x, [self.convert(x.values[i], x.kinds[i], plain[x.regs[i]]) for i in range(len(x.regs))])
             else:
                 args = [m.find(v) for v in x.values]
-                m.inst(self.kit.simple("unreachable", None, [m.type[v] for v in args], []), args)
+                m.inst(self.kit.unreachable, args)
                 m.here = -1
 
     def leave_with(self, x: Exit, args: list[int]) -> None:
@@ -1176,9 +1178,11 @@ class Front(Code):
         self.raised = m.block([])
         for r in self.starts:
             self.made[r] = [-1] * len(self.before[r])
+            some: list[list[int]] = []
             for _ in self.before[r]:
                 none: list[int] = []
-                self.ways[r].append(none)
+                some.append(none)
+            self.ways[r] = some
         m.results = [t if self.named else self.kit.core[t] for t in self.results(self.f)]
         for r in range(len(first)):
             if first[r] != UNSET:
@@ -1222,7 +1226,8 @@ class Front(Code):
             if t != K_NONE:
                 zeros.append(self.zero(self.mir(t)))
             m.give(zeros + [m.number(T_I8, 1)])
-        m.drop_unreached()
+        if self.named:
+            m.drop_unreached()
         reduce_params(m)
         return m
 

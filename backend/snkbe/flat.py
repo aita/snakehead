@@ -77,6 +77,7 @@ class Flat:
         self.here = -1  # the block at hand; -1: nothing leads here, and what is built is not kept
         self.at = 0  # the line
         self.plain = False  # what is built stays as it is said: nothing is worked out, and an op is an instruction
+        self.none: list[int] = []  # an empty list, which nobody changes
         self.uses: dict[str, Function] = {}  # the functions that bodies of ops call
         # names, where it was made from the named form
         self.names: dict[int, str] = {}
@@ -273,6 +274,13 @@ class Flat:
                 self.insts[b].pop()
                 self.here = b
                 return self.given[e]
+        if n == 0:
+            b = self.block(self.none)
+            self.start(b)
+            for e in edges:
+                self.to[e] = b
+                self.given[e] = self.none
+            return self.none
         out: list[int] = []
         kept: list[int] = []
         params: list[int] = []
@@ -319,6 +327,21 @@ class Flat:
         m = [-1] * len(t.type)
         for i in range(len(args)):
             m[t.params[i]] = self.find(args[i])
+        if len(t.order) == 1:  # no branch in it
+            b = t.order[0]
+            for n in t.insts[b]:
+                some = self.mapped(t, t.args[n], m)
+                k = t.shape[n]
+                sh = self.shapes.all[k]
+                if sh.kind != RET:
+                    r = self.add(k, some)
+                    for i in range(len(sh.results)):
+                        m[t.first[n] + i] = r + i
+                    continue
+                if fail >= 0:
+                    _, y = self.branch(some.pop(), fail, self.none, -1, self.none)
+                    self.enter([y] if y >= 0 else self.none, self.none, 0)
+                return some
         ways: list[list[int]] = [[] for _ in t.insts]  # the edges to a block that is not there yet
         done: list[int] = []  # ... to what comes behind the body
         all_shapes = self.shapes.all
@@ -331,9 +354,7 @@ class Flat:
                 for i in range(len(takes)):
                     m[takes[i]] = got[i]
             for n in t.insts[b]:
-                some: list[int] = []
-                for a in t.args[n]:
-                    some.append(m[a] if m[a] >= 0 else self.taken_over(t, a, m))
+                some = self.mapped(t, t.args[n], m)
                 k = t.shape[n]
                 kind = all_shapes[k].kind
                 if kind == BR:
@@ -369,7 +390,15 @@ class Flat:
             ways[t.to[e]].append(mine)
 
     def carried(self, t: Flat, e: int, m: list[int]) -> list[int]:
-        return [m[a] if m[a] >= 0 else self.taken_over(t, a, m) for a in t.given[e]]
+        return self.mapped(t, t.given[e], m) if t.given[e] else self.none
+
+    def mapped(self, t: Flat, some: list[int], m: list[int]) -> list[int]:
+        """Values of a template, here."""
+        out: list[int] = []
+        for a in some:
+            v = m[a]
+            out.append(v if v >= 0 else self.taken_over(t, a, m))
+        return out
 
     def taken_over(self, t: Flat, a: int, m: list[int]) -> int:
         """A constant of a template, here."""
@@ -394,17 +423,36 @@ class Flat:
         e = self.edges[n]
         if e < 0:
             return []
-        kind = self.shapes.all[self.shape[n]].kind
-        if kind == BR:
+        s = self.shape[n]
+        if s == self.shapes.br:
             return [e]
-        if kind == BRIF:
+        if s == self.shapes.brif:
             return [e, e + 1]
         return list(range(e, e + 1 + len(self.shapes.all[self.shape[n]].inst.cases)))
 
+    def ways_out(self, b: int) -> int:
+        """How many edges a block ends with; the first is the last instruction's, the others are behind it."""
+        n = self.insts[b][-1]
+        if self.edges[n] < 0:
+            return 0
+        s = self.shape[n]
+        return 1 if s == self.shapes.br else 2 if s == self.shapes.brif else 1 + len(self.shapes.all[s].inst.cases)
+
     def targets(self) -> list[list[int]]:
-        out: list[list[int]] = [[] for _ in self.insts]
+        none: list[int] = []
+        out = [none] * len(self.insts)
+        to = self.to
         for b in self.order:
-            out[b] = [self.to[e] for e in self.out(b)]
+            n = self.insts[b][-1]
+            e = self.edges[n]
+            if e >= 0:
+                s = self.shape[n]
+                if s == self.shapes.br:
+                    out[b] = [to[e]]
+                elif s == self.shapes.brif:
+                    out[b] = [to[e], to[e + 1]]
+                else:
+                    out[b] = [to[x] for x in self.out(b)]
         return out
 
     def drop_unreached(self) -> None:

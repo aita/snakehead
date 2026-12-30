@@ -78,6 +78,7 @@ class Emitter:
                 self.place[v] += 1 - out  # (a word of the frame)
         self.labels: list[int] = [-1] * len(f.insts)
         self.next = -1  # the block that follows
+        self.nothing = Moves()
 
     # ---- operands
 
@@ -180,8 +181,10 @@ class Emitter:
 
     def edge(self, e: int) -> Moves:
         f = self.f
-        out = Moves()
         takes = f.takes[f.to[e]]
+        if not takes:
+            return self.nothing
+        out = Moves()
         given = f.given[e]
         for i in range(len(takes)):
             out.add(self.place[takes[i]], self.source(given[i]), self.shapes.floats[f.type[takes[i]]])
@@ -424,9 +427,8 @@ class Emitter:
         if kind == CALL:
             self.call(n, sh)
             return
-        for t in sh.results + sh.args:
-            if t != T_I64 and t != T_F64 and t != T_I8 and t != T_PTR and t != T_FNPTR:
-                raise Refused(f"{sh.inst.op} of {shapes.bits[t]} bits")
+        if not sh.plain:
+            raise Refused(f"{sh.inst.op} of a type that has no register")
         if sh.bits == 8 and (ADD <= kind <= MUL or kind == SHL or ADD_OVF <= kind <= MUL_OVF):
             raise Refused(f"{sh.inst.op} of 8 bits")
         a = f.args[n]

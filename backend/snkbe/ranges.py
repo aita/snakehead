@@ -56,18 +56,23 @@ class Ranges:
         self.more_hi: list[int] = []
         self.more_zeros: list[int] = []
         m = len(f.insts)
-        self.outs: list[list[int]] = [[] for _ in range(m)]  # by block: the edges it ends with
-        self.told: list[list[int]] = [[] for _ in range(m)]  # by block: what was said on the way in
+        none: list[int] = []
+        self.outs = [none] * m  # by block: the edges it ends with
+        self.told = [none] * m  # by block: what was said on the way in
         self.taken = [False] * len(f.to)
-        self.said_on: list[list[tuple[int, int, int, int]]] = [[] for _ in f.to]  # by edge
+        nothing: list[tuple[int, int, int, int]] = []
+        self.said_on = [nothing] * len(f.to)  # by edge
         self.into: list[list[int]] = [[] for _ in range(m)]
         self.dirty = [False] * m
         self.now = -1  # the block that is looked at
         self.heads = False  # ... and whether parameters of a loop's head are
         self.again = 1 << 30
         self.next = 0  # in the order: nothing above it is dirty
-        self.users: list[list[int]] = [[] for _ in range(n)]  # by value: the blocks that read it
-        self.passed: list[list[int]] = [[] for _ in range(n)]  # ... and those that are given it for a parameter
+        # by value: the blocks that read it, and those that are given it for a parameter: a place in the lists below, or -1
+        self.users = [-1] * n
+        self.passed = [-1] * n
+        self.user: list[int] = []  # a block
+        self.other: list[int] = []  # ... and the value's next
         self.marks: list[int] = []  # numbers a loop may stop at
         self.asks: list[int] = [-1] * m  # by block: the comparison its branch asks for
         self.turned = [False] * m
@@ -77,11 +82,13 @@ class Ranges:
         self.z = 0
         self.read()
 
-    def note(self, v: int, b: int, users: list[list[int]]) -> None:
+    def note(self, v: int, b: int, users: list[int]) -> None:
         if self.f.what[v] == MADE:
-            u = users[v]
-            if not u or u[-1] != b:
-                u.append(b)
+            k = users[v]
+            if k < 0 or self.user[k] != b:
+                users[v] = len(self.user)
+                self.user.append(b)
+                self.other.append(k)
         elif self.is_int[v] and not self.has[v]:
             n = self.f.num[v]
             t = self.f.type[v]
@@ -188,11 +195,16 @@ class Ranges:
         self.a, self.b, self.z = lo, hi, z
 
     def touch(self, v: int) -> None:
-        for b in self.users[v]:
+        k = self.users[v]
+        while k >= 0:
+            b = self.user[k]
             if b != self.now:  # (it reads it below)
                 self.look(b)
-        for b in self.passed[v]:
-            self.look(b)
+            k = self.other[k]
+        k = self.passed[v]
+        while k >= 0:
+            self.look(self.user[k])
+            k = self.other[k]
 
     def look(self, b: int) -> None:
         """Block b is to be looked at again."""
@@ -488,6 +500,7 @@ class Ranges:
     def apply(self) -> None:
         """Puts numbers for what is one, and a cheaper instruction for a division; branches that are decided go one way."""
         f = self.f
+        decided = False
         for b in f.order:
             ways = self.ways(b)
             for n in f.insts[b]:
@@ -519,7 +532,9 @@ class Ranges:
                 f.shape[last] = f.shapes.br
                 f.args[last] = []
                 f.edges[last] = ways[0]
-        f.drop_unreached()
+                decided = True
+        if decided:
+            f.drop_unreached()
 
 
 def compare(pred: int, lo: int, hi: int, lo2: int, hi2: int) -> int:

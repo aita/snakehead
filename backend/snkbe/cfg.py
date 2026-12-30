@@ -14,16 +14,14 @@ class Graph:
         self.targets = targets  # of each branch, one written twice too
         self.succs: list[list[int]] = []
         for some in targets:
-            if len(some) == 2 and some[0] == some[1]:
-                self.succs.append([some[0]])
-            elif len(some) > 2:
+            if len(some) < 2 or len(some) == 2 and some[0] != some[1]:
+                self.succs.append(some)
+            else:
                 out: list[int] = []
                 for t in some:
                     if t not in out:
                         out.append(t)
                 self.succs.append(out)
-            else:
-                self.succs.append(some)
         self.order = reach(self.succs, 0, [False] * n)
         self.order.reverse()
         self.rank = [-1] * n  # a block's place in the order; -1: not reached
