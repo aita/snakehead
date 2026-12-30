@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+import contextlib
 import ctypes
 import io
 import json
@@ -847,11 +848,14 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
         wrong = str(e)
     except Stop:
         pass
-    if timer is not None:
-        timer.cancel()
-        raise_in(threading.get_ident(), None)
-    else:
-        signal.setitimer(signal.ITIMER_REAL, 0)
+    # (the time may be up in here too: the timer goes off once)
+    for _ in range(2):
+        with contextlib.suppress(Stop):
+            if timer is not None:
+                timer.cancel()
+                raise_in(threading.get_ident(), None)
+            else:
+                signal.setitimer(signal.ITIMER_REAL, 0)
     made = run.made
     if not wrong and not keep:
         file.unlink()
