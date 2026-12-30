@@ -383,6 +383,34 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
+4. **For 0.5: fields in a program that imports `argparse`.** A field that is of one type in a class and of another in a class below it
+   is written as two fields (`Semantic.Apart`, section 11). Not where a standard module that is loaded names an attribute of that name (`lib_reads`,
+   `lib_stores`): the test is by the name alone, whether or not an object of the class ever goes to a library.
+
+   ```python
+   import argparse                  # without it `data` is a float in Box and a list[int] in Other
+
+
+   class Box:
+       def __init__(self, n):
+           self.width = n
+           self.data = 1.5
+
+
+   class Other(Box):
+       def __init__(self, n):
+           self.width = n
+           self.data = [n]
+
+
+   print(Box(1).data, Other(2).data)
+   ```
+
+   `snakehead check --dynamic --show-inferred` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
+   pyperformance's scimark (`array` in one class, a list of arrays in the one below) there is no such union: `data` is an `Any`, and with the import
+   all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
+   (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
+   classes, as `add` does for a field's values, and not the name alone.
 
 ## 9. The solver first
 
