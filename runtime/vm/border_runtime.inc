@@ -2,6 +2,8 @@
 // Part of runtime/src/dynamic.cpp in a program that holds the VM (border_objects.hpp)
 namespace snakehead::dyn {
 bool is_callable(const Any& a) { return callable(a); }
+bool step_iterator(const Any& it, Any& out) { return next_of(it, out); }
+Any steps_over(const Any& v) { return is_iter(v) ? v : make_iter(v, true); }
 }  // namespace snakehead::dyn
 
 namespace snakehead::dyn::border {

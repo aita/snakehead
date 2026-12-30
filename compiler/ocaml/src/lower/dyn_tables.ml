@@ -98,12 +98,11 @@ type purpose = Dynamic_code | Registered
    property; and of its making *)
 type refusals = { methods : string option list; fields : string option list; properties : string option list; making : string option }
 
-let max_params = 16   (* snakehead::dyn::max_params *)
+let max_params = 16   (* snakehead::dyn::max_params: what a host calls by name *)
 
 (* Why an Any does not carry the arguments of [ps] or the result [ret] yet *)
 let why_not (ps : param list) (ret : ty) =
-  if List.length ps > max_params then Some (Printf.sprintf "it has more than %d parameters" max_params)
-  else match List.find_opt (fun (p : param) -> Dyn_conv.to_text p.pty "a" = None) ps with
+  match List.find_opt (fun (p : param) -> Dyn_conv.to_text p.pty "a" = None) ps with
   | Some p -> Some (Printf.sprintf "its parameter %s is of type %s" p.pname (ty_name p.pty))
   | None -> if ret <> TNone && box_text ret "x" = None then Some (Printf.sprintf "its result is of type %s" (ty_name ret)) else None
 
@@ -282,6 +281,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         else if me.msig.ret = TNone then Some (held ^ call ^ "; return snakehead::Any();")
         else Option.map (fun b -> held ^ "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
+      let body = match body, Lexpr.meth_variants me with
+        | Some b, (_ :: _ as vs) when purpose = Dynamic_code ->
+          Some (Dyn_conv.variants_text ~default_of:(fun p -> default_of (default_of_param p)) ~kinds:(Lexpr.read_kinds me.mcls.cmod me.mloc) ps
+                  (List.map (fun (v : meth) -> { Dyn_conv.vparams = v.msig.params; vlents = Semantic.Given.meth_lents v; vret = v.msig.ret;
+                                                 vcall = Printf.sprintf "%s->%s%s" cast own (cpp_name v) }) vs) ^ b)
+        | _ -> body in
       let body = match (me.mname, ps) with
         (* (or the one it has for any value: Semantic.Eq_object) *)
         | "__eq__", [ { pty = TClass k; _ } ] when find_method c Semantic.Eq_object.name <> None ->

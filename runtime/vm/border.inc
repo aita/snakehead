@@ -909,8 +909,19 @@ Any eval_of(DOp op, std::string_view name, const Any* a, std::uint32_t n)
 }
 Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
 {
-    if (n > max_operands)
-        return throw_refused<TypeError>("a call of the program's code from a loaded module takes at most 15 arguments yet"), Word();
+    if (n > max_operands) [[unlikely]] {
+        list<Any> all;
+        for (std::uint32_t i = 0; i < n; i++)
+            all.append(over(x[i]));
+        if (raised())
+            return Word();
+        const Any* const a = static_cast<ListObject<Any>*>(all.object())->items.begin();
+        if (snakehead::dyn::watching_lists)
+            snakehead::dyn::check_kept_in(a, n);
+        const Left left;
+        const Any r = snakehead::dyn::eval_many(op, name == "call:" ? std::string_view() : name.starts_with("call:") ? name.substr(5) : name, a, n);
+        return raised() ? Word() : back(r);
+    }
     Any a[max_operands];
     for (std::uint32_t i = 0; i < n; i++)
         a[i] = over(x[i]);

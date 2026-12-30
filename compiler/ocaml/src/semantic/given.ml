@@ -135,7 +135,10 @@ let rec of_body (body : stmt list) =
     | Var _ | Bound _ -> Hashtbl.replace uses s u
     | Made x -> made := (x, u) :: List.filter (fun (y, _) -> y != x) !made in
   let add u s = set s (both u (used s)) in
-  let use u e = List.iter (add u) (sources e) in
+  (* (who has an iterator over a list has its items, and changes the lists among them alone) *)
+  let use u e =
+    let u = match e.ty with TIter t when not (holds_list t) -> { u with changed = false } | _ -> u in
+    List.iter (add u) (sources e) in
   let kept = { kept = true; changed = false } and changed = { kept = false; changed = true } and all = { kept = true; changed = true } in
   let edge e (v : var) = if holds_list v.vty then List.iter (fun r -> edges := (r, Bound v.vid) :: !edges) (sources e) in
   (* a conversion that a local or a loop holds while other statements run *)

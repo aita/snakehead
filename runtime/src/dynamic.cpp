@@ -2100,7 +2100,21 @@ const char* method_class(const Any& self, const Method* m)
     return type_name(self);
 }
 
-constexpr std::size_t max_params = 16;
+constexpr std::size_t max_params = 16;   // (of what a host calls by name; and those of a call that need no memory of their own)
+#if defined(_MSC_VER)
+#define SNAKEHEAD_ON_STACK(bytes) _alloca(bytes)
+#else
+#define SNAKEHEAD_ON_STACK(bytes) __builtin_alloca(bytes)
+#endif
+// Any name[n], in the frame, where the collector finds what is in them
+#define SNAKEHEAD_BOUND(name, n)                                                                                                  \
+    Any name##_few[max_params];                                                                                                   \
+    Any* const name = (n) <= max_params ? name##_few : made_there(SNAKEHEAD_ON_STACK((n) * sizeof(Any)), n)
+Any* made_there(void* at, std::size_t n)
+{
+    std::uninitialized_value_construct_n(static_cast<Any*>(at), n);
+    return static_cast<Any*>(at);
+}
 
 // What a call's errors name the function, put together only where one is raised
 struct Shown {
@@ -2162,9 +2176,8 @@ std::string method_qualname(const Descriptor* of, std::string_view name) { retur
 void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
                std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound, bool class_level = false)
 {
-    if (nparams > max_params)
-        return not_yet("a function of more than 16 parameters");
-    bool set[max_params] = {};
+    bool few[max_params] = {};
+    bool* const set = nparams <= max_params ? few : static_cast<bool*>(std::memset(SNAKEHEAD_ON_STACK(nparams), 0, nparams));
     std::size_t npositional = 0, nrequired = 0, npos_taken = npos;
     std::size_t varkw = nparams;
     for (std::uint16_t i = 0; i < nparams; i++)
@@ -2281,7 +2294,7 @@ Any call_with(const Any& self, const Method* m, const Any* args, std::size_t npo
     const Shown shown(method_class(self, m), m->name);
     if (m->call == nullptr)
         return not_yet("the method " + shown.text() + "()"), Any();
-    Any bound[max_params];
+    SNAKEHEAD_BOUND(bound, m->nparams);
     bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound, m->class_level);
     if (raised())
         return Any();
@@ -2306,7 +2319,7 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
         const Unrooted unrooted(held);
         return invoke(f, args);
     }
-    Any bound[max_params];
+    SNAKEHEAD_BOUND(bound, f->info->nparams);
     bind_args(shown_name(f->info), f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
     if (raised())
         return Any();
@@ -6404,7 +6417,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             const Unrooted unrooted(held);   // (as call_bound's)
             return t->make(args);
         }
-        Any bound[max_params];
+        SNAKEHEAD_BOUND(bound, t->ninit);
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
         if (raised())
             return Any();
@@ -9068,6 +9081,45 @@ bool changes_list(std::string_view name)
 }
 
 bool missing(const Any& a) { return a.type() == &missing_desc; }
+int read_variant(const Any* a, Any* given, int n, std::string_view read, std::string_view forms)
+{
+    const std::size_t width = static_cast<std::size_t>(n), defs = forms.size() / width;
+    bool out[16] = {};
+    for (std::size_t i = 0; i < width; i++) {
+        const Any& x = given[i] = a[i];
+        if (read[i] == '.')
+            continue;
+        const auto some = [&](char form) {
+            for (std::size_t d = 0; d < defs; d++)
+                if (forms[d * width + i] == form)
+                    return true;
+            return false;
+        };
+        char takes = 'l';
+        if (missing(x) || x.is_none() || is_list(x))
+            ;
+        else if (is_any_tuple(x) && some('t'))
+            takes = 't';
+        else if (read[i] == 'I' || x.kind() == Kind::Str || is_range(x)) {   // (a Sequence is no set)
+            const Any it = iterator_of(x);
+            if (raised())
+                return 0;
+            if (read[i] == 'I' && some('i') && it.same_bits(x) && it.type() == x.type())
+                takes = 'i';
+            else {
+                given[i] = box(values_of(it));
+                if (raised())
+                    return 0;
+            }
+        }
+        for (std::size_t d = 0; d < defs; d++)
+            out[d] = out[d] || forms[d * width + i] != takes;
+    }
+    for (std::size_t d = 0; d < defs; d++)
+        if (!out[d])
+            return static_cast<int>(d);
+    return 0;
+}
 
 Iterator<Any>* iterate(const Any& it)
 {
@@ -9643,6 +9695,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return call_spec(x[0], s, items_of(all), false);
     }
     default: return not_yet(std::string("the dynamic operation ") + op_symbol(op)), Any();
+    }
+}
+
+// A call (Call, CallMethod or Builtin) of any number of operands
+Any eval_many(Op op, std::string_view name, const Any* x, std::size_t n)
+{
+    switch (op) {
+    case Op::Call: return call_spec(x[0], parse_spec(name, n - 1), x + 1, false);
+    case Op::CallMethod: return call_method(x[0], parse_spec(name, n - 1), x + 1, n - 1, false);
+    case Op::Builtin: return builtin(parse_spec(name, n), x, n);
+    default: return not_yet("an operation of so many operands"), Any();
     }
 }
 

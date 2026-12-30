@@ -412,7 +412,21 @@ const snakehead::gc::Type* dict_a_strs()
     return &t;
 }
 inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
+#if SNAKEHEAD_VM_LOADING
+// ... and as its dict[K, V], where the program loads modules (vmgen.ml, shared_dicts): what a new entry has to be. One for each such type.
+struct HeldDict {
+    snakehead::gc::Type type;
+    const Image* im;
+    std::uint32_t t;
+};
+inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || o->type->trace == VDictA::gc_type.trace; }
+inline const HeldDict* held_dict(const Object* o)
+{
+    return o->type == &VDictA::gc_type || !is_a_dict(o) || is_dict_a_strs(o) ? nullptr : reinterpret_cast<const HeldDict*>(o->type);
+}
+#else
 inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o); }
+#endif
 
 // -- lists ----------------------------------------------------------------------------------
 // A list keeps its elements at their type's own width, as the C++ path does (opcodes.def): the
@@ -796,6 +810,9 @@ struct TypeDesc {
     std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs; ANY: the types of its
                                        // list, dict and tuple members, for a union that may hold a
                                        // typed dict, whose words are no Anys (none: any Any)
+    // a dict[K, V] that dynamic code has too (vmgen.ml, shared_dicts), of the types b and str_fn
+    bool shared_dict() const { return tag == T_ANY && a == 5; }
+    mutable struct HeldDict* held = nullptr;   // (dynamic.inc, held_type)
     // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
     bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
@@ -855,6 +872,8 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool varied = false;      // the first of the defs that a parameter of Iterable or Sequence makes (dynamic.inc, variant_for)
+    bool typed_of = false;    // what typed code has for a function of dynamic code: that one is what it captured (dynamic.inc, typed_function)
     bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
@@ -3044,6 +3063,7 @@ constexpr NativeEntry native_table[] = {
     {"import.over", NV(x) *r = over_member(a[0].p, as_str(a[1]).view()); NE},
     {"import.over_value", NV(x) *r = over_value(a[0].p, as_str(a[1]).view(), a[2]); NE},
     {"import.plain_repr", NV(x) *r = of_str(str(std::string_view(plain_object_text(a[0].p)))); NE},
+    {"import.keep", NV(x) *r = wp(nullptr); NE},
     {"import.same", NV(x) *r = a[0]; NE},
     {"import.star", NV(x) import_star(as_str(a[0]).text(), as_str(a[1]).text()); *r = wp(nullptr); NE},
     {"import.star_has", NV(x) *r = wi(star_has(as_str(a[0]).text(), as_str(a[1]).text()) ? 1 : 0); NE},
@@ -5567,6 +5587,8 @@ bool any_truth(Word w)
 // whether w is of a type held as an Any word: any value, a bytes, a bytearray, an array of ints or of floats
 inline bool fits_any(Word w, const TypeDesc& d)
 {
+    if (d.a == 5)
+        return any_kind(w) == A_OBJ && w.p != nullptr && has_strs(w.p);
     if (d.a > 2)
         return any_kind(w) == A_OBJ && is_array(w.p) && (static_cast<const ArrayObject*>(w.p)->code == 'f' || static_cast<const ArrayObject*>(w.p)->code == 'd') == (d.a == 4);
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
@@ -5617,7 +5639,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return "list";
     case T_DICT: return "dict";
     case T_TUPLE: case T_TUPOF: return "tuple";
-    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : im->types[what].a == 3 ? "array[int]" : im->types[what].a == 4 ? "array[float]" : "object";
+    case T_ANY: return im->types[what].a == 5 ? "dict" : im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : im->types[what].a == 3 ? "array[int]" : im->types[what].a == 4 ? "array[float]" : "object";
     default: return "object";
     }
 }
@@ -5697,7 +5719,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
-        case T_FUNC: ok = k == A_OBJ && w.p->type == &fn_class_gctype(); *out = w; break;   // (a union's Callable member)
+        case T_FUNC: ok = dyn_to(w, im, what, out); break;   // (a union's Callable member)
         case T_ANY: ok = fits_any(w, im->types[what]); *out = w; break;
         default: break;
         }
@@ -5936,6 +5958,9 @@ struct FnObj : Object {
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    Object* typed = nullptr;   // (of a loaded module's: the function that typed code has for it, made at the first crossing: typed_function)
+#endif
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -5947,6 +5972,9 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         o->fn = o->fn->again;
     t.edge(o->self_);
     t.edge(o->wraps);
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    t.edge(o->typed);
+#endif
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -5965,9 +5993,20 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 VClass fn_class;
 const snakehead::gc::Type& fn_class_gctype() { return fn_class.gctype; }
 bool is_bound_method(const Object* o) { return o->type == &fn_class.gctype && static_cast<const FnObj*>(o)->self_ != nullptr; }
+const Object* behind_typed(const Object* o)
+{
+    if (o == nullptr || o->type != &fn_class.gctype || !static_cast<const FnObj*>(o)->fn->typed_of || static_cast<const FnObj*>(o)->ncap == 0)
+        return o;
+    const Word of = const_cast<FnObj*>(static_cast<const FnObj*>(o))->caps()[0];
+    return any_kind(of) == A_OBJ ? of.p : o;
+}
 // the same method of the same object (CPython's method_richcompare)
 bool same_method(const Object* a, const Object* b)
 {
+    a = behind_typed(a);
+    b = behind_typed(b);
+    if (a == b)
+        return true;
     return is_bound_method(a) && is_bound_method(b) && static_cast<const FnObj*>(a)->self_ == static_cast<const FnObj*>(b)->self_
            && static_cast<const FnObj*>(a)->fn == static_cast<const FnObj*>(b)->fn;
 }
@@ -5992,6 +6031,9 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->ncap = ncap;
     o->loose = false;
     o->wraps = nullptr;
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    o->typed = nullptr;
+#endif
     return o;
 }
 
@@ -6437,6 +6479,28 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
             d.twin = r.u32();
+        } else if (d.tag == 23) {   // an iterator that a parameter takes, and of what (a: 1 + its type)
+            d.tag = T_GEN;
+            d.a = r.u32();
+            if (d.a >= nt)
+                r.error = "an iterator's type out of range";
+            d.a++;
+        } else if (d.tag == 24) {   // a dict that dynamic code has too: its keys' type and its values'
+            d.tag = T_ANY;
+            d.a = 5;
+            d.b = r.u32();
+            d.str_fn = r.u32();
+            if (d.b >= nt || d.str_fn >= nt)
+                r.error = "a dict's types out of range";
+        } else if (d.tag == 25) {   // a function and its signature: 1 + its result's type, its parameters'
+            d.tag = T_FUNC;
+            d.a = r.u32() + 1;
+            const std::uint32_t n = r.u32();
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++)
+                d.items.push_back(r.u32());
+            for (const std::uint32_t x : d.items)
+                if (x >= nt || d.a > nt)
+                    r.error = "a function's types out of range";
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
@@ -6483,7 +6547,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
-        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_");
+        f->typed_of = f->name.find("._snk_call@") != std::string_view::npos;
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_") || f->typed_of;
         f->qualname = r.ztext();
         // (a standard module's function as a value, called through one the compiler made: its own name)
         if (constexpr std::string_view made = "$called_"; f->qualname.starts_with(made))
@@ -6552,6 +6617,13 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         im->funcs.push_back(f);
         linker.funcs.emplace_back(f->name, f);
     }
+    // (one of several defs of one function has its name after "$ovN_")
+    if (r.error == nullptr)
+        for (const Func* const g : im->funcs)
+            if (const auto at = g->name.rfind(".$ov1_"); at != std::string_view::npos)
+                for (Func* const f : im->funcs)
+                    if (f->name.size() + 5 == g->name.size() && f->name.starts_with(g->name.substr(0, at + 1)) && f->name.ends_with(g->name.substr(at + 6)))
+                        f->varied = true;
     // classes
     const std::uint32_t nc = r.u32();
     for (std::uint32_t i = 0; i < nc && r.error == nullptr; i++) {

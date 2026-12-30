@@ -403,6 +403,7 @@ struct Verifier {
                     refuse("a list's storage out of range");
                 break;
             case T_TUPOF: case T_OPT: d.a = inner(); break;
+            case 23: (void)r.u32(); d.tag = T_GEN; break;   // (what it yields, which the generator says itself)
             case T_CLASS: d.a = r.u32(); break;
             case T_DICT: d.a = inner(); d.b = inner(); break;
             case T_TUPLE: case 18: case T_UNION: inners(); break;

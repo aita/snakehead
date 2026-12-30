@@ -149,10 +149,10 @@ let give_beside project =
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
-  let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; p in
+  let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
   ignore (Opt.run ~vm:true p);
   give_beside project;
-  let image = Vmgen.compile p in
+  let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->
@@ -251,18 +251,20 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
    Driver.Standard runs this, once for each version. *)
 let vm_standard ~out =
   let root = "<standard>.py" in
-  let text = "# snakehead: dynamic\nfrom importlib import _provide\n" ^ Semantic.Given_std.(text alone) in
+  let text steps = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text alone) in
   Syntax.Diag.warning_view := (fun _ -> None);
-  (* (loaded once for what its classes have: Driver.Adapters) *)
-  let load adapters =
+  (* (loaded once for what its classes have: Driver.Adapters, and for the iterators that it takes) *)
+  let load steps adapters =
+    let text = text steps in
     let own = if adapters = [] then text else text ^ Driver.Exports.derivable adapters in
     let made = (root, own) :: List.map (fun (m : Driver.Adapters.made) -> (m.path, m.text)) adapters in
     let trees = List.map (fun (path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
     Semantic.Front.given := (fun path -> List.assoc_opt path trees);
     Semantic.Front.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
     Semantic.Front.load_program ~project:Semantic.Project.empty root in
-  ignore (load []);
-  let p = Driver.Exports.with_adapters (Driver.Exports.classes Semantic.Given_std.alone) load in
+  ignore (load "" []);
+  let steps = Driver.Exports.steps Semantic.Given_std.alone in
+  let p = Driver.Exports.with_adapters (Driver.Exports.classes Semantic.Given_std.alone) (load steps) in
   ignore (Opt.run ~vm:true p);
   match Vmgen.compile_standard p with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1

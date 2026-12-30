@@ -127,7 +127,7 @@ CPython runs the same files, from `greet.py`.
   - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.
 
   A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
-  class with subclasses, which is slower than a direct call.
+  class with subclasses, which is slower than a direct call. On the VM its dicts with typed values (`dict[str, int]`) are those of dynamic code, about half as fast.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
   of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
 - **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
@@ -139,12 +139,16 @@ CPython runs the same files, from `greet.py`.
   - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
     `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
     is always refused.
-  - Not yet: `f.writelines()` of a list (write `"".join(lines)`); `gc.collect()` gives 0;
+  - Not yet: `gc.collect()` gives 0;
     `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
 - **`from M import *`** gives the names that the module itself reads. One that would give a built-in it reads, or a name that it has bound before, another value
   (`from os import *` and `open`) is an `ImportError`. Another module does not find such a name in it.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
+- **What it gives to the program's functions** is what CPython takes there: a list, a tuple, a set, a `range`, a generator or an object of its own with `__iter__` for an
+  `Iterable[T]` or an `Iterator[T]`, whose items are converted one by one as they are asked for. A `dict[str, int]` is one object on both sides, whoever made it: each finds what the
+  other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`. A list is converted: what the program keeps
+  is a list of its own, and a later change of the module's list is a `TypeError` that says so.
 - **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
   the variable's is a `TypeError`. What the program declares `Final` keeps its value, and so does a variable whose type cannot be written in its module without
   a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
@@ -158,9 +162,12 @@ CPython runs the same files, from `greet.py`.
   grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
   version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
   - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
-  - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
-- **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
+  - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
+- **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is
+  converted, a `TypeError` where it is of another type. Read back, it is the module's own function again. In a program compiled to C++ a function of the program's that a
+  `Callable` variable holds is another object than the one its module gives (`api.hooks.on is api.default`).
+- **A generic function** (`def first[T](xs: list[T]) -> T`) takes values of any type. Not yet: one whose body compares values of its `T`, one with a bound or a constraint, and a
+  generic class.
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## Tests
@@ -231,7 +238,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
     of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
-  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
+  - a generic class, and a generic function that compares values of its type parameter or has a bound for it;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a

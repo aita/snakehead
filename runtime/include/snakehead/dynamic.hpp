@@ -1910,6 +1910,11 @@ bool register_blank(const Descriptor* type, Any (*blank)());
 Any blank_registered(const Descriptor* type);   // (None: of another class)
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
+Any eval_many(Op op, std::string_view name, const Any* x, std::size_t n);
+// The arguments a of a call of a function that is compiled once for each type that an Iterable[T] or a Sequence[T] of its parameters
+// may have: which of them takes the arguments, as they are in `given`. read: 'I' or 'S' for such a parameter, '.' for another;
+// forms: n letters for each def, the type that it takes there: 'l' a list, 't' a tuple, 'i' an iterator.
+int read_variant(const Any* a, Any* given, int n, std::string_view read, std::string_view forms);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_supported(const char* what);
 // Dynamic code changing (`what`: "append()") the list read from a typed object's field: a TypeError.
@@ -1969,15 +1974,6 @@ template <class Sig>
 const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
                                         DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
 
-// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
-// type dynamic code does not pass yet)
-template <class Sig>
-Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
-{
-    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
-    return Any::of_object(&FnBox<Sig>::descriptor, b);
-}
-
 #if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
 bool is_callable(const Any& a);
 template <class R, class... A>
@@ -1988,6 +1984,29 @@ struct AnyCallable {
     R operator()(A... a) const { return how(f, a...); }
     void trace_fields(Tracer& t) const { trace(t, f); }
 };
+// The function of dynamic code's that a Callable calls so (to_callable), or null
+template <class R, class... A>
+const Any* called_by(const fn<R(A...)>& f)
+{
+    using Impl = FnImpl<AnyCallable<R, A...>, R, A...>;
+    return f.object() != nullptr && f.object()->type == &Impl::gc_type ? &static_cast<const Impl*>(f.object())->f.f : nullptr;
+}
+#endif
+
+// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
+// type dynamic code does not pass yet)
+template <class Sig>
+Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
+{
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (const Any* const own = called_by(f); own != nullptr)   // (it comes back as itself)
+        return *own;
+#endif
+    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
+    return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+#if defined(SNAKEHEAD_VM_BORDER)
 // An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
 // calls it as dynamic code does (how: the arguments boxed, the result converted)
 template <class R, class... A>
@@ -2147,6 +2166,45 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
     return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
 }
 Any iterator_of(const Any& v);   // iter(v)
+
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules)
+Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
+bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
+// What a loaded module gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+template <class T>
+struct AnySteps final : Iterator<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any it;
+    T (*as)(const Any& x);
+    AnySteps(const Any& i, T (*f)(const Any& x)) : it(stored_new(this, i)), as(f) {}
+    bool closes() const override { return false; }
+    bool next(T& out) override
+    {
+        Any x;
+        if (this->state == -1 || !step_iterator(it, x)) {
+            this->state = -1;
+            return false;
+        }
+        out = stored(this, as(x));
+        return !raised();
+    }
+    void trace_fields(Tracer& t) const { trace(t, it); }
+};
+template <class T>
+const GcType AnySteps<T>::gc_type = heap_type<AnySteps<T>>();
+template <class T>
+const Descriptor AnySteps<T>::descriptor{"iterator", nullptr, &AnySteps<T>::gc_type, "builtins", 0, Kind::Class, 0, object_offset_of<AnySteps<T>>};
+template <class T>
+Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
+{
+    // (a typed generator of such values that went to the module and comes back: itself)
+    if (a.type() == &GenAdapter<T>::descriptor)
+        return static_cast<GenAdapter<T>*>(static_cast<DynIterator*>(a.object()))->it;
+    const Any it = steps_over(a);
+    return raised() ? nullptr : make<AnySteps<T>>(it, as);
+}
+#endif
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //

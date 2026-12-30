@@ -19,7 +19,7 @@ ONE_WORD = {"EQT", "ORD", "LFIND", "CMPIF", "CALL", "CALLV", "CALLM", "CALLN", "
             "DITEMS", "NEWTUP", "TOSTR", "REPR", "TRUTH", "NEWEXC", "ISINST", "ECHO", "BOX", "ANYIS", "DYN", "DYN2", "QDYN", "DYNTO",
             "JFEQI", "JFNEI", "JFLTI", "JFLEI", "JFGTI", "JFGEI", "JFEQF", "JFNEF", "JFLTF", "JFLEF", "JFGTF", "JFGEF", "FORLT", "FORGT"}
 TAGS = {0: "int", 1: "float", 2: "bool", 3: "None", 4: "str", 5: "list", 6: "dict", 7: "class", 8: "opt", 9: "tuple", 10: "exc", 11: "gen", 12: "func",
-        13: "Any", 14: "tupleof", 15: "enum", 16: "view", 17: "type", 18: "anyof", 19: "kind", 20: "bytes", 21: "union", 22: "protocol"}
+        13: "Any", 14: "tupleof", 15: "enum", 16: "view", 17: "type", 18: "anyof", 19: "kind", 20: "bytes", 21: "union", 22: "protocol", 23: "steps", 24: "shared", 25: "function"}
 
 
 @dataclass
@@ -91,10 +91,12 @@ def read_type(r: Reader) -> tuple[object, ...]:
     match name:
         case "list":
             return (name, r.u32(), r.u8())
-        case "dict" | "view":
+        case "dict" | "view" | "shared":
             return (name, r.u32(), r.u32())
-        case "class" | "opt" | "tupleof":
+        case "class" | "opt" | "tupleof" | "steps":
             return (name, r.u32())
+        case "function":
+            return (name, r.u32(), [r.u32() for _ in range(r.u32())])
         case "tuple" | "anyof" | "union":
             return (name, [r.u32() for _ in range(r.u32())])
         case "protocol":

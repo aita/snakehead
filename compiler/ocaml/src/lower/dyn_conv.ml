@@ -40,6 +40,12 @@ let rec hint (t : ty) =
   | _ -> cty t
 let hinted t = hint t <> cty t
 
+(* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
+   (snakehead::dyn::to_callable). Set by Driver.Exports. *)
+let callables = ref false
+(* ... and a Callable of typed code's an Any (function_text, below) *)
+let function_box : (ty -> string -> string option) ref = ref (fun _ _ -> None)
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -77,6 +83,9 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
+  | TFunc _ when !callables -> !function_box t c
+  | TOptional (TFunc _ as f) when !callables ->
+    Option.map (fun b -> Printf.sprintf "[](const auto& snk_f) -> snakehead::Any { return snk_f == nullptr ? snakehead::Any() : %s; }(%s)" b c) (!function_box f "snk_f")
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TMaybe t -> box_text ~field (or_none t) c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
@@ -104,10 +113,6 @@ and tables t = match t with
 
 (* What becomes of a dict or a set of dynamic code that the conversion being written takes (lent_text sets it) *)
 let taking = ref LKeep
-
-(* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
-   (snakehead::dyn::to_callable). Set by Driver.Exports. *)
-let callables = ref false
 
 let path_like = function TClass c -> c.cname = "PathLike" && Semantic.Stdmods.is_std_module c.cmod | _ -> false
 
@@ -162,6 +167,9 @@ let rec to_text (t : ty) (v : string) =
          | _ -> None)
      | TSet e | TFrozenSet e -> Option.bind (by e) (call (Printf.sprintf "to_set_by<%s, %s%s>" (cty t) (cty e) (if hinted t then ", " ^ hint t else "")))
      | _ -> None)
+  (* (what a loaded module gives for an Iterator[T]: any iterable, its values converted one by one) *)
+  | TIter e when !callables && to_text e "x" <> None ->
+    Option.map (Printf.sprintf "snakehead::dyn::to_steps<%s>(%s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v (cty e)) (to_text e "x")
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
   | TFunc (ps, r) when !callables ->
     let args = List.mapi (fun i p -> box_text p (Printf.sprintf "a%d" i)) ps in
@@ -241,6 +249,42 @@ let thunk_lines (text : string) =
     at 0 in
   List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
 
+(* The arguments `a` of a call from dynamic code, each converted to its parameter's type *)
+let args_text ~lents ~(params : param option list) ~default_of (tys : ty list) =
+  List.mapi (fun i t ->
+      let a = Printf.sprintf "a[%d]" i in
+      match lent_text (match List.nth_opt lents i with Some l -> l | None -> LRefuse) t a with
+      | None -> None
+      | Some x ->
+        match List.nth_opt params i with
+        | Some (Some p) when default_of_param p <> None -> Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
+        | _ -> Some x) tys
+
+(* One of the defs that a parameter of Iterable or Sequence makes of a function (Syntax.Read_params): its parameters, what
+   becomes of the lists that it is given, its result, and its C++ *)
+type variant = { vparams : param list; vlents : lent list; vret : ty; vcall : string }
+
+(* What a call from dynamic code does first of a function that has them: which of them takes the arguments (snakehead::dyn::read_variant:
+   another iterable than a list, a tuple or an iterator is made a list of), and the calls of all but the first. *)
+let variants_text ~default_of ~(kinds : (string * string) list) (first : param list) (others : variant list) =
+  let form (p : param) = if not (List.mem_assoc p.pname kinds) then '.' else match p.pty with
+      | TList _ | TOptional (TList _) -> 'l' | TTupleOf _ | TOptional (TTupleOf _) -> 't' | TIter _ | TOptional (TIter _) -> 'i' | _ -> '.' in
+  let forms ps = String.init (List.length ps) (fun i -> form (List.nth ps i)) in
+  let calls = List.filter_map (fun v ->
+      let args = args_text ~lents:v.vlents ~params:(List.map Option.some v.vparams) ~default_of (List.map (fun (p : param) -> p.pty) v.vparams) in
+      if List.mem None args then None
+      else
+        let held, given = held_args (List.filter_map Fun.id args) in
+        let call = Printf.sprintf "%s(%s)" v.vcall given in
+        Option.map (fun b -> (forms v.vparams, held ^ b)) (if v.vret = TNone then Some (call ^ "; return snakehead::Any();") else Option.map (Printf.sprintf "return %s;") (box_text v.vret call))) others in
+  let n = List.length first in
+  let read = String.init n (fun i -> match List.assoc_opt (List.nth first i).pname kinds with Some "Iterable" -> 'I' | Some "Sequence" -> 'S' | _ -> '.') in
+  if List.for_all (fun c -> c = '.') (List.of_seq (String.to_seq read)) then ""
+  else
+    Printf.sprintf "snakehead::Any given_[%d]; [[maybe_unused]] const int one_ = snakehead::dyn::read_variant(a, given_, %d, %s, %s); if (snakehead::raised()) return snakehead::Any(); a = given_; %s"
+      n n (c_string read) (c_string (String.concat "" (forms first :: List.map fst calls)))
+      (String.concat "" (List.mapi (fun i (_, c) -> Printf.sprintf "if (one_ == %d) { %s } " (i + 1) c) calls))
+
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,
    [name] as CPython's errors name it, [params] its parameters where they are known (a module
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
@@ -248,7 +292,7 @@ let thunk_lines (text : string) =
    type dynamic code does not pass yet, or a default it cannot compute here. [tag]: a module
    function's, a C++ type of its own, by which it is one object wherever it is read. [lents]: what becomes of
    the lists it is given (Semantic.Given), where the function is known. *)
-let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
+let function_text ?tag ?lents ?(variants = fun _ -> "") ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
   let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
   let fn_ty = cty fty in
   let info_params = match params with
@@ -260,16 +304,7 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
     else
       Printf.sprintf "[]() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {%s}; static constexpr snakehead::dyn::FuncInfo info{%s, ps, %d}; return &info; }()"
         (String.concat ", " (List.map (fun (n, k, d) -> Printf.sprintf "{%s, %d, %b}" (c_string n) k d) info_params)) (c_string name) (List.length info_params) in
-  let args = List.mapi (fun i t ->
-      let a = Printf.sprintf "a[%d]" i in
-      let p = match params with Some ps -> List.nth_opt ps i | None -> None in
-        match lent_text (match Option.bind lents (fun ls -> List.nth_opt ls i) with Some l -> l | None -> LRefuse) t a with
-        | None -> None
-        | Some x ->
-          match p with
-          | Some p when default_of_param p <> None ->
-            Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
-          | _ -> Some x) ps in
+  let args = args_text ~lents:(Option.value lents ~default:[]) ~params:(match params with Some ps -> List.map Option.some ps | None -> []) ~default_of ps in
   let held, given = held_args (List.filter_map Fun.id args) in
   let call = Printf.sprintf "f(%s)" given in
   let body =
@@ -277,11 +312,17 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
     else if ret = TNone then Some (call ^ "; return snakehead::Any();")
     else Option.map (fun b -> "return " ^ b ^ ";") (box_text ret call) in
   let thunk = match body with
-    | Some b -> Printf.sprintf "[](const %s& f%s %s%s }" fn_ty thunk_end held b
+    | Some b -> Printf.sprintf "[](const %s& f%s %s%s }" fn_ty thunk_end (variants params ^ held) b
     | None -> "nullptr" in
   match tag with
   | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk
   | None -> Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk
+
+let () = function_box := fun t c ->
+  match t with
+  | TFunc (ps, r) when List.for_all (fun p -> to_text p "a" <> None) ps && (r = TNone || box_text r "r" <> None) ->
+    Some (function_text ~lents:(List.map (fun _ -> LKeep) ps) ~fty:t ~name:"function" ~params:None ~default_of:(fun _ -> None) c)
+  | _ -> None
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the first class of dynamic code
    in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. *)

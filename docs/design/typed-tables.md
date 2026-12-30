@@ -2,8 +2,10 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. A `dict[str, int]` is still
-refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own.
+**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. In a program that loads modules,
+`snakehead test` among them, every dict but a `dict[str, Any]` is one (`Vmgen.shared_dicts`, 0.5): typed code boxes what it puts in and converts what it reads, and there is one object with nothing to
+translate. Once it has crossed, its type says which `dict[K, V]` it is (`HeldDict` in `runtime/vm/vm.cpp`), and an entry of another type is refused as below. In a program with
+`--dynamic` alone a `dict[str, int]` that dynamic code reads is still a `TypeError` that says so: its words have no tags.
 
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.

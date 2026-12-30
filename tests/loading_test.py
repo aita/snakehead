@@ -53,9 +53,34 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE))
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py")
 
 # what tests/loading/plugins/derive_refused.py prints
+# What given_wrong.py prints: a dict that typed code holds takes no key and no value of another type
+GIVEN_WRONG = """\
+none
+module 'given_api' has no attribute 'unique' that a loaded module can use: it is generic and compares values of its T (Snakehead)
+none
+module 'given_api' has no attribute 'Box' that a loaded module can use: it is generic (Snakehead)
+value TypeError expected int, got str
+key TypeError expected str, got int
+list TypeError expected dict[str, int], got list
+none TypeError expected dict[str, int], got NoneType
+stock TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+stock key TypeError a dict[str, int] takes no int at a key that is a int (typed code holds it, whose hint gives the types in it)
+items TypeError a dict[str, Item] takes no int at a key that is a str (typed code holds it, whose hint gives the types in it)
+tags TypeError a dict[str, list[str]] takes no list at a key that is a str (typed code holds it, whose hint gives the types in it)
+update TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+setdefault TypeError a dict[str, int] takes no NoneType at a key that is a str (typed code holds it, whose hint gives the types in it)
+{'tea': 3} {} None {}
+append TypeError typed code made this list, list[str], of one of dynamic code, which a change would not reach (give the variable that hint, or give typed code list(...) of it)
+changed inside TypeError typed code changes this list, which it takes as list[str]: it would change a copy (give the variable that hint, or give typed code list(...) of it)
+kept TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+nested TypeError expected int, got str
+nested put TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+nested read 1
+{'tea': 3} {'a': ['b']} {'a': 1} {}
+"""
 DERIVE_REFUSED = """\
 static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method
 field: class C: 'name' of the class 'Shape' cannot be overridden by a loaded module: it is an attribute there, and a method or a property here
@@ -110,13 +135,10 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y an
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
     "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",
-    "generator_closed_at_collect", "io_dynamic", "io_dynamic_stored", "print_file_order",   # (closed by the collector, later)
+    "generator_closed_at_collect", "io_dynamic", "io_dynamic_stored", "io_unnamed", "print_file_order",   # (closed by the collector, later)
     "genexp_stop_consumer",
     "list_asks_length",   # (list() does not ask an object's __len__)
-    "io_binary", "io_text", "io_unnamed",   # (writelines() of a list)
-    "std_html",   # (html.entities.codepoint2name: a dict[int, str])
     "std_subprocess_types",   # (Popen[str](...))
-    "std_configparser",   # (get(..., vars={...}): a dict[str, str])
     "struct_size_unset",   # (what a class above has, before super().__init__())
 }
 # ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
@@ -360,11 +382,14 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions"))]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        g = subprocess.run([*self.program(HERE, "given_app", "given.build"), str(images), "wrong"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+        if (g.returncode, g.stdout) != (0, GIVEN_WRONG):
+            self.fail("given_app.py wrong", f"wanted:\n{GIVEN_WRONG}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # a class of a module that derives from the program's: what it cannot have
         g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "derive_refused"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
         for says in DERIVE_REFUSED:

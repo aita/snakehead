@@ -1033,17 +1033,34 @@ let lower_default : (expr -> string option) ref = ref (fun _ -> None)
 (* The nested def a local holds: a variable assigned once, by its def (Decls.make_fctx fills it
    from each body), whose value boxed as an Any keeps the def's name and parameters *)
 let def_closures : (int, func) Hashtbl.t = Hashtbl.create 16
+let def_generics : (int, expr) Hashtbl.t = Hashtbl.create 4   (* ... an instance of a generic function *)
 
 let note_def_closures (body : stmt list) =
-  let counts = Hashtbl.create 8 and defs = ref [] in
+  let counts = Hashtbl.create 8 and defs = ref [] and generics = ref [] in
   let bump (v : var) = Hashtbl.replace counts v.vid (1 + Option.value (Hashtbl.find_opt counts v.vid) ~default:0) in
   List.iter (iter_stmt (fun (s : stmt) ->
       match s.s with
       | Assign (v, { e = Closure g; _ }) when g.name = v.vname -> bump v; defs := (v, g) :: !defs
+      | Assign (v, ({ e = GenericRef _; _ } as e)) -> bump v; generics := (v, e) :: !generics
       | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> bump v
       | Unpack (vs, _) -> List.iter bump vs
       | _ -> ())) body;
-  List.iter (fun ((v : var), g) -> if Hashtbl.find_opt counts v.vid = Some 1 then Hashtbl.replace def_closures v.vid g) !defs
+  List.iter (fun ((v : var), g) -> if Hashtbl.find_opt counts v.vid = Some 1 then Hashtbl.replace def_closures v.vid g) !defs;
+  List.iter (fun ((v : var), e) -> if Hashtbl.find_opt counts v.vid = Some 1 then Hashtbl.replace def_generics v.vid e) !generics
+
+(* The other defs of a function or a method with a parameter of Iterable or Sequence, those whose bodies check, and the parameters' kinds *)
+let read_kinds md loc = match Hashtbl.find_opt Syntax.Read_params.of_def (md, loc) with Some d -> d.params | None -> []
+let func_variants (f : func) =
+  if read_kinds f.fmod f.floc_ = [] || f.name = "" || f.name.[0] = '$' then []
+  else match Hashtbl.find_opt Semantic.Context.pctx.module_globals f.fmod with
+    | None -> []
+    | Some globals -> List.filter_map (fun k -> match Hashtbl.find_opt globals (Syntax.Overloads.variant k f.name) with
+        | Some (Semantic.Context.GFunc g) when g.fmod = f.fmod && not (Hashtbl.mem Semantic.Check.read_failed (g.fmod, g.floc_)) -> Some g
+        | _ -> None) (List.init 9 succ)
+let meth_variants (m : meth) =
+  if read_kinds m.mcls.cmod m.mloc = [] || m.mname = "" || m.mname.[0] = '$' then []
+  else List.filter_map (fun k -> List.find_opt (fun (o : meth) -> o.mname = Syntax.Overloads.variant k m.mname
+                                                                    && not (Hashtbl.mem Semantic.Check.read_failed (o.mcls.cmod, o.mloc))) m.mcls.methods) (List.init 9 succ)
 
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
@@ -1056,7 +1073,11 @@ let box_value (x : expr) ((c : C.expr), k) =
        defaults, and CPython's errors (Dyn_conv.function_text) *)
     let x = match x.e with
       | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
+      | Local v when Hashtbl.mem def_generics v.vid -> { x with e = (Hashtbl.find def_generics v.vid).e }
       | _ -> x in
+    let c = match x.e with
+      | GenericRef (f, tys) -> C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")
+      | _ -> c in
     let lents = match x.e with
       | FuncRef f | Closure f -> Some (Semantic.Given.func_lents f)
       | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
@@ -1068,6 +1089,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
+      | GenericRef (f, _) -> (written f.fmod f.name f.floc_.line @@ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
@@ -1079,7 +1101,15 @@ let box_value (x : expr) ((c : C.expr), k) =
       | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
         Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
-    C.Id (Dyn_conv.function_text ?tag ?lents ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+    (* (one with a parameter of Iterable or Sequence: the def that takes what the call gives) *)
+    let variants = match x.e with
+      | FuncRef f -> (fun _ -> match func_variants f with
+          | [] -> ""
+          | vs -> Dyn_conv.variants_text ~default_of ~kinds:(read_kinds f.fmod f.floc_) f.fsig.params
+                    (List.map (fun (g : func) -> { Dyn_conv.vparams = g.fsig.params; vlents = Semantic.Given.func_lents g; vret = g.fsig.ret; vcall = func_cpp g }) vs))
+      | BoundMethod (_, m) when meth_variants m <> [] -> failwith (Printf.sprintf "line %d: a bound method with a parameter of Iterable or Sequence as a value of dynamic code does not compile to C++ yet" x.loc.line)
+      | _ -> fun _ -> "" in
+    C.Id (Dyn_conv.function_text ?tag ?lents ~variants ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter t when Dyn_conv.box_text x.ty "" = None ->
     failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
   | TGen (t, _, _) when Dyn_conv.box_text x.ty "" = None ->

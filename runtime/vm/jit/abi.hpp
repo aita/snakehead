@@ -44,6 +44,7 @@ struct Fn {
     void* self;
     std::uint32_t captures;
     const void* wraps;
+    const void* typed;
     bool loose;
 };
 

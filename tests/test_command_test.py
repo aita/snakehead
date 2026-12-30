@@ -38,17 +38,12 @@ BOTH = {
     "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
-    "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
     "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
     "test_setfunc": "'only_tests' of the module 'shop' cannot be replaced",
 }
 REFUSED = {
     "vm": {**BOTH,
-           "test_counts": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_setmethod": "setting the attribute 'total' of a 'type'",
-           "test_field": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_method": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
+           "test_setmethod": "setting the attribute 'total' of a 'type'"},
     "native": {**BOTH,
                "test_setmethod": "setting the attribute 'total' of the class"},
 }

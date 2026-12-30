@@ -100,15 +100,23 @@ let none_default (f : A.funcdef) n =
   let from (ps : A.arg list) ds = List.exists2 (fun (p : A.arg) d -> p.name = n && Option.fold ~none:false ~some:none d) ps ds in
   from (last (List.length a.defaults) (a.posonlyargs @ a.args)) (List.map Option.some a.defaults) || from a.kwonlyargs a.kw_defaults
 
-(* The parameters as a def writes them, and as a call passes them on. [take]: whether an Any carries a value of a type on *)
-let parameters ?def other ~take (ps : param list) =
+(* ... of a parameter of Iterable, Sequence or Mapping, whose method there is once for each type that it takes: so is the one below (Syntax.Read_params) *)
+let rec read_hint other kind (t : ty) = match t with
+  | TList e -> kind ^ "[" ^ hint other e ^ "]"
+  | TDict (k, v) -> kind ^ "[" ^ hint other k ^ ", " ^ hint other v ^ "]"
+  | TOptional t -> read_hint other kind t ^ " | None"
+  | t -> hint other t
+
+(* The parameters as a def writes them, and as a call passes them on. [take]: whether an Any carries a value of a type on. [kinds]: the
+   parameters of Iterable, Sequence and Mapping *)
+let parameters ?def ?(kinds = []) other ~take (ps : param list) =
   let one (p : param) =
     if not (is_name p.pname) then cannot "whose parameter %s has no name that can be written" p.pname;
     if not (take p.pty) then cannot "whose parameter %s is of type %s" p.pname (ty_name p.pty);
     let dflt = match p.pdefault with
       | Some d when p.pkind <> VarArgs && p.pkind <> KwArgs -> (try " = " ^ (if Option.fold ~none:false ~some:(fun f -> none_default f p.pname) def then "None" else constant d) with Not_found -> cannot "whose parameter %s has a default that is no constant" p.pname)
       | _ -> "" in
-    let t = try hint other (match p.pkind, p.pty with VarArgs, TTupleOf t -> t | KwArgs, TDict (_, t) -> t | _, t -> t)
+    let t = try (match List.assoc_opt p.pname kinds with Some k -> read_hint other k | None -> hint other) (match p.pkind, p.pty with VarArgs, TTupleOf t -> t | KwArgs, TDict (_, t) -> t | _, t -> t)
       with Cannot _ -> cannot "whose parameter %s is of type %s" p.pname (ty_name p.pty) in
     p.pname ^ ": " ^ t ^ dflt in
   let of_kind k = List.filter (fun (p : param) -> p.pkind = k) ps in
@@ -190,7 +198,7 @@ let class_ other (c : cls) =
           if prop && property_setter m <> None then cannot "it is a property with a setter";
           (* (typed code's `other: object` is the class: Decl) *)
           let ps = match n, m.msig.params with "__eq__", [ { pty = TClass _; _ } as p ] -> [ { p with pty = TAny } ] | _, ps -> ps in
-          let def, pass, lists = parameters ~def:m.mast other ~take:boxes ps in
+          let def, pass, lists = parameters ~def:m.mast ~kinds:(match Hashtbl.find_opt Syntax.Read_params.of_def (m.mcls.cmod, m.mloc) with Some d -> d.params | None -> []) other ~take:boxes ps in
           let def = if ps == m.msig.params then def else Printf.sprintf ", %s: object" (List.hd ps).pname in
           let steps = match m.msig.ret with TIter t | TGen (t, TNone, TNone) | TGen (t, TAny, TAny) -> reads t | _ -> false in
           if m.msig.ret <> TNone && not (steps || reads m.msig.ret) then cannot "its result is of type %s" (ty_name m.msig.ret);
@@ -260,7 +268,7 @@ let module_ i python (cs : cls list) =
       with
       | lines, fs -> say c fs; Some (c, lines)
       | exception Cannot why -> say c [ Printf.sprintf "n %s %s" c.cname why ]; None) cs in
-  let head = [ "# snakehead: dynamic"; "from __future__ import annotations"; "from collections.abc import Callable, Generator, Iterator"; "from typing import TYPE_CHECKING, Any";
+  let head = [ "# snakehead: dynamic"; "from __future__ import annotations"; "from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence"; "from typing import TYPE_CHECKING, Any";
                "from _snakehead_derive import over as _over, over_value as _over_value, plain_repr as _plain_repr"; Printf.sprintf "import %s as _m" python ]
              @ (if !others = [] then [] else "if TYPE_CHECKING:" :: List.map (fun (py, n) -> Printf.sprintf "    import %s as %s" py n) !others)
              (* (so that the function is there for Check.asked_constant) *)

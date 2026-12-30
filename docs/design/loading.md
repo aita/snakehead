@@ -306,3 +306,20 @@ class attribute is. A class that comes later would make all of that false. So th
    (`Exports.derived_from`) and the exceptions, as each makes the calls of its methods virtual, and the image longer to compile.
 
 The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.
+
+## 12. What a module gives to typed parameters
+
+**Built for 0.5** (**[Proposed]**).
+
+- **`Iterable[T]` and `Sequence[T]`** are no types of the compiled code: such a function is compiled for a list, for a tuple and for an iterator (`Syntax.Read_params`), and typed calls choose
+  one. A call from dynamic code chooses as it runs (`read_variant` in `runtime/src/dynamic.cpp`, `variant_for` in `runtime/vm/dynamic.inc`); another iterable than those is made a
+  list of, which the function only reads. The adapters of section 11 are written with the same hints, so a loaded class overrides all three.
+- **`Iterator[T]`**: an iterator over what the module gave that converts each value when it is asked for: `AnySteps` in `dynamic.hpp`; on the VM a generator that the compiler writes for
+  each such T of the exported modules (`Exports.steps`). A generator of the program's that comes back is itself. On the VM a parameter's type in the image says T (tag 23): a
+  generator says what it yields, and typed code reads its values unchecked.
+- **Dicts** are shared: [typed-tables.md](typed-tables.md).
+- **`Callable[[...], R]`**: typed code calls one with raw values, so a function of a module's cannot be given to it as it is. In C++ `Dyn_conv.to_text` writes the conversion. On the VM the
+  type says the signature (tag 25), and a function that has another, or that is dynamic code's, is given as one that the compiler writes for that signature (`Exports.steps`, `_snk_typed0`):
+  it calls the module's and converts. The module's own function comes back where one crosses again, and tracebacks do not show the one between.
+- **A generic function** is exported as its instance for `Any`. One that compares values of its type parameter has none: what `==` of two `Any`s runs is not in what the compiler
+  worked out of its body.

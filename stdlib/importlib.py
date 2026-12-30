@@ -39,6 +39,11 @@ def _standard(names: str, refused: str, /) -> None: ...
 def _derivable(module: str, facts: str, get: Any, /) -> None: ...
 
 
+# A function that the runtime finds by its name: what the compiler writes for it is there where something names it (Driver.Exports.steps)
+@cpp("snakehead::loading::keep", raises=False, allocates="nothing")
+def _keep(function: Any, /) -> None: ...
+
+
 # The first thing since the last call that CPython does and Snakehead refused, by the message of the exception it raised
 # then; "" where there was none. For the runner of `snakehead test` (Driver.Tests).
 @cpp("snakehead::loading::refused", raises=False, allocates="a str")

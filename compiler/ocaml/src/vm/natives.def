@@ -216,6 +216,7 @@ import.derivable = snakehead::loading::derivable
 import.derive = snakehead::loading::derive
 import.first = snakehead::loading::import_first
 import.from = snakehead::loading::import_from
+import.keep = snakehead::loading::keep
 import.module = snakehead::loading::import_module
 import.over = snakehead::loading::over
 import.over_value = snakehead::loading::over_value

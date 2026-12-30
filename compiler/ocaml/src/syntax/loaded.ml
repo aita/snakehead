@@ -160,7 +160,12 @@ let star_names (body : A.stmt list) =
   let read = List.sort compare (Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"_" n then l else n :: l) read []) in
   let bound, free = List.partition (fun n -> Implicit_import.binds n body) read in
   let taken, free = List.partition (fun n -> List.mem n builtins) free in
-  (free, fun (at : A.loc) -> taken @ List.filter (fun n -> Implicit_import.binds n (List.filter (fun (s : A.stmt) -> s.sloc.line < at.line) body)) bound)
+  (* (by their order: open()'s own import, which the compiler wrote, has the place of what it stands before) *)
+  let rec before (at : A.loc) = function
+    | { A.s = A.ImportFrom (_, [ { A.aname = "*"; _ } ], _); sloc } :: _ when sloc = at -> []
+    | (s : A.stmt) :: rest when s.sloc.line <= at.line -> s :: before at rest
+    | _ -> [] in
+  (free, fun (at : A.loc) -> taken @ List.filter (fun n -> Implicit_import.binds n (before at body)) bound)
 let has_star ~own ~absolute (body : A.stmt list) =
   let rec go (s : A.stmt) = (match s.s with
       | A.ImportFrom (from, [ { A.aname = "*"; _ } ], level) -> not (own (absolute s from level))

@@ -206,7 +206,9 @@ Word given(const ModuleEntry* m, std::string_view name)
 // Why a loaded module cannot use a name of the program's, where that is known
 std::string why_unused(const ModuleEntry* m, const ModuleEntry::Name* n)
 {
-    return m->im == nullptr && !m->about[n->at].empty() ? ": " + m->about[n->at] : "";
+    if (m->im != nullptr)
+        return !m->im->loaded && n->at != 0 && n->at <= m->im->consts.size() ? ": " + as_str_text(m->im->consts[n->at - 1]) : "";
+    return !m->about[n->at].empty() ? ": " + m->about[n->at] : "";
 }
 
 // m.name where it exists (true too with an exception pending)
