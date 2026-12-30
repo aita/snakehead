@@ -642,7 +642,8 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
             return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(36);
-    Any tmp_14 = py::dyn::keywords_of(dynamic_spread_order::d);  SNK_KEEP(tmp_14); SNK_CHECK(36);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_spread_order::d});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(36);
     Any snk_u_8 = py::box(str("end"));  SNK_KEEP(snk_u_8); SNK_GC();
     Any put_1 = dynamic_spread_order::put(dynamic_spread_order::d, "y");
             SNK_KEEP(put_1); SNK_CHECK(36);

@@ -7,7 +7,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 157 return sorted(iterable, key=key, reverse=reverse)
 file dynamic_calls_handed_on.cppm dynamic_calls_handed_on.py
 30 31 class C:
-59 7 def w(*a, **k):
+60 7 def w(*a, **k):
 file dynamic_calls_handed_on.impl.cpp dynamic_calls_handed_on.py
 31 32 def __init__(self, x, y=0):
 33 33 self.x = x
@@ -65,75 +65,77 @@ f 177 185 92 grow
 194 104 return (a, b)
 f 189 195 102 clear
 198 0 
-225 13 @deco
-g 232
-233 13 @deco
-241 18 @deco
-g 248
-249 18 @deco
-255 50 show(g, 1)
-257 51 show(g, 1, 5)
-259 52 show(g, 1, z=9)
-261 53 show(g, z=9, x=4)
-263 54 show(g)
-265 55 show(g, 1, 2, 3)
-268 56 show(g, 1, x=1)
-270 57 show(g, 1, q=1)
-272 58 show(many)
-274 59 show(many, 1, 2, a=3)
-278 60 show(two, b=1, a=2)
-g 284
-285 60 show(two, b=1, a=2)
-289 61 show(two, 1)
-g 295
-296 61 show(two, 1)
-300 62 show(two, *[1, 2])
-g 306
-307 62 show(two, *[1, 2])
-311 63 show(posonly, 1, a=2)
-g 317
-318 63 show(posonly, 1, a=2)
-323 64 show(posonly, a=2)
-g 329
-330 64 show(posonly, a=2)
-334 65 show(C(5), 1, k=2)
-339 66 show(C(5).m, 7)
-345 67 show(C(5).m, b=7, a=1)
-351 68 show(max, 1, 5, 2)
-g 359
-360 68 show(max, 1, 5, 2)
-367 69 show(sorted, [3, 1], reverse=True)
-g 374
-375 69 show(sorted, [3, 1], reverse=True)
-383 70 show(dict, a=1)
-386 71 show(5)
-389 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
-g 398
-399 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
-414 73 d = {"a": 1, "b": 2}
-419 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 425
-426 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 436
-437 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 450
-451 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-457 75 big = list(range(30))
-461 76 print(many(*big, **{"k" + str(i): i for i in big}))
-475 77 print(many(*big[:10], **{"k" + str(i): i for i in range(6)}))
-488 87 bad({1: 2})
-492 88 bad({"a": 1, "c": 2})
-497 89 bad({"a": 1, "b": 2, "": 3})
-503 97 k = {"m": 0}
-509 98 print(grow(**k), k)
-g 516
-517 98 print(grow(**k), k)
-526 99 l = [1, 2]
-530 107 print(clear(*l), l)
-g 536
-537 107 print(clear(*l), l)
-f 199 555 1 <module>
-559 0 
-g 612
-g 616
-g 621
+231 13 @deco
+g 238
+239 13 @deco
+247 18 @deco
+g 254
+255 18 @deco
+261 50 show(g, 1)
+263 51 show(g, 1, 5)
+265 52 show(g, 1, z=9)
+267 53 show(g, z=9, x=4)
+269 54 show(g)
+271 55 show(g, 1, 2, 3)
+274 56 show(g, 1, x=1)
+276 57 show(g, 1, q=1)
+278 58 show(many)
+280 59 show(many, 1, 2, a=3)
+284 60 show(two, b=1, a=2)
+g 290
+291 60 show(two, b=1, a=2)
+295 61 show(two, 1)
+g 301
+302 61 show(two, 1)
+306 62 show(two, *[1, 2])
+g 312
+313 62 show(two, *[1, 2])
+317 63 show(posonly, 1, a=2)
+g 323
+324 63 show(posonly, 1, a=2)
+329 64 show(posonly, a=2)
+g 335
+336 64 show(posonly, a=2)
+340 65 show(C(5), 1, k=2)
+345 66 show(C(5).m, 7)
+351 67 show(C(5).m, b=7, a=1)
+357 68 show(max, 1, 5, 2)
+g 365
+366 68 show(max, 1, 5, 2)
+373 69 show(sorted, [3, 1], reverse=True)
+g 380
+381 69 show(sorted, [3, 1], reverse=True)
+389 70 show(dict, a=1)
+392 71 show(5)
+395 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+g 404
+405 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+420 73 d = {"a": 1, "b": 2}
+425 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 431
+432 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 442
+443 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 456
+457 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+463 75 big = list(range(30))
+467 76 print(many(*big, **{"k" + str(i): i for i in big}))
+481 77 print(many(*big[:10], **{"k" + str(i): i for i in range(6)}))
+494 87 bad({1: 2})
+498 88 bad({"a": 1, "c": 2})
+503 89 bad({"a": 1, "b": 2, "": 3})
+509 97 k = {"m": 0}
+515 98 print(grow(**k), k)
+g 522
+523 98 print(grow(**k), k)
+532 99 l = [1, 2]
+536 107 print(clear(*l), l)
+g 542
+543 107 print(clear(*l), l)
+553 108 grown = {"p": 1}
+558 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
+f 199 592 1 <module>
+596 0 
+g 649
+g 653
+g 658

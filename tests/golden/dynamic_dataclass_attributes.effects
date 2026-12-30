@@ -15,9 +15,8 @@ $init: noraise; may allocate: line 133 allocates a _Nothing object (it escapes: 
 [../../stdlib/_dyn_dataclasses.py]
 Field.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 18 runs a dynamic operation, which may do anything
 Field.__repr__: may raise TypeError; noalloc
-_names: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 29 runs a dynamic operation, which may do anything
 fields: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 47 runs a dynamic operation, which may do anything
-replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 137 calls _names, which runs a dynamic operation, which may do anything (line 29)
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 137 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 12 calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 133) (line 133)
 [dynamic_dataclass_attributes.py]
 sets: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 28 runs a dynamic operation, which may do anything

@@ -56,17 +56,6 @@ struct Field : Object {
 inline Any snk_u_Zudyndef_asdictZd_dict_factory{};
 inline Any snk_u_Zudyndef_astupleZd_tuple_factory{};
 
-}  // namespace snk::_dyn_dataclasses
-
-namespace snk::_dyn_dataclasses {
-
-// L27: def _names(obj):
-Any _names(Any obj);
-
-}  // namespace snk::_dyn_dataclasses
-
-export namespace snk::_dyn_dataclasses {
-
 // L41: def fields(class_or_instance):
 Any fields(Any class_or_instance);
 

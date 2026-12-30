@@ -10,6 +10,7 @@ const _TRUNC: int = 16
 const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
+def _give_back(data: bytes) -> None: noalloc
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
 def _leave(file: IOBase) -> None: noalloc
@@ -125,6 +126,7 @@ class BufferedFile(BufferedIOBase): heap
   def _settle() -> None: virtual; noalloc; overridden in io.BufferedWriter
   def close() -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
   def _shut(flushed: bool) -> None: may raise RuntimeError, Exception, BaseException, IndexError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+  def _end_buffer() -> None: noalloc
   def _drop() -> None: noalloc
   def _enter_open(what: str) -> None: may raise RuntimeError, ValueError; noalloc
   def readinto(buffer: bytearray) -> int: virtual; may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError; may allocate; overridden in io.BufferedReader, io.BufferedRandom
@@ -355,4 +357,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface d5f00db5ad8190a2a3cd45a00b36db80
+cpp-interface 7207b35be8f73ab6727fb1445fa688b4

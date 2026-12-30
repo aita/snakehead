@@ -203,12 +203,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_y_1{"y"};
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     dynamic_calls_handed_on::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_calls_handed_on::big = py::stored_global<Any>(py::dyn::unbound());
     dynamic_calls_handed_on::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_calls_handed_on::snk_h_set_k = false;
     dynamic_calls_handed_on::l = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) deco_1, (Any) tmp_2, (Any) deco_2, (Any) tmp_3,
+    dynamic_calls_handed_on::grown = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) deco_1, (Any) tmp_2, (Any) deco_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) held72,
                     (Any) snk_u, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
@@ -219,7 +221,11 @@ void snk_h_top()
                     (str) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) comp_3,
                     (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
                     (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) k_1, (Any) tmp_42, (Any) held98,
-                    (Any) k_2, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45);
+                    (Any) k_2, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) held107,
+                    (Any) held107_2, (Any) tmp_46),
+                    ((Any) tmp_47, (Any) tmp_48, (Any) snk_u_1, (Any) tmp_49, (Any) tmp_50,
+                    (Any) held109, (Any) tmp_51, (Any) tmp_52, (Any) snk_u_2, (Any) tmp_53,
+                    (Any) tmp_54, (Any) tmp_55, (Any) held109_2, (Any) held109_3));
     // L13: deco
 
     Any tmp_1 =
@@ -537,21 +543,52 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_43); SNK_CHECK_GC(107);
     Any tmp_44 = py::dyn::positional_of(dynamic_calls_handed_on::l);
             SNK_KEEP(tmp_44); SNK_CHECK(107);
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_45); SNK_DROP(deco_1, deco_2, k_1, k_2, loop_1, comp, comp_2, comp_3);
-            SNK_DROP(held72_2, held72, held74_2, held74_3, held74, held98, i, snk_u);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
-            SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
-            SNK_DROP(tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(107);
-    Any held107 = py::dyn::call_spread(tmp_43, tmp_44, tmp_45);
-            SNK_DROP(tmp_43, tmp_44, tmp_45); SNK_CHECK(107);
+    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_45); SNK_CHECK_GC(107);
+    Any held107 = py::dyn::call_spread(tmp_43, tmp_44, tmp_45);  SNK_KEEP(held107); SNK_CHECK(107);
 
-    Any held107_2 = dynamic_calls_handed_on::l;
+    Any held107_2 = dynamic_calls_handed_on::l;  SNK_KEEP(held107_2);
 
     py::print(held107, held107_2);  SNK_CHECK_GC(107);
+    // L108: grown = {"p": 1}
+    Any tmp_46 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("p")), py::box(Int(1))});
+            SNK_KEEP(tmp_46); SNK_CHECK_GC(108);
+    dynamic_calls_handed_on::grown = py::stored_global<Any>(tmp_46);  SNK_CHECK(108);
+    // L109: print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}),
+    //         grown)
+    Any tmp_47 = py::dyn::no_arguments();  SNK_KEEP(tmp_47); SNK_CHECK(109);
+    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_calls_handed_on::grown});
+            SNK_KEEP(tmp_48); SNK_CHECK_GC(109);
+    Any snk_u_1 = py::box(str("q"));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any tmp_49 = py::dyn::run(py::dyn::Op(36), "update/r",
+            {dynamic_calls_handed_on::grown, py::box(Int(2))});
+            SNK_KEEP(tmp_49); SNK_CHECK_GC(109);
+    Any tmp_50 = py::dyn::run(py::dyn::Op(49), "kwargs*10", {tmp_48, snk_u_1, tmp_49});
+            SNK_KEEP(tmp_50); SNK_CHECK_GC(109);
+    Any held109 = py::dyn::call_spread(dynamic_calls_handed_on::many, tmp_47, tmp_50);
+            SNK_KEEP(held109); SNK_CHECK(109);
+    Any tmp_51 = py::dyn::no_arguments();  SNK_KEEP(tmp_51); SNK_CHECK(109);
+    Any tmp_52 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_calls_handed_on::grown});
+            SNK_KEEP(tmp_52); SNK_CHECK_GC(109);
+    Any snk_u_2 = py::box(str("s"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any tmp_53 = py::dyn::callmethod(site_pop_1, dynamic_calls_handed_on::grown,
+            {py::box(str("p"))});  SNK_KEEP(tmp_53); SNK_CHECK_GC(109);
+    Any tmp_54 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, tmp_53});
+            SNK_KEEP(tmp_54); SNK_CHECK_GC(109);
+    Any tmp_55 = py::dyn::run(py::dyn::Op(49), "kwargs*11", {tmp_52, tmp_54});
+            SNK_KEEP(tmp_55); SNK_DROP(deco_1, deco_2, k_1, k_2, loop_1, comp, comp_2, comp_3);
+            SNK_DROP(held107_2, held107, held72_2, held72, held74_2, held74_3, held74, held98);
+            SNK_DROP(i, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
+            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
+            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35);
+            SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
+            SNK_DROP(tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5);
+            SNK_DROP(tmp_50, tmp_52, tmp_53, tmp_54, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(109);
+    Any held109_2 = py::dyn::call_spread(dynamic_calls_handed_on::many, tmp_51, tmp_55);
+            SNK_KEEP(held109_2); SNK_DROP(tmp_51, tmp_55); SNK_CHECK(109);
+    Any held109_3 = dynamic_calls_handed_on::grown;  SNK_KEEP(held109_3);
+    py::print_in_turn(held109, held109_2, held109_3);
+            SNK_DROP(held109_2, held109, held109_3); SNK_CHECK_GC(109);
 }
 
 // The module's initialisation (dynamic_calls_handed_on.py's top): it runs once, at the first import

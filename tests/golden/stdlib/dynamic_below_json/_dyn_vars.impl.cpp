@@ -502,7 +502,7 @@ Any attributes_to_sort(Any of)
     return comp;
 }
 
-// L125: def object_dict(of):
+// L126: def object_dict(of):
 Any object_dict(Any of)
 {
     SNK_LIB_FRAME(Any);
@@ -510,76 +510,86 @@ Any object_dict(Any of)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_get_3{"get"};
-    static constinit const py::dyn::Site site_get_4{"get"};
+    Any kind = py::dyn::unbound();
     Any slotted = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), of, slotted, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Any) chained133_8, (Any) snk_u, (str) tmp_12);
-    // L126: if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+            SNK_ROOTS_IN(py::ctx(), of, kind, slotted, (Any) tmp_2, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) chained137_8, (Any) snk_u, (str) tmp_11);
+    kind = py::dyn::type_of(of);  SNK_KEEP(kind); SNK_CHECK(128);
+    // L129: if kind is _last or _slotted.get(kind) is False:   # (a class whose objects had one
+    //         before)
+    //           _last = kind
     //           return ObjectDict(of)
-    SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
-            "name '_slotted' is not defined"), 126);
-    Any tmp_1 = py::dyn::method_there(site_get_1, _dyn_vars::_slotted);
-            SNK_KEEP(tmp_1); SNK_CHECK(126);
-    Any tmp_2 = py::dyn::type_of(of);  SNK_KEEP(tmp_2); SNK_CHECK(126);
-    Any tmp_3 = py::dyn::callmethod(site_get_2, tmp_1, {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK(126);
-    bool tmp_4 = py::dyn::is_same(tmp_3, py::box(false));  SNK_CHECK(126);
-    if (tmp_4) {
-        // L127: return ObjectDict(of)
-        ObjectDict* objectdict_1 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(127);
-        Any tmp_5 = py::box(objectdict_1);  SNK_CHECK(127);
-        return tmp_5;
-    }
-    // L128: if isinstance(of, type):
-    //           raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-    bool tmp_6 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {of, py::box(str("type"))}));  SNK_CHECK(128);
-    if (tmp_6) {
-        // L129: raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("the __dict__ of a class is not supported by Snakehead yet"))), 129);
-    }
-    py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});  SNK_CHECK(130);
-    // L131: slotted = _slotted.get(type(of))
-    SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
-            "name '_slotted' is not defined"), 131);
-    Any tmp_7 = py::dyn::method_there(site_get_3, _dyn_vars::_slotted);
-            SNK_KEEP(tmp_7); SNK_CHECK(131);
-    Any tmp_8 = py::dyn::type_of(of);  SNK_KEEP(tmp_8); SNK_CHECK(131);
-    slotted = py::dyn::callmethod(site_get_4, tmp_7, {tmp_8});  SNK_KEEP(slotted); SNK_CHECK(131);
-    if (slotted.is_none()) {
-        // L133: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-        Any tmp_9 = py::dyn::type_of(of);  SNK_KEEP(tmp_9); SNK_CHECK(133);
-        Any chained133_8 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {tmp_9, py::box(str("__slots__"))});
-                SNK_KEEP(chained133_8); SNK_DROP(tmp_9); SNK_CHECK(133);
-        // L133: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+    SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zulast, py::FaultKind::NameError,
+            "name '_last' is not defined"), 129);
+    bool tmp_1 = py::dyn::is_same(kind, _dyn_vars::_last);  SNK_CHECK(129);
+    bool or_1 = tmp_1;
+    if (!or_1) {
         SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
-                "name '_slotted' is not defined"), 133);
-        Any snk_u = _dyn_vars::_slotted;  SNK_KEEP(snk_u);
-        Any tmp_10 = py::dyn::type_of(of);  SNK_CHECK(133);
-        py::dyn::setitem(snk_u, tmp_10, chained133_8);  SNK_DROP(snk_u); SNK_CHECK(133);
-        slotted = chained133_8;  SNK_KEEP(slotted); SNK_DROP(chained133_8);
+                "name '_slotted' is not defined"), 129);
+        Any tmp_2 = py::dyn::callmethod(site_get_1, _dyn_vars::_slotted, {kind});
+                SNK_KEEP(tmp_2); SNK_CHECK(129);
+        bool tmp_3 = py::dyn::is_same(tmp_2, py::box(false));  SNK_DROP(tmp_2); SNK_CHECK(129);
+        or_1 = tmp_3;
     }
-    // L134: if slotted:
+    if (or_1) {
+        _dyn_vars::_last = py::stored_global<Any>(kind);
+        _dyn_vars::snk_h_set_Zulast = true;
+        // L131: return ObjectDict(of)
+        ObjectDict* objectdict_1 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(131);
+        Any tmp_4 = py::box(objectdict_1);  SNK_CHECK(131);
+        return tmp_4;
+    }
+    // L132: if isinstance(of, type):
+    //           raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+    bool tmp_5 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+            {of, py::box(str("type"))}));  SNK_CHECK(132);
+    if (tmp_5) {
+        // L133: raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("the __dict__ of a class is not supported by Snakehead yet"))), 133);
+    }
+    py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});  SNK_CHECK(134);
+    // L135: slotted = _slotted.get(type(of))
+    SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
+            "name '_slotted' is not defined"), 135);
+    Any tmp_6 = py::dyn::method_there(site_get_2, _dyn_vars::_slotted);
+            SNK_KEEP(tmp_6); SNK_CHECK(135);
+    Any tmp_7 = py::dyn::type_of(of);  SNK_KEEP(tmp_7); SNK_CHECK(135);
+    slotted = py::dyn::callmethod(site_get_3, tmp_6, {tmp_7});  SNK_KEEP(slotted); SNK_CHECK(135);
+    if (slotted.is_none()) {
+        // L137: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+        Any tmp_8 = py::dyn::type_of(of);  SNK_KEEP(tmp_8); SNK_CHECK(137);
+        Any chained137_8 = py::dyn::run(py::dyn::Op(49), "hasattr",
+                {tmp_8, py::box(str("__slots__"))});
+                SNK_KEEP(chained137_8); SNK_DROP(tmp_8); SNK_CHECK(137);
+        // L137: _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+        SNK_REQUIRE(py::var_is_set(_dyn_vars::snk_h_set_Zuslotted, py::FaultKind::NameError,
+                "name '_slotted' is not defined"), 137);
+        Any snk_u = _dyn_vars::_slotted;  SNK_KEEP(snk_u);
+        Any tmp_9 = py::dyn::type_of(of);  SNK_CHECK(137);
+        py::dyn::setitem(snk_u, tmp_9, chained137_8);  SNK_DROP(snk_u); SNK_CHECK(137);
+        slotted = chained137_8;  SNK_KEEP(slotted); SNK_DROP(chained137_8);
+    }
+    // L138: if slotted:
     //           raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
     //         __slots__, as a dict are not supported by Snakehead yet")
-    bool tmp_11 = py::dyn::truth(slotted);  SNK_CHECK(134);
-    if (tmp_11) {
-        // L135: raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
+    bool tmp_10 = py::dyn::truth(slotted);  SNK_CHECK(138);
+    if (tmp_10) {
+        // L139: raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has
         //         __slots__, as a dict are not supported by Snakehead yet")
-        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {of}));
-                SNK_KEEP(tmp_12); SNK_CHECK(135);
+        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {of}));
+                SNK_KEEP(tmp_11); SNK_CHECK(139);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("the attributes of a '", tmp_12,
+                py::box(py::format("the attributes of a '", tmp_11,
                 "' object, whose class has __slots__, as a dict are not supported by Snakehead yet"))),
-                135);
+                139);
     }
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_7, tmp_8);
-    // L136: return ObjectDict(of)
-    ObjectDict* objectdict_2 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(136);
-    Any tmp_13 = py::box(objectdict_2);  SNK_CHECK(136);
-    return tmp_13;
+            SNK_DROP(tmp_6, tmp_7);
+    // L140: return ObjectDict(of)
+    ObjectDict* objectdict_2 = py::init_rooted(py::make<ObjectDict>(), of);  SNK_CHECK(140);
+    Any tmp_12 = py::box(objectdict_2);  SNK_CHECK(140);
+    return tmp_12;
 }
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
@@ -590,12 +600,16 @@ void snk_h_top()
     ::snk::_dyn_collections::snk_h_init();
     _dyn_vars::_slotted = py::stored_global<Any>(py::dyn::unbound());
     _dyn_vars::snk_h_set_Zuslotted = false;
+    _dyn_vars::_last = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_vars::snk_h_set_Zulast = false;
 
     // L122: _slotted = {}   # whether the classes seen have __slots__
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(122);
     _dyn_vars::_slotted = py::stored_global<Any>(tmp_1);  SNK_CHECK(122);
 
     _dyn_vars::snk_h_set_Zuslotted = true;
+    _dyn_vars::_last = py::stored_global<Any>(Any());
+    _dyn_vars::snk_h_set_Zulast = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_vars.py's top): it runs once, at the first import

@@ -168,30 +168,26 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 482 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 485 118 d = _vars_in_any_order(of)
 488 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-502 125 def object_dict(of):
-508 126 if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
-525 127 return ObjectDict(of)
-531 128 if isinstance(of, type):
-536 129 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-539 130 _vars_in_any_order(of)   # (or its TypeError)
-541 131 slotted = _slotted.get(type(of))
-549 132 if slotted is None:
-551 133 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
-566 134 if slotted:
-570 135 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-580 136 return ObjectDict(of)
-587 7 from _dyn_collections import DictBase
-592 0 
-596 122 _slotted = {}   # whether the classes seen have __slots__
-604 7 from _dyn_collections import DictBase
-g 665
-666 7 from _dyn_collections import DictBase
-g 668
-669 7 from _dyn_collections import DictBase
-g 671
-672 7 from _dyn_collections import DictBase
-g 674
-675 7 from _dyn_collections import DictBase
+502 126 def object_dict(of):
+508 127 global _last
+513 128 kind = type(of)
+518 129 if kind is _last or _slotted.get(kind) is False:   # (a class whose objects had one before)
+531 130 _last = kind
+534 131 return ObjectDict(of)
+540 132 if isinstance(of, type):
+545 133 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+548 134 _vars_in_any_order(of)   # (or its TypeError)
+550 135 slotted = _slotted.get(type(of))
+558 136 if slotted is None:
+560 137 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+575 138 if slotted:
+579 139 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+588 140 return ObjectDict(of)
+595 7 from _dyn_collections import DictBase
+600 0 
+606 122 _slotted = {}   # whether the classes seen have __slots__
+610 123 _last = None   # the class seen last that has none
+616 7 from _dyn_collections import DictBase
 g 677
 678 7 from _dyn_collections import DictBase
 g 680
@@ -208,14 +204,14 @@ g 695
 696 7 from _dyn_collections import DictBase
 g 698
 699 7 from _dyn_collections import DictBase
-g 702
-703 7 from _dyn_collections import DictBase
-g 705
-706 7 from _dyn_collections import DictBase
-g 708
-709 7 from _dyn_collections import DictBase
-g 711
-712 7 from _dyn_collections import DictBase
+g 701
+702 7 from _dyn_collections import DictBase
+g 704
+705 7 from _dyn_collections import DictBase
+g 707
+708 7 from _dyn_collections import DictBase
+g 710
+711 7 from _dyn_collections import DictBase
 g 714
 715 7 from _dyn_collections import DictBase
 g 717
@@ -226,14 +222,22 @@ g 723
 724 7 from _dyn_collections import DictBase
 g 726
 727 7 from _dyn_collections import DictBase
-g 731
-732 7 from _dyn_collections import DictBase
+g 729
+730 7 from _dyn_collections import DictBase
+g 732
+733 7 from _dyn_collections import DictBase
 g 735
 736 7 from _dyn_collections import DictBase
 g 738
 739 7 from _dyn_collections import DictBase
-g 741
-742 7 from _dyn_collections import DictBase
+g 743
+744 7 from _dyn_collections import DictBase
+g 747
+748 7 from _dyn_collections import DictBase
+g 750
+751 7 from _dyn_collections import DictBase
+g 753
+754 7 from _dyn_collections import DictBase
 file dynamic_class_constants_computed.cppm dynamic_class_constants_computed.py
 31 6 class Knobs(object):
 56 20 class Panel(object):

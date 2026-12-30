@@ -153,17 +153,20 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 
 inline Any _slotted{};
 inline bool snk_h_set_Zuslotted{};
+inline Any _last{};
+inline bool snk_h_set_Zulast{};
 
 // L116: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L125: def object_dict(of):
+// L126: def object_dict(of):
 Any object_dict(Any of);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _slotted);
+    py::trace(tracer, _last);
 }
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.

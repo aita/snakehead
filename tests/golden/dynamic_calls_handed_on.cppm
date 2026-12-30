@@ -52,6 +52,7 @@ inline Any big{};
 inline Any k{};
 inline bool snk_h_set_k{};
 inline Any l{};
+inline Any grown{};
 inline Any g{};
 inline Any many{};
 
@@ -105,6 +106,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, big);
     py::trace(tracer, k);
     py::trace(tracer, l);
+    py::trace(tracer, grown);
     py::trace(tracer, g);
     py::trace(tracer, many);
 }

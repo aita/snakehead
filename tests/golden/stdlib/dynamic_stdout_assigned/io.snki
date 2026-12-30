@@ -9,6 +9,7 @@ const _TRUNC: int = 16
 const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
+def _give_back(data: bytes) -> None: noalloc
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
 def _leave(file: IOBase) -> None: noalloc
@@ -124,6 +125,7 @@ class BufferedFile(BufferedIOBase): heap
   def _settle() -> None: noalloc
   def close() -> None: may raise ValueError, RuntimeError, Exception, BaseException, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
   def _shut(flushed: bool) -> None: may raise RuntimeError, Exception, BaseException, IndexError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+  def _end_buffer() -> None: noalloc
   def _drop() -> None: noalloc
   def _enter_open(what: str) -> None: may raise RuntimeError, ValueError; noalloc
   def readinto(buffer: bytearray) -> int: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
@@ -285,4 +287,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface bcd8595872a607bf62b2833338679bca
+cpp-interface b5d6b60cd75794ee6a41fda045c3f1d3
