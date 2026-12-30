@@ -205,6 +205,8 @@ public:
     {
         if (table.size != 256) [[unlikely]]
             return raise_kind(FaultKind::ValueError, "translation table must be 256 characters long"), self();
+        if (deleted.size == 0)
+            return Self::mapped(self().view(), table.view().data());
         return Self::from(detail::bytes_translate(self().view(), table.view().data(), deleted.view()));
     }
     Self delete_bytes(ByteView deleted) const { return Self::from(detail::bytes_translate(self().view(), nullptr, deleted.view())); }
@@ -318,6 +320,8 @@ public:
     explicit bytes(std::string_view raw);   // a copy of these bytes
     inline explicit bytes(ByteView b) : bytes(b.view()) {}
     static inline bytes from(std::string_view raw) { return bytes(raw); }
+    // each byte of raw as the table of 256 has it
+    static bytes mapped(std::string_view raw, const char* table);
 
     // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
     SNAKEHEAD_INLINE static bytes of_count(Int n)
@@ -461,6 +465,7 @@ public:
         o_->items.assign(p, p + raw.size());
     }
     static inline bytearray from(std::string_view raw) { return bytearray(raw); }
+    static inline bytearray mapped(std::string_view raw, const char* table) { return from(detail::bytes_translate(raw, table, {})); }
 
     SNAKEHEAD_INLINE static bytearray of_count(Int n)
     {

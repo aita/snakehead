@@ -289,6 +289,19 @@ bytes bytes::make_count(Int n)
     return count == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(count)));
 }
 
+bytes bytes::mapped(std::string_view raw, const char* table)
+{
+    if (raw.size() <= 1) {
+        const char one = raw.empty() ? '\0' : table[static_cast<unsigned char>(raw[0])];
+        return bytes(std::string_view(&one, raw.size()));
+    }
+    BytesObject* const o = new_zero_bytes(raw.size());
+    unsigned char* const to = o->data();
+    for (std::size_t i = 0; i < raw.size(); i++)
+        to[i] = static_cast<unsigned char>(table[static_cast<unsigned char>(raw[i])]);
+    return bytes::of_object(o);
+}
+
 bytes bytes::make_ints(const list<Int>& given)
 {
     const list<Int> xs = given.stable();   // (at one moment, T7)

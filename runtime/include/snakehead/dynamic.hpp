@@ -2608,7 +2608,19 @@ inline Int len(Any a)
     return len_other(a);
 }
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
-Any unpacked(Any v, std::int64_t n);
+Any unpacked_other(Any v, std::int64_t n);
+// ... where v is a tuple, or a list that no other thread reaches, of n items (as len() looks at them)
+inline bool unpacks(const Any& v, std::int64_t n)
+{
+    return ((v.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(v.object_unchecked())) || v.type() == &tuple_type)
+           && static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(v.object_unchecked())->items.size()) == n;
+}
+inline Any unpacked(Any v, std::int64_t n)
+{
+    if (unpacks(v, n)) [[likely]]
+        return v;
+    return unpacked_other(v, n);
+}
 // min(a, b) and max(a, b)
 Any lesser(Any a, Any b);
 Any greater(Any a, Any b);

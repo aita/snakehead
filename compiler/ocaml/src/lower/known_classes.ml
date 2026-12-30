@@ -122,11 +122,48 @@ let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.e
           let test = (if c.subclasses = [] then "is_exactly" else "is_a") ^ (if plainly then "_plainly" else "") in
           C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" test (cls_cpp c)), [ o ]), x, rest)) (alone @ more) general
 
+(* The method of no arguments that a method asks first of all, where it does nothing more if the answer is no:
+   `if self.on(): ...`, its whole body *)
+let asks_first (c : cls) (me : meth) =
+  let rec asked (x : expr) = match x.e with
+    | Truth y -> asked y
+    | Call (Method m, [ { e = Self; _ } ], _) when m.mcls == c && m.msig.params = [] && m.msig.ret = TBool && not m.mvirtual && m.mhost = None && m.mmono = [] -> Some m
+    | _ -> None in
+  match me.mbody with
+  | [ { s = If (x, _, ([] | [ { s = Pass; _ } ])); _ } ] when me.msig.ret = TNone -> asked x
+  | _ -> None
+
+(* Whether so many arguments by position are bound without an error: the parameters after `self`, *args among them *)
+let binds_plainly (me : meth) n =
+  let open_ = List.exists (fun (p : param) -> p.pkind = VarArgs) me.msig.params in
+  let own = List.filter (fun (p : param) -> p.pkind = Positional || p.pkind = PosOnly) me.msig.params in
+  let needed = List.length (List.filter (fun (p : param) -> p.pdefault = None) own) in
+  n >= needed && (open_ || n <= List.length own)
+  && List.for_all (fun (p : param) -> p.pty = TAny || p.pkind = VarArgs || p.pkind = KwArgs) me.msig.params
+
+(* o.name(args) of a method that asks first: nothing where the answer is no (an error in the answer is pending then) *)
+let skipped ~of_ (o : C.expr) name n (general : C.expr) =
+  let quiet (c : cls) = match own_method c name with
+    | Some me when me.mhost = None && me.mmono = [] && me.mast.decorators = [] && own_field c name = None && not (own_attr c name) && binds_plainly me n ->
+      asks_first c me
+    | _ -> None in
+  match if asks o then families name else None with
+  | None -> general
+  | Some cs ->
+    List.fold_left (fun rest (c : cls) -> match quiet c with
+        | None -> rest
+        | Some m ->
+          let test = C.Bin ("&&", C.Call (C.Id (Printf.sprintf "snakehead::dyn::is_exactly_plainly<%s>" (cls_cpp c)), [ o ]),
+                            C.Un ("!", C.Call (C.Arrow (as_class ~of_ c o, Semantic.Names.cpp m.mname), []))) in
+          C.Cond (test, C.Id "snakehead::Any()", rest)) general cs
+
 (* o.name(args): [general] is the call by name *)
 let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
   let typed = List.map snd args in
   if String.starts_with ~prefix:"__" name then general
-  else choose ~of_ ~plainly:true o name general (fun c self ->
+  else
+    let general = skipped ~of_ o name (List.length args) general in
+    choose ~of_ ~plainly:true o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None

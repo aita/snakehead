@@ -15,6 +15,11 @@
    hold, the branch it guards runs always. The operands compute on locals, constants and lengths: they
    have no effect and raise nothing.
 
+   Lemma (names never read). `a, b = x` of dynamic code, where each name is assigned again, or the function ends, before it
+   is read, is the test that x has two values. The names are the function's own, in no closure and unbound at no read.
+   Precondition: no yield in the function, and the statement is in no `try` or `with`, whose handlers a raise may reach
+   between two statements.
+
    With threads: what is dropped never ran, and what is left reads what it read. *)
 
 open Hir
@@ -95,4 +100,66 @@ let body cx (b : stmt list) =
     | _ -> [ s ] in
   block b
 
-let rewrite = { name = "simplify"; body }
+module Vars = Set.Make (Int)
+
+(* The unpackings whose names nothing reads (the last lemma): what is read later, from the end of the body on *)
+let unread cx (b : stmt list) =
+  let unpacks (s : stmt) = match s.s with
+    | Unpack (_, { e = Call (Builtin { bk = Dyn op; _ }, _, _); _ }) -> String.starts_with ~prefix:"unpack:" op && not (String.contains op '*')
+    | _ -> false in
+  if not (List.exists (exists_stmt unpacks) b) || Semantic.Cpp_shape.has_yield b then b
+  else begin
+    let captured = ref Vars.empty in
+    iter_exprs (fun x -> match x.e with Closure f -> List.iter (fun (v : var) -> captured := Vars.add v.vid !captured) f.captures | _ -> ()) b;
+    let of_vars vs = Vars.of_list (List.map (fun (v : var) -> v.vid) vs) in
+    (* (a comprehension's own names among them: more than is read, never less) *)
+    let reads_in (b : stmt list) =
+      let out = ref Vars.empty in
+      let add (v : var) = out := Vars.add v.vid !out in
+      iter_exprs (fun x -> match x.e with
+          | Local v | Comp (_, v) -> add v
+          | Closure f -> List.iter add f.captures
+          | _ -> ()) b;
+      List.iter (iter_stmt (fun (s : stmt) -> match s.s with
+          | AugLocal (v, _, _) | Raise (_, Some v) -> add v
+          | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter add h.hvar; Option.iter add h.hunbind) hs
+          | _ -> ())) b;
+      !out in
+    let reads xs = reads_in (List.map (fun (x : expr) -> stmt_at x.loc (ExprStmt x)) xs) in
+    (* the block rewritten where [write], and what it reads of what came before it; [after]: what is read after it, [out] after
+       the loop around it, [again] at that loop's next round *)
+    let rec block ~write ~out ~again (b : stmt list) after =
+      List.fold_right (fun s (rest, after) ->
+          let s, before = stmt ~write ~out ~again s after in
+          (s :: rest, before)) b ([], after)
+    and stmt ~write ~out ~again (s : stmt) after =
+      let ( + ) = Vars.union in
+      let loop target xs body =
+        let into round = Vars.diff (snd (block ~write:false ~out:after ~again:round body round)) target in
+        let rec settle round = let next = round + into round in if Vars.equal next round then round else settle next in
+        let round = settle after in
+        (fst (block ~write ~out:after ~again:round body round), round + reads xs) in
+      match s.s with
+      | Unpack (vs, x) ->
+        let own = List.for_all (fun (v : var) -> plain v && not (Vars.mem v.vid !captured) && not (Vars.mem v.vid after)) vs in
+        let s = if write && own && unpacks s
+          then candidate cx ~at:s.sloc ~what:"names never read" ~keep:s (fun () -> { s with s = ExprStmt { x with ty = TAny } }) else s in
+        (s, Vars.diff after (of_vars vs) + reads [ x ])
+      | Assign (v, x) -> (s, Vars.remove v.vid after + reads [ x ])
+      | If (c, a, b) ->
+        let a, x = block ~write ~out ~again a after in
+        let b, y = block ~write ~out ~again b after in
+        ({ s with s = If (c, a, b) }, x + y + reads [ c ])
+      | While (c, b) -> let b, before = loop Vars.empty [ c ] ([ stmt_at c.loc (ExprStmt c) ] @ b) in
+        ({ s with s = While (c, List.tl b) }, before)
+      | ForRange (v, x, y, step, b) -> let b, before = loop (of_vars [ v ]) [ x; y ] b in ({ s with s = ForRange (v, x, y, step, b) }, before)
+      | ForList (v, x, b) -> let b, before = loop (of_vars [ v ]) [ x ] b in ({ s with s = ForList (v, x, b) }, before)
+      | ForIter (v, x, b) -> let b, before = loop (of_vars [ v ]) [ x ] b in ({ s with s = ForIter (v, x, b) }, before)
+      | Break -> (s, out)
+      | Continue -> (s, again)
+      | Return x | Raise (x, None) -> (s, reads (Option.to_list x))
+      | _ -> (s, after + out + again + reads_in [ s ]) in
+    fst (block ~write:true ~out:Vars.empty ~again:Vars.empty b Vars.empty)
+  end
+
+let rewrite = { name = "simplify"; body = (fun cx b -> unread cx (body cx b)) }

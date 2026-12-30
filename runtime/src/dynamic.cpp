@@ -10353,7 +10353,7 @@ Int len_other(Any a)
     return Int(n);
 }
 
-Any unpacked(Any v, std::int64_t n)
+Any unpacked_other(Any v, std::int64_t n)
 {
     if (items_here(v) && static_cast<std::int64_t>(items_in(v)->items.size()) == n)
         return v;
