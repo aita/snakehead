@@ -239,6 +239,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
     "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
     "tests/cases/log_dynamic_stored.py::keep": DYNAMIC_MODULE,
+    "tests/cases/dynamic_tuples_put.py::main:nested": DYNAMIC_MODULE,
     "tests/cases/dynamic_yield_from_iter.py::Tree.__iter__": DYNAMIC_MODULE,
     "tests/cases/dynamic_yield_from_iter.py::Loud.__iter__": DYNAMIC_MODULE,
     "tests/cases/dynamic_yield_from_iter.py::sent": DYNAMIC_MODULE,
