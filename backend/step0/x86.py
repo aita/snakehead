@@ -623,6 +623,9 @@ class X86:
         else:
             self.movi(to, i.imm)
 
+    def in_xmm(self, moved: int) -> bool:
+        return self.u.vals[moved].ty == F
+
     def pass_on(self, n: int, second: bool) -> None:
         """The moves of an edge, all at once."""
         self.edge(n, second)
@@ -630,7 +633,7 @@ class X86:
             source: list[int] = []
             target: list[int] = []
             for k in range(len(self.source)):
-                if self.source[k] >= 0 and (self.u.vals[self.moved[k]].ty == F) == xmm:
+                if self.source[k] >= 0 and self.in_xmm(self.moved[k]) == xmm:
                     source.append(self.source[k])
                     target.append(self.target[k])
             while len(source) > 0:

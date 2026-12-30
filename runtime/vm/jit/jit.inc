@@ -66,6 +66,16 @@ struct MirLoop : Loop {
     bool asked = false;
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
 };
+// A function that is compiled block by block: its place in the cache, written here first (mir0.inc)
+struct MirUnit {
+    const Func* fn = nullptr;
+    int number = 0;
+    std::uint32_t at = 0;
+    std::vector<unsigned char> bytes;
+    std::int64_t fails = 0;
+    void (*close)(MirUnit*) = nullptr;
+    ~MirUnit() { if (close != nullptr) close(this); }
+};
 
 struct FnCode {
     struct Entry {
@@ -77,6 +87,8 @@ struct FnCode {
     std::vector<std::unique_ptr<Cell>> cells;
     std::vector<std::unique_ptr<CallCell>> call_cells;
     std::vector<std::unique_ptr<MirLoop>> loops;   // (mir0.inc)
+    std::unique_ptr<MirUnit> unit;
+    bool no_unit = false;
 };
 
 namespace {
@@ -1161,6 +1173,9 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir0.inc)
 std::uint32_t mir_after = 0;
+bool mir_blocks = false;
+bool mir_knows(Op op);
+std::uint32_t mir_least = 3;
 #if defined(SNAKEHEAD_GC_MINI)
 std::int64_t never_due = -1;
 #endif
@@ -1960,6 +1975,36 @@ bool Compiler::run(FnCode* out)
     for (const Handler& h : fn->handlers)
         if (h.target < fn->ncode)
             leader[h.target] = 1;
+    if (mir_blocks) {   // a way back in where, in a loop, some instructions that mir0.inc's blocks know follow one that they do not
+        std::vector<std::uint8_t> inside(fn->ncode, 0);
+        for (std::uint32_t pc = 0; pc < fn->ncode; pc += 1 + words_after(static_cast<Op>(fn->code[pc] & 0xff))) {
+            const std::uint32_t ins = fn->code[pc];
+            const auto op = static_cast<Op>(ins & 0xff);
+            std::int64_t to = pc;
+            if (op == JMP || op == JT || op == JF || op == LOOP)
+                to = std::int64_t{pc} + 1 + opsBx(ins);
+            else if (op >= JFEQI && op <= FORGT)
+                to = std::int64_t{pc} + 2 + static_cast<std::int32_t>(fn->code[pc + 1]);
+            for (std::int64_t i = to; i < pc; i++)
+                inside[static_cast<std::size_t>(i)] = 1;
+        }
+        bool before = true;
+        for (std::uint32_t pc = 0; pc < fn->ncode; pc += 1 + words_after(static_cast<Op>(fn->code[pc] & 0xff))) {
+            const bool now_ = mir_knows(static_cast<Op>(fn->code[pc] & 0xff));
+            if (now_ && !before && inside[pc] != 0) {
+                std::uint32_t n = 0;
+                for (std::uint32_t q = pc; q < fn->ncode && n < 4; q += 1 + words_after(static_cast<Op>(fn->code[q] & 0xff))) {
+                    const auto op = static_cast<Op>(fn->code[q] & 0xff);
+                    if (!mir_knows(op))
+                        break;
+                    n = op == LOOP || op == FORLT || op == FORGT ? 4 : n + (op != MOV && op != LOADI && op != LOADK && op != JMP);
+                }
+                if (n >= mir_least)
+                    head[pc] = 1;
+            }
+            before = now_;
+        }
+    }
     for (std::uint32_t pc = 0; pc < fn->ncode; pc += 1 + words_after(static_cast<Op>(fn->code[pc] & 0xff))) {
         if (leader[pc] != 0) {
             now = Cached{};
@@ -2222,6 +2267,8 @@ void free_retired()
         for (const auto& l : r.second->loops)
             if (l->size != 0)
                 give_back(l->at, l->size);
+        if (r.second->unit)
+            give_back(r.second->unit->at, static_cast<std::uint32_t>(r.second->unit->bytes.size()));
         cache.freed++;
         delete r.second;
         return true;
@@ -2342,7 +2389,7 @@ void start()
 {
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
     if (!asked)
-        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after;
+        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after, mir_blocks = mir.blocks;
     if (v == nullptr || asked)
         return;
     asked = true;

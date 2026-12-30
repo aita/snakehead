@@ -58,16 +58,22 @@ main()
 class Program:
     """Loops in loops over three ints and three floats, whose values reach a small int's limits."""
 
-    def __init__(self, r: random.Random) -> None:
+    def __init__(self, r: random.Random, lists: bool = False) -> None:
         self.r = r
+        self.lists = lists
         self.out: list[str] = []
         self.loops = 0
 
     def line(self, depth: int, text: str) -> None:
         self.out.append("    " * depth + text)
 
+    def index(self) -> str:
+        return self.r.choice(["k % 8", "i0 % 8", "i1 & 7", "3", "k", "-1", "i2", "(k + 1) % 8"])
+
     def int_(self, d: int) -> str:
         r = self.r
+        if self.lists and d > 0 and r.random() < 0.15:
+            return r.choice([f"ns[{self.index()}]", "len(fs)", "len(ns)"])
         if d <= 0 or r.random() < 0.25:
             return r.choice(["i0", "i1", "i2", "k", "n", str(r.choice([0, 1, 2, 3, 5, 100, 1 << 20, 1 << 33, 2147483647]))])
         k = r.randrange(12)
@@ -82,6 +88,8 @@ class Program:
 
     def float_(self, d: int) -> str:
         r = self.r
+        if self.lists and d > 0 and r.random() < 0.25:
+            return f"fs[{self.index()}]"
         if d <= 0 or r.random() < 0.3:
             return r.choice(["x0", "x1", "x2", "0.5", "1.0", "-2.0", "1e-3"])
         k = r.randrange(8)
@@ -90,6 +98,8 @@ class Program:
         return f"(-{self.float_(d - 1)})" if k == 6 else f"float({r.choice(['k', 'i0 % 1024', 'i1 & 255'])})"
 
     def cond(self) -> str:
+        if self.lists and self.r.random() < 0.3:
+            return self.r.choice([f"bs[{self.index()}]", f"not bs[{self.index()}]"])
         op = self.r.choice(["<", "<=", ">", ">=", "==", "!="])
         if self.r.random() < 0.6:
             return f"{self.int_(1)} {op} {self.int_(1)}"
@@ -97,6 +107,10 @@ class Program:
 
     def statement(self, depth: int, left: int) -> None:
         r = self.r
+        if self.lists and r.random() < 0.3:
+            self.line(depth, r.choice([f"fs[{self.index()}] = {self.float_(1)}", f"bs[{self.index()}] = {self.cond()}", f"bs[{self.index()}] = True",
+                                       f"ns[{self.index()}] = i1 % 1024", "fs, gs = gs, fs"]))
+            return
         k = r.randrange(13)
         if k < 4:
             self.line(depth, f"i{r.randrange(3)} = {self.int_(2)}")
@@ -134,9 +148,18 @@ class Program:
     def text(self) -> str:
         self.line(0, "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
         self.line(1, "k = 0")
-        self.loop(1, 2)
+        at = 1
+        if self.lists:
+            for text in ("ns = [1, -2, 3, 2 ** 70, 5, 6, 7, 2 ** 61]", "fs = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]", "gs = [k * 0.25 for k in range(8)]", "bs = [k % 3 == 0 for k in range(8)]", "try:"):
+                self.line(1, text)
+            at = 2
+        self.loop(at, 2)
         if self.r.random() < 0.5:
-            self.loop(1, 2)
+            self.loop(at, 2)
+        if self.lists:
+            self.line(1, "except IndexError:")
+            self.line(2, "print('index')")
+            self.line(1, "print([n % 1000003 for n in ns], fs, gs, bs)")
         self.line(1, "print(i0 % 1000000007, i1 % 1000000007, i2 % 1000000007, i0 > 0, k, x0, x1, x2)")
         self.line(0, "")
         self.line(0, "")
@@ -152,6 +175,7 @@ class Program:
 class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
         self.more = more
+        self.lists = False
         self.shvm = shvm
         self.snakehead = snakehead
 
@@ -197,7 +221,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
     def one(seed: int) -> tuple[int, str, int]:
         r = random.Random(seed)
         src = d / f"r{seed}.py"
-        src.write_text(Program(r).text())
+        src.write_text(Program(r, t.lists).text())
         image = t.image(src)
         if image is None:
             return seed, "no image", 0
@@ -269,8 +293,10 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=100)
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--more", default="", help="added to each way SNAKEHEAD_VM_MIR is set: ,go")
+    ap.add_argument("--lists", action="store_true", help="random programs with lists too")
     a = ap.parse_args()
     t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
+    t.lists = a.lists
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         if a.what == "two":

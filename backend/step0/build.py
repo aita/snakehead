@@ -60,9 +60,9 @@ def main() -> int:
         return 1
     whole = out / "whole.o"
     made = out / "mir0.o"
-    subprocess.run(["ld", "-r", "--gc-sections", "-u", "snkmir_compile", "-e", "snkmir_compile", "--force-group-allocation", "-o", str(whole),
+    subprocess.run(["ld", "-r", "--gc-sections", "-u", "snkmir_compile", "-u", "snkmir_blocks", "-e", "snkmir_compile", "--force-group-allocation", "-o", str(whole),
                     *map(str, sorted(obj.glob("*.o")))], check=True)  # fmt: skip
-    subprocess.run(["objcopy", "--keep-global-symbol=snkmir_compile", str(whole), str(made)], check=True)
+    subprocess.run(["objcopy", "--keep-global-symbol=snkmir_compile", "--keep-global-symbol=snkmir_blocks", str(whole), str(made)], check=True)
     subprocess.run(["size", str(made)], check=True)
     if a.no_vm:
         return 0
