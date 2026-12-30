@@ -2,7 +2,6 @@
 # snakehead: dynamic
 import itertools as it
 
-
 print([x for x in it.product([1, 2], [3, 4], [5, 6])])
 print([x for x in it.product([1, 2], repeat=2)])
 print([x for x in it.product([1, 2], repeat=0)])

@@ -25,6 +25,6 @@ _combinations_with_replacement: may raise IndexError; may allocate: line 640 is 
 _GroupBy_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 261 is a generator, whose call allocates its frame
 _GroupBy_grouper: may raise OverflowError, ValueError, IndexError; may allocate: line 276 is a generator, whose call allocates its frame
 [std_itertools_steps.py]
-$init: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 7 allocates a list
-$start: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 4 calls $init, which allocates a list (line 7)
-lambda (line 46): noraise; noalloc
+$init: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 6 allocates a list
+$start: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 4 calls $init, which allocates a list (line 6)
+lambda (line 45): noraise; noalloc

@@ -284,67 +284,67 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 111 53 raise OverflowError("Python int too large to convert to C ssize_t")
 114 54 return n
 file std_itertools_steps.cppm std_itertools_steps.py
-77 46 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
+77 45 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
 file std_itertools_steps.impl.cpp std_itertools_steps.py
-32 46 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
+32 45 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
 38 4 import itertools as it
-43 7 print([x for x in it.product([1, 2], [3, 4], [5, 6])])
+43 6 print([x for x in it.product([1, 2], [3, 4], [5, 6])])
 l 103 109
 l 110 111
-114 8 print([x for x in it.product([1, 2], repeat=2)])
+114 7 print([x for x in it.product([1, 2], repeat=2)])
 l 121 125
 l 126 127
-130 9 print([x for x in it.product([1, 2], repeat=0)])
+130 8 print([x for x in it.product([1, 2], repeat=0)])
 l 137 141
 l 142 143
-146 10 print([x for x in it.product([1, 2], [0][:0])])
+146 9 print([x for x in it.product([1, 2], [0][:0])])
 l 154 158
 l 159 160
-163 11 print([x for x in it.product([1, 2, 3])])
+163 10 print([x for x in it.product([1, 2, 3])])
 l 171 175
 l 176 177
-179 12 for r in range(5):
-185 13 print([x for x in it.permutations([1, 2, 3], r)])
+179 11 for r in range(5):
+185 12 print([x for x in it.permutations([1, 2, 3], r)])
 l 194 198
 l 199 200
-203 14 print([x for x in it.combinations([1, 2, 3, 4], r)])
+203 13 print([x for x in it.combinations([1, 2, 3, 4], r)])
 l 211 215
 l 216 217
-220 15 print([x for x in it.combinations_with_replacement([1, 2, 3], r)])
+220 14 print([x for x in it.combinations_with_replacement([1, 2, 3], r)])
 l 230 234
 l 235 236
-240 16 for lo, hi, by in [
-266 27 src = iter(list(range(10)))
-270 28 print([x for x in it.islice(src, lo, hi, by)])
+240 15 for lo, hi, by in [
+266 26 src = iter(list(range(10)))
+270 27 print([x for x in it.islice(src, lo, hi, by)])
 l 280 284
 l 285 286
-289 29 print(next(src, None))
-295 30 src = iter(list(range(10)))
-299 31 print([x for x in it.islice(src, 2, None, 3)])
+289 28 print(next(src, None))
+295 29 src = iter(list(range(10)))
+299 30 print([x for x in it.islice(src, 2, None, 3)])
 l 306 310
 l 311 312
-315 32 print([x for x in it.islice(list(range(6)), 2, None)])
+315 31 print([x for x in it.islice(list(range(6)), 2, None)])
 l 325 329
 l 330 331
-334 33 g = it.groupby([1, 1, 2, 3, 3, 3, 1])
-340 34 k, a = next(g)
-346 35 print(k, next(a))
-349 36 k, b = next(g)
-355 37 print(k, [x for x in a], [x for x in b], [x for x in b])
-381 38 for k, a in g:
-389 39 print(k, [x for x in a])
-400 40 nan = float("nan")
-405 41 for q, h in it.groupby([nan, nan, 1.0, 1.0]):
-420 42 print(q, len([x for x in h]))
+334 32 g = it.groupby([1, 1, 2, 3, 3, 3, 1])
+340 33 k, a = next(g)
+346 34 print(k, next(a))
+349 35 k, b = next(g)
+355 36 print(k, [x for x in a], [x for x in b], [x for x in b])
+381 37 for k, a in g:
+389 38 print(k, [x for x in a])
+400 39 nan = float("nan")
+405 40 for q, h in it.groupby([nan, nan, 1.0, 1.0]):
+420 41 print(q, len([x for x in h]))
 l 412 432
 l 433 434
-436 43 print([x for x in it.zip_longest([1, 2, 3], [4], fillvalue=0)])
-448 44 print([x for x in it.zip_longest([1], [4, 5, 6])])
-460 45 print([x for x in it.zip_longest([1][:0], [4][:0])])
-472 46 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
-480 47 k, a = next(g)
-486 48 k, b = next(g)
-492 49 k, c = next(g)
-498 50 print([x for x in b], [x for x in c], [x for x in a], [x for x, q in g])
+436 42 print([x for x in it.zip_longest([1, 2, 3], [4], fillvalue=0)])
+448 43 print([x for x in it.zip_longest([1], [4, 5, 6])])
+460 44 print([x for x in it.zip_longest([1][:0], [4][:0])])
+472 45 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
+480 46 k, a = next(g)
+486 47 k, b = next(g)
+492 48 k, c = next(g)
+498 49 print([x for x in b], [x for x in c], [x for x in a], [x for x, q in g])
 f 39 531 1 <module>
 535 4 import itertools as it

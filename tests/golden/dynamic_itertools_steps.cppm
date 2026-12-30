@@ -70,7 +70,7 @@ inline bool snk_h_set_q{};
 inline bool snk_h_set_h{};
 inline Iterator<Int>* c{};
 
-// L45: lambda x:
+// L44: lambda x:
 struct lambda_closure_0 {
     Int operator()(Int x);
 
