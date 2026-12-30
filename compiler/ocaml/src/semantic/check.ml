@@ -516,6 +516,11 @@ and operand_union (x : expr) = match x.ty with
   | TUnion _ | TOptional (TUnion _) -> not (num_union x.ty) && dyn_boxable [ x ]
   | _ -> false
 
+(* ... and a dict, a set or a list that an Any holds by reference (`sizes.get(k)` of a dict[int, str] and an Any) *)
+and operand_held (x : expr) = match x.ty with
+  | TDict _ | TSet _ | TFrozenSet _ | TList _ -> dynamic_now () && held_tables && held_as_it_is x
+  | _ -> false
+
 and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
   let kept = captures_kept fs and narrowed = fs.narrowed and file = !Syntax.Diag.file in
   let give_up failed = no_union := Some failed; raise failed in
@@ -527,7 +532,7 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
         | A.Call (g, _, _), A.Attribute (b, _) when g == c -> [ b ]
         | _ -> [ c ]) (W.children e) in
     let is_union (c : A.expr) = match c.desc with
-      | A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _ | A.IfExp _ | A.BinOp _ -> (match check_expr fs c with x -> operand_union x | exception _ -> false)
+      | A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _ | A.IfExp _ | A.BinOp _ -> (match check_expr fs c with x -> operand_union x || operand_held x | exception _ -> false)
       | _ -> false in
     match List.filter is_union operands with
     | [] -> back (); Anys.suspect := suspect; give_up failed
@@ -543,7 +548,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   let x = match e.desc with
     | A.Name _ | A.Constant _ | A.Lambda _ -> check_expr_into fs ?expected e
     | _ -> boxed_unions fs e (fun () -> check_expr_into fs ?expected e) in
-  let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x) then to_any e.loc x else x in
+  let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x || operand_held x) then to_any e.loc x else x in
   match (x.e, x.ty) with
   | Call ((Func _ | Method _), _, _), TNone when mixed_now () && (match !stmt_call with Some s -> s != e | None -> true) ->
     (* the None that a call gives, as a value of dynamic code: the call, then the value *)

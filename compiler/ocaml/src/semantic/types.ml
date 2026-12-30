@@ -1481,6 +1481,8 @@ let note_temp (v : var) (from : expr) =
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 (* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
    name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
+(* SNAKEHEAD_HELD_TABLES=0: a dict or a set with a type that inference found is none that an Any holds *)
+let held_tables = Sys.getenv_opt "SNAKEHEAD_HELD_TABLES" <> Some "0"
 let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 (* (list[int] | None and list[int] | str: the member that it holds, the list by reference) *)
 let list_member = function TList t -> t <> TAny && unboxable t = None | _ -> false
@@ -1488,7 +1490,10 @@ let with_lists (t : ty) = match t with
   | TOptional t -> list_member t
   | TUnion ts -> List.exists list_member ts && List.for_all (fun t -> list_member t || t = TNone || unboxable t = None) ts
   | _ -> false
-let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty) && !contents_proved !cur_mod e.loc e.ty
+let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tables && (match e.ty with TDict _ | TSet _ | TFrozenSet _ -> table e.ty | _ -> false)) && !contents_proved !cur_mod e.loc e.ty
+
+(* Whether the flow of types has seen a key that is no str put into a dict that the expression at a place of a module gives, or looked for in it *)
+let other_keys : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
@@ -1499,6 +1504,10 @@ let to_any loc (e : expr) =
   | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e || held_as_it_is e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    (match e.ty with
+     | TDict (TStr, TAny) | TOptional (TDict (TStr, TAny)) when not (fresh e || hinted_value e) && !other_keys !cur_mod e.loc ->
+       error loc "a dict[str, Any] made into an Any would be copied, as other keys are put into it"
+     | _ -> ());
     match (e.e, e.ty) with
     (* (the star parameter's tuple in dynamic code: the box holds that one) *)
     | _, TTupleOf TAny -> ()
@@ -1539,7 +1548,7 @@ let to_any loc (e : expr) =
   (* a typed dict or set, or a list of them, whose type a hint gives: the one it is. (Of another its type is the compiler's
      guess, which what dynamic code puts in it may prove wrong.) *)
   | _, (TDict _ | TSet _ | TFrozenSet _ | TList (TDict _ | TSet _ | TFrozenSet _))
-    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ())) ->
+    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ()) || held_as_it_is e) ->
     Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]

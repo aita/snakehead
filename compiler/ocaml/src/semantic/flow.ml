@@ -1721,7 +1721,8 @@ and eval_ ctx (e : A.expr) : v =
      | Top -> any_indexed (); leave iv; Top
      | Of s -> joins (List.map (function
          | Lst g -> join (get (Elem g)) (part (Lst g))
-         | Dct g -> under_key g (Some i)
+         (* (a defaultdict puts a key into itself that it is asked for) *)
+         | Dct g -> if made_as g = Some "defaultdict" then add (Dkey g) iv; under_key g (Some i)
          | Tup _ as a when part a <> none -> leave_atom a; Top
          | Tup (g, n) -> (match i.desc with
              | A.Constant (A.Int k) when (match int_of_string_opt k with Some k -> k < n | None -> false) -> get (Item (g, int_of_string k))
@@ -3101,8 +3102,30 @@ let proves ~contents = (fun cname loc t ->
                         | Some { v = Top; _ } -> false
                         | Some { v = Of x; _ } -> S.for_all (of_type e) x)
                   | _ -> false)
+              | (TDict _ | TSet _ | TFrozenSet _) when contents ->
+                let holds place t = match Hashtbl.find_opt s.places place with
+                  | None -> true
+                  | Some { v = Top; _ } -> false
+                  | Some { v = Of x; _ } -> S.for_all (of_type t) x in
+                let whole g = Option.value (Hashtbl.find_opt s.site_orig g) ~default:g in
+                let seen g = made_as g = None && not (Hashtbl.mem s.leaky (Sites g)) && not (Hashtbl.mem s.spread g) in
+                (function
+                  | Dct g -> let g = whole g in seen g && (match t with TDict (k, v) -> holds (Dkey g) k && holds (Elem g) v | _ -> false)
+                  | St g -> let g = whole g in seen g && (match t with TSet e | TFrozenSet e -> holds (Elem g) e | _ -> false)
+                  | _ -> false)
               | _ -> (fun _ -> false) in
             not (S.is_empty x) && S.for_all (of_type t) x))
+
+let () = Types.other_keys := (fun cname loc ->
+    match if !solved then !full_state else None with
+    | None -> false
+    | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
+      | Some (Of x) -> S.exists (function
+          | Dct g -> (match Hashtbl.find_opt s.places (Dkey (Option.value (Hashtbl.find_opt s.site_orig g) ~default:g)) with
+              | Some { v = Of k; _ } -> S.exists (fun a -> a <> Str) k
+              | _ -> false)
+          | _ -> false) x
+      | _ -> false)
 
 let () = Types.holds_tuple := (fun cname loc ->
     match if !solved then !full_state else None with
