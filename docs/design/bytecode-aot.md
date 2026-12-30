@@ -2,9 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: [Proposed], nothing is built** (2026-12-30). What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: decided in part (section 10: B1 to B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5).
-The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 8 and 10 name decided and proposed texts that this would change; none is changed here.
+The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 8 and 10 name proposed texts on other pages that this changes; they are not edited here.
 
 Pages named without a link are on other branches: `mir-routes.md` (`claude/05-mir-step1`), `mir-step3.md` (`claude/05-mir-step3`), `typed-ops.md` (`claude/05-typed-ops`), `bytecode-opt.md` (`claude/05-inline`).
 The image is at version 33 in 0.4 and at **34** on `claude/05-baseline-jit`, where a word after `LGETV`, `LSETV` and `LAPPENDV` names the kind of list; this page builds on 34.
@@ -20,7 +20,7 @@ Marks: **measured** (for this page, section 11 says how, or in the page named), 
 - **The image need not change.** Claims and further types are in a file of facts beside the image, bound to it by a digest, which the VM never sees. So the interpreter and the JIT cannot get slower, and no image has a new version for it.
 - **A profile of a recorded run is another file, of hints.** It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
 - **What bytecode really loses is decided earlier**: a `set[int]` and a dict with tuples as keys are dynamic code in the VM, and `threading` does not compile for it at all. No table mends that (section 3).
-- **My recommendation: yes, make bytecode the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 9). Not in place of C++, and with no promise that an image can be compiled years later.
+- **Decided: bytecode is the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 9). Not in place of C++, and with no promise that an image can be compiled years later.
 
 ## 2. What the image says about types today
 
@@ -153,7 +153,7 @@ The image's type stays what the VM goes by, and `TYPE` says more about it:
 ### 4.4 Instructions and records
 
 - **`FIX`**, the arithmetic of fixed widths as one instruction, from `typed-ops.md`. It says the width where it is needed, and makes the interpreter 1.2 to 2.4 times as fast at it.
-  The only new instruction, and not a condition for ahead of time: the constant before `fixed.op` says the same. The JIT has most of the gain without it by now (`claude/05-baseline-jit`), so it is for the interpreter and boards. It would make image version 35.
+  The only new instruction, and not a condition for ahead of time: the constant before `fixed.op` says the same. The JIT has most of the gain without it by now (`claude/05-baseline-jit`), so it is for the interpreter and boards. It makes image version 35, in 0.5 (B5).
 - **`self`'s type** of a generated `__init__`, in the table of registers' types, where that of every other method is.
 - **A generic's origin** (the source function and the type arguments): in the facts.
 - **No range in an instruction, and no "unchecked" form of `LGETI`.** The interpreter would have to believe it.
@@ -298,7 +298,7 @@ The images stay as they are. For the size of the facts beside them: the 1,530 im
 
 So **2 to 4% of the image's size with everything** (*est.*), and nothing of it is shipped. `FIX` makes images smaller. The inlining of `bytecode-opt.md` costs 11%, for comparison. A profile's size is not estimated.
 
-**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, together with the marks of `bytecode-opt.md` if both are taken.
+**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, in 0.5 (B5), together with the marks of `bytecode-opt.md` if these are taken.
 The facts have a version of their own, and each kind in them too, so claims can be tried without breaking an image that somebody has. The hash of the instructions' names, which loaded modules have, is to cover the natives' signatures and go into the digest. A profile names things by the source and outlives them all.
 
 **No promise that an old image can be compiled.** Java and .NET promise it, and pay with formats that they can never mend. The natives' names, 585 of them, change with the runtime. Who ships a plug-in as an image compiles it again for a new version, as for the VM today.
@@ -319,7 +319,7 @@ The facts have a version of their own, and each kind in them too, so claims can 
 | **what it holds back** | nothing | each change of the bytecode has one more user; the VM's needs (256 registers, small images) press on ahead of time |
 | **speed in the end** | the best possible | *est.* the same where types and ranges come back; worse for sets, tuples as values and `int \| None` until these are done |
 
-**What I recommend: bytecode as the only way into MIR**, for four reasons. The JIT's front end has to exist, and all that is mended for ahead of time is a gain for it. The ranges, the largest loss, come back mostly by a pass that the JIT wants as well. The interpreter is a reference
+**Decided (B1): bytecode as the only way into MIR**, for four reasons. The JIT's front end has to exist, and all that is mended for ahead of time is a gain for it. The ranges, the largest loss, come back mostly by a pass that the JIT wants as well. The interpreter is a reference
 that can be run on each function. And C++ from the HIR stays, so whatever bytecode cannot do has a way.
 
 **What speaks against it, honestly**
@@ -339,7 +339,7 @@ Each is useful if the next is never taken. Step 0 serves the JIT and the VM's ch
 | | step | when | measured | goes on if |
 |---|---|---|---|---|
 | 0 | **The table of 4.4**: instructions and natives with types and effects, read by `verify.cpp`, the JIT's front end and a test. `self`'s type. `for` over bytes without a list | 0.5 | reads with their full type (90.1% now), by section 11's walk; natives without a rule (some 350 of 585 now) | over 94% (the rest needs `TYPE`), no native without a rule that a typed program uses |
-| 1 | **The file of facts**: digest, `TYPE`. Apart from it, if wanted: `FIX`, image version 35 | 0.5 | reads with their full type, with the facts; the size of both. For `FIX`: both engines on 32 programs, a board's size | over 99%; images as large as before; for `FIX` section 6's rule |
+| 1 | **The file of facts**: digest, `TYPE`. Apart from it `FIX`, image version 35 (B5) | 0.5 | reads with their full type, with the facts; the size of both. For `FIX`: both engines on 32 programs, a board's size | over 99%; images as large as before; for `FIX` section 6's rule |
 | 2 | **The check in Python** for a program's images, from the table | 0.5 or 0.6 | images of the corpora accepted; those broken on purpose refused (the fuzzing of `tests/loading_test.py`); its time | all accepted, 100,000 broken ones neither crash nor pass and misbehave |
 | 3 | **Ahead of time without claims**: bytecode, MIR, then C by `snkbe/cgen.py`, so without waiting for the native back end. First functions on numbers, lists, fields and calls, then handlers and generators | 0.6 | the corpus's output against the VM and C++; the share of functions translated; time beside C++ on section 3's ten programs and are-we-fast-yet with hints | **the gate**, below |
 | 4 | **Claims**, one kind at a time: ranges of fields, of parameters and results, then effects, then `keeps`. **Beside them the profile**, once jit.md's step 1 has the record: parameters' ranges and `Any`s behind a test | 0.6 | with and without each; ranges by a claim against a test at the entry, in time and in the code's size | a kind stays if it gives 3% over the programs or 10% on two of them |
@@ -351,15 +351,22 @@ Each is useful if the next is never taken. Step 0 serves the JIT and the VM's ch
 - **up to 1.35** (what C++ loses without ranges): go on with step 4;
 - **above that**, and a look at where the time goes says that it is lost forms and not missing passes: ahead of time gets its own way from the HIR, as `mir-routes.md` has it. Steps 0 to 2 stay useful, and only the claims are not built.
 
-## 10. For the owner
+## 10. Decided, and what is open
 
-- **B1. One way into MIR, or two?** I recommend one, from bytecode, with the gate. It takes the place of step 5 of `mir-routes.md`, section 4.
-- **B2. Claims for ahead of time alone, each with its check.** I recommend yes, in the file of facts. The image then holds no proofs, as jit.md 9.4 wants it.
-- **B3. Does ahead of time check its own compiler's images too?** I recommend yes, always.
-- **B4. No promise for old images.** I recommend compiling again for each version, as today. A promise would be the largest change to this design.
-- **B5. `FIX`, as image version 35 in 0.5?** No longer needed for ahead of time, and the JIT has most of its gain. I recommend it only if boards or the interpreter are to gain, and then in one change with the marks of `bytecode-opt.md`.
-- **B6. Typed sets and dicts in the VM**: before the gate or after it? I recommend after, as the gate can be measured without them.
-- **B7. Where the information is**: facts in a file beside the image, checked, and the recorded run's profile as a second file, of hints? I recommend both, the facts first (section 5).
+By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「推し通りにして」, as recommended.
+
+- **B1. One way into MIR: decided**, from bytecode, for the JIT and for ahead of time, with the gate after step 3 (section 9). It takes the place of step 5 of `mir-routes.md`, section 4. C++ from the HIR stays.
+- **B2. Claims for ahead of time alone, each with its check: decided.** When it was asked they stood in the image; where they stand is B7.
+- **B3. Ahead of time checks every image, its own compiler's too: decided.**
+- **B4. No promise for old images: decided.** They are compiled again for each version, as today.
+- **B5. `FIX` and its image version in 0.5: decided.** 34 is taken by `claude/05-baseline-jit`, so it is 35, in one change with the marks of `bytecode-opt.md` if these are taken. It was asked before that branch gave the JIT most of the gain; what is left is the interpreter's and the boards', and section 6's rule holds for it.
+- **B6. Typed sets and dicts in the VM after the gate: decided.**
+
+**Open:**
+
+- **B7. Where the information is.** Facts in a file beside the image, checked, and the recorded run's profile as a second file, of hints? I recommend both, the facts first (section 5). The owner has said that types may come from outside, as a profile; not yet that there are two files.
+
+No step is begun.
 
 ## 11. How it was measured
 
