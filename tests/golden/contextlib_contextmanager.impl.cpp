@@ -1202,7 +1202,7 @@ _contextmanager_plain_gen::_contextmanager_plain_gen() {}
 // L112: try (finally): the body, to its next yield (false when it ends)
 bool _contextmanager_plain_gen::body_1(Int& out)
 {
-    SNK_PART_OF("_contextmanager_plain_gen", 109);
+    SNK_PART_OF("plain", 109);
 
     switch (tstate_1) {
     case 0:
@@ -1224,7 +1224,7 @@ bool _contextmanager_plain_gen::body_1(Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_plain_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("_contextmanager_plain_gen", 109);
+    SNK_PART_OF("plain", 109);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -1295,7 +1295,7 @@ _contextmanager_captured_gen::_contextmanager_captured_gen(str prefix, Int n) : 
 // L119: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_captured_gen::body_1(str& out)
 {
-    SNK_PART_OF("_contextmanager_captured_gen", 117);
+    SNK_PART_OF("captured", 117);
 
     switch (tstate_1) {
     case 0:
@@ -1323,7 +1323,7 @@ bool _contextmanager_captured_gen::body_1(str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_captured_gen::snk_h_step(str& out)
 {
-    SNK_PART_OF("_contextmanager_captured_gen", 117);
+    SNK_PART_OF("captured", 117);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);

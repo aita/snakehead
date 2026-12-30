@@ -18,36 +18,28 @@
 module A = Ast
 module W = Ast_walk
 
-(* A name, or a text with names in it, as the program wrote it *)
-let written_name s =
-  if not (String.contains s '$') then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
-    let rec go i =
-      if i < n then
-        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
-          let j = ref (i + 1) in
-          while digit !j do incr j done;
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
+let written_name = Made.written_name
 
+(* (`_`, as singledispatch's implementations are named, is a name that nothing reads) *)
 let defines (s : A.stmt) = match s.s with
+  | A.FunctionDef { fname = "_"; _ } -> None
   | A.FunctionDef f when not (List.exists Overloads.is_overload f.decorators) -> Some f.fname
   | A.ClassDef c -> Some c.cname
   | _ -> None
 
-(* The names a scope's own statements define more than once *)
+(* The names a scope's own statements define more than once, or define and delete *)
 let twice (body : A.stmt list) =
   let seen = Hashtbl.create 16 and found = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) =
     Option.iter (fun n -> if Hashtbl.mem seen n then Hashtbl.replace found n () else Hashtbl.replace seen n ()) (defines s);
     match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
   List.iter stmt body;
+  (* (a definition that a `del` takes away is a variable too) *)
+  let rec gone (s : A.stmt) = match s.s with
+    | A.Delete ts -> List.iter (fun n -> if Hashtbl.mem seen n then Hashtbl.replace found n ()) (List.concat_map W.target_names ts)
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | _ -> List.iter (List.iter gone) (W.blocks s) in
+  List.iter gone body;
   found
 
 let any loc = A.mk (A.Name Decorate.any_name) loc

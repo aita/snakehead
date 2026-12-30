@@ -113,7 +113,7 @@ g_gen::g_gen() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("g_gen", 11);
+    SNK_PART_OF("g", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -165,7 +165,7 @@ g_gen2::g_gen2(Box* _gen_self, Int start) : _gen_self(_gen_self), start(start) {
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen2::snk_h_step(Int& out)
 {
-    SNK_PART_OF("g_gen2", 16);
+    SNK_PART_OF("g", 16);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);

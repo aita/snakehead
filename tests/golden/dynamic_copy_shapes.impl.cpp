@@ -189,7 +189,7 @@ _genexpr_118_17_gen::_genexpr_118_17_gen(Any _gen_iter) : _gen_iter(_gen_iter) {
 // L118: for: the body, to its next yield (false when it ends)
 bool _genexpr_118_17_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_118_17_gen", 118);
+    SNK_PART_OF("<genexpr>", 118);
 
     switch (tstate_1) {
     case 0:
@@ -222,7 +222,7 @@ bool _genexpr_118_17_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_118_17_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_118_17_gen", 118);
+    SNK_PART_OF("<genexpr>", 118);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -652,7 +652,7 @@ void own_memo()
 
 Iterator<Any>* _genexpr_118_17_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_118_17", 118, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 118, Iterator<Any>*);
 
     return py::make<dynamic_copy_shapes::_genexpr_118_17_gen>(_gen_iter);
 }

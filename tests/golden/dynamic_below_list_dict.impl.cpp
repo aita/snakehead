@@ -113,7 +113,7 @@ _genexpr_53_14_gen::_genexpr_53_14_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L53: for: the body, to its next yield (false when it ends)
 bool _genexpr_53_14_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_53_14_gen", 53);
+    SNK_PART_OF("<genexpr>", 53);
 
     switch (tstate_1) {
     case 0:
@@ -152,7 +152,7 @@ bool _genexpr_53_14_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_53_14_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_53_14_gen", 53);
+    SNK_PART_OF("<genexpr>", 53);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -864,7 +864,7 @@ Any lambda_closure_25::operator()()
 
 Iterator<Any>* _genexpr_53_14_closure_26::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_53_14", 53, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 53, Iterator<Any>*);
 
     return py::make<dynamic_below_list_dict::_genexpr_53_14_gen>(_gen_iter);
 }

@@ -2,19 +2,35 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a list, being worked through** (first measured 2026-12-30, on the register VM). What the language
+**Status: a list, being worked through** (first measured 2026-12-30, on the register VM; what is built since is in section "Built"). What the language
 files of CPython 3.14.6's `Lib/test` need that Snakehead does not have, in untyped programs
 (`# snakehead: dynamic`). It comes from `tests/cpython_survey.py` ([cpython-survey.md](../cpython-survey.md)), which since then also
 runs the files' doctests and the code they expect a SyntaxError of.
 
 70 files, 4390 programs, 805 of them left out (they do not run in CPython alone):
 
-| same | part | differs | rejected |
-|---:|---:|---:|---:|
-| 2008 | 422 | 80 | 1075 |
+| | same | part | differs | rejected |
+|---|---:|---:|---:|---:|
+| first | 2008 | 422 | 80 | 1075 |
+| with the first four rows of "Built" | 2051 | 415 | 56 | 1063 |
+
+The tables below are of the first count.
 
 "Programs" below is about how many of them the feature stops; one program can stop at several. The size is an estimate of the
 work on both engines: small is within a day, medium some days, large more.
+
+## Built
+
+For 0.4.0, only what gave another result or was wrongly accepted:
+
+| What | Where |
+|---|---|
+| a class defined again, which was silently one class; a function defined again | `syntax/redefined.ml` |
+| code that CPython refuses after parsing (typed code too) | `syntax/scope_errors.ml` |
+| an exception class in a variable, called with arguments, which was a TypeError | the runtimes |
+| a generator expression's name in its repr and in a traceback | `semantic/check.ml` |
+
+After 0.4.0: work on the small and medium rows below is on the branch `claude/04-language-compat`, not in 0.4.
 
 ## Accepted, or run, with another result
 
@@ -52,9 +68,9 @@ work on both engines: small is within a day, medium some days, large more.
 | `dir()`, `locals()` | 29 | medium |
 | template strings (3.14) | 3 | medium |
 
-## Decided against, or for later, in SPEC.md 3.4
+## To be supported later
 
-Whether to change these is the owner's decision.
+SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of them in the end; when is not decided.
 
 | Feature | Programs | Size |
 |---|---:|---|
@@ -65,3 +81,7 @@ Whether to change these is the owner's decision.
 | `complex` | 60 | large |
 | `weakref`, `__del__` | 13 | large |
 | `inspect`, frames, code objects | 100 | large |
+
+## Small differences reported
+
+- `csv.excel().strict` is False; CPython raises AttributeError.
