@@ -18,6 +18,7 @@ Marks: **measured** (for this page, section 12 says how, or in the page named), 
 - **Nothing may be lost** (the owner's requirement). Section 6 lists all that the route to C++ uses, 34 kinds of facts over the whole program among it, and where each is to be: in the instructions, in the image, in the facts, or found again. A test compares the two routes fact by fact.
 - **What the VM cannot run, bytecode can still say.** All 109 programs that the VM refuses for `threading` compile to bytecode once ten functions of the runtime have a name there (**measured**). So ahead of time gets a *full image*, in the same
   instructions, that the VM need not run (6.1): typed sets, any dict, threads, `ffi`, hosts. Ahead of time does not wait for the VM.
+- **I recommend one rich form from the generator, and a translator in the compiler that makes the VM's image of it** (6.4), in place of two modes. Translating while the VM loads would cost little time, but the VM, its check and boards would have to be rebuilt.
 - **Three kinds of information, kept apart by the format**: *meaning* (the VM relies on it, a type check proves it), *claims* (each with a rule that proves it in one pass; ahead of time alone reads them, after the proof) and *hints*
   (they choose a test, never replace one). **What no rule can prove can only be a hint.**
 - **The VM's image need not change.** Claims, finer types and what the VM has no form for are in the full image, which the VM never sees. So the interpreter and the JIT cannot get slower.
@@ -357,7 +358,7 @@ Four places, in the order of preference:
 
 ### 6.1 The full image
 
-The VM's image has two duties that disagree: to be small and quick to interpret, and to say all. So the generator gets a second mode. **Same instructions, same tables, same version; more words in the vocabulary.** What the VM comes to know later
+The VM's image has two duties that disagree: to be small and quick to interpret, and to say all. So there are two forms; who makes them is compared in 6.4, and this section is written for a second mode of the generator. **Same instructions, same tables, same version; more words in the vocabulary.** What the VM comes to know later
 moves over, and in the end the two may be one.
 
 | | the VM's image | the full image |
@@ -441,6 +442,69 @@ generator has to make instances only as they are reached.
 **4. The results.** Every program of the corpora by C++ and by ahead of time: output, tracebacks, the depth of `RecursionError`, with threads the stress tests.
 
 **5. The speed**, which finds what no list has: a program that is slower than by C++ is looked into until the reason has a name, a row or a pass.
+
+### 6.4 Two forms, or one that the VM translates
+
+The owner asked to compare a redesign of the bytecode for the compiler and the interpreter together (「再設計の案を比較して」, 2026-12-30). Three designs; all have the same words and tables (6.1, 6.2) for ahead of time. They differ in who makes what the interpreter runs:
+
+```text
+A  two outputs      generator --+--> full image --> ahead of time
+                                +--> VM's image --> VM
+B  one form,        generator ----> rich form --+--> ahead of time
+   translated                                   +--> VM: check, translate while loading, run
+   at load
+C  one form,        generator ----> rich form --+--> ahead of time
+   translated                                   +--> translator, in the compiler --> VM's image, as it is now --> VM
+   in the build
+```
+
+A is what 6.1 proposed. B is the redesign as asked. **C is B with the translation at another time**, and came out of the comparison.
+
+**Measured: what translating at load costs.** A throwaway translator in C++ (section 12) over the corpus's 1,530 images and over the largest program at hand, the port of the VM's generator (some 100 modules, 64,000 instructions, 1.14 MB), with two kinds of rich form:
+
+| | registers as the VM has them | virtual registers, one for each value |
+|---|---|---|
+| the work | read, write other instructions, set the jumps | the same, and blocks, liveness, a linear scan, arguments moved into place |
+| for an instruction | 14 to 19 ns | 98 to 119 ns |
+| an image of the corpus: a load takes about 84 us today | + 5 us | + 25 us |
+| the large program: 4.1 ms today | **+ 0.9 ms** | **+ 6.3 ms** |
+| instructions made | the same | a third more words, as moves are not joined. That would slow the interpreter down, by how much was not measured |
+| memory while it runs, for the largest function | little | 0.4 MB |
+
+The check is not in these times; B has to check the rich form first where it comes from outside. **So the registers' numbers are to stay the generator's**, in B and in C. SSA is what MIR makes for itself, quickly enough.
+
+**Size** (**measured**, on the same images): written with short numbers, and with a type for every value that an instruction makes, the code takes 14.1 MB, for 13.7 MB as words without the types. So a rich form is no larger than what is shipped now, about 1% of an image more. The claims come on top (section 8).
+
+| | A: two outputs | B: translated at load | C: translated in the build |
+|---|---|---|---|
+| **the generator** (`vmgen.ml` 5,100 lines, its port 8,300 without the natives' table) | a second mode, in both: each set, dict, thread and register limit asks which | one mode, changed to the rich words; code for the VM's ways moves out | as B |
+| **the translator** | none | new, C++, in the VM: 800 to 1,500 lines (*est.*) | new, in the compiler: as many. In OCaml too, as long as that compiler is the reference |
+| **the VM** (17,500 lines) | untouched | the loader (510 lines) and the REPL's chunks new; the loop as it is | untouched |
+| **the JIT** | untouched | untouched, if it goes on reading the VM's inner form | untouched |
+| **the check** | `verify.cpp` for loaded modules, another for full images | **one**, of the rich form, whose types make it simpler; what the VM made itself needs none. `verify.cpp` (2,400 lines) is written anew | as A at first |
+| **ahead of time** | reads the full image | reads the rich form | reads the rich form |
+| **a load** | as now | as measured, and the check | as now |
+| **memory** | as now, or in flash | the VM's form in RAM, always; for the large program 300 KB of code. The optimising JIT would want the rich form as well | as now |
+| **boards** | as now: read from flash | **not as asked**: 264 KB of RAM hold no translated program of any size, and flash is written once. So their image is translated on the host, which is C | as now |
+| **an inner instruction changes** (as version 34: a word that is only the JIT's hint) | new image version | the rich form's version stays: only the VM knows | new image version, but the rich form's stays |
+| **what is shipped** | the VM's image; the full one where ahead of time is wanted | one file for everything | the VM's image, or the rich form |
+| **can the two forms differ?** | **yes**: two modes of a generator, held together by tests (6.3, point 3) | no | no: one is made from the other |
+| **the VM as a reference for ahead of time** | of the other mode's code | of the same code, translated | of the same code, translated |
+| **step by step?** | yes | hard: loader, check, REPL, loading and boards change at once | **yes**: at first the translator changes nothing, and the test is that every image is the same, byte for byte. Then one group of words after another |
+| **beside the HIR's own way to MIR** | the full image is a side product and the argument for bytecode is weakest | bytecode is the one form of a compiled program | as B |
+
+**All three come nearer to the HIR**, which is the price of the requirement. What still tells the rich form from the HIR: a flat flow of control, evaluation order done, natives with names and signatures, and types that a check proves in one pass. That is what MIR's front end and a loader need, and the HIR has none of it. If the
+gate of section 10 fails, B has cost the most, since the VM was rebuilt for it. A and C leave the VM alone.
+
+**I recommend C.**
+
+- It has what the redesign is for: one form, one generator without two modes, nothing that can drift apart. And it does not touch the VM, the JIT, boards or a load's time.
+- **It leaves B open.** The VM is to be written in Snakehead in the end (`mir-routes.md`, R2), and the translator is Python then. The same code can be linked into a VM, for loaded modules on a desktop, so that one file is shipped. It is the time to decide on B, with the cost above known.
+- **Against it**: a translator is one more part. Two things that the generator decides for the VM today have to be decided by the translator: which temporaries a `BOX` and a `DYN` need for one `set.add`, and rewrites that only the VM takes otherwise (sums of floats, chains of over 32 pieces). And a function that the VM cannot have (threads, over 256 registers) is refused later, with a place in the source still.
+- **Against B**: not the time, which is small, but that the VM, its check, its loader and boards are rebuilt for something that ahead of time does not need.
+- **When A would be right**: if the gate were near and the full image a trial. It has the least to build at first, and is the worst to keep.
+
+With C, "the full image" of this page is the rich form, step 1 of section 10 builds the translator in place of a second mode, and its first condition is the byte for byte test. Nothing of B1 to B4 and B6 changes.
 
 ## 7. The interpreter and the JIT do not get slower
 
@@ -543,6 +607,7 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
   is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
 - **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
   interpreter's and the boards' gain, and I recommend it only if that is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
+- **B8. Who makes the VM's image?** A: a second mode of the generator; B: the VM, while it loads one rich form; C: a translator in the compiler, from the same rich form. I recommend C (6.4). It is the ground of step 1, so it comes before that.
 - **What is open of the profile** (5.1): the options' names, and whether P2 is 0.5's or 0.6's. That the JIT's record serves ahead of time, C++ included, is the owner's requirement and no question.
 - **B6 stays as decided**: the VM gets typed sets and dicts after the gate. Their names, signatures and types come in step 1, for the full image.
 
@@ -557,6 +622,7 @@ At `827bbb5d` (0.4), on a shared virtual machine with 4 CPUs, clang 18. The scri
   walk is a prototype, not itself checked. It stops at the first gap, so what lies behind one is not known.
 - **Section 3's table**: a copy of the compiler in which the lowering and the effects are told that no int has a range, or that no object stays in its frame; `--no-relations` and `--no-opt` for the others. The outputs of all builds, of the interpreter and of the JIT were the same.
 - **Threads in bytecode** (6.1): the same copy, with `threading` let through and the runtime's functions that have no native taken by their C++ name. The images were written and not run.
+- **Translating** (6.4): a program of 60 lines of C++, `-O2`, from arrays in memory, the fastest of 5 runs of each image. Virtual registers were made from the images' own, a new one for each value that stays in its block, so that there are fewer than a generator would make. Its output was counted and not run. A load is `load_image` timed in a VM without the check, the fastest of 3 to 5; 84 us is the median of 40 programs.
 - **The ledger** (6.3): the same copy, printing what `Facts` notes, `snakehead cpp` on every sixth of the tests' programs.
 - **Classes by value**: `SNAKEHEAD_VALUE_CLASSES=off`, 7 runs.
 - **Not done**: no bytecode was compiled ahead of time, no full image and no profile was written, and no claim was checked. All about the speed of that route is a guess until step 3.
