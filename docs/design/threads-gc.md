@@ -946,6 +946,22 @@ region's objects are promoted and scanned is written by its own thread alone, wh
 of the frames. With 2 MiB promoted between two cycles (or as much as is live, if that is more) a frame of `churn` takes a quarter less time in the middle and a tenth less on average;
 4 MiB gave no more to speak of for more memory, and with 8 the caches hold less of it and it is slower again. What did not help: shorter waits between the marking's steps, and more steps in a host's one.
 
+**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --no-debug`, 4 cores, the
+quarter from below of 24 runs taken in turn):
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| `+alive` (a second thread is there), before | 1.56 | 1.16 | 4.45 | 4.20 | 1.85 |
+| `+alive` | 1.6 to 1.7 | 1.18 | 2.6 | 3.0 | 1.7 |
+| `+held` (it has ended), before | 1.41 | 1.18 | 1.82 | 3.28 | 1.66 |
+| `+held` | 1.42 | 1.17 | 2.0 to 2.2 | 2.75 | 1.70 |
+
+Nothing shared (`+threads`): 0.96 to 1.05, before and after. The same instructions at other addresses move `lcg` and `tiles` by a tenth to a quarter, so their smaller differences say nothing.
+
+**The reads that are left.** What `lcg`, `pool` and the rest of `tiles` pay is section 10's read in place. Tried without a gain that was more than placement: another layout of its branches, one
+test in place of two, and leaving out the question whether one thread is left (faster with a second thread, slower by a fifth without). A loop that keeps a list's word, block and length between two
+safe points might halve it, where the compiler can show that nothing in the loop changes that list's length; not built.
+
 **Tested.**
 
 - `tests/lend_model_test.py` goes through every interleaving of the lending with the stores' buffers of x86-64 in it, and finds each line left out.
