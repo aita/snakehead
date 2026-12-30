@@ -477,7 +477,7 @@ The check is not in these times; B has to check the rich form first where it com
 
 | | A: two outputs | B: translated at load | C: translated in the build |
 |---|---|---|---|
-| **the generator** (`vmgen.ml` 5,100 lines, its port 8,300 without the natives' table) | a second mode, in both: each set, dict, thread and register limit asks which | one mode, changed to the rich words; code for the VM's ways moves out | as B |
+| **the generator** (`vmgen.ml` 5,100 lines, its port 8,800 without the natives' table) | a second mode, in both: each set, dict, thread and register limit asks which | one mode, changed to the rich words; code for the VM's ways moves out | as B |
 | **the translator** | none | new, C++, in the VM: 800 to 1,500 lines (*est.*) | new, in the compiler: as many. In OCaml too, as long as that compiler is the reference |
 | **the VM** (17,500 lines) | untouched | the loader (510 lines) and the REPL's chunks new; the loop as it is | untouched |
 | **the JIT** | untouched | untouched, if it goes on reading the VM's inner form | untouched |
@@ -622,7 +622,7 @@ At `827bbb5d` (0.4), on a shared virtual machine with 4 CPUs, clang 18. The scri
   walk is a prototype, not itself checked. It stops at the first gap, so what lies behind one is not known.
 - **Section 3's table**: a copy of the compiler in which the lowering and the effects are told that no int has a range, or that no object stays in its frame; `--no-relations` and `--no-opt` for the others. The outputs of all builds, of the interpreter and of the JIT were the same.
 - **Threads in bytecode** (6.1): the same copy, with `threading` let through and the runtime's functions that have no native taken by their C++ name. The images were written and not run.
-- **Translating** (6.4): a program of 60 lines of C++, `-O2`, from arrays in memory, the fastest of 5 runs of each image. Virtual registers were made from the images' own, a new one for each value that stays in its block, so that there are fewer than a generator would make. Its output was counted and not run. A load is `load_image` timed in a VM without the check, the fastest of 3 to 5; 84 us is the median of 40 programs.
+- **Translating** (6.4): a program of 80 lines of C++, `-O2`, from arrays in memory, the fastest of 5 runs of each image. Virtual registers were made from the images' own, a new one for each value that stays in its block, so that there are fewer than a generator would make. Its output was counted and not run. A load is `load_image` timed in a VM without the check, the fastest of 3 to 5; 84 us is the median of 40 programs.
 - **The ledger** (6.3): the same copy, printing what `Facts` notes, `snakehead cpp` on every sixth of the tests' programs.
 - **Classes by value**: `SNAKEHEAD_VALUE_CLASSES=off`, 7 runs.
 - **Not done**: no bytecode was compiled ahead of time, no full image and no profile was written, and no claim was checked. All about the speed of that route is a guess until step 3.
