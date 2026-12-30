@@ -144,7 +144,7 @@ template <> inline Optional<Int> first<str>(list<str> xs, std::variant<Int, str>
 SNK_SMALL Optional<str> early(Int n);
 
 // L52: def always(n):
-Optional<Int> always(Int n);
+Int always(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

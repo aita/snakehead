@@ -1,0 +1,1 @@
+tests/infer/while_one.py:5: def largest_first(n: int) -> int

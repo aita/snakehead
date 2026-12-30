@@ -57,7 +57,6 @@ f 111 122 17 early
 130 54 n += 1
 131 55 if n > 5:
 132 56 return n
-135 53 while 1:
 f 126 136 52 always
 139 59 print(name(2), name(0), name(1) is None)
 159 60 print(first([3, 4, 5], 4), first([3, 4, 5], 9))
@@ -72,22 +71,22 @@ f 126 136 52 always
 188 69 print(n.find(3))
 191 70 print(Reader("12").number(), Reader("x").number())
 198 71 print(always(2) + 1)
-202 72 try:
-204 73 print(first([1], 2) + 1)
-l 203 210
-212 75 print(e)
-l 211 214
-f 140 215 1 <module>
-219 59 print(name(2), name(0), name(1) is None)
-g 277
-278 59 print(name(2), name(0), name(1) is None)
-g 282
-283 59 print(name(2), name(0), name(1) is None)
-g 286
-287 59 print(name(2), name(0), name(1) is None)
-g 307
-308 59 print(name(2), name(0), name(1) is None)
-g 311
-312 59 print(name(2), name(0), name(1) is None)
-g 314
-315 59 print(name(2), name(0), name(1) is None)
+200 72 try:
+202 73 print(first([1], 2) + 1)
+l 201 208
+210 75 print(e)
+l 209 212
+f 140 213 1 <module>
+217 59 print(name(2), name(0), name(1) is None)
+g 275
+276 59 print(name(2), name(0), name(1) is None)
+g 280
+281 59 print(name(2), name(0), name(1) is None)
+g 284
+285 59 print(name(2), name(0), name(1) is None)
+g 305
+306 59 print(name(2), name(0), name(1) is None)
+g 309
+310 59 print(name(2), name(0), name(1) is None)
+g 312
+313 59 print(name(2), name(0), name(1) is None)

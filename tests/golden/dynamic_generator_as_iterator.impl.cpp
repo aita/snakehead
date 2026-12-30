@@ -35,7 +35,7 @@ bool gen::snk_h_step(std::variant<Int, str>& out)
         return py::detail::already_running();
     case 0:
         z = std::variant<Int, str>{std::in_place_index<0>, 1};
-        while (1 != 0) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             // L6: z = z * 3 if z % 2 else "x"
             tmp_1 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, z),
                     py::box(Int(2)));  SNK_LEAVE_CHECK(6);

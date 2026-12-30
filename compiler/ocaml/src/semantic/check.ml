@@ -13441,6 +13441,9 @@ and check_stmt_as fs (st : A.stmt) : stmt list =
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value
   | A.AugAssign (target, op, value) -> check_aug_assign fs loc target op value
   | A.If (test, body, orelse) -> check_if fs loc test body orelse
+  (* `while 1:` is `while True:`: only a break leaves it *)
+  | A.While (({ desc = A.Constant (A.Int n); _ } as test), body, orelse) when int_of_string_opt n <> Some 0 ->
+    check_stmt_as fs { st with s = A.While ({ test with desc = A.Constant (A.Bool true) }, body, orelse) }
   | A.While (test, body, orelse) when orelse <> [] ->
     loop_else fs loc body orelse (fun b -> A.While (test, b, []))
   | A.For (target, iter, body, orelse) when orelse <> [] ->
