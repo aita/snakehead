@@ -422,6 +422,12 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
    calling it. The object is read now. *)
 and callable_wanted fs ?expected (x : expr) =
   match expected, x.ty with
+  (* (one whose types are inferred: what it gives for the arguments it will be called with) *)
+  | Some (TFunc (pts, _) | TOptional (TFunc (pts, _))), TVar n
+    when function_placeholder x.ty && not (List.exists (fun t -> has_type_var t || Implicit.mentions_placeholder t) pts) -> (
+    match Hashtbl.find_opt Implicit.placeholders n with
+    | Some (Implicit.PFunc k) -> { x with ty = TFunc (pts, (Hashtbl.find Implicit.fvalues k).fv_call x.loc pts) }
+    | _ -> x)
   | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), TClass c when not (dynamic_now ()) && find_method c "__call__" <> None -> as_callable fs x c pts r
   | Some (TUnion ts), TClass c when not (dynamic_now ()) && find_method c "__call__" <> None && not (List.exists (fun t -> assignable ~target:t x.ty) ts) -> (
     match List.find_opt (function TFunc _ -> true | _ -> false) ts with
@@ -917,6 +923,13 @@ and check_display fs ?expected (e : A.expr) : expr =
     let entry = fs.narrowed in
     drop_rebound fs [ first ];
     let x = told fs first (check_expr fs ?expected first) in
+    (* (`x or []` of a name that was only None so far: that list, or None) *)
+    (match x.ty with
+     | TVar n when op = A.Or && !Implicit.active && not (runs_on ())
+                   && (match Hashtbl.find_opt Implicit.placeholders n with Some (Implicit.PPartial (_, "none")) -> true | _ -> false) ->
+       let other = List.hd rest in
+       settle_part loc x.ty (unwiden (if empty_container other then check_expr fs ~expected:x.ty other else check_expr fs other)).ty
+     | _ -> ());
     if x.ty <> TBool then begin
       restore fs entry;
       operand_value fs ?expected loc op first x (match rest with [ b ] -> b | _ -> { e with desc = A.BoolOp (op, rest) })
@@ -2555,14 +2568,7 @@ and check_name fs loc n =
         def_time_var_read loc n
       | Some (GVar v) when dynamic_now () -> mk (Local v) v.vty loc
       | Some (GVar v) -> local_expr fs v loc   (* a module variable, which a test narrows as it does a local that functions share *)
-      | Some (GFunc f) when implicit_func f ->
-        let call loc tys =
-          if List.length tys <> List.length f.fsig.params then
-            error loc "%s, whose types are inferred, is used as a function value of %d parameter(s) but has %d: not supported yet (a compile-time difference: mypy accepts it); add hints to %s"
-              f.name (List.length tys) (List.length f.fsig.params) f.name;
-          template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
-            ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
-        mk (FuncRef f) (function_value (f.fmod ^ "." ^ f.name) f.name call) loc
+      | Some (GFunc f) when implicit_func f -> mk (FuncRef f) (inferred_func_value fs f) loc
       | Some (GFunc f) when gc_function "collect" f -> collected_count loc
       | Some (GFunc f) when dynamic_now () && Stdmods.is_std_module f.fmod && f.fmod <> !cur_mod && called_as_value fs loc n f <> None ->
         let w = Option.get (called_as_value fs loc n f) in
@@ -3144,6 +3150,10 @@ and field_access fs loc (b : expr) attr =
         if generic_of c != generic_of m.mcls && signature_names_self m.msig then
           error loc "%s.%s, whose signature names Self, as a value of an object of its subclass %s is not supported yet: write a lambda" m.mcls.cname attr (generic_of c).cname;
         let pts = List.map (fun p -> member_ty c p.pty) m.msig.params and r = member_ty c m.msig.ret in
+        (* (one whose types are inferred: from what calls the value) *)
+        if implicit_meth m && not (runs_on ()) && c.origin = None && m.mcls.origin = None then
+          mk (BoundMethod (b, m)) (inferred_method_value fs m) loc
+        else
         if m.mcls.chost <> None && m.mhost <> None then method_lambda fs loc b attr pts r   (* a host class's *)
         else mk (BoundMethod (b, m)) (TFunc (pts, r)) loc
       | None -> (
@@ -9707,12 +9717,17 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
     (* (one whose types are inferred, in a dynamic module) *)
-    | Some { fty; _ } when !Implicit.active && runs_on () && (match but_none fty with Some t -> function_placeholder t | None -> function_placeholder fty) ->
+    | Some { fty; _ } when !Implicit.active && (match but_none fty with Some t -> function_placeholder t | None -> function_placeholder fty) ->
       let v = field_access fs f.loc b attr in
+      if not (runs_on ()) && but_none v.ty <> None then error loc "this value may be None: test `is not None` first";
       placeholder_call fs loc { v with ty = Option.value (but_none v.ty) ~default:v.ty } args kws
     | Some { fty; _ } when types_looked_for () && (match but_none fty with Some (TFunc _) -> true | _ -> false)
                            && not (spreads_args args kws) ->
       none_call fs loc (field_access fs f.loc b attr) args kws
+    (* (a function or None, tested) *)
+    | Some { fty; _ } when not (types_looked_for ()) && (match but_none fty with Some (TFunc _) -> true | _ -> false) ->
+      let v = field_access fs f.loc b attr in
+      (match v.ty with TFunc _ -> call_value fs loc v args kws | _ -> error loc "this value may be None: test `is not None` first")
     | Some { fty = TClass k; _ } when find_method k "__call__" <> None -> object_method_call fs loc f (field_access fs f.loc b attr) k "__call__" args kws
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | Some { fty = TAny; _ } when dynamic_now () -> call_of_any fs loc (to_any f.loc (field_access fs f.loc b attr)) args kws   (* (narrowed by a test: not the field's own path) *)
@@ -10573,7 +10588,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   let later (_, (i, (a : A.expr), how)) = (match a.desc with
       | A.Name n when class_fn n (pt_of i how) <> None -> open_ (pt_of i how)
       | A.Lambda _ -> open_ (pt_of i how)
-      | A.Name n -> generic_fn n && open_ (pt_of i how)   (* a generic function as a value: reduce(operator.add, xs) *)
+      | A.Name n when generic_fn n -> open_ (pt_of i how)   (* a generic function as a value: reduce(operator.add, xs) *)
+      | A.Name _ | A.Attribute _ -> !Implicit.active && open_ (pt_of i how) && inferred_function fs a
       | _ -> false) in
   let numbered = List.mapi (fun j g -> (j, g)) given in
   let first, rest = List.partition (fun g -> not (later g)) numbered in
@@ -10654,6 +10670,10 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       match List.assoc_opt m !bound with
       | Some t -> t
       | None when dynamic_now () -> TAny   (* (queue.Queue()) *)
+      (* an object with nothing in it yet (deque(), defaultdict(int)): partial, as an empty list is, settled by its first use *)
+      | None when ctor && !Implicit.active && not (runs_on ()) && bounds = [] ->
+        Implicit.empties := !Implicit.empties + 1;
+        partial_part fs loc (own_place loc) (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))
       | None -> error loc "the type of %s could not be inferred from the arguments" (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))) fresh in
   (* bounds and constraints: what a call binds a type parameter to must meet them *)
   List.iter2 (fun (orig, _) t ->
@@ -11850,7 +11870,11 @@ and factory_value (c : cls) ty (fx : A.expr) =
 
 and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
-  if not c.fields_done then Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader)
+  if not c.fields_done then begin
+    let empties = !Implicit.empties in
+    Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader);
+    Implicit.empties := empties   (* (those of its __init__ have hints there) *)
+  end
 
 and find_fields menv (c : cls) ~reader =
   begin
@@ -12171,8 +12195,17 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
            partial type, as `x = None` is) *)
         let k = "param@" ^ fkey ^ "#" ^ string_of_int i ^ ":" ^ p.pname in
         let given_ty = Option.map (fun a -> (unwiden (check_expr fs a)).ty) given in
-        let recorded = Option.map (parse_ty ~at:loc fs.menv) (Implicit.find_partial k) in
+        let recorded = recorded_part fs.menv loc k in
         (match given_ty with
+         (* (a function whose types are inferred: what its record names, or one of a group with it) *)
+         | Some t when Implicit.function_key t <> None && not (runs_on ()) -> (
+             match Option.map but_none recorded with
+             | Some (Some r) -> ignore (expect_ty loc ~target:r (mk None_ t loc))
+             | Some None -> ()
+             | None -> Implicit.set_partial k ("@fn?:" ^ Option.get (Implicit.function_key t)); raise Implicit.Restart)
+         (* (the body makes one of them empty where it is None: the first given says what it holds) *)
+         | Some t when t <> TNone && (match recorded with Some r -> Implicit.waits_in r && not (Implicit.mentions_placeholder t) | None -> false) ->
+           ignore (expect_ty loc ~target:(Option.get recorded) (mk None_ t loc))
          | Some t when t <> TNone && not (Implicit.mentions_placeholder t) -> (
            let j = match recorded with Some r -> Implicit.join r t | None -> Implicit.join TNone t in
            match j with
@@ -12333,6 +12366,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     if List.exists Implicit.mentions_placeholder tys then Implicit.passing := i :: !Implicit.passing;
     Hashtbl.replace Implicit.instances key i;
     Implicit.order := i :: !Implicit.order;
+    let empties = !Implicit.empties in
     let ps = List.map2 (fun p t -> { p with pty = t; pvar = new_var p.pname t; pdefault = None }) params tys in
     let retv = Implicit.fresh_var "r" (Implicit.PRet i) in
     let gen = if is_gen then Some (Implicit.fresh_var "y" (Implicit.PYield i)) else None in
@@ -12376,6 +12410,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
        raise ex);
     restore ();
+    Implicit.empties := empties;   (* (those of its body have hints there: none for what calls it) *)
     (* (one that failed in an attempt whose error was caught is checked again: its error, at its place, is told of there) *)
     let error loc = if runs_on () then Hashtbl.remove Implicit.instances key; error loc in
     if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
@@ -12569,6 +12604,10 @@ and implicit_method_args fs loc (m : meth) args kws =
 
 and implicit_method_call fs loc (b : expr) (m : meth) args kws =
   let tys = implicit_method_args fs loc m args kws in
+  mk (Call (Method m, [ b ], [ 0 ])) (implicit_family_call fs loc m tys) loc
+
+(* What it gives for arguments of these types *)
+and implicit_family_call fs loc (m : meth) tys : ty =
   let r = instantiate_method fs loc m tys in
   (* the family: the topmost definition of the name and every override below it *)
   let rec up (c : cls) = match c.base with
@@ -12578,9 +12617,47 @@ and implicit_method_call fs loc (b : expr) (m : meth) args kws =
   let rec subs (c : cls) = c :: List.concat_map subs c.subclasses in
   List.iter (fun (sub : cls) ->
       match List.find_opt (fun (x : meth) -> x.mname = m.mname) sub.methods with
-      | Some m' when m' != m && implicit_meth m' && List.length m'.msig.params = List.length tys -> ignore (instantiate_method fs loc m' tys)
+      | Some m' when m' != m && implicit_meth m' && List.length m'.msig.params = List.length tys -> (
+        try ignore (instantiate_method fs loc m' tys)
+        (* (its class is made later in the program: once everything else has been checked) *)
+        with Implicit.Unfilled _ when not (runs_on ()) && not !Implicit.last_chance && not !Implicit.all_declared ->
+          Implicit.touch ();
+          Implicit.postponed := (fun () -> ignore (instantiate_method fs loc m' tys)) :: !Implicit.postponed)
       | _ -> ()) (if m.mname = "__init__" then [] else subs top);
-  mk (Call (Method m, [ b ], [ 0 ])) r loc
+  r
+
+(* The type of a function of a module's, and of a method of an object, whose types are inferred *)
+and takes_count loc name params tys =
+  if List.length tys <> List.length params then
+    error loc "%s, whose types are inferred, is used as a function value of %d parameter(s) but has %d: not supported yet (a compile-time difference: mypy accepts it); add hints to %s"
+      name (List.length tys) (List.length params) name
+
+and inferred_func_value fs (f : func) =
+  function_value (f.fmod ^ "." ^ f.name) f.name (fun loc tys ->
+      takes_count loc f.name f.fsig.params tys;
+      template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
+        ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys)
+
+and inferred_method_value fs (m : meth) =
+  let name = m.mcls.cname ^ "." ^ m.mname in
+  function_value ((generic_of m.mcls).cmod ^ "." ^ name) name (fun loc tys ->
+      takes_count loc name m.msig.params tys;
+      implicit_family_call fs loc m (List.map2 (fun p t -> if Implicit.open_param p then t else p.pty) m.msig.params tys))
+
+(* The function that a record names by its key [k], where this run has not met it as a value yet *)
+and meet_function fs k =
+  let part s = Option.map (fun i -> (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1))) (String.rindex_opt s '.') in
+  let global md n = Option.bind (Hashtbl.find_opt pctx.module_globals md) (fun g -> Hashtbl.find_opt g n) in
+  match part k with
+  | None -> ()
+  | Some (before, n) -> (
+    match global before n with
+    | Some (GFunc f) when implicit_func f -> ignore (inferred_func_value fs f)
+    | _ -> (
+      match Option.bind (part before) (fun (md, c) -> global md c) with
+      | Some (GClass c) ->
+        Option.iter (fun (m : meth) -> if implicit_meth m then ignore (inferred_method_value fs m)) (List.find_opt (fun (m : meth) -> m.mname = n) c.methods)
+      | _ -> ()))
 
 (* A function value whose types are inferred: a placeholder type, each call of it an instance. *)
 and function_value key name (call : A.loc -> ty list -> ty) =
@@ -12605,15 +12682,20 @@ and function_value key name (call : A.loc -> ty list -> ty) =
       Hashtbl.replace Implicit.placeholders ("?fn:" ^ k) (Implicit.PFunc k)) [ key; g ];
   TVar ("?fn:" ^ g)
 
-and function_placeholder = function
-  | TVar n -> (match Hashtbl.find_opt Implicit.placeholders n with Some (Implicit.PFunc _) -> true | _ -> false)
-  | _ -> false
+(* Whether [a] names a function or a method whose types are inferred *)
+and inferred_function fs (a : A.expr) =
+  (match (check_expr fs a).ty with t -> function_placeholder t | exception (Syntax.Diag.Error _ | Implicit.Unfilled _ | Implicit.Pending _) -> false)
+
+and function_placeholder t = Implicit.function_key t <> None
 
 and placeholder_call fs loc (c : expr) args kws =
   if kws <> [] then error loc "a function value takes no keyword arguments";
   match c.ty with
   | TVar n -> (
+    (match Implicit.function_key c.ty with Some k when not (Hashtbl.mem Implicit.placeholders n) -> meet_function fs k | _ -> ());
     match Hashtbl.find_opt Implicit.placeholders n with
+    (* (a record's, whose function this run has not met yet) *)
+    | None when function_placeholder c.ty -> raise (Implicit.Unfilled (loc, "the functions that this value may be are not known yet here: add a hint", !Syntax.Diag.file))
     | Some (Implicit.PFunc k) ->
       let fv = Hashtbl.find Implicit.fvalues k in
       let tys = List.map (fun a -> (unwiden (check_expr fs a)).ty) args in
@@ -12688,10 +12770,10 @@ and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc)
       | A.Dict _ | A.Call ({ desc = A.Name "dict"; _ }, _, _) -> TDict (part "key", part "value")
       | _ -> TSet (part "elt") in
     let whole = if none_first then or_none t else t in
-    if not (Implicit.mentions_placeholder t) && target <> "" then
+    if not (Implicit.waits_in t) && target <> "" then
       Implicit.hints := (!cur_mod, stmt, target, whole, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints;
     if none_first then Some (mk None_ whole value.loc)
-    else if not (Implicit.mentions_placeholder t) then begin
+    else if not (Implicit.waits_in t) then begin
       Some { (expect_ty value.loc ~target:t (check_expr fs ~expected:t value)) with ty = t }
     end else
       match value.desc with
@@ -12701,22 +12783,50 @@ and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc)
 
 (* The part [kind] of the partial type whose record is [key]. One that is known to be a list, a set or a dict and no more
    (`d[k] = []`) has records of its own parts (Implicit.container_of) *)
-and partial_part fs loc key kind =
+and partial_part fs loc key kind = part_of fs.menv loc key kind
+and part_of menv loc key kind =
   let k = key ^ "#" ^ kind in
-  let sub = partial_part fs loc k in
-  match Implicit.find_partial k with
-  | Some "@list" -> TList (sub "elt")
-  | Some "@set" -> TSet (sub "elt")
-  | Some "@dict" -> TDict (sub "key", sub "value")
-  | Some "@list?" -> union_ty loc [ (loc, TList (sub "elt")); (loc, TNone) ]
-  | Some "@set?" -> union_ty loc [ (loc, TSet (sub "elt")); (loc, TNone) ]
-  | Some "@dict?" -> union_ty loc [ (loc, TDict (sub "key", sub "value")); (loc, TNone) ]
-  | Some text -> parse_ty ~at:loc fs.menv text
-  | None -> Implicit.wait k; Implicit.fresh_var "p" (Implicit.PPartial (k, kind))
+  match recorded_part menv loc k with
+  | Some t -> t
+  | None ->
+    Implicit.wait k;
+    if String.starts_with ~prefix:"param@" key then Implicit.partial_var k kind else Implicit.fresh_var "p" (Implicit.PPartial (k, kind))
+
+(* ... what its record [k] says *)
+and recorded_part menv loc k : ty option =
+  let sub = part_of menv loc k in
+  let optional t = union_ty loc [ (loc, t); (loc, TNone) ] in
+  Option.map (function
+      | "@list" -> TList (sub "elt")
+      | "@set" -> TSet (sub "elt")
+      | "@dict" -> TDict (sub "key", sub "value")
+      | "@list?" -> optional (TList (sub "elt"))
+      | "@set?" -> optional (TSet (sub "elt"))
+      | "@dict?" -> optional (TDict (sub "key", sub "value"))
+      | text when String.starts_with ~prefix:"@fn" text ->
+        let i = String.index text ':' in
+        let f = TVar ("?fn:" ^ Implicit.group (String.sub text (i + 1) (String.length text - i - 1))) in
+        if text.[i - 1] = '?' then or_none f else f
+      | text -> parse_ty ~at:loc menv text) (Implicit.find_partial k)
+
+(* The record of a local's partial type *)
+and local_key loc n = "local@" ^ (match Implicit.current () with Some i -> i.key | None -> "") ^ "@" ^ place_key loc ^ ":" ^ n
+(* The type of what objects have of their own over a class's attribute that begins empty, [value] at [loc]: that of the variable
+   [n] that holds the class's (Decl) *)
+and empty_attribute menv loc n (value : A.expr) : ty option =
+  let part = part_of menv loc (local_key loc n) in
+  match value.desc with
+  | A.List _ | A.Call ({ desc = A.Name "list"; _ }, _, _) -> Some (TList (part "elt"))
+  | A.Dict _ | A.Call ({ desc = A.Name "dict"; _ }, _, _) -> Some (TDict (part "key", part "value"))
+  | A.Call ({ desc = A.Name "set"; _ }, _, _) -> Some (TSet (part "elt"))
+  | A.Constant A.None_ -> Some (part "none")
+  | _ -> None
 
 (* An empty list, set or dict where nothing says a type, in an inference run: a partial type too, of the place it goes to
    where that waits for its own (`d[k] = []`, `return []`), else of its own place. The hint is written on what takes it: a
    result, a name (hint_empties). *)
+and own_place loc = "value@" ^ (match Implicit.current () with Some i -> i.key | None -> "") ^ "@" ^ place_key loc
+
 and empty_part fs ?expected loc (shape : [ `List | `Set | `Dict ]) : expr option =
   if not !Implicit.active || runs_on () || dynamic_now () then None
   else
@@ -12726,9 +12836,11 @@ and empty_part fs ?expected loc (shape : [ `List | `Set | `Dict ]) : expr option
       let t = match shape with `List -> TList (part "elt") | `Set -> TSet (part "elt") | `Dict -> TDict (part "key", part "value") in
       Some (mk (ListLit []) t loc) in
     match expected with
-    | None -> made ("value@" ^ (match Implicit.current () with Some i -> i.key | None -> "") ^ "@" ^ place_key loc)
+    | None -> made (own_place loc)
     | Some (TVar n) -> (
       match Hashtbl.find_opt Implicit.placeholders n with
+      (* (the type parameter of what it is given to: defaultdict(list)) *)
+      | None when n <> "" && n.[0] <> '?' && String.contains n '\'' -> made (own_place loc)
       | Some (Implicit.PRet i) -> made ("result@" ^ i.key)
       | Some (Implicit.PPartial (k, kind)) when Implicit.nests k ->
         Implicit.set_partial k ((match shape with `List -> "@list" | `Set -> "@set" | `Dict -> "@dict") ^ if kind = "none" then "?" else "");
@@ -12743,8 +12855,16 @@ and holds_empty (e : A.expr) = empty_container e || (match e.desc with
     | A.ListComp (x, _) | A.DictComp (_, x, _) -> holds_empty x
     | _ -> false)
 
+(* An object that held nothing where it was made (deque()): the record of what it holds, by the name or the field that has it *)
+and note_holder before (value : A.expr) (x : expr) who =
+  if !Implicit.active && !Implicit.empties > before then
+    match value.desc, x.ty with
+    | A.Call _, TClass { origin = Some g; _ } when g.tparams <> [] ->
+      Hashtbl.replace Implicit.partial_names who (own_place value.loc ^ "#" ^ (List.nth g.tparams (List.length g.tparams - 1)).tname)
+    | _ -> ()
+
 and hint_empties before (stmt : A.loc) ~target (t : ty) =
-  if !Implicit.active && !Implicit.empties > before && not (Implicit.mentions_placeholder t) then
+  if !Implicit.active && !Implicit.empties > before && not (Implicit.waits_in t) then
     Implicit.hints := (!cur_mod, stmt, target, t, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints
 
 (* `name = [Dog(), Cat()]`: the checker types a list from its first item; mypy joins them, and
@@ -13006,8 +13126,10 @@ and widen_settled fs (st : A.stmt) =
     | _ -> None
   and item (b : A.expr) = match key b with
     | None -> None
-    | Some k -> List.find_opt (fun k -> Implicit.find_partial k <> None) [ k ^ "#elt"; k ^ "#value" ] in
-  let put into (x : A.expr) = match item into with
+    | Some k ->
+      let k = Option.value (Hashtbl.find_opt Implicit.partial_names (k, "")) ~default:k in
+      List.find_opt (fun k -> Implicit.find_partial k <> None) [ k; k ^ "#elt"; k ^ "#value" ] in
+  let put_at k (x : A.expr) = match k with
     | None -> ()
     | Some k -> (
       match Implicit.find_partial k with
@@ -13018,8 +13140,9 @@ and widen_settled fs (st : A.stmt) =
         if joins was && joins t && not (equal_ty was t) && not (assignable ~target:was t) && not (member_of_union ~target:was t) then
           Option.iter (fun j -> if not (equal_ty j was) then (Implicit.set_partial k (ty_name j); raise Implicit.Restart)) (Implicit.join was t)
       | _ -> ()) in
+  let put into (x : A.expr) = put_at (item into) x in
   try match st.s with
-    | A.Expr { desc = A.Call ({ desc = A.Attribute (into, ("append" | "add" | "appendleft")); _ }, [ x ], []); _ }
+    | A.Expr { desc = A.Call ({ desc = A.Attribute (into, ("append" | "add" | "appendleft" | "put" | "put_nowait")); _ }, [ x ], []); _ }
     | A.Expr { desc = A.Call ({ desc = A.Attribute (into, "insert"); _ }, [ _; x ], []); _ }
     | A.Assign ([ { desc = A.Subscript (into, _); _ } ], x) -> put into x
     | _ -> ()
@@ -13040,6 +13163,13 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
       (match st.s with
        | A.Return (Some e) when (match i.binding with None -> true | Some t -> Implicit.mentions_placeholder t) && not (Hashtbl.mem Implicit.parts k) && Implicit.find_guess k = None ->
          Option.iter (Hashtbl.replace Implicit.parts k) (known_part fs e)
+       (* (`memo[n] = 1 if n < 2 else f(n - 1, memo)`: what the dict holds, by the part that does not wait) *)
+       | A.Assign ([ { desc = A.Subscript (into, at); _ } ], e) when not (runs_on ()) ->
+         Option.iter (fun t -> match (check_expr fs into).ty with
+             | TDict (k, v) when Implicit.waits_in v || Implicit.waits_in k -> settle_part st.sloc k (unwiden (check_expr fs at)).ty; settle_part st.sloc v t
+             | TList v when Implicit.waits_in v -> settle_part st.sloc v t
+             | _ -> ()
+             | exception (Syntax.Diag.Error _ | Implicit.Unfilled _ | Implicit.Pending _) -> ()) (known_part fs e)
        | _ -> ());
       []
     | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
@@ -16539,7 +16669,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   let partial = match target.desc with
     | A.Name n when lookup_local fs n = None && fs.comp_state = None ->
       let inst = match Implicit.current () with Some i -> i.key | None -> "" in
-      let key = "local@" ^ inst ^ "@" ^ place_key loc ^ ":" ^ n in
+      let key = local_key loc n in
       if !Implicit.active && empty_container value then Hashtbl.replace Implicit.partial_names (inst, n) key;
       (match partial_value fs value ~key ~stmt:loc ~target:n with
        | Some x -> Some (n, x)
@@ -16569,6 +16699,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
         check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
     if known = None && fs.comp_state = None then hint_empties empties loc ~target:n x.ty;
+    note_holder empties value x ((match Implicit.current () with Some i -> i.key | None -> ""), n);
     let var, x = assign_var fs loc n x in
     note_temp var x;
     one (Assign (var, x))
@@ -16585,9 +16716,13 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
           | A.FunctionDef _ | A.ClassDef _ -> None
           | _ -> List.find_map (List.find_map stored) (W.blocks s) in
         List.find_map (fun (m : meth) -> List.find_map stored m.mast.body) c.methods in
+    let empties = !Implicit.empties in
     let x = match partial_value ~none_first:(filled <> None) fs (Option.value filled ~default:value) ~key ~stmt:loc ~target:("self." ^ f) with
       | Some x -> x
-      | None -> unwiden (check_expr fs value) in
+      | None ->
+        let x = unwiden (check_expr fs value) in
+        hint_empties empties loc ~target:("self." ^ f) x.ty;
+        note_holder empties value x (key, ""); x in
     (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
        nearest common base), recorded by a later instance *)
     let x = match Implicit.find_partial (key ^ "#join") with
@@ -19120,3 +19255,5 @@ let () =
             let pairs = A.mk (A.Call (A.mk (A.Attribute (d, "items")) l, [], [])) l in
             comp_of fs ~expected:target l `Dict [ k; v ] (gen (A.mk (A.Tuple [ k; v ]) l) pairs)))
       | _ -> None
+
+let () = Decl.empty_attribute := empty_attribute

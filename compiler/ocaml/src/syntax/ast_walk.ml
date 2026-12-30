@@ -186,6 +186,20 @@ let rec dotted_parts (e : A.expr) =
 (* a.b.c as "a.b.c" *)
 let dotted_name (e : A.expr) = Option.map (String.concat ".") (dotted_parts e)
 
+(* Whether what a name is given holds nothing yet, and does not say what it is to hold: `[]`, `{}`, `set()`, `deque()`,
+   `defaultdict(int)` *)
+let empty_holder (v : A.expr) =
+  match v.desc with
+  | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
+  | A.Call (f, _, _) -> (
+    match dotted_name f with
+    | Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) [ "defaultdict"; "deque"; "Counter"; "OrderedDict"; "Queue"; "LifoQueue"; "PriorityQueue"; "SimpleQueue" ]
+    | None -> false)
+  | _ -> false
+
+(* ... or None, for a while *)
+let empty_or_none (v : A.expr) = v.desc = A.Constant A.None_ || empty_holder v
+
 (* Whether [text] has the name [n] as a word *)
 let mentions_word n text =
   let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || Char.code c >= 128 in

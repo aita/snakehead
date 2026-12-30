@@ -1893,6 +1893,9 @@ let private_clashes (cls : cls) (c : A.classdef) =
     Hashtbl.iter (fun (file, k, x) _ -> if file = !Syntax.Diag.file && k = cls.cname then private_clash cls x) Dynamic.attr_places
   end
 
+(* The type, in an inference run, of an attribute that objects have of their own over a class's one that begins empty (Check) *)
+let empty_attribute : (menv -> A.loc -> string -> A.expr -> ty option) ref = ref (fun _ _ _ _ -> None)
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1959,6 +1962,11 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            cls.moved <- cls.moved @ [ (f, h) ];
            if is_instance_attribute cls f then begin
              match t with
+             | Some t when Syntax.Ast_walk.empty_or_none t ->
+               add_field (match if !Implicit.active then !empty_attribute menv s.sloc h t else None with
+                   | Some ty -> ty
+                   | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f);
+               if !Implicit.local then Implicit.waiting_fields := (cls, f) :: !Implicit.waiting_fields
              | Some t -> add_field ~hinted:true (ann_ty menv t)
              | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f
            end

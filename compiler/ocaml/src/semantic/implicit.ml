@@ -499,8 +499,9 @@ let set_partial k v = unending v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.
 (* How many empty displays without a type of their own the run has met (Check.empty_part) *)
 let empties = ref 0
 
-(* The partial types whose record may say a container alone, "@list" (Check.partial_part): a local's, a field's, an empty display's *)
-let nests k = List.exists (fun p -> String.starts_with ~prefix:p k) [ "local@"; "field@"; "value@"; "result@" ]
+(* The partial types whose record may say a container alone, "@list" (Check.partial_part): a local's, a field's, an empty display's, a
+   parameter's whose default is None *)
+let nests k = List.exists (fun p -> String.starts_with ~prefix:p k) [ "local@"; "field@"; "value@"; "result@"; "param@" ]
   && List.length (List.filter (fun p -> p = "elt" || p = "value" || p = "key") (String.split_on_char '#' k)) <= 6
 
 (* The first partial type that nothing settled in a run *)
@@ -672,7 +673,18 @@ let rec mentions_placeholder (t : ty) =
   | TTuple ts | TUnion ts -> List.exists mentions_placeholder ts
   | TFunc (ps, r) -> List.exists mentions_placeholder (r :: ps)
   | TGen (a, b, c) -> List.exists mentions_placeholder [ a; b; c ]
+  | TClass { origin = Some _; cself = false; targs; _ } -> List.exists mentions_placeholder targs
   | _ -> false
+
+(* The key of the function that a function value's placeholder stands for *)
+let function_key = function
+  | TVar n when String.starts_with ~prefix:"?fn:" n -> Some (String.sub n 4 (String.length n - 4))
+  | _ -> None
+
+(* Whether something in [t] waits for its type, functions apart, whose types are found where they are called *)
+let rec waits_in (t : ty) = match t with
+  | TVar _ -> mentions_placeholder t && function_key t = None
+  | t -> mentions_placeholder t && (let any = ref false in ignore (!map_ty (fun u -> if waits_in u then any := true; u) t); !any)
 
 (* The parameter placeholder an unannotated parameter is declared with, outside an instance. *)
 let param_placeholder = TVar "?param"

@@ -334,6 +334,8 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | Some a -> A.AnnAssign (var, a, Some value, true)
         (* (not a module constant where it reads the class, whose constants are declared after those) *)
         | None when reads_class -> A.Assign ([ var ], value)
+        (* (nothing in it yet, `items = []`: what it holds is inferred, as a module variable's is: Check.partial_value) *)
+        | None when W.empty_holder value -> A.Assign ([ var ], value)
         (* (nor where it is an expression the constant declarations do not take: a name's or an
            attribute's value, None, bytes, arithmetic) *)
         | None when (match value.desc with A.Attribute ({ desc = A.Name e; _ }, _) when enum e -> false | A.Constant (A.Bytes _ | A.None_) | A.Name _ | A.Attribute _ | A.BinOp _ | A.UnaryOp _ -> true | _ -> false) ->
@@ -345,6 +347,8 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | None, _ when number v -> Some (A.mk (A.Name (match kind v with Some `Int -> "int" | Some `Bool -> "bool" | _ -> "float")) nloc)
         | None, A.Constant (A.Str _) -> Some (A.mk (A.Name "str") nloc)
         | None, A.Constant (A.Bytes _) -> Some (A.mk (A.Name "bytes") nloc)
+        (* (an empty one: its own kind stands for the type that inference finds, Decl.empty_attribute) *)
+        | None, _ when W.empty_or_none value -> Some value
         | _ -> ann in
       let mark = match ann with
         | Some t when is_objects n -> A.mk (A.Subscript (mark, t)) nloc

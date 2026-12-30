@@ -1,0 +1,12 @@
+tests/infer/class_attributes.py:8: Registry.handlers: dict[str, int]
+tests/infer/class_attributes.py:9: Registry.order: list[str]
+tests/infer/class_attributes.py:10: Registry.numbers: set[int]
+tests/infer/class_attributes.py:11: Registry.names: defaultdict[int, list[str]]
+tests/infer/class_attributes.py:14: def Registry.add(cls, name: str, n: int) -> None
+tests/infer/class_attributes.py:27: Later.order: list[str]
+tests/infer/class_attributes.py:35: Shared.items: list[int]
+tests/infer/class_attributes.py:37: def Shared.add(self, x: int) -> None
+tests/infer/class_attributes.py:47: Own.items: list[int]
+tests/infer/class_attributes.py:48: Own.best: int | None
+tests/infer/class_attributes.py:50: def Own.reset(self) -> None
+tests/infer/class_attributes.py:53: def Own.put(self, v: int) -> None

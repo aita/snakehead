@@ -20,7 +20,6 @@ tests/infer/nested_empties.py:112: def G.__init__(self) -> None
 tests/infer/nested_empties.py:113: self.edges: dict[int, list[str]]
 tests/infer/nested_empties.py:114: self.grid: list[list[str]]
 tests/infer/nested_empties.py:117: def G.add(self, a: int, b: str) -> None
-tests/infer/nested_empties.py:124: g: G
 tests/infer/nested_empties.py:129: def comp(n: int) -> tuple[dict[int, list[str]], dict[int, set[float]]]
 tests/infer/nested_empties.py:130: d: dict[int, list[str]]
 tests/infer/nested_empties.py:133: e: dict[int, set[float]]
