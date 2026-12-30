@@ -123,6 +123,10 @@ CPython runs the same files, from `greet.py`.
   in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
+- **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
+  the variable's is a `TypeError`. What the program declares `Final` keeps its value, and so does a variable whose type cannot be written in its module without
+  a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
+  constant, which is a little slower to read; where the program cannot be compiled so (a `case api.RED:`), such names stay constants, which cannot be set.
 - **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
   damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
@@ -131,7 +135,6 @@ CPython runs the same files, from `greet.py`.
   same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
   grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
   - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
-  - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
   `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.

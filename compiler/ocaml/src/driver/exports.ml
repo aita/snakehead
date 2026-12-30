@@ -15,7 +15,7 @@ open Hir
 let name = "_snakehead_exports"
 let path = "<exports>.py"
 
-(* What a name of an exported module is to a loaded one: 'v' a variable, read each time; 'f' a function, a class or a
+(* What a name of an exported module is to a loaded one: 'v' a variable, read each time, 's' one that it may set too; 'f' a function, a class or a
    constant, read once; 'm' a module, and its name; 'x' what dynamic code cannot take, and why *)
 let kind (t : Front.export_target) =
   match t with
@@ -42,7 +42,7 @@ let kind (t : Front.export_target) =
     | Some (GEnum en) when Semantic.Enum_twins.has_twin en -> ('f', "")
     | _ -> ('x', "")
 
-let text () =
+let text (chosen : Settable.chosen list) =
   (* (asked for the made module, as if it were there) *)
   let fresh = not (Hashtbl.mem Semantic.Types.dynamic_mods name) in
   if fresh then Hashtbl.replace Semantic.Types.dynamic_mods name ();
@@ -55,18 +55,28 @@ let text () =
   List.iter (fun (i, (e : Front.export)) ->
       if e.shown then begin
         let plain = String.map (fun c -> if c = ';' then ',' else c) in
-        let names = List.map (fun (n, t, l) -> let k, about = kind t in (n, k, l, plain about)) e.binds in
+        let settable = match List.find_opt (fun (c : Settable.chosen) -> c.python = e.of_module) chosen with Some c -> List.map fst c.settable | None -> [] in
+        let names = List.map (fun (n, t, l) -> let k, about = kind t in (n, (if k <> 'x' && List.mem n settable then 's' else k), l, plain about)) e.binds in
+        let sets = List.filter (fun (_, k, _, _) -> k = 's') names in
         line "";
         line "";
         line "def _get%d(n):" i;
         line "    import %s as _m" e.of_module;
-        List.iter (fun (n, k, _, _) -> if k = 'v' || k = 'f' then (line "    if n == %S:" n; line "        return _m.%s" n)) names;
+        List.iter (fun (n, k, _, _) -> if k = 'v' || k = 's' || k = 'f' then (line "    if n == %S:" n; line "        return _m.%s" n)) names;
         line "    return None";
+        if sets <> [] then begin
+          line "";
+          line "";
+          line "def _set%d(n, v):" i;
+          line "    import %s as _m" e.of_module;
+          List.iter (fun (n, _, _, _) -> line "    if n == %S:" n; line "        _m.%s%s(v)" Settable.prefix n) sets
+        end;
         line "";
         line "";
-        line "_provide(%S, %S, _get%d)" e.of_module (String.concat "" (List.map (fun (n, k, l, m) -> Printf.sprintf "%c %d %s %s;" k l n m) names)) i
+        line "_provide(%S, %S, _get%d, %s)" e.of_module (String.concat "" (List.map (fun (n, k, l, m) -> Printf.sprintf "%c %d %s %s;" k l n m) names)) i
+          (if sets = [] then "None" else Printf.sprintf "_set%d" i)
       end) shown;
-  List.iter (fun (_, (e : Front.export)) -> if not e.shown then line "_provide(%S, \"\", None)" e.of_module) shown;
+  List.iter (fun (_, (e : Front.export)) -> if not e.shown then line "_provide(%S, \"\", None, None)" e.of_module) shown;
   Buffer.contents b
 
 (* [tree], a program's first module, with the import: before those that it starts with *)
@@ -98,8 +108,10 @@ let load ~project file =
     let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
       | Some made -> made
       | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
-    let own = text () in
+    Settable.loading @@ fun chosen ->
+    let own = text chosen in
     let tree = with_import tree and own_tree = Syntax.Parse.module_ own in
+    fun () ->
     let before = !Front.given in
     Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
     Front.given := (fun f -> if f = root then Some (source, tree) else if f = path then Some (own, own_tree) else before f);
@@ -108,3 +120,15 @@ let load ~project file =
     Fun.protect ~finally:(fun () -> Front.made_module := None; Syntax.Diag.warning_view := view) @@ fun () ->
     Front.load_program ~project file
   end
+
+(* The program of [file] for the register VM, which finds the names of its modules itself: [settable module name] says which
+   variables a loaded module may set *)
+let load_vm ~project file =
+  let view = !Syntax.Diag.warning_view in
+  let p = Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
+    Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
+    Front.load_program ~project file in
+  if not !Front.loads then (p, fun _ _ -> false)
+  else
+    Settable.loading @@ fun chosen () ->
+    (Front.load_program ~project file, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)

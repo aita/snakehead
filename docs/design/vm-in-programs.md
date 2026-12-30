@@ -90,7 +90,7 @@ not see. In a program that loads modules (`Front.loads`):
 | the types of parameters, fields and results; `None` where the type has none | holds: what comes in is converted, or is a TypeError (`dyn::to_...`), before typed code sees it |
 | the range of an int | holds: a range comes from a function's own code, never from its callers |
 | which classes derive from a class, and what they override | holds: a loaded class derives from none of the program's |
-| that nobody sets a module's variable | holds: a loaded module cannot |
+| that nobody sets a module's variable | holds: one that a loaded module can set has a function in its module that sets it (loading.md, section 9) |
 | which function is recursive, and so counts its depth | holds: a function that a module may call is a value in the made module, and what the VM pushes is counted |
 | what a function does with a list it is given (Given) | holds: a call of a function value counts as code that sees the list |
 | that no other thread runs | holds: a program with threads loads no modules |
@@ -133,7 +133,7 @@ frames stays its own limit (50,001 after a higher `sys.setrecursionlimit()`), an
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
 **Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
-`close()` of a generator, a call of the program's with more than 15 arguments, setting a variable of the program's module.
+`close()` of a generator, a call of the program's with more than 15 arguments.
 
 **Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is
 `function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says

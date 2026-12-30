@@ -32,6 +32,11 @@ type menv = { globals : (string, global) Hashtbl.t }
    of a module of the program that is one of them is kept and compiled as a public one. None: another program. Lifetime: one command. *)
 let test_names : string list option ref = ref None
 
+(* The function that sets a variable for the modules that the program loads (Driver.Settable): the made module calls it *)
+(* (not Hir.setter_prefix, which is a property's) *)
+let loaded_setter = "_snk_give_"
+let sets_for_loaded = String.starts_with ~prefix:loaded_setter
+
 (* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__ *)
 let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> false
 

@@ -35,14 +35,15 @@ struct ModuleEntry {
     struct Name {
         std::string_view name;   // (where the image is)
         std::uint8_t kind;       // 0 a variable, 1 a function, 2 a class, 3 a module, 4 a constant, 5 none that is dynamic code's;
-                                 // of a program compiled to C++: 6 a variable, 7 what stays the same, 8 a module
+                                 // of a program compiled to C++: 6 a variable, 7 what stays the same, 8 a module, 10 a variable that
+                                 // may be set; of one on the VM: 9 a variable that may not
         std::uint32_t at;
         std::uint32_t line;      // that binds it in the module; of a constant its type
     };
     std::vector<Name> names;
     Word object{};   // (the module's: trace_modules)
 #if SNAKEHEAD_VM_BORDER
-    snakehead::Any get;        // of a module compiled to C++: gives the value of a name (Driver.Exports)
+    snakehead::Any get, set;   // of a module compiled to C++: gives the value of a name, and sets it (Driver.Exports)
     std::vector<Word> got;     // the values of what stays the same, once they were asked for (UNBOUND: not yet)
     std::vector<std::string> about;   // the modules that names are, and why a name cannot be used
     std::vector<char> text;    // the names
@@ -135,7 +136,7 @@ Word* module_extra(Word m, std::string_view name)
 // there from the start, and its variables hold None
 bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
 {
-    if (!m->running || n.kind > 3)
+    if (!m->running || (n.kind > 3 && n.kind != 9))
         return false;
     for (int i = nframes - 1; i >= 0; i--)
         if (frames[i].fn == m->init)
@@ -168,7 +169,7 @@ bool module_getattr(Word w, std::string_view name, Word* out)
     }
     if (const ModuleEntry::Name* n = module_name(m, name); n != nullptr && !not_bound_yet(m, *n)) {
         switch (n->kind) {
-        case 0: {
+        case 0: case 9: {
             const Word x = *m->im->globals[n->at];
             const std::uint32_t t = m->im->global_types[n->at];
             const TypeTag tag = m->im->types[t].tag;
@@ -188,7 +189,7 @@ bool module_getattr(Word w, std::string_view name, Word* out)
             break;
         case 4: *out = box_as(m->im->consts[n->at], m->im, n->line); return true;
 #if SNAKEHEAD_VM_BORDER
-        case 6: *out = given(m, name); return true;
+        case 6: case 10: *out = given(m, name); return true;
         case 7:
             if (m->got[n->at].u == UNBOUND)
                 if (const Word x = given(m, name); !raised())
@@ -243,9 +244,15 @@ void module_setattr(Word w, std::string_view name, Word x)
         return;
     }
 #if SNAKEHEAD_VM_BORDER
-    if (n != nullptr && n->kind == 6)
-        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
+    if (n != nullptr && n->kind == 10) {
+        (void)given(m, "");   // (its top runs first)
+        if (!raised())
+            (void)defer(DOp::Call, "call:", {back(m->set), of_str(str(name)), x});
+        return;
+    }
 #endif
+    if (n != nullptr && (n->kind == 6 || n->kind == 9))   // (a Final, or of a type that no hint in its module says)
+        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module: the program has it as a Final, or its type needs a hint (Snakehead)");
     if (n != nullptr)   // (its code has it by its place, not by its name)
         return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
     if (fields_of(w.p)[0].p == nullptr) {
@@ -297,6 +304,7 @@ void trace_modules(Tracer& t) noexcept
         mark_raw(t, m->object);
 #if SNAKEHEAD_VM_BORDER
         trace(t, m->get);
+        trace(t, m->set);
         for (const Word& w : m->got)
             mark_raw(t, w);
 #endif
@@ -455,12 +463,13 @@ Word import_from(const std::string& module, const std::string& name)
 // -- the program compiled to C++ ------------------------------------------------------------------
 
 // One of its modules, `names` what a loaded module may ask of it: "KIND LINE NAME ABOUT;" each (Driver.Exports)
-void provide_module(const str& name, const str& names, const snakehead::Any& get)
+void provide_module(const str& name, const str& names, const snakehead::Any& get, const snakehead::Any& set)
 {
     auto* const m = new ModuleEntry;
     m->name = name.text();
     m->shown = !get.is_none();
     m->get = get;
+    m->set = set;
     const std::string_view given = names.view();
     m->text.assign(given.begin(), given.end());
     const std::string_view text(m->text.data(), m->text.size());
@@ -474,6 +483,7 @@ void provide_module(const str& name, const str& names, const snakehead::Any& get
         n.at = 0;
         switch (text[i]) {
         case 'v': n.kind = 6; break;
+        case 's': n.kind = 10; break;
         case 'f': {
             n.kind = 7;
             n.at = static_cast<std::uint32_t>(m->got.size());

@@ -9774,6 +9774,6 @@ str refused()
 namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
-void provide(const str& name, const str& names, const Any& get) { vm::provide_module(name, names, get); }
+void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
 }  // namespace snakehead::loading
 #endif

@@ -142,7 +142,7 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
-  let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
+  let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; p in
   ignore (Opt.run ~vm:true p);
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with

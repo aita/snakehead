@@ -4866,6 +4866,9 @@ let loads_modules () = List.exists (String.starts_with ~prefix:"import.") (items
    for (Front.exports), for importlib.import_module. A name: its kind (0 a variable, of the table of globals; 1 a function
    and 2 a class, by their references; 3 a module, its name a constant; 4 a constant, its type where the others have their line; 5 something of the
    program's that only its own code can use), its place, and the line that binds it. Interned before the image is written. *)
+(* Whether a module that the program loads may set the variable of one of its modules (Driver.Settable) *)
+let settable : (string -> string -> bool) ref = ref (fun _ _ -> false)
+
 let exports_table ~name (p : program) =
   let b = Buffer.create 256 in
   let shown = !Semantic.Front.exports in
@@ -4890,7 +4893,7 @@ let exports_table ~name (p : program) =
                 let cname = if Hashtbl.mem Semantic.Enum_twins.has (cname, x) then Semantic.Enum_twins.twin_cname cname else cname in
                 let link = !private_link (device_module cname ^ "." ^ device_name cname x) in
                 match Hashtbl.find_opt !img.globals.idx link with
-                | Some g -> (0, g, line)
+                | Some g -> ((if !verified || !settable e.of_module n then 0 else 9), g, line)
                 | None ->
                   let found = List.find_map (function
                       | IFunc f when f.name = x && f.fast.type_params = [] && f.extern = None -> Some (1, funcref (fn_link f), line)

@@ -204,9 +204,11 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
    of the program's or of another's.
 8. **A module that raises while it is imported** is forgotten, as in CPython, and its code runs again at the next import; the image stays loaded.
    No image is unloaded: the VM's tables of functions and classes only grow, where section 3 has an image collected.
-9. **The module's object** is an `Any` whose type is `module`. Its variables can be set from outside; its functions
+9. **A variable of the program's** is set by a function that the compiler writes into its module (`compiler/ocaml/src/driver/settable.ml`), so that all that is worked out
+   of the program counts with other values. On the VM the store is made by the variable's place, and the function is there for that alone.
+10. **The module's object** is an `Any` whose type is `module`. Its variables can be set from outside; its functions
    and classes cannot, as its own code calls them directly. There is no `sys.modules`.
-10. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
+11. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
     cycle between two loaded modules behaves the same.
 
 ## 10. What a program compiled to C++ would need to load modules
