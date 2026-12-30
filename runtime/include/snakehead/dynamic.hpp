@@ -2732,6 +2732,11 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
 }
 // o.name(args..., *last), the last of args the values that are spread
 Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
+// f(*args, **named), the arguments gathered already; **d and no positional ones, as it takes them
+Any call_spread(Any f, Any args, Any named);
+Any keywords_of(Any d);
+Any positional_of(Any xs);
+Any no_arguments();
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 

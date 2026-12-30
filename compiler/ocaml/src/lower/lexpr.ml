@@ -487,6 +487,17 @@ let known_types = List.map (fun (n, d) -> ("\"" ^ n ^ "\"", "snakehead::" ^ d))
 let copying = List.map (fun n -> ("\"" ^ n ^ "\"", n))
     [ "__copy__"; "__deepcopy__"; "__reduce_ex__"; "__reduce__"; "__getstate__"; "__setstate__"; "__getnewargs__"; "__getnewargs_ex__"; "__getinitargs__" ]
 
+(* The name in a literal, where only a class or an object's own attributes give it: one of those above, or a plain name
+   (one of the kind __name__ may be every object's) *)
+let by_class (lit : string) : string option =
+  match List.assoc_opt lit copying with
+  | Some _ as name -> name
+  | None ->
+    let n = String.length lit in
+    let name = if n > 2 && lit.[0] = '"' && lit.[n - 1] = '"' then String.sub lit 1 (n - 2) else "" in
+    let plain = function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
+    if name <> "" && String.for_all plain name && not (String.starts_with ~prefix:"__" name) then Some name else None
+
 (* The operations of snakehead::num (dynamic.hpp) in place of dynamic code's: where one operand is an int | float and the
    others are numbers, boxed for the tree alone (Semantic.Types.num_union). None for any other expression *)
 let number_operation (e : expr) : expr option =
@@ -561,6 +572,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   (* (the set of a comprehension, which nothing but its loop has yet) *)
   | "callmethod", "add", [ C.Id s; x ] when String.starts_with ~prefix:made_here s -> (f "include" [ C.Id s; x ], TNone)
   | "builtin", "set", [] -> (f "empty_set" [], TAny)
+  | "builtin", "dict", [] -> (f "empty_dict" [], TAny)
   | "callmethod", _, o :: args when String.ends_with ~suffix:"*" rest && not (String.contains rest '/') ->
     (match site (String.sub rest 0 (String.length rest - 1)) with
      | Some s -> (f "callmethod_spread" [ C.Id s; o; C.Braced (None, args) ], TAny)
@@ -575,6 +587,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "is", _, [ _; _ ] -> (f "is_same" xs, TBool)
   | "isnot", _, [ _; _ ] -> (f "is_not_same" xs, TBool)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
+  | "call", "/*", [ _; _; _ ] -> (f "call_spread" xs, TAny)
+  | "builtin", "args*1", [ _ ] -> (f "positional_of" xs, TAny)
+  | "builtin", "kwargs*1", [ _ ] -> (f "keywords_of" xs, TAny)
+  | "builtin", "list*", [] -> (f "no_arguments" [], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "isinstance_builtin", [ x; C.Call (_, [ C.Call (_, [ C.Id "\"tuple\"" ]) ]) ] -> (f "is_tuple_value" [ x ], TBool)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
@@ -585,11 +601,15 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
   | "builtin", "type", [ _ ] -> (f "type_of" xs, TAny)
-  | "builtin", "getattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]); d ] when List.mem_assoc lit copying && site (List.assoc lit copying) <> None ->
-    (f "getattr_or" [ C.Id (Option.get (site (List.assoc lit copying))); o; d ], TAny)
+  | "builtin", "getattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]); d ] when by_class lit <> None ->
+    (match site (Option.get (by_class lit)) with
+     | Some at -> (f "getattr_or" [ C.Id at; o; d ], TAny)
+     | None -> by_eval ())
   (* (of a name that every object has, the answer is not that of its class's table) *)
-  | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
-    (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
+  | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when by_class lit <> None && not (List.mem (Option.get (by_class lit)) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) ->
+    (match site (Option.get (by_class lit)) with
+     | Some at -> (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id at; o ] ]), TAny)
+     | None -> by_eval ())
   | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
   | "builtin", n, [ o; k; v ] when String.starts_with ~prefix:"aug_item+" n ->
     let op = String.sub n 9 (String.length n - 9) in

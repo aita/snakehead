@@ -2221,7 +2221,7 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
             if (!params[i].has_default)
                 nrequired++;
         } else if (params[i].kind == 3) {   // *args: the positional arguments past the others
-            list<Any> rest;
+            const list<Any> rest = npos > npositional ? list<Any>::with_room(npos - npositional) : list<Any>();
             for (std::size_t k = npositional; k < npos; k++)
                 rest.append(args[k]);
             bound[i] = tuple_any(rest);
@@ -2238,9 +2238,15 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
         set[i] = true;
     }
     for (std::size_t k = 0; k < nkw; k++) {
+        const auto named = [&](std::size_t p) {   // (by its first character first)
+            return (params[p].kind == 0 || params[p].kind == 2) && !kw[k].empty() && kw[k][0] == params[p].name[0] && kw[k] == params[p].name;
+        };
         std::uint16_t i = 0;
-        while (i < nparams && !((params[i].kind == 0 || params[i].kind == 2) && kw[k] == params[i].name))
-            i++;
+        if (npos + k < nparams && named(npos + k))   // (most calls name them in their order)
+            i = static_cast<std::uint16_t>(npos + k);
+        else
+            while (i < nparams && !named(i))
+                i++;
         if (i == nparams && varkw != nparams) {
             // (**kwargs has the mark of a default where the method's self or cls may be named: Decl.plain_signature)
             if (self != 0 && params[varkw].has_default && (kw[k] == "self" || kw[k] == "cls") && kw[k] == (class_level ? "cls" : "self"))
@@ -4208,9 +4214,24 @@ void set_update(SetObj* s, const Any& other)
     each_value(other, [&](const Any& x) { return set_add(s, x), true; });
 }
 
+bool items_here(const Any& a);
+const ListObject<Any>* items_in(const Any& a);
 SetObj* set_of(const Any& iterable)
 {
     SetObj* s = new_set();
+    if (items_here(iterable)) {
+        for (std::size_t i = 0; items_here(iterable) && i < items_in(iterable)->items.size(); i++) {   // (a __hash__ may change it)
+            const Any x = items_in(iterable)->items[i];
+            const std::int64_t h = two_small(x, x) ? hash_int(x.int_value()).value() : py_hash(x, "set element");
+            if (raised())
+                return s;
+            set_add_new(s, x, h);
+            if (raised())
+                return s;
+        }
+        if (items_here(iterable))
+            return s;
+    }
     set_update(s, iterable);
     return s;
 }
@@ -5397,6 +5418,10 @@ void repr_into(std::string& out, const Any& a)
 
 bool truth_value(const Any& a)
 {
+    if (a.kind() == Kind::Bool)
+        return a.bool_value();
+    if (two_small(a, a))
+        return a.int_value().value() != 0;
     Any r;
     if (unary(Op::Truth, a, r))
         return r.bool_value();
@@ -5765,14 +5790,32 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
         l.set(Int(i), items[Int(places[static_cast<std::size_t>(reverse ? m - 1 - i : i)])]);
 }
 
-// A short list of strs in its place, by insertion, which leaves equal ones in their order: true where it was one. No code of the
-// program's runs, which could see the list half sorted.
-bool sorted_strs(const list<Any>& l, bool reverse)
+// A short list of strs, or of small ints, in its place, by insertion, which leaves equal ones in their order: true where it was
+// one. No code of the program's runs, which could see the list half sorted.
+bool sorted_short(const list<Any>& l, bool reverse)
 {
     ListObject<Any>* const o = static_cast<ListObject<Any>*>(l.object());
     if (o->items.size() > 16 || is_lent(o) || watching_lists || snakehead::detail::shared_now(o))
         return false;
     const std::size_t n = o->items.size();
+    if (n != 0 && two_small(o->items[0], o->items[0])) {
+        for (std::size_t i = 1; i < n; i++)
+            if (!two_small(o->items[i], o->items[i]))
+                return false;
+        for (std::size_t i = 1; i < n; i++) {
+            const Any x = o->items[i];
+            const std::int64_t v = x.int_value().value();
+            std::size_t at = i;
+            for (; at > 0; at--) {
+                const Any before = o->items[at - 1];
+                if (!(reverse ? before.int_value().value() < v : v < before.int_value().value()))
+                    break;
+                o->items.in_place(at) = before;
+            }
+            o->items.in_place(at) = x;
+        }
+        return true;
+    }
     for (std::size_t i = 0; i < n; i++)
         if (o->items[i].type() != &StrObject::descriptor)
             return false;
@@ -5796,7 +5839,7 @@ bool sorted_strs(const list<Any>& l, bool reverse)
 // items back in their order where one raises; one that changed the list is a ValueError after it
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
-    if (key.is_none() && sorted_strs(l, reverse))
+    if (key.is_none() && sorted_short(l, reverse))
         return;
     const list<Any> items = l.set_aside(), sorted_l = items.copy();
     if (raised() || items.size() == 0)   // (a list that typed code holds a copy of; one empty because another thread sorts it)
@@ -5843,6 +5886,10 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n);
 
 // a call's arguments made by "args*1" or "kwargs*" where nothing is to be made: xs of f(*xs) itself, which spread_args
 // reads at once, and None for no keyword arguments; false for another display
+bool names_alone(const AnyTable& t)
+{
+    return std::all_of(t.entries.begin(), t.entries.end(), [](const auto& e) { return !e.live || e.key.a.type() == &StrObject::descriptor; });
+}
 bool spread_as_given(std::string_view name, const Any* x, std::size_t n, Any& out)
 {
     if (n == 0)
@@ -5851,7 +5898,7 @@ bool spread_as_given(std::string_view name, const Any* x, std::size_t n, Any& ou
     if (n == 1 && name == "kwargs*1") {
         bool strs = x[0].type() == &DictObject<str, Any>::descriptor;
         if (const AnyTable* const t = strs ? nullptr : own_table(x[0]); t != nullptr)
-            strs = std::all_of(t->entries.begin(), t->entries.end(), [](const auto& e) { return !e.live || e.key.a.type() == &StrObject::descriptor; });
+            strs = names_alone(*t);
         if (strs)
             out = x[0];
         return strs;
@@ -5867,7 +5914,7 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all, const Any*
 {
     Spec s;
     s.name = spec.substr(0, spec.size() - 2);
-    if (x[1].is_none() && x[0].type() == &tuple_type) {   // (the caller holds the tuple, and nothing changes it)
+    if (x[0].type() == &tuple_type && (x[1].is_none() || (x[1].type() == &DictObject<str, Any>::descriptor && dict_len(x[1]) == 0))) {   // (the caller holds the tuple, and nothing changes it)
         const auto& items = static_cast<const ListObject<Any>*>(x[0].object_unchecked())->items;
         s.npos = items.size();
         args = items.begin();
@@ -7247,8 +7294,6 @@ struct Named {
     }
 };
 
-bool items_here(const Any& a);
-const ListObject<Any>* items_in(const Any& a);
 // The least (or the greatest) of a set, a list or a tuple of small ints alone; false: it has another value, or none
 bool least_int(const Any& of, bool least, Any& out)
 {
@@ -7734,8 +7779,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (raised())
             return Any();
         const bool down = truth_value(kw("reverse", Any::of_bool(false)));
-        if (!raised())
-            sort_list(l, down, kw("key", Any()));
+        if (const Any key = kw("key", Any()); !raised() && !(key.is_none() && sorted_short(l, down)))
+            sort_list(l, down, key);
         return list_any(l);
     }
     if (is("sum")) {
@@ -7815,6 +7860,18 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (!only({}) || !arity(1, 1))
             return Any();
         const bool want = is("any");
+        if (items_here(x[0])) {   // (a list as it is at each step, which a __bool__ may change)
+            for (std::size_t i = 0; items_here(x[0]) && i < items_in(x[0])->items.size(); i++) {
+                const Any v = items_in(x[0])->items[i];
+                const bool t = truth_value(v);
+                if (raised())
+                    return Any();
+                if (t == want)
+                    return Any::of_bool(want);
+            }
+            if (items_here(x[0]))
+                return Any::of_bool(!want);
+        }
         const Any it = make_iter(x[0]);
         if (raised())
             return Any();
@@ -10641,12 +10698,16 @@ bool surely_absent(const Site& s, const Any& o)
         return false;
     if (has_method(o, "__getattr__"_site))   // (which is asked for what the class lacks)
         return false;
+    if (is_instance(o.object_unchecked(), &BaseException::descriptor))   // (args, errno, add_note() ... are in no table)
+        return false;
     note_absent(o, std::string_view(s.name, s.size));
     return true;
 }
 }  // namespace
 Any getattr_or(const Site& s, Any o, Any d)
 {
+    if (const Answer* const a = s.last.load(std::memory_order_acquire); a->reads == o.type() && a->what == Answer::Slot)
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return surely_absent(s, o) ? d : run(Op::Builtin, "getattr", {o, of_str(str::of_literal(s.name, s.size)), d});
 }
 bool hasattr_of(const Site& s, Any o)
@@ -10860,6 +10921,54 @@ Any call(Any f, std::initializer_list<Any> args)
     return call_other(f, args);
 }
 
+// f(*args, **named), both made for this call, or a function's own *args and **kwargs: a function of the program is called with
+// them from here, and all else, and more of them than there is room for, by run()
+Any call_spread(Any f, Any args, Any named)
+{
+    const bool strs = named.type() == &DictObject<str, Any>::descriptor && !snakehead::detail::shared_now(named.object_unchecked());
+    const AnyTable* const own = strs ? nullptr : own_table(named);   // (its keys are strs, as keywords_of has seen to)
+    if (is_func(f) && items_here(args) && (strs || own != nullptr || named.is_none())) [[likely]] {
+        FuncObj* const fn = func_obj(f);
+        const auto& items = items_in(args)->items;
+        const auto* const t = strs ? &static_cast<const DictObject<str, Any>*>(named.object_unchecked())->table : nullptr;
+        const std::size_t npos = items.size(), nkw = static_cast<std::size_t>(t != nullptr ? t->used : own != nullptr ? own->used : 0);
+        if (npos + nkw <= max_params) {
+            const LargeFrame frame(1);
+            if (!frame.in())
+                return Any();
+            hook_values();
+            Any all[max_params];
+            std::string_view names[max_params];
+            std::copy(items.begin(), items.end(), all);
+            const auto take = [&](const auto& entries, const auto& name_of) {
+                for (std::size_t i = 0, n = 0; n < nkw; i++)
+                    if (const auto& e = entries[i]; e.live) {
+                        names[n] = name_of(e.key);   // (the dict, an argument, holds it)
+                        all[npos + n++] = e.value;
+                    }
+            };
+            if (own != nullptr)
+                take(own->entries, [](const AnyKey& k) { return str_of(k.a).view(); });
+            else if (t != nullptr)
+                take(t->entries, [](const str& k) { return k.view(); });
+            return settled(call_function(fn, all, npos, names, nkw, false));
+        }
+    }
+    return run(Op::Call, "/*", {f, args, named});
+}
+// **d of a call: a dict of names as it is, which is read at once
+Any keywords_of(Any d)
+{
+    if (d.type() == &DictObject<str, Any>::descriptor) [[likely]]
+        return d;
+    if (const AnyTable* const t = own_table(d); t != nullptr && names_alone(*t))
+        return d;
+    return run(Op::Builtin, "kwargs*1", {d});
+}
+// *xs alone
+Any positional_of(Any xs) { return items_here(xs) ? xs : run(Op::Builtin, "args*1", {xs}); }
+Any no_arguments() { return tuple_any(list<Any>()); }
+
 Int int_other(Any a) { return as_int(run(Op::Int, "", {a})); }
 double float_other(Any a) { return as_float(run(Op::Float, "", {a})); }
 bool is_tuple_other(const Any& a) { return is_tuple(a) || instance_of(a, &tuple_type); }
@@ -10961,6 +11070,8 @@ Any getitem_rest(Any a, Any key)
 [[gnu::noinline]] void setitem_rest(Any a, Any key, Any v);
 void setitem_other(Any a, Any key, Any v)
 {
+    if (a.type() == &DictObject<AnyKey, Any>::descriptor) [[likely]]
+        return setitem_rest(a, key, v);
     if (a.type() == &ByteArrayObject::descriptor && two_small(key, v)) [[likely]] {
         const std::int64_t i = key.int_value().value(), b = v.int_value().value();
         if (static_cast<std::uint64_t>(b) < 256 && i >= 0
