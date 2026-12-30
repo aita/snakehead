@@ -1,0 +1,18 @@
+tests/infer/below_one_base.py:6: def Shape.__init__(self, n: int) -> None
+tests/infer/below_one_base.py:9: def Shape.area(self) -> int
+tests/infer/below_one_base.py:14: def Circle.area(self) -> int
+tests/infer/below_one_base.py:19: def Square.area(self) -> int
+tests/infer/below_one_base.py:27: def pick(c: bool, n: int) -> int
+tests/infer/below_one_base.py:32: def ret(c: bool) -> Square
+tests/infer/below_one_base.py:47: def A.go(self) -> int
+tests/infer/below_one_base.py:52: def B.go(self) -> int
+tests/infer/below_one_base.py:60: def mixed(n: int) -> int
+tests/infer/below_one_base.py:61: ys: list[A]
+tests/infer/below_one_base.py:70: def Scene.__init__(self) -> None
+tests/infer/below_one_base.py:71: self.items: list[A]
+tests/infer/below_one_base.py:72: self.names: dict[str, A]
+tests/infer/below_one_base.py:74: def Scene.add(self, x: A) -> None
+tests/infer/below_one_base.py:77: def Scene.name(self, k: str, x: A) -> None
+tests/infer/below_one_base.py:81: def opt(xs: list[int]) -> list[int | None]
+tests/infer/below_one_base.py:82: out: list[int | None]
+tests/infer/below_one_base.py:96: d: dict[str, A]

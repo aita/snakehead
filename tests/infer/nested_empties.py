@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Empty lists, sets and dicts inside others, in results and in comprehensions: what is put into them later gives their types."""
+"""Empty lists, sets and dicts inside others, in results and in comprehensions: what is put into them later gives their types.
+(A comprehension is on a line of its own: a hint written before it moves no name made of its column.)"""
 
 
 def f(n):
@@ -35,7 +36,8 @@ print(group_c(["a", "bb", "c"]))
 
 
 def buckets(xs, n):
-    g = [[] for _ in range(n)]
+    g = (
+        [[] for _ in range(n)])
     for x in xs:
         g[x % n].append(x)
     return g
@@ -109,7 +111,8 @@ print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
 class G:
     def __init__(self):
         self.edges = {}
-        self.grid = [[] for _ in range(3)]
+        self.grid = (
+            [[] for _ in range(3)])
 
     def add(self, a, b):
         if a not in self.edges:
@@ -124,9 +127,11 @@ print(g.edges, g.grid)
 
 
 def comp(n):
-    d = {i: [] for i in range(n)}
+    d = (
+        {i: [] for i in range(n)})
     d[0].append("s")
-    e = {i: set() for i in range(n)}
+    e = (
+        {i: set() for i in range(n)})
     e[1].add(2.5)
     return d, e
 

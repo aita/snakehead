@@ -1,0 +1,28 @@
+tests/infer/nested_empties.py:6: def f(n: int) -> list[int]
+tests/infer/nested_empties.py:15: def group(xs: list[int]) -> dict[int, list[int]]
+tests/infer/nested_empties.py:16: d: dict[int, list[int]]
+tests/infer/nested_empties.py:28: def group_c(ws: list[str]) -> dict[int, list[str]]
+tests/infer/nested_empties.py:29: d: dict[int, list[str]]
+tests/infer/nested_empties.py:38: def buckets(xs: list[int], n: int) -> list[list[int]]
+tests/infer/nested_empties.py:39: g: list[list[int]]
+tests/infer/nested_empties.py:49: def graph(es: list[tuple[str, str]]) -> dict[str, dict[str, float]]
+tests/infer/nested_empties.py:50: g: dict[str, dict[str, float]]
+tests/infer/nested_empties.py:57: def rows(n: int) -> list[list[int]]
+tests/infer/nested_empties.py:58: m: list[list[int]]
+tests/infer/nested_empties.py:69: def countdown(n: int) -> list[int]
+tests/infer/nested_empties.py:75: def pair(n: int) -> tuple[int, list[str]]
+tests/infer/nested_empties.py:81: def table(n: int) -> dict[int, str]
+tests/infer/nested_empties.py:90: def h(xs: list[int]) -> list[int] | None
+tests/infer/nested_empties.py:91: out: list[int] | None
+tests/infer/nested_empties.py:99: def adj(es: list[tuple[int, int]]) -> dict[int, list[int]]
+tests/infer/nested_empties.py:100: d: dict[int, set[int]]
+tests/infer/nested_empties.py:112: def G.__init__(self) -> None
+tests/infer/nested_empties.py:113: self.edges: dict[int, list[str]]
+tests/infer/nested_empties.py:114: self.grid: list[list[str]]
+tests/infer/nested_empties.py:117: def G.add(self, a: int, b: str) -> None
+tests/infer/nested_empties.py:124: g: G
+tests/infer/nested_empties.py:129: def comp(n: int) -> tuple[dict[int, list[str]], dict[int, set[float]]]
+tests/infer/nested_empties.py:130: d: dict[int, list[str]]
+tests/infer/nested_empties.py:133: e: dict[int, set[float]]
+tests/infer/nested_empties.py:139: def deep(ps: list[tuple[int, str, float]]) -> dict[int, dict[str, list[float]]]
+tests/infer/nested_empties.py:140: t: dict[int, dict[str, list[float]]]
