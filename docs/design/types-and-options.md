@@ -1,0 +1,301 @@
+# Types, hints and their options: one model
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: proposed** (2026-12-30). A design alone: nothing here is built, and SPEC.md and the other notes are as they were. The owner asked for the handling of types to be looked at again and the options put in order,
+judged **by how clean the design is, not by what the change costs**; so no row below is kept because it exists, and none is weighed by the work of leaving it.
+**[Decided]** marks the owner's lines of today (section 8 has them word for word); all else is **[Proposed]**.
+
+Read for it: `compiler/ocaml/src/syntax/options.ml`, `diag.ml`, `semantic/project.ml`, `cli/main.ml`; SPEC.md 3.1, 3.2, 3.5; [docs/options.md](../options.md), [no-hints.md](../no-hints.md),
+[differences.md](../differences.md), [types.md](../types.md), [usage.md](../usage.md); [trust-hints.md](trust-hints.md), [source-options.md](source-options.md), [pedantic.md](pedantic.md),
+[flow-types.md](flow-types.md), and [loading.md](loading.md) with its section 13 as `claude/05-loading` has it. The findings of `claude/05-infer-compat` (results that differ in typed code and not in dynamic code)
+are used as that session reported them; its branch was not pushed when this was written.
+
+## 1. In short
+
+Today the question "what does this hint do?" has eight answers and "what does a name without a hint do?" has four, chosen by the kind of module, by where the module is loaded, by a file beside the program
+and by three options. The options are named after mechanisms (`dynamic`, `ignore-hints`, `open-containers`), and each moves several answers at once.
+
+The model proposed has **two rules and one switch**:
+
+1. **A hint is a contract.** A value that cannot meet it is a compile error where the compiler can see it and a `TypeError` where only the run shows it. Wherever the hint is written, whoever gives the value.
+2. **No hint is no contract.** The name takes any value, as in CPython. Inference still finds its types, to make the code fast, and **nothing that inference finds can be seen in what the program does or in
+   whether it compiles**.
+3. **`hints=cpython`** for a module makes its hints what they are to CPython: comments. It is the one way to say "as CPython", and the default stays `hints=checked`.
+
+A module is no longer typed or dynamic: the unit is the name. What "typed module" gave beyond that, the promise that everything has a type, becomes a group of diagnostics, `typed`, which can only refuse a
+program and never changes one. `dynamic`, `ignore-hints`, `open-containers`, the record `snakehead.hints`, the warnings `any-container` and `never-called`, and the special rules of the REPL and of loaded modules go
+(section 7).
+
+## 2. What there is today
+
+### 2.1 What a written hint does: eight answers
+
+| | Where | What `n: int` or `xs: list[int]` does |
+|---|---|---|
+| 1 | an ordinary module | binds; every conflict is a compile error; an int for a `float` is converted (warning `cpython-diff`) |
+| 2 | a module with `# snakehead: dynamic` | binds; a conflict that is seen is a compile error, another a `TypeError` as it runs; **but** a hint that the compiler can make no type of is dropped without a word ("hints that say nothing", no-hints.md); a bare `list` is a `list[Any]` or what its uses agree on, where 1 refuses it |
+| 3 | the REPL's prompt | hints of numbers, strs and classes are tested; those of containers, functions and type parameters say nothing (`repl --typed`: as 1) |
+| 4 | a module loaded while the program runs (`vm --module`) | not checked, neither when it is compiled nor at a call |
+| 5 | a hint that `snakehead annotate` wrote, with `snakehead.hints` beside the program | gives way: it is inferred again when the calls change. The same text in a file without the record binds |
+| 6 | a container of a module that `build(register=...)` names, under `--open-containers` (`claude/05-loading`) | read as `Any`; the module's other hints bind |
+| 7 | a module under `--ignore-hints` (decided 2026-12-28, not built) | taken out before anything reads it; dataclass fields and fixed widths not settled |
+| 8 | a stub of a host's API, a `cdef` of `snakehead.ffi`, `i32` and its like, `Final`, `ClassVar`, a dataclass's fields | not a claim at all: it chooses the layout, the C type, or what is computed (`i32` wraps) |
+
+### 2.2 What a name without a hint does: four answers
+
+| | Where | What `setting = 80` and later `setting = "eighty"` does |
+|---|---|---|
+| 1 | an ordinary module | the inferred type binds as a written one would: a compile error (`expected int, got str`). Ints and floats that meet are an error; an inferred `float` converts an int. A function that nothing calls is not compiled (warning `never-called`, or an error) |
+| 2 | a dynamic module | one type, else a union, else an `Any`; an int that reaches a float stays an int |
+| 3 | a registered module of a program that loads modules, for a container without a hint | the **whole module** is compiled as dynamic code (warning `any-container`), and so is a typed module that then fails; "if nothing helps the program is compiled as before, with a note" (loading.md, 13): what the program does depends on which attempt compiled |
+| 4 | a loaded module, the REPL's prompt | an `Any` |
+
+### 2.3 The options and words that touch types
+
+| Word | Where it is said | What it answers |
+|---|---|---|
+| `dynamic` | comment, `--dynamic[=NAME,...]`, `build(dynamic=True or [...])` | 2.1 row 2 and 2.2 row 2 together, and that a written `Any` may be used without narrowing, and that bare generics pass |
+| `ignore-hints` | comment, `--ignore-hints[=NAME,...]`, `build(ignore_hints=)` (not built) | 2.1 row 7; with `dynamic` a fourth cell of a table of its own (trust-hints.md, 7) |
+| `open-containers` | `--open-containers[=NAME,...]`, `build(open_containers=)` (`claude/05-loading`) | 2.1 row 6 |
+| `--trust-hints` | dropped, 2026-12-28 | nothing was left for it |
+| `snakehead.hints` | a file that `annotate` writes | 2.1 row 5 |
+| `repl --typed` | the command | row 1 in place of row 3 |
+| `int=big\|native\|64\|32`, `no-bigint` | comment (a demand in an imported module), command, `build(int=, bigint=)` | what `int` is; `no-bigint` is `int=native` said twice |
+| `pedantic`, `no-pedantic` | comment, command, `build(pedantic=)` | errors for `always-raises`, `unused-ignore`, `untyped`, `unchecked-any` |
+| `TAG-warnings=error\|warn\|off`, `no-TAG-warnings` | comment, command, `warnings(tag="...")` | one tag: `cpython-diff`, `cpython-may-diff`, `always-raises`, `unused-ignore`, `untyped`, `unchecked-any`, `any-container`, `never-called` |
+| `# snakehead: ignore[TAG]` | a line | that line |
+| `build(register=True or [...])`, `refuse=[...]` | the project file | what a host or a loaded module reaches by name; which modules a loaded one may not import |
+| `host_threads`, `host_shares` | `build(...)`, command | threads of a host; not about types, listed since the request names the host's options |
+| `host_enters` | **not found** in the code or the notes of `claude/04-next` and `claude/05-loading` | the nearest are a stub's `reenters` (SPEC.md 9.2) and the two above |
+| `check --show-inferred`, `annotate [--diff\|--check]` | commands | show or write what inference found |
+| `threads=racy` | comment, command | no locks; changes results, not about types |
+
+## 3. What is wrong with it
+
+1. **The same text means different things by where it stands.** `def f(n: int)` is checked in a module of the program, not in the same module compiled to be loaded, half at the prompt. A hint in a file is a
+   contract or a guess by whether another file lies beside it (2.1 row 5).
+2. **Inference can be seen.** In an ordinary module an inferred type refuses a program that CPython runs, and converts values that CPython keeps (the int in a `deque` that held floats, the bool that becomes `1`:
+   the cases `claude/05-infer-compat` collects under "differs: typed"). Nobody wrote the type that does it. The owner's line of today says the opposite (section 8, line 4).
+3. **`dynamic` is four switches under one name**: no type found is an `Any` and no error; an unhinted int stays an int; a written `Any` needs no narrowing; hints that the compiler cannot read are dropped. None can
+   be had without the others, and the first three are not about the module at all but about names that have no hint.
+4. **The unit is the module where the fact is the name.** One list without a hint makes a whole module dynamic (2.2 row 3); one function that needs two types makes the programmer mark the file.
+5. **Three options answer one question**, "does this hint bind?": `dynamic` (not if it says nothing), `ignore-hints` (none), `open-containers` (not a container's, in registered modules). Their products are tables
+   that the notes have to draw (trust-hints.md, 7; loading.md, 13: "with both, `--ignore-hints` leaves nothing for this one to do").
+6. **An option that changes what a program does sits among those that only report.** `dynamic` has the scope of `pedantic` in `options.ml` (`Of_module`), yet a program gives other results with it.
+7. **What the program does depends on whether an attempt compiled** (2.2 row 3's last clause), and on the order of loads where a name is *made* an `Any` (trust-hints.md, 1, had to rule that out for conflicts).
+8. **Silent conversions are neither CPython's result nor an error.** An int given to a `float` prints as `2.0`, a bool given to an `int` as `1`. They head the list "What you will notice" of differences.md.
+9. **Some hints are not hints** (2.1 row 8), and no rule says which, so every option that weakens hints has an open question about them (trust-hints.md, 10.2).
+10. **Two spellings of one thing**: `no-bigint` and `int=native`; `no-TAG-warnings` and `TAG-warnings=off`; `build(bigint=False)` and `build(int="native")`.
+11. **SPEC.md 3.1's baseline no longer describes the compiler.** "Every program the compiler accepts passes `mypy --strict`" holds for ordinary modules alone, and only of "the program with the inferred hints
+    written in"; dynamic code, the REPL and loaded modules are outside it by construction.
+
+## 4. Principles
+
+- **P1. Three outcomes.** A program gives CPython's result, or does not compile, or raises a `TypeError` where a value contradicts a hint. It never goes on with another value in silence. (The differences that
+  are not about types, SPEC.md 8.1, are not this note's.)
+- **P2. A hint is a contract; no hint is no contract.** The unit is the declaration: a parameter, a result, a variable, a field. A module has no kind.
+- **P3. Inference cannot be seen.** It decides how a value is held and which code is written for it; never whether a program is accepted, and never a result. What it proves is used without a way back; what
+  it only expects is behind a test, with the general operation beside it (trust-hints.md, 8, says this of a written `Any`; here it is the rule for every name without a hint).
+- **P4. One rule at every border.** A border is a place where a value whose type the compiler does not know meets a hint. What is on the two sides (a module with hints and one without, a loaded module, a host)
+  changes how much the compiler knows, not the rule.
+- **P5. Static where it is known, dynamic where it is not.** The same contract is a compile error or a `TypeError` by what the compiler can see at that place, as trust-hints.md, 1, has it for dynamic code.
+- **P6. An option answers one question, and its kind says what it may do.** *Meaning*: it may change what an accepted program does. *Diagnostics*: it may refuse a program or report on it, and an accepted
+  program is the same with it and without. *Build*, *profile*, *machine*: as source-options.md has them. One spelling for each answer.
+- **P7. A hint is never dropped in silence.** It is checked, or the option that makes hints comments is on, or it is an error that says why it cannot be checked.
+
+## 5. The model
+
+### 5.1 A name with a hint
+
+- The hint is the name's type, in every module, at the prompt and in a module that is loaded.
+- A value given to it: a **compile error** where no type that the value can have fits (what the checker knows, or the solver's closed set: the rule built in `hint_conflicts.ml`); a **test as it runs** where some
+  fit or the set is open, a `TypeError` that names both types; **nothing** where both sides are known.
+- The test is made by the side that holds the unknown value, before the call, so a function with a written signature has one body and no tests of its own (trust-hints.md, 3).
+- A hint that the compiler cannot check (2.1 row 2's "say nothing") is an error that says so and offers `Any` (P7). A bare `list` is `list[Any]`, as CPython and mypy read it; the diagnostics of 5.6 report it.
+
+### 5.2 A name without a hint
+
+- It takes any value. `setting = 80`, then `setting = "eighty"`, runs as in CPython, in every module.
+- Inference runs as today (implicit templates, the solver's sets, variants, Protocols: trust-hints.md, 4) and holds the name as the narrowest form that it can **prove**: one type, a variant, a box. A proof needs every
+  place that writes the name to be seen. A name that code outside the compilation can write (what `register=` names, what a host is given) has an open set by that fact, with no rule about "public" names
+  beside it.
+- What is not proved is never an error. The program is slower there, and `check --show-inferred` and the tag `untyped` say where.
+- A function without hints that nothing calls is compiled, for boxes. The warning `never-called` and its error are gone with the reason for them.
+- `snakehead annotate` writes hints, which are then hints like any other: contracts. There is no record beside the program, and no hint that gives way.
+
+### 5.3 A written `Any`
+
+- `x: Any` is a hint whose contract every value meets. Using it (arithmetic, attributes, calls) does what CPython does, the operation found as it runs. Where it is given to a hinted name it is tested (5.1).
+- "Narrow before use" (SPEC.md 3.2) is no rule of the language any more but a diagnostic (`unchecked-any`, in the group `typed`).
+
+### 5.4 Numbers: an int for a `float`, a bool for an `int`
+
+Today both are converted, which P1 forbids. Three ways, of which the owner chooses (section 9, 2):
+
+| | An int given to `x: float` | By P1 | Cost |
+|---|---|---|---|
+| A | becomes a float, with the warning `cpython-diff` (today) | a listed exception to P1 | none |
+| **B** | **a compile error where it is seen (`write 2.0`), a `TypeError` where not** | holds | stricter than mypy, which takes an int for a `float`; a program that reads `2` from JSON into a `float` has to write `float(v)` |
+| C | stays an int: `float` means `float \| int`, as the typing specification reads it | holds | a `float` is a double only where that is proved; a `list[float]` that is not proved holds two forms |
+
+**B is proposed**: it is the owner's own rule for a value that does not fit a hint, applied to the two cases that were left out of it, and it keeps a hinted `float` a double. With `hints=cpython` the int stays an int, as in C.
+
+### 5.5 Declarations that are not claims
+
+A line with a colon is a **declaration** where CPython itself reads it or where it chooses what is computed, and a **claim** where it only says what the values are. `hints=cpython` (5.7) is about claims alone.
+
+| Declarations: always what they say | Claims: contracts, or comments under `hints=cpython` |
+|---|---|
+| that a dataclass, `NamedTuple` or `TypedDict` has a field of that name; `ClassVar`; `Final` | the type of that field |
+| a host's stubs, a `cdef`, `Annotated[ffi.CData, ...]`: the value is the C side's | the hints of parameters, results, variables and fields of the program's own code |
+| a fixed width (`i32`): it wraps | |
+
+A fixed width is the one **hint that changes a result**, which P2 has no place for: under CPython `x: i32 = 2**31` holds `2**31`. The clean form is a value of a type (`i32(n)`, a class that CPython can run too),
+not a hint. That is a question of [integers.md](integers.md) and is only named here; until it is settled, a module with a fixed width cannot have `hints=cpython` (an error).
+
+### 5.6 Error, or accepted
+
+| | Default | With `hints=cpython` for that module | With `typed` for that module |
+|---|---|---|---|
+| a value that cannot fit a hint, seen when compiling | **compile error** | accepted, CPython's result | compile error |
+| a value that does not fit, found as it runs | **`TypeError`** | accepted | `TypeError` |
+| an int for a `float`, a bool for an `int` | 5.4 (B: as the two rows above) | kept as it is | as default |
+| a name without a hint that holds several types, or none that is proved | accepted | accepted | **error** `[untyped]` |
+| a written `Any` used before it is narrowed | accepted | accepted | **error** `[unchecked-any]` |
+| a bare `list`, an untyped decorator | accepted (`list[Any]`) | accepted | **error** `[untyped]` |
+| a hint that cannot be checked | error | accepted: a comment | error |
+| a function without hints that nothing calls | compiled | compiled | error `[untyped]`, as its parameters have no type |
+| `eval()`, what the language lacks | error | error | error |
+
+The middle column changes what a program does; the last one never does.
+
+### 5.7 `hints=cpython`
+
+- **[Decided]** that there is such an option and that the default is the strict one. **[Proposed]**: its name, and that it is the only one.
+- For a module: its claims are comments. Nothing is refused for them and no `TypeError` comes from them. The compiler may still read them as what a value is *likely* to be (P3: behind a test), so a module whose
+  hints are right loses a test at each use and one whose hints are wrong loses nothing but speed.
+- It is about the hints **written in that module**. A call from such a module of a function in a checked module is checked by that function's hints, as any call is.
+- It takes the place of `ignore-hints` (a module whose hints are wrong), of `open-containers` (a container that a loaded module fills with other values) and of the rule that a loaded module's hints are not read.
+  A program that wants one container open and its other hints kept writes that: `items: list[Any] = []`, or no hint.
+- It is a module's meaning, so in an imported module of the program it counts for that module; `stdlib/` and installed packages keep what they say themselves.
+
+## 6. Borders
+
+One rule (P4, P5): **a value is tested where it enters a hinted place from a place where its type is not known; where both are known when compiling, a misfit is a compile error and no test is made.**
+
+| Border | What is known when compiling | So |
+|---|---|---|
+| hinted and unhinted names of one program (what "typed and dynamic modules" was) | everything; the solver's sets for the unhinted side | compile error where no member of the set fits, a test where some do |
+| a module with `hints=cpython` calling a checked one | the same | the same: the callee's hints bind |
+| a **loaded module**, compiled with the program's interface before it (`vm --module` given the `.snki` of what `register=` names) | the hints of everything the module can reach, and the module's own text | **[Decided]** a misfit is a compile error of the module, "as mypy strict". Its own hints are checked as any module's are (2.1 row 4 goes). The image says which signatures it was checked against, and loading it into a program where they differ is an `ImportError`. Values whose type only the run shows are tested at the program's hints, as now |
+| a loaded module compiled without the interface | its own text | its own hints are checked; everything that crosses is tested as it runs. (Whether this form should exist at all: section 9, 5) |
+| a method of a loaded class that overrides a hinted one of the program | the program's hints | its result is tested where it comes back (as now) |
+| the **host** calling the program by name (`register=`) | the C++ types of the glue | a misfit is an error of the C++ build; a function without hints takes boxes, and is no error (SPEC.md 3.5 asks for hints there today; `typed` still does) |
+| the program calling the host, C by `snakehead.ffi` | the stubs, the `cdef` | declarations (5.5): always checked, under every option |
+
+**Containers** are shared, never copied (P1: a copy is seen by `is` and by a later `append`). **[Decided]** (loading.md, 13): one with a hint refuses a value of another type; one without behaves as CPython's.
+
+- A container **made under a hint** (`xs: list[int] = []`) carries the contract of its items, and every writer is held to it, whichever module it is in: `xs.append("a")` is a compile error or a `TypeError`.
+- A container **made without one** carries none and takes anything. Its items are held as what is proved, and where writers are out of sight as what was seen so far, widened when another value comes (the list
+  kinds of `claude/05-list-kinds`). No module changes its kind for it, and nothing depends on an attempt that failed (2.2 row 3 goes).
+- A container made without a hint that **enters a hinted place** is tested there, item by item, and carries the contract from then on, as today's dicts do. Today's lists are copied and "given back" at the call's
+  end (differences.md), which P1 rules out.
+
+`register=` stays, with one meaning: these names can be reached from outside what is compiled. That inference proves less about them follows from 5.2. `refuse=` is not about types and stays.
+
+## 7. The options, reassembled
+
+### 7.1 What there is afterwards
+
+| Kind (P6) | Options | Said in |
+|---|---|---|
+| **Meaning, of a module** | `hints=checked\|cpython` | the module's comment; the project file; the command line, for the program's own modules |
+| **Meaning, of the program** | `int=big\|native\|64\|32`, `threads=racy` | as today: the main file, and a demand in an imported module |
+| **Diagnostics, of a module** | the groups `typed` and `pedantic`; `TAG-warnings=error\|warn\|off`; `# snakehead: ignore[TAG]` on a line | comment, project file, command line |
+| Build, profile, machine | as [source-options.md](source-options.md) | |
+| Tools | `check --show-inferred`, `check --show-options`, `annotate [--diff\|--check]` | commands |
+
+- **`typed`** is a group of tags as `pedantic` is: `untyped` (a name, a parameter or a result without a proved type; a bare generic; an untyped decorator) and `unchecked-any`. With it a module is what an ordinary
+  module is today, and the program of such modules passes `mypy --strict`. `repl --typed` is this word.
+- `pedantic` keeps `always-raises` and `unused-ignore`, and no longer has the two tags of `typed`: "likely broken" and "fully typed" are two questions.
+- **A module's options in the project file are said one way**: `module("plugins.api", "kit.*", hints="cpython", typed=True, warnings={...})`, in place of a list as the value of `dynamic=`,
+  `open_containers=` and `ignore_hints=`, each with its own reading. On the command line an option of a module is for all modules of the program's own; one module is named in its file or in the project file.
+- Which wins is one rule, as now: command line, comment, project file, default.
+- For the cache of checks (`claude/05-check-cache`): a meaning option is part of the key of a module's code and of its checks; a diagnostics option of its reports alone, since by P6 the code is the same.
+
+### 7.2 Every word of 2.3
+
+| Today | | Why |
+|---|---|---|
+| `dynamic` (comment, `--dynamic[=...]`, `build(dynamic=)`) | **gone** | what it allowed is the rule for every name without a hint (5.2, 5.3); what it did to hints is `hints=cpython` or an error (P7) |
+| "ordinary module" | **becomes `typed`** | a diagnostic group; the default is without it (section 9, 1) |
+| `ignore-hints` | **merged into `hints=cpython`** | the same question; "inferred again, and an error where no type is found" was a way to compare, which `check --show-inferred` does |
+| `open-containers`, `build(open_containers=)` | **gone** | no hint: the rule (section 6). A hint: `hints=cpython`, or `list[Any]` in the source |
+| `--trust-hints` | stays dropped | |
+| `snakehead.hints` | **gone** | a hint that gives way is no hint (P2) |
+| `repl --typed` | **merged into `typed`** | |
+| the hint rules of the prompt and of `vm --module` | **gone** | one rule (5.1) |
+| `int=` | stays | |
+| `no-bigint`, `build(bigint=)` | **gone** | `int=native` |
+| `threads=racy` | stays | not this note's |
+| `pedantic` | stays, without the two tags that go to `typed` | |
+| `no-pedantic`, `no-TAG-warnings` | **gone** | `pedantic=off` (as `build(pedantic=False)`), `TAG-warnings=off` |
+| `TAG-warnings=`, `ignore[TAG]` | stay | |
+| tag `untyped` | stays, for every module, wider (7.1) | |
+| tag `unchecked-any` | stays, in `typed` | |
+| tag `cpython-diff` | stays; with 5.4's B it has no case of types left | |
+| tag `any-container` | **gone** | no module changes its kind |
+| tag `never-called` | **gone** | such a function is compiled (5.2) |
+| `register=`, `refuse=` | stay | |
+| `host_threads`, `host_shares` | stay | not about types |
+| `host_enters` | nothing to decide | it does not exist (2.3) |
+| `--show-inferred`, `annotate` | stay | `annotate` writes no record |
+
+What is left that touches types: `hints=` and `typed`, beside `int=`, the tags and `register=`.
+
+## 8. The owner's lines of today
+
+1. 「cpythonに挙動を合わせる」
+2. 「型ヒントを書いたときはTypeErrorにするのがよさそうだけど、オプションでCPythonと挙動を合わせたい」
+3. 「コンパイルのオプションで制御、デフォルトは引き続き厳しくする」
+4. 「型ヒントがない場合は表面上は公開されるものはAnyとして扱うが、型推論の結果で型付けをしてコンパイルする / 型が合わない値が入っても、型ヒントはないならTypeErrorにはしない」
+5. 「境界をまたいで動的ライブラリを読み込んでいてもAOTのときはmypy strict同様に型が合わなければコンパイル失敗でよいのでは」
+
+They fit the model: 2 and 3 are P2's first half with 5.7; 4 is P2's second half with P3; 5 is P5 at the border of section 6; 1 is P1. Where they contradict one another or what is written, or can be read two ways:
+
+- **a. Line 3 against line 4.** "The default stays strict" holds for hints. For names without hints the default *gets looser*: an ordinary module refuses `setting = "eighty"` today, and by line 4 it runs. If
+  "strict" was meant for those too, the default is `typed`, and line 4 describes what is had by leaving `typed` off.
+- **b. Line 5's "as mypy strict" against line 4.** `mypy --strict` refuses a function without hints and every implicit `Any`; line 4 accepts them. Read here as: where hints are written, a misfit that can be seen is
+  an error, also across a border. A value of an unknown type passes mypy and is tested here as it runs.
+- **c. Lines 4 and 5 against SPEC.md 3.1 and 3.2**, both **[Decided]**: "the baseline is mypy `--strict`: every program the compiler accepts passes", "what inference cannot decide is rejected", "`Any` only where
+  it is written", "narrow before use". With line 4 they describe a module with `typed`, no longer the language.
+- **d. Line 1 against the conversions** of 5.4: they are neither CPython's behaviour nor line 2's `TypeError`. No line of today says which they become.
+- **e. Line 2 against fixed widths** (5.5): `i32` is a hint that CPython's behaviour cannot be matched for by ignoring it. The same holds for `int=64`, which line 1 leaves standing as an option away from CPython.
+- **f. "動的ライブラリ" in line 5** is read as a module loaded while the program runs (loading.md's B). If a module with `# snakehead: dynamic` was meant, the answer is section 6's first row and was already so
+  (trust-hints.md, 1). And "compile failure" is read as that of the module being compiled against the program; the program itself is compiled before any such module exists.
+- **g. "公開されるもの" in line 4.** Read here as no rule of its own: every name without a hint is an `Any` to what the program does, and inference binds none of them. That a name reachable from outside is
+  proved less often is a consequence (5.2). If it was meant that names that are *not* public may be bound by what is inferred (an error or a conversion there), P3 does not hold for them and 2.2 row 1 stays for
+  private names.
+- **h. Line 5 and modules that are shipped apart.** A loaded module is compiled once and loaded by programs of other versions, so the compile error does not replace the tests as it runs; section 6 keeps both
+  and adds the `ImportError` between.
+- **i. Speed is no longer guarded by an error.** Today an ordinary module that compiles has a type for every name. By line 4 a name can become a box and nothing says so unless `untyped` is asked for.
+
+## 9. For the owner to decide
+
+1. **The default for names without hints**: accepted and an `Any` to the eye, in every module (line 4 as read here; `typed` is asked for), or `typed` by default and left off where wanted (8a). Proposed: the first.
+2. **An int for a `float`, a bool for an `int`** under checked hints: A (converted, as today), B (an error or a `TypeError`), C (kept). Proposed: B.
+3. **That SPEC.md 3.1's baseline and 3.2's rules for `Any` become the description of `typed`** and no longer of every program (8c).
+4. **One option, `hints=checked|cpython`, for a module**, with `ignore-hints` and `open-containers` in it, and no way to open containers alone but the source. And its name.
+5. **Loaded modules**: that their own hints are checked as any module's; that `vm --module` is given the program's interface and a misfit is its compile error; whether a module may still be compiled without
+   an interface (8f, 8h).
+6. **`dynamic` goes as a word**, with no alias; a module is marked only for `hints=cpython` or `typed`.
+7. **`snakehead.hints` goes**: what `annotate` writes binds from then on.
+8. **Fixed widths as hints** (5.5): left as a declaration that `hints=cpython` refuses, or moved to values in integers.md.
+9. **A container without a hint that enters a hinted place keeps the contract afterwards** (section 6), in place of the copy.
+
+## 10. What would change in SPEC.md
+
+Not changed by this note. If the above is taken: 3.1 (the baseline, the sentence on inference that rejects), 3.2 (`Any` only where written, narrow before use, dynamic code as a kind of module, "written or
+inferred"), 3.5 (joins that are errors, the record, the function never called), 8.1 items 14 and 38 and the rows of differences.md on bools, ints and lists that cross between typed and dynamic code, the option
+tables of docs/options.md and source-options.md, loading.md 13, trust-hints.md 7.
