@@ -515,6 +515,7 @@ dynamic_percent_huge_width
 dynamic_percent_plain
 dynamic_pickle_pickler
 dynamic_pickle_plain
+dynamic_pickle_plain_sizes
 dynamic_plain_keys
 dynamic_pprint_formats
 dynamic_print_keywords
@@ -619,7 +620,9 @@ dynamic_wraps_names_read
 dynamic_xml_etree
 dynamic_xml_etree_module
 dynamic_xml_etree_parse
+dynamic_xml_written
 dynamic_yield_from
+dynamic_yield_from_iter
 dynamic_yield_from_mixed
 dynamic_zip_pairs
 dynamic_zip_strict
@@ -1468,6 +1471,7 @@ std_mmap
 std_names_by_text
 std_ordered_dict
 std_pathlib
+std_pathlib_children
 std_pickle
 std_pickle_dump
 std_posixpath
@@ -1710,6 +1714,7 @@ vm_dynamic_eq_object
 vm_dynamic_equals_none
 vm_dynamic_except_as_unbound
 vm_dynamic_exception_attributes
+vm_dynamic_exception_class_called
 vm_dynamic_exception_values
 vm_dynamic_exit_code
 vm_dynamic_factories
@@ -1787,6 +1792,7 @@ vm_dynamic_range_ends
 vm_dynamic_range_lists
 vm_dynamic_range_past_memory
 vm_dynamic_recursion_limit
+vm_dynamic_redefined
 vm_dynamic_reflected_concat
 vm_dynamic_same_list
 vm_dynamic_sequences
