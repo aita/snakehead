@@ -404,7 +404,11 @@ let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
 (* (a list of typed tuples as it is, in dynamic code too: the set's or the dict's type says what the list holds) *)
 let as_it_is = "vm:as_it_is"
 let boxed_any (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+let rec holds_list t = match base_ty t with TList _ -> true | TTupleOf e | TOptional e -> holds_list e | TTuple ts -> List.exists holds_list ts | _ -> false
+let rec holds_dict t = match t with TDict _ -> true | TList e | TTupleOf e | TOptional e -> holds_dict e | TTuple ts | TUnion ts -> List.exists holds_dict ts | _ -> false
 let any_box (x : expr) = match base_ty x.ty with
+  (* (a tuple's lists by reference: they stay the lists that they are) *)
+  | TTuple _ | TTupleOf _ when holds_list x.ty && not (holds_dict x.ty) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
   | TList (TTuple _ | TTupleOf _) -> Semantic.Builtin_facts.call (Dyn as_it_is) TAny x.loc [ x ]
   | _ -> boxed_any x
 
@@ -581,6 +585,8 @@ let rec untagged_dict (t : ty) =
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
 let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5
 
+let param_type_ref : (A.loc -> ty -> int) ref = ref (fun _ _ -> 0)
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
@@ -647,6 +653,19 @@ let rec type_index loc (t : ty) : int =
 
 (* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
    where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
+(* ... of what typed code reads out of an Any: a value of a Protocol by its members, as a parameter's *)
+and read_type loc (t : ty) =
+  let rec has t = match base_ty t with TClass c -> is_protocol c | TOptional e | TList e | TTupleOf e -> has e | TTuple ts -> List.exists has ts | _ -> false in
+  let rec go t =
+    if not (has t) then type_index loc t
+    else match base_ty t with
+      | TOptional e -> let i = go e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+      | TList e -> let i = go e in intern !img.types (Printf.sprintf "l%d" i) (fun () -> DList (i, 0))
+      | TTupleOf e -> let i = go e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+      | TTuple ts -> let is = List.map go ts in intern !img.types ("t" ^ String.concat "," (List.map string_of_int is)) (fun () -> DTuple is)
+      | t -> !param_type_ref loc t in
+  go t
+
 and any_of loc (ts : ty list) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
@@ -728,6 +747,7 @@ let rec param_type loc (t : ty) =
   | TIter y | TGen (y, _, _) when steps -> let i = type_index loc y in intern !img.types (Printf.sprintf "g%d" i) (fun () -> DSteps i)
   | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
   | _ -> type_index loc t
+let () = param_type_ref := param_type
 
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
 let shares_lists (t : ty) =
@@ -1906,7 +1926,8 @@ and view_list (e : expr) =
   match base_ty e.ty with
   | TDictView (m, k, v) ->
     let name, elt = match m with VKeys -> "$keys", k | VValues -> "$values", v | VItems -> "$items", TTuple [ k; v ] in
-    Semantic.Builtin_facts.call (DictView name) (TList elt) e.loc [ view_dict e ]
+    if not (live_view e.ty) then { e with ty = TList elt }   (* (of a dict of dynamic code: a list already) *)
+    else Semantic.Builtin_facts.call (DictView name) (TList elt) e.loc [ view_dict e ]
   | _ -> e
 
 (* a live view as a set of dynamic code (its == and set operators: keys and items as sets) *)
@@ -1953,7 +1974,7 @@ and walked_item fc loc mode dty c =
   if is_adict dty then begin
     let k, v = adict_kv dty in
     let elt = match mode with 0 -> k | 1 -> v | _ -> TTuple [ k; v ] in
-    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (type_index loc elt))
+    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (read_type loc elt))
   end
 
 (* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
@@ -2681,7 +2702,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     word fc (id lor (k lsl 8))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -4409,6 +4430,13 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
+  (* (a function of a loaded module takes and gives Anys: refused, as sort()'s: CallValue) *)
+  if (op = "map" || op = "filter") && !Semantic.Front.loads then begin
+    let t = temp loc fc in
+    abc fc "MOV" t (p 0) 0;
+    abx fc "CALLN" t 1;
+    word fc (native "fn.typed")
+  end;
   if op = "each" then (abc fc "DYN" (p 0) (p 0) 1; word fc (List.assoc "iter" dyn_ops));
   let top = here fc in
   (match op, tys with
