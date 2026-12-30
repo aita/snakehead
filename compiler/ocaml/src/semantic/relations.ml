@@ -2295,7 +2295,7 @@ let has_questions (body : stmt list) =
 
 (* The whole program: what each function may change, then each function on its own. A function
    checked once per combination of its constrained types is its instances. *)
-let program ~(text : string -> loc -> string) (p : program) =
+let program ~(texts : (string * (loc -> string)) list) (p : program) =
   Phys.reset indexes;
   Phys.reset nonzeros;
   Phys.reset counts;
@@ -2316,7 +2316,7 @@ let program ~(text : string -> loc -> string) (p : program) =
       if !standard || not (Stdmods.is_std_module m.mod_name) then
       let () = enter_mod m.mod_name in
       left := max_module;
-      let text = text m.source in
+      let text = List.assoc m.mod_name texts in
       let one name params body = if has_questions body then walk ~name ~text ~params body in
       let func name (f : func) =
         if f.extern = None then

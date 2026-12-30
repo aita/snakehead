@@ -2123,7 +2123,9 @@ and stdcall ?result ~params env n f args : block * pe =
           let env, pre, k = if k.k = Const then (env, pre, k) else let env, b, k = spill env "k" key_ty k in (env, pre @ b, k) in
           (* (the OCaml hash of the key, or its text where its type is only known at run time; the text says
              whether two keys are the same, the key itself is what iteration gives back) *)
-          let kt = try key_text loc key_ty k.t with Unsupported _ -> try part_key_text loc key_ty k.t with Unsupported _ -> strf "%s(%s)" (rt "any_key") k.t in
+          (* (a string is its own text: nothing is made to look it up) *)
+          let kt = if class_of key_ty = Bytes then k.t
+            else try key_text loc key_ty k.t with Unsupported _ -> try part_key_text loc key_ty k.t with Unsupported _ -> strf "%s(%s)" (rt "any_key_text") k.t in
           let h = match hasher loc key_ty with
             | Some n -> call ~k:Const n [ k ]
             | None -> call ~k:Const (rt "hash_bytes") [ atom kt ] in

@@ -1833,6 +1833,11 @@ def any_key(x: Any) -> bytes:
     raise InvalidArgument(b"compare: functional value")
 
 
+def any_key_text(x: Any) -> bytes:
+    """... and of a table's key: a string is its own"""
+    return x if isinstance(x, bytes) else any_key(x)
+
+
 def min_of[A](a: A, b: A, cmp: Callable[[A, A], int]) -> A:
     return a if cmp(a, b) <= 0 else b
 
@@ -2324,10 +2329,15 @@ def float_of_string_opt(s: bytes) -> Some[float] | None:
 # -- Hashtbl.hash: OCaml's MurmurHash3 -----------------------------------------
 
 
+def _mul_32(a: int, b: int) -> int:
+    """The low 32 bits of a product of two such: by halves, no part of which is longer than an int of 63 bits"""
+    return ((a >> 16) * b & 0xFFFF) * 0x10000 + (a & 0xFFFF) * b & 0xFFFFFFFF
+
+
 def _hash_mix(h: int, d: int) -> int:
-    d = d * 0xCC9E2D51 & 0xFFFFFFFF
+    d = _mul_32(d, 0xCC9E2D51)
     d = (d << 15 | d >> 17) & 0xFFFFFFFF
-    d = d * 0x1B873593 & 0xFFFFFFFF
+    d = _mul_32(d, 0x1B873593)
     h ^= d
     h = (h << 13 | h >> 19) & 0xFFFFFFFF
     return h * 5 + 0xE6546B64 & 0xFFFFFFFF
@@ -2335,9 +2345,9 @@ def _hash_mix(h: int, d: int) -> int:
 
 def _hash_final(h: int) -> int:
     h ^= h >> 16
-    h = h * 0x85EBCA6B & 0xFFFFFFFF
+    h = _mul_32(h, 0x85EBCA6B)
     h ^= h >> 13
-    h = h * 0xC2B2AE35 & 0xFFFFFFFF
+    h = _mul_32(h, 0xC2B2AE35)
     h ^= h >> 16
     return h & 0x3FFFFFFF
 
@@ -4324,20 +4334,25 @@ def format_asprintf(fmt: bytes, args: list[object]) -> bytes:
 
 
 def int_wrap(n: int) -> int:
+    if -0x4000000000000000 <= n <= 0x3FFFFFFFFFFFFFFF:
+        return n
     n &= (1 << 63) - 1
     return n - (1 << 63) if n >= (1 << 62) else n
 
 
 def int_add(a: int, b: int) -> int:
-    return int_wrap(a + b)
+    r = a + b
+    return r if -0x4000000000000000 <= r <= 0x3FFFFFFFFFFFFFFF else int_wrap(r)
 
 
 def int_sub(a: int, b: int) -> int:
-    return int_wrap(a - b)
+    r = a - b
+    return r if -0x4000000000000000 <= r <= 0x3FFFFFFFFFFFFFFF else int_wrap(r)
 
 
 def int_mul(a: int, b: int) -> int:
-    return int_wrap(a * b)
+    r = a * b
+    return r if -0x4000000000000000 <= r <= 0x3FFFFFFFFFFFFFFF else int_wrap(r)
 
 
 def int_lsl(a: int, n: int) -> int:
