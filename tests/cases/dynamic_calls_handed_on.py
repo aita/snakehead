@@ -105,3 +105,5 @@ def clear(a, b):
 
 
 print(clear(*l), l)
+grown = {"p": 1}
+print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)

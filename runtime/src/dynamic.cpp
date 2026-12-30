@@ -5939,15 +5939,6 @@ bool spread_as_given(std::string_view name, const Any* x, std::size_t n, Any& ou
 {
     if (n == 0)
         return name == "kwargs*";   // (None)
-    // (**kwargs' own dict: its keys are strs. It is read at once too)
-    if (n == 1 && name == "kwargs*1") {
-        bool strs = x[0].type() == &DictObject<str, Any>::descriptor;
-        if (const AnyTable* const t = strs ? nullptr : own_table(x[0]); t != nullptr)
-            strs = names_alone(*t);
-        if (strs)
-            out = x[0];
-        return strs;
-    }
     if (n != 1 || (x[0].type() != &tuple_type && x[0].type() != list_desc()) || name != "args*1")
         return false;
     out = x[0];

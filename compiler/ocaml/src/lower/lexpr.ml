@@ -520,6 +520,14 @@ let number_operation (e : expr) : expr option =
       | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _ when e.ty = TBool -> to_ spec xs
       | _ -> None in
   match e.e with
+  (* (f( **d): d as it is, which the call reads at once; with other keywords after it, which may change d, a dict of its own) *)
+  | Call ((Builtin { bk = Dyn spec; _ } as callee), args, order) when String.ends_with ~suffix:"/*" spec
+      && (match List.rev args with { e = Call (Builtin { bk = Dyn "builtin:kwargs*1"; _ }, [ _ ], _); _ } :: _ -> true | _ -> false) ->
+    let given (x : expr) = match x.e with
+      | Call (Builtin { bk = Dyn "builtin:kwargs*1"; _ }, [ d ], _) ->
+        Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a dict") (CFunc "snakehead::dyn::keywords_of")) TAny x.loc [ d ])
+      | _ -> x in
+    Some { e with e = Call (callee, List.map given args, order) }
   (* (what an Iterable[T] of typed code is given: x's items, copied once) *)
   | Call (Builtin { bk = DynTo ((TList (TFloat | TInt | TStr) as t), _); _ }, [ { e = Call (Builtin { bk = Dyn "builtin:list"; _ }, [ x ], _); _ } ], _) when x.ty = TAny ->
     let name = match t with TList TFloat -> "given_floats" | TList TInt -> "given_ints" | _ -> "given_strs" in
@@ -594,7 +602,6 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "call", "/*", [ _; _; _ ] -> (f "call_spread" xs, TAny)
   | "builtin", "args*1", [ _ ] -> (f "positional_of" xs, TAny)
-  | "builtin", "kwargs*1", [ _ ] -> (f "keywords_of" xs, TAny)
   | "builtin", "list*", [] -> (f "no_arguments" [], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "isinstance_builtin", [ x; C.Call (_, [ C.Call (_, [ C.Id "\"tuple\"" ]) ]) ] -> (f "is_tuple_value" [ x ], TBool)
