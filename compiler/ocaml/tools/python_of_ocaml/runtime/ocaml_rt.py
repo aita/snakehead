@@ -95,6 +95,13 @@ def compare_int(a: int, b: int) -> int:
     return -1 if a < b else 1 if a > b else 0
 
 
+def compare_float(a: float, b: float) -> int:
+    """OCaml's compare: nan is the least, and equal to itself"""
+    if a != a or b != b:
+        return (1 if a == a else 0) - (1 if b == b else 0)
+    return -1 if a < b else 1 if a > b else 0
+
+
 def compare_bool(a: bool, b: bool) -> int:
     return (1 if a else 0) - (1 if b else 0)
 
@@ -403,11 +410,11 @@ def option_to_list[A](o: Some[A] | None) -> Cons[A] | Nil:
     return Cons(o.v, NIL) if o is not None else NIL
 
 
-def option_is_some(o: Some[Any] | None) -> bool:
+def option_is_some[A](o: Some[A] | None) -> bool:
     return o is not None
 
 
-def option_is_none(o: Some[Any] | None) -> bool:
+def option_is_none[A](o: Some[A] | None) -> bool:
     return o is None
 
 

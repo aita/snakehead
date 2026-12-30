@@ -26,7 +26,7 @@ let type_decl m (d : type_declaration) : block =
   | _ when again i.decl <> None -> []
   | Record (c, _), Type_record (ls, _) ->
     class_ c names (List.for_all (fun (l : T.label_declaration) -> l.ld_mutable = Immutable) ls)
-      (List.concat_map (fun (l : T.label_declaration) -> [ At (line_of l.ld_loc); L (python_name (Ident.name l.ld_id) ^ ": " ^ ty l.ld_type) ]) ls)
+      (List.concat_map (fun (l : T.label_declaration) -> [ At (line_of l.ld_loc); L (field (Ident.name l.ld_id) ^ ": " ^ ty l.ld_type) ]) ls)
   | Enum (c, cs), _ -> [ B (strf "class %s(%s):" c (std "Enum"), List.mapi (fun i (_, n) -> L (strf "%s = %d" n i)) cs) ]
   | Union cs, Type_variant (ds, _) ->
     List.concat (List.map2 (fun (_, c) (d : T.constructor_declaration) ->
@@ -74,7 +74,7 @@ let rec module_ ?names m : string =
   Hashtbl.reset module_aliases;
   Option.iter (import_names m) names;
   if names = None then Mono.run m.str;
-  let str = Inline.run m.str in
+  let str = Inline.run (Inline.specialize m.str) in
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;

@@ -70,6 +70,9 @@ let dirs : (string * string) list ref = ref []       (* the library, its directo
 let units : (string, string * string) Hashtbl.t = Hashtbl.create 64      (* Ast -> syntax, path *)
 let wrappers : (string, unit) Hashtbl.t = Hashtbl.create 8
 
+(* A field's name: not a module's, which the class's hints name (ast: ast.Module_) *)
+let field n = let p = python_name n in if Hashtbl.mem units (String.capitalize_ascii p) then p ^ "_" else p
+
 let after_wrapper s =
   let n = String.length s in
   let rec go i = if i + 2 >= n then None else if s.[i] = '_' && s.[i + 1] = '_' then Some i else go (i + 1) in
@@ -158,7 +161,7 @@ let rec load mname : modinfo =
       let decl = d.typ_type in
       let kind = match decl.type_kind, decl.type_manifest with
         | T.Type_record (ls, _), _ ->
-          Record (fresh (class_name d.typ_name.txt), List.map (fun (l : T.label_declaration) -> let n = Ident.name l.ld_id in (n, python_name n)) ls)
+          Record (fresh (class_name d.typ_name.txt), List.map (fun (l : T.label_declaration) -> let n = Ident.name l.ld_id in (n, field n)) ls)
         | Type_variant (cs, _), _ when List.for_all (fun (c : T.constructor_declaration) -> tuple_args c.cd_args = []) cs ->
           Enum (fresh (class_name d.typ_name.txt), List.map (fun (c : T.constructor_declaration) -> let n = Ident.name c.cd_id in (n, python_name n)) cs)
         | Type_variant (cs, _), _ ->
@@ -167,7 +170,7 @@ let rec load mname : modinfo =
               let cls = fresh (class_name n) in
               let fields = match c.cd_args with
                 | T.Cstr_tuple l -> List.mapi (fun i _ -> strf "a%d" i) l
-                | Cstr_record ls -> List.map (fun (l : T.label_declaration) -> python_name (Ident.name l.ld_id)) ls in
+                | Cstr_record ls -> List.map (fun (l : T.label_declaration) -> field (Ident.name l.ld_id)) ls in
               (n, { cls; singleton = (if fields = [] then Some (fresh (cls ^ "_")) else None); fields })) cs)
         | _, Some t -> Alias t
         | _ -> Abstract in

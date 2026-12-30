@@ -160,7 +160,7 @@ let rec ty t : string = match T.get_desc t with
         | ("elt" | "key"), _ -> elt ()
         | _, FSet -> generic "list" [ elt () ]
         | _, FMap -> (match args with [ v ] -> generic "list" [ generic "tuple" [ elt (); ty_arg v ] ] | _ -> "list")
-        | _, FHt -> (match args with _ :: [ v ] -> generic (rt "Ht") [ elt (); ty_arg v ] | _ -> generic (rt "Ht") [ elt (); "object" ]))
+        | _, FHt -> (match List.rev args with v :: _ -> generic (rt "Ht") [ elt (); ty_arg v ] | [] -> generic (rt "Ht") [ elt (); "object" ]))
      | User (_, n, _) -> n
      | Other n -> builtin n args)
   | _ -> "object"
@@ -481,6 +481,7 @@ let registered key prefix build =
 
 let rec comparer loc t : string =
   match class_of t with
+  | Number when fst (head t) = "float" -> rt "compare_float"
   | Number -> rt "compare_int" | Bytes -> rt "compare_bytes" | Bool -> rt "compare_bool"
   | Unknown -> unsupported loc "compare of values of any type"
   | Pointer ->
@@ -633,7 +634,7 @@ let rec held_by_value seen t =
 
 (* OCaml's ( == ) of a union's values: Python's `is` is between two objects of one class. A constructor held by value is
    compared by it: what the compiler asks == of is whether anything changed *)
-let same_object t : string option =
+let rec same_object t : string option =
   let text = ty t in
   let parts = match desc t with
     | T.Tconstr (p, args, _) when fst (head t) <> "option" ->
@@ -646,6 +647,16 @@ let same_object t : string option =
        | Other "list" -> [ (rt "Cons", "a is b"); (rt "Nil", "True") ]
        | _ -> [])
     | _ -> [] in
+  match desc t with
+  (* (a tuple is a value: its items are asked) *)
+  | T.Ttuple l when List.for_all (fun t -> class_of t <> Unknown) l ->
+    let of_item i t = let a = strf "a[%d]" i and b = strf "b[%d]" i in
+      match same_object t with
+      | Some f -> strf "%s(%s, %s)" f a b
+      | None -> strf "%s %s %s" a (if class_of t = Pointer && not (held_by_value [] t) then "is" else "==") b in
+    Some (registered ("same " ^ text) "same" (fun n ->
+        [ B (strf "def %s(a: %s, b: %s) -> bool:" n text text, [ L ("return " ^ String.concat " and " (List.mapi of_item l)) ]) ]))
+  | _ ->
   if parts = [] then None
   else
     Some (registered ("same " ^ text) "same" (fun n ->
@@ -900,7 +911,7 @@ let record_of loc t = match desc t with
        (match type_of_path p with User (m, _, { kind = Record (c, ls); _ }) -> (qualify m c, ls) | _ -> unsupported loc "a record of another kind"))
   | _ -> unsupported loc "a record of another kind"
 
-let field_name _loc (l : T.label_description) = if l.lbl_name = "contents" && List.mem (fst (head l.lbl_res)) [ "ref"; "Stdlib.ref" ] then "v" else python_name l.lbl_name
+let field_name _loc (l : T.label_description) = if l.lbl_name = "contents" && List.mem (fst (head l.lbl_res)) [ "ref"; "Stdlib.ref" ] then "v" else field l.lbl_name
 
 let is_ref_type t = List.mem (fst (head t)) [ "ref"; "Stdlib.ref" ]
 
@@ -1274,6 +1285,9 @@ and bindings env r vbs body : env * block =
     let env, names = List.fold_left (fun (env, l) vb -> match vb.vb_pat.pat_desc with
         | Tpat_var (id, _, _) -> let env, n = bind env id "def" in (env, l @ [ (id, n) ])
         | _ -> unsupported vb.vb_loc "let rec of a pattern") (env, []) vbs in
+    (fun (env, b) -> if List.length vbs < 2 || env.f.parent = None || List.exists (fun vb -> staged_function vb.vb_expr <> None) vbs then (env, b) else
+        let l = List.map snd names and group = fresh_temp env "group" "def" in
+        (enter env group, [ B (String.concat "\004" [ "\003"; group; String.concat ", " l; String.concat ", " (List.map (fun vb -> ty vb.vb_pat.pat_type) vbs) ], b) ])) @@
     (env, List.concat (List.map2 (fun vb (id, n) -> [ At (line_of vb.vb_loc) ] @ define ~named:true env n (Some id) vb.vb_expr vb.vb_pat.pat_type) vbs names))
   | Nonrecursive, _ ->
     let inner = { env with tail = None } in
@@ -1877,6 +1891,7 @@ and stdcall ?result ~params env n f args : block * pe =
      | Bytes -> two (fun a b -> call ~k:Const (rt "compare_bytes") [ a; b ])
      | _ -> let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const c [ a; b ]))
   | ("min" | "max"), _ when first_type () = Number -> two (fun a b -> call ~k:Const n [ a; b ])
+  | ("Option.is_some" | "Option.is_none"), [ { exp_desc = Texp_construct (_, { cstr_name = "None"; _ }, _); _ } ] -> ([], atom (if n = "Option.is_none" then "True" else "False"))
   | ("min" | "max"), _ when first_type () = Bytes || first_type () = Pointer ->
     let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const (rt (n ^ "_of")) [ a; b; atom c ])
   | "!", [ r ] ->
@@ -2101,7 +2116,11 @@ and value_construct env e (c : T.constructor_description) args : block * pe =
        let args = match args with [ { exp_desc = Texp_record { fields; extended_expression = None; _ }; _ } ] when c.cstr_inlined <> None ->
          Array.to_list fields |> List.map (fun (_, d) -> match d with Overridden (_, e) -> e | Kept _ -> assert false) | l -> l in
        let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in
-       (pre, call ~k:Const (fst (ctor_ref loc c)) vs)
+       let cls = match snd (head e.exp_type), args with
+         | [ t; _ ], [ a ] when c.cstr_name = "Ok" && narrow a -> generic (rt "Ok") [ ty_arg t ]
+         | [ _; t ], [ a ] when c.cstr_name = "Error" && narrow a -> generic (rt "Error") [ ty_arg t ]
+         | _ -> fst (ctor_ref loc c) in
+       (pre, call ~k:Const cls vs)
 
 (* a record's value, over the fields given and (`{ r with .. }`) the record it starts from *)
 and value_record env e fields extended : block * pe =
@@ -2371,6 +2390,12 @@ and handlers env d cs : block =
       end) @ handlers env d later
 
 and cases_ ?otherwise env d loc (s : pe) (cs : (pattern * expression option * expression) list) partial : block =
+  (* (a name in two tuples of an or-pattern has a type of its own in each to Snakehead: two cases, where the body is small) *)
+  let few e = let n = ref 0 in iter_exprs (fun _ -> incr n; true) e; !n <= 100 in
+  let rec apart ((p : pattern), g, e) = match p.pat_desc with
+    | Tpat_or (({ pat_desc = Tpat_tuple _ | Tpat_or _; _ } as a), ({ pat_desc = Tpat_tuple _ | Tpat_or _; _ } as b), _) when pat_bound_idents p <> [] && few e -> apart (a, g, e) @ apart (b, g, e)
+    | _ -> [ (p, g, e) ] in
+  let cs = List.concat_map apart cs in
   let bool_match = List.for_all (fun ((p : pattern), g, _) -> g = None && match p.pat_desc with Tpat_construct (_, { cstr_name = "true" | "false"; _ }, _, _) | Tpat_any -> true | _ -> false) cs in
   match cs with
   | [ (p, None, e) ] when irrefutable p && (match p.pat_desc with Tpat_or _ -> false | _ -> true) ->
@@ -2480,7 +2505,7 @@ and pattern env guards (p : pattern) : string =
        if single = Some cls then cls
        else match l with
          | [ { pat_desc = Tpat_record (fs, _); _ } ] when c.cstr_inlined <> None ->
-           cls ^ "(" ^ String.concat ", " (List.filter_map (fun (_, (l : T.label_description), (q : pattern)) -> if q.pat_desc = Tpat_any then None else Some (python_name l.lbl_name ^ "=" ^ sub q)) fs) ^ ")"
+           cls ^ "(" ^ String.concat ", " (List.filter_map (fun (_, (l : T.label_description), (q : pattern)) -> if q.pat_desc = Tpat_any then None else Some (field l.lbl_name ^ "=" ^ sub q)) fs) ^ ")"
          (* an inline record bound whole (`FTry t`, t.exc) is no positional argument: it is the object *)
          | [ q ] when c.cstr_inlined <> None ->
            let s = sub q in

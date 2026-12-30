@@ -148,6 +148,39 @@ let expand e = match e.exp_desc with
      | None -> None)
   | _ -> None
 
+(* A function of any type inside another, used with several types: one of each, for Python's subset has no generic
+   function there (with one type alone, Mono gives it that) *)
+let specialize (str : structure) : structure =
+  let depth = ref 0 in
+  let split e = match e.exp_desc with
+    | Texp_let (r, [ ({ vb_pat = { pat_desc = Tpat_var (id, s, u); _ } as p; vb_expr = { exp_desc = Texp_function _; _ } as f; _ } as vb) ], rest) when !depth > 0 ->
+      let uses = ref [] and whole = ref true in
+      Trans.iter_exprs (fun e -> (if is id e then begin
+          let l = ref [] in
+          Mono.matches l p.pat_type e.exp_type;
+          if List.exists (fun (_, t) -> Trans.tvars t [] <> []) !l then whole := false;
+          let key = String.concat ", " (List.map (fun (_, t) -> Trans.ty t) (List.sort (fun (a, _) (b, _) -> compare (Types.get_id a) (Types.get_id b)) !l)) in
+          if !l <> [] && not (List.mem_assoc key !uses) then uses := (key, (!l, Ident.create_local (Ident.name id))) :: !uses
+        end); true) rest;
+      if not !whole || List.length !uses < 2 then e
+      else begin
+        let of_use e =
+          let l = ref [] in
+          Mono.matches l p.pat_type e.exp_type;
+          String.concat ", " (List.map (fun (_, t) -> Trans.ty t) (List.sort (fun (a, _) (b, _) -> compare (Types.get_id a) (Types.get_id b)) !l)) in
+        let named i e = match e.exp_desc with Texp_ident (_, l, d) -> { e with exp_desc = Texp_ident (Path.Pident i, l, d) } | _ -> e in
+        let rest = replace (fun e -> if is id e then Option.map (fun (_, i) -> named i e) (List.assoc_opt (of_use e) !uses) else None) rest in
+        List.fold_left (fun rest (_, (types, i)) ->
+            let _, f = copy ~types [] f in
+            let f = replace (fun e -> if is id e then Some (named i e) else None) f in
+            let p = { p with pat_desc = Tpat_var (i, s, u); pat_type = f.exp_type } in
+            { e with exp_desc = Texp_let (r, [ { vb with vb_pat = p; vb_expr = f } ], rest) }) rest !uses
+      end
+    | _ -> e in
+  let expr self e = let e = split e in incr depth; let e = Tast_mapper.default.expr self e in decr depth; e in
+  let m = { Tast_mapper.default with expr } in
+  m.structure m str
+
 let run (str : structure) : structure =
   let expr self e =
     let e = Tast_mapper.default.expr self e in

@@ -106,7 +106,8 @@ let print buf (comments : (int * string list) list ref) (b : block) =
       List.iter (fun s -> add ("    " ^ s ^ ",")) (Str_find.split_top inside);
       add (String.sub h stop (String.length h - stop))
     end in
-  let rec go ind b =
+  (* [top]: the statements are a function's own, or the module's, in no block *)
+  let rec go ?(top = true) ind b =
     let pad = String.make (4 * ind) ' ' in
     let text s =
       let s, chars = split_marks s in
@@ -125,6 +126,16 @@ let print buf (comments : (int * string list) list ref) (b : block) =
           text (h ^ "["); List.iter (fun x -> text ("    " ^ x ^ ",")) l; text ("]" ^ t)
         | L s -> text s
         | B (h, body) when String.starts_with ~prefix:"def " h && String.length pad + String.length h > 120 -> wrapped pad h; go (ind + 1) body
+        (* functions that call each other: where a block holds them, Snakehead takes them in a function of their own alone *)
+        | B (h, body) when h <> "" && h.[0] = '\003' ->
+          if top then go ind body
+          else begin
+            match String.split_on_char '\004' h with
+            | [ _; group; names; types ] ->
+              go ~top:false ind [ B (Printf.sprintf "def %s() -> tuple[%s]:" group types, body @ [ L (Printf.sprintf "return (%s)" names) ]); L (Printf.sprintf "%s = %s()" names group) ]
+            | _ -> assert false
+          end
+        | B (h, body) when not (String.starts_with ~prefix:"def " h) -> text h; go ~top:false (ind + 1) (if nothing body then body @ [ L "pass" ] else body)
         | B (h, body) -> text h; go (ind + 1) (if nothing body then body @ [ L "pass" ] else body)) b in
   go 0 b
 
