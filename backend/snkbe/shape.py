@@ -9,9 +9,9 @@ its first functions.
 from __future__ import annotations
 
 from snkbe.ir import Generic, Inst, Module, Operand, Sig, Value
-from snkbe.layout import DataLayout, Layout, show_layout
+from snkbe.layout import Array, DataLayout, Named, show_layout
 from snkbe.machine import Machine, Scalar, Undefined
-from snkbe.table import Effect, InstDef, Op, Table, effects_of
+from snkbe.table import Effect, InstDef, Op, Table, effects_of, layout_of
 from snkbe.ty import CODE, DATA, F32, F64, FNPTR, I8, I16, I32, I64, PTR, Type, core_type, is_float, is_int, show_type
 
 # what `kind` is: the instructions that some pass or back end has a rule for
@@ -39,13 +39,14 @@ COMMON = [I8, I16, I32, I64, F32, F64, PTR, FNPTR]
 
 
 class Shape:
-    def __init__(self, number: int, inst: Inst, args: list[int], results: list[int], keep: bool, d: InstDef) -> None:
+    def __init__(self, number: int, inst: Inst, args: list[int], results: list[int], keep: bool, d: InstDef, plan: list[int]) -> None:
         self.number = number
         self.inst = inst  # one of them, whose operands have the types and nothing else
         self.args = args  # types' numbers
         self.results = results
         self.keep = keep or d.effect == Effect.END  # it does more than give its results
         self.op: Op | None = d.op
+        self.plan = plan  # `addr`: the bytes that its path adds, and by index operand, how many one is
         self.kind = KINDS.index(inst.op) if inst.op in KINDS else OTHER
         self.bits = inst.type.bits if inst.type is not None else 0
         self.pred = PREDS.index(inst.pred) if inst.pred in PREDS else FLOAT_PREDS.get(inst.pred, 0)
@@ -100,12 +101,13 @@ class Shapes:
         """`module`: where what it calls is declared."""
         effects = effects_of(self.table, module, inst)
         keep = bool(effects.writes or effects.flags)
+        plan = [] if inst.layout is None or inst.op != "addr" else plan_of(inst, module)
         parts = [
             inst.op, "" if inst.type is None else show_type(inst.type), inst.pred, str(inst.align), inst.callee, "k" if keep else "",
             sig_text(inst.sig), "" if inst.layout is None else show_layout(inst.layout), ".".join(inst.path),
             " ".join([str(n) for n in inst.cases]), " ".join([show_type(g) if isinstance(g, Type) else str(g) for g in inst.generics]),
             " ".join([k + ":" + inst.settings[k] for k in inst.settings]), " ".join([str(n) for n in args]),
-            " ".join([str(n) for n in results]),
+            " ".join([str(n) for n in results]), " ".join([str(n) for n in plan]),
         ]  # fmt: skip
         key = "|".join(parts)
         if key in self.ids:
@@ -119,7 +121,7 @@ class Shapes:
         )  # fmt: skip
         n = len(self.all)
         self.ids[key] = n
-        self.all.append(Shape(n, like, args, results, keep, self.table.get(inst.op)))
+        self.all.append(Shape(n, like, args, results, keep, self.table.get(inst.op), plan))
         return n
 
     def like(self, s: int, op: str) -> int:
@@ -135,6 +137,24 @@ class Shapes:
             return meaning(self.machine, s.inst, args)
         except Undefined:
             return []
+
+
+def plan_of(inst: Inst, module: Module) -> list[int]:
+    layouts = module.layouts()
+    at = layout_of(inst)
+    offset = 0
+    sizes: list[int] = []
+    for step in inst.path:
+        if step:
+            assert isinstance(at, Named)
+            layouts.place(at)
+            offset += layouts.placed[at.name].offsets[step]
+            at = layouts.field(at, step).layout
+            continue
+        assert isinstance(at, Array)
+        at = at.element
+        sizes.append(layouts.place(at).size)
+    return [offset, *sizes]
 
 
 def sig_text(sig: Sig | None) -> str:
