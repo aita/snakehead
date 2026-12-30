@@ -24,7 +24,7 @@ f 97 105 31 show
 108 36 def main():
 121 37 a = {1: 2, "x": 3}
 139 38 b = {3: 4, 1: 5}
-143 39 print(a | b, b | a, a, b, a | a)
+141 39 print(a | b, b | a, a, b, a | a)
 148 40 try:
 150 41 print(a | 3)
 l 149 152
@@ -50,17 +50,17 @@ l 223 228
 l 229 233
 235 61 s = {K(1), K(5), K(9)}
 244 62 t = {K(9), K(2), K(1)}
-259 63 show("isdisjoint", s.isdisjoint(t))
-262 64 show("s == s", s == s)
-265 65 show("s != s", s != s)
-268 66 print({P(i, i) for i in range(9)})
-f 109 278 36 main
-281 0 
-287 28 LOG = []
-289 69 main()
-f 282 290 1 <module>
-294 0 
-g 368
-g 372
-g 375
-g 378
+260 63 show("isdisjoint", s.isdisjoint(t))
+263 64 show("s == s", s == s)
+266 65 show("s != s", s != s)
+269 66 print({P(i, i) for i in range(9)})
+f 109 279 36 main
+282 0 
+288 28 LOG = []
+290 69 main()
+f 283 291 1 <module>
+295 0 
+g 369
+g 373
+g 376
+g 379

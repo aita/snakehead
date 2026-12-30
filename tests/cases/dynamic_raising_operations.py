@@ -77,5 +77,6 @@ def d6(x):
     y = 5
     y = x if y > 3 and x else 0
     return y
-for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
+# (by their names: the types that they take are not known then, and what they do is done on Anys)
+for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)

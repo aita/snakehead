@@ -207,7 +207,7 @@ struct Countdown_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> 
 };
 
 // L10: def noise():
-SNK_SMALL std::variant<Int, str> noise();
+SNK_SMALL str noise();
 
 // L38: def colours():
 void colours();

@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_raising_operations;
@@ -24,6 +23,41 @@ using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 }  // namespace snk::dynamic_raising_operations
 
 export namespace snk::dynamic_raising_operations {
+
+void t(Any name, Any g, tuple_of<Any> _dyn_a);
+Any a1(Any x);
+Any a2(Any x);
+Any a3(Any x, Any y);
+Any a4(Any x, Any y);
+Any a5(Any x);
+Any a6(Any x);
+void a7(Any x);
+Any a8(Any x);
+Any a9(Any x);
+void b1(Any x);
+void b2(Any x, Any y);
+void b3(Any x, Any y);
+void b4(Any x);
+Any b5(Any x);
+Any b6(Any x);
+Any b7(Any x);
+Any b8(Any x);
+void b9(Any x);
+Any c1(Any x);
+Any c2(Any x);
+Any c3(Any x);
+Any c4(Any x);
+Any c5(Any x);
+Any c6(Any x);
+Any c7(Any x);
+Any c8(Any x);
+Any c9(Any x);
+Any d1(Any x);
+void d2(Any x, Any y);
+Any d3(Any x);
+Any d4(Any x);
+void d5(Any x);
+Any d6(Any x);
 
 // L3: class B:
 struct B : Object {
@@ -79,10 +113,20 @@ inline std::uint64_t hash_key(B* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(B* a, B* b) { return py::py_eq(a, b); }
 
 inline B* b{};
-inline Any n{};
-inline Any g{};
+inline str n{};
 inline bool snk_h_set_n{};
-inline bool snk_h_set_g{};
+
+}  // namespace snk::dynamic_raising_operations
+
+namespace snk::dynamic_raising_operations {
+
+// L81: for n in ["a3", "a4", "b2", "b3", "d2"]:
+Any _dyn_global(Any name, Any other = Any(), Any has_other = py::box(false),
+        Any there = py::box(false));
+
+}  // namespace snk::dynamic_raising_operations
+
+export namespace snk::dynamic_raising_operations {
 
 // L18: def t(name, g, *a):
 void t(Any name, Any g, tuple_of<Any> _dyn_a);
@@ -191,7 +235,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, b);
     py::trace(tracer, n);
-    py::trace(tracer, g);
 }
 
 // dynamic_raising_operations.py's top, which the initialisation runs.

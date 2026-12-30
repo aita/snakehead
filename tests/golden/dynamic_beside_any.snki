@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dynamic_beside_any (dynamic_beside_any.py)
 imports heapq random _dyn_heapq _dyn_random _enum
-def noise() -> int | str: may raise ValueError, RecursionError; may allocate
+def noise() -> str: may raise ValueError, RecursionError; may allocate
 class Colour(_enum.Enum): heap
   def twice() -> int: may raise AttributeError, TypeError; may allocate
 class Mixed(_enum.Enum): heap
@@ -36,4 +36,4 @@ def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueErro
 def Countdown___iter__(self: Countdown) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
-cpp-interface 0df24a59bfbf3f10af83aa612ed22245
+cpp-interface 293f22b2f1a49d3fd472a1293caa10da

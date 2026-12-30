@@ -90,16 +90,16 @@ l 259 262
 280 106 print("%s %r" % (x, x), max([1, 2]), sorted([str(x)]))
 f 147 289 69 poly
 292 59 print(f(1), f(0))
-304 60 r = f(2)
-306 61 print(r + 1)
-310 62 print(use(1), use("abc"))
-314 63 print(reuse())
-317 64 print(show(1), show("ab"), show(None))
-330 65 print(conf("size") * 2, conf("ratio") + 1, conf("on"), conf("q") + "y", conf("on") + 1)
-346 66 print(len(mix()))
-350 110 poly(f(3))
-351 111 poly(f(-1))
-352 112 g = [1, "a", 2.5, None]
-358 113 print(g)
-f 293 359 1 <module>
-363 59 print(f(1), f(0))
+303 60 r = f(2)
+305 61 print(r + 1)
+309 62 print(use(1), use("abc"))
+313 63 print(reuse())
+316 64 print(show(1), show("ab"), show(None))
+329 65 print(conf("size") * 2, conf("ratio") + 1, conf("on"), conf("q") + "y", conf("on") + 1)
+345 66 print(len(mix()))
+349 110 poly(f(3))
+350 111 poly(f(-1))
+351 112 g = [1, "a", 2.5, None]
+357 113 print(g)
+f 293 358 1 <module>
+362 59 print(f(1), f(0))

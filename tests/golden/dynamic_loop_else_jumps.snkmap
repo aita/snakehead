@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file dynamic_loop_else_jumps.cppm dynamic_loop_else_jumps.py
+file dynamic_loop_else_jumps.impl.cpp dynamic_loop_else_jumps.py
+32 7 def next_round(i):
+36 8 out = []
+40 9 y = 2.5
+41 10 for _ in range(3):
+45 11 i += 1
+46 12 for _ in range(1):
+52 13 i += 1
+53 14 if i % 3 == 0:
+54 15 break
+58 16 out.append(repr(y))
+61 12 for _ in range(1):
+62 18 if i % 4 == 0:
+63 12 for _ in range(1):
+64 19 continue
+66 20 if (i + 0) % 2 == 0:
+67 21 y = [i]
+70 12 for _ in range(1):
+75 13 i += 1
+76 14 if i % 3 == 0:
+97 15 break
+101 16 out.append(repr(y))
+104 12 for _ in range(1):
+105 18 if i % 4 == 0:
+126 19 continue
+128 20 if (i + 0) % 2 == 0:
+154 21 y = [i]
+158 22 y = {"k": i}
+163 23 return out, i
+f 33 166 7 next_round
+169 26 def ends_it(i, k):
+176 27 total = 0
+198 28 while total < 1000:
+202 29 n = 0
+203 30 while n < 4:
+205 31 n += 1
+207 32 total += i * k + n
+212 33 i = (i * 3 + 1) % 17
+222 34 if total % 7 == 0:
+230 35 break
+234 30 while n < 4:
+235 37 total += 1
+238 38 if (total + i) % 5 == 0:
+248 39 break
+253 40 if i % 2 == 0:
+260 41 k += 1
+261 42 continue
+264 43 k += 2
+266 44 return total, i, k
+f 171 267 26 ends_it
+270 47 def finds(limit):
+274 48 found = []
+275 49 last = 0
+286 50 for a in range(2, limit):
+298 51 for b in range(2, a):
+303 52 last = a * b - b * 2 + a % b
+304 51 for b in range(2, a):
+305 53 if a % b == 0 and b * b <= a * 2:
+306 54 break
+319 51 for b in range(2, a):
+331 52 last = a * b - b * 2 + a % b
+333 53 if a % b == 0 and b * b <= a * 2:
+334 54 break
+340 51 for b in range(2, a):
+341 56 found.append((a, last))
+342 57 last = -1
+343 58 continue
+345 59 last += 1
+349 60 return found, last
+f 271 350 47 finds
+353 63 for start in range(5):
+373 64 print(next_round(start), ends_it(start, 2.5), ends_it(start, 1), finds(start * 4))
+398 65 print(next_round(True), ends_it(2.0, 3))
+f 354 405 1 <module>
+409 63 for start in range(5):

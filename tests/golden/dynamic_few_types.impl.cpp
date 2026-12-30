@@ -45,14 +45,14 @@ SNK_SMALL Int use(std::variant<Int, str> x)
 }
 
 // L18: def reuse():
-SNK_SMALL std::variant<Int, str> reuse()
+SNK_SMALL str reuse()
 {
-    SNK_DEF("reuse", 18, std::variant<Int, str>);
+    SNK_DEF("reuse", 18, str);
 
     std::variant<Int, str> q = std::variant<Int, str>{std::in_place_index<0>, 1};  SNK_ROOTS(q);
     py::print(dynamic_few_types::union_text_(q));  SNK_CHECK_GC(20);
     q = std::variant<Int, str>{std::in_place_index<1>, "a"};  SNK_KEEP(q);
-    return q;
+    return *std::get_if<1>(&q);
 }
 
 // L30: def show(x):
@@ -292,8 +292,7 @@ void poly(std::variant<Int, str> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) reuse_1,
-            (std::variant<Int, str, std::monostate>) show_1,
+    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str, std::monostate>) show_1,
             (std::variant<Int, str, std::monostate>) show_2,
             (std::variant<Int, str, std::monostate>) show_3, (Any) conf_1, (Any) held65,
             (Any) conf_2, (Any) held65_2, (Any) held65_3, (Any) conf_3, (Any) held65_4,
@@ -311,8 +310,8 @@ void snk_h_top()
             dynamic_few_types::use(std::variant<Int, str>{std::in_place_index<1>, "abc"}));
             SNK_CHECK_GC(62);
     // L63: print(reuse())
-    std::variant<Int, str> reuse_1 = dynamic_few_types::reuse();  SNK_KEEP(reuse_1); SNK_CHECK(63);
-    py::print(dynamic_few_types::union_text_(reuse_1));  SNK_DROP(reuse_1); SNK_CHECK_GC(63);
+    str reuse_1 = dynamic_few_types::reuse();  SNK_CHECK(63);
+    py::print(reuse_1);  SNK_CHECK_GC(63);
     // L64: print(show(1), show("ab"), show(None))
     std::variant<Int, str, std::monostate> show_1 =
             dynamic_few_types::show(std::variant<Int, str, std::monostate>{std::in_place_index<0>,

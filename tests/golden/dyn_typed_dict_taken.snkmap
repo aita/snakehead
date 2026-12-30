@@ -2,7 +2,8 @@ snakehead-sourcemap 1
 file dyn_typed_dict_taken.cppm dyn_typed_dict_taken.py
 0 137 main()
 58 8 class Names:
-120 132 walk = iter(u)
+121 105 steps = iter(e)
+128 132 walk = iter(u)
 file dyn_typed_dict_taken.impl.cpp dyn_typed_dict_taken.py
 0 137 main()
 34 9 def __init__(self, names: dict[str, int], tags: set[int]) -> None:
@@ -64,61 +65,63 @@ l 261 271
 l 272 276
 277 79 try:
 f 252 278 78 failed
-280 132 walk = iter(u)
-f 281 287 132 <lambda>
-290 85 def main():
-313 86 d = {"a": 1, "b": 2}
-317 87 print(total(d), d, total({"x": 5}), total({}), total(dict(q=3)))
-334 88 print(mean({"a": 1.5, "b": 2.5}), mean({"a": 1, "b": 2.0}), longest({"a": [1, 2], "b": []}), corner({(0, 0): "o"}), depth({"a": {"b": 1}, "c": {}}), maybe(None), maybe(d), frozen(frozenset({1, 2})))
-351 89 d["c"] = 3   # (it was only read)
-353 90 print(d, total(d))
-355 92 s = {33, 1, 9, 17, 65}
-357 93 print(order(s), list(s), order(s) == str(s))
-365 94 s.discard(9)
-366 95 s.discard(1)
-367 96 s.add(41)
-369 97 print(order(s), list(s), order(s) == str(s), order(set()))
-379 98 t = set("snakehead") | {"zz", "y"}
-382 99 print(order_strs(t) == str(t))
-384 101 e = {"a": 1, "x": 0, "b": 2}
-387 102 same = e
-388 103 keys = e.keys()
-389 104 del e["x"]
-390 105 steps = iter(e)
-391 106 first = next(steps)
-393 107 fill(e, 2)
-400 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
-411 109 try:
-412 110 next(steps)
-l 412 413
-415 112 print(x)
-l 414 417
-419 113 drop(e, "a")
-426 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-g 433
-434 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-456 115 grow(s, 3)
-457 116 print(sorted(s), len(s), 14 in s)
-458 118 g = {"a": 1}
-459 119 print(given_back(g) is g, given_back(g))
-461 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
-462 122 del h["a"]
-463 123 out = []
-464 124 for k in h:
-468 125 out.append((k, given_back(h)[k]))
-473 124 for k in h:
-475 126 print(out, [k for k in reversed(h)])
-483 127 u = {1, 2, 3}
-484 128 v = {"n": 1}
-485 129 n = Names(v, u)
-486 130 n.add("m", 40)
-488 131 print(u, v, n.names is v, n.tags is u, n.total())
-493 132 walk = iter(u)
-496 133 print(next(walk) in n.tags, sorted(walk)[-1])
-f 291 509 85 main
-g 542
-543 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 550
-551 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 554
-555 133 print(next(walk) in n.tags, sorted(walk)[-1])
+280 105 steps = iter(e)
+f 281 287 105 <lambda>
+289 132 walk = iter(u)
+f 290 296 132 <lambda>
+299 85 def main():
+318 86 d = {"a": 1, "b": 2}
+320 87 print(total(d), d, total({"x": 5}), total({}), total(dict(q=3)))
+337 88 print(mean({"a": 1.5, "b": 2.5}), mean({"a": 1, "b": 2.0}), longest({"a": [1, 2], "b": []}), corner({(0, 0): "o"}), depth({"a": {"b": 1}, "c": {}}), maybe(None), maybe(d), frozen(frozenset({1, 2})))
+354 89 d["c"] = 3   # (it was only read)
+356 90 print(d, total(d))
+358 92 s = {33, 1, 9, 17, 65}
+360 93 print(order(s), list(s), order(s) == str(s))
+368 94 s.discard(9)
+369 95 s.discard(1)
+370 96 s.add(41)
+372 97 print(order(s), list(s), order(s) == str(s), order(set()))
+382 98 t = set("snakehead") | {"zz", "y"}
+385 99 print(order_strs(t) == str(t))
+387 101 e = {"a": 1, "x": 0, "b": 2}
+388 102 same = e
+389 103 keys = e.keys()
+390 104 del e["x"]
+392 105 steps = iter(e)
+395 106 first = next(steps)
+397 107 fill(e, 2)
+399 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
+406 109 try:
+407 110 next(steps)
+l 407 408
+410 112 print(x)
+l 409 412
+413 113 drop(e, "a")
+415 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+g 421
+422 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+435 115 grow(s, 3)
+436 116 print(sorted(s), len(s), 14 in s)
+437 118 g = {"a": 1}
+438 119 print(given_back(g) is g, given_back(g))
+440 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
+441 122 del h["a"]
+442 123 out = []
+443 124 for k in h:
+447 125 out.append((k, given_back(h)[k]))
+452 124 for k in h:
+454 126 print(out, [k for k in reversed(h)])
+462 127 u = {1, 2, 3}
+463 128 v = {"n": 1}
+464 129 n = Names(v, u)
+465 130 n.add("m", 40)
+467 131 print(u, v, n.names is v, n.tags is u, n.total())
+472 132 walk = iter(u)
+475 133 print(next(walk) in n.tags, sorted(walk)[-1])
+f 300 488 85 main
+g 523
+524 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 531
+532 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 535
+536 133 print(next(walk) in n.tags, sorted(walk)[-1])

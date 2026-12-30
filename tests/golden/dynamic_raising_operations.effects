@@ -1,3 +1,4 @@
+_dyn_global: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 81 runs a dynamic operation, which may do anything
 B.__bool__: may raise ValueError; noalloc
 B.__len__: may raise ValueError; noalloc
 B.__eq__: may raise ValueError; noalloc

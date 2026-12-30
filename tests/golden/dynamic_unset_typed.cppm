@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_unset_typed {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int;
+using py::Any, py::Generator, py::Int, py::str;
 
 }  // namespace snk::dynamic_unset_typed
 
@@ -68,7 +68,7 @@ struct gen final : Generator<Any, Any, Any> {
 Int loop(Any n);
 
 // L12: def walrus(xs):
-Any walrus(Any xs);
+str walrus(Any xs);
 
 // L23: def g():
 struct g_closure_0 {

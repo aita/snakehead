@@ -313,14 +313,14 @@ Iterator<Int>* Countdown::snk_u_ZuZuiter_Zu()
 }
 
 // L10: def noise():
-SNK_SMALL std::variant<Int, str> noise()
+SNK_SMALL str noise()
 {
-    SNK_DEF("noise", 10, std::variant<Int, str>);
+    SNK_DEF("noise", 10, str);
 
     std::variant<Int, str> q = std::variant<Int, str>{std::in_place_index<0>, 1};  SNK_ROOTS(q);
     py::print(dynamic_beside_any::union_text_(q));  SNK_CHECK_GC(12);
     q = std::variant<Int, str>{std::in_place_index<1>, "a"};  SNK_KEEP(q);
-    return q;
+    return *std::get_if<1>(&q);
 }
 
 // L38: def colours():
@@ -713,8 +713,7 @@ void snk_h_top()
             (Any) _dyncls_Mixed_members_2, (Mixed*) mixed_2, (Any) tmp_9, (Any) _add_4,
             (Mixed*) tmp_10, (Any) tmp_11, (Pair*) self_5, (Any) _dyncls_Pair_members_1,
             (Any) member_name, (Any) _dyncls_Pair_A_1, (Pair*) pair_1, (Any) tmp_12, (Any) _add_5,
-            (Int) loops_1, (Int) held143, (Any) tmp_13, (Any) held143_2,
-            (std::variant<Int, str>) held143_3);
+            (Int) loops_1, (Int) held143, (Any) tmp_13, (Any) held143_2, (str) held143_3);
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(0);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(5);
@@ -849,10 +848,8 @@ void snk_h_top()
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(143);
     Any held143_2 = ::snk::_dyn_random::choice(tmp_13);
             SNK_KEEP(held143_2); SNK_DROP(tmp_13); SNK_CHECK(143);
-    std::variant<Int, str> held143_3 = dynamic_beside_any::noise();
-            SNK_KEEP(held143_3); SNK_CHECK(143);
-    py::print_with(" ", " ", held143);  SNK_CHECK_GC(143);
-    py::print_with(" ", "\n", held143_2, dynamic_beside_any::union_text_(held143_3));
+    str held143_3 = dynamic_beside_any::noise();  SNK_KEEP(held143_3); SNK_CHECK(143);
+    py::print_in_turn(held143, held143_2, held143_3);
             SNK_DROP(held143_2, held143_3); SNK_CHECK_GC(143);
 }
 

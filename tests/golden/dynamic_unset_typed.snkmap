@@ -1601,10 +1601,10 @@ f 333 362 52 aug
 f 366 407 59 many
 410 72 def wh(n):
 414 73 while n:
-425 74 r = n
-426 75 n -= 1
-428 77 s = "e"
-430 78 return s, r
+424 74 r = n
+425 75 n -= 1
+427 77 s = "e"
+429 78 return s, r
 f 411 432 72 wh
 435 0 
 462 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
