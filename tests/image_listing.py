@@ -17,7 +17,8 @@ OPS = re.findall(r"OP\((\w+)\)", re.sub(r"/\*.*?\*/", "", (ROOT / "runtime" / "v
 TWO_WORDS = {"UNBOX"}
 ONE_WORD = {"EQT", "ORD", "LFIND", "CMPIF", "CALL", "CALLV", "CALLM", "CALLN", "NOTNONE", "FUNC", "BIND", "BINDV", "RESUME", "NEWLIST", "LIN",
             "DITEMS", "NEWTUP", "TOSTR", "REPR", "TRUTH", "NEWEXC", "ISINST", "ECHO", "BOX", "ANYIS", "DYN", "DYN2", "QDYN", "DYNTO",
-            "JFEQI", "JFNEI", "JFLTI", "JFLEI", "JFGTI", "JFGEI", "JFEQF", "JFNEF", "JFLTF", "JFLEF", "JFGTF", "JFGEF", "FORLT", "FORGT"}
+            "JFEQI", "JFNEI", "JFLTI", "JFLEI", "JFGTI", "JFGEI", "JFEQF", "JFNEF", "JFLTF", "JFLEF", "JFGTF", "JFGEF", "FORLT", "FORGT",
+            "LGETV", "LSETV", "LAPPENDV"}
 TAGS = {0: "int", 1: "float", 2: "bool", 3: "None", 4: "str", 5: "list", 6: "dict", 7: "class", 8: "opt", 9: "tuple", 10: "exc", 11: "gen", 12: "func",
         13: "Any", 14: "tupleof", 15: "enum", 16: "view", 17: "type", 18: "anyof", 19: "kind", 20: "bytes", 21: "union", 22: "protocol"}
 
@@ -291,6 +292,8 @@ def listing(im: Image, f: Func) -> list[str]:
             text += f"  {dyn[w[0] & 255] if w[0] & 255 < len(dyn) else w[0] & 255}" + (f" .{im.consts[(w[0] >> 8) - 1]!r}" if w[0] >> 8 else "")
         elif op in ("BOX", "EQT", "LIN", "TOSTR", "REPR", "TRUTH", "DYNTO", "ORD", "NEWTUP", "DITEMS"):
             text += f"  {type_name(im, w[0] & 0x3FFFFFFF)}"
+        elif op in ("LGETV", "LSETV", "LAPPENDV"):
+            text += f"  kind {w[0]}"
         elif op in ("ANYIS", "UNBOX"):
             text += f"  {type_name(im, w[0]) if not c & 1 else im.classrefs[w[0]]}" + (f" where {w[1]}" if n == 2 else "")
         elif op in ("NEWEXC", "ISINST"):

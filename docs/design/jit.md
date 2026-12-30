@@ -282,7 +282,8 @@ each byte read or written was a call of a native.
 | `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
 | `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
 | `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
-| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `LGETV`, `LSETV`, `LAPPENDV` | a stencil for the kind of list that the instruction names (`LGET_U8` and its like), which asks the object's type too; another kind, an error, a list that grows: a helper |
+| `POWF`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
 | `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
 Not all of it was the JIT's. `set(x for x in xs)` with items of no known type was an error to the checker, which then took every name of
@@ -449,21 +450,34 @@ the cache it is, and 1.00 of the time at the place it had). CPython is 3.14.6 wi
 - **A `for` over a generator** resumes and suspends it by two functions that call none and so save no registers.
 - **`CALLN`** calls the native with no helper between; `a, b = b, a + b` makes no tuple (the compiler's; the interpreter gains too).
 
+- **Lists of fixed-width items** (`list[u8]` to `list[f32]`). `LGETV`, `LSETV` and `LAPPENDV` did not say the kind of the list, and each was a call of a helper that looked for it by
+  a row of comparisons. A word after the instruction names it now (image version 34). It is a hint: the stencil compares the object's type, so that a wrong word costs a call of the
+  helper and nothing else. `bench/vm_jit/narrow.py`, the fastest of 15 runs, against the JIT above without it:
+
+| ms | before | now | |
+|---|---|---|---|
+| bytes_blur: three reads and a store of `u8` | 44.4 | 16.0 | 2.8 |
+| total32: reads of `i32` | 17.3 | 5.2 | 3.3 |
+| scaled32: reads of `f32` | 18.2 | 6.4 | 2.9 |
+| appended: appends of `u8` | 15.7 | 5.8 | 2.7 |
+
+  It costs 3 KB of the VM's text, 15 stencils and 4 bytes of an image for each such instruction. The interpreter, which finds the kind from the object as before, takes the same time. Modules that are loaded
+  have none of these instructions: their lists are lists of Anys.
 - **Arithmetic of fixed widths.** `a * b` of two `u32` is a call of the native `fixed.op`, whose last argument, a constant, says the operation and the width. Where the JIT knows it, `+ - * & | ^` and the
   conversion (`u8(x)`), of 8, 16 and 32 bits, are two stencils: the operation with no test for overflow, as its low bits are right in any case, and the cut to the width. A big int is the native's, as are `//`,
   `%`, shifts and 64 bits. `f32(x)` is one stencil.
 - **`==` and `!=` of strs** (`EQS`, `NES`): one object, another length, another hash where both are known, else up to 32 bytes of text; a longer one is the helper's.
 
-`bench/vm_jit/fixed.py --scale 4`, the fastest of 15 runs, against the JIT above without these; the rest of `bench/vm_jit` takes the same time, and the VM's text is 4 KB larger:
+`bench/vm_jit/fixed.py --scale 4`, the fastest of 15 runs, against the JIT above without these and without the kinds of lists; the rest of `bench/vm_jit` takes the same time, and the VM's text is 4 KB larger:
 
 | ms | before | now | |
 |---|---|---|---|
-| fnv: `^` and `*` of `u32` | 15.5 | 3.6 | 4.3 |
-| xorshift: `^`, `+` and shifts of `u32` | 13.6 | 7.3 | 1.9 |
-| blur: `u8(x)`, and lists of them | 18.5 | 15.9 | 1.16 |
-| dot: `*` and `+` of `i32`, and lists of them | 12.9 | 8.4 | 1.5 |
-| mix: `f32(x)`, and lists of them | 9.9 | 8.3 | 1.2 |
-| kinds: words compared | 8.4 | 2.5 | 3.3 |
+| fnv: `^` and `*` of `u32` | 14.7 | 3.5 | 4.2 |
+| xorshift: `^`, `+` and shifts of `u32` | 13.3 | 8.0 | 1.7 |
+| blur: `u8(x)`, and lists of them | 18.0 | 4.5 | 4.0 |
+| dot: `*` and `+` of `i32`, and lists of them | 12.8 | 2.6 | 5.0 |
+| mix: `f32(x)`, and lists of them | 9.8 | 2.3 | 4.3 |
+| kinds: words compared | 8.1 | 2.6 | 3.1 |
 
 | tried | gain | |
 |---|---|---|

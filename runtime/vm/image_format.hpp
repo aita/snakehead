@@ -25,6 +25,7 @@ constexpr std::uint32_t words_after(Op op) noexcept
     case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
     case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
     case FORLT: case FORGT:
+    case LGETV: case LSETV: case LAPPENDV:
         return 1;
     case UNBOX:
         return 2;

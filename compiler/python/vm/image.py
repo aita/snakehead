@@ -7,7 +7,7 @@ from __future__ import annotations
 from syntax.own_member import written
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 33
+IMAGE_VERSION = 34
 
 
 class Unsupported(Exception):
