@@ -496,6 +496,12 @@ let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
 let set_partial k v = unending v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
+(* How many empty displays without a type of their own the run has met (Check.empty_part) *)
+let empties = ref 0
+
+(* The partial types whose record may say a container alone, "@list" (Check.partial_part): a local's, a field's, an empty display's *)
+let nests k = List.exists (fun p -> String.starts_with ~prefix:p k) [ "local@"; "field@"; "value@"; "result@" ]
+
 (* The first partial type that nothing settled in a run *)
 let unsettled () =
   let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
@@ -595,7 +601,11 @@ let assume_appended () =
    (Settled), and may come to another use of the same one *)
 let settled_as : (string, ty) Hashtbl.t = Hashtbl.create 8
 
+(* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key *)
+let partial_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
+
 let reset_run () =
+  Hashtbl.reset partial_names;
   Hashtbl.reset settled_as;
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
@@ -728,7 +738,8 @@ let describe_placeholder n =
     let fkey = before '#' (String.sub k 6 (String.length k - 6)) in
     Printf.sprintf "parameter %s of %s (None where a call leaves it out)" (after ':' k) (short fkey)
   | Some (PPartial (k, kind)) ->
-    let k = before '#' k in
+    let rec whole k = match after '#' k with "elt" | "key" | "value" | "none" when String.contains k '#' -> whole (before '#' k) | _ -> k in
+    let k = whole k in
     let what =
       if starts "local@" k then after ':' k
       else if starts "field@" k then "self." ^ after '.' k

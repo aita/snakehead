@@ -1004,6 +1004,7 @@ and load_unit ?(again = false) st (u : unit_) =
       if not dynamic then Syntax.Final_names.module_ ast;
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
+      let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)

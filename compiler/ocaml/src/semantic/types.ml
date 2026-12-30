@@ -1743,12 +1743,21 @@ and nt_fits c ts =
    T | None, a common base class); a partial type is settled by it (the run starts over); a
    function value whose types are inferred, where a function type is expected, is checked for
    those argument types. *)
+let rec same_container (a : ty) (b : ty) = match a, b with
+  | TList _, TList _ | TSet _, TSet _ | TDict _, TDict _ -> true
+  | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 (fun x y -> equal_ty x y || Implicit.is_placeholder x || Implicit.is_placeholder y || same_container x y) xs ys
+  | _ -> false
+
 let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
   let bind what (cur : ty option) (set : ty -> unit) =
     let t = match e.e with Widen x -> x.ty | _ -> e.ty in
     match cur with
     | None -> set t; e
     | Some c when equal_ty c t -> e
+    (* (`return []` and a filled one elsewhere: the empty one's type is the other's) *)
+    | Some c when not (runs_on ()) && Implicit.mentions_placeholder c <> Implicit.mentions_placeholder t && same_container c t ->
+      if Implicit.mentions_placeholder c then (settle loc c t; set t) else settle loc t c;
+      e
     | Some c -> (
       match Implicit.join c t with
       | Some j -> set j; e
@@ -1810,9 +1819,14 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         Implicit.settled_fields key t;
         Implicit.changed key
+      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.nests key && Implicit.mentions_placeholder t -> (
+        match (match t with TList _ -> Some "@list" | TSet _ -> Some "@set" | TDict _ -> Some "@dict" | _ -> None) with
+        | Some text -> Implicit.set_partial key (if kind = "none" then text ^ "?" else text); raise Implicit.Restart
+        | None -> ())
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
     | TDict (a, b), TDict (c, d) -> go a c; go b d
+    | TTuple xs, TTuple ys when List.length xs = List.length ys -> List.iter2 go xs ys
     | _ -> () in
   go target t
 

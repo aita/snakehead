@@ -858,7 +858,9 @@ and check_display fs ?expected (e : A.expr) : expr =
     builtin_frozenset fs ?expected loc args kws
   | A.Call ({ desc = A.Name ("set" | "dict" as n); _ }, [], [])
     when not (dynamic_now () && (expected <> None || displays_any None)) && builtin_name fs n ->
-    error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
+    (match empty_part fs ?expected loc (if n = "set" then `Set else `Dict) with
+     | Some x -> x
+     | None -> error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())")
   | A.Call ({ desc = A.Name "next"; _ }, [ g; d ], []) when (match expected with Some (TFloat | TOptional TFloat) -> true | Some (TUnion ts) -> List.mem TFloat ts && not (List.mem TInt ts) | _ -> false)
          && builtin_name fs "next" && not (dynamic_now ()) ->
     builtin_next fs ~float:true loc [ g; d ] []
@@ -967,7 +969,7 @@ and check_display fs ?expected (e : A.expr) : expr =
       | Some (TTuple ts) when List.length ts = List.length elts ->
         (* (a lambda's parameters have the types expected of it) *)
         let lambda t (x : A.expr) = match t, x.desc with TFunc _, A.Lambda _ -> true | _ -> false in
-        List.map2 (fun t x -> if takes t || lambda t x || dynamic_now () then Some t else None) ts elts
+        List.map2 (fun t x -> if takes t || lambda t x || holds_empty x || dynamic_now () then Some t else None) ts elts
       | Some (TTupleOf t) when takes t -> List.map (fun _ -> Some t) elts   (* (None among them too) *)
       (* a display of dynamic code with nothing expected: a tuple of Anys *)
       | (None | Some TAny) when displays_any expected -> List.map (fun _ -> Some TAny) elts
@@ -1386,6 +1388,10 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
     (* two parameters of one Protocol, each an object of a class of its own: a value of the Protocol *)
     let p = TClass (Option.get (protocol_of b.ty)) in
     mk (IfExp (t, expect_ty b.loc ~target:p b, expect_ty o.loc ~target:p o)) p loc
+  | _ when joined_classes b.ty o.ty <> None ->
+    (* `Circle() if c else Square()`: the nearest base of both, as mypy joins them *)
+    let u = Option.get (joined_classes b.ty o.ty) in
+    mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -1798,7 +1804,10 @@ and list_lit fs ?expected loc (elts : A.expr list) =
   | Some (TList t), _ ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:t x in expect_ty x.A.loc ~target:t x') elts in
     mk (ListLit es) (TList t) loc
-  | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
+  | _, [] -> (
+    match empty_part fs ?expected loc `List with
+    | Some x -> x
+    | None -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])")
   | _, first :: rest ->
     match optional_items fs elts with
     | Some t -> list_lit fs ~expected:(TList t) loc elts
@@ -1946,6 +1955,11 @@ and joined_items fs (first : A.expr) (f : expr) (rest : A.expr list) : (ty * exp
     Some (t, List.map (fun (l, x) -> expect_ty l ~target:t x) ((first.loc, f) :: xs))
   | _ -> None
 
+(* The type of two different ones, of objects (or None) of the program's classes: the nearest base class of both *)
+and joined_classes (a : ty) (b : ty) : ty option =
+  let rec classy = function TClass c -> not c.cbuiltin && c.tparams = [] && c.chost = None && not c.value | TOptional t -> classy t | _ -> false in
+  if dynamic_now () || equal_ty a b || not (classy a && classy b) then None else Implicit.join a b
+
 (* Whether the text of a [t] shows an Any that a dataclass holds, for which its generated __repr__ has no text *)
 and shows_any ?(seen = []) (t : ty) =
   let any = shows_any ~seen in
@@ -2027,7 +2041,10 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
         | A.Constant (A.Str n) -> (n, k.loc, v)
         | _ -> error k.loc "a TypedDict's keys are written as str literals") keys vs)
   | Some (TDict (kt, vt)) -> dict_lit fs loc kt vt keys vs
-  | _ when keys = [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
+  | _ when keys = [] -> (
+    match empty_part fs ?expected loc `Dict with
+    | Some x -> x
+    | None -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})")
   | _ ->
     let k = List.hd keys in
     match optional_items fs vs with
@@ -2047,6 +2064,13 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
         | A.Constant _ | A.List _ | A.Dict _ | A.Set _ | A.Tuple _ | A.ListComp _ -> None
         | _ -> Some (check_expr fs ~expected:v'.ty v)) (List.tl vs) in
     let vt = join_maybe v' others in
+    (* ({"a": Circle(), "b": Square()}: their nearest base, as a list's items (joined_items); {"a": 1, "b": 2.5}: floats) *)
+    let vt = match vt with
+      | (TClass _ | TInt) when not (dynamic_now ()) && List.length vs > 1 && fixed_int_of v' = None ->
+        let tys = List.map (fun (v : A.expr) -> let x = check_expr fs v in if fixed_int_of x = None then x.ty else TNone) (List.tl vs) in
+        if vt = TInt then if List.mem TFloat tys && List.for_all (fun t -> t = TInt || t = TFloat) tys then TFloat else vt
+        else List.fold_left (fun acc t -> Option.value (joined_classes acc t) ~default:acc) vt tys
+      | t -> t in
     dict_lit fs loc ~first:(k', expect_ty (List.hd vs).loc ~target:vt v') k'.ty vt keys vs
 
 (* {**d, "k": v, ...}: CPython copies the unpacked dict at its place and merges the entries in
@@ -12320,6 +12344,9 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       if Implicit.mentions_placeholder t then raise Implicit.Restart else Implicit.changed ~stack:(i :: !Implicit.stack) key in
     if i.skipped then begin
       match if gen <> None then Some result else i.binding with
+      (* (`return []`, and one that waits, a part of which says more: `return [n] + f(n - 1)`) *)
+      | Some t when gen = None && not (runs_on ()) && Implicit.mentions_placeholder t && Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key ->
+        guessed (Hashtbl.find Implicit.parts key)
       | Some t when Implicit.find_guess ~by:i key <> Some (ty_name t) -> guessed t
       | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
       | None when Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key -> guessed (Hashtbl.find Implicit.parts key)
@@ -12605,11 +12632,7 @@ and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc)
   if not (!Implicit.active && empty) then None
   else begin
     (* each part (an element, a key, a value, what replaces None) settled on its own *)
-    let part kind =
-      let k = key ^ "#" ^ kind in
-      match Implicit.find_partial k with
-      | Some text -> parse_ty ~at:value.loc fs.menv text
-      | None -> Implicit.wait k; Implicit.fresh_var "p" (Implicit.PPartial (k, kind)) in
+    let part = partial_part fs value.loc key in
     let t = match value.desc with
       | A.Constant A.None_ -> part "none"
       | _ when nones value -> TList (part "none")
@@ -12627,6 +12650,54 @@ and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc)
       | A.Constant A.None_ -> Some (mk None_ t value.loc)
       | _ -> Some (mk (ListLit []) t value.loc)
   end
+
+(* The part [kind] of the partial type whose record is [key]. One that is known to be a list, a set or a dict and no more
+   (`d[k] = []`) has records of its own parts (Implicit.container_of) *)
+and partial_part fs loc key kind =
+  let k = key ^ "#" ^ kind in
+  let sub = partial_part fs loc k in
+  match Implicit.find_partial k with
+  | Some "@list" -> TList (sub "elt")
+  | Some "@set" -> TSet (sub "elt")
+  | Some "@dict" -> TDict (sub "key", sub "value")
+  | Some "@list?" -> union_ty loc [ (loc, TList (sub "elt")); (loc, TNone) ]
+  | Some "@set?" -> union_ty loc [ (loc, TSet (sub "elt")); (loc, TNone) ]
+  | Some "@dict?" -> union_ty loc [ (loc, TDict (sub "key", sub "value")); (loc, TNone) ]
+  | Some text -> parse_ty ~at:loc fs.menv text
+  | None -> Implicit.wait k; Implicit.fresh_var "p" (Implicit.PPartial (k, kind))
+
+(* An empty list, set or dict where nothing says a type, in an inference run: a partial type too, of the place it goes to
+   where that waits for its own (`d[k] = []`, `return []`), else of its own place. The hint is written on what takes it: a
+   result, a name (hint_empties). *)
+and empty_part fs ?expected loc (shape : [ `List | `Set | `Dict ]) : expr option =
+  if not !Implicit.active || runs_on () || dynamic_now () then None
+  else
+    let made key =
+      Implicit.empties := !Implicit.empties + 1;
+      let part = partial_part fs loc key in
+      let t = match shape with `List -> TList (part "elt") | `Set -> TSet (part "elt") | `Dict -> TDict (part "key", part "value") in
+      Some (mk (ListLit []) t loc) in
+    match expected with
+    | None -> made ("value@" ^ (match Implicit.current () with Some i -> i.key | None -> "") ^ "@" ^ place_key loc)
+    | Some (TVar n) -> (
+      match Hashtbl.find_opt Implicit.placeholders n with
+      | Some (Implicit.PRet i) -> made ("result@" ^ i.key)
+      | Some (Implicit.PPartial (k, kind)) when Implicit.nests k ->
+        Implicit.set_partial k ((match shape with `List -> "@list" | `Set -> "@set" | `Dict -> "@dict") ^ if kind = "none" then "?" else "");
+        raise Implicit.Restart
+      | _ -> None)
+    | Some _ -> None
+
+(* `name = [[] for _ in xs]`: the hint that says the type of the empties in it, on the name. [before]: Implicit.empties before the value *)
+(* Whether a display has an empty one in it, whose type only what is expected says *)
+and holds_empty (e : A.expr) = empty_container e || (match e.desc with
+    | A.List xs | A.Tuple xs | A.Dict (_, xs) -> List.exists holds_empty xs
+    | A.ListComp (x, _) | A.DictComp (_, x, _) -> holds_empty x
+    | _ -> false)
+
+and hint_empties before (stmt : A.loc) ~target (t : ty) =
+  if !Implicit.active && !Implicit.empties > before && not (Implicit.mentions_placeholder t) then
+    Implicit.hints := (!cur_mod, stmt, target, t, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints
 
 (* `name = [Dog(), Cat()]`: the checker types a list from its first item; mypy joins them, and
    so does inference here (a nominal base), with the hint written on the name. *)
@@ -12874,9 +12945,44 @@ and take_any fs loc =
   | Anys.Display _ | Anys.Ends _ -> ()   (* (asked for as it is checked again) *)
   | Anys.Result _ -> Option.iter (fun (i : Implicit.inst) -> i.binding <- Some TAny) (Implicit.current ())
 
+(* What a statement puts into a container whose items' type an earlier one settled (`xs.append(Circle())`, then
+   `xs.append(Square())`): where the two join (a common base class, T | None), the record is the join from the next run on *)
+and widen_settled fs (st : A.stmt) =
+  let rec key (e : A.expr) = match e.desc with
+    | A.Name n -> Hashtbl.find_opt Implicit.partial_names ((match Implicit.current () with Some i -> i.key | None -> ""), n)
+    | A.Attribute ({ desc = A.Name _; _ } as b, f) -> (
+      match (check_expr_ fs b).ty with
+      | TClass c -> Option.map (fun (o : cls) -> "field@" ^ (generic_of o).cmod ^ "." ^ o.cname ^ "." ^ f) (field_owner c f)
+      | _ -> None)
+    | A.Subscript (b, _) -> item b
+    | _ -> None
+  and item (b : A.expr) = match key b with
+    | None -> None
+    | Some k -> List.find_opt (fun k -> Implicit.find_partial k <> None) [ k ^ "#elt"; k ^ "#value" ] in
+  let put into (x : A.expr) = match item into with
+    | None -> ()
+    | Some k -> (
+      match Implicit.find_partial k with
+      | Some text when text.[0] <> '@' ->
+        let was = parse_ty ~at:x.loc fs.menv text in
+        let t = (unwiden (check_expr fs x)).ty in
+        let joins = function TClass c -> not c.cbuiltin | TOptional _ | TNone | TInt | TFloat | TStr | TBool -> true | TUnion ts -> List.mem TNone ts | _ -> false in
+        if joins was && joins t && not (equal_ty was t) && not (assignable ~target:was t) && not (member_of_union ~target:was t) then
+          Option.iter (fun j -> if not (equal_ty j was) then (Implicit.set_partial k (ty_name j); raise Implicit.Restart)) (Implicit.join was t)
+      | _ -> ()) in
+  try match st.s with
+    | A.Expr { desc = A.Call ({ desc = A.Attribute (into, ("append" | "add" | "appendleft")); _ }, [ x ], []); _ }
+    | A.Expr { desc = A.Call ({ desc = A.Attribute (into, "insert"); _ }, [ _; x ], []); _ }
+    | A.Assign ([ { desc = A.Subscript (into, _); _ } ], x) -> put into x
+    | _ -> ()
+  with Syntax.Diag.Error _ | Implicit.Unfilled _ | Implicit.Pending _ -> ()
+
 and check_stmt_settled fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
   else
+    let file = !Syntax.Diag.file in
+    if not (runs_on () || dynamic_now ()) then widen_settled fs st;
+    Syntax.Diag.file := file;
     (* (an instance's body may be of another module than the statement that called it) *)
     let file = !Syntax.Diag.file in
     try check_stmt_ fs st with
@@ -12884,7 +12990,7 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
       let i = Option.get (Implicit.current ()) in
       i.skipped <- true;
       (match st.s with
-       | A.Return (Some e) when i.binding = None && not (Hashtbl.mem Implicit.parts k) && Implicit.find_guess k = None ->
+       | A.Return (Some e) when (match i.binding with None -> true | Some t -> Implicit.mentions_placeholder t) && not (Hashtbl.mem Implicit.parts k) && Implicit.find_guess k = None ->
          Option.iter (Hashtbl.replace Implicit.parts k) (known_part fs e)
        | _ -> ());
       []
@@ -13165,14 +13271,24 @@ and comp_statement fs (st : A.stmt) =
   match st.s with
   | A.Assign ([ _ ], ({ desc = A.ListComp _; _ } as v)) when !Implicit.active && nones v -> None   (* (partial_value's) *)
   | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
-    comp_value v (Option.map (fun (x : var) -> x.vty) (lookup_local fs n)) (fun v -> A.Assign ([ t ], v))
+    let known = lookup_local fs n and empties = !Implicit.empties in
+    let made = comp_value v (Option.map (fun (x : var) -> x.vty) known) (fun v -> A.Assign ([ t ], v)) in
+    if known = None && fs.comp_state = None && made <> None then
+      Option.iter (fun (x : var) -> hint_empties empties st.sloc ~target:n x.vty) (lookup_local fs n);
+    made
   | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) when comp_form v <> None && not (dynamic_now ()) ->
     (* a field declared already: its type is the comprehension's (self.rows = [[] for _ in range(n)]) *)
     let declared = match check_expr_ fs t with
       | { e = NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, None, _); _ } | x -> (match x.e with Field (_, c, f) -> Some (member_ty c f.fty) | _ -> None)
       (* (this statement may be the one that declares it) *)
       | exception (Syntax.Diag.Error _ | Implicit.Unfilled _) -> None in
-    comp_value v declared (fun v -> A.Assign ([ t ], v))
+    let empties = !Implicit.empties in
+    let made = comp_value v declared (fun v -> A.Assign ([ t ], v)) in
+    (match t.desc, fs.self_cls with
+     | A.Attribute (b, f), Some c when made <> None && fs.in_init && is_self fs b ->
+       Option.iter (fun (x : field) -> hint_empties empties st.sloc ~target:("self." ^ f) x.fty) (find_field c f)
+     | _ -> ());
+    made
   | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && comp_form v <> None && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
   | A.AnnAssign (t, ann, Some v, simple) -> comp_value ~hinted:(written_ann ann) v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
   | A.Return (Some v) -> comp_value ~hinted:(hinted_ret fs) v (Some fs.ret) (fun v -> A.Return (Some v))
@@ -13232,11 +13348,17 @@ and consumer fs (cs : comp_state) loc make =
     let does = make () in
     (off :: does) @ [ set true ]
 
+(* (an element that waits on a recursive call was left out: so is what the comprehension is in) *)
+and no_element : 'a. A.loc -> 'a = fun loc ->
+  match Implicit.current () with
+  | Some i when !Implicit.active && i.skipped -> raise (Implicit.Pending i.key)
+  | _ -> error loc "this comprehension has no element"
+
 (* After an inner loop of any() or all(): the outer one breaks too once the answer is known *)
 and comp_done (cs : comp_state) loc =
   let one s = [ mk_stmt s loc ] in
   (* (none: the items of the inner loop have no type yet, and its body was not checked) *)
-  let res = match !(cs.cs_result) with Some r -> r | None -> error loc "this comprehension has no element" in
+  let res = match !(cs.cs_result) with Some r -> r | None -> no_element loc in
   if cs.cs_kind = `First then
     one (If (mk (Compare (A.Gt, call_builtin Len TInt loc [ mk (Local res) res.vty loc ], mk (Int 0L) TInt loc)) TBool loc, [ mk_stmt Break loc ], []))
   else
@@ -16330,7 +16452,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
          match running with
          | Some running -> genexp_body fs loc ~running ~running_id stmts
          | None -> stmts) in
-  let res = match !result with Some r -> r | None -> error loc "this comprehension has no element" in
+  let res = match !result with Some r -> r | None -> no_element loc in
   Hashtbl.replace fs.vars name res;
   let empty = match res.vty with
     | TBool -> mk (Bool (kind = `All)) TBool loc
@@ -16351,7 +16473,9 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let partial = match target.desc with
     | A.Name n when lookup_local fs n = None && fs.comp_state = None ->
-      let key = "local@" ^ (match Implicit.current () with Some i -> i.key | None -> "") ^ "@" ^ place_key loc ^ ":" ^ n in
+      let inst = match Implicit.current () with Some i -> i.key | None -> "" in
+      let key = "local@" ^ inst ^ "@" ^ place_key loc ^ ":" ^ n in
+      if !Implicit.active && empty_container value then Hashtbl.replace Implicit.partial_names (inst, n) key;
       (match partial_value fs value ~key ~stmt:loc ~target:n with
        | Some x -> Some (n, x)
        | None -> (
@@ -16376,9 +16500,10 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Name n ->
-    let known = lookup_local fs n in
+    let known = lookup_local fs n and empties = !Implicit.empties in
     let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
         check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
+    if known = None && fs.comp_state = None then hint_empties empties loc ~target:n x.ty;
     let var, x = assign_var fs loc n x in
     note_temp var x;
     one (Assign (var, x))
