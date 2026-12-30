@@ -48,6 +48,14 @@
 #include <memory>
 #include <mutex>
 #include <tuple>
+#if SNAKEHEAD_VM_THREADS
+#include <chrono>
+#include <condition_variable>
+#include <thread>
+#if !defined(_WIN32)
+#include <pthread.h>
+#endif
+#endif
 #endif
 
 #include "snakehead/core/message.hpp"
@@ -1452,11 +1460,44 @@ void trace_c_stack(Tracer& t) noexcept
 constexpr std::uint32_t no_entry = ~std::uint32_t{0};
 std::uint32_t own_entries = no_entry;
 
-bool may_collect()
+bool may_collect_here()
 {
     const std::uint32_t n = snakehead::gc::unrooted_frames();
     return n == 0 || n == (vm_loops != 0 ? own_entries : ctx().rooted_depth);
 }
+#if SNAKEHEAD_VM_THREADS
+// A thread of the program's (threads.inc), and what is its own of the VM's state while another one has the turn
+struct VmThread {
+    std::int64_t number = 0;
+    std::string name;
+    snakehead::Context* context = nullptr;   // (its own, once it runs)
+    Word run{}, object{};             // what it runs, and its Thread
+    std::vector<Word> regs;
+    std::vector<Frame> frames;
+    int loops = 0;
+    std::uint32_t own_entries = no_entry, unrooted = 0;
+    const void* stack_top = nullptr;
+    const void* stack_now = nullptr;  // where its C stack ended when it gave up the turn
+    std::uintptr_t saved[64] = {};    // what a call saves of the processor's registers, then
+    std::size_t nsaved = 0;
+    BaseException* vm_handling = nullptr;
+    const struct Image* native_image = nullptr;
+#if SNAKEHEAD_VM_BORDER
+    const Holding* holding = nullptr;
+#endif
+    bool waits = false;               // it is in a wait of the runtime's
+    bool rooted = true;               // all that it holds is found; false: no collection runs until it goes on
+};
+std::vector<VmThread*> all_threads;   // (with the turn)
+VmThread* resident = nullptr;         // whose state the globals are
+int unrooted_threads = 0;
+Word at_end_work{};                   // what the program's end runs first (snakehead::threading::at_end)
+void trace_threads(Tracer& t) noexcept;
+std::int64_t thread_number() noexcept;
+bool may_collect() { return unrooted_threads == 0 && may_collect_here(); }
+#else
+bool may_collect() { return may_collect_here(); }
+#endif
 // The VM's loop entered again from C++ of its own, and any loop of the VM's
 struct Nested {
     Nested() { vm_loops++; }
@@ -1613,35 +1654,44 @@ std::uint64_t live_bytes()
 }
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
-void trace_register_file(Tracer& t, void*) noexcept
+// The registers and the frames of a thread, at `file` and `stack`: its own where they lie, or those put aside (threads.inc)
+void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack, int depth) noexcept
 {
-    if (omitted_box.p != nullptr)
-        t.edge(omitted_box.p);
-    const auto used = static_cast<std::uint32_t>(regs_used - regs);
     for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
         typed_regs[i] = 0;
-    for (int fi = 0; fi < nframes; fi++) {
-        const Frame& fr = frames[fi];
+    for (int fi = 0; fi < depth; fi++) {
+        const Frame& fr = stack[fi];
         const auto at = static_cast<std::uint32_t>(fr.base - regs);
         for (const Func::RegType& rt : fr.fn->rtypes) {
             const std::uint32_t i = at + rt.reg;
             if (i >= used || ((typed_regs[i / 64] >> (i % 64)) & 1))
                 continue;   // (each register updated once: a second update would move it twice)
             typed_regs[i / 64] |= std::uint64_t{1} << (i % 64);
-            trace_register(t, regs[i], fr.fn->image, rt.type());
+            trace_register(t, file[i], fr.fn->image, rt.type());
         }
     }
     for (std::uint32_t i = 0; i < used; i++)
         if (!((typed_regs[i / 64] >> (i % 64)) & 1))
-            mark_raw(t, regs[i]);
+            mark_raw(t, file[i]);
+#if SNAKEHEAD_VM_OWN_ROOTS
+    for (int fi = 0; fi < depth; fi++)
+        if (stack[fi].gen != nullptr)
+            trace_frame_generator(t, stack[fi]);
+#endif
+}
+void trace_register_file(Tracer& t, void*) noexcept
+{
+    if (omitted_box.p != nullptr)
+        t.edge(omitted_box.p);
+    trace_frames(t, regs, static_cast<std::uint32_t>(regs_used - regs), frames, nframes);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
 #endif
 #if SNAKEHEAD_VM_OWN_ROOTS
-    for (int fi = 0; fi < nframes; fi++)
-        if (frames[fi].gen != nullptr)
-            trace_frame_generator(t, frames[fi]);
     trace_statics(t);
+#endif
+#if SNAKEHEAD_VM_THREADS
+    trace_threads(t);
 #endif
 #if !defined(SNAKEHEAD_GC_MINI)
     trace_c_stack(t);
@@ -2272,6 +2322,21 @@ void sleep_float(double seconds)
 #endif
     snakehead::time::sleep_float(seconds);
 }
+
+#if SNAKEHEAD_VM_THREADS
+bool claim_file(Word file);
+bool claim_file_now(Word file);
+void unclaim_file(Word file);
+void unclaim_file_now(Word file);
+Word* wait_word(Word object, std::string_view field);
+bool import_begins(const std::string& name);
+void import_ends(const std::string& name, bool ran);
+bool is_zero(const Word* w);
+bool take_lock(Word* state, bool blocking, double timeout, bool interruptible);
+void let_go(Word* state);
+bool join_thread(Word object, double timeout);
+void start_thread(Word object, Word name, Word run);
+#endif
 
 struct NativeEntry {
     const char* name;
@@ -2994,6 +3059,25 @@ constexpr NativeEntry native_table[] = {
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
     {"time.sleep", NV(x) sleep_float(a[0].f); *r = wp(nullptr); NE},
+#if SNAKEHEAD_VM_THREADS
+    // threading's (stdlib/threading.py; threads.inc)
+    {"threading.at_end", NV(x) at_end_work = a[0]; *r = wp(nullptr); NE},
+    {"threading.claim", NV(x) *r = wi(claim_file(a[0])); NE},
+    {"threading.claim_now", NV(x) *r = wi(claim_file_now(a[0])); NE},
+    {"threading.get_ident", NV(x) *r = wi(thread_number()); NE},
+    {"threading.import_begin", NV(x) *r = wi(import_begins(as_str_text(a[0]))); NE},
+    {"threading.import_end", NV(x) import_ends(as_str_text(a[0]), a[1].i != 0); *r = wp(nullptr); NE},
+    {"threading.lock_acquire", NV(x) *r = wi(take_lock(wait_word(a[0], "_state"), a[1].i != 0, a[2].f, true)); NE},
+    {"threading.lock_locked", NV(x) *r = wi(!is_zero(wait_word(a[0], "_state"))); NE},
+    {"threading.lock_release", NV(x) let_go(wait_word(a[0], "_state")); *r = wp(nullptr); NE},
+    {"threading.lock_restore", NV(x) (void)take_lock(wait_word(a[0], "_state"), true, -1.0, false); *r = wp(nullptr); NE},
+    {"threading.thread_done", NV(x) *r = wi(!is_zero(wait_word(a[0], "_done"))); NE},
+    {"threading.thread_join", NV(x) *r = wi(join_thread(a[0], a[1].f)); NE},
+    {"threading.thread_start", NV(x) start_thread(a[0], a[1], a[2]); *r = wp(nullptr); NE},
+    {"threading.unclaim", NV(x) unclaim_file(a[0]); *r = wp(nullptr); NE},
+    {"threading.unclaim_now", NV(x) unclaim_file_now(a[0]); *r = wp(nullptr); NE},
+    {"threading.usable_cores", NV(x) *r = wi(std::max(1u, std::thread::hardware_concurrency())); NE},
+#endif
     // time.sleep(secs) of an int | float (an Any word)
     {"time.sleep_any", NV(x)
         const snakehead::Any v = to_any(a[0]);
@@ -6700,7 +6784,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         Native fn = native_named(n);
         if (fn == nullptr) {
             const std::size_t colon = n.find(':');
-            if (n.starts_with("import."))
+            if (n.starts_with("threading."))
+                load_error = "this image has threads (threading): build shvm for a desktop, with --gc incremental";
+            else if (n.starts_with("import."))
                 load_error = "this image loads modules while it runs: build shvm with --loading";
             else if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
                 load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
@@ -9083,6 +9169,10 @@ bool exit_asked = false;
 int exit_code = 0;
 }  // namespace
 
+#if SNAKEHEAD_VM_THREADS
+#include "threads.inc"
+#endif
+
 int run(Image* image, bool program)
 {
 #if !defined(SNAKEHEAD_GC_MINI)
@@ -9131,6 +9221,16 @@ int run(Image* image, bool program)
             status = 1;
         }
     }
+#if SNAKEHEAD_VM_THREADS
+    if (program && turn != nullptr && !wait_for_threads()) {
+        // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run yet
+        snakehead::detail::write_report("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n");
+        if (when_cut_short != nullptr)
+            when_cut_short();
+        status = finish_output(status);
+        std::_Exit(interrupted ? snakehead::detail::interrupted_exit() : status);
+    }
+#endif
     // the generators left suspended where a cleanup waits: at a program's end all of them (after
     // the report, as CPython closes them once the traceback lets go of the frames); after a
     // REPL chunk the ones nothing reaches any more

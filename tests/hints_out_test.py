@@ -254,8 +254,6 @@ def main() -> int:
         wanted = dict(zip(programs, pool.map(expected, programs.values()), strict=True))
         run_all = [name for name in programs if wanted[name] is not None]
         results = {(name, "vm"): r for name, r in zip(run_all, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", None), run_all), strict=True)}
-        # (what only the VM refuses: threads)
-        results = {key: r for key, r in results.items() if not (r[0] == "refused" and "the register VM runs one thread" in r[1])}
         some = [n for n in run_all if n not in REFUSED]
         native = sorted(random.Random(args.seed).sample(some, min(args.native, len(some))))
         results |= {(name, args.cc): r for name, r in zip(native, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", args.cc), native), strict=True)}

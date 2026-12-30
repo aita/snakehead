@@ -554,6 +554,22 @@ tdesc.qualname = snakehead::type_attr_qualname
 tdesc.repr = snakehead::type_repr
 tdesc.sub = snakehead::is_subtype
 third_party_notices
+threading.at_end = snakehead::threading::at_end
+threading.claim
+threading.claim_now
+threading.get_ident = snakehead::threading::get_ident
+threading.import_begin = snakehead::threading::import_begin
+threading.import_end = snakehead::threading::import_end
+threading.lock_acquire = snakehead::threading::lock_acquire
+threading.lock_locked = snakehead::threading::lock_locked
+threading.lock_release = snakehead::threading::lock_release
+threading.lock_restore = snakehead::threading::lock_restore
+threading.thread_done = snakehead::threading::thread_done
+threading.thread_join = snakehead::threading::thread_join
+threading.thread_start = snakehead::threading::thread_start
+threading.unclaim
+threading.unclaim_now
+threading.usable_cores = snakehead::threading::usable_cores
 time.local_name = snakehead::time::local_name_of
 time.local_offset = snakehead::time::local_offset
 time.perf_counter = snakehead::time::perf_counter

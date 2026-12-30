@@ -394,7 +394,11 @@ let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
 
 (* a set[T]: a set of dynamic code, its elements boxed (any_box) on the way in *)
 let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
-let any_box (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+let any_box (x : expr) = match base_ty x.ty with
+  | TAny -> x
+  (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
+  | TList (TTuple _ | TTupleOf _) when not (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) -> Semantic.Builtin_facts.call (Dyn "as_it_is") TAny x.loc [ x ]
+  | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 
 (* reflect.Kind's position of a field's type (Semantic.Reflect_types.kind_names, as
    Reflect_tables.field_type gives it), and whether it may be None *)
@@ -2509,6 +2513,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
     into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
+  | Runtime when b.info.bcall = CMethod "items" && is_set (arg 0).ty ->   (* (its elements in no order that anything depends on) *)
+    into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:list") TAny loc [ arg 0 ] ]) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of" -> true | _ -> false) -> dyn "builtin:set" ty [ boxed_elements loc (arg 0) ]
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of_keys" -> true | _ -> false) -> dyn "builtin:set_keys" ty [ boxed_elements loc (arg 0) ]
   | FrozenSetOf -> dyn "builtin:frozenset" ty [ boxed_elements loc (arg 0) ]
@@ -2576,8 +2582,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* (a tuple's lists by reference: BOX's third form) *)
     | TTuple _ | TTupleOf _ when shares_lists x.ty && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
-    (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
-    | TList (TTuple _ | TTupleOf _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TList (TTuple _ | TTupleOf _) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion ts when union_ok x.ty && List.exists (fun t -> typed_items t || lists_in_tuple t) ts && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod ->
       let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
@@ -2585,6 +2590,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
+  | Dyn "as_it_is" -> into fc (arg 0) d
   (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
   | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
     dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
@@ -2842,7 +2848,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
     native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
   (* (a C library's module may call it: vm_natives.hpp makes a snakehead::fn of it) *)
-  | Runtime when (match b.info.bcall with CFunc n -> n <> "snakehead::free_var" && Semantic.Stdmods.native_function n = None | _ -> true) && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
+  | Runtime when (match b.info.bcall with CFunc n -> not (List.mem n [ "snakehead::free_var"; "snakehead::py_contains"; "snakehead::py_remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::threading::thread_start"; "snakehead::threading::at_end" ]) && Semantic.Stdmods.native_function n = None
+                                                                 | CMethod n when args <> [] -> n = "sort" || (match base_ty (arg 0).ty with TList _ | TDict _ -> false | _ -> true)   (* (a function as an item) *)
+                                                                 | _ -> true) && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
     match b.info.bcall with
@@ -2993,7 +3001,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let k = String.length ("snakehead::ffi::Destructor{&" ^ system_wrapper) in
       native_call ("sys:$gc_" ^ String.sub n k (String.index_from n k '}' - 1 - k))
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
-    (* (the VM runs one thread) *)
+    (* (a program without threads has no other that could have the file) *)
+    | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now" | "snakehead::threading::unclaim" | "snakehead::threading::unclaim_now" as n) when !Syntax.Threads.on ->
+      native_call ("threading." ^ String.sub n 22 (String.length n - 22))
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
     | CFunc ("snakehead::threading::unclaim" | "snakehead::threading::unclaim_now") -> ()
     | CFunc n when String.starts_with ~prefix:"snakehead::bytes::" n || String.starts_with ~prefix:"snakehead::bytearray::" n ->
@@ -4202,7 +4212,9 @@ let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | 
 (* A module's initialisation runs once, as the C++ path's (Lower.Decls.lower_init): the first
    import runs the top, a later one (a diamond of imports, or a member of an import cycle
    importing the module whose top is running) nothing; marked as started before the top runs,
-   unmarked again when it raises, as CPython imports a module whose top raised again. *)
+   unmarked again when it raises, as CPython imports a module whose top raised again. In a program with
+   threads it is marked at its end, and another thread that imports it meanwhile waits for that
+   (runtime/vm/threads.inc). *)
 let init_once (f : func) =
   let loc = f.floc_ in
   let done_ = { vname = "$done"; vty = TBool; vid = -900000; raw = false; boxed = false; cname_ = ""; vglobal = Some f.fmod;
@@ -4210,6 +4222,16 @@ let init_once (f : func) =
   let st s = { s; id = -1; sloc = loc } in
   let reset = { htype = Semantic.Exceptions.base_exc; hclasses = [ Semantic.Exceptions.base_exc ]; hvar = None; hunbind = None;
                 hbody = [ st (Assign (done_, mk (Bool false) TBool loc)); st (Raise (None, None)) ]; hloc = loc } in
+  if !Syntax.Threads.on then begin
+    let call name ty args = Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:None (CFunc ("snakehead::threading::" ^ name)))) ty loc args in
+    let text = mk (Str f.fmod) TStr loc in
+    let ends ran = st (ExprStmt (call "import_end" TNone [ text; mk (Bool ran) TBool loc ])) in
+    let reset = { reset with hbody = [ ends false; st (Raise (None, None)) ] } in
+    [ st (If (mk (Local done_) TBool loc, [ st (Return None) ], []));
+      st (If (call "import_begin" TBool [ text ], [], [ st (Return None) ]));
+      st (Try (f.body, [ reset ], [], []));
+      st (Assign (done_, mk (Bool true) TBool loc)); ends true ]
+  end else
   [ st (If (mk (Local done_) TBool loc, [ st (Return None) ], []));
     st (Assign (done_, mk (Bool true) TBool loc));
     st (Try (f.body, [ reset ], [], [])) ]

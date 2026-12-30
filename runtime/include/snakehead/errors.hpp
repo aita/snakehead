@@ -178,7 +178,7 @@ struct Context {
     // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
     // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
     std::uint32_t rooted_depth;
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     // The states save_outer and save_host set aside on this thread (errors.cpp), for another
     // thread that collects this one's heap (null: none yet).
     const void* outer_kept;
@@ -255,7 +255,7 @@ inline constinit thread_local Context context = {
     .repr_level = 0,
     .shadow_frames = nullptr,
     .rooted_depth = ~std::uint32_t{0},
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     .outer_kept = nullptr,
     .host_kept = nullptr,
 #endif
@@ -300,6 +300,12 @@ void trace_context(gc::Tracer& t, const Context& c) noexcept;
 }  // namespace detail
 SNAKEHEAD_INLINE const Context& roots_context() { return detail::traced_context != nullptr ? *detail::traced_context : ctx(); }
 #else
+#if defined(SNAKEHEAD_VM_THREADS)
+namespace detail {
+void register_kept_states();
+void trace_context(gc::Tracer& t, const Context& c) noexcept;
+}  // namespace detail
+#endif
 SNAKEHEAD_INLINE const Context& roots_context() { return ctx(); }
 #endif
 // The activations under way (enter(), recursion_guard).

@@ -459,7 +459,7 @@ is an error when it is typed, and nothing of that chunk runs:
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
-- `import threading` is refused, and a module that imports it: the register VM runs one thread.
+- `import threading` is refused, and a module that imports it: the prompt has no threads yet.
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
   `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions

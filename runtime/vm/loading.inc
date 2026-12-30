@@ -390,7 +390,17 @@ Word import_module(const std::string& name, bool first)
         }
         if (!next->shown)
             return throw_refused<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
+#if SNAKEHEAD_VM_THREADS
+        // (another thread that runs its top is waited for)
+        bool runs = (!next->imported || next->running) && import_begins("import " + part);
+        if (runs && next->imported) {   // (it has run meanwhile)
+            import_ends("import " + part, false);
+            runs = false;
+        }
+        if (runs) {
+#else
         if (!next->imported) {
+#endif
             next->imported = next->running = true;
             if (next->init != nullptr)
                 (void)call_function(next->init, nullptr, 0);
@@ -405,6 +415,9 @@ Word import_module(const std::string& name, bool first)
                 (void)given(next, "");   // (its top runs now, where the program has not imported it yet)
 #endif
             next->running = false;
+#if SNAKEHEAD_VM_THREADS
+            import_ends("import " + part, false);   // (what has run is said by `imported`)
+#endif
             if (raised()) {
                 next->imported = false;   // (CPython forgets it too: the next import runs it again)
                 return Word();

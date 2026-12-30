@@ -148,7 +148,7 @@ What crosses costs more, as each name is looked up by its text (release profile,
 the program's by the module 77 (24), an append to the program's list 64 (23), a read of a field of the program's object 38 (15). The inline caches of
 compiled dynamic code (SPEC.md 10, item 6 of 0.4) are the place to bring them down.
 
-**Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
+**Threads** stay out: this VM runs on one thread (one that is not in a compiled program has threads: [vm-threads.md](vm-threads.md)), and a program with `threading` that loads modules is refused at first. What
 keeps the way open: the VM's state reached from the context and not in globals, and stores through one function, where the shared heap's rule would go.
 
 **Tests.** `tests/loading_test.py --compiled`: the programs of `tests/loading` against CPython; the programs of `tests/cases` that compile as modules, each imported by a

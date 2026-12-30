@@ -50,7 +50,7 @@ result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
 `snakehead vm FILE` compiles FILE to an image for a small virtual machine, `FILE.shbc` (`-o PATH` names
 another); `--run` runs it. It starts quickly and needs no C++ build of your program. It is made for
 microcontrollers first and covers less of the language than the compiler: what it lacks is an error that
-says `not supported by the VM yet` or names why. It has no `threading`, no C libraries and no C++ hosts.
+says `not supported by the VM yet` or names why. It has no C libraries and no C++ hosts, and its threads [take turns](concurrency.md).
 
 The VM itself, `shvm`, is built with Python and clang the first time it is needed (`SNAKEHEAD_SHVM` names
 one you have). On x86-64 Linux it compiles hot functions to machine code as it runs

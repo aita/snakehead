@@ -146,6 +146,7 @@ void run_image(const char* who, const std::vector<std::uint32_t>& words, std::si
         status = 2;
         return;
     }
+    snakehead::catch_sigint();   // (Ctrl+C: KeyboardInterrupt at the next safe point, as in a compiled program)
     status = snakehead::vm::run(im);
 }
 }  // namespace

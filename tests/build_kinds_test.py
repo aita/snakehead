@@ -204,13 +204,8 @@ class Test:
                 print(f"ok   {what}", flush=True)
 
     def errors(self, tmp: Path) -> None:
-        plain, threads = tmp / "plain.py", tmp / "threads.py"
+        plain = tmp / "plain.py"
         plain.write_text('print("plain")\n', encoding="utf-8")
-        threads.write_text(THREADS, encoding="utf-8")
-        self.refused("threading in a list of kinds", threads, ["--kind=native,bytecode"],
-                     "threads.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native")
-        self.refused("threading in a bundle", threads, ["--kind=bundle"],
-                     "threads.py:1:1: error: import of threading: a bundle runs on the register VM, which has one thread, build it with --kind=native")
         self.refused("--shvm without a bundle", plain, ["--kind=native", "--shvm", str(self.shvm)],
                      "snakehead: error: --shvm is the VM a bundle is made of: --kind=native makes none")
         self.refused("a host's program", ROOT / "tests/hosts/counter/tally.py", ["--kind=bytecode"],

@@ -52,7 +52,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "verify.hpp"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "threads.inc", HERE / "verify.hpp"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
@@ -210,6 +210,8 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
     if a.loading:
         flags.append("-DSNAKEHEAD_VM_LOADING=1")
+    if a.gc == "incremental":   # (threading: runtime/vm/threads.inc)
+        flags.append("-DSNAKEHEAD_VM_THREADS=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
@@ -326,7 +328,7 @@ def main() -> int:
             named = [f'-DSNAKEHEAD_VM_LIBRARIES="{" ".join(sorted(set(a.native)))}"'] if a.native else []
             beside.append(ex.submit(compile_one, HERE / "attached.cpp", own + named, newest_bmi, nativedir if a.native else objdir))
         if a.profile == "desktop":
-            beside.append(ex.submit(compile_c, c_unit, [*target, "-x", "c", "-std=c11", "-O2", *([] if a.ship else ["-g"])], objdir))
+            beside.append(ex.submit(compile_c, c_unit, [*target, "-x", "c", "-std=c11", "-O2", *(["-DSNAKEHEAD_THREADS"] if a.gc == "incremental" else []), *([] if a.ship else ["-g"])], objdir))
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results += [b.result() for b in [vm, *beside]]
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the

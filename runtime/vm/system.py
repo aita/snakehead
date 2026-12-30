@@ -84,6 +84,10 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
 };
 """
 
+# The functions that never wait for anything: where the program has threads, no other one gets a turn during them
+SHORT = {"sys_strerror", "sys_is_windows", "sys_no_children", "sys_utf8_whole", "sys_open_flag", "sys_errno", "sys_stat_field", "sys_pid", "sys_environ",
+         "sys_cpus", "sys_exit_now", "sys_signal_name"}
+
 # ffi.gc(x, lib.NAME_free)
 GC = """    {"sys:$gc_%s", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
@@ -124,6 +128,8 @@ def write(where: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
         given = ", ".join(f"{'pointer_arg' if '*' in t else 'int_arg'}(a[{i}])" for i, t in enumerate(types))
         checked = f"std::uint64_t v[] = {{{given}}}; if (raised()) return; " if args else ""
         done = f"snk_vm_{name}({', '.join(f'v[{i}]' for i in range(len(args)))})"
+        if name not in SHORT and not name.endswith("_free"):
+            done = f"[&] {{ const threading::Blocked waiting; return {done}; }}()"
         if ret == "void":
             result = f"static_cast<void>({done}); *r = 0;"
         elif "*" in ret:

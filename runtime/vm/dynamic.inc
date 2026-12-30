@@ -5566,6 +5566,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             d.drop_first();
             return wp(nullptr);
         }
+        if (name == "to_end" && n == 2) {   // ... in a program with threads
+            d.to_end(AnyKey{args[1]});
+            return wp(nullptr);
+        }
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 return throw_text<KeyError>("popitem(): dictionary is empty"), Word();

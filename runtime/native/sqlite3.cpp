@@ -968,7 +968,7 @@ const bool noted = (add_third_party_notices(
 str version() { return str(std::string_view(sqlite3_libversion())); }
 Int this_thread()
 {
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     return threading::get_ident();
 #else
     return Int(std::int64_t{1});

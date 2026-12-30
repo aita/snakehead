@@ -143,7 +143,6 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
-  if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
   ignore (Opt.run ~vm:true p);
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
@@ -232,8 +231,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
   match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with
   | p ->
-    if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
-    ignore (Opt.run ~vm:true p);
+      ignore (Opt.run ~vm:true p);
     (match Vmgen.compile_loaded ~name p with
      | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
      | image ->
