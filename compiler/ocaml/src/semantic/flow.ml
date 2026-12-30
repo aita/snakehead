@@ -3022,8 +3022,9 @@ let never_runs s cname loc =
       table in
   Option.value (Hashtbl.find_opt table (cname, loc)) ~default:false
 
-(* Whether the expression at [loc] of the module [cname] gives values of the type [t] alone (Types.proved) *)
-let () = if convert then Types.proved := (fun cname loc t ->
+(* Whether the expression at [loc] of the module [cname] gives values of the type [t] alone (Types.proved). [contents]: a list too,
+   where all that any list there ever holds is of its items' type, and none has gone where that is not followed (Types.contents_proved) *)
+let proves ~contents = (fun cname loc t ->
     !solved && (match !full_state with
         | None -> false
         | Some s ->
@@ -3044,8 +3045,21 @@ let () = if convert then Types.proved := (fun cname loc t ->
                   | _ -> false)
               | TUnion ts -> let ts = List.map of_type ts in (fun a -> List.exists (fun f -> f a) ts)
               | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
+              | TList e when contents -> (function
+                  | Lst g ->
+                    not (Hashtbl.mem s.leaky (Sites (Option.value (Hashtbl.find_opt s.site_orig g) ~default:g)))
+                    && (match Hashtbl.find_opt s.places (Elem g) with
+                        | None -> true
+                        | Some { v = Top; _ } -> false
+                        | Some { v = Of x; _ } -> S.for_all (of_type e) x)
+                  | _ -> false)
               | _ -> (fun _ -> false) in
             not (S.is_empty x) && S.for_all (of_type t) x))
+
+let () = if convert then begin
+    Types.proved := proves ~contents:false;
+    Types.contents_proved := proves ~contents:true
+  end
 
 let () = if convert then begin
     Types.target_objects := (fun cname loc -> match if !solved then !full_state else None with
@@ -3214,6 +3228,38 @@ let plain_hint_of (k : Anys.key) : string option =
     | Some u when not u.std -> text ~bare_none:(!all_names && convert) u 0 (place (Glob (u.cname, n))).v
     | _ -> None)
   | Anys.Field _ | Anys.Display _ | Anys.Ends _ -> None
+
+(* Anys.holders: what holds the containers that the expression at [l] of [file] may give, and those that hold these in turn (a list
+   of lists is one of Anys where an inner one is) *)
+let () = Anys.holders := (fun file (l : A.loc) ->
+    match !st, Hashtbl.fold (fun _ (u : unit_in) acc -> if u.display = file then Some u else acc) (match !st with Some s -> s.units | None -> Hashtbl.create 1) None with
+    | Some s, Some u when !solved ->
+      let inside = Hashtbl.create 8 in
+      let todo = Queue.create () in
+      let note g = let g = whole_site g in if not (Hashtbl.mem inside g) then (Hashtbl.replace inside g (); Queue.add g todo) in
+      let containers = function Top -> [] | Of x -> List.filter_map (function Lst g | St g | Dct g | Tup (g, _) -> Some (whole_site g) | _ -> None) (S.elements x) in
+      Hashtbl.iter (fun (c, (at : A.loc)) v -> if c = u.cname && Anys.at at = Anys.at l then List.iter note (containers v)) s.values;
+      (* (the places by what they hold) *)
+      let held = Hashtbl.create 64 in
+      if not (Queue.is_empty todo) then Hashtbl.iter (fun k p -> List.iter (fun g -> Hashtbl.add held g k) (containers p.v)) s.places;
+      let found = ref [] in
+      let path_of m = Hashtbl.fold (fun _ (u : unit_in) acc -> if u.cname = m && not u.std then Some u.path else acc) s.units None in
+      while not (Queue.is_empty todo) do
+        let g = Queue.pop todo in
+        List.iter (function
+            | Elem h | Dkey h | Item (h, _) -> note h
+            | Var (id, n) | Default (id, n) -> let f = s.fns.(id) in if not f.u.std then found := Anys.Local (f.u.path, Anys.at f.loc, n) :: !found
+            | Ret id -> let f = s.fns.(id) in if not f.u.std then found := Anys.Result (f.u.path, Anys.at f.loc) :: !found
+            | Glob (m, n) -> Option.iter (fun p -> found := Anys.Global (p, n) :: !found) (path_of m)
+            | Field (_, _, n) -> found := Anys.Field n :: !found
+            | _ -> ()) (Hashtbl.find_all held g)
+      done;
+      Hashtbl.iter (fun (c, at, _, _) g -> if Hashtbl.mem inside (whole_site g) then
+                       Hashtbl.iter (fun _ (u : unit_in) -> if u.cname = c && not u.std then found := Anys.Display (u.display, Anys.at (A.written_there at)) :: !found) s.units) s.sites;
+      if !Dynamic.why && !found <> [] then
+        prerr_endline (Printf.sprintf "flow: the container at %s:%d:%d is held by: %s" file l.line (l.col + 1) (String.concat ", " (List.map Anys.text (List.sort_uniq compare !found))));
+      List.sort_uniq compare !found
+    | _ -> [])
 
 (* The hint of a name whose set is of one type only where the objects are kept apart (section 7): what comes out of one of
    the program's containers. None for a function used as a value, whose group has one signature *)

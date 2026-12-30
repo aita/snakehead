@@ -1475,6 +1475,13 @@ let one_box : (var * var * int ref) option ref = ref None
 let note_temp (v : var) (from : expr) =
   (* (`_dyn_` ones are Dynamic's) *)
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
+(* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
+   name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
+let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
+let held_as_it_is (e : expr) = match e.ty with
+  | TList t -> t <> TAny && unboxable t = None && !contents_proved !cur_mod e.loc e.ty
+  | _ -> false
+
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
   if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None && not (Dynamic.is_enum_class (match e.ty with TClass c -> c | _ -> assert false))) | _ -> false) then
@@ -1483,7 +1490,7 @@ let to_any loc (e : expr) =
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
   | _ ->
   if mixed_now () then begin
-    if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    if copied e.ty && not (fresh e || hinted_value e || held_as_it_is e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
     (* (the star parameter's tuple in dynamic code: the box holds that one) *)
     | _, TTupleOf TAny -> ()

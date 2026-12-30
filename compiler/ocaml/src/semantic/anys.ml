@@ -635,6 +635,10 @@ let unhinted path fns = function
 
 let everything path = Hashtbl.replace whole path ()
 
+(* The names that hold the list, set, dict or tuple that the expression at a place of a file gives, and the display that makes it, as
+   the flow of types has them (Flow.holders): one of them is made an Any where a typed one would be copied to become an Any *)
+let holders : (string -> A.loc -> key list) ref = ref (fun _ _ -> [])
+
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
@@ -721,7 +725,8 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         (match fns with fn :: _ when has "no call before this use" -> [ params fn ] | _ -> [])
         @ (if deeper then [ local; given ] else [ given; local ])
         |> (fun steps -> if !coarse then [ fn_names ] else steps)
-        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; displays ~inner:true file es; callees all here; callees all es ]
+        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; displays ~inner:true file es;
+                                  (if has "made into an Any" then !holders file l else []); callees all here; callees all es ]
                         @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     (* (a name that only a def, a class or an import binds is not one either) *)
