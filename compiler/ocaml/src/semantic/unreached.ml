@@ -171,3 +171,129 @@ let without found path (ast : A.module_) : A.module_ =
       | _ -> Some (W.map_blocks (fun b -> match stmts cls b with [] when b <> [] -> [ { s with s = A.Pass } ] | b -> b) s) in
     { A.body = stmts None ast.body }
   end
+
+(* -- methods that every class below replaces -- *)
+
+(* The methods of a class that is only ever a base, where each class below it has a def of its own in the way: no object has them, and
+   what they do with the fields would decide the fields' types. So a base over an array whose `__getitem__`, `__setitem__` and
+   `copy_data_from` a class over a list of arrays writes anew, in a program that makes objects of the second alone.
+
+   A class is only a base where no name, attribute, import or text says its name but the bases of others, and nothing walks from one class
+   to another ([walks]). `super().m()` keeps the methods m. `__init__` stays, which says what fields there are. *)
+let walks = [ "__subclasses__"; "__mro__"; "mro"; "__bases__"; "__base__"; "__class__"; "getmro"; "__orig_bases__" ]
+
+let replaced (bodies : (string * A.stmt list) list) : (string * A.loc, unit) Hashtbl.t =
+  let out = Hashtbl.create 4 in
+  let mentioned = Hashtbl.create 256 and by_super = Hashtbl.create 8 in
+  let use n = Hashtbl.replace mentioned n () in
+  let classes = List.concat_map (fun (path, body) -> List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c -> Some (path, c) | _ -> None) body) bodies in
+  if List.exists (fun (_, (c : A.classdef)) -> c.bases <> []) classes then begin
+    let supers = ref 0 and asked = ref 0 in
+    let see (e : A.expr) = ignore (W.exists_expr (fun (e : A.expr) -> (match e.desc with
+        | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, n) -> incr asked; Hashtbl.replace by_super n ()
+        | A.Name "super" -> incr supers
+        | _ -> ()); false) e) in
+    (* (the classes of the top without their bases, and every class with its bases where one is anywhere else) *)
+    let bare top (s : A.stmt) = match s.s with
+      | A.ClassDef c when top -> { s with s = A.ClassDef { c with bases = List.filter (fun (b : A.expr) -> match b.desc with A.Name _ -> false | _ -> true) c.bases } }
+      | _ -> s in
+    let rec supers_in (s : A.stmt) =
+      List.iter see (W.own_exprs s); List.iter (List.iter supers_in) (W.blocks s);
+      match s.s with A.FunctionDef f -> List.iter see (f.decorators @ defaults f); List.iter supers_in f.body | A.ClassDef c -> List.iter supers_in c.cbody | _ -> () in
+    try
+      List.iter (fun (_, body) -> List.iter supers_in body; stmts use (fun _ _ _ -> false) None (List.map (bare true) body)) bodies;
+      if !supers = !asked && not (List.exists (Hashtbl.mem mentioned) ("*" :: walks)) then begin
+        let named n = List.filter (fun (_, (c : A.classdef)) -> c.cname = n) classes in
+        let one n = match named n with [ _ ] -> true | _ -> false in
+        let base (c : A.classdef) = match c.bases with [ { desc = A.Name b; _ } ] -> Some b | _ -> None in
+        let has (c : A.classdef) n = List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f.fname = n && f.decorators = [] | _ -> false) c.cbody in
+        let above (c : A.classdef) n = List.exists (fun (b : A.expr) -> W.exists_expr (fun e -> e.A.desc = A.Name n) b) c.bases in
+        List.iter (fun (path, (c : A.classdef)) ->
+            let below n = List.filter (fun (_, d) -> above d n) classes in
+            if one c.cname && c.cdecorators = [] && c.keywords = [] && below c.cname <> [] && not (Hashtbl.mem mentioned c.cname) then
+              (* whether every class below [n] finds a def of [m] before it comes to [n] *)
+              let rec hidden depth n m =
+                depth < 20 && List.for_all (fun (_, (d : A.classdef)) ->
+                    one d.cname && base d = Some n && d.keywords = []
+                    && (has d m || not (Hashtbl.mem mentioned d.cname) && below d.cname <> [] && hidden (depth + 1) d.cname m)) (below n) in
+              List.iter (fun (s : A.stmt) -> match s.s with
+                  | A.FunctionDef f when f.fname <> "__init__" && f.fname <> "__new__" && f.decorators = [] && not f.is_async && not (W.contains_yield f.body)
+                                         && not (Hashtbl.mem by_super f.fname) && W.binding_sites c.cbody f.fname = 1 && hidden 0 c.cname f.fname ->
+                    Hashtbl.replace out (path, s.sloc) ()
+                  | _ -> ()) c.cbody) classes
+      end;
+      out
+    with Open -> Hashtbl.create 1
+  end
+  else out
+
+(* What such a method is then: one that raises, as an abstract one does *)
+let without_replaced found path (body : A.stmt list) =
+  if Hashtbl.length found = 0 then body
+  else List.map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c ->
+        let cbody = List.map (fun (m : A.stmt) -> match m.s with
+            | A.FunctionDef ({ body = first :: _; _ } as f) when Hashtbl.mem found (path, m.sloc) ->
+              (* (one that does nothing with an attribute says nothing of a field) *)
+              let rec attribute (s : A.stmt) = List.exists (W.exists_expr (fun e -> match e.A.desc with A.Attribute _ -> true | _ -> false)) (W.stmt_exprs s) || List.exists (List.exists attribute) (W.blocks s) in
+              if not (List.exists attribute f.body) then m
+              else { m with s = A.FunctionDef { f with body = [ { first with s = A.Raise (Some (A.mk (A.Name "NotImplementedError") first.sloc), None) } ] } }
+            | _ -> m) c.cbody in
+        if List.for_all2 ( == ) cbody c.cbody then s else { s with s = A.ClassDef { c with cbody } }
+      | _ -> s) body
+
+(* -- tables that nothing reads -- *)
+
+(* A table that a module's top makes of the functions and classes defined above it and of constants, and whose name nothing in the program
+   mentions (`BENCHMARKS = {"sor": (bench_sor, 100)}` in a program that calls bench_sor itself): None in its place, so that what it
+   names is reached, and taken for a value that anything may call, only where the program does so. Its making does nothing else.
+
+   [bodies]: the trees of the program's own modules, by their files. The places of such tables; none where a name may be computed. *)
+let tables (bodies : (string * A.stmt list) list) : (string * A.loc, unit) Hashtbl.t =
+  let out = Hashtbl.create 4 in
+  let rec number (e : A.expr) = match e.desc with
+    | A.Constant (A.Int _ | A.Float _) -> true
+    | A.UnaryOp (A.USub, x) -> number x
+    | A.BinOp (a, (A.Add | A.Sub | A.Mult), b) -> number a && number b
+    | _ -> false in
+  let candidates (path, body) =
+    let defined = Hashtbl.create 16 in
+    let rec plain (e : A.expr) = match e.desc with
+      | A.Constant _ -> true
+      | A.UnaryOp _ | A.BinOp _ -> number e
+      (* (binding_sites does not count classes) *)
+      | A.Name n -> Hashtbl.find_opt defined n = Some 1 && W.binding_sites body n <= 1
+      | A.Tuple es | A.List es -> List.for_all plain es
+      | A.Dict (ks, vs) -> List.for_all (function Some { A.desc = A.Constant _; _ } -> true | _ -> false) ks && List.for_all plain vs
+      | _ -> false in
+    List.filter_map (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } ->
+          Hashtbl.replace defined n (1 + Option.value (Hashtbl.find_opt defined n) ~default:0); None
+        | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Tuple _ | A.List _ | A.Dict _; _ } as v))
+          when not (special n) && W.binding_sites body n = 1 && plain v && W.exists_expr (fun e -> match e.A.desc with A.Name _ -> true | _ -> false) v ->
+          Some (s, (path, n))
+        | _ -> None) body in
+  match List.concat_map candidates bodies with
+  | [] -> out
+  | found ->
+    let mentioned = Hashtbl.create 256 in
+    let use n = Hashtbl.replace mentioned n () in
+    let global (s : A.stmt) = match s.s with A.Global ns | A.Nonlocal ns -> List.iter use ns | _ -> () in
+    let rec globals b = List.iter (fun (s : A.stmt) -> global s; List.iter globals (W.blocks s);
+                                    match s.s with A.FunctionDef f -> globals f.body | A.ClassDef c -> globals c.cbody | _ -> ()) b in
+    (try
+       List.iter (fun (_, body) ->
+           let body = List.filter (fun s -> not (List.mem_assq s found)) body in
+           globals body;
+           stmts use (fun _ _ _ -> false) None body) bodies;
+       if not (Hashtbl.mem mentioned "*") then
+         List.iter (fun ((s : A.stmt), (path, n)) -> if not (Hashtbl.mem mentioned n) then Hashtbl.replace out (path, s.sloc) ()) found
+     with Open -> ());
+    out
+
+let without_tables found path (body : A.stmt list) =
+  if Hashtbl.length found = 0 then body
+  else List.map (fun (s : A.stmt) -> match s.s with
+      | A.Assign (t, v) when Hashtbl.mem found (path, s.sloc) -> { s with s = A.Assign (t, { v with desc = A.Constant A.None_ }) }
+      | _ -> s) body

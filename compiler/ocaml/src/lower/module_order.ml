@@ -136,7 +136,8 @@ let used_early (m : module_) =
 let forward_classes (m : module_) used_early =
   let seen = Hashtbl.create 16 and forward = ref [] in
   let note_ty t = List.iter (fun (c : cls) -> if not (Hashtbl.mem seen c.cname) && not (List.memq c !forward) then forward := !forward @ [ c ]) (classes_in_ty [] t) in
-  Hashtbl.iter (fun _ (g : func) -> List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret) used_early;
+  let note_sig (g : func) = List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret in
+  Hashtbl.iter (fun _ (g : func) -> note_sig g; List.iter (fun (_, one) -> note_sig one) g.mono) used_early;
   List.iter (function
       | IClass c ->
         Hashtbl.replace seen c.cname ();   (* named in its own body: declared by `struct C {` *)

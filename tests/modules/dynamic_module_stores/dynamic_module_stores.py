@@ -63,3 +63,10 @@ def own_import():
 
 
 print(own_import(), louder.__name__)
+
+# the patterns kept go, those of the functions with other values too
+for pattern in ("a+b", b"a+b"):
+    kept = re.compile(pattern)
+    print(kept is re.compile(pattern))
+    re.purge()
+    print(kept is re.compile(pattern), kept == re.compile(pattern))

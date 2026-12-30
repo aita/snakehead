@@ -563,7 +563,15 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
 | sparse_mat_mult | 0.51 | 0.24 | 0.24 |
 | fft | 17.5 | 16.9 | 16.8 |
 
-`tests/index_apart_random_test.py` runs random families of such classes against CPython.
+**What no run comes to is no place** (`Semantic.Unreached`, before the types are looked for; of a program that is seen whole and computes no name):
+
+- **A table that nothing reads** (`BENCHMARKS = {"sor": (bench_sor, 100, Grid)}` at the top of a module whose main calls `bench_sor` itself) is None. What it
+  names would be a value that anything may call. Only a display of constants and of functions and classes defined above it, whose name nothing mentions.
+- **The methods of a class that is only a base**, each of which every class below has anew, raise. What they do with a field (`self.data[i] = v` of a base over
+  an array, `self.data[j][i] = v` of the class below it) would give the field two types. A class whose name is anywhere but among bases, a method that `super()` calls and
+  `__init__` stay as they are.
+
+`tests/index_apart_random_test.py` runs random families of such classes against CPython; `tests/cases/dynamic_unread_table.py`, `dynamic_replaced_methods_of_base.py`.
 
 ## 13. A name that holds an int or a float
 

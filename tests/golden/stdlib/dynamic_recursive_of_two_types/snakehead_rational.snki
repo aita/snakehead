@@ -1,6 +1,0 @@
-snakehead-interface 1
-module snakehead_rational (../../stdlib/snakehead_rational.py)
-imports 
-class Rational: heap
-  def _snakehead_ratio() -> tuple[int, int]: may raise NotImplementedError; noalloc
-cpp-interface dc384379c4e2c8df907b8c094d2046d4

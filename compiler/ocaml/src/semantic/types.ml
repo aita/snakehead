@@ -2153,6 +2153,8 @@ let read_as_proved ~target (e : expr) =
       | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
+  (* (what the solver finds no way to: a base's __init__ that every class below replaces. Any type will do, and the test says one that comes) *)
+  | None when not default && (match target with TList _ -> dyn_reads_as target | _ -> false) && !never_comes !cur_mod e.loc -> incr converted; Some (dyn_to e.loc ~target e)
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
 
 (* The number that a read is proved to be; none where it never runs: any type is proved of that, and it is wanted as one it is not *)
