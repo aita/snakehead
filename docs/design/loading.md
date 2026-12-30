@@ -305,6 +305,11 @@ class attribute is. A class that comes later would make all of that false. So th
 7. **The standard library's**: those of the image have their adapters in it, and those of a module that the program shares are made with the program's. They are a list
    (`Exports.derived_from`) and the exceptions, as each makes the calls of its methods virtual, and the image longer to compile.
 
+8. **`@dataclass`** on such a class: the fields that come first are the program's, which are not known where the module is compiled. So the methods that `dataclass()` writes are calls of
+   `stdlib/_snakehead_data.py`, which asks the fields as it runs: its `__init__` gives the program's own what is its, and sets the rest. An image of a loaded module says the fields of its
+   other dataclasses too (and none of reflection's other facts), for `fields()`, `asdict()` and the like on either side. The `==` and the `repr()` of the program's dataclasses are in their
+   adapters, so that typed code asks the class below.
+
 The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.
 
 ## 12. What a module gives to typed parameters

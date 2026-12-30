@@ -3,6 +3,7 @@
 import decimal
 
 import derive_api as api
+import derive_data_api as data
 from derive_more import Outer
 
 
@@ -26,7 +27,7 @@ def default():
 
 
 def data_repr():
-    class C(api.Item):
+    class C(data.Labelled):
         def __repr__(self):
             return "x"
 

@@ -485,6 +485,9 @@ let fn_raises : (ty * cls list) list ref = ref []
    and an operation on an Any may run a module's code, which raises whatever it likes (docs/design/vm-in-programs.md, 3).
    Set by Front. Lifetime: one program. *)
 let loads = ref false
+(* Whether objects of classes that this compilation does not see come here: of the modules it loads, or, in one of those, of the program *)
+let is_loaded : (unit -> bool) ref = ref (fun () -> false)   (* (Front.loaded) *)
+let meets_others () = !loads || !is_loaded ()
 
 (* The whole-program raise tables a lowering reads through a value's type or a generator's
    resumption: recorded as one digest each, since a record re-derived later reads the same

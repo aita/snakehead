@@ -51,7 +51,7 @@ HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
-DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused")
+DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py")
 
@@ -85,7 +85,7 @@ DERIVE_REFUSED = """\
 static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method
 field: class C: 'name' of the class 'Shape' cannot be overridden by a loaded module: it is an attribute there, and a method or a property here
 default: class C: 'label' of the class 'Shape' cannot be overridden by a loaded module: its parameter prefix has another default value there: write the same one
-data_repr: class C: '__repr__' of the class 'Item' cannot be overridden by a loaded module: @dataclass wrote the class's
+data_repr: class C: '__repr__' of the class 'Labelled' cannot be overridden by a loaded module: @dataclass wrote the class's
 kind: class C: 'twice' of the class 'Shape' cannot be overridden by a loaded module: it is a property there, and a method here
 closed: class C: a loaded module cannot derive from the class 'derive_api.Closed': it is final
 value: class C: a loaded module cannot derive from the class 'derive_api.Point': it is a frozen dataclass, whose objects are values
@@ -101,13 +101,21 @@ result: expected float, got str
 attribute: expected str, got int
 """.splitlines()
 
+DATA_REFUSED = """\
+after: class After: @dataclass is not supported yet on a class that derives from 'Counted': it has a __post_init__
+var: class Var: @dataclass is not supported yet on a class that derives from 'Scaled': it has an InitVar
+frozen: class Frozen: a loaded module cannot derive from the class 'derive_data_api.Fixed': it is a frozen dataclass, whose objects are values
+order: non-default argument 'b' follows default argument 'tags'
+missing: the __init__ of the class 'missing.<locals>.Missing' has not called super().__init__(): 'Named' needs it
+""".splitlines()
+
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
     "standard": ("import queue\n", "import of queue: a module that is loaded while the program runs cannot have it yet"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
     "base": ("import api\n\n\nclass D:\n    pass\n\n\nclass C(D, api.Base):\n    pass\n", "class C: a second base is not supported yet in a class that derives from one of a module imported while the program runs"),
-    "base_data": ("import api\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass C(api.Base):\n    x: int = 0\n", "class C: @dataclass is not supported yet"),
+    "base_data": ("import api\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass C(api.Base):\n    x: int = 0\n", "class C: @dataclass(frozen=True) is not supported yet"),
     "base_new": ("import api\n\n\nclass C(api.Base):\n    def __new__(cls):\n        return None\n", "class C: __new__ is not supported yet"),
     "base_super": ("import api\n\n\nclass C(api.Base):\n    def f(self):\n        return super()\n", "class C: super() without an attribute is not supported yet"),
 }
@@ -391,9 +399,10 @@ class Suite:
         if (g.returncode, g.stdout) != (0, GIVEN_WRONG):
             self.fail("given_app.py wrong", f"wanted:\n{GIVEN_WRONG}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # a class of a module that derives from the program's: what it cannot have
-        g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "derive_refused"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
-        for says in DERIVE_REFUSED:
-            self.expect("derive_refused", g.stdout + g.stderr, says)
+        for name, refused in (("derive_refused", DERIVE_REFUSED), ("derive_data_refused", DATA_REFUSED)):
+            g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            for says in refused:
+                self.expect(name, g.stdout + g.stderr, says)
         # an import of every name that would give a built-in another value
         (self.out / "star_taken.py").write_text("from os import *\n\n\ndef main():\n    print(open)\n", encoding="utf-8")
         self.module(self.out / "star_taken.py", images / "star_taken.shbc")

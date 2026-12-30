@@ -220,6 +220,10 @@ bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
         }
     }
     for (const std::string& name : attribute_names_of(own)) {
+        if (name == "_snk_own_fields")   // (@dataclass is on it: Syntax.Loaded.data_class)
+            for (const auto& [n, why] : d.refused)
+                if (n == name)
+                    return throw_refused<TypeError>("class " + cls + ": @dataclass is not supported yet on a class that derives from '" + d.name + "': " + why + " (Snakehead)"), false;
         if (!shown_member(name))
             continue;
         if (refused(name))
@@ -262,7 +266,7 @@ snakehead::str derived_exception_repr(BaseException* e) { return derived_text(e,
 
 void name_class(VClass& c, const std::string& name, const VClass* own, const Descriptor* base)
 {
-    c.name = name;
+    c.name = own->name.substr(0, own->name.rfind('.') + 1) + name;   // (f.<locals>.C, as any class in a function: module_end)
     c.module = own->module;
     c.qualname = own->qualname;
     if (const std::size_t at = c.qualname.rfind("_snk_own_"); at != std::string::npos)
@@ -302,6 +306,9 @@ Word derive_class(Word own_type, Word base, const std::string& name, const std::
                                                                  ? ", which is another loaded module's" : ": it is none of those that the program and the standard library have ready for that") + " (Snakehead)"), Word();
     if (!members_fit(own, name, *d))
         return Word();
+    for (const Derived* k = above; k != nullptr; k = k->above)   // (super() goes by the statement: class_of_super)
+        if (k->own == own)
+            return throw_refused<TypeError>("class " + name + ": it derives from a class that the same statement made (Snakehead)"), Word();
     const Descriptor* adapter = above != nullptr ? above->adapter : nullptr;
     if (adapter == nullptr) {
         Word x[] = {handed(d->get), of_str(str(std::string_view(d->name)))};
@@ -496,13 +503,16 @@ Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws)
     return made;
 }
 
-// super() of the class `cls` with the object self: the class above, or null with an exception pending
+// super() of the class `cls` (what its statement was compiled as, or the class itself) with the object self: the class above, or null with
+// an exception pending
 Derived* class_of_super(Word cls, Word self)
 {
-    Derived* const k = is_typebox(cls) ? derived_of(type_of_box(cls)) : nullptr;
-    const Derived* o = any_kind(self) == A_OBJ ? derived_of(self.p) : nullptr;
-    while (o != nullptr && o != k)
+    Derived* k = is_typebox(cls) ? derived_of(type_of_box(cls)) : nullptr;
+    const VClass* const own = k == nullptr && is_typebox(cls) ? class_named(type_of_box(cls)) : nullptr;
+    Derived* o = any_kind(self) == A_OBJ ? derived_of(self.p) : nullptr;
+    while (o != nullptr && o != k && (own == nullptr || o->own != own))
         o = o->above;
+    k = k == nullptr ? o : k;
     if (k == nullptr || o == nullptr)
         return throw_text<TypeError>("super(type, obj): obj (instance of " + std::string(any_type_name(self)) + ") is not an instance or subtype of type ("
                                      + (k == nullptr ? "?" : k->vc.name) + ")."), nullptr;
@@ -523,6 +533,8 @@ Word above_get(Word cls, Word self, const std::string& name)
     const Derived* const k = class_of_super(cls, self);
     if (k == nullptr)
         return Word();
+    if (name == "$class")   // (__class__)
+        return box_type(&k->vc.desc);
     const Func* f = nullptr;
     Word* attr = nullptr;
     if (const VClass* const in = own_member(k->above, name, &f, &attr); in != nullptr)
@@ -611,6 +623,11 @@ Word above_call(Word cls, Word self, const std::string& name, Word args, Word kw
     const auto n = static_cast<std::uint32_t>(x.size());
     const Func* f = nullptr;
     Word* attr = nullptr;
+    if (name == "$init") {   // (the program's own, of a dataclass: it calls no other's, _snakehead_data.py)
+        if (k->of->init)
+            base_init(x.data(), n, by_name);
+        return raised() ? Word() : wp(nullptr);
+    }
     if (const VClass* const in = own_member(k->above, name, &f, &attr); in != nullptr) {
         if (f != nullptr && !is_property(in, name))
             return dyn_call(f, x.data(), n, 1, by_name);

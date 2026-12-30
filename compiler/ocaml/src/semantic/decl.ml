@@ -1225,7 +1225,7 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__post_init__" && msig.ret <> TNone then
     error s.sloc "__post_init__ must be annotated -> None";
   if f.fname = "__post_init__" && cls.frozen then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
-  if f.fname = "__eq__" && (List.length msig.params <> 1 || msig.ret <> TBool) then
+  if f.fname = "__eq__" && (List.length msig.params <> 1 || (msig.ret <> TBool && not (String.starts_with ~prefix:Syntax.Diag.own_class (List.hd (List.rev (String.split_on_char '.' cls.cname)))))) then
     error s.sloc "__eq__ must be `def __eq__(self, other: object) -> bool`";
   if f.fname = "__hash__" && (msig.params <> [] || msig.ret <> TInt) then
     error s.sloc "__hash__ must be `def __hash__(self) -> int`";
@@ -1402,6 +1402,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
      is what `object` is anywhere else, an Any: == there has operands of every type *)
   fctx.eq_other <- (match Option.bind cls.base (fun b -> find_method b "__eq__") with
       | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> Some c
+      (* (an adapter's takes the place of the one that @dataclass generated above) *)
+      | None when Class_consts.is_adapter cls.cmod && Option.fold ~none:false ~some:has_gen_eq cls.base -> Some (eq_root (Option.get cls.base))
       | _ -> if Hashtbl.mem Types.dynamic_mods cls.cmod then None else Some cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let whole = f in

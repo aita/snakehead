@@ -4828,9 +4828,10 @@ let emit_class (c : cls) =
             let decl = match decl with TList _ | TDict _ -> const_index (KStr (ty_name decl)) | _ -> 0xffffffff in
             (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt, decl)) gx.fields) in
   let facts = field_facts c in
-  (* (an image that a program loads may have none) *)
-  let facts_needed = (nearest_dc c <> None && !Semantic.Front.loaded = None && Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses")
-                     || !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
+  (* (of a class of a module that programs load: its dataclass's fields alone, which either side's dataclasses functions ask for) *)
+  let in_loaded = !Semantic.Front.loaded <> None in
+  let facts_needed = (nearest_dc c <> None && (in_loaded || !Semantic.Front.loads || Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses"))
+                     || not in_loaded && !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
   let rec slots (k : cls) = (generic_of k).dslots || (Semantic.Decl.declared_slots k <> None && not (Semantic.Decl.has_dict k)) || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
@@ -4853,11 +4854,11 @@ let emit_class (c : cls) =
   if facts_needed then begin
     u32 b (List.length fields);
     List.iteri (fun i _ ->
-        let w, a, k, o, t = if i < List.length facts then List.nth facts i else (255, false, Semantic.Reflect_types.kind_index "ANY", 0, 0xffffffff) in
+        let w, a, k, o, t = if i < List.length facts && not in_loaded then List.nth facts i else (255, false, Semantic.Reflect_types.kind_index "ANY", 0, 0xffffffff) in
         Buffer.add_uint8 b w; Buffer.add_uint8 b (if a then 1 else 0); Buffer.add_uint8 b k; Buffer.add_uint8 b o; u32 b t) fields;
     (* fields()' list (the nearest dataclass's fields, as reflect.fields() and
        dataclasses.fields() give them): each its index in the object, its field() options (1
-       init, 2 repr, 4 compare, 8 hash, 16 hash None, 32 kw_only), its Annotated extras and its
+       init, 2 repr, 4 compare, 8 hash, 16 hash None, 32 kw_only, 64 a default or what makes it), its Annotated extras and its
        metadata *)
     let listed = match nearest_dc c with Some x -> List.map (fun (f : field) -> f.fname) (Hir.dc_fields x) | None -> [] in
     let rec record (k : cls) name =
@@ -4872,7 +4873,8 @@ let emit_class (c : cls) =
         let o = f.fopts in
         u32 b (index_of name);
         Buffer.add_uint8 b ((if o.finit then 1 else 0) lor (if o.frepr then 2 else 0) lor (if o.fcompare then 4 else 0)
-                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0));
+                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0) lor (if f.fdefault <> None || o.ffactory <> None then 64 else 0));
+        let o = if in_loaded then { o with ftags = []; fmeta = [] } else o in
         u32 b (List.length o.ftags); List.iter (tag_value b f.floc) o.ftags;
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;

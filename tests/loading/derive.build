@@ -1,1 +1,1 @@
-build(register=["derive_api"])
+build(register=["derive_api", "derive_data_api"])

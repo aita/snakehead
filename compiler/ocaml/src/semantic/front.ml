@@ -614,6 +614,7 @@ let main_module = ref ""
    (`snakehead vm --module`; Syntax.Loaded), and the module's or the package's name; none for a program.
    Lifetime: one command. *)
 let loaded : (string * string list) option ref = ref None
+let () = Effects.is_loaded := fun () -> !loaded <> None
 let in_loaded path = match !loaded with Some (_, files) -> List.mem path files | None -> false
 let own_of_loaded m = match !loaded with
   | Some (name, _) -> m = name || String.starts_with ~prefix:(name ^ ".") m || List.mem m Syntax.Loaded.compiled || String.starts_with ~prefix:"snakehead." m
@@ -953,7 +954,8 @@ and load_unit ?(again = false) st (u : unit_) =
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
-        let parsed = if in_loaded u.path then
+        (* (dataclasses' functions copy() values: the program's copy) *)
+        let parsed = if in_loaded u.path || (!loaded <> None && u.pyname = "_dyn_dataclasses") then
             Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~given:Given_std.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
@@ -1014,7 +1016,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
-      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
+      let twin m = match Syntax.Twins.of_std m with Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)

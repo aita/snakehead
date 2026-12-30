@@ -405,7 +405,7 @@ let collections_held loc =
 (* The statements check_stmt_ is in that call a function that never returns *)
 let never_checked : A.stmt list ref = ref []
 (* Whether the program has a class defined inside another, whose __qualname__ is not its __name__ *)
-let inner_classes () = List.exists (fun (c : cls) -> Syntax.Nested.is_inner c.cname) !all_classes
+let inner_classes () = Effects.meets_others () || List.exists (fun (c : cls) -> Syntax.Nested.is_inner c.cname) !all_classes
 
 (* a.B of an object, where B is a class defined inside its class *)
 let rec of_inner_class loc (c : cls) attr =

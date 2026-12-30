@@ -7689,8 +7689,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         list<Word> out;
         for (const VClass::Listed& f : c->listed) {
             out.append(of_str(str(std::string_view(c->fields[f.index]))));
-            // (the image's options: 1 init, 2 repr, 4 compare, 32 kw_only)
-            out.append(box_int((f.opts & 2) / 2 | (f.opts & 4) / 2 | (f.opts & 1) * 8 | (f.opts & 32) / 2));
+            // (the image's options: 1 init, 2 repr, 4 compare, 32 kw_only, 64 a default)
+            out.append(box_int((f.opts & 2) / 2 | (f.opts & 4) / 2 | (f.opts & 1) * 8 | (f.opts & 96) / 2));
         }
         return wp(out.object());
     }

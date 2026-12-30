@@ -31,7 +31,7 @@
        class Star(api.Shape):              -->    class _snk_own_Star:
            def area(self):                            def area(self):
                return super().area() * 2                  _snk_self = _snk_same(self)
-                                                          return _snk_above_call(_snk_class_Star, _snk_self, "area", (), {}) * 2
+                                                          return _snk_above_call(_snk_own_Star, _snk_self, "area", (), {}) * 2
                                                   _snk_class_Star = _snk_derive(_snk_own_Star, api.Shape, "Star", "")
                                                   Star = _snk_class_Star
 
@@ -223,9 +223,67 @@ let handlers ~scope names (hs : A.handler list) =
         | Some t -> [ { A.s = A.If (call "isinstance" [ name caught h.hloc; t ] h.hloc, body, tests rest); sloc = h.hloc } ] in
     known @ [ { A.htype = Some (name "BaseException" at); hname = Some caught; hbody = tests later; hloc = at } ]
 
+let no_derived (c : A.classdef) what loc =
+  Diag.error loc "class %s: %s is not supported yet in a class that derives from one of a module imported while the program runs" c.cname what
+
+(* What @dataclass, [d], gives the class [c] that derives from [base]: the methods that dataclass() writes, which ask _snakehead_data as they
+   run; and what gives the class, once it is made, its fields *)
+let data = "_snakehead_data"
+let data_used : (string, unit) Hashtbl.t = Hashtbl.create 4   (* what of it the module being compiled uses *)
+let data_class ~at (c : A.classdef) (base : A.expr) (d : A.expr) : A.classdef * (A.expr -> A.expr) =
+  let no what loc = no_derived c what loc in
+  let flag (k : A.keyword) = match k.value.desc with A.Constant (A.Bool b) -> b | _ -> no "@dataclass with an option that is no constant" k.value.loc in
+  let options = match d.desc with A.Call (_, [], kws) -> List.filter_map (fun (k : A.keyword) -> Option.map (fun n -> (n, (flag k, k.kloc))) k.arg) kws | _ -> [] in
+  let on n default = match List.assoc_opt n options with Some (b, _) -> b | None -> default in
+  List.iter (fun n -> match List.assoc_opt n options with Some (true, l) -> no ("@dataclass(" ^ n ^ "=True)") l | _ -> ()) [ "frozen"; "slots"; "weakref_slot"; "unsafe_hash" ];
+  let only = ref (on "kw_only" false) in
+  let is n (a : A.expr) = last (match a.desc with A.Subscript (b, _) -> b | _ -> a) = n in
+  let fields = ref [] in
+  let own (s : A.stmt) : A.stmt list = match s.s with
+    | A.AnnAssign ({ desc = A.Name n; loc } as t, a, v, _) when not (is "ClassVar" a) ->
+      if is "InitVar" a then no "an InitVar" a.loc;
+      if is "KW_ONLY" a then (only := true; [])
+      else begin
+        let factory = ref None and value = ref v and opts = ref (15 lor (if !only then 16 else 0)) in
+        (match v with
+         | Some { desc = A.Call (f, [], kws); _ } when last f = "field" ->
+           value := None;
+           let bit b on = opts := if on then !opts lor b else !opts land lnot b in
+           List.iter (fun (k : A.keyword) -> match k.arg with
+               | Some "default" -> value := Some k.value
+               | Some "default_factory" -> factory := Some k.value
+               | Some "repr" -> bit 1 (flag k) | Some "compare" -> bit 2 (flag k) | Some "init" -> bit 8 (flag k) | Some "kw_only" -> bit 16 (flag k)
+               | Some ("hash" | "metadata" | "doc") -> ()
+               | _ -> no "a field() with such an argument" k.kloc) kws
+         | _ -> ());
+        let e desc = A.mk desc loc in
+        let kind, given = match !value, !factory with Some _, _ -> ("1", e (A.Constant A.None_)) | None, Some f -> ("2", f) | None, None -> ("0", e (A.Constant A.None_)) in
+        fields := e (A.Tuple [ text n loc; e (A.Constant (A.Int (string_of_int !opts))); e (A.Constant (A.Int kind)); given ]) :: !fields;
+        match !value with Some v -> [ { s with s = A.Assign ([ t ], v) } ] | None -> []
+      end
+    | _ -> [ s ] in
+  let body = List.concat_map own c.cbody in
+  let defines n = List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f.fname = n | _ -> false) c.cbody in
+  let written = List.filter_map (fun (n, wanted, text) -> if wanted && not (defines n) then Some text else None)
+      ([ ("__init__", on "init" true, "def __init__(self, /, *args, **kws):\n    _snk_data_init(self, __class__, args, kws)\n");
+         ("__repr__", on "repr" true, "def __repr__(self):\n    return _snk_data_repr(self, __class__)\n");
+         ("__eq__", on "eq" true, "def __eq__(self, other):\n    return _snk_data_compare(self, other, __class__, 0)\n") ]
+       @ List.mapi (fun i n -> (n, on "order" false, Printf.sprintf "def %s(self, other):\n    return _snk_data_compare(self, other, __class__, %d)\n" n (i + 1))) [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]) in
+  let placed (s : A.stmt) =
+    let at = match c.cbody with first :: _ -> first.sloc | [] -> at in   (* (not the statement's own place, where the class is not made yet) *)
+    let rec st (s : A.stmt) = Ast_walk.map_blocks (List.map st) { s with sloc = at } in
+    let s = match s.s with A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map st f.body } } | _ -> s in
+    Ctxmgr.map_stmt (fun (e : A.expr) -> { e with loc = at }) { s with sloc = at } in
+  List.iter (fun n -> Hashtbl.replace data_used n ()) [ "_snk_data_fields"; "_snk_data_init"; "_snk_data_repr"; "_snk_data_compare" ];
+  let methods = List.map placed (Parse.module_ (String.concat "\n" written)).body in
+  let assign n v = { A.s = A.Assign ([ name n at ], v); sloc = at } in
+  (* (the first is the mark that derived.inc looks for; what gives the fields then is no constant, which a class in a function may not have) *)
+  ({ c with cbody = body @ List.map (fun n -> assign n (A.mk (A.Constant A.None_) at)) [ "_snk_own_fields"; "_snk_data_base"; "_snk_data_all" ] @ methods; cdecorators = List.filter (fun x -> x != d) c.cdecorators },
+   fun cls -> call "_snk_data_fields" [ cls; base; A.mk (A.Tuple (List.rev !fields)) at ] at)
+
 (* The class [c], whose base is made while the program runs: the class that is compiled, and what makes the class of it *)
 let derived (c : A.classdef) at =
-  let no what loc = Diag.error loc "class %s: %s is not supported yet in a class that derives from one of a module imported while the program runs" c.cname what in
+  let no what loc = no_derived c what loc in
   (* (typing.Generic and abc.ABC mean nothing there) *)
   let base = match List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases with
     | [ b ] -> b
@@ -233,8 +291,13 @@ let derived (c : A.classdef) at =
     | [] -> no "no other base" at in
   let base = match base.desc with A.Subscript (b, _) -> b | _ -> base in
   List.iter (fun (k : A.keyword) -> if not (k.arg = Some "metaclass" && last k.value = "ABCMeta") then no "a keyword beside the base" k.value.loc) c.keywords;
-  List.iter (fun d -> if last d = "dataclass" then no "@dataclass" d.loc) c.cdecorators;
-  let cls loc = name (made_class c.cname) loc in
+  let c, data = match List.find_opt (fun (d : A.expr) -> last (match d.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators with
+    | None -> (c, Fun.id)
+    | Some d -> data_class ~at c base d in
+  (* (the compiler knows __post_init__ of its own dataclasses alone) *)
+  let given n = if n = "__post_init__" then "_snk_post_init" else n in
+  (* (the class that the statement makes, and what it is compiled as, by which super() finds that one: a class in a function reads no variable of it) *)
+  let cls loc = name (made_class c.cname) loc and own loc = name (own_class c.cname) loc in
   let abstract = ref [] in
   (* (its private names by its own name, before it gets another) *)
   let c = match (Mangle.module_ { A.body = [ { A.s = A.ClassDef { c with bases = []; keywords = []; cdecorators = [] }; sloc = at } ] }).body with
@@ -243,7 +306,9 @@ let derived (c : A.classdef) at =
   let method_ (f : A.funcdef) (s : A.stmt) =
     let has d = List.exists (fun x -> last x = d) f.decorators in
     if has "abstractmethod" then abstract := f.fname :: !abstract;
-    let f = { f with decorators = List.filter (fun x -> not (List.mem (last x) [ "abstractmethod"; "override"; "final" ])) f.decorators } in
+    (* (a comparison gives any value, NotImplemented too: dynamic code's own classes give a bool, Semantic.Dynamic.dunder_ret) *)
+    let returns = if List.mem f.fname [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ] then Some (name "Any" s.sloc) else f.returns in
+    let f = { f with fname = given f.fname; returns; decorators = List.filter (fun x -> not (List.mem (last x) [ "abstractmethod"; "override"; "final" ])) f.decorators } in
     let a = f.fargs in
     let kind = if f.fname = "__new__" then no "__new__" s.sloc else if has "staticmethod" then `Static
       else if has "classmethod" || List.mem f.fname [ "__init_subclass__"; "__class_getitem__" ] then `Class else `Object in
@@ -273,13 +338,16 @@ let derived (c : A.classdef) at =
     let expr (e : A.expr) = match e.desc with
       | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, args, []); _ }, n) when List.length args <> 1 -> (
           match kind, first with
-          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ cls e.loc; name self e.loc; text n e.loc ], [])) e.loc
+          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text (given n) e.loc ], [])) e.loc
           | _ -> no "super() in a static or a class method" e.loc)
       (* (the attribute was made before the call it is in) *)
       | A.Call ({ desc = A.Call ({ desc = A.Name f; _ }, [ c; self; n ], []); _ }, args, kws) when f = above ->
         let keys = List.map (fun (k : A.keyword) -> Option.map (fun n -> text n k.kloc) k.arg) kws and values = List.map (fun (k : A.keyword) -> k.value) kws in
         A.mk (A.Call (name above_call e.loc, [ c; self; n; A.mk (A.Tuple args) e.loc; A.mk (A.Dict (keys, values)) e.loc ], [])) e.loc
-      | A.Name "__class__" -> cls e.loc
+      | A.Name "__class__" -> (
+          match kind, first with
+          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text "$class" e.loc ], [])) e.loc
+          | _ -> cls e.loc)
       | _ -> e in
     let plain (e : A.expr) = match e.desc with A.Call ({ desc = A.Name "super"; _ }, _, _) -> no "super() without an attribute" e.loc | _ -> e in
     let rec inner (s : A.stmt) = match s.s with
@@ -304,6 +372,7 @@ let derived (c : A.classdef) at =
   let after = { at with col = at.col + 1 } in
   let st s = { A.s; sloc = after } in
   let made = call derive [ name (own_class c.cname) at; base; text c.cname at; text (String.concat " " (List.rev !abstract)) at ] at in
+  let made = data made in
   let decorated = List.fold_right (fun (d : A.expr) x -> if last d = "final" then x else A.mk (A.Call (d, [ x ], [])) d.loc) c.cdecorators (cls at) in
   [ { A.s = A.ClassDef { cname = own_class c.cname; bases = []; keywords = []; cbody; cdecorators = []; ctype_params = [] }; sloc = at };
     st (A.Assign ([ name (made_class c.cname) at ], made));
@@ -348,7 +417,13 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
           | _ -> false) in
       (match v with
        | Some v when class_var -> [ { s with s = A.Assign ([ t ], v) } ]
-       | _ -> [ { s with s = A.AnnAssign (t, name "Any" a.loc, v, simple) } ])
+       | _ ->
+         (* (what @dataclass reads of a hint: InitVar and KW_ONLY) *)
+         let kept = match a.desc with
+           | (A.Name _ | A.Attribute _) when List.mem (last a) [ "KW_ONLY"; "InitVar" ] -> a
+           | A.Subscript (b, i) when last b = "InitVar" -> { a with desc = A.Subscript (b, name "Any" i.loc) }
+           | _ -> name "Any" a.loc in
+         [ { s with s = A.AnnAssign (t, kept, v, simple) } ])
     | A.AnnAssign (t, _, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
     | A.AnnAssign (_, _, None, _) -> []
     | A.If ({ desc = A.Name "TYPE_CHECKING" | A.Attribute (_, "TYPE_CHECKING"); _ }, _, orelse) -> List.concat_map (stmt ~fields) orelse
@@ -375,7 +450,9 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
     | A.Try (b, hs, orelse, finally) when Hashtbl.length names > 0 ->
       [ Ast_walk.map_blocks (block ~fields:false) { s with s = A.Try (b, handlers ~scope:!scope names hs, orelse, finally) } ]
     | _ -> [ Ast_walk.map_blocks (block ~fields:false) s ] in
+  Hashtbl.reset data_used;
   let body = List.concat_map (stmt ~fields:false) m.body in
+  let body = Hashtbl.fold (fun n () body -> Implicit_import.add ~m:data n body) data_used body in
   if not !used then { A.body }
   else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body
              ((if !derives then [ same; above; above_call; derive ] else []) @ (if stars then [ star_has; star ] else []) @ [ import_from; import_as; import_ ]) }

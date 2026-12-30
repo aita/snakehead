@@ -108,12 +108,14 @@ let rec read_hint other kind (t : ty) = match t with
   | t -> hint other t
 
 (* The parameters as a def writes them, and as a call passes them on. [take]: whether an Any carries a value of a type on. [kinds]: the
-   parameters of Iterable, Sequence and Mapping *)
-let parameters ?def ?(kinds = []) other ~take (ps : param list) =
+   parameters of Iterable, Sequence and Mapping. [factory]: what makes the default of a dataclass's parameter, a call *)
+let parameters ?def ?(kinds = []) ?(factory = fun _ -> None) other ~take (ps : param list) =
   let one (p : param) =
     if not (is_name p.pname) then cannot "whose parameter %s has no name that can be written" p.pname;
     if not (take p.pty) then cannot "whose parameter %s is of type %s" p.pname (ty_name p.pty);
+    let made = factory p in
     let dflt = match p.pdefault with
+      | _ when made <> None -> " | None = None"
       | Some d when p.pkind <> VarArgs && p.pkind <> KwArgs -> (try " = " ^ (if Option.fold ~none:false ~some:(fun f -> none_default f p.pname) def then "None" else constant d) with Not_found -> cannot "whose parameter %s has a default that is no constant" p.pname)
       | _ -> "" in
     let t = try (match List.assoc_opt p.pname kinds with Some k -> read_hint other k | None -> hint other) (match p.pkind, p.pty with VarArgs, TTupleOf t -> t | KwArgs, TDict (_, t) -> t | _, t -> t)
@@ -124,10 +126,12 @@ let parameters ?def ?(kinds = []) other ~take (ps : param list) =
   let def = List.map one pos @ (if pos = [] then [] else [ "/" ]) @ List.map one both
             @ (match star with p :: _ -> [ "*" ^ one p ] | [] -> if kw = [] then [] else [ "*" ]) @ List.map one kw @ List.map (fun p -> "**" ^ one p) rest in
   let n (p : param) = p.pname in
-  let pass = List.map n (pos @ both) @ List.map (fun p -> "*list_" ^ n p) star @ List.map (fun p -> n p ^ "=" ^ n p) kw @ List.map (fun p -> "**" ^ n p) rest in
+  let given p = if factory p = None then n p else "made_" ^ n p in
+  let pass = List.map given (pos @ both) @ List.map (fun p -> "*list_" ^ n p) star @ List.map (fun p -> n p ^ "=" ^ given p) kw @ List.map (fun p -> "**" ^ n p) rest in
   (String.concat "" (List.map (fun s -> ", " ^ s) def), String.concat ", " pass,
    (* (dynamic code spreads a list or a tuple, by its type) *)
-   List.map (fun (p : param) -> match p.pty with TTupleOf t -> Printf.sprintf "    list_%s: list[%s] = list(%s)" (n p) (hint other t) (n p) | _ -> cannot "whose parameter %s is of type %s" p.pname (ty_name p.pty)) star)
+   List.filter_map (fun (p : param) -> Option.map (fun f -> Printf.sprintf "    made_%s: %s = %s if %s is None else %s" (n p) (hint other p.pty) f (n p) (n p)) (factory p)) (pos @ both @ kw)
+   @ List.map (fun (p : param) -> match p.pty with TTupleOf t -> Printf.sprintf "    list_%s: list[%s] = list(%s)" (n p) (hint other t) (n p) | _ -> cannot "whose parameter %s is of type %s" p.pname (ty_name p.pty)) star)
 
 (* Why no class derives from [c]; None: one may *)
 let why_none (c : cls) =
@@ -170,7 +174,21 @@ let class_ other (c : cls) =
    | `None -> ()
    | (`Own _ | `Gen _) as from ->
      fact "i";
-     (match parameters ?def:(match from with `Own m -> Some m.mast | `Gen _ -> None) other ~take:reads (Semantic.Decl.ctor_params c) with
+     let factory (p : param) =
+       if not (Semantic.Decl.is_factory_default p.pdefault) then None
+       else match List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname)
+                    (List.concat_map (fun (k : cls) -> if k.dataclass then dc_fields k else []) (c :: strict_ancestors c)) with
+         | Some { fopts = { ffactory = Some e; _ }; _ } ->
+           let no () = cannot "whose parameter %s has a default_factory that is no name" p.pname in
+           (match e.desc with
+            | A.List [] -> Some "[]" | A.Dict ([], []) -> Some "{}" | A.Call ({ desc = A.Name "set"; _ }, [], []) -> Some "set()"
+            | A.Call ({ desc = A.Name n; _ }, [], []) when is_name n ->
+              (match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g n) with
+               | Some (GClass _ | GFunc _) -> Some ("_m." ^ n ^ "()")
+               | _ -> no ())
+            | _ -> no ())
+         | None | Some _ -> cannot "whose parameter %s has a default that is not known" p.pname in
+     (match parameters ~factory ?def:(match from with `Own m -> Some m.mast | `Gen _ -> None) other ~take:reads (Semantic.Decl.ctor_params c) with
       | def, pass, lists -> put "__init__" ([ Printf.sprintf "def __init__(self%s) -> None:" def ] @ lists @ [ Printf.sprintf "    super().__init__(%s)" pass ])
       | exception Cannot why -> (match from with `Own _ when not exception_ -> () | _ -> cannot "it has an __init__ %s" why)));
   let asked ?(prop = false) ?(lists = []) n def ret first rest =
@@ -215,6 +233,8 @@ let class_ other (c : cls) =
           let up = if prop then Printf.sprintf "super().%s" n else Printf.sprintf "super().%s(%s)" n pass in
           let call = Printf.sprintf "_f(%s)" pass in
           if steps && not prop then asked ~lists n def ret ("for _x in " ^ up ^ ":") [ "            yield _x"; "    else:"; "        for _y in " ^ call ^ ":"; "            yield _y" ]   (* (a generator, of the values of either) *)
+          else if List.mem n [ "__eq__"; "__ne__" ] then
+            asked ~lists n def ret ("return " ^ up) [ "    _r: Any = " ^ call; "    if _r is NotImplemented:"; "        return NotImplemented"; "    return _r" ]
           else if m.msig.ret = TNone then asked ~prop ~lists n def ret up [ "        return"; "    " ^ call ]
           else asked ~prop ~lists n def ret ("return " ^ up) [ "    return " ^ call ]
         | exception Cannot why ->
@@ -225,8 +245,29 @@ let class_ other (c : cls) =
     if not (has n) then asked n "" "str" first [ "    return _f()" ] in
   if not exception_ then begin
     let rec generated (k : cls) = (k.dataclass && k.drepr) || (match k.base with Some b -> generated b | None -> false) in
-    if generated c && not (has "__repr__") then fact "x __repr__ @dataclass wrote the class's" else text "__repr__" "return _plain_repr(self)";
+    (* (what @dataclass wrote for the class, of an object of a class below that has none of its own) *)
+    let shown on = List.filter_map (fun (f : field) -> if on f && is_name f.fname then Some f.fname else None) (if c.dataclass then dc_fields c else []) in
+    if generated c && not (has "__repr__") then begin
+      if not c.dataclass then fact "x __repr__ @dataclass wrote the class's"
+      else asked "__repr__" "" "str" (Printf.sprintf "return f\"{type(self).__qualname__}(%s)\"" (String.concat ", " (List.map (fun n -> n ^ "={self." ^ n ^ "!r}") (shown (fun f -> f.fopts.frepr)))))
+          [ "    return _f()" ]
+    end else text "__repr__" "return _plain_repr(self)";
     text "__str__" "return repr(self)"
+  end;
+  (* (what the __init__ of a dataclass below runs is the program's own, which sets its fields) *)
+  if c.dataclass then begin
+    let written n = List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> m.mname = n) k.methods) (c :: strict_ancestors c) in
+    let no why = fact "x _snk_own_fields %s" why in
+    if written "__init__" || c.dnoinit then no "its __init__ is not the one that @dataclass writes"
+    else if c.frozen then no "it is a frozen dataclass"
+    else if written "__post_init__" then no "it has a __post_init__"
+    else if List.exists (fun (f : field) -> f.fopts.finitvar) (List.concat_map (fun (k : cls) -> k.dfields) (c :: strict_ancestors c)) then no "it has an InitVar"
+  end;
+  if c.dataclass && c.deq && not c.dhash && not exception_ && not (has "__eq__") then begin
+    let own side = "(" ^ String.concat "" (List.filter_map (fun (f : field) -> if f.fopts.fcompare && is_name f.fname then Some (side ^ "." ^ f.fname ^ ", ") else None) (dc_fields c)) ^ ")" in
+    asked "__eq__" ", other: object" "bool" (Printf.sprintf "return isinstance(other, _m.%s) and type(other) is type(self) and %s == %s" c.cname (own "self") (own "other"))
+      (* (the program's own, on the other side, has no other answer) *)
+      [ "    _r: Any = _f(other)"; "    return self is other if _r is NotImplemented else bool(_r)" ]
   end;
   let fields = List.concat_map (fun (k : cls) -> k.fields) (c :: strict_ancestors c) in
   List.iter (fun (k : cls) ->

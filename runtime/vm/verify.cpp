@@ -868,8 +868,6 @@ struct Verifier {
                 refuse("a class's record of set fields is malformed");
             c.recorded = set != nothing;
             raw.flags = r.u8();
-            if ((raw.flags & 128) != 0)
-                refuse("a class with reflection's facts, which a loaded module may not have");
             const auto listed = [&](std::uint32_t k) {
                 for (std::uint32_t j = 0; j < k; j++)
                     if (r.u32() >= nf)
@@ -885,6 +883,28 @@ struct Verifier {
                 }
             if ((raw.flags & 16) != 0)
                 listed(count(4));
+            if ((raw.flags & 128) != 0) {   // (a dataclass's fields; no other of reflection's facts)
+                if (r.u32() != nf)
+                    refuse("reflection's field facts of another length");
+                for (std::uint32_t j = 0; j < nf; j++) {
+                    const std::uint8_t width = r.u8(), annotated = r.u8();
+                    (void)r.u8();
+                    if (width != 255 || annotated > 1 || r.u8() != 0 || r.u32() != nothing)
+                        refuse("a class with reflection's facts, which a loaded module may not have");
+                    ok();
+                }
+                if (r.u8() != 1)
+                    refuse("reflection's facts of a class that is no dataclass");
+                const std::uint32_t k = count(13);
+                for (std::uint32_t j = 0; j < k; j++) {
+                    if (r.u32() >= nf)
+                        refuse("a dataclass's field out of range");
+                    (void)r.u8();
+                    if (r.u32() != 0 || r.u32() != 0)
+                        refuse("a dataclass's field with extras or metadata, which a loaded module may not have");
+                }
+                ok();
+            }
             const std::uint32_t nm = count(5);
             for (std::uint32_t j = 0; j < nm; j++) {
                 const std::string_view name = text();

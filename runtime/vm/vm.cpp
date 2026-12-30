@@ -4190,6 +4190,7 @@ bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && 
 // A typed __eq__'s `other: object` is the class (SPEC.md 8.1 item 28): it is not asked about an
 // object of another one, or None.
 bool eq_takes(const Func* f, Word other);
+bool declines(Word w);   // whether an Any is NotImplemented
 int user_compare(Object* a, Object* b, const char* name)
 {
     if (!is_script_object(a))
@@ -4208,7 +4209,11 @@ int user_compare(Object* a, Object* b, const char* name)
         const Word r = call_function(f, args, 2);
         if (raised())
             return 0;
-        return (f->rtype != 0 && f->image->types[f->rtype - 1].tag == T_ANY ? any_truth(r) : r.i != 0) ? 1 : 0;
+        if (f->rtype == 0 || f->image->types[f->rtype - 1].tag != T_ANY)
+            return r.i != 0 ? 1 : 0;
+        if (declines(r))   // (of a class of a loaded module)
+            return snakehead::dyn::declined = true, 0;
+        return any_truth(r) ? 1 : 0;
     };
     const bool eq = name[2] == 'e';
     const bool b_first = fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp);
@@ -4575,6 +4580,7 @@ inline AnyKind any_kind(Word w)
     return A_FLOAT;
 }
 
+bool declines(Word w) { return is_typebox(w) && fields_of(w.p)[0].p == static_cast<const void*>(&snakehead::dyn::not_implemented); }
 bool eq_takes(const Func* f, Word other)
 {
     if (f->ptypes.size() < 2 || f->ptypes[1] == 0)
