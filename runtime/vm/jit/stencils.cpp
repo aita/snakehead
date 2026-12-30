@@ -39,6 +39,8 @@ extern int J_nframes;
 extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
+extern const void* J_native_image;
+void J_native(W* a, u32 n, W* r);
 extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
@@ -405,6 +407,23 @@ STENCIL(HELPER)
         return r == 1 ? H64(J_RAISED) : H(PC);
     __asm__("" : "=x"(f));
     t = REG(A).i;
+    NEXT;
+}
+// a native (CALLN) called with no helper between, as h_calln does it: its arguments from A on, J_N of them
+STENCIL(NATIVE)
+{
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
+    const void* const outer = J_native_image;
+    J_native_image = reinterpret_cast<const void*>(H64(J_IM));
+    W out;
+    out.u = 0;
+    J_native(&REG(A), static_cast<u32>(H(N)), &out);
+    J_native_image = outer;
+    if (unlikely(*reinterpret_cast<void* const*>(H64(J_P)) != nullptr))   // (raised(): the VM's thread's)
+        return H64(J_RAISED);
+    __asm__("" : "=x"(f));
+    t = out.i;
+    REG(A).i = t;
     NEXT;
 }
 // ... in the cold code of an instruction whose fast path did not take it: what f holds stays
