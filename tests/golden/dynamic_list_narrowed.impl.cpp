@@ -37,9 +37,8 @@ void change(Any xs, Any v)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
-            SNK_ROOTS(xs, v, (Any) tmp_1, (Any) tmp_2, (Any) aug_item18_8, (Int) held21,
-                    (Any) held21_2, (Any) held21_3, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1, (Any) held21_5, (Any) tmp_4);
+            SNK_ROOTS(xs, v, (Any) tmp_1, (Any) tmp_2, (Int) held21, (Any) held21_2, (Any) held21_3,
+                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held21_5, (Any) tmp_4);
     if (py::any_is_list(xs)) {
         py::dyn::callmethod(site_append_1, xs, {v});  SNK_CHECK_GC(13);
         py::dyn::setitem(xs, py::box(Int(0)), py::box(Int(9)));  SNK_CHECK_GC(14);
@@ -54,13 +53,9 @@ void change(Any xs, Any v)
         py::dyn::handed_over(tmp_2);  SNK_GC();
         py::dyn::callmethod(site_insert_1, xs, {py::box(Int(1)), py::box(Int(4))});
                 SNK_CHECK_GC(17);
-        Any aug_item18_8 = py::dyn::getitem(xs, py::box(Int(0)));
-                SNK_KEEP(aug_item18_8); SNK_CHECK_GC(18);
-        aug_item18_8 = py::dyn::iadd(aug_item18_8, py::box(Int(1)));
-                SNK_KEEP(aug_item18_8); SNK_CHECK_GC(18);
-        py::dyn::setitem(xs, py::box(Int(0)), aug_item18_8);  SNK_CHECK_GC(18);
-        py::dyn::run(py::dyn::Op(46), "", {xs, py::box(Int(2))});
-                SNK_DROP(aug_item18_8, tmp_1, tmp_2); SNK_CHECK_GC(19);
+        py::dyn::aug_item(py::dyn::Op(50), xs, py::box(Int(0)), py::box(Int(1)));
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
+        py::dyn::delitem(xs, py::box(Int(2)));  SNK_CHECK_GC(19);
         py::dyn::callmethod(site_sort_1, xs, {});  SNK_CHECK(20);
         // L21: print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
         Int held21 = py::dyn::len(xs);  SNK_KEEP(held21); SNK_CHECK(21);
@@ -68,7 +63,7 @@ void change(Any xs, Any v)
         Any held21_3 = py::dyn::getitem(xs, py::box(Int(-1)));
                 SNK_KEEP(held21_3); SNK_CHECK_GC(21);
         bool held21_4 = py::dyn::is_in(py::box(Int(7)), xs);  SNK_CHECK_GC(21);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(21);

@@ -222,7 +222,7 @@ void snk_h_top()
     }
     str_equal::d = py::stored_global<dict<str, Int>>(comp);  SNK_DROP(comp);
     // L48: print([d[same(w)] for w in words], same("nope") in d)
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(str_equal::words));  SNK_KEEP(comp_2);
     {
         auto&& held_5 = str_equal::words;  SNK_KEEP(held_5);
         for (str w_2 : held_5) {  SNK_KEEP(w_2); SNK_GC_POLL(48);

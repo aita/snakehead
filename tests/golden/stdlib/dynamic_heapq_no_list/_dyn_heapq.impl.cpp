@@ -165,31 +165,61 @@ Any heappushpop(Any heap, Any item)
         BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(63);
         SNK_RAISE(tmp_2, 63);
     }
-    // L64: if heap and heap[0] < item:
-    //          if not heap:
-    //              raise IndexError("index out of range")  # (emptied by the comparison)
-    //          item, heap[0] = heap[0], item
-    //          _siftup(heap, 0)
-    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(64);
-    if (tmp_3) {
-        Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(64);
-        bool tmp_5 = py::dyn::lt(tmp_4, item);  SNK_CHECK(64);
-        if (tmp_5) {
-            // L65: if not heap:
-            //          raise IndexError("index out of range")  # (emptied by the comparison)
-            bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(65);
-            if (!tmp_6) {
-                // L66: raise IndexError("index out of range")  # (emptied by the comparison)
-                SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 66);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(heap, is_1))
+            break;
+        if (is_1) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(heap, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(heap, at_1);
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(item_1, item, is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
             }
-            // L67: item, heap[0] = heap[0], item
-            Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(67);
-            auto held = std::pair<Any, Any>{tmp_7, item};  SNK_KEEP(held);
-            auto& [unpacked67, unpacked67_2] = held;
-            item = unpacked67;  SNK_KEEP(item);
-            py::dyn::setitem(heap, py::box(Int(0)), unpacked67_2);  SNK_CHECK(67);
-            _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(68);
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
+        value_1 = false;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(64);
+        bool and_1 = tmp_3;
+        if (and_1) {
+            Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(64);
+            bool tmp_5 = py::dyn::lt(tmp_4, item);  SNK_CHECK(64);
+            and_1 = tmp_5;
+        }
+        value_1 = and_1;
+    }
+    if (value_1) {
+        // L65: if not heap:
+        //          raise IndexError("index out of range")  # (emptied by the comparison)
+        bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(65);
+        if (!tmp_6) {
+            // L66: raise IndexError("index out of range")  # (emptied by the comparison)
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 66);
+        }
+        // L67: item, heap[0] = heap[0], item
+        Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(67);
+        auto held = std::pair<Any, Any>{tmp_7, item};  SNK_KEEP(held);
+        auto& [unpacked67, unpacked67_2] = held;
+        item = unpacked67;  SNK_KEEP(item);
+        py::dyn::setitem(heap, py::box(Int(0)), unpacked67_2);  SNK_CHECK(67);
+        _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(68);
     }
     return item;
 }
@@ -732,31 +762,61 @@ Any heappushpop_max(Any heap, Any item)
         BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(280);
         SNK_RAISE(tmp_2, 280);
     }
-    // L281: if heap and item < heap[0]:
-    //           if not heap:
-    //               raise IndexError("index out of range")  # (emptied by the comparison)
-    //           item, heap[0] = heap[0], item
-    //           _siftup_max(heap, 0)
-    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(281);
-    if (tmp_3) {
-        Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(281);
-        bool tmp_5 = py::dyn::lt(item, tmp_4);  SNK_CHECK(281);
-        if (tmp_5) {
-            // L282: if not heap:
-            //           raise IndexError("index out of range")  # (emptied by the comparison)
-            bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(282);
-            if (!tmp_6) {
-                // L283: raise IndexError("index out of range")  # (emptied by the comparison)
-                SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 283);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(heap, is_1))
+            break;
+        if (is_1) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(heap, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(heap, at_1);
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(item, item_1, is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
             }
-            // L284: item, heap[0] = heap[0], item
-            Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(284);
-            auto held = std::pair<Any, Any>{tmp_7, item};  SNK_KEEP(held);
-            auto& [unpacked284, unpacked284_2] = held;
-            item = unpacked284;  SNK_KEEP(item);
-            py::dyn::setitem(heap, py::box(Int(0)), unpacked284_2);  SNK_CHECK(284);
-            _dyn_heapq::_siftup_max(heap, py::box(Int(0)));  SNK_CHECK(285);
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
+        value_1 = false;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(281);
+        bool and_1 = tmp_3;
+        if (and_1) {
+            Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(281);
+            bool tmp_5 = py::dyn::lt(item, tmp_4);  SNK_CHECK(281);
+            and_1 = tmp_5;
+        }
+        value_1 = and_1;
+    }
+    if (value_1) {
+        // L282: if not heap:
+        //           raise IndexError("index out of range")  # (emptied by the comparison)
+        bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(282);
+        if (!tmp_6) {
+            // L283: raise IndexError("index out of range")  # (emptied by the comparison)
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 283);
+        }
+        // L284: item, heap[0] = heap[0], item
+        Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(284);
+        auto held = std::pair<Any, Any>{tmp_7, item};  SNK_KEEP(held);
+        auto& [unpacked284, unpacked284_2] = held;
+        item = unpacked284;  SNK_KEEP(item);
+        py::dyn::setitem(heap, py::box(Int(0)), unpacked284_2);  SNK_CHECK(284);
+        _dyn_heapq::_siftup_max(heap, py::box(Int(0)));  SNK_CHECK(285);
     }
     return item;
 }
