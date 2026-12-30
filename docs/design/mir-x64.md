@@ -50,7 +50,7 @@ Milliseconds, the fastest of 9 (`backend/bench/x64.py SHVM`), of two runs on a n
 | mandel | 85 | 1,553 | 7,078 | 2,441 | 295 | 176 | 11,400 |
 | turns | 86 | 526 | 6,645 | 3,133 | 206 | 128 | 10,500 |
 
-The instructions are those left at the end. The first compilation in a process takes up to 2.4 times as long. CPython takes 3 to 5 times as long and makes the same bytes.
+The instructions are those left at the end. The first compilation in a process takes up to 2.2 times as long. CPython takes 3 to 5 times as long and makes the same bytes.
 
 - **Machine code is 2 to 10% of it**, more than half of that for registers. Values are found by their names, in dicts of strings. Step 0 numbered them, and took about 0.5 µs a value.
 - **Expanding makes much that is taken out again**: `mandel` and `turns` have versions of blocks, each with every macro written out.
