@@ -2,25 +2,27 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided in part (section 10: B1 to B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
-He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5).
-The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 8 and 10 name proposed texts on other pages that this changes; they are not edited here.
+**Status: decided in part (section 11: B1 to B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6).
+The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
 Pages named without a link are on other branches: `mir-routes.md` (`claude/05-mir-step1`), `mir-step3.md` (`claude/05-mir-step3`), `typed-ops.md` (`claude/05-typed-ops`), `bytecode-opt.md` (`claude/05-inline`).
 The image is at version 33 in 0.4 and at **34** on `claude/05-baseline-jit`, where a word after `LGETV`, `LSETV` and `LAPPENDV` names the kind of list; this page builds on 34.
-Marks: **measured** (for this page, section 11 says how, or in the page named), **read** (in the code at `827bbb5d`), *est.* (a guess).
+Marks: **measured** (for this page, section 12 says how, or in the page named), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
 ## 1. In short
 
 - **Most of it is there.** In code without dynamic operations a walk forward finds the full type of 90% of the registers that are read, from today's image. Nearly all of the rest has four causes, each of them small (section 2).
 - **What costs speed when it is lost is the ranges of ints**: C++ without them takes 1.35 times as long, up to 3.1. But most of them come from the function itself, and `ranges` of `mir-step3.md` finds such ranges on MIR
-  again. Escapes were worth 1%. So **little has to be carried**: types where the walk stops, and ranges and effects at a function's border.
+  again. Escapes were worth 1%.
+- **Nothing may be lost** (the owner's requirement). Section 6 lists all that the route to C++ uses, 34 kinds of facts over the whole program among it, and where each is to be: in the instructions, in the image, in the facts, or found again. A test compares the two routes fact by fact.
+- **What the VM cannot run, bytecode can still say.** All 109 programs that the VM refuses for `threading` compile to bytecode once ten functions of the runtime have a name there (**measured**). So ahead of time gets a *full image*, in the same
+  instructions, that the VM need not run (6.1): typed sets, any dict, threads, `ffi`, hosts. Ahead of time does not wait for the VM.
 - **Three kinds of information, kept apart by the format**: *meaning* (the VM relies on it, a type check proves it), *claims* (each with a rule that proves it in one pass; ahead of time alone reads them, after the proof) and *hints*
   (they choose a test, never replace one). **What no rule can prove can only be a hint.**
-- **The image need not change.** Claims and further types are in a file of facts beside the image, bound to it by a digest, which the VM never sees. So the interpreter and the JIT cannot get slower, and no image has a new version for it.
+- **The VM's image need not change.** Claims, finer types and what the VM has no form for are in the full image, which the VM never sees. So the interpreter and the JIT cannot get slower.
 - **A profile of a recorded run is another file, of hints.** It chooses fast ways behind a test. It cannot take the place of a missing type: a register of the VM has no tag, so there is nothing to test (section 5).
-- **What bytecode really loses is decided earlier**: a `set[int]` and a dict with tuples as keys are dynamic code in the VM, and `threading` does not compile for it at all. No table mends that (section 3).
-- **Decided: bytecode is the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 9). Not in place of C++, and with no promise that an image can be compiled years later.
+- **Decided: bytecode is the one way into MIR**, for the JIT and for ahead of time, with a gate after step 3 (section 10). Not in place of C++, and with no promise that an image can be compiled years later.
 
 ## 2. What the image says about types today
 
@@ -98,10 +100,10 @@ Ten small programs on a shared machine: under 5% is noise. "Without ranges" stil
 | **what no other thread can reach** | nothing: the VM has no threads | | with threads in the VM |
 | names of variables, columns | parameters' names and lines | no | a debug section, optional |
 
-**What a table cannot mend**
+**What is lost before any table** (6.1 says how it is kept)
 
 - **Representations chosen for the VM.** In 1,020 programs that write neither `Any` nor `dynamic`, 433 of 12,142 functions (3.6%) have dynamic operations (**measured**), nearly all from sets and from dicts whose keys are no strs or ints. `s.add(x)` of a
-  `set[int]` is a `BOX` and a call by the method's name. C++ has a table of ints. To close this the VM needs typed sets and dicts, instructions or natives that name the type. Until then such a function has to go by C++.
+  `set[int]` is a `BOX` and a call by the method's name. C++ has a table of ints. No fact beside such code mends it: the code itself has to say the typed operation.
 - **What does not compile for the VM.** 121 of the 1,655 programs that pass `check` (7%): 109 use `threading`, 9 `snakehead.ffi`, 3 others. A host's C++ classes work through glue, as `Any`s; `--int 64` and `32` do not work.
 - **256 registers a function.** One program of the corpus is over it. Bodies that generated code makes will be too.
 
@@ -119,22 +121,22 @@ Ten small programs on a shared machine: under 5% is noise. "Without ranges" stil
 
 A new fact goes in as a claim only with the rule that proves it. Without a rule it is a hint. **There is no mark "trusted" on an image**: whoever makes a hostile one would set it.
 
-### 4.2 The file of facts
+### 4.2 Where the facts are
 
 ```text
-app.shbc     the image, as it is
-app.shfacts  magic, version, digest of the image, then n of (kind u16, version u16, offset u32, size u32)
+app.shbc     the VM's image, as it is
+app.shfull   the full image (6.1): the same format, form 3, and behind it n of (kind u16, version u16, offset u32, size u32)
   TYPE       finer types: at a pc, of a parameter, a result, a field
   CLAIM      summaries of functions, fields and variables
   DEBUG      variables' names, columns
 ```
 
-- **It is of this image alone**: functions, fields and types by index, places by `pc`. With another digest it is ignored. That guards against a mistake and not against an attacker, so everything in it is checked all the same.
-- A pass that changes the code (`inline.ml`) runs before it is written.
-- A build makes it beside the image in the build directory, where ahead of time reads it. Boards and `--kind=bundle` never have it. To hand on both, one archive holds them.
+- **They are of this image alone**: functions, fields and types by index, places by `pc`. Everything in them is checked.
+- A pass that changes the code (`inline.ml`) runs before they are written.
+- A build makes the full image in the build directory, where ahead of time reads it. Boards and `--kind=bundle` never have it. The VM refuses form 3.
 - A reader skips a part of a kind or a version that it does not know. That costs speed and never a result, but for `TYPE`: without it ahead of time refuses the functions that need it.
 
-**Why not in the image.** Both were weighed, and the bytes are the same. Behind the image there would be one file and no digest, but a new image version, a loader that knows where to stop, and boards' images to be stripped. A file beside it touches nothing that is built.
+**A file of its own for the facts was the proposal before the requirement of section 6**, so that the VM's image stays untouched. It stays untouched this way too, since the full image is another output; and one file cannot be parted from its facts, so no digest is needed.
 
 ### 4.3 Finer types
 
@@ -148,14 +150,14 @@ The image's type stays what the VM goes by, and `TYPE` says more about it:
 | `func` | parameters' and result's types | where the function value is made, and each store and call of it |
 | a list, a dict just made | its items' types | of the storage that the instruction names; what goes in later fits |
 
-`Any` for a `set[int]` cannot be made finer so: the object is a set of dynamic code, which any holder may add to. That needs a set of another kind in the VM (section 3).
+In the full image the type table says most of this itself (`FIXED`, `GEN`, `FUNC`, `SET`, `HOST`); `TYPE` is then left for what depends on a `pc`.
 
 ### 4.4 Instructions and records
 
 - **`FIX`**, the arithmetic of fixed widths as one instruction, from `typed-ops.md`. It says the width where it is needed, and makes the interpreter 1.2 to 2.4 times as fast at it.
   The only new instruction, and not a condition for ahead of time: the constant before `fixed.op` says the same. The JIT has most of the gain without it by now (`claude/05-baseline-jit`), so it is for the interpreter and boards. It makes image version 35, in 0.5 (B5).
 - **`self`'s type** of a generated `__init__`, in the table of registers' types, where that of every other method is.
-- **A generic's origin** (the source function and the type arguments): in the facts.
+- **A generic's origin** (the source function and the type arguments): in the full image's records.
 - **No range in an instruction, and no "unchecked" form of `LGETI`.** The interpreter would have to believe it.
 
 **One table for what an instruction and a native are**, beside `opcodes.def` and `natives.def`, read by the compiler, the VM's check, the JIT and ahead of time. Today each has its own: `vmgen.ml`, `verify.cpp` (224 natives), `front.py` (4 natives), the JIT.
@@ -211,7 +213,7 @@ is done once by the compiler, and need not be trusted.
 
 "From outside" can mean two things, and the difference is not where the bytes are but what a wrong one does.
 
-| | **facts** (4.2) | **a profile** |
+| | **facts** (in the full image, 4.2) | **a profile** (a file of its own) |
 |---|---|---|
 | who writes it | the compiler, from what it proved | a run of the program: the VM, or compiled code that counts |
 | what it says | "always" | "so far" |
@@ -236,7 +238,7 @@ A test needs something to look at. **The VM's registers have no tags** ([microco
 | a field's range | at each read; so seldom worth it | a claim |
 | raises nothing, allocates nothing, keeps no argument, is held by value | **no**: a test would come too late | a claim, or found again |
 
-**So a profile cannot replace the types, and can replace some claims**: ranges of parameters and results. A claim is found for nothing at run time and costs no second version; a profile also helps where nothing can be proven. Step 4 of section 9 measures both.
+**So a profile cannot replace the types, and can replace some claims**: ranges of parameters and results. A claim is found for nothing at run time and costs no second version; a profile also helps where nothing can be proven. Step 4 of section 10 measures both.
 
 **A failed test ahead of time goes to the general arm in the same function**, for there need be no interpreter to go back to. The JIT leaves for the interpreter there. That is the one difference between the two in using a profile, and `mir-routes.md` has it already (section 1).
 
@@ -258,22 +260,124 @@ That build is decided ([SPEC.md](../../SPEC.md) 10, "After 0.4", item 2), and so
 
 ### Compared
 
-| | in the image | facts beside it | a profile alone |
+| | in the VM's image | in the full image | a profile alone |
 |---|---|---|---|
 | image version | a new one | the same | the same |
 | the VM and the JIT | loader changes | untouched | untouched; may read it |
 | all functions translated | yes | yes | **no**: those where a type is missing (5.4% of the reads today, about 1% with the natives' signatures) are left to C++ or the VM |
 | speed | the best | the same | tests and second versions; no effects |
-| an image from outside | carries all it has | the second file is sent along or missing | made where it runs |
-| what can go wrong | | two files that do not belong together: the digest | an old profile: slower code |
+| an image from outside | carries all it has | the full image is what is sent | made where it runs |
+| what can go wrong | | two outputs of the generator that differ: 6.3 | an old profile: slower code |
 
-**I recommend facts beside the image, and the profile in addition**, from the record that is planned anyway. If only one is to be built first, the facts: without them there is no route, while a profile makes a route that exists faster.
+**I recommend the facts in the full image, and the profile in addition**, from the record that is planned anyway. If only one is to be built first, the facts: without them there is no route, while a profile makes a route that exists faster.
 
-## 6. The interpreter and the JIT do not get slower
+## 6. Nothing is lost
+
+**The requirement** (the owner, 2026-12-30): ahead of time by bytecode lacks nothing that the HIR's way or the route to C++ can use. For each thing it says where that is, and a test shows that it arrives.
+
+Four places, in the order of preference:
+
+| | when |
+|---|---|
+| **code**: the instruction or the native says it | it decides what the program does |
+| **image**: the type table, a record of a function, class or variable | it is true of the thing as a whole |
+| **fact**: `TYPE`, `CLAIM`, checked | the compiler found it by a search, and one pass can check it |
+| **again**: ahead of time works it out | it follows from the three above |
+
+**A thing that can be neither checked nor found again is an open row**, and not taken on trust (B3). A function that needs an open row goes by C++ and the build names it: never slower in silence.
+
+### 6.1 The full image
+
+The VM's image has two duties that disagree: to be small and quick to interpret, and to say all. So the generator gets a second mode. **Same instructions, same tables, same version; more words in the vocabulary.** What the VM comes to know later
+moves over, and in the end the two may be one.
+
+| | the VM's image | the full image |
+|---|---|---|
+| `s.add(x)` of a `set[int]` | `BOX`, `DYN CallMethod 'add'` | `CALLN set.add`, `s` a `set[int]` in the type table |
+| `d[(n, 1)]` of a `dict[tuple[int, int], int]` | `BOX`, `DYN2 GetItem`, `DYNTO` | `CALLN dict.item`, by the same kind of types |
+| `threading`, `snakehead.ffi`, a host's functions | refused, or by glue | `CALLN` of a name, with its signature, whether it calls back, waits or allocates; a C function with its C types |
+| `d[k] += 1`, `d.get(k, 0) + 1` | two lookups | `CALLN dict.update_add`, `dict.add_or`, as in C++ |
+| `for b in data` of bytes; `print(x)` | a list first; a text first | the byte at a place; `CALLN print` of typed values |
+| more than 256 registers | refused | a prefix word with the operands' high bits |
+| `--int 64`, `32` | refused | said in the header; the instructions mean that size |
+| rewrites of the HIR | the VM's choice: a sum of floats is left alone, chains of at most 32 pieces, bodies of at most 200 registers | the C++ route's |
+
+**That it is enough was tried for the largest group** (**measured**): with ten functions of `snakehead::threading` taken for natives by their name, and one test in the generator taken out, all 109 programs of the corpus that are refused for `threading` gave an image. None was run. What the VM
+lacks there is the functions and its own threads, not a way to write them down. The other 12: 9 use `ffi`; one has more than 256 registers; one binds a Protocol's method as a value, which needs a native; one has a generic class whose method names a larger instance of itself, where the
+generator has to make instances only as they are reached.
+
+**What it costs**: a second mode in the generator and its port, natives that exist as a signature before they exist in the VM, and that **the interpreter is no reference for code that it cannot run**. For that code the reference is C++ (6.3) and MIR's interpreter.
+
+### 6.2 Where each thing is
+
+"Today" is the VM's image at version 34. Names `like-this` in the second table are the kinds that the lowering records as it reads them (`semantic/facts.ml`).
+
+**What the program is**
+
+| what C++ uses | in the VM's image today | place | how ahead of time comes to trust it |
+|---|---|---|---|
+| **generics**: an instance for each type, constrained ones checked apart | there | code | types |
+| that instances have one origin | in the name | image | the types of the two bodies compared, where one body is to serve several |
+| types of parameters, fields, variables, results | there, but for 4.3 | image | types |
+| types of temporaries, new containers, joins | 90% (section 2) | `TYPE` | types |
+| fixed widths; `Callable`, generators, coroutines, jobs; `Literal`, `T \| Any`; hosts' classes | the base type, `func`, `gen`, `Any` | image: the type table | types |
+| **sets, dicts of any key** | `Any` | code and image (6.1) | types |
+| tuples, `int \| None`, unions **as values** without a box | the members' types; the register says `Any` | image: the register's type | again: the form is ahead of time's own choice |
+| **a class held by value** | "frozen" for dataclasses | image: a bit; for ordinary classes too | again: every use looked at, over the whole image |
+| virtual methods, overrides, what a dataclass generates, reflection's records | there | image | types; overrides again |
+| fields that may not be set, their order; names that may be unbound | there (`GETFC`, `SETFS`, tests in the code). `unset-..`, `init`, `class-attribute-only` | code and image | types |
+| a **counter** field, which ends the program past 62 bits | an int | image: a bit of the field, as it changes what happens | every store is a step |
+| evaluation order, `finally`, `with`, a generator closed when its loop is left | done in the code | code | |
+| a list lent to typed code by dynamic code (`given.ml`) | there (`DYNTO`'s C) | code | again |
+| host calls that take an array instead of a tuple or list | | again | the tuple goes nowhere else |
+| **threads, `ffi`, hosts, int size, over 256 registers** | refused, or in part | code and header (6.1) | types; the native's signature |
+| the rewrites (`fuse`, `concat`, `bounds`, `probe`) | mostly done | code (6.1) | |
+| lines; columns and names of variables | lines | image; `DEBUG` | not needed for a result |
+
+**What the compiler found out**
+
+| what C++ uses | place | how ahead of time comes to trust it |
+|---|---|---|
+| what may be raised, by class; whether a call has to be tested: `raises`, `fails`, `fn-raises`, `value-raises`, `generator-raises`, `resumed-raises`, `job-raises` | `CLAIM effects`, with the exceptions' classes | one pass |
+| `allocates`, `may-stop`, `publishes-nothing`, `carries`, and what a call may change (`touches.ml`) | `CLAIM effects` | one pass |
+| `recursive`, `generated-recursive`, `counts`, `polls`, `polls-at-entry`, `steps`, `virtual-steps`, `small` | again, from the calls | the rules are SPEC.md 4.3's in part, so they have to give the same answers: 6.3 |
+| **ranges within a function** | again; `CLAIM range(pc, register)` for what is not found again | one pass |
+| ... of a **sum bounded by its loop's count** | `CLAIM linear`: `s <= 65535 * i` at the loop's head | one pass, with the certificate |
+| ranges of **fields** (`field-range`), later parameters and results | `CLAIM range` | one pass |
+| **index in range, divisor not 0, list not empty** (`relations`) | again where a range says it; else `CLAIM linear` | the certificate: factors, added up |
+| **escapes** (`escape-frame`) | `CLAIM keeps` for parameters; the object itself again | one pass |
+| who owns a big int, last uses, roots for the collector (`eager.ml`, `shadow.ml`) | again: liveness | |
+| `unshared-class`, `own-variable`, and fields read once with threads (`keep.ml`) | again, from types, calls and what a `Thread` is given; needs the whole image | open whether the walk gives the same on bytecode: 6.3 |
+| side-effect levels | not needed: the order is in the code | |
+| the quick copy of a loop, the classes a dynamic call may meet (`quick.ml`, `known_classes.ml`) | again. These are passes and no information: each tests what it assumes | |
+
+**So this changes what sections 3 and 5 say of the amount.** By the gain alone, escapes, effects and certificates could stay out. By the requirement they go in, each with its rule; the measurements only say which first.
+
+**The hard rows** are three: the certificates over registers, as they exist for the HIR's terms alone; the thread facts; and the analyses that ahead of time does again, some 10 of them, which exist in OCaml and in Python for the HIR (`compiler/python/semantic`) and not for bytecode.
+
+### 6.3 How it is shown
+
+**1. The ledger.** The lowering to C++ writes down each whole-program fact that it reads, with its value (`Facts`, of `--timings`). In 267 of the corpus's programs 479,870 were noted, of 32 of the 34 kinds (**measured**; the analyses' own questions counted too). Ahead of time writes the same ledger from the full image: function, kind, value. A test holds one against the other:
+
+- **equal, or stronger** (a smaller range, fewer exceptions): fine;
+- **weaker or missing**: the test fails, with the function and the fact.
+
+`Facts` does not have what is found within one function: ranges, relations, frames given back, big ints owned. These are added to it first.
+
+**2. No row forgotten.** A list beside the code has a row for each constructor of the HIR, each field of its records and each kind of the ledger: its place, or the reason why it is not needed. A new one without a row fails the build, as
+[hir-json.md](hir-json.md) has it for its writer.
+
+**3. The two images.** A function without a word that only the full image has, has the same instructions in both, but for the rewrites. And the VM runs the full image's functions where it can, with the same output.
+
+**4. The results.** Every program of the corpora by C++ and by ahead of time: output, tracebacks, the depth of `RecursionError`, with threads the stress tests.
+
+**5. The speed**, which finds what no list has: a program that is slower than by C++ is looked into until the reason has a name, a row or a pass.
+
+## 7. The interpreter and the JIT do not get slower
 
 | | why |
 |---|---|
-| facts | in a file that the VM does not open |
+| facts, and what only the full image can say | in a file that the VM does not open |
 | the profile | written by a VM that is told to; the record itself is jit.md's step 1, which must cost nothing that can be measured |
 | `self`'s type | in a table that is there |
 | `FIX` | replaces three moves and a call: faster (`typed-ops.md`) |
@@ -285,39 +389,39 @@ lands (**measured**). So measurements of the interpreter are to try several plac
 
 The rule for a change of the code stream: `bench/vm_jit/measure.py` for both engines and the 32 public programs, no program over 2% slower that is still so with the image at another place, and the size of a board's image no larger by more than 1%.
 
-## 7. Size and versions
+## 8. Size and versions
 
-The images stay as they are. For the size of the facts beside them: the 1,530 images have 44.1 MB, code 31%, functions' records (names, lines, handlers, registers' types) 40%, classes 11%, source lines 8%, the rest 10%.
+The VM's images stay as they are. For the size of the facts in the full ones: the 1,530 images have 44.1 MB, code 31%, functions' records (names, lines, handlers, registers' types) 40%, classes 11%, source lines 8%, the rest 10%.
 
-| in the facts | how many | bytes | beside the images |
+| in the facts | how many | bytes | of the images |
 |---|---|---|---|
 | `TYPE`: new lists and dicts | 18,808 | 4 each, and a word a function that has some | 0.2 to 0.5% |
 | `effects`, `keeps`, ranges of parameters and results | 83,700 functions, 131,000 parameters | 8 a function | 1.5% |
 | fields' ranges | 29,800 fields, few with one | 10 each | under 0.3% |
-| later, certificates for indexes | 28,200 indexings | 16 to 30 each | 1 to 2% |
+| certificates for indexes | 28,200 indexings | 16 to 30 each | 1 to 2% |
 
-So **2 to 4% of the image's size with everything** (*est.*), and nothing of it is shipped. `FIX` makes images smaller. The inlining of `bytecode-opt.md` costs 11%, for comparison. A profile's size is not estimated.
+So **2 to 4% of the image's size with everything** (*est.*), without the types and signatures of 6.1, and nothing of it is shipped. `FIX` makes images smaller. The inlining of `bytecode-opt.md` costs 11%, for comparison. A profile's size is not estimated.
 
 **Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, in 0.5 (B5), together with the marks of `bytecode-opt.md` if these are taken.
-The facts have a version of their own, and each kind in them too, so claims can be tried without breaking an image that somebody has. The hash of the instructions' names, which loaded modules have, is to cover the natives' signatures and go into the digest. A profile names things by the source and outlives them all.
+The full image has the same version and another form. Each kind of facts has a version of its own, so claims can be tried without breaking an image that somebody has. The hash of the instructions' names, which loaded modules have, is to cover the natives' signatures and be in every image. A profile names things by the source and outlives them all.
 
 **No promise that an old image can be compiled.** Java and .NET promise it, and pay with formats that they can never mend. The natives' names, 585 of them, change with the runtime. Who ships a plug-in as an image compiles it again for a new version, as for the VM today.
 
-## 8. Beside the HIR's own way to MIR
+## 9. Beside the HIR's own way to MIR
 
 `mir-routes.md` has two ways into MIR, one from the HIR for ahead of time and one from bytecode for the JIT. The choice is between that and one way:
 
 | | from the HIR | from bytecode |
 |---|---|---|
-| **types, forms** | all of them; sets, tuples and unions as they are | after 4.3 to 4.5 nearly all; sets and other dicts only once the VM has them typed |
-| **facts** | all that the compiler proves, straight from memory, no check | ranges, effects, keeps; each needs a format and a rule. The rest is found again or lost |
+| **types, forms** | all of them | all of them, by the full image (6.1, 6.2) |
+| **facts** | all that the compiler proves, straight from memory, no check | ranges, effects, keeps; each needs a format and a rule. The rest is found again, by analyses written for bytecode |
 | **front ends to write** | a second one: some 50 kinds of expressions with evaluation order, `finally`, `with`, comprehensions, generators, defaults. The names of the built-ins are C++'s (272 of them, [hir-json.md](hir-json.md), "To decide") | **one, which the JIT needs in any case.** 157 instructions, the control flow already made simple, natives with names of their own |
-| **tests** | the two ways have to agree: C++, the VM, and a third meaning | one meaning, the interpreter's; the VM is the reference for every function |
-| **threads, `ffi`, hosts** | as soon as MIR can | after the VM can. For threads that is decided, before the optimising JIT |
+| **tests** | the two ways have to agree: C++, the VM, and a third meaning | one meaning, the interpreter's, for all that the VM can run; and the ledger |
+| **threads, `ffi`, hosts** | as soon as MIR can | the same, by the full image. Without the interpreter as a reference until the VM can |
 | **images without source** | no | yes: plug-ins compiled where making code while running is not allowed (iOS, consoles), a cache that is an image |
 | **a wrong fact** | a wrong program | found by the check |
 | **what it holds back** | nothing | each change of the bytecode has one more user; the VM's needs (256 registers, small images) press on ahead of time |
-| **speed in the end** | the best possible | *est.* the same where types and ranges come back; worse for sets, tuples as values and `int \| None` until these are done |
+| **speed in the end** | the best possible | *est.* the same where types and ranges come back; 6.3 has to show it |
 
 **Decided (B1): bytecode as the only way into MIR**, for four reasons. The JIT's front end has to exist, and all that is mended for ahead of time is a gain for it. The ranges, the largest loss, come back mostly by a pass that the JIT wants as well. The interpreter is a reference
 that can be run on each function. And C++ from the HIR stays, so whatever bytecode cannot do has a way.
@@ -325,50 +429,56 @@ that can be run on each function. And C++ from the HIR stays, so whatever byteco
 **What speaks against it, honestly**
 
 1. **If the best code ahead of time is all that counts, the HIR is the better source.** Bytecode is a form made for an interpreter, and ahead of time then undoes a part of it. I would choose the HIR if no JIT on MIR were planned.
-2. **The type of a set, and tuples and `int | None` as plain values, are the real test**, not tables. If the VM never gets typed sets, 3.6% of the functions of typed programs stay with C++ for good.
-3. **It joins two plans in time**: threads by MIR would wait for threads in the VM.
-4. **Claims are easy to add and hard to be rid of.** Each is code in two compilers and a check. So none goes in without a measured gain (section 9).
-5. **It changes a proposal**: `mir-routes.md` has "the HIR to `py`" as step 5 of section 4. [jit.md](jit.md) 9.4 says "Proofs do not go in" the image; with the facts beside it that stays true.
+2. **The requirement of section 6 takes away a part of the advantage.** To say all, bytecode becomes nearly as rich as the HIR, the generator gets a second mode, and some 10 analyses are written again for it. From the HIR all of this is there. What is left on bytecode's side is the one front end,
+   the check, and images without source. I still recommend it, with less of a margin than before.
+3. **For code that the VM cannot run the reference is C++**, as it would be from the HIR.
+4. **Claims are easy to add and hard to be rid of.** Each is code in two compilers and a check. By the requirement they go in all the same, so each needs its row, its rule and its test.
+5. **It changes a proposal**: `mir-routes.md` has "the HIR to `py`" as step 5 of section 4. [jit.md](jit.md) 9.4 says "Proofs do not go in" the image; the VM's image keeps to that.
 
 **Not recommended: both ways into MIR**, or the HIR as JSON inside the image (15 times the source's size) for ahead of time to read. The first is the most work, and the second is the HIR's way with a detour.
 
-## 9. Steps, and what each has to show
+## 10. Steps, and what each has to show
 
 Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
 
 | | step | when | measured | goes on if |
 |---|---|---|---|---|
-| 0 | **The table of 4.4**: instructions and natives with types and effects, read by `verify.cpp`, the JIT's front end and a test. `self`'s type. `for` over bytes without a list | 0.5 | reads with their full type (90.1% now), by section 11's walk; natives without a rule (some 350 of 585 now) | over 94% (the rest needs `TYPE`), no native without a rule that a typed program uses |
-| 1 | **The file of facts**: digest, `TYPE`. Apart from it `FIX`, image version 35 (B5) | 0.5 | reads with their full type, with the facts; the size of both. For `FIX`: both engines on 32 programs, a board's size | over 99%; images as large as before; for `FIX` section 6's rule |
-| 2 | **The check in Python** for a program's images, from the table | 0.5 or 0.6 | images of the corpora accepted; those broken on purpose refused (the fuzzing of `tests/loading_test.py`); its time | all accepted, 100,000 broken ones neither crash nor pass and misbehave |
-| 3 | **Ahead of time without claims**: bytecode, MIR, then C by `snkbe/cgen.py`, so without waiting for the native back end. First functions on numbers, lists, fields and calls, then handlers and generators | 0.6 | the corpus's output against the VM and C++; the share of functions translated; time beside C++ on section 3's ten programs and are-we-fast-yet with hints | **the gate**, below |
-| 4 | **Claims**, one kind at a time: ranges of fields, of parameters and results, then effects, then `keeps`. **Beside them the profile**, once jit.md's step 1 has the record: parameters' ranges and `Any`s behind a test | 0.6 | with and without each; ranges by a claim against a test at the entry, in time and in the code's size | a kind stays if it gives 3% over the programs or 10% on two of them |
-| 5 | **Typed sets and dicts** of any key in the VM; tuples and `int \| None` as plain values on MIR | 0.6 or later | functions of typed programs with dynamic operations (3.6% now) | |
+| 0 | **The table of 4.4**: instructions and natives with types and effects, read by `verify.cpp`, the JIT's front end and a test. `self`'s type. `for` over bytes without a list | 0.5 | reads with their full type (90.1% now), by section 12's walk; natives without a rule (some 350 of 585 now) | over 94% (the rest needs `TYPE`), no native without a rule that a typed program uses |
+| 1 | **The full image**: the generator's second mode, the type table, natives by name for sets, dicts, threads, `ffi`, hosts, the prefix for registers, `TYPE`. The list of 6.3, point 2. Apart from it `FIX`, image version 35 (B5) | 0.5 | reads with their full type; programs that pass `check` and give a full image (92.6% give the VM's now); functions of typed programs with dynamic operations (3.6% now) | **all programs give one**; typed code has no dynamic operation that C++ does not have; over 99% of reads typed and the rest named; the VM's images byte for byte as before (but for `FIX`, by section 7's rule); each constructor of the HIR has its row |
+| 2 | **The check in Python** for full images, from the table | 0.5 or 0.6 | images of the corpora accepted; those broken on purpose refused (the fuzzing of `tests/loading_test.py`); its time | all accepted, 100,000 broken ones neither crash nor pass and misbehave |
+| 3 | **Ahead of time without claims**: bytecode, MIR, then C by `snkbe/cgen.py`, so without waiting for the native back end. First functions on numbers, lists, fields and calls, then handlers and generators | 0.6 | the corpus's output against the VM and C++; the share of functions translated; time beside C++ on section 3's ten programs and are-we-fast-yet with hints; the ledger for the kinds that are found again | the same output and tracebacks for each program translated; **the gate**, below |
+| 4 | **Claims**, one kind at a time, in the order of their gain: ranges, effects, certificates, `keeps`. The analyses done again; thread facts. **Beside them the profile**, once jit.md's step 1 has the record | 0.6 | the ledger; each kind's gain and cost; ranges by a claim against a test at the entry | **the ledger has no weaker or missing entry over the corpora**, no row of 6.2 is open, and time beside C++: 1.05 as the mean and no program above 1.15 |
+| 5 | **The VM learns the full image's words**: typed sets and dicts of any key, then threads | after the gate (B6); threads as decided | functions that the VM can run in both forms, compared | the same output |
 | 6 | **Images from outside** compiled ahead of time | after 0.6 | hostile images; the wrong claims of 4.6 | |
 
 **The gate after step 3.** Times beside C++ from the HIR, geometric mean, both compiled by the same clang:
 
 - **up to 1.35** (what C++ loses without ranges): go on with step 4;
-- **above that**, and a look at where the time goes says that it is lost forms and not missing passes: ahead of time gets its own way from the HIR, as `mir-routes.md` has it. Steps 0 to 2 stay useful, and only the claims are not built.
+- **above that**, and a look at where the time goes says that it is lost forms and not missing passes: ahead of time gets its own way from the HIR, as `mir-routes.md` has it. Steps 0 to 2 stay useful for the JIT and the check, and the claims are not built.
 
-## 10. Decided, and what is open
+The gate says whether to go on, and step 4's condition whether the requirement is met. Until it is, a function with an open row goes by C++.
+
+## 11. Decided, and what is open
 
 By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「推し通りにして」, as recommended.
 
-- **B1. One way into MIR: decided**, from bytecode, for the JIT and for ahead of time, with the gate after step 3 (section 9). It takes the place of step 5 of `mir-routes.md`, section 4. C++ from the HIR stays.
+- **B1. One way into MIR: decided**, from bytecode, for the JIT and for ahead of time, with the gate after step 3 (section 10). It takes the place of step 5 of `mir-routes.md`, section 4. C++ from the HIR stays.
 - **B2. Claims for ahead of time alone, each with its check: decided.** When it was asked they stood in the image; where they stand is B7.
 - **B3. Ahead of time checks every image, its own compiler's too: decided.**
 - **B4. No promise for old images: decided.** They are compiled again for each version, as today.
-- **B5. `FIX` and its image version in 0.5: decided.** 34 is taken by `claude/05-baseline-jit`, so it is 35, in one change with the marks of `bytecode-opt.md` if these are taken. It was asked before that branch gave the JIT most of the gain; what is left is the interpreter's and the boards', and section 6's rule holds for it.
+- **B5. `FIX` and its image version in 0.5: decided.** 34 is taken by `claude/05-baseline-jit`, so it is 35, in one change with the marks of `bytecode-opt.md` if these are taken. It was asked before that branch gave the JIT most of the gain; what is left is the interpreter's and the boards', and section 7's rule holds for it.
 - **B6. Typed sets and dicts in the VM after the gate: decided.**
 
 **Open:**
 
-- **B7. Where the information is.** Facts in a file beside the image, checked, and the recorded run's profile as a second file, of hints? I recommend both, the facts first (section 5). The owner has said that types may come from outside, as a profile; not yet that there are two files.
+- **B7. Where the information is.** I recommend: what has to be believed in the **full image**, a file that only ahead of time reads (4.2, 6.1), and the recorded run's **profile** as a second file, of hints (section 5). Before the requirement I had recommended a file of facts beside the VM's image. That
+  is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
+- **B5 again**, though it is noted as decided. The requirement does not need `FIX`: the constant before `fixed.op` says the width. So it is for the interpreter and boards alone, and I would take it only for these.
+- **B6 stays as decided**: the VM gets typed sets and dicts after the gate. Their names, signatures and types come in step 1, for the full image.
 
 No step is begun.
 
-## 11. How it was measured
+## 12. How it was measured
 
 At `827bbb5d` (0.4), on a shared virtual machine with 4 CPUs, clang 18. The scripts were not kept in the tree.
 
@@ -376,5 +486,7 @@ At `827bbb5d` (0.4), on a shared virtual machine with 4 CPUs, clang 18. The scri
 - **Types**: a walk forward over each function, to a fixed point, from the parameters, the registers' types, fields, callees' results and `verify.cpp`'s natives. A function of the same name and length in several images counts once. The
   walk is a prototype, not itself checked. It stops at the first gap, so what lies behind one is not known.
 - **Section 3's table**: a copy of the compiler in which the lowering and the effects are told that no int has a range, or that no object stays in its frame; `--no-relations` and `--no-opt` for the others. The outputs of all builds, of the interpreter and of the JIT were the same.
+- **Threads in bytecode** (6.1): the same copy, with `threading` let through and the runtime's functions that have no native taken by their C++ name. The images were written and not run.
+- **The ledger** (6.3): the same copy, printing what `Facts` notes, `snakehead cpp` on every sixth of the tests' programs.
 - **Classes by value**: `SNAKEHEAD_VALUE_CLASSES=off`, 7 runs.
-- **Not done**: no bytecode was compiled ahead of time, no file of facts and no profile was written, and no claim was checked. All about the speed of that route is a guess until step 3.
+- **Not done**: no bytecode was compiled ahead of time, no full image and no profile was written, and no claim was checked. All about the speed of that route is a guess until step 3.
