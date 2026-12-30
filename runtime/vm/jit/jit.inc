@@ -301,8 +301,17 @@ JH(h_box)
     R[opA(ins)] = v;
     return 0;
 }
+void learn(Cell* cell, std::uint64_t place);
 JH(h_dynto)
 {
+    // (an object of the class, or a str: itself, which the cell knows by its type from then on)
+    if (Word v; cell != nullptr && plain_word(im, ip[1], R[opB(ins)], &v)) {
+        cache.asked++;
+        if (anyw::is_ref(v))
+            learn(cell, reinterpret_cast<std::uint64_t>(v.p->type));
+        R[opA(ins)] = v;
+        return 0;
+    }
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
     if (raised())
         return 1;
@@ -910,6 +919,14 @@ JH(h_range)
         if (!anyw::is_int48(R[opB(ins) + i]))
             return h_dyn(R, ins, im, ip, cell);
     const Word v = dyn_range(R + opB(ins), n);
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_iter)
+{
+    const Word v = dyn_iter(R[opB(ins)], true);
     if (raised())
         return 1;
     R[opA(ins)] = v;
@@ -1790,6 +1807,9 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         helper(pc, two ? &h_dyn : builtin_helper(name, opC(ins)), a);
         return true;
     }
+    case DOp::Iter:
+        helper(pc, two ? &h_dyn : &h_iter, a);
+        return true;
     case DOp::Pow: case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
         by_oper(emit(ST_OPER, pc));
         wrote_t(a);
@@ -2185,6 +2205,25 @@ void Compiler::instruction(std::uint32_t pc)
         switch (im->types[w].tag) {
         case T_INT: kept(emit(now.in_t(b) ? ST_TO_INT_T : ST_TO_INT_M, pc), &h_dynto); wrote_t(a); break;
         case T_FLOAT: kept(emit(now.in_t(b) ? ST_TO_FLOAT_T : ST_TO_FLOAT_M, pc), &h_dynto, ST_KEEPF); wrote_f(a); break;
+        case T_BOOL: kept(emit(now.in_t(b) ? ST_UNBOX_BOOL_T : ST_UNBOX_BOOL_M, pc), &h_dynto); wrote_t(a); break;
+        case T_STR:
+            kept(emit(now.in_t(b) ? ST_UNBOX_TYPE_T : ST_UNBOX_TYPE_M, pc), &h_dynto).v[H_P] = reinterpret_cast<std::uint64_t>(&StrObject::gc_type);
+            wrote_t(a);
+            break;
+        case T_OPT:
+            if (const TypeTag of = im->types[im->types[w].a].tag; of != T_CLASS && of != T_STR) {
+                helper(pc, &h_dynto, a);
+                break;
+            }
+            [[fallthrough]];
+        case T_CLASS: {
+            const bool t = now.in_t(b), none = im->types[w].tag == T_OPT;
+            Piece& p = kept(emit(none ? (t ? ST_UNBOX_OPT_T : ST_UNBOX_OPT_M) : t ? ST_UNBOX_CELL_T : ST_UNBOX_CELL_M, pc), &h_dynto);
+            p.v[H_CELL] = new_cell();
+            p.more = ST_UNBOX_MORE;
+            wrote_t(a);
+            break;
+        }
         default: helper(pc, &h_dynto, a); break;
         }
         break;

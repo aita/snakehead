@@ -1577,6 +1577,16 @@ STENCIL(DCALLF_MORE)
         REG(A).i = t; \
         NEXT; \
     } \
+    /* ... or None */ \
+    STENCIL(UNBOX_OPT_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (b != 0 && unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != reinterpret_cast<const Cell*>(H64(J_CELL))->place[0])) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
     /* isinstance() of an Any: the answer for the type that the cell holds, above it; no for what is no object */ \
     STENCIL(ANYIS_CELL_##B_) \
     { \
