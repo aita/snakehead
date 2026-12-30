@@ -275,7 +275,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import operator class Seen:
+// L0: """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes
+//         through an object that has no __iter__, and with anything where the object has gone into
+//         what is not followed.""" import operator class Seen:
 void snk_h_start();
 
 }  // namespace snk::dynamic_index_methods

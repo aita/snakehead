@@ -60,6 +60,11 @@ let unreached f =
   new_ := [];
   Fun.protect f ~finally:(fun () -> List.iter (Hashtbl.remove reached) !new_; new_ := before)
 
+(* The expressions and statements that this load checked as an ordinary module has them (Check.as_ordinary), by the file. An error
+   in one after that, that its value would be copied into an Any or one of a later pass, makes it dynamic code's from the start
+   (Display) before any name becomes an Any for it *)
+let ordinary : (string, A.loc) Hashtbl.t = Hashtbl.create 64
+
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string
@@ -98,6 +103,7 @@ let lost_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let lost_names : (string, unit) Hashtbl.t = Hashtbl.create 16   (* "field:x", "global:x", "result:f(int)" *)
 let lost k = Hashtbl.length lost_names > 0 && Hashtbl.mem lost_names k
 
+let imports_asked_now = ref false   (* (imports_asked, below) *)
 (* The run went on past failures, or reached what the set leaves out: the program is loaded anew *)
 exception Widened
 (* What this load of the program added to the set: an error that names one of them too is dealt with *)
@@ -109,7 +115,15 @@ let finish_run () =
   if !forms_moved then raise Another_form;
   went_on := Hashtbl.length added > 0;
   if !failures <> [] || !went_on then raise Widened
-let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
+(* The typed form of a standard module's function (Twins): the load ends here, and the next has it. No name becomes an Any
+   for want of it *)
+let ask_typed_function m n =
+  if not (Hashtbl.mem Twins.wanted (m, n)) then begin
+    Twins.ask m n;
+    imports_asked_now := true;
+    raise Widened
+  end
+let start_run () = Hashtbl.reset ordinary; forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
 
 
 (* Whether something but a def, a class or an import gives the name [n] of a module's top a value *)
@@ -158,7 +172,7 @@ let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.res
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
    does (Infer asks for it, and the program is loaded again). By the module's path. *)
 let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
-let imports_asked = ref false   (* (or something else that wants the program loaded again) *)
+let imports_asked = imports_asked_now   (* (or something else that wants the program loaded again) *)
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
   if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
@@ -192,7 +206,7 @@ let kept () =
   let ns = copy names and cs = copy causes in
   fun () -> back names ns; back causes cs; Hashtbl.reset added
 
-let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
+let reset () = reset_names (); Hashtbl.reset type_imports; Twins.reset (); imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))
@@ -642,7 +656,11 @@ let rec widen (file, (l : A.loc), (msg : string), blamed) =
             Option.map (fun (x : A.arg) -> Local (fn.path, at fn.sloc, x.name))
               (List.find_opt (fun (x : A.arg) -> at x.aloc = at l) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
           | _ -> None) (functions ()) in
-  add of_blamed || widen_at (file, l, msg)
+  let inside (o : A.loc) = at o <= at l && at l <= (o.end_line, o.end_col) in
+  let checked_so = if !upgrading then [] else
+      List.filter (fun k -> not (Hashtbl.mem names k))
+        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (Hashtbl.find_all ordinary file))) in
+  (checked_so <> [] && add checked_so) || add of_blamed || widen_at (file, l, msg)
 
 and no_result = "cannot infer the result of "
 and widen_at (file, (l : A.loc), (msg : string)) =

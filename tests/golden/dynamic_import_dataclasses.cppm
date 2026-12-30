@@ -80,13 +80,13 @@ struct T : S {
 
 inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_EZd_A{};
-inline bool snk_h_set_Zudyncls_EZd_A{};
 inline Any snk_u_Zudyncls_IZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IZd_B{};
-inline bool snk_h_set_Zudyncls_IZd_B{};
 inline Any x{};
+inline E* snk_u_Zudyncls_EZd_A{};
+inline bool snk_h_set_Zudyncls_EZd_A{};
+inline I* snk_u_Zudyncls_IZd_B{};
+inline bool snk_h_set_Zudyncls_IZd_B{};
 
 // L8: def f(x):
 SNK_SMALL Any f(J* x);
@@ -95,10 +95,10 @@ SNK_SMALL Any f(J* x);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_EZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_EZd_A);
     py::trace(tracer, snk_u_Zudyncls_IZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_IZd_B);
     py::trace(tracer, x);
+    py::trace(tracer, snk_u_Zudyncls_EZd_A);
+    py::trace(tracer, snk_u_Zudyncls_IZd_B);
 }
 
 // dynamic_import_dataclasses.py's top, which the initialisation runs.

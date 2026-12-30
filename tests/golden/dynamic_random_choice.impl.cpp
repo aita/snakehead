@@ -142,7 +142,7 @@ void snk_h_top()
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK_GC(0);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
     dynamic_random_choice::one = py::stored_global<Any>(py::dyn::unbound());
 
@@ -447,12 +447,12 @@ void snk_h_init()
     }
 }
 
-// L3: import random def go(xs):
+// L0: import random def go(xs):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_random_choice::snk_h_init();  SNK_CHECK(3);
+    dynamic_random_choice::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

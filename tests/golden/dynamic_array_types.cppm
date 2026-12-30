@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_array_types {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_array_types
 
@@ -70,7 +70,7 @@ SNK_SMALL Any later(Any code);
 
 // L64: lambda code, xs:
 struct lambda_closure_0 {
-    Any operator()(Any code, Any xs);
+    list<str> operator()(str code, list<Int> xs);
 
     void trace_fields(py::Tracer&) const;
 };

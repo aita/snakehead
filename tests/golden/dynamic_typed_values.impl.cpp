@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_typed_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Iterator, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_values.py";
 
@@ -169,9 +169,10 @@ Int pairs(list<Int> xs, list<str> ys)
     SNK_DEF("pairs", 35, Int);
 
     Int n = 0;
-    std::pair<Int, str> item37_8;
-            SNK_ROOTS(xs, ys, n, item37_8, (Iterator<std::pair<Int, str>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS(xs, ys, n, (std::pair<Int, str>) item37_8,
+                    (Iterator<std::pair<Int, str>>*) generator_1, (py::shadow::ErasedWide) held);
+    py::dyn::own_list(xs);  SNK_CHECK_GC(37);
+    std::pair<Int, str> item37_8;  SNK_KEEP(item37_8);
     // L37: for x, y in zip(xs, ys):
     //          n += x * len(y)
     //          xs[-1] = 10
@@ -190,10 +191,13 @@ Int pairs(list<Int> xs, list<str> ys)
 // dynamic_typed_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) snk_u);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Int) pairs_1, (Int) held45,
+            (Any) held45_2);
 
     // L43: TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
 
+    Any snk_u = py::box(str("run"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_values::run>,
             fn<double(Int, double)>>(dynamic_typed_values::run,
@@ -204,21 +208,24 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-    std::tuple<Any, Any, Any> snk_u =
-            std::tuple<Any, Any, Any>{tmp_1, py::box(Int(3)), py::box(0.5)};
-            SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
-    dynamic_typed_values::TABLE = py::stored_global<dict<str, std::tuple<Any, Any, Any>>>(
-            dict<str, std::tuple<Any, Any, Any>>{{"run", snk_u},
-            {"grid", std::tuple<Any, Any, Any>{py::box(&Grid::descriptor), py::box(Int(2)),
-            py::box(Int(2))}}});  SNK_DROP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{tmp_1, py::box(Int(3)), py::box(0.5)});
+            SNK_KEEP(snk_u_1); SNK_GC();
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {snk_u, snk_u_1, py::box(str("grid")),
+            py::box(std::tuple<Any, Any, Any>{py::box(&Grid::descriptor), py::box(Int(2)),
+            py::box(Int(2))})});  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+    dynamic_typed_values::TABLE = py::stored_global<Any>(tmp_2);  SNK_CHECK(43);
     // L44: print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
     double run_1 = dynamic_typed_values::run(3, 0.5);  SNK_CHECK(44);
     double run_2 = dynamic_typed_values::run(4, 1.5);  SNK_CHECK(44);
     Int pairs_1 = dynamic_typed_values::pairs(list<Int>{1, 2, 3}, list<str>{"a", "bb", "ccc", "d"});
-            SNK_CHECK(44);
+            SNK_KEEP(pairs_1); SNK_CHECK(44);
     py::print(run_1, run_2, pairs_1);  SNK_CHECK_GC(44);
-    py::print(py::len(dynamic_typed_values::TABLE),
-            py::sorted(dynamic_typed_values::TABLE.keys_view().list(), false));  SNK_CHECK_GC(45);
+    // L45: print(len(TABLE), sorted(TABLE))
+    Int held45 = py::dyn::len(dynamic_typed_values::TABLE);  SNK_KEEP(held45); SNK_CHECK(45);
+    Any held45_2 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_typed_values::TABLE});
+            SNK_KEEP(held45_2); SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_2); SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2);  SNK_DROP(held45_2); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_typed_values.py's top): it runs once, at the first import of

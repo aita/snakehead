@@ -582,6 +582,7 @@ bool two::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        a = py::dyn::unbound();
         b = py::dyn::unbound();
         // L96: a = yield from flat(x)
         inner_1 = py::make<dynamic_yield_from::flat>(x);
@@ -680,7 +681,6 @@ bool three::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        returned_1 = py::dyn::unbound();
         // L102: yield from two(x)
         inner_1 = py::make<dynamic_yield_from::two>(x);
     case 1:;
@@ -1393,8 +1393,8 @@ void two::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
-    py::trace(t, this->b);
     py::trace(t, this->a);
+    py::trace(t, this->b);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);

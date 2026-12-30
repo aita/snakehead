@@ -226,65 +226,65 @@ f 178 191 25 __eq__
 f 195 208 46 __hash__
 211 52 def main():
 223 53 p = Point(Counted(4), 2)
-241 54 first = hash(p)
-244 55 print(first == hash(p), first == hash((Counted(4), 2)))
-254 56 counts = {p: 1}
-257 57 print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
-267 58 q = Point(1, Point(2, 3))
-272 59 print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))), hash(Below(1, 2)) == hash((1, 2)))
-296 60 r = q._replace(x=9)
-299 61 print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) == hash(q))
-323 62 k = Point(Key(1), "k")
-328 63 print(hash(k) == hash((Key(1), "k")))
-337 64 c = copy.deepcopy(k)
-339 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
-361 66 late = Point(Late(), 0)
-365 67 for i in range(2):
-366 68 try:
-368 69 print(hash(late) == hash((late.x, 0)))
-l 367 374
-376 71 print(e)
-l 375 378
-379 72 Late.ready = True
-382 73 zero = Point(None, None)
-385 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
-399 75 seen = {}
-400 76 for i in range(500):
-403 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
-409 78 seen[s] = seen.get(s, 0) + 1
-417 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
-f 212 444 52 main
-447 4 import collections
-451 5 import copy
-452 0 
-461 7 Point = collections.namedtuple("Point", "x y")
-464 8 Other = collections.namedtuple("Other", "x y")
-467 16 asked = 0
-469 44 ready = False
-472 82 main()
-f 448 473 1 <module>
-477 4 import collections
-g 584
-585 4 import collections
-g 587
-588 4 import collections
-g 618
-619 4 import collections
-g 621
-622 4 import collections
-g 662
-663 4 import collections
-g 665
-666 4 import collections
-g 668
-669 4 import collections
-g 697
-698 4 import collections
-g 700
-701 4 import collections
-g 703
-704 4 import collections
-g 706
-707 4 import collections
-g 720
-721 4 import collections
+240 54 first = hash(p)
+243 55 print(first == hash(p), first == hash((Counted(4), 2)))
+253 56 counts = {p: 1}
+256 57 print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
+266 58 q = Point(1, Point(2, 3))
+271 59 print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))), hash(Below(1, 2)) == hash((1, 2)))
+291 60 r = q._replace(x=9)
+294 61 print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) == hash(q))
+314 62 k = Point(Key(1), "k")
+319 63 print(hash(k) == hash((Key(1), "k")))
+328 64 c = copy.deepcopy(k)
+330 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
+352 66 late = Point(Late(), 0)
+356 67 for i in range(2):
+357 68 try:
+359 69 print(hash(late) == hash((late.x, 0)))
+l 358 365
+367 71 print(e)
+l 366 369
+370 72 Late.ready = True
+373 73 zero = Point(None, None)
+376 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
+390 75 seen = {}
+391 76 for i in range(500):
+394 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
+400 78 seen[s] = seen.get(s, 0) + 1
+408 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
+f 212 434 52 main
+437 4 import collections
+441 5 import copy
+442 0 
+451 7 Point = collections.namedtuple("Point", "x y")
+454 8 Other = collections.namedtuple("Other", "x y")
+457 16 asked = 0
+459 44 ready = False
+462 82 main()
+f 438 463 1 <module>
+467 4 import collections
+g 574
+575 4 import collections
+g 577
+578 4 import collections
+g 608
+609 4 import collections
+g 611
+612 4 import collections
+g 652
+653 4 import collections
+g 655
+656 4 import collections
+g 658
+659 4 import collections
+g 687
+688 4 import collections
+g 690
+691 4 import collections
+g 693
+694 4 import collections
+g 696
+697 4 import collections
+g 710
+711 4 import collections

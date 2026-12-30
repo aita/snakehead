@@ -781,7 +781,12 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
     let locals = locals @ List.filter_map (fun (s, t) -> match s with SLocal (l, _) -> Some (l, t) | _ -> None) (List.combine slots texts) in
     { params; ret; locals; tparams; label } in
   let concrete tys = try Some (List.map (hint u) tys) with Unwritable _ -> None in
-  let joined = List.map join_all cols in
+  (* (dynamic code's functions of one shape whose results differ: a Callable that gives an Any) *)
+  let of_any (c : ty list) = match c with
+    | TFunc (ps, _) :: _ when Hashtbl.mem Types.mixed_mods u.cname
+                           && List.for_all (function TFunc (qs, r) -> r <> TNone && List.compare_lengths ps qs = 0 && List.for_all2 equal ps qs | _ -> false) c -> Some (TFunc (ps, TAny))
+    | _ -> None in
+  let joined = List.map (fun c -> match join_all c with None -> of_any c | t -> t) cols in
   let join_form =
     if List.for_all Option.is_some joined then
       match concrete (List.map Option.get joined) with Some texts -> [ write texts [] [] "joined" ] | None -> []

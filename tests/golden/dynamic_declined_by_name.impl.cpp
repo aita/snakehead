@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_declined_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::none, py::str;
 
 // L8: def __init__(self, n):
 SNK_SMALL void A::init_(Int n)
@@ -121,21 +121,20 @@ SNK_SMALL bool M::eq_(Any o)
 }
 
 // L64: def __lt__(self, o):
-SNK_SMALL bool M::snk_u_ZuZult_Zu(Any o)
+SNK_SMALL bool M::snk_u_ZuZult_Zu(M* o)
 {
     SNK_DEF("__lt__", 64, bool);
 
     py::Unrooted unrooted_;
     // L65: return NotImplemented if o is None else self.n < 3
     bool value_1;  SNK_ROOTS(this, o);
-    if (o.is_none()) {
+    if (o == none) {
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK_GC(65);
         value_1 = tmp_1;
     } else {
         value_1 = this->n < 3;
     }
-            SNK_DROP(o); SNK_GC();
     return value_1;
 }
 
@@ -514,7 +513,8 @@ static const py::dyn::Method snk_dyn_M_methods_[] = {
          return py::box(static_cast<M*>(o)->eq_(a[0])); }},
     {"__lt__", snk_dyn_M_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<M*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+         const auto a0_ = py::dyn::to_object<M>(a[0], true); if (py::raised()) return Any();
+        return py::box(static_cast<M*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__ne__", snk_dyn_M_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<M*>(o)->ne_(a[0])); }},

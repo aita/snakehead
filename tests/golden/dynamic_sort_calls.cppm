@@ -127,19 +127,23 @@ struct C : Object {
 };
 
 inline Any vs{};
-inline Any jobs{};
-inline Any held{};
-inline Any xs{};
-inline Any g{};
-inline Any m{};
-inline Any zs{};
-inline list<Any> heap = list<Any>::of_object(nullptr);
 inline Any x{};
 inline bool snk_h_set_x{};
+inline Any xs{};
+inline list<Any> heap = list<Any>::of_object(nullptr);
+inline Any _dyn_x_52_0{};
+inline bool snk_h_set_Zudyn_x_52_0{};
+inline list<Job*> jobs = list<Job*>::of_object(nullptr);
+inline list<Grows*> held = list<Grows*>::of_object(nullptr);
 inline Rng* rng{};
 inline list<Any> h = list<Any>::of_object(nullptr);
+inline Any _dyn_x_103_0{};
+inline bool snk_h_set_Zudyn_x_103_0{};
+inline Any g{};
+inline Any m{};
 inline double nan{};
 inline list<std::pair<Int, Int>> ys = list<std::pair<Int, Int>>::of_object(nullptr);
+inline list<Int> zs = list<Int>::of_object(nullptr);
 inline list<Int> count = list<Int>::of_object(nullptr);
 inline list<C*> ws = list<C*>::of_object(nullptr);
 
@@ -149,23 +153,65 @@ str shown(Any vs);
 // L120: def key(x):
 SNK_SMALL Int key(std::pair<Int, Int> x);
 
-// L113: lambda x:
+// L73: eapq.heappush(jobs, Job("new", 1)) except ValueError as e:
 struct lambda_closure_0 {
+    bool operator()(Job* snk_h_left, Job* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L77: eapq.heappop(jobs) except ValueError as e:
+struct lambda_closure_1 {
+    bool operator()(Job* snk_h_left, Job* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L96: eapq.heappush(held, Grows(1)) except RuntimeError as e:
+struct lambda_closure_2 {
+    bool operator()(Grows* snk_h_left, Grows* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L113: lambda x:
+struct lambda_closure_3 {
     Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L132: str
+struct lambda_closure_4 {
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L147: orted([C(z) for z in zs])
+struct lambda_closure_5 {
+    bool operator()(C* snk_h_left, C* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L149: orted([C(77), C(995), C(3)]) except ValueError as e:
+struct lambda_closure_6 {
+    bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L157: s.sort(reverse=True) print([w.n for w in ws][:10], count) ws.sort(key=lambda w: w.n % 10)
 //         print([w.n for w in ws][:10], count)
-struct lambda_closure_1 {
+struct lambda_closure_7 {
     bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L159: lambda w:
-struct lambda_closure_2 {
+struct lambda_closure_8 {
     Int operator()(C* w);
 
     void trace_fields(py::Tracer&) const;
@@ -175,17 +221,19 @@ struct lambda_closure_2 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, vs);
+    py::trace(tracer, x);
+    py::trace(tracer, xs);
+    py::trace(tracer, heap);
+    py::trace(tracer, _dyn_x_52_0);
     py::trace(tracer, jobs);
     py::trace(tracer, held);
-    py::trace(tracer, xs);
-    py::trace(tracer, g);
-    py::trace(tracer, m);
-    py::trace(tracer, zs);
-    py::trace(tracer, heap);
-    py::trace(tracer, x);
     py::trace(tracer, rng);
     py::trace(tracer, h);
+    py::trace(tracer, _dyn_x_103_0);
+    py::trace(tracer, g);
+    py::trace(tracer, m);
     py::trace(tracer, ys);
+    py::trace(tracer, zs);
     py::trace(tracer, count);
     py::trace(tracer, ws);
 }
@@ -197,7 +245,9 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L4: import bisect import heapq class Rng:
+// L0: """Which comparisons sort(), min(), heapq and bisect make without hints, in which order (a
+//         __lt__ may print, raise or change the list), and what they give where < is no total order
+//         (a nan).""" import bisect import heapq class Rng:
 void snk_h_start();
 
 }  // namespace snk::dynamic_sort_calls

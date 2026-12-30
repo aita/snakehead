@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_program_graph (dynamic_program_graph.py)
-imports collections heapq functools operator_ _dyn_collections _dyn_heapq _dyn_functools _dyn_operator
+imports functools heapq operator_ collections _dyn_collections _dyn_heapq _dyn_functools _dyn_operator
 class Graph: heap
   field adj: Any
   def __init__(edges: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes edges

@@ -120,9 +120,10 @@ str partial::repr_()
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (list<Any>) comp_2,
-                    (Any) item154_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
+                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (list<Any>) comp_2, (Any) item154_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
+                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (Any) tmp_9,
+                    (str) tmp_10);
     // L152: args = [repr(self.func)]
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(152);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
@@ -136,28 +137,32 @@ str partial::repr_()
         comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(153);
     }
             SNK_KEEP(x); SNK_CHECK(153);
-    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(153);
+    Any tmp_4 = py::dyn::callmethod(site_extend_2, tmp_2, {py::dyn::hand(py::box(comp), -99)});
+            SNK_KEEP(tmp_4); SNK_CHECK(153);
+    py::dyn::handed_over(tmp_4);
     // L154: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(154);
+    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(154);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item154_38;  SNK_KEEP(item154_38);
-    Any tmp_5 = py::dyn::callmethod(site_items_1, this->keywords, {});
-            SNK_KEEP(tmp_5); SNK_CHECK(154);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(154);
+    Any tmp_6 = py::dyn::callmethod(site_items_1, this->keywords, {});
+            SNK_KEEP(tmp_6); SNK_CHECK(154);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(154);
     while (loop_2.next(item154_38)) {  SNK_KEEP(item154_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item154_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(154);
-        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(154);
-        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(154);
-        comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(154);
+        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_7); SNK_CHECK(154);
+        str tmp_8 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_8); SNK_CHECK(154);
+        comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(154);
     }
             SNK_KEEP(item154_38); SNK_CHECK(154);
-    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(154);
+    Any tmp_9 = py::dyn::callmethod(site_extend_4, tmp_5, {py::dyn::hand(py::box(comp_2), -99)});
+            SNK_KEEP(tmp_9); SNK_CHECK(154);
+    py::dyn::handed_over(tmp_9);
     // L155: return f"functools.partial({', '.join(args)})"
-    str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK(155);
-    return py::format("functools.partial(", tmp_8, ")");
+    str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_10); SNK_CHECK(155);
+    return py::format("functools.partial(", tmp_10, ")");
 }
 
 // L18: def reduce(function, iterable, initial=_missing, /):

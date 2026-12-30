@@ -2912,15 +2912,15 @@ f 75 80 19 put
 97 4 import os
 98 5 import tempfile
 108 23 with tempfile.TemporaryDirectory() as d:
-121 24 p = os.path.join(d, "t.txt")
-130 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
-139 26 print(open(p).read(), open(p).readlines())
-171 27 o = Out([4, 5])
-177 28 o.write(6)
-180 29 put(o, "size")
-183 30 print(o.read(), o.size, o.close)
-l 114 192
-f 84 193 1 <module>
-197 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-g 244
-245 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+120 24 p = os.path.join(d, "t.txt")
+129 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
+138 26 print(open(p).read(), open(p).readlines())
+170 27 o = Out([4, 5])
+176 28 o.write(6)
+179 29 put(o, "size")
+182 30 print(o.read(), o.size, o.close)
+l 114 191
+f 84 192 1 <module>
+196 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+g 243
+244 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

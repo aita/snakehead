@@ -46,6 +46,36 @@ Any Shape::grow()
     return py::box(tmp_1);
 }
 
+// L17: class Shape:
+str Shape::repr_()
+{
+    SNK_DEF("__repr__", 17, str);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    // L17: class Shape:
+    //          def __init__(self, name):
+    //              self.name = name
+    //              self.kind = Kind.NONE
+    //              self.next = None
+    //
+    //          def grow(self):
+    //              self.kind = Kind.SOME
+    //              return self.kind != Kind.NONE
+
+    Any snk_u =
+            py::box(py::format("<", py::type_attr_module(py::type_of(this)), ".",
+            py::type_attr_name(py::type_of(this)), " object at "));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hex", {tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(17);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(">")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(17);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(17);
+    return tmp_5;
+}
+
 // L29: def __init__(self, name):
 void Round::init_(Any name)
 {
@@ -282,7 +312,7 @@ void chain(Any n)
         py::print_in_turn(held46, held46_2, held46_3, held46_4, held46_5, boolop);
                 SNK_DROP(boolop, held46, held46_2, held46_3, held46_4); SNK_CHECK_GC(46);
     } else {
-        py::print(first, last);  SNK_CHECK_GC(48);
+        py::print_in_turn(first, last);  SNK_CHECK_GC(48);
     }
             SNK_DROP(first); SNK_GC();
     SNK_TRY {
@@ -329,9 +359,9 @@ void two_types(Any n)
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
             SNK_GC();
-    py::print(value_1, b);  SNK_DROP(value_1); SNK_CHECK_GC(60);
+    py::print_in_turn(value_1, b);  SNK_DROP(value_1); SNK_CHECK_GC(60);
     a = py::box(Int(3));  SNK_KEEP(a); SNK_GC();
-    py::print(a, b);  SNK_DROP(a, b); SNK_CHECK_GC(62);
+    py::print_in_turn(a, b);  SNK_DROP(a, b); SNK_CHECK_GC(62);
 }
 
 Any get_closure_0::operator()()
@@ -440,7 +470,7 @@ void swapped()
                     (py::shadow::ErasedWide) held, (std::pair<Any, Any>) values_4, (Any) held92,
                     (Any) held92_2, (Shape*) shape_2, (py::shadow::ErasedWide) held_2,
                     (Any) item93_8, (py::shadow::ErasedWide) held_3, (Any) _dyn_a_93_4,
-                    (py::shadow::ErasedWide) held_4);
+                    (py::shadow::ErasedWide) held_4, (Any) held95);
     // L87: a, b = None, None
     std::pair<Any, Any> values_1 = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(values_1); SNK_GC();
     a = values_1.first;  SNK_KEEP(a);
@@ -506,9 +536,9 @@ void swapped()
         }
     }
     // L95: print(a.name, b, c)
-    Any tmp_2 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
-            : py::dyn::getattr(site_name_5, a);  SNK_DROP(a); SNK_CHECK(95);
-    py::print(tmp_2, b, c);  SNK_DROP(b, c); SNK_CHECK_GC(95);
+    Any held95 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
+            : py::dyn::getattr(site_name_5, a);  SNK_KEEP(held95); SNK_DROP(a); SNK_CHECK(95);
+    py::print_in_turn(held95, b, c);  SNK_DROP(b, c, held95); SNK_CHECK_GC(95);
 }
 
 // L98: def numbers():
@@ -848,10 +878,13 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
     {"grow", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Shape*>(o)->grow();
         }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shape*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 3,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
+        snk_dyn_Shape_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {

@@ -1,4 +1,5 @@
 Node.__init__: noraise; noalloc
+Node.__repr__: noraise; may allocate: line 7 allocates a str
 Leaf.weight: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
 Queue.__init__: noraise; noalloc
 Queue.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything

@@ -21,7 +21,8 @@ import snakehead;
 namespace snk::dynamic_percent_plain {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_percent_plain.py";
 
@@ -59,8 +60,6 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_encode_1{"encode"};
-
     dynamic_percent_plain::big = py::stored_global<Int>(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -70,8 +69,8 @@ void snk_h_top()
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
                     (py::shadow::ErasedWide) held_2, (Any) a, (str) of_1, (Any) held20_2,
-                    (Int) snk_u, (Any) tmp_15, (Any) tmp_16, (Int) tmp_17, (Any) snk_u_3,
-                    (Any) tmp_18, (Any) held22, (str) held22_2, (Any) tmp_19, (Any) held22_3);
+                    (Int) snk_u, (str) value_1, (Any) snk_u_3, (Any) tmp_15, (Any) tmp_16,
+                    (str) snk_u_4, (bytes) tmp_17);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -143,27 +142,20 @@ void snk_h_top()
             SNK_KEEP(snk_u); SNK_GC();
     bool snk_u_1 = py::format(str("c") * 511) == str("c") * 511;  SNK_GC();
     bool snk_u_2 = py::format(str("d") * 512) == str("d") * 512;  SNK_GC();
-    Any tmp_15 = py::dyn::mod(py::box(str("%s")), py::box(str("e")));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(21);
-    Any tmp_16 = py::dyn::mul(tmp_15, py::box(Int(600)));  SNK_KEEP(tmp_16); SNK_CHECK_GC(21);
-    Int tmp_17 = py::dyn::len(tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(21);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_17);  SNK_CHECK_GC(21);
+    str value_1 = py::format("e") * 600;  SNK_KEEP(value_1); SNK_CHECK_GC(21);
+    py::print(snk_u, snk_u_1, snk_u_2, py::len(value_1));  SNK_GC();
     // L22: print("%(a)s %(b)d" % {"a": "x", "b": 2}, "100%%" % (), ("%s" %
     //         "\ud800").encode("utf-8", "surrogatepass"))
     Any snk_u_3 = py::box(str("%(a)s %(b)d"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(str("x")), py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_18); SNK_DROP(tmp_15, tmp_16); SNK_CHECK_GC(22);
-    Any held22 = py::dyn::mod(snk_u_3, tmp_18);
-            SNK_KEEP(held22); SNK_DROP(snk_u_3, tmp_18); SNK_CHECK(22);
-    str held22_2 = py::format("100%");  SNK_KEEP(held22_2); SNK_GC();
-    Any tmp_19 = py::dyn::mod(py::box(str("%s")), py::box(str("\355\240\200")));
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(22);
-    Any held22_3 = py::dyn::callmethod(site_encode_1, tmp_19,
-            {py::box(str("utf-8")), py::box(str("surrogatepass"))});
-            SNK_KEEP(held22_3); SNK_DROP(tmp_19); SNK_CHECK_GC(22);
-    py::print_in_turn(held22, held22_2, held22_3);
-            SNK_DROP(held22_2, held22_3, held22); SNK_CHECK_GC(22);
+            SNK_KEEP(tmp_15); SNK_DROP(value_1); SNK_CHECK_GC(22);
+    Any tmp_16 = py::dyn::mod(snk_u_3, tmp_15);
+            SNK_KEEP(tmp_16); SNK_DROP(snk_u_3, tmp_15); SNK_CHECK(22);
+    str snk_u_4 = py::format("100%");  SNK_KEEP(snk_u_4); SNK_GC();
+    bytes tmp_17 = py::encode_named(py::format("\355\240\200"), "utf-8", "surrogatepass");
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(22);
+    py::print(tmp_16, snk_u_4, tmp_17);  SNK_DROP(snk_u_4, tmp_16, tmp_17); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_percent_plain.py's top): it runs once, at the first import

@@ -22,6 +22,10 @@
 // rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
 // annotations; the first element taken with a helper instead of next() and StopIteration, and the
 // arity counted instead of a `None` sentinel.
+module;
+
+#include "snakehead/check.hpp"
+
 export module functools;
 
 import snakehead;
@@ -29,5 +33,80 @@ import snakehead;
 namespace snk::functools {
 
 namespace py = snakehead;
+using py::Iterator, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
+
+template <class T> list<T> _take(Iterator<T>* it);
+
+}  // namespace snk::functools
+
+export namespace snk::functools {
+
+// L33: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+// Apply a function of two arguments cumulatively to the items of an iterable, from left to right.
+//
+// This effectively reduces the iterable to a single value.  If initial is present,
+// it is placed before the items of the iterable in the calculation, and serves as
+// a default when the iterable is empty.
+//
+// For example, reduce(lambda x, y: x+y, [1, 2, 3, 4, 5])
+// calculates ((((1 + 2) + 3) + 4) + 5).
+template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_of<T> args)
+{
+    SNK_LIB_FRAME(T);
+    SNK_ROOTS_IN(py::ctx(), function, iterable, args, (Iterator<T>*) it, (T) value, (list<T>) first,
+            (T) element, (Iterator<T>*) generator_1);
+
+    if (py::len(args) > 1) {
+        // L48: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("reduce() takes at most 3 arguments (",
+                py::len(args).value() + 2, " given)"))), 48);
+    }
+    Iterator<T>* it = iterable;  SNK_KEEP(it);
+    T value = py::unset<T>();  SNK_KEEP(value);
+    if (py::len(args) == 1) {
+        value = args[0];  SNK_KEEP(value);
+    } else {
+        list<T> first = functools::_take<T>(it);  SNK_KEEP(first); SNK_CHECK(53);
+        if (py::len(first) == 0) {
+            // L55: raise TypeError("reduce() of empty iterable with no initial value")
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("reduce() of empty iterable with no initial value"))), 55);
+        }
+        value = first.unchecked(0);  SNK_KEEP(value); SNK_DROP(first);
+    }
+            SNK_DROP(args, iterable);
+    T element = py::unset<T>();  SNK_KEEP(element);
+    // L57: for element in it:
+    //          value = function(value, element)
+    Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1); SNK_DROP(it);
+    while (generator_1->next(element)) {  SNK_KEEP(element);
+        // L58: value = function(value, element)
+        T result_1 = function(value, element);  SNK_CHECK(58);
+        value = result_1;  SNK_KEEP(value);
+    }
+            SNK_KEEP(element); SNK_CHECK(57);
+    return value;
+}
+
+}  // namespace snk::functools
+
+namespace snk::functools {
+
+// L62: def _take[T](it: Iterable[T]) -> list[T]:
+template <class T> list<T> _take(Iterator<T>* it)
+{
+    SNK_LIB_FRAME(list<T>);
+
+    T x = py::unset<T>();
+    // L63: for x in it:
+    //          return [x]
+    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        return list<T>{x};
+    }
+            SNK_DROP(generator_1, x); SNK_CHECK(63);
+    return list<T>();
+}
 
 }  // namespace snk::functools

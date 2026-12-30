@@ -21,7 +21,7 @@ namespace snk::dynamic_genexp_reads {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::RuntimeError,
-        py::StopIteration, py::ValueError, py::fn, py::list, py::str;
+        py::StopIteration, py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_genexp_reads.py";
 
@@ -3637,34 +3637,29 @@ void used_at_once()
     //           [tuple(x + i for x in [1, 2]) for i in range(3)],
     //           {i: sum(x * i for x in [1, 2]) for i in range(3)},
     //       )
-    list<Any> comp;
-            SNK_ROOTS(comp, (list<Any>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
-                    (Any) held101, (Any) comp_3, (Any) snk_u, (Int) sum_of_comp,
-                    (py::shadow::ErasedWide) held_2, (Int) x_2, (list<Any>) comp_4, (Any) y,
-                    (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_104_40, (Any) tmp_2,
+    list<tuple_of<Int>> comp;
+            SNK_ROOTS(comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
+                    (dict<Int, Int>) comp_3, (Int) sum_of_comp, (py::shadow::ErasedWide) held_2,
+                    (Int) x_2, (list<Any>) comp_4, (Any) y,
+                    (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_104_40, (Any) tmp_1,
                     (py::dyn::Loop) loop_1);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2;  SNK_KEEP(comp_2);
             {
                 auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
                 for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(101);
-                    comp_2.append(py::box(x + py::small(i)));  SNK_CHECK(101);
+                    comp_2.append(x + py::small(i));
                 }
             }
-            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple_of", {py::box(comp_2)});
-                    SNK_DROP(comp_2); SNK_CHECK(101);
-            comp.append(tmp_1);  SNK_CHECK(101);
+            comp.append(py::to_tuple(comp_2));  SNK_DROP(comp_2);
         }
     }
-    Any held101 = py::box(comp);  SNK_KEEP(held101); SNK_GC();
-    Any comp_3 = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp_3); SNK_DROP(comp); SNK_CHECK_GC(102);
+    dict<Int, Int> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(102);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            Any snk_u = py::box(Int(i_2));  SNK_KEEP(snk_u);
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             {
                 auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
@@ -3672,11 +3667,10 @@ void used_at_once()
                     sum_of_comp += x_2 * py::small(i_2);  SNK_KEEP(sum_of_comp);
                 }
             }
-            Any snk_u_1 = py::box(sum_of_comp);
-            py::dyn::setitem(comp_3, snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(102);
+            comp_3.set(i_2, sum_of_comp);
         }
     }
-    py::print_in_turn(held101, comp_3);  SNK_DROP(comp_3, held101); SNK_CHECK_GC(100);
+    py::print(comp, comp_3);  SNK_DROP(comp, comp_3); SNK_CHECK_GC(100);
     // L104: print([y for i in range(2) for y in (x + i for x in [1, 2])])
     list<Any> comp_4;  SNK_KEEP(comp_4);
     for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(104);
@@ -3685,10 +3679,10 @@ void used_at_once()
             Any y;  SNK_KEEP(y);
             fn<Iterator<Any>*(Any, Any)> Zugenexpr_104_40 = _genexpr_104_40_closure_33{};
                     SNK_KEEP(Zugenexpr_104_40);
-            Any tmp_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-                    SNK_KEEP(tmp_2); SNK_CHECK(104);
-            Iterator<Any>* result_1 = Zugenexpr_104_40(tmp_2, py::box(Int(i_3)));
-                    SNK_DROP(Zugenexpr_104_40, tmp_2); SNK_CHECK(104);
+            Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
+                    SNK_KEEP(tmp_1); SNK_CHECK(104);
+            Iterator<Any>* result_1 = Zugenexpr_104_40(tmp_1, py::box(Int(i_3)));
+                    SNK_DROP(Zugenexpr_104_40, tmp_1); SNK_CHECK(104);
             Any genexpr_104_40 = py::dyn::from_iterator(result_1);
             py::dyn::Loop loop_1 = py::dyn::loop(genexpr_104_40);  SNK_KEEP(loop_1); SNK_CHECK(104);
             while (loop_1.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(104);

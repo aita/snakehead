@@ -441,71 +441,71 @@ f 429 452 17 choice
 f 456 472 23 mixed
 475 27 def named(d):
 485 28 return struct.unpack(f"{E1}hhi", d)[1] + struct.unpack("%shhi" % E1, d)[0]
-f 476 527 27 named
-530 31 def counts(d, n):
-541 32 fmt = f"{E1}{n}H"
-548 34 sum(struct.unpack(fmt, d[: 2 * n])),
-566 33 return (
-567 35 struct.unpack("%s%dH" % (E1, n), d[: 2 * n]),
-594 33 return (
-f 531 595 31 counts
-598 39 def again(d, k):
-602 40 fmt = "<hhi"
-603 41 if k:
-604 42 fmt = "<ii"
-608 43 return struct.unpack(fmt, d)
-f 599 619 39 again
-622 5 import struct
-647 0 
-662 7 E1 = "<"
-663 8 SIZE = 3
-664 47 F = "<hhi"
-668 53 d = bytes(range(8))
-684 55 local(d),
-686 56 choice(d, True),
-688 57 choice(d, False),
-690 58 mixed(d, True),
-692 59 mixed(d, False),
-694 60 named(d),
-696 61 counts(d, 3),
-698 62 again(d, 0),
-700 63 again(d, 1),
-702 64 R().go(d),
-703 54 print(
-708 69 HEAD = struct.Struct("<hh")
-717 91 long = bytes(range(16))
-725 92 r = Reader(False)
-731 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-763 94 try:
-765 95 r.next(long)
-l 764 772
-774 97 print(e)
-l 773 776
-777 101 FMT = "<hhi"
-782 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-799 124 print(K().f2(d), K().named("FMT"))
-804 125 m = H().named
-809 126 n = H.h
-814 127 print(m("FMT"), n(d, "<bbhi"))
-f 623 821 1 <module>
-825 5 import struct
-g 891
-892 5 import struct
-g 931
-932 5 import struct
-g 934
-935 5 import struct
-g 937
-938 5 import struct
-g 940
-941 5 import struct
-g 965
-966 5 import struct
-g 968
-969 5 import struct
+f 476 525 27 named
+528 31 def counts(d, n):
+539 32 fmt = f"{E1}{n}H"
+546 34 sum(struct.unpack(fmt, d[: 2 * n])),
+564 33 return (
+565 35 struct.unpack("%s%dH" % (E1, n), d[: 2 * n]),
+590 33 return (
+f 529 591 31 counts
+594 39 def again(d, k):
+598 40 fmt = "<hhi"
+599 41 if k:
+600 42 fmt = "<ii"
+604 43 return struct.unpack(fmt, d)
+f 595 615 39 again
+618 5 import struct
+643 0 
+658 7 E1 = "<"
+659 8 SIZE = 3
+660 47 F = "<hhi"
+664 53 d = bytes(range(8))
+680 55 local(d),
+682 56 choice(d, True),
+684 57 choice(d, False),
+686 58 mixed(d, True),
+688 59 mixed(d, False),
+690 60 named(d),
+692 61 counts(d, 3),
+694 62 again(d, 0),
+696 63 again(d, 1),
+698 64 R().go(d),
+699 54 print(
+704 69 HEAD = struct.Struct("<hh")
+713 91 long = bytes(range(16))
+721 92 r = Reader(False)
+727 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
+759 94 try:
+761 95 r.next(long)
+l 760 768
+770 97 print(e)
+l 769 772
+773 101 FMT = "<hhi"
+778 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
+795 124 print(K().f2(d), K().named("FMT"))
+800 125 m = H().named
+805 126 n = H.h
+810 127 print(m("FMT"), n(d, "<bbhi"))
+f 619 817 1 <module>
+821 5 import struct
+g 887
+888 5 import struct
+g 927
+928 5 import struct
+g 930
+931 5 import struct
+g 933
+934 5 import struct
+g 936
+937 5 import struct
+g 961
+962 5 import struct
+g 964
+965 5 import struct
+g 967
+968 5 import struct
 g 971
 972 5 import struct
-g 975
-976 5 import struct
-g 995
-996 5 import struct
+g 991
+992 5 import struct

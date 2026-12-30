@@ -309,8 +309,7 @@ void main()
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
     bool held69_4 = py::dyn::is_in(snk_u, tmp_17);  SNK_CHECK(69);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_1 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_KEEP(tmp_18);

@@ -1,4 +1,9 @@
 snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
-cpp-interface cf55ac126651424c2d03f698275ffd4e
+def merge[T](iterables: tuple[Iterator[T], ...], reverse: bool) -> Iterator[T]: generator; may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterables, reverse
+def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; noalloc
+def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; noalloc
+def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
+def _take[T](it: Iterator[T]) -> list[T]: may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+cpp-interface f37485792807bb4fefce8147d70f3589

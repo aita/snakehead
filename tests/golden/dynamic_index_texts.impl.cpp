@@ -57,6 +57,12 @@ SNK_SMALL Any Later::snk_u_ZuZugetitem_Zu(Any i)
     return i;
 }
 
+// (object.__str__: its __repr__)
+str Shown::str_()
+{
+    return repr_();
+}
+
 // L33: def __getitem__(self, i):
 SNK_SMALL Any Shown::snk_u_ZuZugetitem_Zu(Any i)
 {
@@ -93,11 +99,10 @@ void snk_h_top()
             SNK_ROOTS((Any) held45, (Any) held45_2, (Any) tmp_1, (Any) held49, (Any) held49_2,
                     (Any) held51, (::snk::_dyn_string::Template*) template_1, (Any) held51_2,
                     (Any) held53, (Any) held53_2, (Any) held53_3, (Any) held53_4, (Any) _getitem_1,
-                    (Any) held55, (Any) held55_2, (str) held55_3, (Any) tmp_2, (Any) held57,
-                    (Any) tmp_3, (Any) held57_2, (Any) held58, (Any) held58_2);
+                    (Any) tmp_2, (Any) tmp_3, (Any) held57, (Any) tmp_4, (Any) held57_2,
+                    (Any) held58, (Any) held58_2);
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK_GC(5);
     dynamic_index_texts::text = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_index_texts::made = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_index_texts::k = py::stored_global<Key*>(py::make<Key>());
     // L45: print(k[1] + 1, "%(a)s and %(b)r" % k)
@@ -143,27 +148,23 @@ void snk_h_top()
     // L55: print(s[4] + 1, "%s" % s, "%r!" % (s,))
     Any _getitem_1 = dynamic_index_texts::s->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(55);
-    Any held55 = py::dyn::add(_getitem_1, py::box(Int(1)));  SNK_KEEP(held55); SNK_CHECK_GC(55);
-    Any held55_2 = py::dyn::mod(py::box(str("%s")), py::box(dynamic_index_texts::s));
-            SNK_KEEP(held55_2); SNK_CHECK_GC(55);
-    str held55_3 = py::format(str(repr_text(dynamic_index_texts::s)), "!");
-            SNK_KEEP(held55_3); SNK_GC();
-    py::print_in_turn(held55, held55_2, held55_3);  SNK_CHECK_GC(55);
+    Any tmp_2 = py::dyn::add(_getitem_1, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
+    py::print(tmp_2, py::format(dynamic_index_texts::s->str_()),
+            py::format(str(repr_text(dynamic_index_texts::s)), "!"));  SNK_CHECK_GC(55);
     // L56: made = "{0[a]}".format
-    Any tmp_2 = py::dyn::getattr(site_format_1, py::box(str("{0[a]}")));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    dynamic_index_texts::made = py::stored_global<Any>(tmp_2);  SNK_CHECK(56);
+    Any tmp_3 = py::dyn::getattr(site_format_1, py::box(str("{0[a]}")));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
+    dynamic_index_texts::made = py::stored_global<Any>(tmp_3);  SNK_CHECK(56);
     // L57: print(k[5] + 1, made({"a": "of a dict"}))
     Any held57 = py::dyn::add(dynamic_index_texts::k->snk_u_ZuZugetitem_Zu(py::box(Int(5))),
             py::box(Int(1)));  SNK_KEEP(held57); SNK_CHECK_GC(57);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(str("of a dict"))});
-            SNK_KEEP(tmp_3);
+            SNK_KEEP(tmp_4);
             SNK_DROP(_getitem_1, held45_2, held45, held49_2, held49, held51_2, held51, held53_2);
-            SNK_DROP(held53_3, held53_4, held53, held55_2, held55_3, held55, template_1, tmp_1);
-            SNK_DROP(tmp_2); SNK_CHECK_GC(57);
-    Any held57_2 = py::dyn::call(dynamic_index_texts::made, {tmp_3});
-            SNK_KEEP(held57_2); SNK_DROP(tmp_3); SNK_CHECK(57);
+            SNK_DROP(held53_3, held53_4, held53, template_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(57);
+    Any held57_2 = py::dyn::call(dynamic_index_texts::made, {tmp_4});
+            SNK_KEEP(held57_2); SNK_DROP(tmp_4); SNK_CHECK(57);
     py::print_in_turn(held57, held57_2);  SNK_DROP(held57_2, held57); SNK_CHECK_GC(57);
     // L58: print(k[6] + 1, made(k))
     Any held58 = py::dyn::add(dynamic_index_texts::k->snk_u_ZuZugetitem_Zu(py::box(Int(6))),

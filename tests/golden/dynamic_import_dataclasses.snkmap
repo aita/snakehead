@@ -574,11 +574,11 @@ f 35 40 13 f
 49 8 def f(x): return x.t
 55 11 class S(abc.ABC):
 74 0 
-86 9 class E(enum.Enum): A = 1
-101 10 class I(enum.IntEnum): B = 2
-118 16 x = 1; x = "a"
-121 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
-f 56 134 1 <module>
-138 11 class S(abc.ABC):
-g 298
-299 11 class S(abc.ABC):
+82 9 class E(enum.Enum): A = 1
+97 10 class I(enum.IntEnum): B = 2
+116 16 x = 1; x = "a"
+119 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
+f 56 136 1 <module>
+140 11 class S(abc.ABC):
+g 302
+303 11 class S(abc.ABC):

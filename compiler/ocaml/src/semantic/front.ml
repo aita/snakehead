@@ -703,6 +703,7 @@ let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
 (* What each module's names are read by (reach), of the load before this one: a load that looks for Anys
    takes it, as a name's hint changes nothing of it *)
 let last_reach : (string, string list) Hashtbl.t option ref = ref None
+let reach_of = ref 0   (* with how many typed functions that calls ask for (Syntax.Twins) *)
 let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
 let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
@@ -2209,6 +2210,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
   (* the functions C calls (snakehead.ffi's extern "Python") *)
   List.iter (fun (d : Ffi.defined) ->
       List.iter (fun (u : unit_) -> if u.cname = d.in_module then visit u d.pyname) st.order) !Ffi.defined;
+  (* the typed functions that calls of dynamic code's other forms of them are (Syntax.Twins) *)
+  Hashtbl.iter (fun (m, n) () -> Option.iter (fun u -> visit u n) (Hashtbl.find_opt st.units m)) Syntax.Twins.wanted;
   (* each module's top: its initialisation runs it all (its variables, its statements), as
      CPython does *)
   List.iter (fun (u : unit_) ->
@@ -3292,7 +3295,7 @@ let judged_ignores (p : program) =
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
   Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
-  Hashtbl.reset Check.flags; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
+  Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
   Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
 
 let reset_generic_tables () =
@@ -3755,13 +3758,14 @@ and load_program_once ~first ~again ~project source : program =
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
   check_register project.register st root;
-  let reached = match !last_reach with
+  let typed_functions = Hashtbl.length Syntax.Twins.wanted in
+  let reached = match if !reach_of = typed_functions then !last_reach else None with
     | Some names when !Anys.trial -> fun (u : unit_) -> Option.value (Hashtbl.find_opt names u.pyname) ~default:[]
     | _ ->
       let reached = reach ~register:project.register st root in
       let names = Hashtbl.create 8 in
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
-      last_reach := (if !Anys.trial then Some names else None);
+      last_reach := (if !Anys.trial then Some names else None); reach_of := typed_functions;
       reached in
   unreached_now := None;
   if constants_passed ~project st then raise Class_consts.Load_again;

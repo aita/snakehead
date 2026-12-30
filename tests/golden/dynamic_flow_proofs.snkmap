@@ -562,8 +562,8 @@ file dynamic_flow_proofs.cppm dynamic_flow_proofs.py
 49 17 class Box:
 62 22 class Other:
 75 27 class N:
-89 33 class Sink:
-109 45 class Asked:
+92 33 class Sink:
+112 45 class Asked:
 file dynamic_flow_proofs.impl.cpp dynamic_flow_proofs.py
 32 18 def __init__(self, v):
 34 19 self.v = v
@@ -572,135 +572,139 @@ file dynamic_flow_proofs.impl.cpp dynamic_flow_proofs.py
 44 28 def __init__(self, v, nx):
 46 29 self.v = v
 47 30 self.nx = nx
-51 34 def __init__(self):
-55 35 self.text = None
-56 36 self.flushed = False
-f 52 57 34 __init__
-60 38 def write(self, s):
-65 39 self.text = s if self.text is None else self.text + s
-f 61 74 38 write
-77 41 def flush(self):
-79 42 self.flushed = True
-83 46 def __init__(self):
-85 47 self.times = None
-89 50 def p(self):
-91 51 self.times = 1
-92 52 return True
-96 55 def an_int(n):
-98 56 return n
-102 59 def a_float(n):
-104 60 return n
-108 63 def a_str(n):
-110 64 return n
-114 67 def a_node(n):
-116 68 return n
-120 71 def show(v):
-125 72 print(repr(v), type(v).__name__)
-f 121 129 71 show
-132 75 def one(b):
-134 76 return b
-138 79 def member():
-143 80 return SE.A
-f 139 148 79 member
-151 83 def words():
-153 84 return "w"
-157 87 def numbers():
-187 88 show(an_int(Box(sum([], start=IE.A)).v))
-197 89 show(an_int(Box(sum([], True)).v))
-202 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
-208 91 show(an_int(Box(sum([1, 2], 0.5)).v))
-214 92 show(a_float(Box(round(3.7, None)).v))
-218 93 show(a_float(Box(round(3.7, ndigits=None)).v))
-222 94 show(a_float(Box(round(3.7, 1)).v))
-226 95 show(an_int(Box(round(3.7)).v))
-229 96 show(an_int(Box(one(True) & one(True)).v))
-233 97 show(an_int(Box(one(True) ^ one(True)).v))
-237 98 show(an_int(Box(one(True) | one(False)).v))
-241 99 show(an_int(Box(one(True) + one(True)).v))
-245 100 flag = True
-246 101 flag &= one(True)
-247 102 show(an_int(Box(flag).v))
-250 103 show(an_int(Box(max([], default=2.5)).v))
-255 104 show(an_int(Box(min(True, 3)).v))
-260 105 show(an_int(Box({1: 2}.get(5, "none")).v))
-f 158 267 87 numbers
-270 108 def iterators():
-287 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-g 292
-293 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-301 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-g 306
-307 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-315 111 show(an_int(Box(next(iter([]), 1.5)).v))
-321 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
-331 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
-345 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
-f 271 363 108 iterators
-366 117 def used(x):
-368 118 return x is None
-372 121 def walrus():
-376 122 x = N(1, N(0, None))
-379 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
-383 124 show(a_node(x))
-386 125 show(type(a_node(x)).__name__)
-389 126 y = N(1, None)
-392 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
-396 128 show(a_node(y))
-f 373 399 121 walrus
-402 131 def calls_back():
-412 132 s = Sink()
-414 133 print("a", 1, file=s, end="", flush=True)
-417 134 show(an_int(Box(s.text).v))
-419 135 show(an_int(Box(s.flushed).v))
-421 136 a = Asked()
-423 137 show(hasattr(a, "p"))
-426 138 show(a_str(Box(a.times).v))
-f 403 429 131 calls_back
-432 154 def through_an_else(k):
-436 155 while True:
-437 156 for _ in range(k):
-453 157 if k > 1:
-454 158 break
-460 157 if k > 1:
-461 158 break
-466 156 for _ in range(k):
-467 160 break
-469 161 return "a"
-471 155 while True:
-f 433 472 154 through_an_else
-475 6 from enum import IntEnum, StrEnum
-484 0 
-497 9 class IE(IntEnum):
-503 10 A = 1
-515 13 class SE(StrEnum):
-523 14 A = "x"
-534 141 others = [Other(1), Other("s"), Other(None)]
-539 142 print([o.v for o in others])
-547 143 show(an_int(1))
-548 144 show(a_float(1.5))
-549 145 show(a_str("s"))
-551 146 show(a_node(N(3, None)).v)
-556 147 numbers()
-557 148 iterators()
-558 149 walrus()
-559 150 calls_back()
-562 164 show(a_str(Box(through_an_else(2)).v))
-568 165 none = Box(through_an_else(1))
-573 166 show(none.v is None)
-576 167 show(none.v)
-f 476 578 1 <module>
-582 6 from enum import IntEnum, StrEnum
-g 722
-723 6 from enum import IntEnum, StrEnum
-g 740
-741 6 from enum import IntEnum, StrEnum
-g 764
-765 6 from enum import IntEnum, StrEnum
-g 787
-788 6 from enum import IntEnum, StrEnum
-g 790
-791 6 from enum import IntEnum, StrEnum
-g 794
-795 6 from enum import IntEnum, StrEnum
-g 813
-814 6 from enum import IntEnum, StrEnum
+51 27 class N:
+f 52 60 27 __repr__
+63 34 def __init__(self):
+67 35 self.text = None
+68 36 self.flushed = False
+f 64 69 34 __init__
+72 38 def write(self, s):
+77 39 self.text = s if self.text is None else self.text + s
+f 73 86 38 write
+89 41 def flush(self):
+91 42 self.flushed = True
+95 46 def __init__(self):
+97 47 self.times = None
+101 50 def p(self):
+103 51 self.times = 1
+104 52 return True
+108 55 def an_int(n):
+110 56 return n
+114 59 def a_float(n):
+116 60 return n
+120 63 def a_str(n):
+122 64 return n
+126 67 def a_node(n):
+128 68 return n
+132 71 def show(v):
+137 72 print(repr(v), type(v).__name__)
+f 133 141 71 show
+144 75 def one(b):
+146 76 return b
+150 79 def member():
+155 80 return SE.A
+f 151 160 79 member
+163 83 def words():
+165 84 return "w"
+169 87 def numbers():
+199 88 show(an_int(Box(sum([], start=IE.A)).v))
+210 89 show(an_int(Box(sum([], True)).v))
+215 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
+221 91 show(an_int(Box(sum([1, 2], 0.5)).v))
+227 92 show(a_float(Box(round(3.7, None)).v))
+231 93 show(a_float(Box(round(3.7, ndigits=None)).v))
+235 94 show(a_float(Box(round(3.7, 1)).v))
+239 95 show(an_int(Box(round(3.7)).v))
+242 96 show(an_int(Box(one(True) & one(True)).v))
+246 97 show(an_int(Box(one(True) ^ one(True)).v))
+250 98 show(an_int(Box(one(True) | one(False)).v))
+254 99 show(an_int(Box(one(True) + one(True)).v))
+258 100 flag = True
+259 101 flag &= one(True)
+260 102 show(an_int(Box(flag).v))
+263 103 show(an_int(Box(max([], default=2.5)).v))
+268 104 show(an_int(Box(min(True, 3)).v))
+273 105 show(an_int(Box({1: 2}.get(5, "none")).v))
+f 170 280 87 numbers
+283 108 def iterators():
+300 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+g 305
+306 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+314 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+g 319
+320 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+328 111 show(an_int(Box(next(iter([]), 1.5)).v))
+334 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
+345 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
+360 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
+f 284 379 108 iterators
+382 117 def used(x):
+384 118 return x is None
+388 121 def walrus():
+392 122 x = N(1, N(0, None))
+395 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
+399 124 show(a_node(x))
+402 125 show(type(a_node(x)).__name__)
+405 126 y = N(1, None)
+408 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
+412 128 show(a_node(y))
+f 389 415 121 walrus
+418 131 def calls_back():
+428 132 s = Sink()
+429 133 print("a", 1, file=s, end="", flush=True)
+431 134 show(an_int(Box(s.text).v))
+433 135 show(an_int(Box(s.flushed).v))
+435 136 a = Asked()
+437 137 show(hasattr(a, "p"))
+440 138 show(a_str(Box(a.times).v))
+f 419 443 131 calls_back
+446 154 def through_an_else(k):
+450 155 while True:
+451 156 for _ in range(k):
+467 157 if k > 1:
+468 158 break
+474 157 if k > 1:
+475 158 break
+480 156 for _ in range(k):
+481 160 break
+483 161 return "a"
+485 155 while True:
+f 447 486 154 through_an_else
+489 6 from enum import IntEnum, StrEnum
+499 0 
+508 9 class IE(IntEnum):
+514 10 A = 1
+527 13 class SE(StrEnum):
+536 14 A = "x"
+549 141 others = [Other(1), Other("s"), Other(None)]
+554 142 print([o.v for o in others])
+562 143 show(an_int(1))
+563 144 show(a_float(1.5))
+564 145 show(a_str("s"))
+566 146 show(a_node(N(3, None)).v)
+571 147 numbers()
+572 148 iterators()
+573 149 walrus()
+574 150 calls_back()
+577 164 show(a_str(Box(through_an_else(2)).v))
+583 165 none = Box(through_an_else(1))
+588 166 show(none.v is None)
+591 167 show(none.v)
+f 490 593 1 <module>
+597 6 from enum import IntEnum, StrEnum
+g 739
+740 6 from enum import IntEnum, StrEnum
+g 757
+758 6 from enum import IntEnum, StrEnum
+g 781
+782 6 from enum import IntEnum, StrEnum
+g 785
+786 6 from enum import IntEnum, StrEnum
+g 807
+808 6 from enum import IntEnum, StrEnum
+g 810
+811 6 from enum import IntEnum, StrEnum
+g 814
+815 6 from enum import IntEnum, StrEnum
+g 833
+834 6 from enum import IntEnum, StrEnum

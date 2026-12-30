@@ -3902,32 +3902,24 @@ file glob.impl.cpp ../../stdlib/glob.py
 36 14 from snakehead_pattern import SPECIAL, Pattern
 41 10 import os
 file dynamic_paths.cppm dynamic_paths.py
-33 10 class P:
-50 4 def f(a, b): return a / b
-f 51 58 4 f
-f 61 68 4 f
-f 71 78 4 f
-f 81 88 4 f
-f 91 98 4 f
-f 102 109 4 f
-f 112 119 4 f
-f 122 129 4 f
-f 132 139 4 f
+31 10 class P:
 file dynamic_paths.impl.cpp dynamic_paths.py
-34 11 def __fspath__(self): return "/tmp/zz"
-40 7 def f1(a, b): return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b), os.path.basename(a), os.fspath(a)
-f 41 104 7 f1
-107 12 def f3(a): return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
-f 108 136 12 f3
-139 3 import pathlib
-149 0 
-152 5 print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z", pathlib.Path("q")))
-177 6 import os, pathlib
-179 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
-197 9 import shutil, os, pathlib, glob, fnmatch
-200 13 x = 1; x = P()
-203 14 print(f3(x), f3("a"))
-f 140 206 1 <module>
-210 3 import pathlib
-g 247
-248 3 import pathlib
+36 11 def __fspath__(self): return "/tmp/zz"
+42 4 def f(a, b): return a / b
+f 43 49 4 f
+52 7 def f1(a, b): return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b), os.path.basename(a), os.fspath(a)
+f 53 116 7 f1
+119 12 def f3(a): return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
+f 120 148 12 f3
+151 3 import pathlib
+161 0 
+164 5 print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z", pathlib.Path("q")))
+192 6 import os, pathlib
+194 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
+213 9 import shutil, os, pathlib, glob, fnmatch
+216 13 x = 1; x = P()
+219 14 print(f3(x), f3("a"))
+f 152 223 1 <module>
+227 3 import pathlib
+g 264
+265 3 import pathlib

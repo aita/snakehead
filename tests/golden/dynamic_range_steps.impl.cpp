@@ -21,9 +21,8 @@ import snakehead;
 namespace snk::dynamic_range_steps {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::Optional, py::RuntimeError,
-        py::StopIteration, py::TypeError, py::UnboundLocalError, py::ValueError, py::fn, py::list,
-        py::str;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::Optional, py::TypeError,
+        py::UnboundLocalError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_range_steps.py";
 
@@ -686,12 +685,9 @@ void main()
                     (std::pair<str, Int>) leaves_2, (std::pair<str, Int>) leaves_3,
                     (std::tuple<list<Int>, Int, Int>) changed_1, (list<Int>) order_1,
                     (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4, (list<Int>) back_2,
-                    (list<Int>) comp, (Int) elt, (dynamic_range_steps::given*) given_1,
-                    (list<Int>) held97, (list<Any>) comp_2, (Any) i, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (Any) held97_2, (list<Any>) comp_3, (Any) i_2,
-                    (Any) tmp_2, (py::dyn::Loop) loop_2, (Any) held97_3,
-                    (py::shadow::ErasedWide) held_4, (Any) _dyn_args_102_4, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6);
+                    (Int) i, (list<Int>) comp, (Int) elt, (dynamic_range_steps::given*) given_1,
+                    (list<Int>) comp_2, (Int) sum_of_comp, (py::shadow::ErasedWide) held_4,
+                    (Any) _dyn_args_102_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L91: for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 10},
@@ -748,6 +744,7 @@ void main()
     list<Int> back_2 = dynamic_range_steps::back(-big * 2, py::mul64(big, 2), big);
             SNK_KEEP(back_2); SNK_CHECK(96);
     py::print(walk_2, walk_3, walk_4, back_2);  SNK_CHECK_GC(96);
+    Int i;  SNK_KEEP(i);
     // L97: print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in
     //         range(9, 0, -len("ab"))))
     list<Int> comp;  SNK_KEEP(comp);
@@ -758,44 +755,48 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(97);
-    list<Int> held97 = comp;  SNK_KEEP(held97);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
-    Any i;  SNK_KEEP(i);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range",
-            {py::box(Int(0)), py::box(Int(9)), py::box(py::len("abc"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(97);
-    while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(97);
-        comp_2.append(i);  SNK_CHECK(97);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    std::int64_t part_range_start = 0;
+    std::int64_t part_range_stop = 9;
+    std::int64_t part_range_step = py::len("abc").value();
+    if (part_range_step == 0) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
+                97);
     }
-            SNK_KEEP(i); SNK_CHECK_GC(97);
-    Any held97_2 = py::box(comp_2);  SNK_KEEP(held97_2); SNK_GC();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
-    bool part_running = false;
-    SNK_TRY {
-        Any i_2;  SNK_KEEP(i_2);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range",
-                {py::box(Int(9)), py::box(Int(0)), py::box(Int(-py::len("ab").value()))});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
-        py::dyn::Loop loop_2 = py::dyn::loop(tmp_2);
-                SNK_KEEP(loop_2); SNK_DROP(tmp_2); SNK_CHECK_GC(97);
-        while (loop_2.next(i_2)) {  SNK_KEEP(i_2); SNK_GC_POLL(97);
-            part_running = true;
-            Any tmp_3 = py::dyn::mul(i_2, i_2);  SNK_CHECK(97);
-            comp_3.append(tmp_3);  SNK_CHECK(97);
+    std::int64_t part_range_count = py::floordiv64(part_range_stop - part_range_start +
+            part_range_step - (part_range_step > 0 ? Int(1) : Int(0 - 1)).value(), part_range_step);
+    for (std::int64_t part_range_at_97_41 = 0; part_range_at_97_41 < part_range_count; ) {
+                SNK_GC_POLL(97);
+        const std::int64_t part_range_at_97_41_end_1 =
+                py::range_block_end(part_range_at_97_41, part_range_count, 1);
+        for (; part_range_at_97_41 < part_range_at_97_41_end_1; part_range_at_97_41++) {  SNK_GC();
+            i = Int(part_range_start + py::Wide(part_range_at_97_41) * part_range_step);
+                    SNK_KEEP(i);
+            comp_2.append(i);
         }
-                SNK_DROP(loop_2, i_2); SNK_CHECK_GC(97);
-    } SNK_EXCEPT(StopIteration, part_stop) {
-        if (!part_running) {
-            py::raise(part_stop);  SNK_PASS(); SNK_GC();
+    }
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    std::int64_t part_range_start_2 = 9;
+    std::int64_t part_range_stop_2 = 0;
+    std::int64_t part_range_step_2 = -py::len("ab").value();
+    if (part_range_step_2 == 0) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
+                97);
+    }
+    std::int64_t part_range_count_2 =
+            py::floordiv64(part_range_stop_2 - part_range_start_2 + part_range_step_2 -
+            (part_range_step_2 > 0 ? Int(1) : Int(0 - 1)).value(), part_range_step_2);
+    for (std::int64_t part_range_at_97_86 = 0; part_range_at_97_86 < part_range_count_2; ) {
+                SNK_GC_POLL(97);
+        const std::int64_t part_range_at_97_86_end_1 =
+                py::range_block_end(part_range_at_97_86, part_range_count_2, 1);
+        for (; part_range_at_97_86 < part_range_at_97_86_end_1; part_range_at_97_86++) {  SNK_GC();
+            i = Int(part_range_start_2 + py::Wide(part_range_at_97_86) * part_range_step_2);
+                    SNK_KEEP(i);
+            sum_of_comp += i * i;  SNK_KEEP(sum_of_comp);
         }
-        SNK_RAISE(
-                py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator raised StopIteration"))), part_stop), 97);
-    } SNK_END_TRY
-    Any held97_3 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_3)});
-            SNK_KEEP(held97_3); SNK_CHECK_GC(97);
-    py::print_in_turn(held97, held97_2, held97_3);  SNK_CHECK_GC(97);
+    }
+    py::print(comp, comp_2, sum_of_comp);  SNK_CHECK_GC(97);
     SNK_TRY {
         dynamic_range_steps::walk(0, 5, py::len(""));  SNK_CHECK(99);
     } SNK_EXCEPT(ValueError, e) {
@@ -818,7 +819,7 @@ void main()
         for (Any _dyn_args_102_4 : held_4) {  SNK_KEEP(_dyn_args_102_4); SNK_GC_POLL(102);
             args = _dyn_args_102_4;  SNK_KEEP(args);
             // L103: print(anything(*args))
-            Any tmp_4 =
+            Any tmp_1 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_range_steps::anything>,
                     fn<Any(Any, Optional<Int>, Any)>>(dynamic_range_steps::anything,
                     []() -> const py::dyn::FuncInfo* {
@@ -830,14 +831,14 @@ void main()
                     Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
                     if (py::raised()) return Any(); return f(a[0], a1_, a[2]); });
-                    SNK_KEEP(tmp_4); SNK_CHECK(103);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                    SNK_KEEP(tmp_5); SNK_CHECK(103);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_6); SNK_CHECK(103);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
-                    SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK(103);
-            py::print(tmp_7);  SNK_CHECK(103);
+                    SNK_KEEP(tmp_1); SNK_CHECK(103);
+            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                    SNK_KEEP(tmp_2); SNK_CHECK(103);
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                    SNK_KEEP(tmp_3); SNK_CHECK(103);
+            Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
+                    SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(103);
+            py::print(tmp_4);  SNK_CHECK(103);
         }
     }
 }

@@ -27,12 +27,7 @@ SNK_SMALL Int Bad::hash_()
 {
     SNK_DEF("__hash__", 23, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L24: return hash("bad")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("bad"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(24);
-    return tmp_2;
+    return py::hash_str("bad");
 }
 
 // L26: def __eq__(self, other):

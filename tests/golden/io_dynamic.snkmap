@@ -2452,8 +2452,8 @@ f 82 111 15 attempt
 127 24 place = "build/io_dynamic.tmp"
 130 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
 140 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-152 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-162 28 os.remove(place)
-165 29 print(os.path.exists(place))
-f 115 169 1 <module>
-173 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+151 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+161 28 os.remove(place)
+164 29 print(os.path.exists(place))
+f 115 168 1 <module>
+172 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

@@ -138,7 +138,7 @@ void main()
             (Optional<dict<str, Any>>) made_40_30_, (Optional<dict<str, Any>>) made_45_28_, (Any) f,
             (Optional<dict<str, Any>>) made_49_25_, (P*) who_50_38_,
             (::snk::_snakehead_log::Logger*) part_log_made, (::snk::_snakehead_log::Logger*) x,
-            (Any) more_51_42_, (Optional<dict<str, Any>>) made_51_42_,
+            (dict<str, list<P*>>) more_51_42_, (Optional<dict<str, Any>>) made_51_42_,
             (Optional<dict<str, Any>>) made_53_23_, (Optional<dict<str, Any>>) made_54_18_);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
@@ -210,6 +210,7 @@ void main()
         f = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("f")), f});
                 SNK_KEEP(f); SNK_CHECK(48);
     }
+            SNK_DROP(Json_1, d, snk_u, tmp_4);
     if (py::log::on<"log_dynamic", 20>()) {
         Optional<dict<str, Any>> made_49_25_ =
                 py::log::emit("log_dynamic", 20, "deep", "f", "log_dynamic.py", 49, "main", f);
@@ -220,21 +221,20 @@ void main()
         }
                 SNK_DROP(made_49_25_);
     }
-            SNK_GC();
+            SNK_DROP(f); SNK_GC();
     // L50: x: log.Logger = log.bind(who=P(1))
     P* who_50_38_ = py::init(p_obj.make(), 1);  SNK_KEEP(who_50_38_); SNK_GC();
     ::snk::_snakehead_log::Logger* part_log_made =
             ::snk::_snakehead_log::_logger("log_dynamic", py::log::converted("who", who_50_38_));
-            SNK_KEEP(part_log_made); SNK_GC();
-    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x);
-    Any more_51_42_ = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("a")), py::box(list<Any>{py::box(py::init(py::make<P>(), 2))})});
-            SNK_KEEP(more_51_42_); SNK_DROP(Json_1, d, f, part_log_made, snk_u, tmp_4, who_50_38_);
-            SNK_CHECK_GC(51);
+            SNK_KEEP(part_log_made); SNK_DROP(who_50_38_); SNK_GC();
+    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x); SNK_DROP(part_log_made);
+    dict<str, list<P*>> more_51_42_ =
+            dict<str, list<P*>>{{"a", list<P*>{py::init(py::make<P>(), 2)}}};
+            SNK_KEEP(more_51_42_);
     if (py::log::on<"", 30>() && py::log::wanted(x->_name, 30)) {
         Optional<dict<str, Any>> made_51_42_ =
                 py::log::emit_bound(x->_values, x->_name, 30, "bound", "more", "log_dynamic.py", 51,
-                "main", more_51_42_);  SNK_KEEP(made_51_42_); SNK_CHECK_GC(51);
+                "main", more_51_42_);  SNK_KEEP(made_51_42_); SNK_GC();
         if (made_51_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_51_42_, x->_name, 30, "bound", "log_dynamic.py",
                     51, "main");  SNK_GC();

@@ -138,25 +138,23 @@ list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b)
     // L28: return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
     bool tmp_1 = py::num::lt(a, b);  SNK_CHECK_GC(28);
     bool tmp_2 = py::num::le(a, b);  SNK_CHECK(28);
-    bool tmp_3 = py::num::eq(a, b);  SNK_CHECK(28);
-    bool tmp_4 = py::num::ne(a, b);  SNK_CHECK(28);
-    bool tmp_5 = py::num::gt(a, b);  SNK_CHECK(28);
-    bool tmp_6 = py::num::ge(a, b);  SNK_CHECK(28);
-    bool tmp_7 = py::num::lt(a, 1);  SNK_CHECK(28);
+    bool tmp_3 = py::num::gt(a, b);  SNK_CHECK(28);
+    bool tmp_4 = py::num::ge(a, b);  SNK_CHECK(28);
+    bool tmp_5 = py::num::lt(a, 1);  SNK_CHECK(28);
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, a);
-            SNK_KEEP(part_chained_1); SNK_DROP(b); SNK_GC();
-    bool tmp_8 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
-    bool and_1 = tmp_8;
+            SNK_KEEP(part_chained_1); SNK_GC();
+    bool tmp_6 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
+    bool and_1 = tmp_6;
     if (and_1) {
-        bool tmp_9 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
-        and_1 = tmp_9;
+        bool tmp_7 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
+        and_1 = tmp_7;
     }
             SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
-    bool tmp_10 = py::num::truth(a);  SNK_CHECK(28);
-    bool tmp_11 = py::num::truth(a);  SNK_CHECK(28);
-    return list<bool>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, part_chained_1_result,
-            tmp_10, !tmp_11};
+    bool tmp_8 = py::num::truth(a);  SNK_CHECK(28);
+    bool tmp_9 = py::num::truth(a);  SNK_CHECK(28);
+    return list<bool>{tmp_1, tmp_2, py::py_eq(a, b), !py::py_eq(a, b), tmp_3, tmp_4, tmp_5,
+            part_chained_1_result, tmp_8, !tmp_9};
 }
 
 // L31: def total(xs: list[int | float]) -> int | float:

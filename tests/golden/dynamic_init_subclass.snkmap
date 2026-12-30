@@ -69,44 +69,44 @@ f 72 78 27 area
 114 48 print("below T2", cls.__name__, sorted(kw))
 f 82 121 46 __init_subclass__
 124 5 def __init_subclass__(cls, **kwargs):
-134 6 super().__init_subclass__(**kwargs)
-148 7 registry[cls.__name__] = cls
-f 125 152 5 __init_subclass__
-155 8 def run(self): return type(self).__name__
-f 156 160 8 run
-163 36 def __init_subclass__(cls, tag=None, **kw):
-176 37 super().__init_subclass__(**kw)
-189 38 Tagged.tags.append((cls.__name__, tag))
-f 164 195 36 __init_subclass__
-198 28 def make(k, *a): return Shape.kinds[k](*a)
-f 199 212 28 make
-215 0 
-235 3 registry = {}
-237 9 class RA(Runner): pass
-239 10 class RB(Runner):
-241 12 class RC(RB): pass
-244 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
-263 17 kinds = {}
-266 21 kind = "sq"
-268 20 class Sq(Shape):
-269 25 kind = "ci"
-272 24 class Ci(Shape):
-274 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
-290 34 tags = []
-292 42 x = 1
-295 41 class T1(Tagged, tag="one"):
-298 45 class T2(Tagged):
-301 51 class T3(T2, tag="three"):
-304 55 print(Tagged.tags)
-f 216 305 1 <module>
-309 0 
-g 451
-g 456
-g 476
-g 495
-g 519
-g 522
-g 546
-g 549
-g 570
-g 606
+130 6 super().__init_subclass__(**kwargs)
+140 7 registry[cls.__name__] = cls
+f 125 142 5 __init_subclass__
+145 8 def run(self): return type(self).__name__
+f 146 150 8 run
+153 36 def __init_subclass__(cls, tag=None, **kw):
+164 37 super().__init_subclass__(**kw)
+174 38 Tagged.tags.append((cls.__name__, tag))
+f 154 180 36 __init_subclass__
+183 28 def make(k, *a): return Shape.kinds[k](*a)
+f 184 197 28 make
+200 0 
+223 3 registry = {}
+226 9 class RA(Runner): pass
+228 10 class RB(Runner):
+230 12 class RC(RB): pass
+232 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
+266 17 kinds = {}
+269 21 kind = "sq"
+271 20 class Sq(Shape):
+272 25 kind = "ci"
+275 24 class Ci(Shape):
+277 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
+292 34 tags = []
+294 42 x = 1
+297 41 class T1(Tagged, tag="one"):
+300 45 class T2(Tagged):
+303 51 class T3(T2, tag="three"):
+306 55 print(Tagged.tags)
+f 201 307 1 <module>
+311 0 
+g 453
+g 458
+g 478
+g 497
+g 521
+g 524
+g 548
+g 551
+g 572
+g 608

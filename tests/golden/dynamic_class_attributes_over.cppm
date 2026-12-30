@@ -107,8 +107,14 @@ struct Shown : Object {
     Int x{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L38: def __init__(self, x):
     SNK_SMALL void init_(Int x);
+
+    // L37: class Shown:
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -147,8 +153,6 @@ struct S : Object {
 
 inline Any b{};
 inline bool snk_h_set_b{};
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_QZd_a{};
 inline bool snk_h_set_Zudyncls_QZd_a{};
@@ -161,6 +165,8 @@ inline bool snk_h_set_Zudyncls_PlainZd_a{};
 inline Any snk_u_Zudyncls_BodyZd_a{};
 inline bool snk_h_set_Zudyncls_BodyZd_a{};
 inline Plain* q{};
+inline Any a{};
+inline bool snk_h_set_a{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline S* s{};
@@ -281,7 +287,6 @@ struct lambda_closure_14 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, b);
-    py::trace(tracer, a);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZuslots_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_a);
     py::trace(tracer, snk_u_Zudyncls_QZd_b);
@@ -289,6 +294,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_PlainZd_a);
     py::trace(tracer, snk_u_Zudyncls_BodyZd_a);
     py::trace(tracer, q);
+    py::trace(tracer, a);
     py::trace(tracer, f);
     py::trace(tracer, s);
 }

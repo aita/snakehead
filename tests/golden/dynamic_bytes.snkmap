@@ -359,26 +359,26 @@ g 710
 747 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
 f 245 774 101 run
 777 5 import copy
-791 161 run(b"abcd")
-792 162 try:
-794 163 raise ValueError(b"bad", bytearray(b"x"))
-l 793 796
-798 165 print(e, repr(e), e.args)
-l 797 803
-804 166 try:
-806 167 {b"a": 1}[b"zz"]
-l 805 810
-811 169 print("KeyError", e)
-l 811 812
-813 170 h = "616263"
-816 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-828 172 n = 258
-830 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 778 835 1 <module>
-839 5 import copy
-g 956
-957 5 import copy
+789 161 run(b"abcd")
+790 162 try:
+792 163 raise ValueError(b"bad", bytearray(b"x"))
+l 791 794
+796 165 print(e, repr(e), e.args)
+l 795 801
+802 166 try:
+804 167 {b"a": 1}[b"zz"]
+l 803 808
+809 169 print("KeyError", e)
+l 809 810
+811 170 h = "616263"
+814 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+826 172 n = 258
+828 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 778 832 1 <module>
+836 5 import copy
+g 953
+954 5 import copy
+g 971
+972 5 import copy
 g 974
 975 5 import copy
-g 977
-978 5 import copy

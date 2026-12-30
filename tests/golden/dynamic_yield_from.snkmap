@@ -91,11 +91,11 @@ c 440 474 87 flat
 525 92 yield x
 c 478 539 87 flat
 585 96 a = yield from flat(x)
-603 97 b = yield from x
-638 98 return a, b
-c 576 644 95 two
-683 102 print((yield from two(x)))
-c 674 709 101 three
+604 97 b = yield from x
+639 98 return a, b
+c 576 645 95 two
+685 102 print((yield from two(x)))
+c 675 709 101 three
 745 111 yield from x
 c 739 780 109 catches
 795 110 try:

@@ -76,6 +76,8 @@ Where the solver stops following, it must take everything as possible:
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
 | the methods that the runtime calls of itself (`__eq__`, `__contains__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
 | an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
+| an order's method (`__lt__`, `__le__`, `__gt__`, `__ge__`) | the same: it gets what a comparison, `sorted()`, `sort()`, `min()` or `max()` compares its object with |
+| `Counter`, `defaultdict`, `OrderedDict` and `deque` of `collections` | followed as a dict or a list of the place that makes them, a `defaultdict`'s values with what its factory gives. No hint says such a type: the object stays dynamic code's, and what is read from it has a type |
 | `__iter__` and `__next__` | they run; what they give goes to what iterates the object, and leaves where the object has left or anything is iterated |
 | an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything but numbers, strs and the like, or a container that holds only those, is given to code that is not followed: an iterator, a function's result, an object's attribute may lead to it (`Flow.goes`) |
 | an object that has left, in a program with standard modules | those modules may call the methods and read the attributes that their code names (not of `self`, of a module, or of a parameter whose hint is a built-in type or a class of theirs), and store what they store into such a parameter |
@@ -89,7 +91,8 @@ Where the solver stops following, it must take everything as possible:
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
 | `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
-An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
+An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
+one type; anything else that `Enum` itself gives them is anything. An
 operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set
 decide.
 

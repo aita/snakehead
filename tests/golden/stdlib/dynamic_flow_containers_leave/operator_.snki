@@ -1,4 +1,6 @@
 snakehead-interface 1
 module operator_ (../../stdlib/operator.py)
 imports 
-cpp-interface ea9aa0c416c184c031788346cfeced52
+def add[T](a: T, b: T) -> T: may allocate
+def sub[T](a: T, b: T) -> T: may allocate
+cpp-interface 42160d4928cd789afbb1ba3052ec423b

@@ -68,6 +68,8 @@ let slices = Wild "<slice>"
 (* (what the methods of this name of a comparison give, of whatever class of the program) *)
 let compared n = Wild ("<" ^ n ^ ">")
 let comparisons = [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+(* (those that only an order asks for: what they are given is followed, as an operator's operand is) *)
+let order_methods = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]
 
 type kind = Plain | Static | Class_method | Getter | Setter
 (* A written hint: of built-in types, whose values the compiled program may convert to (an int given as a float),
@@ -118,6 +120,7 @@ type state = {
   mutable classes : cls array; mutable ncls : int;
   cls_at : (string * A.loc, int) Hashtbl.t;
   sites : (string * A.loc * int * int, int) Hashtbl.t; mutable nsites : int;
+  made_as : (int, string) Hashtbl.t;   (** a dict or a list that is an object of collections: its class (Counter ...), by the place itself *)
   site_orig : (int, int) Hashtbl.t; site_insts : (int, int) Hashtbl.t;   (** a place of a copy's body: the place itself; and back *)
   ctxs : (int * int, int) Hashtbl.t; ctx_site : (int, int) Hashtbl.t;   (** a context: a making place, and that of the object or call around it *)
   cls_ctxs : (int, int) Hashtbl.t; per_cls : (int, int) Hashtbl.t;
@@ -255,6 +258,8 @@ let union a b = match a, b with
 
 (* The place of a container itself, of a copy's *)
 let whole_site g = Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g
+(* the class of collections that a list's or a dict's place makes: such an object holds and gives its items as they do, and is no hint's list or dict *)
+let made_as g = Hashtbl.find_opt (s ()).made_as (whole_site g)
 
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
@@ -425,7 +430,7 @@ and operated ?(items_alone = false) c =
   let k = cls_of c in
   if not k.opaque then
     List.iter (fun b -> Hashtbl.iter (fun n m ->
-        if (List.mem n item_methods || not items_alone && (n = "__call__" || List.mem n (Lazy.force operator_methods) || n = "__iter__" || n = "__next__")) && (fn_of m).kind = Plain then (give m (self_name (fn_of m)) (one (Obj (c, 0))); open_fn ~self:false m))
+        if (List.mem n item_methods || not items_alone && (n = "__call__" || List.mem n (Lazy.force operator_methods) || List.mem n order_methods || n = "__iter__" || n = "__next__")) && (fn_of m).kind = Plain then (give m (self_name (fn_of m)) (one (Obj (c, 0))); open_fn ~self:false m))
         (cls_of b).methods) k.mro
 
 (* What may be anything is indexed: it may be an object that is in such a place and has not left *)
@@ -534,6 +539,8 @@ and made ?(again = false) c =
         Hashtbl.iter (fun n m ->
             (* (an operator's own is called where an operator is, with what is there: binop) *)
             if List.mem n (Lazy.force operator_methods) then ()
+            (* (an order's where a comparison is, or what sorts: compare_, ordered) *)
+            else if List.mem n order_methods && (fn_of m).kind = Plain && not k.outside then ()
             (* (an index's is called where an index is: eval, assign; and with ints by what goes through the object: items, walked) *)
             else if List.mem n item_methods && (fn_of m).kind = Plain && not k.outside && not (s ()).all_index then ()
             (* (one of a call where the object is called: call_value, or anything that may be the object: made_by_any, operated) *)
@@ -766,6 +773,27 @@ let array_name ?(modul = false) (u : unit_in) n =
       Hashtbl.replace array_imports u.cname l; l in
   List.mem (n, modul) known && not (List.mem (n, not modul) known) && (match global u n 0 with Builtin _ -> true | Place _ -> false)
 
+(* The class of collections that the module's name (or its `collections.Counter`) is, one whose objects are followed as lists and dicts *)
+let collection_imports : (string, string list) Hashtbl.t = Hashtbl.create 8
+let collection_name (u : unit_in) (f : A.expr) =
+  let f = match f.desc with A.Subscript (f, _) -> f | _ -> f in
+  let followed x = if List.mem x [ "Counter"; "defaultdict"; "OrderedDict"; "deque" ] then Some x else None in
+  let named n = match global u n 0 with
+    | Place (Glob (m, x)) -> (match Hashtbl.find_opt (s ()).by_cname m with Some v when v.std && v.py = "collections" -> followed x | _ -> None)
+    | _ -> None in
+  match f.desc with
+  | A.Name n -> named n
+  | A.Attribute ({ desc = A.Name m; _ }, x) ->
+    let modules = match Hashtbl.find_opt collection_imports u.cname with
+      | Some l -> l
+      | None ->
+        let l = List.concat_map (fun (x : A.stmt) -> match x.s with
+            | A.Import names -> List.filter_map (fun (a : A.alias) -> if a.aname = "collections" then Some (Option.value a.asname ~default:"collections") else None) names
+            | _ -> []) u.ast.body in
+        Hashtbl.replace collection_imports u.cname l; l in
+    if List.mem m modules && not (match Hashtbl.find_opt (s ()).tops u.cname with Some t -> Hashtbl.mem t m | None -> false) then followed x else None
+  | _ -> None
+
 (* What a written hint says (ann) *)
 let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
   let annotation = annotation ~ext in
@@ -960,6 +988,15 @@ and class_values ~through c n =
       | Some (o, x) -> (match v with Top -> Top | Of s -> Of (S.map (function Fn f when (fn_of f).cls = None -> Bound (o, x, f) | a -> a) s)))
       (upto (cls_of c).mro))
 
+(* What an Enum gives its members, where the class's body says it: a name is a str, the values' type is that of the constants *)
+and enum_gives k n =
+  match n with
+  | "name" | "_name_" -> Some Str
+  | "value" -> Option.map (function `Int -> Int | `Float -> Float | `Str -> Str) (List.find_map (fun b -> Enum_twins.value_kind (cls_of b).cdef) k.mro)
+  | _ -> None
+(* (whether nothing stores an attribute of the name) *)
+and empty_named n = Hashtbl.find_all (s ()).named n <> [] && not (List.for_all (fun k -> empty (get k)) (Hashtbl.find_all (s ()).named n))
+
 (* A name that an object or a class answers in a way that is not followed: a special name that no class of
    its order binds, or one that a built-in exception has *)
 and not_followed k n =
@@ -1003,7 +1040,9 @@ and attribute v n =
           let r = joins [ found; get (Field (c, x, n)); get (Wild n); class_values ~through:(Some (c, x)) c n ] in
           (* (a list's method as a value) *)
           if k.below_list && (List.mem n list_names || special n) && empty r then (leave_atom a; Top) else
-          if not_followed k n then (leave r; Top) else r
+          (match if k.enum && empty r && not (empty_named "_value_") then enum_gives k n else None with
+           | Some a -> one a
+           | None -> if not_followed k n then (leave r; Top) else r)
         end
       | Cls c ->
         let k = cls_of c in
@@ -1154,8 +1193,27 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
   let last () = match List.rev pos with x :: _ -> x | [] -> none in
   let first = match e.desc with A.Call (_, x :: _, _) -> Some x | _ -> None in
   let unknown groups = List.iter (fun k -> add k Top) groups; List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top in
-  let key () = Option.iter (fun k -> ignore (call_value k [ (match a with Lst g -> get (Elem g) | _ -> Top) ] [] ~star:false)) (List.assoc_opt "key" kw) in
+  let items_ () = match a with Lst g -> get (Elem g) | _ -> Top in
+  let key () = match List.assoc_opt "key" kw with
+    | None -> ordered (items_ ())
+    | Some k ->
+      if (match k with Of s -> S.mem None_ s | Top -> true) then ordered (items_ ());
+      ordered (call_value k [ items_ () ] [] ~star:false) in
   match a, n with
+  (* (of an object of collections: what its class has beside a list's or a dict's) *)
+  | Lst g, "appendleft" when made_as g <> None -> add (Elem g) (last ()); one None_
+  | Lst g, "extendleft" when made_as g <> None -> add (Elem g) (items (arg 0)); one None_
+  | Lst g, "popleft" when made_as g <> None -> get (Elem g)
+  | Lst g, "rotate" when made_as g <> None -> List.iter leave pos; one None_
+  | Dct g, "update" when made_as g <> None -> put_into g ~counts:(made_as g = Some "Counter") pos kw; one None_
+  | Dct g, "subtract" when made_as g = Some "Counter" -> put_into g ~counts:true pos kw; one None_
+  | Dct g, "elements" when made_as g = Some "Counter" -> let i = site (fn_of ctx.f).u e.loc 0 in add (Elem i) (get (Dkey g)); one (Iter i)
+  | Dct g, "most_common" when made_as g = Some "Counter" ->
+    let u = (fn_of ctx.f).u in
+    let i = site u e.loc 0 and t = site u e.loc 1 in
+    List.iter leave pos;
+    add (Item (t, 0)) (get (Dkey g)); add (Item (t, 1)) (get (Elem g)); add (Elem i) (one (Tup (t, 2))); one (Lst i)
+  | Dct g, "move_to_end" when made_as g = Some "OrderedDict" -> List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; one None_
   | Lst g, ("append" | "insert") -> add (Elem g) (last ()); one None_
   | Lst g, "extend" -> add (Elem g) (items (arg 0)); one None_
   | Lst g, "pop" -> get (Elem g)
@@ -1213,6 +1271,11 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
   let fresh mk from = let g = site u e.loc 0 in add (Elem g) from; one (mk g) in
   let called f xs = ignore (call_value f xs [] ~star:false) in
   let given k = List.assoc_opt k kw in
+  let by_key xs = match given "key" with
+    | None -> ordered xs
+    | Some k ->
+      if (match k with Of s -> S.mem None_ s | Top -> true) then ordered xs;
+      ordered (call_value k [ xs ] [] ~star:false) in
   (* (a call with a keyword or a number of arguments that the rules below do not know is not followed) *)
   let takes least most names =
     let k = List.length pos in
@@ -1256,7 +1319,7 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
      | _ -> List.iter leave pos; leave digits; Top)
   | "min" | "max" ->
     let xs = (match pos with [ x ] -> items x | xs -> joins xs) in
-    Option.iter (fun k -> called k [ xs ]) (given "key");
+    by_key xs;
     join xs (match given "default" with Some d -> d | None -> none)
   | "sum" ->
     (* (of no items it is the start itself, a bool as well) *)
@@ -1264,7 +1327,7 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
     (match items (arg 0), start with
      | Of s, Of t when S.for_all number s && S.for_all number t -> join (numbers (Of (S.union s t))) start
      | a, b -> asked_by_name "add"; leave a; leave b; Top)
-  | "sorted" -> let xs = items (arg 0) in Option.iter (fun k -> called k [ xs ]) (List.assoc_opt "key" kw); fresh (fun g -> Lst g) xs
+  | "sorted" -> let xs = items (arg 0) in by_key xs; fresh (fun g -> Lst g) xs
   | "list" -> fresh (fun g -> Lst g) (items (arg 0))
   | "set" | "frozenset" -> fresh (fun g -> St g) (items (arg 0))
   (* (iter(f, sentinel): what f gives) *)
@@ -1382,6 +1445,7 @@ and compare_ (ops : A.cmpop list) (vs : v list) =
     (* (what may be anything: a bool, or what a comparison of the program's classes gives; the libraries' give bools) *)
     | _ ->
       leave l; leave r;
+      (match op with A.Eq | A.NotEq -> () | A.Lt | A.Gt -> List.iter wild_read [ "__lt__"; "__gt__" ] | _ -> List.iter wild_read [ "__le__"; "__ge__" ]);
       let names = match op with
         | A.Eq -> [ "__eq__" ] | A.NotEq -> [ "__ne__" ] | A.Lt | A.Gt -> [ "__lt__"; "__gt__" ] | _ -> [ "__le__"; "__ge__" ] in
       joins (one Bool :: List.map (fun n -> get (compared n)) names) in
@@ -1389,6 +1453,18 @@ and compare_ (ops : A.cmpop list) (vs : v list) =
     | op :: ops, a :: (b :: _ as rest) -> join (two op a b) (if ops = [] then none else go ops rest)
     | _ -> none in
   go ops vs
+
+(* The values [v] are put in order (sorted(), min()): each may be compared with each *)
+and ordered v =
+  match v with
+  | Top -> List.iter wild_read [ "__lt__"; "__gt__" ]
+  | Of s ->
+    let objects = S.filter (function Obj _ -> true | _ -> false) s in
+    S.iter (function Lst _ | Tup _ as a -> leave_atom a | _ -> ()) s;   (* (their items may be compared) *)
+    if not (S.is_empty objects) then
+      S.iter (fun a -> match a with
+          | Obj (c, x) -> List.iter (fun n -> ignore (own_method c x n [ one a; v ])) [ "__lt__"; "__gt__" ]
+          | _ -> ()) objects
 
 (* An operator's method runs that may be of any class *)
 and asked_by_name name = List.iter wild_read [ "__" ^ name ^ "__"; "__r" ^ name ^ "__"; "__i" ^ name ^ "__" ]
@@ -1449,7 +1525,7 @@ and instance_of ctx (t : A.expr) : ((atom -> bool) * (atom -> bool)) option =
      | "bool" -> builtin_ (function Bool -> true | _ -> false)
      | "str" -> builtin_ (function Str -> true | _ -> false)
      | "bytes" -> builtin_ (function Bytes -> true | _ -> false)
-     | "list" -> builtin_ (function Lst _ -> true | Obj (c, _) -> (cls_of c).below_list | _ -> false)
+     | "list" -> (fun pm -> Some (pm, fun a -> pm a || unknown a || (match a with Lst _ -> true | _ -> false))) (function Lst g -> made_as g = None | Obj (c, _) -> (cls_of c).below_list | _ -> false)
      | "dict" -> builtin_ (function Dct _ -> true | _ -> false)
      | "tuple" -> builtin_ (function Tup _ -> true | _ -> false)
      | "bytearray" -> builtin_ (function Barr -> true | _ -> false)
@@ -1675,6 +1751,12 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
   let kw () = List.filter_map (fun (k : A.keyword) -> match k.arg with Some n -> Some (n, ev k.value) | None -> leave (ev k.value); None) kws @ more in
   let cur = fn_of ctx.f in
   let u = cur.u in
+  let local n = match resolve ctx n with Place (Glob _) | Builtin _ -> false | _ -> true in
+  match if star || starred then None else match f.desc with
+      | A.Subscript ({ desc = A.Name n; _ }, _) | A.Name n | A.Attribute ({ desc = A.Name n; _ }, _) when local n -> None
+      | _ -> collection_name u f with
+  | Some cls -> made_collection ctx e cls args (pos ()) (kw ())
+  | None ->
   match f.desc with
   (* super().name(...): the next class's after the method's own, for each class of self *)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, n) when cur.cls <> None && (match resolve ctx "super" with Builtin _ -> true | _ -> false) ->
@@ -1731,6 +1813,57 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
       | Place (Glob (m, _) as k) -> (match Hashtbl.find_opt (s ()).by_cname m with Some u -> u.std | None -> false) && not (Hashtbl.mem (s ()).replaced k) && get k = Top
       | _ -> false) -> goes ~star (pos () @ List.map snd (kw ())); Top
   | _ -> let fv = ev f in call_value ~at:(site ~here:false u e.loc 7) fv (pos ()) (kw ()) ~star
+
+(* Counter(xs), defaultdict(list), OrderedDict(), deque(xs, maxlen): a dict or a list of its own place *)
+and made_collection ctx (e : A.expr) cls (args : A.expr list) pos kw =
+  let u = (fn_of ctx.f).u in
+  let g = site u e.loc 0 in
+  Hashtbl.replace (s ()).made_as (whole_site g) cls;
+  let arg i = List.nth_opt pos i in
+  match cls with
+  | "deque" ->
+    List.iter (fun (n, x) -> if n = "iterable" then add (Elem g) (items x) else leave x) kw;
+    Option.iter (fun x -> add (Elem g) (items x)) (arg 0); Option.iter leave (arg 1);
+    one (Lst g)
+  | _ ->
+    let rest = if cls <> "defaultdict" then pos else begin
+        (match args, pos with
+         | a :: _, v :: _ ->
+           let own k = site u a.A.loc k in
+           let builtin n = match resolve ctx n with Builtin _ -> true | _ -> false in
+           add (Elem g) (match a.desc with
+               | A.Constant A.None_ -> none
+               | A.Name "list" when builtin "list" -> one (Lst (own 1))
+               | A.Name "dict" when builtin "dict" -> one (Dct (own 1))
+               | A.Name "set" when builtin "set" -> one (St (own 1))
+               | A.Name "int" when builtin "int" -> one Int
+               | A.Name "float" when builtin "float" -> one Float
+               | A.Name "str" when builtin "str" -> one Str
+               | A.Name "bool" when builtin "bool" -> one Bool
+               | _ -> (match v with
+                   | Of x when S.for_all (function Fn _ | Bound _ | Bound_cls _ | Cls _ -> true | _ -> false) x -> call_value ~at:(site ~here:false u e.loc 7) v [] [] ~star:false
+                   | _ -> leave v; Top))
+         | _ -> ());
+        match pos with _ :: r -> r | [] -> []
+      end in
+    put_into g ~counts:(cls = "Counter") rest kw;
+    one (Dct g)
+
+(* A mapping, an iterable (of pairs, or for a Counter of what it counts) and keywords put into the dict of the place [g] *)
+and put_into g ~counts pos kw =
+  if counts then add (Elem g) (one Int);
+  List.iter (fun v -> match v with
+      | Top -> leave v; add (Dkey g) Top; add (Elem g) Top
+      | Of x -> S.iter (function
+          | Dct h -> add (Dkey g) (get (Dkey h)); add (Elem g) (get (Elem h))
+          | None_ -> ()
+          | Obj _ | Cls _ as a -> leave_atom a; add (Dkey g) Top; add (Elem g) Top
+          | a when counts -> add (Dkey g) (items (one a))
+          | a -> (match items (one a) with
+              | Of y when S.for_all (function Tup (_, 2) -> true | _ -> false) y ->
+                S.iter (function Tup (t, _) -> add (Dkey g) (get (Item (t, 0))); add (Elem g) (get (Item (t, 1))) | _ -> ()) y
+              | y -> leave y; add (Dkey g) Top; add (Elem g) Top)) x) pos;
+  List.iter (fun (_, v) -> add (Dkey g) (one Str); add (Elem g) v) kw
 
 and made_array ~star args pos kw =
   goes ~star (pos @ List.map snd kw);
@@ -2296,7 +2429,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   let s = { deep_copies = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
-            site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
+            made_as = Hashtbl.create 8; site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; targets = Hashtbl.create 16; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; spread = Hashtbl.create 8; replaced = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
@@ -2334,6 +2467,7 @@ let type_name = function
   | Exc n -> "!" ^ n | Not_impl -> "NotImplementedType"
   | Obj (c, _) -> short (cls_of c).cdef.cname
   | Cls _ -> "type" | Fn _ -> "function" | Bound _ | Bound_cls _ -> "method"
+  | (Lst g | Dct g) when made_as g <> None -> Option.get (made_as g)
   | Lst _ -> "list" | Dct _ -> "dict" | St _ -> "set" | Tup _ -> "tuple" | Iter _ -> "<iterator>"
 
 (* After a solving without contexts: the classes a field of which holds values of several types, itself or in
@@ -2566,7 +2700,7 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
       | _ -> None)
 
 let reset_hook : (unit -> unit) ref = ref ignore
-let reset () = solved := false; Hashtbl.reset array_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
+let reset () = solved := false; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries after the first, after which the names still tried are given up (SNAKEHEAD_FLOW_ROUNDS). Each
    round is a load, about a seventh of what the inference takes on a program of some size, and the rounds past the
@@ -2713,6 +2847,7 @@ and members_text u depth (l : atom list) =
          Some (Printf.sprintf "Callable[[%s], %s]" (String.concat ", " (List.filter_map Fun.id ps)) (Option.get r))
        else None
      | _ -> None)
+  | _ when List.exists (function Lst g | Dct g -> made_as g <> None | _ -> false) l -> None   (* (no hint says its class) *)
   | _ when all (function Lst g -> Some g | _ -> None) ->
     Option.map (fun t -> "list[" ^ t ^ "]") (same (List.map (function Lst g -> text u (depth + 1) (place (Elem g)).v | _ -> None) l))
   | _ when all (function St g -> Some g | _ -> None) ->
@@ -3074,17 +3209,18 @@ let candidate (k : Anys.key) =
     !any
   | k -> hint_of k <> None
 
-(* The parameters of the __init__ of the program's classes that are no Anys and have no hint: tried with the
+(* The parameters of the operators' methods, and of the __init__ of the program's classes that are no Anys and have no hint: tried with the
    others, so that the checker knows a class's fields where it meets an object of it before a call that makes one
    ("the type of C.x is not known yet here"). One that is not taken loses its hint, and is what it was. *)
 let support : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
 let () = reset_hook := (fun () -> Hashtbl.reset support)
+let followed_operand fname = fname = "__call__" || List.mem fname (Lazy.force operator_methods) || List.mem fname item_methods || List.mem fname order_methods
 let supporting () =
   let s = s () in
   let out = ref [] in
   for id = 0 to s.nfns - 1 do
     let f = s.fns.(id) in
-    if f.name = "__init__" && f.cls <> None && f.orig = id && fn_ok f then
+    if (f.name = "__init__" || followed_operand f.name) && f.cls <> None && f.orig = id && fn_ok f then
       List.iter (fun (x : A.arg) ->
           let k = Anys.Local (f.u.path, Anys.at f.loc, x.name) in
           if x.annotation = None && not (Hashtbl.mem Anys.names k) && not (Hashtbl.mem rejected k) && not (Hashtbl.mem Anys.whole f.u.path) && hint_of k <> None then
@@ -3176,7 +3312,7 @@ let worth () =
 
 let () = Anys.flow_untyped := (fun k -> !solved && hint_of k = None)
 let () = Anys.flow_operand := (fun k fname ->
-    !solved && (List.mem fname (Lazy.force operator_methods) || List.mem fname item_methods || fname = "__call__")
+    !solved && followed_operand fname
     && (if !all_names then not (Hashtbl.mem Anys.names k || Hashtbl.mem postponed k) && candidate k else Hashtbl.mem live k))
 
 (* The names among [tried] that the checked program [p] only ever makes Anys of: a parameter or a local, a field,

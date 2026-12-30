@@ -4,122 +4,120 @@ file dynamic_range_steps.cppm dynamic_range_steps.py
 48 64 def given(n, step):
 98 55 def say(x):
 file dynamic_range_steps.impl.cpp dynamic_range_steps.py
-31 71 def __init__(self, n):
-33 72 self.n = n
-37 74 def __index__(self):
-39 75 return self.n
-55 65 for i in range(0, n, step):
-93 66 yield i
-98 67 yield -i
-c 46 107 64 given
-134 6 def walk(a, b, step):
-138 7 out = []
-139 8 for i in range(a, b, step):
-178 9 out.append(i)
-187 8 for i in range(a, b, step):
-188 9 out.append(i)
-192 10 return out
-f 135 193 6 walk
-196 13 def back(a, b, step):
-200 14 out = []
-201 15 for i in reversed(range(a, b, step)):
-234 16 out.append(i)
-240 15 for i in reversed(range(a, b, step)):
-259 16 out.append(i)
-268 15 for i in reversed(range(a, b, step)):
-271 16 out.append(i)
-276 17 return out
-f 197 277 13 back
-281 20 def doubled(n):
-285 22 seen = []
-286 23 step = 1
-291 24 while step < n:
-292 25 for i in range(0, n, 2 * step):
-329 26 seen.append(i)
-330 27 if i > 5:
-331 28 step += 1
-340 25 for i in range(0, n, 2 * step):
-342 26 seen.append(i)
-343 27 if i > 5:
-344 28 step += 1
-349 29 step *= 2
-351 30 return seen
-f 282 352 20 doubled
-355 33 def leaves(n, step):
-359 34 i = -1
-360 35 for i in range(0, n, step):
-417 36 if i == 6:
-418 37 break
-421 38 if i % 4 == 0:
-422 39 continue
-429 35 for i in range(0, n, step):
-431 36 if i == 6:
-432 37 break
-435 38 if i % 4 == 0:
-436 39 continue
-440 35 for i in range(0, n, step):
-441 41 return "ended", i
-443 42 return "left", i
-f 356 444 33 leaves
-447 45 def changed(n, step):
-452 46 out = []
-454 47 for i in range(0, n, step):
-502 48 out.append(i)
-503 49 i = 100
-505 50 n = 0
-514 47 for i in range(0, n, step):
-517 48 out.append(i)
-518 49 i = 100
-520 50 n = 0
-525 51 return out, i, n
-f 448 533 45 changed
-535 55 def say(x):
-539 56 log.append(x)
-541 57 return x
-f 536 542 55 say
-545 54 def order(log):
-549 55 def say(x):
-558 59 for i in range(say(1), say(9), say(3)):
-612 60 log.append(-i)
-623 59 for i in range(say(1), say(9), say(3)):
-625 60 log.append(-i)
-629 61 return log
-f 546 630 54 order
-633 78 def anything(a, b, step):
-640 79 out = []
-644 80 try:
-650 81 for i in range(a, b, step):
-657 82 out.append(i)
-660 83 if len(out) > 4:
-662 84 break
-l 645 666
-668 86 out.append(f"{type(e).__name__}: {e}")
-l 667 673
-674 87 return out
-f 634 675 78 anything
-678 90 def main():
-682 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-702 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-719 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-728 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-740 95 big = 1 << 62
-743 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-753 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-l 776 788
-l 789 795
-799 98 try:
-800 99 walk(0, 5, len(""))
-l 800 801
-802 101 print("ValueError:", e)
-l 802 803
-804 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
-821 103 print(anything(*args))
-g 830
-831 103 print(anything(*args))
-f 679 843 90 main
-846 106 main()
-f 847 851 1 <module>
-g 919
-920 106 main()
-g 923
-924 106 main()
+30 71 def __init__(self, n):
+32 72 self.n = n
+36 74 def __index__(self):
+38 75 return self.n
+54 65 for i in range(0, n, step):
+92 66 yield i
+97 67 yield -i
+c 45 106 64 given
+133 6 def walk(a, b, step):
+137 7 out = []
+138 8 for i in range(a, b, step):
+177 9 out.append(i)
+186 8 for i in range(a, b, step):
+187 9 out.append(i)
+191 10 return out
+f 134 192 6 walk
+195 13 def back(a, b, step):
+199 14 out = []
+200 15 for i in reversed(range(a, b, step)):
+233 16 out.append(i)
+239 15 for i in reversed(range(a, b, step)):
+258 16 out.append(i)
+267 15 for i in reversed(range(a, b, step)):
+270 16 out.append(i)
+275 17 return out
+f 196 276 13 back
+280 20 def doubled(n):
+284 22 seen = []
+285 23 step = 1
+290 24 while step < n:
+291 25 for i in range(0, n, 2 * step):
+328 26 seen.append(i)
+329 27 if i > 5:
+330 28 step += 1
+339 25 for i in range(0, n, 2 * step):
+341 26 seen.append(i)
+342 27 if i > 5:
+343 28 step += 1
+348 29 step *= 2
+350 30 return seen
+f 281 351 20 doubled
+354 33 def leaves(n, step):
+358 34 i = -1
+359 35 for i in range(0, n, step):
+416 36 if i == 6:
+417 37 break
+420 38 if i % 4 == 0:
+421 39 continue
+428 35 for i in range(0, n, step):
+430 36 if i == 6:
+431 37 break
+434 38 if i % 4 == 0:
+435 39 continue
+439 35 for i in range(0, n, step):
+440 41 return "ended", i
+442 42 return "left", i
+f 355 443 33 leaves
+446 45 def changed(n, step):
+451 46 out = []
+453 47 for i in range(0, n, step):
+501 48 out.append(i)
+502 49 i = 100
+504 50 n = 0
+513 47 for i in range(0, n, step):
+516 48 out.append(i)
+517 49 i = 100
+519 50 n = 0
+524 51 return out, i, n
+f 447 532 45 changed
+534 55 def say(x):
+538 56 log.append(x)
+540 57 return x
+f 535 541 55 say
+544 54 def order(log):
+548 55 def say(x):
+557 59 for i in range(say(1), say(9), say(3)):
+611 60 log.append(-i)
+622 59 for i in range(say(1), say(9), say(3)):
+624 60 log.append(-i)
+628 61 return log
+f 545 629 54 order
+632 78 def anything(a, b, step):
+639 79 out = []
+643 80 try:
+649 81 for i in range(a, b, step):
+656 82 out.append(i)
+659 83 if len(out) > 4:
+661 84 break
+l 644 665
+667 86 out.append(f"{type(e).__name__}: {e}")
+l 666 672
+673 87 return out
+f 633 674 78 anything
+677 90 def main():
+681 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+698 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+715 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+724 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+736 95 big = 1 << 62
+739 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+750 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+800 98 try:
+801 99 walk(0, 5, len(""))
+l 801 802
+803 101 print("ValueError:", e)
+l 803 804
+805 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+822 103 print(anything(*args))
+g 831
+832 103 print(anything(*args))
+f 678 844 90 main
+847 106 main()
+f 848 852 1 <module>
+g 920
+921 106 main()
+g 924
+925 106 main()

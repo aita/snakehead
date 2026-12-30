@@ -13,7 +13,7 @@ _reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyEr
 replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 314 runs a dynamic operation, which may do anything
 $init: noraise; may allocate: line 133 allocates a _Nothing object (it escapes: stored in a module variable at line 133)
 [dyn_typed_sets.py]
-Shop.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 12 allocates a set
+Shop.__init__: noraise; may allocate: line 12 allocates a set
 Shop.seen: noraise; may allocate: line 20 allocates a str
 Shop.grow: noraise; may allocate: line 23 adds to a set, which can allocate
 result: noraise; may allocate: line 29 runs a dynamic operation, which may do anything

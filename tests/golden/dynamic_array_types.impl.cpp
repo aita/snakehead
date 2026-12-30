@@ -51,7 +51,7 @@ void Row::fill(Int n)
             SNK_ROOTS(this, n, (list<Int>) comp, (py::array<Int>) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4);
     // L20: self.marks = array("i", range(n))
-    list<Int> comp = py::dyn::range_list(0, n, 1);  SNK_KEEP(comp); SNK_CHECK_GC(20);
+    list<Int> comp = py::range_list(0, n, 1);  SNK_KEEP(comp); SNK_GC();
     py::array<Int> tmp_1 = py::array_of_list<Int, 'i'>(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     py::set_field(this, &Row::marks, &Row::fields_set_, 0) =
             py::stored<py::array<Int>>(this, tmp_1);
@@ -255,11 +255,11 @@ SNK_SMALL Any later(Any code)
     return tmp_3;
 }
 
-Any lambda_closure_0::operator()(Any code, Any xs)
+list<str> lambda_closure_0::operator()(str code, list<Int> xs)
 {
-    SNK_DEF("<lambda>", 64, Any);
+    SNK_DEF("<lambda>", 64, list<str>);
 
-    return py::box(list<Any>{py::box(str("not")), py::box(str("one"))});
+    return list<str>{"not", "one"};
 }
 
 // L63: def shadowed():
@@ -267,15 +267,14 @@ str shadowed()
 {
     SNK_DEF("shadowed", 63, str);
 
-    fn<Any(Any, Any)> array = lambda_closure_0{};
-            SNK_ROOTS(array, (Any) result_1, (Any) tmp_1, (str) tmp_2);
+    fn<list<str>(str, list<Int>)> array = lambda_closure_0{};
+            SNK_ROOTS(array, (list<str>) result_1);
     // L65: return array("d", [1])[0]
-    Any result_1 = array(py::box(str("d")), py::box(list<Any>{py::box(Int(1))}));
+    list<str> result_1 = array("d", list<Int>{1});
             SNK_KEEP(result_1); SNK_DROP(array); SNK_CHECK_GC(65);
-    Any tmp_1 = py::dyn::getitem(result_1, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(65);
-    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(65);
-    return tmp_2;
+    str item_1{};
+    SNK_REQUIRE(result_1.item(0, item_1), 65);
+    return item_1;
 }
 
 // dynamic_array_types.py's top, which the initialisation runs.

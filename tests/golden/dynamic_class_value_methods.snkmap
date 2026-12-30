@@ -79,25 +79,25 @@ f 160 167 39 area
 187 51 return make(5)[0].area()
 f 179 194 49 first
 197 0 
-222 4 kinds = {}
-225 5 made = 0
-228 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
-249 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
-268 45 for kind in sorted(Shape.kinds):
-276 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
-303 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
-330 55 try:
-332 56 Shape.kinds["cube"].check()
-l 331 335
-337 58 print(e)
-l 336 339
-f 198 340 1 <module>
-344 0 
-g 412
-g 415
-g 418
-g 423
-g 426
-g 454
+227 4 kinds = {}
+230 5 made = 0
+233 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
+258 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
+280 45 for kind in sorted(Shape.kinds):
+292 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
+319 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
+346 55 try:
+348 56 Shape.kinds["cube"].check()
+l 347 351
+353 58 print(e)
+l 352 355
+f 198 356 1 <module>
+360 0 
+g 428
+g 431
+g 434
+g 439
+g 442
 g 470
-g 475
+g 486
+g 491

@@ -91,18 +91,18 @@ struct Yields_ZuZugetitem_Zu final : Generator<Any, Any, Any> {
 };
 
 // L35: def tried(f):
-void tried(fn<Any()> f);
+void tried(fn<Int()> f);
 
 // L43: lambda:
 struct lambda_closure_0 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L44: lambda:
 struct lambda_closure_1 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };

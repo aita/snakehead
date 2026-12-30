@@ -9,7 +9,6 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <tuple>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_zlib_bytearray;

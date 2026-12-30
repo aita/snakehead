@@ -116,6 +116,24 @@ While the set grows (`Anys.trial`) a load takes what the inference of the one be
 names are reached, and runs only the analyses that can add to the set. The load whose result counts starts from nothing, so the result
 depends on the set alone. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
 
+**What an `Any` elsewhere does not change** (`Check.typed_first`). One name without a type makes every module with the marker
+dynamic code's, whose way with a loop over an object, `zip()`, a lambda or an open file gives `Any`s, also of values whose types are
+known. So an expression in which nothing is an `Any` is checked by the rules of an ordinary module first, and so are an assignment,
+what a `for` goes over and what a `with` holds. Nothing in it may become an `Any` but a number, a str or an object that an exception is given.
+Where that does not pass, dynamic code's way is taken. What only runs as dynamic code is not tried: an attribute by a name that is a value, a name that is
+stored over a method, `NotImplemented` but as a statement's `return`, an object of dynamic code's own `Counter` and the like.
+
+- An error that comes later and is about such an expression (its value would be copied into an `Any`, or a later pass refuses it) makes the
+  expression dynamic code's from the next load on, before any name becomes an `Any` for it.
+- A lambda has types where a name or a parameter of the program's holds it. Elsewhere it is an object of dynamic code from the start.
+- `heapq`, `bisect`, `random`, `itertools`, `statistics`, `operator`, `math.prod` and `functools.reduce` have a form of their own for dynamic code
+  (`Syntax.Twins`). A call that is given types is the typed module's function; the first such call asks for a load that has it.
+
+The programs of the tests without their hints, with the marker and one unrelated `Any` (2026-12-30): of the 11,202 names of the 561 that are
+ordinary programs without that `Any`, 1,102 are `Any`s, 1,539 before; 672 of the 1,102 are in two programs that store fields by names
+computed as they run.
+`SNAKEHEAD_DYNAMIC_WHY=2` says why an expression was not taken so.
+
 **A type error adds to the set.** Where the checker knows the name a value goes to (a parameter, a field) it is that one.
 Else the first of these that adds any (`Anys.widen`):
 

@@ -979,13 +979,7 @@ bool Service_Zudyn_co_Service_named::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        tmp_1 = py::dyn::getattr(site_name_1, py::box(py::type_of(snk_h_class_object)));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 44);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        operand_1 = tmp_1;
+        operand_1 = py::type_attr_name(py::type_of(snk_h_class_object));  SNK_GC();
         awaited_1 = ::snk::_dyn_coroutines::awaited(
                 py::box(py::init(py::make<Wait>(), py::box(str("cls")))));  SNK_GC();
         if (py::raised()) {
@@ -993,20 +987,20 @@ bool Service_Zudyn_co_Service_named::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_2 = py::dyn::iterator_of(awaited_1);  SNK_GC();
+        tmp_1 = py::dyn::iterator_of(awaited_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_from_it = tmp_2;
-        tmp_3 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
+        snk_h_from_it = tmp_1;
+        tmp_2 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        if (!tmp_3) {
+        if (!tmp_2) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -1026,7 +1020,7 @@ bool Service_Zudyn_co_Service_named::snk_h_step(Any& out)
         }
         returned_1 = inner_1->returned;
         // L44: return cls.__name__, await Wait("cls")
-        returned = py::box(std::pair<Any, Any>{operand_1, returned_1});  SNK_GC();
+        returned = py::box(std::pair<Any, Any>{py::box(operand_1), returned_1});  SNK_GC();
         state = -1;
         return false;
     }
@@ -1452,9 +1446,8 @@ Any drive(Any coro, Any answers)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
     bool returning = false;
-    Any value = py::dyn::unbound();
-    list<Any> asked;  SNK_ROOTS(coro, answers, result, value, asked);
-    value = Any();  SNK_KEEP(value); SNK_GC();
+    list<Any> asked;  SNK_ROOTS(coro, answers, result, asked, (Any) value);
+    Any value = Any();  SNK_KEEP(value); SNK_GC();
     while (true) {  SNK_GC_POLL(55);
         SNK_TRY {
             // L57: asked.append(coro.send(value))
@@ -2045,10 +2038,9 @@ void Service_Zudyn_co_Service_named::trace_fields(py::Tracer& t) const
     py::trace(t, this->operand_1);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->returned_1);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->awaited_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->inner_1);
 }
 

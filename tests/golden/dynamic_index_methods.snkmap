@@ -1,5 +1,9 @@
 snakehead-sourcemap 1
 file operator_.cppm ../../stdlib/operator.py
+42 162 def getitem[T](a: list[T], b: int, /) -> T:
+47 164 return a[b]
+54 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+58 169 a[b] = c
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
@@ -112,8 +116,7 @@ f 293 302 116 store_any
 305 121 def takes(a, b):
 310 122 return a + b
 f 306 312 121 takes
-315 5 import operator
-343 0 
+315 0 
 346 125 both = ByBoth()
 347 126 both["p"] = 1.5
 349 127 both[1, 2] = "s"
@@ -141,46 +144,25 @@ g 450
 492 147 seen["A"] = 1
 495 148 print(list(seen), 1 in seen, seen.log)
 f 316 511 1 <module>
-515 5 import operator
-g 648
-649 5 import operator
-g 651
-652 5 import operator
-g 655
-656 5 import operator
-g 671
-672 5 import operator
-g 686
-687 5 import operator
-g 702
-703 5 import operator
-g 709
-710 5 import operator
-g 730
-731 5 import operator
-g 745
-746 5 import operator
-g 759
-760 5 import operator
-g 783
-784 5 import operator
-g 786
-787 5 import operator
-g 802
-803 5 import operator
-g 805
-806 5 import operator
-g 820
-821 5 import operator
-g 823
-824 5 import operator
-g 838
-839 5 import operator
-g 841
-842 5 import operator
-g 859
-860 5 import operator
-g 862
-863 5 import operator
-g 865
-866 5 import operator
+515 0 
+g 650
+g 653
+g 657
+g 673
+g 688
+g 704
+g 711
+g 732
+g 747
+g 761
+g 785
+g 788
+g 804
+g 807
+g 822
+g 825
+g 840
+g 843
+g 861
+g 864
+g 867

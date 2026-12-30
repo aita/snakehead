@@ -124,13 +124,12 @@ void main()
                     (str) mode, (py::shadow::ErasedWide) held, (str) mode_item_1,
                     (std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*>) open_3,
                     (Any) held29, (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1,
-                    (str) _dyn_as_31_42, (str) folder, (str) path, (Any) f, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_2,
-                    (Any) snk_u_Zudyn_open_Zu33_8, (Any) _dyn_with_mgr_34_17,
-                    (Any) _dyn_with_got_34_17, (Any) tmp_6, (Any) _dyn_with_mgr_36_17,
-                    (Any) _dyn_with_got_36_17, (Any) tmp_10, (Any) _dyn_with_mgr_38_17,
-                    (Any) _dyn_with_got_38_17, (Any) tmp_13, (Any) tmp_15,
-                    (py::shadow::ErasedWide) held_3, (str) mode_item_2,
+                    (str) folder, (str) path, (Any) f, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held_2, (Any) snk_u_Zudyn_open_Zu33_8,
+                    (Any) _dyn_with_mgr_34_17, (Any) _dyn_with_got_34_17, (Any) tmp_6,
+                    (Any) _dyn_with_mgr_36_17, (Any) _dyn_with_got_36_17, (Any) tmp_10,
+                    (Any) _dyn_with_mgr_38_17, (Any) _dyn_with_got_38_17, (Any) tmp_13,
+                    (Any) tmp_15, (py::shadow::ErasedWide) held_3, (str) mode_item_2,
                     (
                     std::variant<::snk::io::TextIOWrapper*,
                     ::snk::compression::zstd::ZstdFile*>) open_4, (Any) _dyn_with_mgr_45_17,
@@ -263,10 +262,8 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, false, true);
             SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(31);
-    SNK_WITH(temporarydirectory_1, 31, str _dyn_as_31_42) {
-                SNK_KEEP(_dyn_as_31_42);
-
-        str folder = _dyn_as_31_42;  SNK_KEEP(folder);
+    SNK_WITH(temporarydirectory_1, 31, str folder) {
+                SNK_KEEP(folder);
         str path = ::snk::os::path::join(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 folder},
@@ -600,7 +597,6 @@ void main()
                 } SNK_END_WITH  SNK_PASS();
             }
         }
-                SNK_DROP(folder);
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
         ::snk::io::BytesIO* item_2 = nullptr;
         SNK_REQUIRE(files.item(1, item_2), 55);  SNK_KEEP(item_2);

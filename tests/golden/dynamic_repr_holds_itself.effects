@@ -1,5 +1,5 @@
 InList.__init__: noraise; may allocate: line 9 allocates a list
-InList.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+InList.__repr__: noraise; may allocate: line 12 allocates a str
 InDict.__init__: noraise; may allocate: line 17 allocates a dict
 InDict.__repr__: noraise; may allocate: line 20 allocates a str
 InSet.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything

@@ -2152,19 +2152,17 @@ g 13075
 13076 31 import struct
 file dynamic_pickle_plain_sizes.cppm dynamic_pickle_plain_sizes.py
 file dynamic_pickle_plain_sizes.impl.cpp dynamic_pickle_plain_sizes.py
-31 7 def digest(value):
-36 8 streams = [pickle.dumps(value, p) for p in (4, 5, None, 2)]
-51 9 for s in streams:
-53 10 assert pickle.dumps(pickle.loads(s), 5) == pickle.dumps(pickle.loads(streams[0]), 5)
-72 11 return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in streams)
-l 74 88
-l 89 92
-f 32 94 7 digest
-97 4 import pickle
-110 14 for n in (0, 1, 2, 3, 999, 1000, 1001, 2000, 2001):
-133 15 print(n, digest(list(range(n))), digest({i: str(i) for i in range(n)}), digest(tuple(range(n))))
-181 16 for n in (255, 256, 65535, 65536, 65537, 200000):
-187 17 print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
-212 18 print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i, float(i)] for i in range(2600)}))
-f 98 231 1 <module>
-235 4 import pickle
+30 7 def digest(value):
+34 8 streams = [pickle.dumps(value, p) for p in (4, 5, None, 2)]
+49 9 for s in streams:
+51 10 assert pickle.dumps(pickle.loads(s), 5) == pickle.dumps(pickle.loads(streams[0]), 5)
+70 11 return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in streams)
+f 31 78 7 digest
+81 4 import pickle
+94 14 for n in (0, 1, 2, 3, 999, 1000, 1001, 2000, 2001):
+117 15 print(n, digest(list(range(n))), digest({i: str(i) for i in range(n)}), digest(tuple(range(n))))
+165 16 for n in (255, 256, 65535, 65536, 65537, 200000):
+171 17 print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
+196 18 print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i, float(i)] for i in range(2600)}))
+f 82 215 1 <module>
+219 4 import pickle

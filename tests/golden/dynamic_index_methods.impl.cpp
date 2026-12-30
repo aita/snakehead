@@ -530,12 +530,14 @@ void snk_h_init()
     }
 }
 
-// L5: import operator class Seen:
+// L0: """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes
+//         through an object that has no __iter__, and with anything where the object has gone into
+//         what is not followed.""" import operator class Seen:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_index_methods::snk_h_init();  SNK_CHECK(5);
+    dynamic_index_methods::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

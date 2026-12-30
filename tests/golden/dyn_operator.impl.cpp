@@ -288,8 +288,8 @@ void snk_h_top()
                     (Any) tmp_40, (Any) reduce_1, (Int) tmp_41, (Int) held75, (Any) tmp_42,
                     (Any) held75_2, (Any) tmp_43, (Any) held78, (list<Any>) comp, (Any) tmp_44,
                     (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (py::shadow::ErasedWide) held_3,
-                    (Any) f_3, (Any) held78_2, (Any) snk_u_11, (Any) tmp_50, (Any) held78_3,
-                    (Any) tmp_51, (Any) held78_4));
+                    (Any) f_3, (Any) tmp_48, (Any) tmp_49, (Any) held78_2, (Any) snk_u_11,
+                    (Any) tmp_50, (Any) held78_3), ((Any) tmp_51, (Any) held78_4));
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     dyn_operator::xs = py::stored_global<Any>(py::dyn::unbound());
     dyn_operator::d = py::stored_global<Any>(py::dyn::unbound());
@@ -828,9 +828,10 @@ void snk_h_top()
         for (Any f_3 : held_3) {  SNK_KEEP(f_3); SNK_GC_POLL(78);
 
 
-            Any tmp_48 = py::dyn::box_copy(list<Int>{5, 1, 3});  SNK_CHECK(78);
-            Any tmp_49 = py::dyn::call(f_3, {tmp_48});  SNK_CHECK(78);
-            comp.append(tmp_49);  SNK_CHECK(78);
+            Any tmp_48 = py::dyn::box_copy(list<Int>{5, 1, 3});  SNK_KEEP(tmp_48); SNK_CHECK(78);
+            Any tmp_49 = py::dyn::call(f_3, {py::dyn::hand(tmp_48, 100)});
+                    SNK_KEEP(tmp_49); SNK_DROP(tmp_48); SNK_CHECK(78);
+            comp.append(py::dyn::handed_over(tmp_49));  SNK_DROP(tmp_49); SNK_CHECK(78);
         }
     }
 
@@ -907,13 +908,13 @@ void snk_h_init()
     }
 }
 
-// L3: import functools import functools as ft import operator from functools import reduce from
+// L0: import functools import functools as ft import operator from functools import reduce from
 //         operator import itemgetter
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dyn_operator::snk_h_init();  SNK_CHECK(3);
+    dyn_operator::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

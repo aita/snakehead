@@ -18,6 +18,7 @@ def store(o: Set) -> int: may raise TypeError, AttributeError, ValueError, Index
 class Shown: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise RecursionError; may allocate
 class E: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
@@ -26,4 +27,4 @@ class S: heap
   field a: Any
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface d255742165cc2e47ef8d296151e0922e
+cpp-interface 794f762fd13f4a33025f7ef36621bf6b

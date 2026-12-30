@@ -134,22 +134,14 @@ Any chain()
     return t;
 }
 
-Any lambda_closure_2::operator()(Any x)
+Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(x, (Any) tmp_1);
-
-    // L55: x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(55);
-    return tmp_1;
+    return x * 2;
 }
 
-Any lambda_closure_3::operator()(Any s)
+str lambda_closure_3::operator()(str s)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(s, (Any) tmp_1);
-
-    // L55: s + "!"
-    Any tmp_1 = py::dyn::add(s, py::box(str("!")));  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(55);
-    return tmp_1;
+    return s + "!";
 }
 
 // L46: def main():
@@ -165,8 +157,7 @@ void main()
     static constinit const py::dyn::Site site_link_1{"link"};
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
-            SNK_ROOTS(t, total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (Any) held55,
-                    (Any) held55_2);
+            SNK_ROOTS(t, total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (list<Int>) each_1);
     t = flow_function_fields::chain();  SNK_KEEP(t); SNK_CHECK_GC(47);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     while (!t.is_none()) {  SNK_GC_POLL(49);
@@ -200,14 +191,12 @@ void main()
     py::print(total);  SNK_DROP(total); SNK_CHECK_GC(54);
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
     list<Int> xs = list<Int>{1, 2, 3};
-    py::fn<Any(Any)> f = lambda_closure_2{};
-    list<Any> each_1 = flow_function_fields::each<Int>(xs, f);  SNK_CHECK(55);
-    Any held55 = py::box(each_1);  SNK_KEEP(held55); SNK_GC();
+    py::fn<Int(Int)> f = lambda_closure_2{};
+    list<Int> each_1 = flow_function_fields::each<Int>(xs, f);  SNK_KEEP(each_1); SNK_CHECK(55);
     list<str> xs_1 = list<str>{"a", "b"};
-    py::fn<Any(Any)> f_1 = lambda_closure_3{};
-    list<Any> each_2 = flow_function_fields::each<str>(xs_1, f_1);  SNK_CHECK(55);
-    Any held55_2 = py::box(each_2);  SNK_KEEP(held55_2); SNK_GC();
-    py::print_in_turn(held55, held55_2);  SNK_DROP(held55, held55_2); SNK_CHECK_GC(55);
+    py::fn<str(str)> f_1 = lambda_closure_3{};
+    list<str> each_2 = flow_function_fields::each<str>(xs_1, f_1);  SNK_CHECK(55);
+    py::print(each_1, each_2);  SNK_DROP(each_1); SNK_CHECK_GC(55);
 }
 
 // flow_function_fields.py's top, which the initialisation runs.

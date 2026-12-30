@@ -74,7 +74,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import random def go(xs):
+// L0: import random def go(xs):
 void snk_h_start();
 
 }  // namespace snk::dynamic_random_choice
