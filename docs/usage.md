@@ -167,14 +167,10 @@ CPython runs the same files, from `greet.py`.
   version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
   - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
-- **What it may put in the program's containers.** One with a type hint (`names: list[str] = []`) takes what the hint says, and another value is a `TypeError` that names both types; CPython
-  takes it. One **without a hint** in a module that `build(register=[...])` names (at its top, in a class's body, or `self.items = []`) takes anything, as CPython's does: that module is
-  dynamic code then, and so is a typed one that uses what the container holds without narrowing it. The build says so of each (the warning `any-container`), and a hint fixes the types. A program that does not
-  compile so keeps the types that it had, with a note.
-  - `--open-containers[=NAME,...]`, or `build(open_containers=True)` or a list of modules: the lists, dicts and sets of those modules take anything **whatever their hints say**, a dataclass's fields
-    too. The hints of parameters, results, numbers and strs are checked as before. A module that loads nothing, or is not registered, is the same with it and without.
-  - Still a `TypeError`, where CPython goes on: an argument, a result of a method that the loaded module overrides, or an attribute, of another type than its hint; and an attribute without a hint
-    that has only ever had one type (`self.n = 0`).
+- **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
+  - `--open-exports[=NAME,...]`, or `build(open_exports=True)` or a list of modules: the lists, dicts and sets of the modules that `build(register=[...])` names take anything, as in CPython, with a
+    hint or without, a dataclass's fields too. Those modules are dynamic code then, and so is a typed one that uses what such a container holds without narrowing it, which is slower. The hints of
+    parameters, results, numbers and strs are checked as before.
 - **With `--int 64`** a loaded module's ints have 64 bits too, and wrap as the program's do; the same `.shbc` works in either program. An int literal past them is a `ValueError` when it is
   read, a `u64` above `2**63 - 1` an `OverflowError`. `decimal`, `ipaddress` and `statistics`, which need ints of any size, are not there for it, and the VM only interprets.
 - **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is

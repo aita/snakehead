@@ -2130,26 +2130,23 @@ let registered (r : Project.register) (u : unit_) =
 (* The program's units, of the load that is going on or was last *)
 let all_units : (string, unit_) Hashtbl.t ref = ref (Hashtbl.create 1)
 
-(* The typed modules that a module loaded while the program runs may import (build(register=...)) and that have containers without a hint
-   (Syntax.Open_containers), or with one that --open-containers has not read: the Python name, the file, and the first ones with the file as
-   errors name it *)
-let open_containers (project : Project.t) =
-  let by_option (u : unit_) = match project.open_containers with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns in
+(* The modules that a module loaded while the program runs may import (build(register=...)), that --open-exports is of and that have containers
+   (Syntax.Open_containers): the Python name and the file *)
+let open_exports (project : Project.t) =
+  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns in
   Hashtbl.fold (fun _ (u : unit_) acc ->
       let src = match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> src | None -> "" in
-      if Stdmods.in_dir u.path || not (registered project.register u) then acc
-      else let tree = try Syntax.Parse.module_ src with Syntax.Diag.Error _ -> u.parsed in
-      if by_option u && Syntax.Open_containers.changes tree then (u.pyname, u.path, `Option) :: acc
-      else if is_dynamic u.path src u.parsed || Project.takes_as_dynamic project.dynamic ~name:u.pyname ~path:u.path then acc
-      else match Syntax.Open_containers.of_module tree with [] -> acc | found -> (u.pyname, u.path, `Found (u.display, found)) :: acc) !all_units []
+      if Stdmods.in_dir u.path || not (registered project.register u && by_option u) then acc
+      else
+        let tree = try Syntax.Parse.module_ src with Syntax.Diag.Error _ -> u.parsed in
+        if Syntax.Open_containers.has_some tree then (u.pyname, u.path) :: acc else acc) !all_units []
+let is_open display = Hashtbl.fold (fun _ (u : unit_) found -> found || (u.display = display && List.mem u.path !Syntax.Open_containers.files)) !all_units false
 (* The typed module of the program's own that errors name [display] *)
 let typed_module (project : Project.t) display =
   Hashtbl.fold (fun _ (u : unit_) found ->
       if found = None && u.display = display && Project.own_module u.path && not (Project.takes_as_dynamic project.dynamic ~name:u.pyname ~path:u.path) then Some u.pyname else found) !all_units None
 (* Whether one of them imports what loads modules, as far as the load came *)
 let may_load () = List.exists (Hashtbl.mem !all_units) [ "importlib"; "_snakehead_path" ]
-(* Those of [open_containers] whose modules are dynamic code because of them: a warning each *)
-let opened : (string * (string * (string * A.loc) list)) list ref = ref []
 
 (* What build(register=...) asks that this program does not have, and a main guard whose call would run in
    the modules' tops, which a host starts *)
@@ -3491,17 +3488,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
           "nothing in the program calls %s, so its types are not inferred and it is not compiled" name) !Infer.notes;
     Infer.notes := [];
     Syntax.Diag.file := file in
-  let opened_containers () =
-    if project.open_containers = Project.Marked then begin
-    let file = !Syntax.Diag.file in
-    List.iter (fun (_, (display, found)) ->
-        Syntax.Diag.file := display;
-        List.iter (fun (name, loc) ->
-            Syntax.Diag.warn Syntax.Diag.Any_container loc ~hint:"annotate it to fix the types in it: a value of another type is a TypeError then"
-              "%s has no type hint, and a module that is loaded while the program runs may put anything in it: its module is compiled as dynamic code" name) found) !opened;
-    Syntax.Diag.file := file end in
   let finish p =
-    opened_containers ();
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d, Anys read as proved: %d" !Flow.every_load (Hashtbl.length Anys.names) !Types.converted);
     never_called ();
     let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with

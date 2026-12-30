@@ -1,1 +1,1 @@
-build(register=["open_api"], open_containers=True)
+build(register=["open_api"], open_exports=True)

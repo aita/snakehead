@@ -37,7 +37,7 @@ let table =
       [ valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ]); flag Of_module ("no-" ^ k.name ^ "-warnings") ]) Diag.kinds
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int=...";
-    valued Meaning "open-containers" (Flag_or "the names of modules") ~key:"open_containers=True";
+    valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open_exports=True";
     flag Meaning "no-bigint" ~key:"int=\"native\"";
     valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true;   (* (always: a test's) *)
     valued Build "gc" (One [ "mini"; "incremental"; "default" ]);

@@ -529,7 +529,6 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   | `untyped` | no type found | off | error |
   | `unchecked-any` | unchecked Any | off | error |
   | `never-called` | never called | warn | warn |
-  | `any-container` | holds any type | warn | warn |
 
 - `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
@@ -567,8 +566,6 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
   "Inference"), at the `def` of each. Where the program has an error, it is given
   before that, as it may explain it. Dynamic code gives none.
-- `any-container`: a list, a dict or a set without a hint in a module that `build(register=...)` names, in a program that loads modules while it runs: one of those may put anything in it, as in
-  CPython, so its module is compiled as dynamic code (usage.md, "Modules loaded while a program runs"). A hint keeps the types; `--open-containers` says that it is meant, and gives none.
 - `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
   `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
   always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,

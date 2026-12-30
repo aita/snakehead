@@ -1,9 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
-(* The containers of a module that have no hint: `registry = {}` at its top or in a class's body, `self.items = []` in a method.
+(* The option --open-exports: the containers of a module that a module loaded while the program runs may put anything in, as in CPython:
+   `registry = {}` at its top or in a class's body, `self.items = []` in a method, with a hint or without.
 
-   Typed code gives such a one the types of what the program puts in it. A module that is loaded while the program runs may
-   put anything in one that it reaches, as it may in CPython, so a module that it may import with one of these is
-   dynamic code, whose names without a hint hold any type (Driver.Exports.opened). *)
+   Without the option typed code gives one without a hint the types of what the program puts in it, and a value of another type is a
+   TypeError. With it the module is dynamic code (Driver.Exports.first_opened), whose names without a hint hold any type. *)
 module A = Ast
 
 let made = [ "list"; "dict"; "set"; "defaultdict"; "OrderedDict"; "Counter"; "deque"; "ChainMap" ]
@@ -42,7 +42,7 @@ let of_module (m : A.module_) =
   List.iter (walk ~cls:None ~self:None) m.body;
   List.filter (fun (n, _) -> not (Hashtbl.mem hinted n)) (List.rev !found)
 
-(* -- the option --open-containers ------------------------------------------------------ *)
+(* -- those with a hint ----------------------------------------------------------------- *)
 
 let types = [ "list"; "dict"; "set"; "List"; "Dict"; "Set"; "defaultdict"; "DefaultDict"; "OrderedDict"; "Counter"; "deque"; "Deque"; "ChainMap"; "MutableMapping"; "MutableSequence"; "MutableSet" ]
 
@@ -84,4 +84,4 @@ let without_hints (m : A.module_) : A.module_ =
 (* The files that it is of. Set for one program (Driver.Exports.first_opened) *)
 let files : string list ref = ref []
 
-let changes m = without_hints m != m
+let has_some m = without_hints m != m || of_module m <> []

@@ -62,7 +62,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 |---|---|
 | `release=True` | `--release` |
 | `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
-| `open_containers=True` (or a list of modules) | `--open-containers` |
+| `open_exports=True` (or a list of modules) | `--open-exports` |
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
 | `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
 | `hash_seed=0` | `--hash-seed 0` |
@@ -81,7 +81,6 @@ A warning ends with its tag, in brackets.
 | `cpython-may-diff` | it may differ, depending on the run | warn | warn |
 | `always-raises` | this code raises whenever it runs | warn | error |
 | `never-called` | a function without hints that nothing calls is not compiled | warn | warn |
-| `any-container` | a container without a hint, which a module loaded while the program runs may put anything in, makes its module dynamic code | warn | warn |
 | `unused-ignore` | a `# snakehead: ignore[...]` that silences nothing | off | error |
 | `untyped` | a name of dynamic code for which no type was found | off | error |
 | `unchecked-any` | an `Any` used before its type is tested | off | error |

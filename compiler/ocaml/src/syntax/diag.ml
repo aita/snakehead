@@ -65,11 +65,9 @@ let format ~file (loc : Ast.loc) msg =
    CPython (a read the order of initialisation shows always fails, D1). [Unused_ignore]: an ignore comment
    that silences nothing. [Untyped]: a name of dynamic code whose type inference leaves open (Untyped).
    [Unchecked_any]: an operation of dynamic code on an Any that nothing has narrowed (Unchecked).
-   [Never_called]: a function without hints that nothing calls, so that it is not compiled (Infer, D7).
-   [Any_container]: a list, a dict or a set without a hint that a module loaded while the program runs may put anything in, so that
-   its module is dynamic code (Open_containers). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
+   [Never_called]: a function without hints that nothing calls, so that it is not compiled (Infer, D7). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
    what to write instead. *)
-type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Unchecked_any | Never_called | Any_container
+type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Unchecked_any | Never_called
 
 (* Each tag on its own: printed, off, or an error that stops the build. *)
 type mode = Warn | Off | As_error
@@ -84,7 +82,6 @@ let kinds = [
   { tag = Unused_ignore; name = "unused-ignore"; heading = "unused ignore"; default = Off; pedantic = true };
   { tag = Untyped; name = "untyped"; heading = "no type found"; default = Off; pedantic = true };
   { tag = Unchecked_any; name = "unchecked-any"; heading = "unchecked Any"; default = Off; pedantic = true };
-  { tag = Any_container; name = "any-container"; heading = "holds any type"; default = Warn; pedantic = false };
   { tag = Never_called; name = "never-called"; heading = "never called"; default = Warn; pedantic = false };
 ]
 
