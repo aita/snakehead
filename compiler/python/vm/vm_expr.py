@@ -1770,11 +1770,12 @@ def unbox(x: Expr) -> Expr:
 
 
 def any_box(x: Expr) -> Expr:
+    """x as an Any. (A typed module's list of tuples stays as it is, "held": a value of a dict that holds Anys, read back as typed.)"""
     match base_ty(x.ty):
         case TAny():
             return x
         case _:
-            return Expr(Call(CBuiltin(Builtin("any_box", "", None, "form", "", False, False)), [x], [0]), ANY, x.line)
+            return Expr(Call(CBuiltin(Builtin("any_box", "held", None, "form", "", False, False)), [x], [0]), ANY, x.line)
 
 
 def new_exception(g: Gen, code: Code, line: int, c: Cls, args: list[Expr], order: list[int], d: int) -> None:
