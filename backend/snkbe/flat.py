@@ -16,9 +16,9 @@ from __future__ import annotations
 
 from snkbe.bits import bits_float, float_bits, wrap
 from snkbe.cfg import Graph
-from snkbe.expand import ERASE, EXPAND
+from snkbe.expand import ERASE, EXPAND, Linker
 from snkbe.ir import Block, FloatConst, Function, Inst, IntConst, Module, Operand, Sym, Target, Value, type_of
-from snkbe.layout import DataLayout, MirError
+from snkbe.layout import DataLayout, MirError, Struct
 from snkbe.machine import Scalar
 from snkbe.params import PARAMS
 from snkbe.shape import *
@@ -42,6 +42,8 @@ class Kit(Shapes):
     def __init__(self, table: Table) -> None:
         super().__init__(table)
         self.templates: dict[int, Flat] = {}
+        self.structs: dict[str, Struct] = {}  # those that the bodies speak of
+        self.declared: dict[int, Function] = {}  # by the shape of its call: a function that whoever builds has declared
 
 
 class Flat:
@@ -74,6 +76,7 @@ class Flat:
         # building
         self.here = -1  # the block at hand; -1: nothing leads here, and what is built is not kept
         self.at = 0  # the line
+        self.plain = False  # what is built stays as it is said: nothing is worked out, and an op is an instruction
         self.uses: dict[str, Function] = {}  # the functions that bodies of ops call
         # names, where it was made from the named form
         self.names: dict[int, str] = {}
@@ -148,7 +151,7 @@ class Flat:
     def add(self, s: int, args: list[int]) -> int:
         """An instruction, or what it gives if that is known: its first result, behind which are the others. -1: it has none."""
         sh = self.shapes.all[s]
-        known = sh.folds
+        known = sh.folds and not self.plain
         same = self.same
         for i in range(len(args)):
             a = args[i]
@@ -236,8 +239,8 @@ class Flat:
         """`brif`: its edges, -1 for one that is not taken."""
         if self.here < 0:
             return -1, -1
-        c, turned = self.asked(c)
-        if self.what[c] == INT:
+        c, turned = (self.find(c), False) if self.plain else self.asked(c)
+        if self.what[c] == INT and not self.plain:
             if (self.num[c] != 0) != turned:
                 return self.go(yes, some), -1
             return -1, self.go(no, others)
@@ -300,7 +303,7 @@ class Flat:
         """The body of an op, or a core instruction. With `fail`: the last result says that it failed, and goes to that block; the results
         without it are given."""
         sh = self.shapes.all[s]
-        if sh.op is None:
+        if sh.op is None or self.plain:
             r = self.add(s, args)
             out = [r + i for i in range(len(sh.results))]
             if fail >= 0:
@@ -413,17 +416,10 @@ def template(shapes: Kit, s: int) -> Flat:
     sh = shapes.all[s]
     op = sh.op
     assert op is not None
-    params = [Value(f"a{i}", shapes.types[sh.args[i]]) for i in range(len(sh.args))]
-    results = [Value(f"r{i}", shapes.types[sh.results[i]]) for i in range(len(sh.results))]
-    args: list[Operand] = []
-    back: list[Operand] = []
-    for p in params:
-        args.append(p)
-    for r in results:
-        back.append(r)
-    use = Inst(sh.inst.op, sh.inst.type, args, results, generics=list(sh.inst.generics))
-    fn = Function("template", params, [r.type for r in results], [Block("entry", [], [use, Inst("ret", None, back)])])
-    module = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [fn])
+    module = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
+    body = Linker(module, shapes.table).body(op, sh.inst)
+    fn = Function("template", body.params, body.results, body.blocks)
+    module.functions.append(fn)
     for made_ready in [EXPAND, ERASE, THREAD, PARAMS, SIMPLIFY]:
         run = made_ready.run
         run(module, shapes.table)
@@ -431,6 +427,10 @@ def template(shapes: Kit, s: int) -> Flat:
     for f in module.functions:
         if f is not fn:
             t.uses[f.name] = f
+    for st in module.structs:
+        if st.name in shapes.structs and shapes.structs[st.name] != st:
+            raise MirError(f"two structs '{st.name}'")
+        shapes.structs[st.name] = st
     g = t.graph()
     for b in g.order:
         for to in g.targets[b]:

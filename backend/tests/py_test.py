@@ -31,6 +31,7 @@ from snkbe.ranges import Range, ranges
 from snkbe.simplify import SIMPLIFY
 from snkbe.table import Table, core_table
 from snkbe.thread import THREAD
+from snkbe.verify import verify
 from snkpy import front
 from snkpy.front import translate
 from snkpy.image import Image
@@ -109,22 +110,26 @@ def check_apart() -> None:
             raise SystemExit(f"{path} speaks of Python's operations")
 
 
-def fail_in_turn(job: tuple[bytes, str, list[int], list[str]]) -> tuple[int, int]:
+def fail_in_turn(job: tuple[bytes, str, list[int], list[str], bool]) -> tuple[int, int]:
     """Each guard of the function made to fail, at the first, second or fifth time it is asked: the general
     form goes on from there, and the result is the same. How many guards; how many of the runs did fail."""
-    data, name, inputs, want = job
+    data, name, inputs, want, direct = job
     image = load_image(data)
     table = core_table()
     extend(table)
     k = failed = 0
     # the general forms are the same each time
-    rest = translate(image, table, [name], True)
-    run_passes(rest, table, passes({}, [0.0]))
+    rest = translate(image, table, [name], True, direct=direct)
+    if not direct:
+        run_passes(rest, table, passes({}, [0.0]))
     while True:
-        m = translate(image, table, [name], True, (name, k), True)
+        m = translate(image, table, [name], True, (name, k), True, direct=direct)
         if m.function("snk_force") is None:
             return k, failed
-        run_passes(m, table, passes({}, [0.0]), True)
+        if direct:
+            verify(m, table)
+        else:
+            run_passes(m, table, passes({}, [0.0]), True)
         have = [f.name for f in m.functions if f.blocks or f.linkage == "import" and f.conv == "c"]
         m.functions = [f for f in m.functions if f.name in have] + [f for f in rest.functions if f.name not in have]
         for i in range(len(inputs)):
@@ -157,7 +162,7 @@ def main() -> None:
     image = load_image(image_bytes)
     k = 0
     compared = 0
-    jobs: list[tuple[bytes, str, list[int], list[str]]] = []
+    jobs: list[tuple[bytes, str, list[int], list[str], bool]] = []
     for name, inputs in (TYPED | OURS).items():
         link = f"programs.{name}"
         want = printed[k : k + len(inputs)]
@@ -165,11 +170,13 @@ def main() -> None:
         if opts.only and name not in opts.only:
             continue
         row: list[str] = []
-        for way in ["as it is", "general", "small", "guarded"]:
-            m = translate(image, table, [link], way == "guarded")
+        for way in ["as it is", "general", "small", "guarded", "direct, general", "direct"]:
+            m = translate(image, table, [link], way in ["guarded", "direct"], direct="direct" in way)
             spent = [0.0]
             if way == "as it is":
                 run_passes(m, table, [EXPAND, ERASE, THREAD, SIMPLIFY], True)
+            elif "direct" in way:
+                verify(m, table)
             else:
                 run_passes(m, table, passes(assumed(m) if way == "small" else {}, spent), True)
             steps = 0
@@ -189,11 +196,12 @@ def main() -> None:
             print(f"{name:10}", " | ".join(row))
         # (of the inputs, those that run long are left out)
         few = [i for i in range(len(inputs)) if inputs[i] in FEW.get(name, inputs)]
-        jobs.append((image_bytes, link, [inputs[i] for i in few], [want[i] for i in few]))
+        for direct in [False, True]:
+            jobs.append((image_bytes, link, [inputs[i] for i in few], [want[i] for i in few], direct))
     if opts.table:
-        print("(as it is | general | general, its ints known to be small | guarded:")
+        print("(as it is | general | general, its ints known to be small | guarded | directly in numbers, general | and guarded:")
         print(" instructions of the function, tests, instructions run for the last input, ms of `ranges`)")
-    print(f"py: {len(jobs)} functions, {compared} results the VM's")
+    print(f"py: {len(jobs) // 2} functions, {compared} results the VM's")
     with ProcessPoolExecutor(4) as pool:
         done = list(pool.map(fail_in_turn, jobs))
     print(f"guards: {sum(n for n, _ in done)}, each made to fail in turn, {sum(f for _, f in done)} times: the same results")

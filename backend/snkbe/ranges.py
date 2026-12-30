@@ -17,6 +17,7 @@ from snkbe.ir import Module
 from snkbe.passes import Pass
 from snkbe.shape import *
 from snkbe.table import Table
+from snkbe.tidy import drop_unused, join_blocks, skip_empty
 
 
 @dataclass(frozen=True)
@@ -484,6 +485,8 @@ class Ranges:
                 for k in range(len(args)):
                     if f.what[args[k]] == MADE:
                         args[k] = self.one(args[k], b)
+                if sh.kind == SELECT and f.what[args[0]] == INT:
+                    f.same[f.first[n]] = args[1 if f.num[args[0]] else 2]
             for e in f.out(b):
                 given = f.given[e]
                 for k in range(len(given)):
@@ -548,3 +551,11 @@ def ranges(module: Module, table: Table, assumed: dict[str, dict[str, Range]]) -
 
 
 RANGES = Pass("ranges", lambda module, table: ranges(module, table, {}), ["core-types"], [])
+
+
+def improve(f: Flat) -> None:
+    """All that a JIT does with a function that was built as core MIR."""
+    find_ranges(f)
+    skip_empty(f)
+    join_blocks(f)
+    drop_unused(f)

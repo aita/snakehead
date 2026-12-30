@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from py_runtime import load_image
 from snkbe.table import Table, core_table
+from snkpy.kinds import Kinds
 from snkpy.front import Front, Refused
 from snkpy.ops import extend
 from vm_opcodes import NAMES
@@ -47,7 +48,7 @@ def tries(path: Path) -> dict[Key, tuple[str, str]] | None:
         for natives in [{}, signed]:
             image.signatures = natives
             try:
-                Front(image, tables[0], f, False, -1).translate()
+                Front(Kinds(image, tables[0]), f, False, -1).translate()
                 said.append("")
             except Refused as e:
                 said.append(why(e))

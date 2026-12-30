@@ -15,34 +15,26 @@ leaving is a call like any other, and nothing in MIR or its passes knows of guar
 tests that once, and holds what is in it: the rest is typed code. It becomes an `Any` again where the code is
 left, or where ways of different types meet. A block has a version for each set of types it is reached with,
 up to VERSIONS (one, where nothing was recorded); so a loop whose variable starts as an int and goes on as a float is there twice.
+
+What is made is held in numbers (`flat.py`). `translate` gives a module in the named form, with the ops as they are written here;
+`translate_flat`, for a JIT, functions of core MIR, the ops' bodies in place.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
-from snkbe.bits import bits_float
-from snkbe.cfg import drop_unreached
-from snkbe.ir import (
-    Block,
-    FloatConst,
-    Function,
-    Generic,
-    Inst,
-    IntConst,
-    Module,
-    Operand,
-    Target,
-    Value,
-    type_of,
-)
+from snkbe.flat import FLOAT, Flat, Kit, unflatten
+from snkbe.ir import Function, Generic, Inst, Module, Value
 from snkbe.layout import DataLayout
-from snkbe.params import reduce_params
-from snkbe.table import Table
-from snkbe.ty import CODE, DATA, F64, I8, I32, I64, PTR, Type
+from snkbe import shape as shapes
+from snkbe.ranges import improve
+from snkbe.shape import T_F64, T_I8, T_I32, T_I64, T_PTR
+from snkbe.table import Table, bind
+from snkbe.tidy import reduce_params
+from snkbe.ty import CODE, DATA, core_type
 from snkpy import image as im
-from snkpy.flow import T_EXC, T_FUNC, T_GEN, T_TYPE, UNKNOWN, Flow
+from snkpy.flow import T_TYPE, UNKNOWN, Flow
 from snkpy.image import Func, Image
+from snkpy.kinds import *
 from snkpy.natives import Signature, passed
 from snkpy.opcodes import *
 
@@ -55,18 +47,9 @@ class Refused(Exception):
 D_ADD, D_SUB, D_MUL, D_TRUEDIV, D_FLOORDIV, D_MOD, D_EQ, D_GE, D_LEN, D_ITEM, D_BUILTIN, D_IADD = 0, 1, 2, 4, 5, 6, 13, 18, 28, 38, 49, 50
 VERSIONS = 4  # of a block in the guarded form, one for each set of types
 CONDITIONS = ["eq", "ne", "lt", "le", "gt", "ge"]
-
-# what a register holds: a type of the image (its tag first), or one of these
-T_INT, T_FLOAT, T_BOOL, T_NONE = [im.INT], [im.FLOAT], [im.BOOL], [im.NONE]
-T_ANY = [13]
-REFERENCES = [im.STR, im.LIST, im.DICT, im.CLASS, im.TUPLE, 10, 11, 12, 14, 16, 20]
-OBJECT = [-1]  # a reference, of what is not known
-CLASH = [-2]  # it depends on the way here, so nothing may read it
+FLOAT_CONDITIONS = ["fcmp eq", "fcmp ne", "fcmp lt", "fcmp le", "fcmp gt", "fcmp ge"]
 LIST_OF_ANYS = 100  # the first word of a list whose items are Anys (the tests' runtime writes it; the VM has a type's address)
 HEADER = 16  # of an object; its fields are words behind it
-
-Types = dict[int, list[int]]
-
 
 # Instructions that become one call of the runtime with their operands: its name, and what else it is told (the word
 # behind the instruction, or its field C)
@@ -83,216 +66,282 @@ PLAIN: dict[int, tuple[str, str]] = {
 }  # fmt: skip
 
 
+# which registers an instruction reads: none, or by its fields
+R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC, R_CHECK = range(12)
+READS = [R_BC] * 256
+for op in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
+    READS[op] = R_NONE
+for op in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS]:
+    READS[op] = R_B
+for op in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
+    READS[op] = R_B
+for op in [JT, JF, RET, SETG, NOTNONE, RAISE]:
+    READS[op] = R_A
+for op in [CALL, CALLN, PRINT]:
+    READS[op] = R_FROM_A
+for op in [NEWLIST, DYN, JOIN, NEWTUP]:
+    READS[op] = R_FROM_B
+for op in [SLICE, LSLICE]:
+    READS[op] = R_SLICE
+for op in [DDEL, *range(JFEQI, JFGEF + 1), *range(LAPPENDI, LAPPENDR + 1)]:
+    READS[op] = R_AB
+for op in [FORLT, FORGT, DSET, *range(LSETI, LSETR + 1)]:
+    READS[op] = R_ABC
+READS[SETF], READS[NEWEXC], READS[CHECK] = R_AC, R_NEWEXC, R_CHECK
+WRITES = [True] * 256  # its register a
+for op in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE]:
+    WRITES[op] = False
+for op in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
+    WRITES[op] = False
+# what an instruction gives whatever its operands are
+GIVES = [UNSET] * 256
+for op in [LOADB, NOT, DIN, CMPIF, ANYIS, *range(EQI, GEF + 1)]:
+    GIVES[op] = K_BOOL
+for op in [LOADI, LLEN, DLEN, STRLEN, NEGI, INVI, FORLT, FORGT, ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR, LGETI]:
+    GIVES[op] = K_INT
+for op in [NEGF, I2F, LGETF, *range(ADDF, DIVF + 1)]:
+    GIVES[op] = K_FLOAT
+GIVES[LGETB], GIVES[LOADNIL], GIVES[NEWLIST], GIVES[NEWDICT] = K_BOOL, K_NONE, K_OBJECT, K_OBJECT
+INT_WORDS = {ADDI: "add", SUBI: "sub", MULI: "mul", FDIVI: "floordiv", MODI: "mod", BAND: "and", BOR: "or", BXOR: "xor"}
+DYNAMIC_WORDS = {D_ADD: "add", D_SUB: "sub", D_MUL: "mul", D_FLOORDIV: "floordiv", D_MOD: "mod"}
+
+
+class Exit:
+    """Where guards of an instruction leave to: the general form from there."""
+
+    def __init__(self, pc: int, block: int, regs: list[int], values: list[int], kinds: list[int]) -> None:
+        self.pc = pc
+        self.block = block
+        self.regs = regs  # those that it wants
+        self.values = values  # what they hold, and of what type
+        self.kinds = kinds
+        self.used = False
+
+
 class Front(Code):
-    def __init__(self, image: Image, table: Table, func: Func, guarded: bool = False, entry: int = 0) -> None:
-        self.flow = Flow(image, func, image.signatures)  # what the instructions that are the same for both forms give
-        self.image = image
-        self.table = table
+    def __init__(self, kinds: Kinds, func: Func, guarded: bool = False, entry: int = 0, named: bool = True) -> None:
         super().__init__(func, entry)
-        self.int = table.types["py::int"]
-        self.ref = table.types["py::ref"]
-        self.any = table.types["py::any"]
-        self.before: dict[int, list[Types]] = {}  # what the registers hold before a block, by its pc: each version
-        self.plain: dict[int, Types] = {}  # the general form's types, by instruction
+        self.k = kinds
+        self.kit = kinds.kit
+        self.image = kinds.image
+        self.flow = Flow(kinds.image, func, kinds.image.signatures)  # what the instructions that are the same for both forms give
         self.seen: dict[int, list[str]] = {}  # by pc and operand: the kinds of value a run recorded
         self.recording = -1  # the function's number, where the general form records
-        self.live: dict[int, list[bool]] = {}
-        self.regs: Types = {}
-        self.env: dict[int, Operand] = {}
-        self.fn = Function(func.name if entry < 0 or guarded else f"{func.name}${entry}", [], [], [], "export")
         self.guarded = guarded
         self.whole = entry < 0  # entered as it is called; else at a pc, `regs` being what the registers hold there
-        self.live_at: dict[int, list[bool]] = {}  # by instruction
-        # what the registers hold where it is left, by the way out: the pc, types there and here, values
-        self.exits: dict[str, tuple[int, Types, Types, dict[int, Operand]]] = {}
-        self.left: dict[int, Types] = {}  # by pc: the parameters of the general form from there
-        self.version = ""
-        self.held_types: Types = {}
-        self.pc = 0
-        self.held: dict[int, Operand] = {}  # what they hold before the instruction at hand
-        self.guards = 0
         self.forced = -1  # a test: this guard asks `snk_force` whether to fail
-        self.into = Block("", [], [])
-        self.count = 0
-        self.line = 0
-        self.declared: dict[str, Function] = {}  # the runtime's functions used
-        self.regs_after: Types = {}  # what they hold behind the instruction at hand
+        self.guards = 0
+        n = len(func.code)
+        # by block's pc: what the registers hold before it, each version; the blocks made of them; the edges that wait for one
+        self.before: list[list[list[int]]] = [[] for _ in range(n)]
+        self.made: list[list[int]] = [[] for _ in range(n)]
+        self.ways: list[list[list[int]]] = [[] for _ in range(n)]
+        self.headed = [False] * (n + 1)  # an edge from further down comes here
+        self.plain: list[list[int]] = [[] for _ in range(n)]  # the general form's types, by instruction
+        self.live = [0] * n  # by pc: the registers read later, a bit each
+        self.masks = [0] * n  # ... and those the instruction reads
+        self.regs = [UNSET] * func.nregs  # types, and values
+        self.env = [-1] * func.nregs
+        self.held_types: list[int] = []  # what they hold before the instruction at hand
+        self.regs_after: list[int] = []  # ... and behind it
+        self.pc = 0
+        self.exits: list[Exit] = []
+        self.exit = -1  # of the instruction at hand
+        self.left: dict[int, list[int]] = {}  # by pc: the parameters of the general form from there
+        self.f_ = Flat(kinds.kit, func.name if entry < 0 or guarded else f"{func.name}${entry}")
+        self.f_.plain = named
+        self.named = named
+        self.raised = -1  # the block that gives an exception on
+        self.b = self.f_
 
     # ---- the bytecode
 
+    def read_mask(self, pc: int) -> int:
+        op, a, b, c = self.parts(pc)
+        how = READS[op]
+        if how == R_NONE:
+            return 0
+        if how == R_A:
+            return 1 << a
+        if how == R_B:
+            return 1 << b
+        if how == R_BC:
+            return 1 << b | 1 << c
+        if how == R_AB:
+            return 1 << a | 1 << b
+        if how == R_ABC:
+            return 1 << a | 1 << b | 1 << c
+        if how == R_AC:
+            return 1 << a | 1 << c
+        if how == R_FROM_A:
+            return ((1 << b) - 1) << a
+        if how == R_FROM_B:
+            return ((1 << c) - 1) << b
+        if how == R_SLICE:
+            return 1 << b | 3 << c
+        if how == R_NEWEXC:
+            return 1 << b if c else 0
+        return 1 << a | (1 << b if c else 0)
+
     def reads(self, pc: int) -> list[int]:
         op, a, b, c = self.parts(pc)
-        if op in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
+        how = READS[op]
+        if how == R_NONE:
             return []
-        if op == NEWEXC:
-            return [b] if c else []
-        if op in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS]:
-            return [b]
-        if op in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
-            return [b]
-        if op in [JT, JF, RET, SETG, NOTNONE, RAISE]:
+        if how == R_A:
             return [a]
-        if op in [CALL, CALLN, PRINT]:
-            return list(range(a, a + b))
-        if op in [NEWLIST, DYN, JOIN, NEWTUP]:
-            return list(range(b, b + c))
-        if op in [SLICE, LSLICE]:
-            return [b, c, c + 1]
-        if op == CHECK:
-            return [a, b] if c else [a]
-        if op == SETF:
-            return [a, c]
-        if JFEQI <= op <= JFGEF or LAPPENDI <= op <= LAPPENDR or op == DDEL:
+        if how == R_B:
+            return [b]
+        if how == R_BC:
+            return [b, c]
+        if how == R_AB:
             return [a, b]
-        if op in [FORLT, FORGT, DSET] or LSETI <= op <= LSETR:
+        if how == R_ABC:
             return [a, b, c]
-        return [b, c]
+        if how == R_AC:
+            return [a, c]
+        if how == R_FROM_A:
+            return list(range(a, a + b))
+        if how == R_FROM_B:
+            return list(range(b, b + c))
+        if how == R_SLICE:
+            return [b, c, c + 1]
+        if how == R_NEWEXC:
+            return [b] if c else []
+        return [a, b] if c else [a]
 
     def writes(self, pc: int) -> int:
-        op, a, _, _ = self.parts(pc)
-        if op in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE] or JFEQI <= op <= JFGEF or LSETI <= op <= LAPPENDR:
-            return -1
-        return a
+        w = self.f.code[pc]
+        return w >> 8 & 255 if WRITES[w & 255] else -1
 
     def liveness(self) -> None:
-        """Which registers are read later, by block."""
-        n = self.f.nregs
-        for s in self.starts:
-            self.live[s] = [False] * n
+        """Which registers are read later, by instruction."""
+        code = self.f.code
+        for pc in range(len(code)):
+            if self.at[pc] >= 0:
+                self.masks[pc] = self.read_mask(pc)
+        blocks = [self.block(s) for s in self.starts]
+        for some in blocks:
+            to = self.jump(some[-1])
+            if 0 <= to <= some[-1]:
+                self.headed[to] = True
         changed = True
         while changed:
             changed = False
-            for s in reversed(self.starts):
-                pcs = self.block(s)
-                now = [False] * n
+            for i in range(len(blocks) - 1, -1, -1):
+                pcs = blocks[i]
+                now = 0
                 for to in self.ends(pcs[-1]):
-                    now = [now[r] or self.live[to][r] for r in range(n)]
-                for pc in reversed(pcs):
-                    w = self.writes(pc)
-                    if w >= 0:
-                        now[w] = False
-                    for r in self.reads(pc):
-                        now[r] = True
-                    self.live_at[pc] = list(now)
-                if now != self.live[s]:
-                    self.live[s] = now
-                    changed = True
+                    now |= self.live[to]
+                for j in range(len(pcs) - 1, -1, -1):
+                    pc = pcs[j]
+                    w = code[pc]
+                    if WRITES[w & 255]:
+                        bit = 1 << (w >> 8 & 255)
+                        now = (now | bit) - bit
+                    now |= self.masks[pc]
+                    if self.live[pc] != now:
+                        self.live[pc] = now
+                        changed = changed or j == 0
 
     # ---- types
 
-    def typed(self, i: int) -> list[int]:
-        return self.image.types[i] if 0 <= i < len(self.image.types) else OBJECT
-
-    def get(self, r: int) -> list[int]:
-        if r not in self.regs or self.regs[r] == CLASH:
+    def get(self, r: int) -> int:
+        t = self.regs[r]
+        if t == UNSET or t == K_CLASH:
             raise Refused(f"register {r} is read and has no one type")
-        return self.regs[r]
+        return t
 
-    def set(self, r: int, t: list[int]) -> None:
+    def type_of(self, r: int) -> list[int]:
+        """The type in full."""
+        return self.k.all[self.get(r)]
+
+    def set(self, r: int, t: int) -> None:
         # (a variable's register: its declared type says more than "a reference")
-        if t[0] == OBJECT[0] and r in self.f.declared:
-            t = self.typed(self.f.declared[r])
+        if t == K_OBJECT and r in self.f.declared:
+            t = self.k.at(self.f.declared[r])
         self.regs[r] = t
 
-    def joined(self, a: list[int], b: list[int], plain: list[int]) -> list[int]:
+    def joined(self, a: int, b: int, plain: int) -> int:
         if a == b:
             return a
-        if plain == T_ANY:
-            return T_ANY
-        if T_NONE in [a, b]:
-            other = b if a == T_NONE else a
-            return OBJECT if self.mir(other) == self.ref else CLASH
-        return OBJECT if self.mir(a) == self.ref and self.mir(b) == self.ref else CLASH
+        if plain == K_ANY:
+            return K_ANY
+        ref = self.k.ref
+        if a == K_NONE or b == K_NONE:
+            return K_OBJECT if self.mir(b if a == K_NONE else a) == ref else K_CLASH
+        return K_OBJECT if self.mir(a) == ref and self.mir(b) == ref else K_CLASH
 
-    def mir(self, t: list[int]) -> Type:
-        tag = t[0]
-        if tag == im.INT:
-            return self.int
-        if tag == im.FLOAT:
-            return F64
-        if tag == im.BOOL:
-            return I8
-        if tag in REFERENCES or t == OBJECT:
-            return self.ref
-        if tag == 15:  # an Enum's member: its place
-            return self.int
-        if tag == im.OPT:  # None is no object, and beside a number it makes an Any
-            return self.ref if self.mir(self.typed(t[1])) == self.ref else self.any
-        if tag in [13, 18, 21]:  # (an Any, one of known members, a union)
-            return self.any
-        if t == CLASH:
-            return PTR  # (none that a register has)
-        raise Refused(f"a type with the tag {tag}")
+    def mir(self, t: int) -> int:
+        m = self.k.mir[t]
+        if m < 0:
+            raise Refused(f"a type with the tag {self.k.all[t][0]}")
+        return m
 
     def step(self, pc: int) -> None:
         """The type of what an instruction writes."""
         op, a, b, c = self.parts(pc)
         k = self.f.code[pc] >> 16
-        if self.writes(pc) < 0:
+        if not WRITES[op]:
             return
-        if op == MOV:
-            if b in self.regs:
-                self.set(a, self.regs[b])
-            elif a in self.regs:
-                del self.regs[a]
-        elif op == LOADK:
-            x = self.image.constants[k]
-            if k in self.image.raw and self.wants_any(pc):
-                self.set(a, self.inside(self.image.raw[k])[0] if self.guarded else T_ANY)
+        given = GIVES[op]
+        if op == ANYIS:
+            self.refine(pc, 0, b)
+        if given != UNSET:
+            if given == K_OBJECT:
+                self.set(a, given)
             else:
-                self.set(a, T_FLOAT if isinstance(x, float) else T_INT if isinstance(x, int) else [im.STR])
-        elif op in [LOADB, NOT, DIN, CMPIF] or EQI <= op <= GEF:
-            self.set(a, T_BOOL)
-        elif op == LOADNIL:
-            self.set(a, T_NONE)
-        elif op in [LOADI, LLEN, DLEN, STRLEN, NEGI, INVI, FORLT, FORGT] or op in [ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR]:
-            self.set(a, T_INT)
-        elif ADDF <= op <= DIVF or op in [NEGF, I2F]:
-            self.set(a, T_FLOAT)
+                self.regs[a] = given
+        elif op == MOV:
+            if self.regs[b] == UNSET:
+                self.regs[a] = UNSET
+            else:
+                self.set(a, self.regs[b])
+        elif op == LOADK:
+            if k in self.image.raw:
+                if self.wants_any(pc):
+                    self.regs[a] = self.inside(self.image.raw[k])[0] if self.guarded else K_ANY
+                else:
+                    self.regs[a] = K_FLOAT
+            else:
+                x = self.image.constants[k]
+                self.regs[a] = K_FLOAT if isinstance(x, float) else K_INT if isinstance(x, int) else K_STR
         elif op == CALL:
-            callee = self.callee(pc)
-            self.set(a, self.typed(callee.result))
+            self.set(a, self.k.at(self.callee(pc).result))
         elif op == CALLN:
             self.native(pc)
             self.set(a, self.given(pc))
         elif op == NEW:
-            self.set(a, [im.CLASS, k])
+            self.set(a, self.k.of([im.CLASS, k]))
         elif op == GETF:
             self.set(a, self.field(b, c))
-        elif op in [NEWLIST, NEWDICT]:
-            self.set(a, OBJECT)
-        elif LGETI <= op <= LGETB:
-            self.set(a, [T_INT, T_FLOAT, T_BOOL][op - LGETI])
         elif op == LGETR:
-            xs = self.get(b)
-            self.set(a, self.typed(xs[1]) if xs[0] == im.LIST else OBJECT)
+            xs = self.type_of(b)
+            self.set(a, self.k.at(xs[1]) if xs[0] == im.LIST else K_OBJECT)
         elif op == DGET:
-            d = self.get(b)
+            d = self.type_of(b)
             if d[0] != im.DICT:
                 raise Refused("a dict of unknown values")
-            self.set(a, self.typed(d[2]))
+            self.set(a, self.k.at(d[2]))
         elif op == BOX:
             t = self.get(b)
-            self.set(a, t if self.guarded and t in [T_INT, T_FLOAT, T_BOOL] else T_ANY)
+            self.regs[a] = t if self.guarded and t <= K_BOOL else K_ANY
         elif op == UNBOX:
             self.refine(pc, 0, b)
             if c & 1:
                 raise Refused("an Any as an object of a class")
-            self.set(a, self.typed(self.f.code[pc + 1]))
-        elif op == ANYIS:
-            self.refine(pc, 0, b)
-            self.set(a, T_BOOL)
+            self.set(a, self.k.at(self.f.code[pc + 1]))
         elif op == DYN:
             what = self.f.code[pc + 1] & 255
-            if what not in [D_LEN, D_BUILTIN]:
+            if what != D_LEN and what != D_BUILTIN:
                 raise Refused(f"the dynamic operation {what}")
             if what == D_LEN:
                 self.refine(pc, 0, b)
-            self.set(a, T_INT if what == D_LEN else T_ANY)
+            self.regs[a] = K_INT if what == D_LEN else K_ANY
         elif op == DYN2:
             self.refine(pc, 0, b)
             self.refine(pc, 1, c)
-            self.set(a, self.dynamic(self.dynamic_op(pc), self.get(b), self.get(c)))
+            self.regs[a] = self.dynamic(self.dynamic_op(pc), self.get(b), self.get(c))
         elif op in PLAIN or op in [GETG, ABSF, IS, NEWEXC]:
             for r in self.reads(pc):
                 self.get(r)
@@ -300,13 +349,17 @@ class Front(Code):
         else:
             raise Refused(f"the instruction {op}")
 
-    def given(self, pc: int) -> list[int]:
+    def given(self, pc: int) -> int:
         """The type of a result that does not depend on the form."""
-        self.flow.regs = self.regs
+        regs: dict[int, list[int]] = {}
+        for r in range(len(self.regs)):
+            if self.regs[r] != UNSET:
+                regs[r] = self.k.all[self.regs[r]]
+        self.flow.regs = regs
         t = self.flow.result(pc)
-        if t in [UNKNOWN, T_TYPE]:
+        if t == UNKNOWN or t == T_TYPE:
             raise Refused(f"a result of a type that is not known ({self.parts(pc)[0]})")
-        return t
+        return self.k.of(t)
 
     # ---- Anys
 
@@ -316,91 +369,88 @@ class Front(Code):
             raise Refused("a dynamic operation with a name")
         return w - D_IADD if w >= D_IADD else w
 
-    def dynamic(self, what: int, x: list[int], y: list[int]) -> list[int]:
+    def dynamic(self, what: int, x: int, y: int) -> int:
         """The type of what a dynamic operation gives; an Any but where both operands are known."""
         if D_EQ <= what <= D_GE:
-            return T_BOOL
-        both = x == T_INT and y == T_INT
+            return K_BOOL
+        both = x == K_INT and y == K_INT
         if self.numbers(x, y):
-            if what in [D_ADD, D_SUB, D_MUL]:
-                return T_INT if both else T_FLOAT
+            if what <= D_MUL:
+                return K_INT if both else K_FLOAT
             if what == D_TRUEDIV:
-                return T_FLOAT
-            if what in [D_FLOORDIV, D_MOD] and both:
-                return T_INT
-        return T_ANY
+                return K_FLOAT
+            if both and (what == D_FLOORDIV or what == D_MOD):
+                return K_INT
+        return K_ANY
 
-    def numbers(self, x: list[int], y: list[int]) -> bool:
-        return self.guarded and x in [T_INT, T_FLOAT] and y in [T_INT, T_FLOAT]
+    def numbers(self, x: int, y: int) -> bool:
+        return self.guarded and x <= K_FLOAT and y <= K_FLOAT
 
-    def expected(self, pc: int, which: int) -> list[int]:
+    def expected(self, pc: int, which: int) -> int:
         """The type that an operand is taken to be of."""
-        kinds = self.seen.get(4 * pc + which, [])
-        if not self.guarded or len(kinds) != 1:
-            return T_ANY
-        if kinds[0] == "list":
-            return [im.LIST, self.image.types.index(T_ANY), 0]
-        return T_INT if kinds[0] == "int" else T_FLOAT if kinds[0] == "float" else T_ANY
+        if not self.guarded or 4 * pc + which not in self.seen:
+            return K_ANY
+        kinds = self.seen[4 * pc + which]
+        if len(kinds) != 1:
+            return K_ANY
+        return K_ANYS if kinds[0] == "list" else K_INT if kinds[0] == "int" else K_FLOAT if kinds[0] == "float" else K_ANY
 
     def refine(self, pc: int, which: int, r: int) -> None:
-        if self.get(r) == T_ANY:
+        if self.get(r) == K_ANY:
             self.regs[r] = self.expected(pc, which)
 
-    def opened(self, pc: int, which: int, r: int) -> tuple[list[int], Operand]:
-        """The operand in register r, tested to be what it is taken for if it is an Any."""
+    def opened(self, pc: int, which: int, r: int) -> int:
+        """Tests the operand in register r to be what it is taken for, if it is an Any; its type now."""
         t = self.get(r)
         x = self.have(r)
-        if t != T_ANY:
-            return t, x
+        if t != K_ANY:
+            return t
         if self.recording >= 0:
-            self.runtime("snk_record", [IntConst(I64, self.recording << 32 | 4 * pc + which), x], [])
+            self.runtime("snk_record", [self.b.number(T_I64, self.recording << 32 | 4 * pc + which), x], [T_I64, self.k.any], [])
         want = self.expected(pc, which)
-        if want == T_ANY:
-            return t, x
-        if want[0] == im.LIST:
-            out, no = self.op("py::any::try_object", [x], [self.ref, I8], [LIST_OF_ANYS])
-        elif want == T_INT:
-            out, no = self.op("py::any::try_int", [x], [self.int, I8], [])
-        else:
-            out, no = self.op("py::any::try_float", [x], [F64, I8], [])
-        self.guard(no)
+        if want == K_ANY:
+            return t
+        name = "py::any::try_object<list>" if want == K_ANYS else "py::any::try_int" if want == K_INT else "py::any::try_float"
+        out = self.tested(name, [x])[0]
         self.regs[r] = want
         self.env[r] = out
-        return want, out
+        return want
 
-    def convert(self, x: Operand, t: list[int], to: list[int]) -> Operand:
+    def convert(self, x: int, t: int, to: int) -> int:
         """A value as another block or the general form holds it."""
-        if to != T_ANY or t == T_ANY:
+        if to != K_ANY or t == K_ANY:
             if self.mir(t) != self.mir(to):
                 raise Refused("a value of another type than is wanted")
             return x
-        name = "int" if t == T_INT else "float" if t == T_FLOAT else "bool" if t == T_BOOL else "object"
-        return self.op(f"py::any::of_{name}", [x], [self.any], [])[0]
+        name = "int" if t == K_INT else "float" if t == K_FLOAT else "bool" if t == K_BOOL else "object"
+        return self.op(f"py::any::of_{name}", [x])[0]
 
-    def have(self, r: int) -> Operand:
-        x = self.env.get(r)
-        if x is None:
+    def have(self, r: int) -> int:
+        x = self.env[r]
+        if x < 0:
             raise Refused(f"register {r} is read and holds nothing")
         return x
 
-    def value(self, r: int, to: list[int]) -> Operand:
+    def value(self, r: int, to: int) -> int:
         """What register r holds, as something of type `to`."""
-        if self.get(r) != T_NONE:
-            return self.convert(self.have(r), self.get(r), to)
-        if to != T_NONE and self.mir(to) not in [self.ref, self.any]:
+        t = self.get(r)
+        if t != K_NONE:
+            return self.convert(self.have(r), t, to)
+        m = self.k.ref if to == K_NONE else self.mir(to)
+        if m != self.k.ref and m != self.k.any:
             raise Refused("None as a number")
-        return self.zero(self.ref if to == T_NONE else self.mir(to))
+        return self.zero(m)
 
-    def inside(self, bits: int) -> tuple[list[int], int]:
+    def inside(self, bits: int) -> tuple[int, int]:
         """What an Any's word that is a constant holds: an int's value, or a float's bits."""
         w = bits & (1 << 64) - 1
         if w >> 48 == 0xFFFF:
             n = w & (1 << 48) - 1
-            return T_INT, n - (1 << 48) if n >> 47 else n
+            return K_INT, n - (1 << 48) if n >> 47 else n
         if w >= 1 << 49:
             n = w - (1 << 49)
-            return T_FLOAT, n - (1 << 64) if n >> 63 else n
-        return T_ANY, bits
+            return K_FLOAT, n - (1 << 64) if n >> 63 else n
+        return K_ANY, bits
 
     def wants_any(self, pc: int) -> bool:
         """Whether a constant without a type of its own (a float's bits, or an Any's word) is read as an Any."""
@@ -410,63 +460,64 @@ class Front(Code):
             if pc >= len(self.f.code):
                 return False
             op, a, _, _ = self.parts(pc)
-            if r in self.reads(pc):
+            if self.masks[pc] >> r & 1:
                 if op == MOV:
-                    return a in self.f.declared and self.typed(self.f.declared[a]) == T_ANY
+                    return a in self.f.declared and self.k.at(self.f.declared[a]) == K_ANY
                 if op == RET:
-                    return self.typed(self.f.result) == T_ANY
+                    return self.k.at(self.f.result) == K_ANY
                 return op in [DYN, DYN2, UNBOX, ANYIS]
             if self.jump(pc) >= 0 or self.writes(pc) == r:
-                return r in self.f.declared and self.typed(self.f.declared[r]) == T_ANY
+                return r in self.f.declared and self.k.at(self.f.declared[r]) == K_ANY
 
-    def number(self, t: list[int], x: Operand, exact: bool) -> Operand:
+    def number(self, t: int, x: int, exact: bool) -> int:
         """An int or a float as a float; `exact`: for a comparison."""
-        if t == T_FLOAT:
+        if t == K_FLOAT:
             return x
-        out, no = self.op("py::int::try_exact" if exact else "py::int::try_to_f64", [x], [F64, I8], [])
-        self.guard(no)
-        return out
+        return self.tested("py::int::try_exact" if exact else "py::int::try_to_f64", [x])[0]
 
-    def two(self, pc: int, b: int, c: int) -> Operand:
+    def two(self, pc: int, b: int, c: int) -> int:
         """DYN2."""
         what = self.dynamic_op(pc)
-        t, x = self.opened(pc, 0, b)
-        u, y = self.opened(pc, 1, c)
+        t = self.opened(pc, 0, b)
+        x = self.env[b]
+        u = self.opened(pc, 1, c)
+        y = self.env[c]
+        if b == c:
+            t, x = u, y
         if self.numbers(t, u):
-            both = t == T_INT and u == T_INT
+            both = t == K_INT and u == K_INT
             if D_EQ <= what <= D_GE:
                 if both:
                     return self.compared(what - D_EQ, x, y, False)
-                return self.compared(what - D_EQ, self.number(t, x, True), self.number(u, y, True), True)
-            if both and what in [D_ADD, D_SUB, D_MUL, D_FLOORDIV, D_MOD]:
-                words = {D_ADD: "add", D_SUB: "sub", D_MUL: "mul", D_FLOORDIV: "floordiv", D_MOD: "mod"}
-                return self.tried(f"py::int::{words[what]}", [x, y], self.int)
-            if what in [D_ADD, D_SUB, D_MUL]:
-                name = {D_ADD: "fadd", D_SUB: "fsub", D_MUL: "fmul"}[what]
-                return self.emit(name, F64, [self.number(t, x, False), self.number(u, y, False)], [F64])[0]
+                p = self.number(t, x, True)
+                return self.compared(what - D_EQ, p, self.number(u, y, True), True)
+            if both and what in DYNAMIC_WORDS:
+                return self.tried("py::int::" + DYNAMIC_WORDS[what], [x, y])
+            if what <= D_MUL:
+                p = self.number(t, x, False)
+                return self.core("fadd" if what == D_ADD else "fsub" if what == D_SUB else "fmul", [p, self.number(u, y, False)])
             if what == D_TRUEDIV:  # (of two ints too: rounded once, as both are exact)
-                return self.checked("py::float::div", [self.number(t, x, both), self.number(u, y, both)], F64)
-        if what == D_ITEM and t[0] == im.LIST and u == T_INT:
-            return self.op("py::list::get", [x, self.item(x, y)], [self.any], [self.any])[0]
-        x, y = self.convert(x, t, T_ANY), self.convert(y, u, T_ANY)
+                p = self.number(t, x, both)
+                return self.checked("py::float::div", [p, self.number(u, y, both)])
+        if what == D_ITEM and self.k.all[t][0] == im.LIST and u == K_INT:
+            return self.op("py::list::get<any>", [x, self.item(x, y)])[0]
+        x, y = self.convert(x, t, K_ANY), self.convert(y, u, K_ANY)
         if D_EQ <= what <= D_GE:
-            out, raised = self.op(f"py::any::{CONDITIONS[what - D_EQ]}", [x, y], [I8, I8], [])
-        elif what in [D_ADD, D_SUB, D_MUL]:
-            word = {D_ADD: "add", D_SUB: "sub", D_MUL: "mul"}[what]
-            out, raised = self.op(f"py::any::{word}", [x, y], [self.any, I8], [])
-        else:
-            out, raised = self.runtime("snk_dyn", [IntConst(I32, what), x, y], [self.any, I8])
-        self.leave_if(raised)
+            return self.op("py::any::" + CONDITIONS[what - D_EQ], [x, y], self.raised)[0]
+        if what <= D_MUL:
+            return self.op("py::any::" + DYNAMIC_WORDS[what], [x, y], self.raised)[0]
+        out = self.runtime("snk_dyn", [self.b.number(T_I32, what), x, y], [T_I32, self.k.any, self.k.any], [self.k.any, T_I8])
+        self.leave_if(out + 1)
         return out
 
-    def field(self, r: int, k: int) -> list[int]:
-        t = self.get(r)
+    def field(self, r: int, k: int) -> int:
+        t = self.type_of(r)
         if t[0] == im.OPT:  # (it was asked whether it is None, or this raises)
-            t = self.typed(t[1])
+            t = self.k.all[self.k.at(t[1])]
         fields = self.flow.fields(t)
         if k >= len(fields):
             raise Refused("a field of an object whose class is not known")
-        return self.typed(fields[k])
+        return self.k.at(fields[k])
 
     def callee(self, pc: int) -> Func:
         name = self.image.funcrefs[self.f.code[pc + 1]]
@@ -482,15 +533,17 @@ class Front(Code):
 
     def types(self) -> None:
         """A walk to a fixed point; a block that no walk meets is not translated."""
-        self.before = {self.entry: [dict(self.regs)]}
+        for s in self.starts:
+            self.before[s] = []
+        self.before[self.entry] = [list(self.regs)]
         todo = [(self.entry, 0)]
         while todo:
             s, v = todo.pop()
-            self.regs = dict(self.before[s][v])
+            self.regs = list(self.before[s][v])
             pcs = self.block(s)
             for pc in pcs:
                 if not self.guarded:
-                    self.plain[pc] = dict(self.regs)
+                    self.plain[pc] = list(self.regs)
                 self.step(pc)
             after = self.regs
             for to in self.ends(pcs[-1]):
@@ -498,29 +551,32 @@ class Front(Code):
                 if k >= 0:
                     todo.append((to, k))
 
-    def wanted(self, to: int, regs: Types) -> Types:
+    def wanted(self, to: int, regs: list[int]) -> list[int]:
         """Of what the registers hold, what a block reads."""
-        out: Types = {}
-        for r in range(self.f.nregs):
-            if self.live[to][r] and r in regs and regs[r] != CLASH:
+        out = [UNSET] * len(regs)
+        live = self.live[to]
+        for r in range(len(regs)):
+            if live >> r & 1 and regs[r] != K_CLASH:
                 out[r] = regs[r]
         return out
 
-    def reach(self, to: int, regs: Types) -> int:
+    def reach(self, to: int, regs: list[int]) -> int:
         """The block is reached with these types: which version has to be looked at (again); -1: none."""
         want = self.wanted(to, regs)
-        have = self.before.setdefault(to, [])
-        if want in have:
-            return -1
+        have = self.before[to]
+        for h in have:
+            if h == want:
+                return -1
         if len(have) < (VERSIONS if self.seen else 1):
             have.append(want)
             return len(have) - 1
         old = have[-1]
-        now: Types = {}
-        for r in old:
-            if r in want:
-                t = self.joined(old[r], want[r], self.plain.get(to, {}).get(r, CLASH))
-                if t != CLASH:
+        now = [UNSET] * len(regs)
+        plain = self.plain[to]
+        for r in range(len(regs)):
+            if old[r] != UNSET and want[r] != UNSET:
+                t = self.joined(old[r], want[r], plain[r] if plain and plain[r] != UNSET else K_CLASH)
+                if t != K_CLASH:
                     now[r] = t
         if now == old:
             return -1
@@ -529,399 +585,528 @@ class Front(Code):
 
     # ---- MIR
 
-    def fresh(self, t: Type) -> Value:
-        self.count += 1
-        return Value(f"v{self.count}", t)
+    def shape(self, name: str) -> int:
+        """An op of the extension; `<..>` says its generics by a word."""
+        s = self.k.shapes.get(name, -1)
+        if s >= 0:
+            return s
+        full, _, word = name.rstrip(">").partition("<")
+        generics: list[Generic] = []
+        if word == "list":
+            generics.append(LIST_OF_ANYS)
+        elif word:
+            generics.append(self.kit.types[{"any": self.k.any, "int": self.k.int, "float": T_F64, "bool": T_I8, "ref": self.k.ref}[word]])
+        op = self.kit.table.get(full).op
+        assert op is not None
+        env = {op.bounds[i].name: generics[i] for i in range(len(generics))}
+        args = [self.kit.type(bind(p.type, env)) for p in op.params]
+        s = self.kit.simple(full, None, args, [self.kit.type(bind(t, env)) for t in op.results], "", generics)
+        self.k.shapes[name] = s
+        return s
 
-    def emit(self, op: str, t: Type | None, args: list[Operand], results: list[Type], pred: str = "") -> list[Value]:
-        out = [self.fresh(r) for r in results]
-        self.into.insts.append(Inst(op, t, args, out, pred, line=self.line))
-        return out
+    def op(self, name: str, args: list[int], fail: int = -1) -> list[int]:
+        """One of the extension's: its results. With `fail`, without the last, which says that it goes to that block."""
+        return self.b.put(self.shape(name), args, fail)
 
-    def op(self, name: str, args: list[Operand], results: list[Type], generics: list[Generic]) -> list[Value]:
-        """One of the extension's."""
-        out = [self.fresh(r) for r in results]
-        self.into.insts.append(Inst(name, None, args, out, generics=generics, line=self.line))
-        return out
+    def core(self, name: str, args: list[int]) -> int:
+        """An instruction of the core that has one result or none."""
+        s = self.k.shapes.get(name, -1)
+        if s < 0:
+            s = self.core_shape(name)
+            self.k.shapes[name] = s
+        return self.b.add(s, args)
 
-    def address(self, r: int) -> Operand:
+    def core_shape(self, name: str) -> int:
+        kit, k = self.kit, self.k
+        i64, f64 = kit.types[T_I64], kit.types[T_F64]
+        op, _, more = name.partition(" ")
+        if op == "fcmp":
+            return kit.simple(op, f64, [T_F64, T_F64], [T_I8], more)
+        if op in ["fadd", "fsub", "fmul"]:
+            return kit.simple(op, f64, [T_F64, T_F64], [T_F64])
+        if op in ["fneg", "fabs"]:
+            return kit.simple(op, f64, [T_F64], [T_F64])
+        if op == "not":
+            return kit.simple("icmp", kit.types[T_I8], [T_I8, T_I8], [T_I8], "eq")
+        if op == "set":
+            return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ne")
+        if op == "same":
+            return kit.simple("icmp", kit.types[T_PTR], [T_PTR, T_PTR], [T_I8], "eq")
+        if op == "or":
+            return kit.simple("or", kit.types[T_I8], [T_I8, T_I8], [T_I8])
+        if op == "select":
+            return kit.simple("select", i64, [T_I8, T_I64, T_I64], [T_I64])
+        if op == "ptradd":
+            return kit.simple("ptradd", kit.types[T_PTR], [T_PTR, T_I64], [T_PTR])
+        t = {"int": k.int, "any": k.any, "ref": k.ref, "ptr": T_PTR, "float": T_F64, "word": T_I64}[more]
+        if op == "reinterpret":
+            return kit.simple(op, kit.types[t], [k.ref if t == T_PTR else T_I64], [t])
+        c = t if self.named else kit.core[t]
+        if op == "load":
+            return kit.simple("load", kit.types[c], [T_PTR], [c])
+        assert op == "store"
+        return kit.simple("store", kit.types[c], [c, T_PTR], [])
+
+    def word_of(self, t: int) -> str:
+        return "int" if t == self.k.int else "any" if t == self.k.any else "ref" if t == self.k.ref else "float" if t == T_F64 else "word"
+
+    def pointer(self, x: int) -> int:
+        """An object as an address."""
+        return self.core("reinterpret ptr", [x]) if self.named else x
+
+    def address(self, r: int) -> int:
         """Where the object is that register r holds."""
-        if self.get(r) == T_NONE:
-            return IntConst(PTR, 0)
-        return self.emit("reinterpret", PTR, [self.read(r, self.ref)], [PTR])[0]
+        if self.get(r) == K_NONE:
+            return self.b.number(T_PTR, 0)
+        return self.pointer(self.read(r, self.k.ref))
 
-    def runtime(self, name: str, args: list[Operand], results: list[Type], effects: list[str] | None = None) -> list[Value]:
-        """A call of the runtime; `effects`: what it may do, or None for anything."""
+    def runtime(self, name: str, args: list[int], types: list[int], results: list[int], effects: list[str] | None = None) -> int:
+        """A call of the runtime: its first result, the others being behind it; `effects`: what it may do, or None for anything."""
         # (one that takes several types has a declaration, and a name, for each)
-        params = [Value(f"p{i}", type_of(args[i])) for i in range(len(args))]
-        base = name
-        k = 1
-        while name in self.declared and self.declared[name].sig() != Function("", params, results, []).sig():
-            k += 1
-            name = f"{base}_{k}"
-        if name not in self.declared:
-            attrs = [] if effects is None else effects if effects else ["pure"]
-            self.declared[name] = Function(name, params, results, [], "import", "c", list(attrs))
-        out = [self.fresh(r) for r in results]
-        self.into.insts.append(Inst("call", None, args, out, callee=name, line=self.line))
-        return out
+        if name not in self.k.runtime:
+            self.k.runtime[name] = []
+        some = self.k.runtime[name]
+        for have, gives, s, _ in some:
+            if have == types and gives == results:
+                return self.b.add(s, args)
+        own = name if not some else f"{name}_{len(some) + 1}"
+        attrs = [] if effects is None else effects if effects else ["pure"]
+        kit = self.kit
+        params = [Value(f"p{i}", kit.types[types[i]]) for i in range(len(types))]
+        f = Function(own, params, [kit.types[t] for t in results], [], "import", "c", list(attrs))
+        module = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [f])
+        core = [t if self.named else kit.core[t] for t in types]
+        s = kit.call(own, core, [t if self.named else kit.core[t] for t in results], module)
+        kit.declared[s] = f
+        some.append((types, results, s, own))
+        return self.b.add(s, args)
 
-    def start(self, name: str, params: list[Value]) -> None:
-        self.into = Block(name, params, [])
-        self.fn.blocks.append(self.into)
+    def leave_if(self, raised: int) -> None:
+        _, on = self.b.branch(raised, self.raised, [], -1, [])
+        self.b.enter([on] if on >= 0 else [], [], 0)
 
-    def leave_if(self, raised: Operand) -> None:
-        self.count += 1
-        on = f"on{self.count}"
-        targets = [Target("raised", []), Target(on, [])]
-        self.into.insts.append(Inst("brif", None, [raised], targets=targets, line=self.line))
-        self.start(on, [])
+    def way(self) -> Exit:
+        """Where the guards of the instruction at hand leave to."""
+        if self.exit >= 0:
+            return self.exits[self.exit]
+        live = self.live[self.pc]
+        plain = self.plain[self.pc]
+        regs: list[int] = []
+        values: list[int] = []
+        kinds: list[int] = []
+        left = [UNSET] * len(plain)
+        for r in range(len(plain)):
+            t = plain[r]
+            if live >> r & 1 and t != UNSET and t != K_CLASH and t != K_NONE:
+                regs.append(r)
+                values.append(self.env[r])
+                kinds.append(self.regs[r])
+                left[r] = t
+        self.left[self.pc] = left
+        self.exits.append(Exit(self.pc, self.b.block([]), regs, values, kinds))
+        self.exit = len(self.exits) - 1
+        return self.exits[self.exit]
 
-    def guard(self, failed: Operand) -> None:
-        """Goes on only where it did not fail; else the general form does this instruction and the rest."""
+    def tested(self, name: str, args: list[int]) -> list[int]:
+        """An op whose last result says that it failed. Goes on only where it did not; else the general form does this instruction and
+        the rest."""
+        way = self.way()
+        way.used = True
         if self.guards == self.forced:
-            force = self.runtime("snk_force", [], [I8])[0]
-            failed = self.emit("or", I8, [failed, force], [I8])[0]
+            out = self.op(name, args)
+            self.guard(out.pop())
+            return out
         self.guards += 1
-        way = f"exit{self.pc}{self.version}"
-        if way not in self.exits:
-            live = self.live_at[self.pc]
-            regs: Types = {}
-            for r in range(self.f.nregs):
-                if live[r] and self.plain[self.pc].get(r, CLASH) not in [CLASH, T_NONE]:
-                    regs[r] = self.plain[self.pc][r]
-            self.exits[way] = (self.pc, regs, self.held_types, dict(self.held))
-            self.left[self.pc] = regs
-        on = f"kept{self.guards}"
-        targets = [Target(way, []), Target(on, [])]
-        self.into.insts.append(Inst("brif", None, [failed], targets=targets, line=self.line))
-        self.start(on, [])
+        return self.op(name, args, way.block)
 
-    def tried(self, name: str, args: list[Operand], t: Type) -> Operand:
+    def guard(self, failed: int) -> None:
+        way = self.way()
+        way.used = True
+        if self.guards == self.forced:
+            failed = self.core("or", [failed, self.runtime("snk_force", [], [], [T_I8])])
+        self.guards += 1
+        _, on = self.b.branch(failed, way.block, [], -1, [])
+        self.b.enter([on] if on >= 0 else [], [], 0)
+
+    def tried(self, name: str, args: list[int]) -> int:
         """An op of ints with one result; the guarded form has only its usual case."""
-        home, _, word = name.rpartition("::")
-        if not self.guarded:
-            return self.op(name, args, [t], [])[0]
-        out, failed = self.op(f"{home}::try_{word}", args, [t, I8], [])
-        self.guard(failed)
-        return out
+        if self.guarded:
+            home, _, word = name.rpartition("::")
+            return self.tested(f"{home}::try_{word}", args)[0]
+        return self.op(name, args)[0]
 
-    def checked(self, name: str, args: list[Operand], t: Type) -> Operand:
+    def checked(self, name: str, args: list[int]) -> int:
         """One that may raise."""
         if self.guarded:
-            return self.tried(name, args, t)
-        out, raised = self.op(name, args, [t, I8], [])
-        self.leave_if(raised)
-        return out
+            return self.tried(name, args)
+        return self.op(name, args, self.raised)[0]
 
     def leave(self) -> None:
         """The blocks behind the guards."""
-        for way in self.exits:
-            pc, regs, types, held = self.exits[way]
-            self.start(way, [])
-            args = [self.convert(held[r], types[r], regs[r]) for r in regs]
-            got = [self.fresh(t) for t in self.fn.results]
-            self.into.insts.append(Inst("call", None, args, list(got), callee=f"{self.f.name}${pc}"))
-            back: list[Operand] = []
-            for g in got:
-                back.append(g)
-            self.into.insts.append(Inst("ret", None, back))
+        reached = [False] * len(self.b.insts)
+        for to in self.b.to:
+            if to >= 0:
+                reached[to] = True
+        for x in self.exits:
+            if not reached[x.block]:
+                continue
+            self.b.start(x.block)
+            plain = self.left[x.pc]
+            args: list[int] = []
+            for i in range(len(x.regs)):
+                if x.values[i] < 0 or x.kinds[i] == UNSET:
+                    raise Refused(f"register {x.regs[i]} is read and holds nothing")
+                args.append(self.convert(x.values[i], x.kinds[i], plain[x.regs[i]]))
+            got = self.called(f"{self.f.name}${x.pc}", args, [self.k.mir[plain[r]] for r in x.regs], self.results(self.f))
+            self.b.give(got)
 
-    def read(self, r: int, want: Type) -> Operand:
-        have = self.env.get(r)
-        if have is None or r not in self.regs or self.regs[r] == CLASH or type_of(have) != want:
+    def called(self, name: str, args: list[int], types: list[int], results: list[int]) -> list[int]:
+        """A call of a function of the program."""
+        core = [t if self.named else self.kit.core[t] for t in types]
+        gives = [t if self.named else self.kit.core[t] for t in results]
+        # (as a word: a function's arguments have one set of types, but where it is left there is one for each pc)
+        s = self.k.shapes.get(name, -1)
+        if s < 0 or self.kit.all[s].args != core or self.kit.all[s].results != gives:
+            s = self.kit.call(name, core, gives, self.kit.nothing)
+            self.k.shapes[name] = s
+        r = self.b.add(s, args)
+        return [r + i for i in range(len(results))]
+
+    def read(self, r: int, want: int) -> int:
+        have = self.env[r]
+        if have < 0 or self.regs[r] == UNSET or self.regs[r] == K_CLASH or self.k.mir[self.regs[r]] != want:
             raise Refused(f"register {r} is read as another type than it was written")
         return have
 
-    def small(self, n: int) -> Operand:
+    def small(self, n: int) -> int:
         """An int's word."""
         if not -(1 << 62) <= n < 1 << 62:
             raise Refused("a constant that is a large int")
-        return self.emit("reinterpret", self.int, [IntConst(I64, 2 * n)], [self.int])[0]
+        x = self.b.number(T_I64, 2 * n)
+        return self.core("reinterpret int", [x]) if self.named else x
 
-    def zero(self, t: Type) -> Operand:
-        if t == F64:
-            return FloatConst(F64, 0.0)
-        if t == self.int:
+    def zero(self, t: int) -> int:
+        if t == T_F64:
+            return self.b.constant(FLOAT, T_F64, 0)
+        if t == self.k.int:
             return self.small(0)
-        if t == self.any:
-            return self.emit("reinterpret", t, [IntConst(I64, 0)], [t])[0]
-        return IntConst(t, 0)
+        if t == self.k.any:
+            x = self.b.number(T_I64, 0)
+            return self.core("reinterpret any", [x]) if self.named else x
+        return self.b.number(t if self.named else self.kit.core[t], 0)
 
-    def results(self, f: Func) -> list[Type]:
-        t = self.typed(f.result)
-        return [I8] if t == T_NONE else [self.mir(t), I8]
+    def results(self, f: Func) -> list[int]:
+        t = self.k.at(f.result)
+        return [T_I8] if t == K_NONE else [self.mir(t), T_I8]
 
-    def edge(self, to: int) -> Target:
+    def edge(self, to: int) -> tuple[int, int, list[int]]:
+        """Where a way out goes: the block (-1: there is none yet), the version, and what its parameters get."""
         before, self.regs = self.regs, self.regs_after
-        want = self.wanted(to, self.regs_after)
+        want = self.wanted(to, self.regs)
         have = self.before[to]
-        k = have.index(want) if want in have else len(have) - 1
-        args: list[Operand] = []
-        for r in self.passed(to, k):
-            args.append(self.value(r, have[k][r]))
+        k = len(have) - 1
+        for i in range(len(have)):
+            if have[i] == want:
+                k = i
+                break
+        args: list[int] = []
+        there = have[k]
+        for r in range(len(there)):
+            if there[r] != UNSET and there[r] != K_NONE:
+                args.append(self.value(r, there[r]))
         self.regs = before
-        return Target(self.label(to, k), args)
+        return self.made[to][k], k, args
 
-    def label(self, to: int, k: int) -> str:
-        return f"b{to}_{k}" if k else f"b{to}"
+    def note(self, to: int, k: int, e: int) -> None:
+        """An edge to a block that is not there yet."""
+        if e >= 0 and self.made[to][k] < 0:
+            self.ways[to][k].append(e)
 
-    def passed(self, to: int, k: int) -> list[int]:
-        """The registers a block has parameters for: `params` finds out later which of them it needs."""
-        have = self.before[to][k]
-        return [r for r in have if have[r] != T_NONE]
+    def go(self, to: int) -> None:
+        block, k, args = self.edge(to)
+        self.note(to, k, self.b.go(block, args))
 
-    def compared(self, which: int, x: Operand, y: Operand, floats: bool) -> Operand:
+    def branch(self, c: int, yes: int, no: int) -> None:
+        """To one of two blocks of the bytecode."""
+        a, i, some = self.edge(yes)
+        b, j, others = self.edge(no)
+        e, f = self.b.branch(c, a, some, b, others)
+        self.note(yes, i, e)
+        self.note(no, j, f)
+
+    def compared(self, which: int, x: int, y: int, floats: bool) -> int:
         """`x op y`, op by its place in CONDITIONS."""
-        name = CONDITIONS[which]
         if floats:
-            return self.emit("fcmp", F64, [x, y], [I8], name)[0]
-        if name in ["gt", "le"]:
+            return self.core(FLOAT_CONDITIONS[which], [x, y])
+        if which == 4 or which == 3:  # gt, le
             x, y = y, x
-        c = self.tried("py::int::eq" if which < 2 else "py::int::lt", [x, y], I8)
-        if name in ["ne", "le", "ge"]:
-            return self.emit("icmp", I8, [c, IntConst(I8, 0)], [I8], "eq")[0]
+        c = self.tried("py::int::eq" if which < 2 else "py::int::lt", [x, y])
+        if which == 1 or which == 3 or which == 5:
+            return self.core("not", [c, self.b.number(T_I8, 0)])
         return c
 
-    def branch(self, c: Operand, yes: Target, no: Target) -> None:
-        self.into.insts.append(Inst("brif", None, [c], targets=[yes, no], line=self.line))
-
-    def item(self, xs: Operand, i: Operand) -> Operand:
-        return self.checked("py::list::index", [xs, i], I64)
+    def item(self, xs: int, i: int) -> int:
+        return self.checked("py::list::index", [xs, i])
 
     def one(self, pc: int) -> None:
         op, a, b, c = self.parts(pc)
         k = self.f.code[pc] >> 16
         nxt = self.at[pc]
-        out: Operand | None = None
-        if op in [NOP, LOADNIL]:
+        out = -1
+        m = self.b
+        K = self.k
+        if op == NOP or op == LOADNIL:
             pass
         elif op == MOV:
-            out = self.env.get(b)
+            out = self.env[b]
         elif op == LOADK:
-            x = self.image.constants[k]
-            if self.regs_after[a] == T_ANY:
-                out = self.emit("reinterpret", self.any, [IntConst(I64, self.image.raw[k])], [self.any])[0]
-            elif k in self.image.raw and self.guarded and self.wants_any(pc):
-                held, n = self.inside(self.image.raw[k])
-                out = self.small(n) if held == T_INT else FloatConst(F64, bits_float(n, 64))
-            elif isinstance(x, float):
-                out = FloatConst(F64, x)
-            elif isinstance(x, int):
-                out = self.small(x)
+            if self.regs_after[a] == K_ANY:
+                out = m.number(T_I64, self.image.raw[k])
+                out = self.core("reinterpret any", [out]) if self.named else out
+            elif k in self.image.raw:
+                held, n = self.inside(self.image.raw[k]) if self.guarded and self.wants_any(pc) else (K_FLOAT, self.image.raw[k])
+                out = self.small(n) if held == K_INT else m.constant(FLOAT, T_F64, n)
             else:
-                out = self.runtime("snk_constant", [IntConst(I32, k)], [self.ref])[0]
+                x = self.image.constants[k]
+                if isinstance(x, float):
+                    out = m.real(T_F64, x)
+                elif isinstance(x, int):
+                    out = self.small(x)
+                else:
+                    out = self.runtime("snk_constant", [m.number(T_I32, k)], [T_I32], [K.ref])
         elif op == LOADI:
             out = self.small(k - 32768)
         elif op == LOADB:
-            out = IntConst(I8, b)
-        elif op in [ADDI, SUBI, MULI, BAND, BOR, BXOR]:
-            words = {ADDI: "add", SUBI: "sub", MULI: "mul", BAND: "and", BOR: "or", BXOR: "xor"}
-            out = self.tried(f"py::int::{words[op]}", [self.read(b, self.int), self.read(c, self.int)], self.int)
-        elif op in [NEGI, INVI]:  # 0 - x, and -1 - x
-            out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, self.int)], self.int)
-        elif op == FDIVI:
-            out = self.checked("py::int::floordiv", [self.read(b, self.int), self.read(c, self.int)], self.int)
-        elif op == MODI:
-            out = self.checked("py::int::mod", [self.read(b, self.int), self.read(c, self.int)], self.int)
-        elif op in [ADDF, SUBF, MULF]:
-            out = self.emit(["fadd", "fsub", "fmul"][op - ADDF], F64, [self.read(b, F64), self.read(c, F64)], [F64])[0]
+            out = m.number(T_I8, b)
+        elif ADDI <= op <= BXOR and op != POWI:
+            name = "py::int::" + INT_WORDS[op]
+            args = [self.read(b, K.int), self.read(c, K.int)]
+            out = self.checked(name, args) if op == FDIVI or op == MODI else self.tried(name, args)
+        elif op == NEGI or op == INVI:  # 0 - x, and -1 - x
+            out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, K.int)])
+        elif ADDF <= op <= MULF:
+            out = self.core("fadd" if op == ADDF else "fsub" if op == SUBF else "fmul", [self.read(b, T_F64), self.read(c, T_F64)])
         elif op == DIVF:
-            out = self.checked("py::float::div", [self.read(b, F64), self.read(c, F64)], F64)
+            out = self.checked("py::float::div", [self.read(b, T_F64), self.read(c, T_F64)])
         elif op == NEGF:
-            out = self.emit("fneg", F64, [self.read(b, F64)], [F64])[0]
+            out = self.core("fneg", [self.read(b, T_F64)])
         elif op == I2F:
-            out = self.checked("py::int::to_f64", [self.read(b, self.int)], F64)
+            out = self.checked("py::int::to_f64", [self.read(b, K.int)])
         elif EQI <= op <= GEI:
-            out = self.compared(op - EQI, self.read(b, self.int), self.read(c, self.int), False)
+            out = self.compared(op - EQI, self.read(b, K.int), self.read(c, K.int), False)
         elif EQF <= op <= GEF:
-            out = self.compared(op - EQF, self.read(b, F64), self.read(c, F64), True)
+            out = self.compared(op - EQF, self.read(b, T_F64), self.read(c, T_F64), True)
         elif op == NOT:
-            out = self.emit("icmp", I8, [self.read(b, I8), IntConst(I8, 0)], [I8], "eq")[0]
-        elif op in [JMP, LOOP]:
-            self.into.insts.append(Inst("br", targets=[self.edge(self.jump(pc))], line=self.line))
-        elif op in [JT, JF]:
-            to, on = self.edge(self.jump(pc)), self.edge(nxt)
-            self.branch(self.read(a, I8), to if op == JT else on, on if op == JT else to)
+            out = self.core("not", [self.read(b, T_I8), m.number(T_I8, 0)])
+        elif op == JMP or op == LOOP:
+            self.go(self.jump(pc))
+        elif op == JT or op == JF:
+            test = self.read(a, T_I8)
+            if op == JT:
+                self.branch(test, self.jump(pc), nxt)
+            else:
+                self.branch(test, nxt, self.jump(pc))
         elif JFEQI <= op <= JFGEF:
             floats = op >= JFEQF
-            kind = F64 if floats else self.int
+            kind = T_F64 if floats else K.int
             test = self.compared(op - (JFEQF if floats else JFEQI), self.read(a, kind), self.read(b, kind), floats)
-            self.branch(test, self.edge(nxt), self.edge(self.jump(pc)))
-        elif op in [FORLT, FORGT]:
-            i = self.tried("py::int::add", [self.read(a, self.int), self.read(c, self.int)], self.int)
+            self.branch(test, nxt, self.jump(pc))
+        elif op == FORLT or op == FORGT:
+            i = self.tried("py::int::add", [self.read(a, K.int), self.read(c, K.int)])
+            test = self.compared(2 if op == FORLT else 4, i, self.read(b, K.int), False)
             self.env[a] = i
-            test = self.compared(2 if op == FORLT else 4, i, self.read(b, self.int), False)
-            self.branch(test, self.edge(self.jump(pc)), self.edge(nxt))
+            self.branch(test, self.jump(pc), nxt)
             return
         elif op == CALL:
             callee = self.callee(pc)
-            args: list[Operand] = []
+            args = []
+            types: list[int] = []
             for j in range(b):
-                args.append(self.value(a + j, self.typed(callee.params[j])))
-            types = self.results(callee)
-            got = [self.fresh(t) for t in types]
-            self.into.insts.append(Inst("call", None, args, list(got), callee=callee.name, line=self.line))
+                t = K.at(callee.params[j])
+                args.append(self.value(a + j, t))
+                types.append(K.ref if t == K_NONE else self.mir(t))
+            got = self.called(callee.name, args, types, self.results(callee))
             self.leave_if(got[-1])
-            out = got[0] if len(got) > 1 else None
+            out = got[0] if len(got) > 1 else -1
         elif op == CALLN:
             native = self.native(pc)
             name = "snk_" + self.image.natives[self.f.code[pc + 1]].replace(".", "_").replace("sys:$", "sys_").replace("sys:", "")
             raises = native.effects is None or "raises" in native.effects
-            some: list[Operand] = []
+            args = []
+            types = []
             for j in range(b):
                 held = self.get(a + j)
-                some.append(self.value(a + j, T_ANY if passed(native.params, j) == "a" and held not in [T_INT, T_BOOL] else held))
-            gives = [] if self.regs_after[a] == T_NONE else [self.mir(self.regs_after[a])]
-            found = self.runtime(name, some, gives + ([I8] if raises else []), native.effects)
+                to = K_ANY if passed(native.params, j) == "a" and held != K_INT and held != K_BOOL else held
+                args.append(self.value(a + j, to))
+                types.append(K.ref if to == K_NONE else self.mir(to))
+            nothing = self.regs_after[a] == K_NONE
+            gives = [] if nothing else [self.mir(self.regs_after[a])]
+            out = self.runtime(name, args, types, gives + ([T_I8] if raises else []), native.effects)
             if raises:
-                self.leave_if(found[-1])
-            out = found[0] if gives else None
+                self.leave_if(out + len(gives))
+            out = -1 if nothing else out
         elif op == NEW:
-            out = self.runtime("snk_new", [IntConst(I32, k)], [self.ref])[0]
-        elif op in [GETF, SETF]:
+            out = self.runtime("snk_new", [m.number(T_I32, k)], [T_I32], [K.ref])
+        elif op == GETF or op == SETF:
             ft = self.mir(self.field(b if op == GETF else a, c if op == GETF else b))
-            p = self.emit("reinterpret", PTR, [self.read(b if op == GETF else a, self.ref)], [PTR])[0]
-            at = self.emit("ptradd", PTR, [p, IntConst(I64, HEADER + 8 * (c if op == GETF else b))], [PTR])[0]
-            if ft == I8:  # (the word of 0 or 1)
+            p = self.pointer(self.read(b if op == GETF else a, K.ref))
+            at = self.core("ptradd", [p, m.number(T_I64, HEADER + 8 * (c if op == GETF else b))])
+            if ft == T_I8:  # (the word of 0 or 1)
                 if op == GETF:
-                    out = self.emit("icmp", I64, [self.emit("load", I64, [at], [I64])[0], IntConst(I64, 0)], [I8], "ne")[0]
+                    out = self.core("set", [self.core("load word", [at]), m.number(T_I64, 0)])
                 else:
-                    self.emit("store", I64, [self.emit("select", I64, [self.read(c, I8), IntConst(I64, 2), IntConst(I64, 0)], [I64])[0], at], [])
+                    self.core("store word", [self.core("select", [self.read(c, T_I8), m.number(T_I64, 2), m.number(T_I64, 0)]), at])
             elif op == GETF:
-                out = self.emit("load", ft, [at], [ft])[0]
-            elif ft == F64:
-                self.emit("store", ft, [self.read(c, ft), at], [])
+                out = self.core("load " + self.word_of(ft), [at])
+            elif ft == T_F64:
+                self.core("store float", [self.read(c, ft), at])
             else:  # (the write barrier; an int may be a large one)
-                self.runtime("snk_store_" + ("int" if ft == self.int else "ref"), [at, self.read(c, ft)], [])
+                self.runtime("snk_store_" + ("int" if ft == K.int else "ref"), [at, self.read(c, ft)], [T_PTR, ft], [])
         elif op == NEWLIST:
-            of_kind = self.f.code[pc + 1]
-            out = self.runtime("snk_list_new", [IntConst(I32, of_kind)], [self.ref])[0]
+            out = self.runtime("snk_list_new", [m.number(T_I32, self.f.code[pc + 1])], [T_I32], [K.ref])
             for j in range(c):
-                self.append(out, self.have(b + j))
+                self.append(out, self.have(b + j), self.mir(self.regs[b + j]))
         elif LAPPENDI <= op <= LAPPENDR:
-            self.append(self.read(a, self.ref), self.read(b, [self.int, F64, I8, self.ref][op - LAPPENDI]))
+            t = self.element(op - LAPPENDI)
+            xs = self.read(a, K.ref)
+            self.append(xs, self.read(b, t), t)
         elif LGETI <= op <= LGETR:
-            et = [self.int, F64, I8, self.ref][op - LGETI]
-            xs = self.read(b, self.ref)
-            out = self.op("py::list::get", [xs, self.item(xs, self.read(c, self.int))], [et], [et])[0]
+            xs = self.read(b, K.ref)
+            out = self.op(f"py::list::get<{self.word(op - LGETI)}>", [xs, self.item(xs, self.read(c, K.int))])[0]
         elif LSETI <= op <= LSETR:
-            et = [self.int, F64, I8, self.ref][op - LSETI]
-            xs = self.read(a, self.ref)
-            place = self.item(xs, self.read(b, self.int))
-            if et in [F64, I8]:
-                self.op("py::list::set", [xs, place, self.read(c, et)], [], [et])
+            t = self.element(op - LSETI)
+            xs = self.read(a, K.ref)
+            place = self.item(xs, self.read(b, K.int))
+            if t == T_F64 or t == T_I8:
+                self.op(f"py::list::set<{self.word(op - LSETI)}>", [xs, place, self.read(c, t)])
             else:
-                self.runtime("snk_list_set_" + ("int" if et == self.int else "ref"), [xs, place, self.read(c, et)], [])
+                self.runtime("snk_list_set_" + ("int" if t == K.int else "ref"), [xs, place, self.read(c, t)], [K.ref, T_I64, t], [])
         elif op == LLEN:
-            out = self.op("py::list::len", [self.read(b, self.ref)], [self.int], [])[0]
-        elif op in [DLEN, STRLEN]:
-            out = self.runtime("snk_dict_len" if op == DLEN else "snk_str_len", [self.read(b, self.ref)], [self.int])[0]
+            out = self.op("py::list::len", [self.read(b, K.ref)])[0]
+        elif op == DLEN or op == STRLEN:
+            out = self.runtime("snk_dict_len" if op == DLEN else "snk_str_len", [self.read(b, K.ref)], [K.ref], [K.int])
         elif op == NEWDICT:
-            out = self.runtime("snk_dict_new", [IntConst(I32, b)], [self.ref])[0]
+            out = self.runtime("snk_dict_new", [m.number(T_I32, b)], [T_I32], [K.ref])
         elif op == DSET:
-            self.runtime("snk_dict_set", [self.read(a, self.ref), self.have(b), self.have(c)], [])
+            types = [K.ref, self.held(b), self.held(c)]
+            self.runtime("snk_dict_set", [self.read(a, K.ref), self.have(b), self.have(c)], types, [])
         elif op == DGET:
-            vt = self.mir(self.regs_after[a])
-            found = self.runtime("snk_dict_item", [self.read(b, self.ref), self.have(c)], [vt, I8])
-            self.leave_if(found[1])
-            out = found[0]
-        elif op in [RET, RET0]:
-            t2 = self.typed(self.f.result)
-            back: list[Operand] = []
-            if t2 != T_NONE:
+            out = self.runtime("snk_dict_item", [self.read(b, K.ref), self.have(c)], [K.ref, self.held(c)], [self.mir(self.regs_after[a]), T_I8])
+            self.leave_if(out + 1)
+        elif op == RET or op == RET0:
+            t2 = K.at(self.f.result)
+            back: list[int] = []
+            if t2 != K_NONE:
                 back.append(self.value(a, t2) if op == RET else self.zero(self.mir(t2)))
-            self.into.insts.append(Inst("ret", None, back + [IntConst(I8, 0)], line=self.line))
+            m.give(back + [m.number(T_I8, 0)])
         elif op == BOX:
             out = self.value(b, self.regs_after[a])
         elif op == UNBOX:
-            t, x1 = self.opened(pc, 0, b)
+            t = self.opened(pc, 0, b)
             to2 = self.regs_after[a]
-            if t == T_ANY:
-                if to2 not in [T_INT, T_FLOAT]:
+            if t == K_ANY:
+                if to2 != K_INT and to2 != K_FLOAT:
                     raise Refused("an Any as another type")
-                word = "int" if to2 == T_INT else "float"
-                out, raised = self.op(f"py::any::to_{word}", [x1], [self.mir(to2), I8], [])
-                self.leave_if(raised)
+                out = self.op("py::any::to_int" if to2 == K_INT else "py::any::to_float", [self.env[b]], self.raised)[0]
             elif t == to2:
-                out = x1
+                out = self.env[b]
             else:  # (it raises, or an int is taken for a float: as the general form does it)
-                self.guard(IntConst(I8, 1))
+                self.guard(m.number(T_I8, 1))
                 out = self.zero(self.mir(to2))
         elif op == ANYIS:
-            t, x1 = self.opened(pc, 0, b)
-            if c or self.typed(self.f.code[pc + 1]) != T_FLOAT:
+            t = self.opened(pc, 0, b)
+            if c or K.at(self.f.code[pc + 1]) != K_FLOAT:
                 raise Refused("a test for another type than float")
-            if t == T_ANY:
-                _, no = self.op("py::any::try_float", [x1], [F64, I8], [])
-                out = self.emit("icmp", I8, [no, IntConst(I8, 0)], [I8], "eq")[0]
+            if t == K_ANY:
+                no = self.op("py::any::try_float", [self.env[b]])[1]
+                out = self.core("not", [no, m.number(T_I8, 0)])
             else:
-                out = IntConst(I8, 1 if t == T_FLOAT else 0)
+                out = m.number(T_I8, 1 if t == K_FLOAT else 0)
         elif op == CMPIF:
             w1 = self.f.code[pc + 1]
             if w1 >= 8:
                 raise Refused("a float compared with an int")
+            x1, y1 = self.read(b, K.int), self.read(c, T_F64)
             if self.guarded:
-                out = self.compared(w1, self.number(T_INT, self.read(b, self.int), True), self.read(c, F64), True)
+                out = self.compared(w1, self.number(K_INT, x1, True), y1, True)
             else:
-                out = self.runtime("snk_compare", [IntConst(I32, w1), self.read(b, self.int), self.read(c, F64)], [I8])[0]
+                out = self.runtime("snk_compare", [m.number(T_I32, w1), x1, y1], [T_I32, K.int, T_F64], [T_I8])
         elif op == DYN:
             what = self.f.code[pc + 1] & 255
             if what == D_BUILTIN:
-                out = self.runtime("snk_dyn_builtin", [IntConst(I32, self.f.code[pc + 1] >> 8)], [self.any])[0]
+                out = self.runtime("snk_dyn_builtin", [m.number(T_I32, self.f.code[pc + 1] >> 8)], [T_I32], [K.any])
             else:
-                t, x1 = self.opened(pc, 0, b)
-                if t[0] == im.LIST:
-                    out = self.op("py::list::len", [x1], [self.int], [])[0]
+                t = self.opened(pc, 0, b)
+                if K.all[t][0] == im.LIST:
+                    out = self.op("py::list::len", [self.env[b]])[0]
                 else:
-                    out, raised = self.runtime("snk_dyn_len", [self.convert(x1, t, T_ANY)], [self.int, I8])
-                    self.leave_if(raised)
+                    out = self.runtime("snk_dyn_len", [self.convert(self.env[b], t, K_ANY)], [K.any], [K.int, T_I8])
+                    self.leave_if(out + 1)
         elif op == DYN2:
             out = self.two(pc, b, c)
         elif op == RAISE:
-            self.runtime("snk_raise", [self.value(a, OBJECT)], [])
-            self.into.insts.append(Inst("br", targets=[Target("raised", [])], line=self.line))
+            self.runtime("snk_raise", [self.value(a, K_OBJECT)], [K.ref], [])
+            m.go(self.raised, [])
         elif op == NEWEXC:
-            said: list[Operand] = [self.value(b, self.get(b))] if c else []
-            out = self.runtime("snk_new_exception", [IntConst(I32, self.f.code[pc + 1]), *said], [self.ref])[0]
+            args = [m.number(T_I32, self.f.code[pc + 1])]
+            types = [T_I32]
+            if c:
+                args.append(self.value(b, self.get(b)))
+                types.append(self.held(b))
+            out = self.runtime("snk_new_exception", args, types, [K.ref])
         elif op == ABSF:
-            out = self.emit("fabs", F64, [self.read(b, F64)], [F64])[0]
+            out = self.core("fabs", [self.read(b, T_F64)])
         elif op == IS:
-            out = self.emit("icmp", PTR, [self.address(b), self.address(c)], [I8], "eq")[0]
+            out = self.core("same", [self.address(b), self.address(c)])
         elif op == GETG:
-            out = self.runtime("snk_get_global", [IntConst(I32, k)], [self.mir(self.regs_after[a])], ["reads(globals)"])[0]
+            out = self.runtime("snk_get_global", [m.number(T_I32, k)], [T_I32], [self.mir(self.regs_after[a])], ["reads(globals)"])
         elif op == SETG:
-            self.runtime("snk_set_global", [IntConst(I32, k), self.value(a, self.get(a))], [], ["writes(globals)"])
+            self.runtime("snk_set_global", [m.number(T_I32, k), self.value(a, self.get(a))], [T_I32, self.held(a)], [], ["writes(globals)"])
         elif op in PLAIN:
             word2, told = PLAIN[op]
-            taken = [self.value(r, self.get(r)) for r in self.reads(pc)]
+            args = []
+            types = []
+            for r in self.reads(pc):
+                args.append(self.value(r, self.get(r)))
+                types.append(self.held(r))
             if told:
-                taken.append(IntConst(I32, self.f.code[pc + 1] if told == "word" else c))
-            nothing = self.writes(pc) < 0 or self.regs_after[a] == T_NONE
-            back2 = self.runtime(f"snk_{word2}", taken, [I8] if nothing else [self.mir(self.regs_after[a]), I8])
-            self.leave_if(back2[-1])
-            out = None if nothing else back2[0]
+                args.append(m.number(T_I32, self.f.code[pc + 1] if told == "word" else c))
+                types.append(T_I32)
+            nothing = not WRITES[op] or self.regs_after[a] == K_NONE
+            gives = [T_I8] if nothing else [self.mir(self.regs_after[a]), T_I8]
+            out = self.runtime("snk_" + word2, args, types, gives)
+            self.leave_if(out + len(gives) - 1)
+            out = -1 if nothing else out
         else:
             raise Refused(f"the instruction {op}")
-        w = self.writes(pc)
-        if w >= 0:
-            if out is None:
-                self.env.pop(w, None)
-            else:
-                self.env[w] = out
+        if WRITES[op]:
+            self.env[a] = out
 
-    def append(self, xs: Operand, x: Operand) -> None:
-        t = type_of(x)
-        kind = "int" if t == self.int else "float" if t == F64 else "bool" if t == I8 else "ref"
-        self.runtime(f"snk_list_append_{kind}", [xs, x], [])
+    def held(self, r: int) -> int:
+        """MIR's type of what register r holds."""
+        t = self.get(r)
+        return self.k.ref if t == K_NONE else self.mir(t)
 
-    def translate(self) -> Function:
+    def word(self, which: int) -> str:
+        """Of a list's items."""
+        return "int" if which == 0 else "float" if which == 1 else "bool" if which == 2 else "ref"
+
+    def element(self, which: int) -> int:
+        return self.k.int if which == 0 else T_F64 if which == 1 else T_I8 if which == 2 else self.k.ref
+
+    def append(self, xs: int, x: int, t: int) -> None:
+        kind = "int" if t == self.k.int else "float" if t == T_F64 else "bool" if t == T_I8 else "ref"
+        self.runtime("snk_list_append_" + kind, [xs, x], [self.k.ref, t], [])
+
+    def translate(self) -> Flat:
+        """In the named form's shape, where that is wanted; else core MIR, with the ops' bodies in place."""
         if self.f.handlers:
             raise Refused("a function with handlers")
+        k = self.k
         if self.whole:
             for i in range(len(self.f.params)):
-                self.regs[i] = self.typed(self.f.params[i])
-        first = dict(self.regs)
+                self.regs[i] = k.at(self.f.params[i])
+        first = list(self.regs)
         self.decode()
         self.flow.at, self.flow.starts = self.at, self.starts
         self.liveness()
@@ -929,58 +1114,100 @@ class Front(Code):
             self.guarded = False
             self.types()
             self.guarded = True
-            self.regs = dict(first)
+            self.regs = list(first)
         self.types()
-        fn = self.fn
-        fn.results = self.results(self.f)
-        self.start("entry", [])
-        for r in first:
-            p = Value(f"r{r}", self.mir(first[r]))
-            fn.params.append(p)
-            self.env[r] = p
-        if self.guarded:  # (a loop then asks no more whether its bound is small)
-            self.regs, self.held, self.held_types = dict(first), dict(self.env), dict(first)
-            for p in fn.params:
-                if p.type == self.int and self.live_at[0][int(p.name[1:])]:
-                    asked: list[Operand] = [p]
-                    self.guard(self.op("py::int::large", asked, [I8], [])[0])
-        self.regs_after = dict(first)
-        self.into.insts.append(Inst("br", targets=[self.edge(self.entry)]))
-        for s, k in [(s, k) for s in self.starts if s in self.before for k in range(len(self.before[s]))]:
-            self.regs = dict(self.before[s][k])
-            self.version = f"_{s}_{k}"
-            self.env = {}
-            params: list[Value] = []
-            for r in self.passed(s, k):
-                p = Value(f"r{r}_{self.label(s, k)}", self.mir(self.regs[r]))
-                params.append(p)
+        m = self.b
+        m.start(m.block([]))
+        self.raised = m.block([])
+        for r in self.starts:
+            self.made[r] = [-1] * len(self.before[r])
+            self.ways[r] = [[] for _ in self.before[r]]
+        m.results = [t if self.named else self.kit.core[t] for t in self.results(self.f)]
+        for r in range(len(first)):
+            if first[r] != UNSET:
+                t = self.mir(first[r])
+                p = m.fresh(t if self.named else self.kit.core[t])
+                m.params.append(p)
                 self.env[r] = p
-            self.start(self.label(s, k), params)
-            pcs = self.block(s)
-            for pc in pcs:
-                self.line = [n for at, n in self.f.lines if at <= pc][-1] if self.f.lines else 0
-                was = dict(self.regs)
-                self.step(pc)
-                self.regs_after, self.regs = self.regs, was
-                self.pc, self.held, self.held_types = pc, dict(self.env), dict(was)
-                self.one(pc)
-                self.regs = self.regs_after
-            if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in LEAVES:
-                self.into.insts.append(Inst("br", targets=[self.edge(self.at[pcs[-1]])], line=self.line))
+        if self.guarded:  # (a loop then asks no more whether its bound is small)
+            self.regs = list(first)
+            for r in range(len(first)):
+                if first[r] != UNSET and self.mir(first[r]) == k.int and self.live[0] >> r & 1:
+                    self.tested("py::int::large", [self.env[r]])
+        self.regs = self.regs_after = list(first)
+        self.go(self.entry)
+        lines = self.f.lines
+        line = -1
+        for s in self.starts:
+            for v in range(len(self.before[s])):
+                if not self.enter(s, v):
+                    continue
+                pcs = self.block(s)
+                for pc in pcs:
+                    line = 0 if pc == s else line
+                    while line + 1 < len(lines) and lines[line + 1][0] <= pc:
+                        line += 1
+                    m.at = lines[line][1] if lines else 0
+                    was = list(self.regs)
+                    self.step(pc)
+                    self.regs_after, self.regs = self.regs, was
+                    self.pc, self.exit = pc, -1
+                    self.one(pc)
+                    self.regs = self.regs_after
+                if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in LEAVES:
+                    self.go(self.at[pcs[-1]])
         self.leave()
-        self.start("raised", [])
-        t = self.typed(self.f.result)
-        zeros: list[Operand] = [] if t == T_NONE else [self.zero(self.mir(t))]
-        self.into.insts.append(Inst("ret", None, zeros + [IntConst(I8, 1)]))
-        drop_unreached(fn)
-        reduce_params(fn)
-        return fn
+        m.at = 0
+        if self.raised in m.to:
+            m.start(self.raised)
+            t = k.at(self.f.result)
+            zeros = [] if t == K_NONE else [self.zero(self.mir(t))]
+            m.give(zeros + [m.number(T_I8, 1)])
+        m.graph()
+        reduce_params(m)
+        return m
+
+    def enter(self, s: int, v: int) -> bool:
+        """Begins version v of the block at s: what the registers hold. False: nothing leads there."""
+        m = self.b
+        self.regs = list(self.before[s][v])
+        taken = [r for r in range(len(self.regs)) if self.regs[r] != UNSET and self.regs[r] != K_NONE]
+        types = [self.mir(self.regs[r]) for r in taken]
+        if not self.named:
+            types = [self.kit.core[t] for t in types]
+        ways = self.ways[s][v]
+        for r in range(len(self.env)):
+            self.env[r] = -1
+        if self.headed[s]:  # (ways from further down are not known yet)
+            values = [m.fresh(t) for t in types]
+            b = m.block(values)
+            for e in ways:
+                m.to[e] = b
+            m.start(b)
+            self.made[s][v] = b
+        else:
+            if not ways:
+                return False
+            values = m.enter(ways, types, len(types))
+            self.made[s][v] = m.here
+        for i in range(len(taken)):
+            self.env[taken[i]] = values[i]
+        return True
 
 
-def translate(image: Image, table: Table, names: list[str], guarded: bool = False, forced: tuple[str, int] = ("", -1), alone: bool = False, seen: dict[str, dict[int, list[str]]] | None = None, record: bool = False) -> Module:
+def translate_flat(kinds: Kinds, name: str, guarded: bool, seen: dict[str, dict[int, list[str]]]) -> Flat:
+    """One function as core MIR; what it calls and leaves to is named by its calls."""
+    front = Front(kinds, kinds.image.functions[name], guarded, -1, False)
+    if name in seen:
+        front.seen = seen[name]
+    return front.translate()
+
+
+def translate(image: Image, table: Table, names: list[str], guarded: bool = False, forced: tuple[str, int] = ("", -1), alone: bool = False, seen: dict[str, dict[int, list[str]]] | None = None, record: bool = False, direct: bool = False) -> Module:
     """These functions and those they call, as one module; guarded ones with the general forms they leave to.
     `alone`: what they call and leave to is only declared. `record`: the general form tells `snk_record` of the Anys
-    it works on; what that saw is `seen`, by the function."""
+    it works on; what that saw is `seen`, by the function. `direct`: not the ops, but what a JIT makes of them, improved."""
+    kinds = Kinds(image, table)
     module = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
     todo = list(names)
     declared: dict[str, Function] = {}
@@ -990,32 +1217,42 @@ def translate(image: Image, table: Table, names: list[str], guarded: bool = Fals
         if name in done:
             continue
         done[name] = True
-        front = Front(image, table, image.functions[name], guarded, -1)
-        front.declared = declared
+        front = Front(kinds, image.functions[name], guarded, -1, not direct)
         if seen is not None and name in seen:
             front.seen = seen[name]
         if record:
-            front.recording = list(image.functions).index(name)
+            front.recording = kinds.functions[name]
         if forced[0] == name:
             front.forced = forced[1]
         made = [front.translate()]
-        if alone:
-            for b in made[0].blocks:
-                for inst in b.insts:
-                    if inst.op == "call" and not inst.callee.startswith("snk_") and inst.callee != name:
-                        params = [Value(f"p{i}", type_of(inst.args[i])) for i in range(len(inst.args))]
-                        results = [r.type for r in inst.results]
-                        declared[inst.callee] = Function(inst.callee, params, results, [], "import")
         for pc in front.left if not alone else {}:
-            rest = Front(image, table, image.functions[name], False, pc)
-            rest.regs = front.left[pc]
-            rest.declared = declared
+            rest = Front(kinds, image.functions[name], False, pc, not direct)
+            rest.regs = list(front.left[pc])
             made.append(rest.translate())
-        module.functions += made
-        for fn in made:
-            for b in fn.blocks:
-                for inst in b.insts:
-                    if inst.callee in image.functions and not alone:
-                        todo.append(inst.callee)
+        for f in made:
+            if direct:
+                improve(f)
+            for used in f.uses:
+                declared[used] = f.uses[used]
+            for b in f.order:
+                for n in f.insts[b]:
+                    sh = kinds.kit.all[f.shape[n]]
+                    if f.shape[n] in kinds.kit.declared:
+                        d = kinds.kit.declared[f.shape[n]]
+                        declared[d.name] = d
+                    elif sh.kind == shapes.CALL and sh.inst.callee != name:
+                        if alone:
+                            params = [Value(f"p{i}", kinds.kit.types[sh.args[i]]) for i in range(len(sh.args))]
+                            declared[sh.inst.callee] = Function(sh.inst.callee, params, [kinds.kit.types[t] for t in sh.results], [], "import")
+                        elif sh.inst.callee in image.functions:
+                            todo.append(sh.inst.callee)
+            fn = unflatten(f)
+            fn.linkage = "export"
+            module.functions.append(fn)
+    if direct:
+        module.structs = list(kinds.kit.structs.values())
+        for d in declared.values():
+            d.params = [Value(p.name, core_type(p.type)) for p in d.params]
+            d.results = [core_type(t) for t in d.results]
     module.functions = list(declared.values()) + module.functions
     return module

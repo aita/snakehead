@@ -60,6 +60,21 @@ def settle(f: Flat, ways: list[list[int]]) -> None:
             f.given[e] = [given[k] for k in kept]
 
 
+def skip_empty(f: Flat) -> None:
+    """An edge to a block that only goes on goes there at once (one with parameters stays: something else may read them)."""
+    for b in f.order:
+        for e in f.out(b):
+            to = f.to[e]
+            left = len(f.order)  # (they may go round)
+            while left and len(f.insts[to]) == 1 and not f.takes[to] and f.shape[f.insts[to][0]] == f.shapes.br:
+                on = f.edges[f.insts[to][0]]
+                left -= 1
+                f.to[e] = f.to[on]
+                f.given[e] = list(f.given[on])
+                to = f.to[e]
+    f.graph()
+
+
 def join_blocks(f: Flat) -> None:
     """A block that one `br` alone goes to is the rest of the block with the `br`."""
     ways = [0] * len(f.insts)

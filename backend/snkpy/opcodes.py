@@ -24,7 +24,6 @@ ONE_MORE = [
     REPR, TRUTH, NEWEXC, ISINST, ECHO, BOX, ANYIS, DYN, DYN2, QDYN, DYNTO, JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF,
     JFLTF, JFLEF, JFGTF, JFGEF, FORLT, FORGT,
 ]  # fmt: skip
-JUMPS = [JMP, JT, JF, LOOP]
 LEAVES = [RET, RET0, RAISE, RERAISE, HALT]
 LENGTHS = [1] * 256
 for op in ONE_MORE:
@@ -38,32 +37,38 @@ class Code:
     def __init__(self, func: Func, entry: int = 0) -> None:
         self.f = func
         self.entry = max(entry, 0)
-        self.at: dict[int, int] = {}  # by pc: the next instruction's
+        self.at: list[int] = []  # by pc: the next instruction's; -1: none begins there
         self.starts: list[int] = []
+        self.is_start: list[bool] = []
 
     def parts(self, pc: int) -> tuple[int, int, int, int]:
         w = self.f.code[pc]
         return w & 255, w >> 8 & 255, w >> 16 & 255, w >> 24
 
     def decode(self) -> None:
-        pc = 0
-        while pc < len(self.f.code):
-            self.at[pc] = pc + LENGTHS[self.f.code[pc] & 255]
-            pc = self.at[pc]
-        starts: dict[int, bool] = {self.entry: True}
+        code = self.f.code
+        n = len(code)
+        self.at = [-1] * n
+        self.is_start = [False] * (n + 1)
+        self.is_start[self.entry] = True
         for h in self.f.handlers:
-            starts[h.target] = True
-        for pc in self.at:
+            self.is_start[h.target] = True
+        pc = 0
+        while pc < n:
+            nxt = pc + LENGTHS[code[pc] & 255]
+            self.at[pc] = nxt
             to = self.jump(pc)
             if to >= 0:
-                starts[to] = True
-                starts[self.at[pc]] = True
-        self.starts = sorted([s for s in starts if s < len(self.f.code)])
+                self.is_start[to] = True
+                self.is_start[nxt] = True
+            pc = nxt
+        self.starts = [s for s in range(n) if self.is_start[s]]
 
     def jump(self, pc: int) -> int:
-        op = self.f.code[pc] & 255
-        if op in JUMPS:
-            return pc + 1 + (self.f.code[pc] >> 16) - 32768
+        w = self.f.code[pc]
+        op = w & 255
+        if JMP <= op <= LOOP:
+            return pc + 1 + (w >> 16) - 32768
         if JFEQI <= op <= FORGT:
             w = self.f.code[pc + 1]
             return pc + 2 + (w - (1 << 32) if w >> 31 else w)
@@ -75,9 +80,9 @@ class Code:
         if op in LEAVES:
             return []
         to = self.jump(pc)
-        if op in [JMP, LOOP]:
+        if op == JMP or op == LOOP:
             return [to]
-        return [self.at[pc]] + ([to] if to >= 0 else [])
+        return [self.at[pc], to] if to >= 0 else [self.at[pc]]
 
     def block(self, start: int) -> list[int]:
         """The instructions of a block."""
@@ -85,6 +90,7 @@ class Code:
         pc = start
         while True:
             out.append(pc)
-            if self.jump(pc) >= 0 or self.f.code[pc] & 255 in LEAVES or self.at[pc] in self.starts:
+            nxt = self.at[pc]
+            if self.jump(pc) >= 0 or self.f.code[pc] & 255 in LEAVES or nxt < len(self.is_start) and self.is_start[nxt]:
                 return out
-            pc = self.at[pc]
+            pc = nxt
