@@ -247,7 +247,7 @@ void snk_h_top()
     //          churn(400)
     //          print(seen())
     list<str> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC();
         comp.append(py::format("x", k_2), py::Asked{comp_own_1});
     }

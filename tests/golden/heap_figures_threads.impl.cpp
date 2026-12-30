@@ -98,7 +98,7 @@ void work(Int n)
     // L32: OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <=
     //         h.longest_pause_us)
     bool comp_2 = true;
-    const bool mine_own_1 = mine.unshared();
+    py::ListNote mine_own_1 = mine.look();
     for (Node* m : mine.each_asked(mine_own_1)) {  SNK_KEEP(m); SNK_GC_POLL(32);
         Int item_1{};
         SNK_REQUIRE(py::load(m->xs).item(1, item_1), 32);

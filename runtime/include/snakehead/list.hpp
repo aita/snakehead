@@ -481,7 +481,7 @@ public:
                 return there;
             }
 #endif
-        const Locked hold(o_);
+        const LockedElement hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]]
@@ -609,6 +609,101 @@ public:
     // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
     // program without threads, and unchecked_asked's index is proven in range.
     bool unshared() const { return !detail::shared_now(o_); }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // What a loop notes of a list before it: that no other thread reaches it, or else where its elements are, and how many, with the
+    // stamp that says whether that still holds (detail::Stamp; docs/design/threads-gc.md section 15). A read then looks at the
+    // stamp, the element and the stamp. The first look comes before the block is touched, which may be gone after a safe
+    // point if the list has another; the second says that the element is of one moment.
+    using Seen = ListNote;
+    static constexpr bool notes = detail::one_word<typename Slot::type>;
+    Seen look() const
+    {
+        if constexpr (notes)
+            return detail::shared_now(o_) ? look_shared() : Seen{true};
+        else
+            return Seen{unshared()};
+    }
+    // (an empty one while somebody changes the list: every read then goes the long way, and looks again)
+    SNAKEHEAD_INLINE Seen look_shared() const
+    {
+        const detail::Stamp before = detail::stamp_of(o_->lock_word, std::memory_order_acquire);
+        const detail::LockWord word = detail::word_in(before);
+        if ((word & detail::lock_state) != detail::lock_free && !detail::lent_to_me(word)) [[unlikely]]
+            return {};
+        const Seen now{false, before, o_->items.data_now(), static_cast<std::int64_t>(o_->items.size_now())};
+        if (detail::stamp_of(o_->lock_word, std::memory_order_acquire) != before) [[unlikely]]
+            return {};
+        return now;
+    }
+    SNAKEHEAD_INLINE bool read_seen(const Seen& seen, std::int64_t at, typename Slot::type& out) const
+    {
+        if (static_cast<std::uint64_t>(at) >= static_cast<std::uint64_t>(seen.size)
+            || detail::stamp_of(o_->lock_word, std::memory_order_acquire) != seen.stamp) [[unlikely]]
+            return false;
+        out = detail::load_word_after(static_cast<const typename Slot::type*>(seen.data)[at]);
+        return detail::stamp_of(o_->lock_word, std::memory_order_relaxed) == seen.stamp;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool item_asked(Seen& seen, I index, T& out) const
+        requires(notes)
+    {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return false;
+        // (as of any list, first: one that is shared shows no elements there)
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]]
+            return item_seen(seen, at, out);
+        out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        return true;
+    }
+    SNAKEHEAD_INLINE bool item_seen(Seen& seen, std::int64_t at, T& out) const
+    {
+        typename Slot::type slot;
+        if (read_seen(seen, at, slot)) {
+            out = Slot::get(slot);
+            return true;
+        }
+        const bool there = item_read(at, out);
+        seen = itself().look_again();
+        return there;
+    }
+    SNAKEHEAD_NOINLINE Seen look_again() const { return look_shared(); }
+    SNAKEHEAD_INLINE bool item_proven(Seen& seen, std::int64_t at, T& out) const
+        requires(notes) { return seen.unshared ? item_proven(true, at, out) : item_seen(seen, at, out); }
+    template <class I>
+    SNAKEHEAD_INLINE T at_asked(Seen& seen, I index) const
+        requires(notes)
+    {
+        T out = unfilled<T>();
+        (void)item_asked(seen, index, out);
+        return out;
+    }
+    SNAKEHEAD_INLINE T unchecked_asked(Seen& seen, std::int64_t i) const
+        requires(notes)
+    {
+        if (seen.unshared)
+            return unchecked_asked(true, i);
+        T out = unfilled<T>();
+        (void)item_seen(seen, i, out);
+        return out;
+    }
+    SNAKEHEAD_INLINE Int size_asked(Seen& seen) const
+        requires(notes)
+    {
+        if (const std::size_t n = o_->items.shown_size(); n != 0) [[likely]]
+            return Int::of_size(n);
+        if (detail::stamp_of(o_->lock_word, std::memory_order_acquire) != seen.stamp) [[unlikely]] {
+            const Int n = size_read();
+            seen = itself().look_again();
+            return n;
+        }
+        return Int::of_size(static_cast<std::size_t>(seen.size));
+    }
+#else
+    ListNote look() const { return ListNote{unshared()}; }
+#endif
     template <class I>
     SNAKEHEAD_INLINE T at_asked(bool unshared, I index) const
     {
@@ -1413,6 +1508,8 @@ public:
     // Iteration as CPython does it: by index, rereading the length each step, so
     // appending inside the loop is safe.
     class iterator {
+        struct Empty {};
+
     public:
         iterator() = default;  // a generator's field, set before it is used
         iterator(ListObject<T>* o, std::size_t i, [[maybe_unused]] bool unshared = false) : o_(o), i_(i)
@@ -1439,11 +1536,15 @@ public:
             // (shared, or at its end)
             if (!o_->type.may_be_shared())
                 return false;
-            if constexpr (detail::one_word<typename Slot::type>) {
-                std::int64_t n;
-                const Read r = list(o_, detail::Adopt{}).template read_once<true>(o_->lock_word, static_cast<std::int64_t>(i_), n, at_);
-                if (r != Read::not_now) [[likely]]
-                    return filled_ = r == Read::found;
+            if constexpr (notes) {
+                typename Slot::type slot;
+                if (list(o_, detail::Adopt{}).read_seen(seen_, static_cast<std::int64_t>(i_), slot)) [[likely]] {
+                    ::new (static_cast<void*>(at_)) typename Slot::type(slot);
+                    return filled_ = true;
+                }
+                const bool there = next_apart();
+                seen_ = list(o_, detail::Adopt{}).look_again();
+                return there;
             }
             return next_apart();
         }
@@ -1484,6 +1585,7 @@ public:
         std::size_t i_ = 0;
         bool filled_ = false;     // at_ holds an element: from the test to the step
         bool unshared_ = false;   // (asked before the loop: each_asked)
+        [[no_unique_address]] std::conditional_t<notes, Seen, Empty> seen_;   // of a shared list, from its first step on
         alignas(typename Slot::type) unsigned char at_[sizeof(typename Slot::type)] = {};
 #else
         T operator*() const { return Slot::get(o_->items[i_]); }

@@ -1553,8 +1553,8 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     auto& [literals, groups] = held;  SNK_CHECK(566);
     // L567: t = _Template([_encoded(repl, x) for x in literals], groups)
     list<AnyStr> comp;  SNK_KEEP(comp);
-    const bool literals_own_1 = literals.unshared();
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote literals_own_1 = literals.look();
+    py::ListNote comp_own_1 = comp.look();
     for (str x : literals.each_asked(literals_own_1)) {  SNK_KEEP(x);
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(567);
         comp.append(_encoded_1, py::Asked{comp_own_1});

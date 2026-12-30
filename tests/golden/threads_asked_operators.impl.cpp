@@ -532,7 +532,7 @@ Int dict_in_a_list()
     list<Int> xs = list<Int>::filled(8, 0);  SNK_KEEP(xs); SNK_GC();
     list<dict<str, list<Int>>> ds = py::load_global(threads_asked_operators::NESTED);  SNK_KEEP(ds);
     Int bad = 0;  SNK_KEEP(bad);
-    const bool ds_own_1 = ds.unshared();
+    py::ListNote ds_own_1 = ds.look();
     // L121: for i in range(N):
     //           if i == 1000:
     //               ds[0] |= {"k": xs}

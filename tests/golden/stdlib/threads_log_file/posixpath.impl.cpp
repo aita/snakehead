@@ -174,7 +174,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     list<str> parts;  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
-    const bool parts_own_1 = parts.unshared();
+    py::ListNote parts_own_1 = parts.look();
     while (i < py::small(n)) {
         if (name.code_unchecked(i.value()) != U'$') {
             parts.append(name.unchecked(i.value()), py::Asked{parts_own_1});
@@ -225,7 +225,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name}));
             SNK_KEEP(root);
     list<str> kept;  SNK_KEEP(kept);
-    const bool kept_own_1 = kept.unshared();
+    py::ListNote kept_own_1 = kept.look();
     // L193: for part in name.split("/"):
     //           if not part or part == ".":
     //               continue

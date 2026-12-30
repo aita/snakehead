@@ -101,8 +101,8 @@ void take(list<Int> xs, list<Int> got)
     SNK_DEF("take", 38, void);
 
     list<Int> mine;
-    const bool mine_own_1 = mine.unshared();
-    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs, got, mine);
+    py::ListNote mine_own_1 = mine.look();
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, got, mine);
     while (true) {  SNK_GC();
         bool breaking = false;  SNK_POLL(40);
         SNK_TRY {
@@ -169,7 +169,7 @@ void read(Cell* c, list<str> bad)
 {
     SNK_DEF("read", 58, void);
 
-    const bool bad_own_1 = bad.unshared();
+    py::ListNote bad_own_1 = bad.look();
     // L59: for _ in range(ROUNDS * 3):
     //          v = c.value
     //          if isinstance(v, str):
@@ -307,7 +307,7 @@ void spin(list<bool> flag, list<Int> out_)
     SNK_DEF("spin", 78, void);
 
     Int n = 0;
-    const bool flag_own_1 = flag.unshared();  SNK_ROOTS(flag, out_, n);
+    py::ListNote flag_own_1 = flag.look();  SNK_ROOTS(flag, out_, n);
     // L80: while not flag[0]:   # (no allocation, no call: the loop's own check lets the collector
     //         stop it)
     //          n += 1
@@ -327,7 +327,7 @@ Int churn(Int n)
     SNK_DEF("churn", 85, Int);
 
     list<list<Int>> keep;
-    const bool keep_own_1 = keep.unshared();
+    py::ListNote keep_own_1 = keep.look();
     // L87: for i in range(n):
     //          keep.append([i, i + 1])
     //          if len(keep) > 50:
@@ -365,7 +365,7 @@ Int churn(Int n)
     }
     // L91: return sum(a[0] for a in keep)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool keep_own_2 = keep.unshared();
+    py::ListNote keep_own_2 = keep.look();
     for (list<Int> a : keep.each_asked(keep_own_2)) {  SNK_KEEP(a); SNK_POLL(91);
         Int item_1{};
         SNK_REQUIRE(a.item(0, item_1), 91);

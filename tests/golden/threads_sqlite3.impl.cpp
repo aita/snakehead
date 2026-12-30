@@ -41,7 +41,7 @@ void own(Int seed)
     // L15: con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for
     //         i in range(400)])
     list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 400; i++) {  SNK_GC();
         comp.append(std::pair<Int, str>{py::small(i) * seed, py::format("text ", i)},
                 py::Asked{comp_own_1});

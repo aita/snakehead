@@ -958,9 +958,8 @@ quarter from below of 24 runs taken in turn):
 
 Nothing shared (`+threads`): 0.96 to 1.05, before and after. The same instructions at other addresses move `lcg` and `tiles` by a tenth to a quarter, so their smaller differences say nothing.
 
-**The reads that are left.** What `lcg`, `pool` and the rest of `tiles` pay is section 10's read in place. Tried without a gain that was more than placement: another layout of its branches, one
-test in place of two, and leaving out the question whether one thread is left (faster with a second thread, slower by a fifth without). A loop that keeps a list's word, block and length between two
-safe points might halve it, where the compiler can show that nothing in the loop changes that list's length; not built.
+**The reads** of section 10 were what `lcg` and `pool` still paid. Another layout of their branches, one test in place of two, and leaving out the question whether one thread is left
+gained no more than the placement of the code moves. Section 15 is what did.
 
 **Tested.**
 
@@ -972,3 +971,37 @@ safe points might halve it, where the compiler can show that nothing in the loop
   mistake that the model had no word for then: a thread that was woken in the place of all who sleep for a lock, and took it back from one that had been lent it
   meanwhile, did not say that others still sleep.
 - Not tested: ARM64, whose looser order the model leaves out.
+
+## 15. What a loop notes of a shared list
+
+**The question.** A read in place (section 10) loads the lock's word, the block, the length, the word, the element and the word. In a loop over one list all but the element are the same each time.
+
+**Built, for lists whose elements are one word.** A loop notes the block and the length, with a stamp: the lock's word and its note (section 14), which lie side by side and are read as one
+(`detail::Stamp`, `ListNote`). As long as the stamp is the same nobody changed the list, but for an element, so a read is the stamp, the element, the stamp. The notes are:
+
+- in the iterator of `for x in xs` over a shared list;
+- in the local that a loop asks before it about a list (section 9, `find_asks`), in place of a bool: `xs.look()` for `xs.unshared()`. A list that no other thread reaches is read as before.
+
+*Why it holds.*
+
+- *Another thread's change* takes the lock, so the word changes, before the first of what it writes can be seen (section 10).
+- *This thread's own change* leaves the word as it is where the lock is lent to it, or where one thread is left. Then the operation adds one to the count: in the note of a lent lock, in the word
+  otherwise. So the compiler has nothing to prove of what a loop calls. The store of an element, `xs[i] = v`, adds none in these two cases, as it moves nothing.
+- *A block that is gone.* A safe point may let a sweep free a block that the list had. The stamp is therefore looked at before the element too: if it is the same, the list has the block still, and keeps it
+  until the thread's next safe point. The note is no root.
+- *A read that finds another stamp* goes the way of section 10, or takes the lock, and the loop notes anew.
+
+**Measured** as in section 14 (all data shared; before is with section 14):
+
+| | lcg | entities | tiles | pool |
+|---|---|---|---|---|
+| `+alive`, before | 1.74 | 1.18 | 2.58 | 1.70 |
+| `+alive` | 1.33 | 1.17 | 2.46 | 1.54 |
+| `+held`, before | 1.41 | 1.17 | 2.17 | 1.69 |
+| `+held` | 1.33 | 1.17 | 2.17 | 1.51 |
+
+With nothing shared the times are the same. `tiles` gains little: five of its seven reads for each tile are of lists in fields, or in a method that the loop calls, where no local has a note.
+
+**Tested:** `tests/cases/threads_noted.py` changes a list under a loop that reads it: by a call, through another name, by another thread, alone and beside others, and with collections in between. Without either
+count of this thread's own changes it fails, and without the first look at the stamp. Without the second it does not: a slot is written once in an operation, so what is read too early is there at its end;
+the look stays, as for every read of section 10.

@@ -79,7 +79,7 @@ void main()
     // L30: print(b.held.n, sum(o.n for o in own))
     std::int64_t snk_u = py::load(py::load(b->held)->n);  SNK_DROP(b);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool own_own_1 = own.unshared();
+    py::ListNote own_own_1 = own.look();
     for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);
         sum_of_comp += py::load(o->n);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }

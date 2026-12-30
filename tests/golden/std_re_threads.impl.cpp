@@ -89,7 +89,7 @@ void main()
     SNK_DEF("main", 21, void);
 
     list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void(Int, list<str>)>) function, (list<str>) item_1, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,

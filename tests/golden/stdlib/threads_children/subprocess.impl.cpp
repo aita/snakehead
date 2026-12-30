@@ -2432,7 +2432,7 @@ Any _argument(std::variant<list<str>, str> cmd)
         return py::box(*std::get_if<1>(&cmd));
     }
     list<Any> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     {
         auto held = *std::get_if<0>(&cmd);  SNK_KEEP(held);
         for (str word : held) {  SNK_KEEP(word);

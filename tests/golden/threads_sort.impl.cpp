@@ -103,7 +103,7 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
 
     Int wrong = 0;
     list<str> made;
-    const bool made_own_1 = made.unshared();
+    py::ListNote made_own_1 = made.look();
     // L28: for i in range(rounds):
     //          for x in xs.copy():
     //              if x.word != f"w{x.n}":
@@ -186,7 +186,7 @@ Int churn(Int rounds)
     SNK_DEF("churn", 43, Int);
 
     list<list<Int>> kept;
-    const bool kept_own_1 = kept.unshared();
+    py::ListNote kept_own_1 = kept.look();
     // L45: for i in range(rounds):
     //          kept.append([i, i + 1])
     //          if len(kept) > 50:
@@ -408,7 +408,7 @@ void main()
     SNK_REQUIRE(last.item(-1, item_4), 80);
     str snk_u_2 = py::load(item_4->word);  SNK_KEEP(snk_u_2);
     bool comp_5 = true;
-    const bool last_own_1 = last.unshared();
+    py::ListNote last_own_1 = last.look();
     for (Item* x_2 : last.each_asked(last_own_1)) {  SNK_KEEP(x_2); SNK_GC_POLL(80);
         str tmp_2 = py::load(x_2->word);  SNK_KEEP(tmp_2);
         str value_2 = py::format("w", py::load(x_2->n));  SNK_CHECK(80);

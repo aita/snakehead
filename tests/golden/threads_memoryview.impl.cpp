@@ -202,13 +202,13 @@ void main()
     }
             SNK_DROP(t, threads);
     list<bytes> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1 = comp_4.unshared();
+    py::ListNote comp_own_1 = comp_4.look();
     for (std::int64_t k_4 = 0; k_4 < 4; ) {  SNK_GC_POLL(34);
         const std::int64_t k_end_1_4 = py::range_block_end(k_4, 4, 1);
         for (; k_4 < k_end_1_4; k_4++) {  SNK_GC();
             // L34: [bytes((i * (k + 1) + 2) & 255 for i in range(n)) for k in range(4)]
             list<Int> comp_5;  SNK_KEEP(comp_5);
-            const bool comp_own_1_2 = comp_5.unshared();
+            py::ListNote comp_own_1_2 = comp_5.look();
             for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(34);
                 const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();

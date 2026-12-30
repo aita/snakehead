@@ -325,7 +325,7 @@ void main()
     Int snk_u = py::len(lines);  SNK_KEEP(snk_u);
     list<str> tmp_2 = py::sorted(lines, false);  SNK_KEEP(tmp_2); SNK_DROP(lines); SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t w_3 = 0; w_3 < 4; ) {  SNK_GC_POLL(75);
         const std::int64_t w_end_1_2 = py::range_block_end(w_3, 4, 1);
         for (; w_3 < w_end_1_2; w_3++) {  SNK_GC();
@@ -367,7 +367,7 @@ void main()
     // L78: print(len(data), [data.count(bytes([w])) for w in range(4)])
     Int snk_u_2 = py::len(data);  SNK_KEEP(snk_u_2);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_2 = comp_3.unshared();
+    py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t w_4 = 0; w_4 < 4; w_4++) {  SNK_GC();
         bytes tmp_6 = bytes::of_ints(list<Int>{w_4});  SNK_KEEP(tmp_6); SNK_CHECK(78);
         comp_3.append(data.count(tmp_6), py::Asked{comp_own_1_2});  SNK_DROP(tmp_6);
@@ -449,8 +449,8 @@ void main()
     }
     // L101: print([o.total for o in own], sorted(os.listdir(ROOT)))
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    const bool own_own_1 = own.unshared();
-    const bool comp_own_1_3 = comp_5.unshared();
+    py::ListNote own_own_1 = own.look();
+    py::ListNote comp_own_1_3 = comp_5.look();
     for (Own* o_2 : own.each_asked(own_own_1)) {  SNK_KEEP(o_2); SNK_GC_POLL(101);
         comp_5.append(py::load(o_2->total), py::Asked{comp_own_1_3});
     }

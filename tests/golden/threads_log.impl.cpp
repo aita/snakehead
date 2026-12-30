@@ -152,7 +152,7 @@ void apart(Int k, list<Int> out_)
     //         cap.records]) else -1)
     bool comp = true;
     list<bool> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     {
         auto held_2 = py::load(cap->records);  SNK_KEEP(held_2);
         for (::snk::_snakehead_log::Record* r : held_2) {  SNK_KEEP(r); SNK_GC_POLL(29);
@@ -273,7 +273,7 @@ void main()
     Int snk_u_1 = py::len(kept);  SNK_KEEP(snk_u_1);
     bool comp_2 = true;
     list<bool> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1 = comp_3.unshared();
+    py::ListNote comp_own_1 = comp_3.look();
     {
         auto held = py::load(lines->lines);  SNK_KEEP(held);
         for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(48);
@@ -293,7 +293,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             list<str> comp_4;  SNK_KEEP(comp_4);
-            const bool comp_own_1_2 = comp_4.unshared();
+            py::ListNote comp_own_1_2 = comp_4.look();
             {
                 auto held_2 = py::load(lines->lines);  SNK_KEEP(held_2);
                 for (str s_2 : held_2) {  SNK_KEEP(s_2); SNK_GC_POLL(51);
@@ -307,10 +307,10 @@ void main()
             //         enumerate(order)]), all(['"thread":' in s for s in order]))
             Int snk_u_2 = py::len(order);  SNK_KEEP(snk_u_2);
             bool comp_5 = true;
-            const bool order_own_1 = order.unshared();
+            py::ListNote order_own_1 = order.look();
             list<bool> comp_6;  SNK_KEEP(comp_6);
             std::int64_t count52_77 = 0;
-            const bool comp_own_1_3 = comp_6.unshared();
+            py::ListNote comp_own_1_3 = comp_6.look();
             for (str counted52_77 : order.each_asked(order_own_1)) {
                         SNK_KEEP(counted52_77); SNK_GC_POLL(52);
                 auto held_3 = std::pair<Int, str>{count52_77, counted52_77};  SNK_KEEP(held_3);
@@ -328,9 +328,9 @@ void main()
             }
                     SNK_DROP(comp_6);
             bool comp_7 = true;
-            const bool order_own_2 = order.unshared();
+            py::ListNote order_own_2 = order.look();
             list<bool> comp_8;  SNK_KEEP(comp_8);
-            const bool comp_own_1_4 = comp_8.unshared();
+            py::ListNote comp_own_1_4 = comp_8.look();
             for (str s_4 : order.each_asked(order_own_2)) {  SNK_KEEP(s_4); SNK_GC_POLL(52);
                 comp_8.append(s_4.contains("\"thread\":"), py::Asked{comp_own_1_4});
             }
@@ -348,7 +348,7 @@ void main()
             SNK_DROP(lines);
     // L53: print(len({r.thread for r in kept}), threading.get_ident() in {r.thread for r in kept})
     set<Int> comp_9;  SNK_KEEP(comp_9);
-    const bool kept_own_1 = kept.unshared();
+    py::ListNote kept_own_1 = kept.look();
     for (::snk::_snakehead_log::Record* r : kept.each_asked(kept_own_1)) {
                 SNK_KEEP(r); SNK_GC_POLL(53);
         comp_9.add(py::load(r->thread));
@@ -356,7 +356,7 @@ void main()
     Int snk_u_3 = py::len(comp_9);  SNK_KEEP(snk_u_3); SNK_DROP(comp_9);
     Int snk_u_4 = py::threading::get_ident();  SNK_KEEP(snk_u_4); SNK_GC();
     set<Int> comp_10;  SNK_KEEP(comp_10);
-    const bool kept_own_2 = kept.unshared();
+    py::ListNote kept_own_2 = kept.look();
     for (::snk::_snakehead_log::Record* r_2 : kept.each_asked(kept_own_2)) {
                 SNK_KEEP(r_2); SNK_GC_POLL(53);
         comp_10.add(py::load(r_2->thread));

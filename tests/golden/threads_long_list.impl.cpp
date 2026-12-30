@@ -97,7 +97,7 @@ void moves(Int k)
             } else if (op == 4) {
                 py::load_global(threads_long_list::MIDDLE).reverse();
             } else {
-                const bool held_own_1 = held.unshared();
+                py::ListNote held_own_1 = held.look();
                 for (Node* x : held.each_asked(held_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(54);
                     threads_long_list::whole(x);  SNK_CHECK(55);
                 }
@@ -151,7 +151,7 @@ void slices(Int k)
             threads_long_list::churn(py::small(i));  SNK_CHECK(70);
             // L71: total += sum([whole(x) for x in cut])
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-            const bool cut_own_1 = cut.unshared();
+            py::ListNote cut_own_1 = cut.look();
             for (Node* x_2 : cut.each_asked(cut_own_1)) {  SNK_KEEP(x_2); SNK_GC_POLL(71);
                 Int whole_1 = threads_long_list::whole(x_2);  SNK_CHECK(71);
                 sum_of_comp = py::own::add<1>(sum_of_comp, whole_1);  SNK_KEEP(sum_of_comp);
@@ -253,7 +253,7 @@ void slices(Int k)
             }
         }
     }
-    const bool mine_own_1 = mine.unshared();
+    py::ListNote mine_own_1 = mine.look();
     for (Node* x : mine.each_asked(mine_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(98);
         // L99: total += whole(x)
         Int whole_6 = threads_long_list::whole(x);  SNK_CHECK(99);
@@ -404,7 +404,7 @@ void main()
     // L118: print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
     Int snk_u = py::len(py::load_global(threads_long_list::MIDDLE));  SNK_KEEP(snk_u);
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    const bool comp_own_1 = comp_5.unshared();
+    py::ListNote comp_own_1 = comp_5.look();
     {
         auto held = py::load_global(threads_long_list::MIDDLE);  SNK_KEEP(held);
         for (Node* x : held) {  SNK_KEEP(x); SNK_GC_POLL(118);
@@ -425,7 +425,7 @@ void main()
     Int item_1{};
     SNK_REQUIRE(py::load_global(threads_long_list::TOTAL).item(0, item_1), 119);  SNK_KEEP(item_1);
     list<Int> comp_7;  SNK_KEEP(comp_7);
-    const bool comp_own_1_2 = comp_7.unshared();
+    py::ListNote comp_own_1_2 = comp_7.look();
     {
         auto held_2 = py::load_global(threads_long_list::OWN);  SNK_KEEP(held_2);
         for (list<Node*> x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(119);

@@ -459,7 +459,7 @@ void snk_h_top()
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
     list<Any> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4000; i++) {  SNK_GC();
 
         comp.append(py::box(py::to_str(Int(i))), py::Asked{comp_own_1});  SNK_CHECK(68);
@@ -470,7 +470,7 @@ void snk_h_top()
             SNK_CHECK(68);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (std::int64_t i_2 = 0; i_2 < 2000; i_2++) {  SNK_GC();
         comp_2.append(py::box(py::to_str(Int(i_2))), py::Asked{comp_own_1_2});  SNK_CHECK(69);
     }

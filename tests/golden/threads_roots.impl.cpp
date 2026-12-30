@@ -165,7 +165,7 @@ Int total(list<Node*> xs)
     SNK_DEF("total", 31, Int);
 
     Int t = 0;
-    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs, t, (Node*) x);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, t, (Node*) x);
     for (Node* x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(33);
         t = py::own::add<1>(t, py::load(x->v));  SNK_KEEP(t);
     }

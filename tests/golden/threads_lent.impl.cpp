@@ -314,7 +314,7 @@ void look(Table* t, Int rounds)
             // L52: if any(x < 0 or x > 3 for x in copy):
             //          WRONG.append("an element")
             bool comp = false;
-            const bool copy_own_2 = copy.unshared();
+            py::ListNote copy_own_2 = copy.look();
             for (Int x : copy.each_asked(copy_own_2)) {  SNK_KEEP(x); SNK_POLL(52);
                 if (x < 0 || x > 3) {
                     comp = true;
@@ -353,7 +353,7 @@ void look(Table* t, Int rounds)
                 // L52: if any(x < 0 or x > 3 for x in copy):
                 //          WRONG.append("an element")
                 bool comp = false;
-                const bool copy_own_1 = copy.unshared();
+                py::ListNote copy_own_1 = copy.look();
                 for (Int x : copy.each_asked(copy_own_1)) {  SNK_KEEP(x); SNK_POLL(52);
                     if (x < 0 || x > 3) {
                         comp = true;
@@ -417,7 +417,7 @@ void alone(Int me, Int rounds)
                     SNK_REQUIRE(lists.item(py::own::mod<1>(me + py::small(who), Int(3)), item_1),
                             64);
                     list<Int> xs = item_1;  SNK_KEEP(xs);
-                    const bool xs_own_2 = xs.unshared();
+                    py::ListNote xs_own_2 = xs.look();
                     // L65: for i in range(CHANGES):
                     //          xs.append(i)
                     //          if i % 3 != 0:
@@ -467,7 +467,7 @@ void alone(Int me, Int rounds)
                         SNK_REQUIRE(lists.item(py::own::mod<1>(me + py::small(who), Int(3)),
                                 item_3), 64);
                         list<Int> xs = item_3;  SNK_KEEP(xs);
-                        const bool xs_own_1 = xs.unshared();
+                        py::ListNote xs_own_1 = xs.look();
                         // L65: for i in range(CHANGES):
                         //          xs.append(i)
                         //          if i % 3 != 0:
@@ -605,7 +605,7 @@ void main()
             false));  SNK_CHECK_GC(94);
     // L95: print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     {
         auto held = py::load_global(threads_lent::LISTS);  SNK_KEEP(held);
         for (list<Int> xs : held) {  SNK_KEEP(xs); SNK_GC_POLL(95);
@@ -613,7 +613,7 @@ void main()
         }
     }
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_2 = comp_3.unshared();
+    py::ListNote comp_own_1_2 = comp_3.look();
     {
         auto held_2 = py::load_global(threads_lent::LISTS);  SNK_KEEP(held_2);
         for (list<Int> xs_2 : held_2) {  SNK_KEEP(xs_2); SNK_GC_POLL(95);

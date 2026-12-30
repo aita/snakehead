@@ -56,8 +56,8 @@ str dedent(str text)
 
     list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_DROP(text); SNK_CHECK(350);
     list<str> comp;  SNK_KEEP(comp);
-    const bool lines_own_1 = lines.unshared();
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote lines_own_1 = lines.look();
+    py::ListNote comp_own_1 = comp.look();
     for (str ln : lines.each_asked(lines_own_1)) {  SNK_KEEP(ln);
         if (py::len(ln) != 0 && !ln.isspace_()) {
             comp.append(ln, py::Asked{comp_own_1});
@@ -104,8 +104,8 @@ str dedent(str text)
             SNK_DROP(l1);
     // L361: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool lines_own_2 = lines.unshared();
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote lines_own_2 = lines.look();
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (str ln_2 : lines.each_asked(lines_own_2)) {  SNK_KEEP(ln_2);
         comp_2.append(!ln_2.isspace_() ? ln_2.slice(margin, py::len(ln_2)) : "",
                 py::Asked{comp_own_1_2});

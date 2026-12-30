@@ -37,7 +37,7 @@ void pack(Int seed)
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             // L13: data = bytes([(i * i * seed + turn) % 251 for i in range(3000)]) * 40
             list<Int> comp;  SNK_KEEP(comp);
-            const bool comp_own_1 = comp.unshared();
+            py::ListNote comp_own_1 = comp.look();
             for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
                 comp.append(py::own::mod<1>(
                         py::own::add<1>(py::small(i * i) * seed, py::small(turn)), Int(251)),

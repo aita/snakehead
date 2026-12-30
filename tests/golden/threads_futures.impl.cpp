@@ -38,7 +38,7 @@ list<str> job(Int n)
     SNK_DEF("job", 13, list<str>);
 
     list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     // L14: [f"r{i}" for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -374,7 +374,7 @@ void main()
         // L100: print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in
         //         range(41)])
         list<Int> comp_5;  SNK_KEEP(comp_5);
-        const bool comp_own_1 = comp_5.unshared();
+        py::ListNote comp_own_1 = comp_5.look();
         for (std::int64_t i = 0; i < 41; i++) {  SNK_GC();
             comp_5.append(py::small(py::mod64(i * 37, 41)), py::Asked{comp_own_1});
         }

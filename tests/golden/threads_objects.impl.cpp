@@ -327,8 +327,8 @@ void main()
         }
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool ws_own_1 = ws.unshared();
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote ws_own_1 = ws.look();
+    py::ListNote comp_own_1 = comp_2.look();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(120);
         comp_2.append(py::len(py::load(w_2->seen)), py::Asked{comp_own_1});
     }

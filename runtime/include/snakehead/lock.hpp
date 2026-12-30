@@ -23,6 +23,17 @@ struct Asked {
     bool unshared = false;
 };
 
+// What a loop notes of a list before it (list<T>::look()): that no other thread reaches it, or else where its elements are, and how many,
+// with the stamp that says whether that still holds (detail::Stamp; docs/design/threads-gc.md section 15). It is no root: the list
+// keeps its block, and a note that no longer holds is not followed.
+struct ListNote {
+    bool unshared = false;
+    std::uint64_t stamp = ~std::uint64_t{0};
+    const void* data = nullptr;
+    std::int64_t size = 0;
+    operator bool() const { return unshared; }
+};
+
 #if defined(SNAKEHEAD_THREADS)
 inline constexpr bool atomic_operations = true;
 
@@ -155,7 +166,8 @@ SNAKEHEAD_INLINE void leave_lent(HeldLock& h) noexcept
 // Handle::share(): so inside no operation that found it true).
 void others_come() noexcept;   // threads.cpp: a host's threads may be there from now on
 bool others_came() noexcept;
-SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
+// (`changes`: the operation may change the object, more than an element of a list: what a loop noted of the object, Stamp, holds no more)
+SNAKEHEAD_INLINE void lock_take(HeldLock& h, bool changes = true) noexcept
 {
     if (use_lent(h))   // (in no list: what a fatal error lets go of the thread's LockOwner says)
         return;
@@ -165,6 +177,8 @@ SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
         if ((h.b->load(std::memory_order_relaxed) & lock_state) == lock_lent) [[unlikely]]
             unlend_alone(*h.b);
 #endif
+        if (changes)
+            h.b->store(h.b->load(std::memory_order_relaxed) + lock_count, std::memory_order_relaxed);   // (free, as nobody else is there)
         h.b = nullptr;   // (nothing to let go)
         return;
     }
@@ -177,6 +191,8 @@ SNAKEHEAD_INLINE void lock_drop(HeldLock& h, LockWord counted = lock_count) noex
 {
 #if defined(SNAKEHEAD_LENDS_LOCKS)
     if (h.in != nullptr) {
+        if (counted != 0)   // (its word stays as it is: said in the count that the note keeps)
+            lock_note(*h.b).store(lock_note(*h.b).load(std::memory_order_relaxed) + note_returns + 1, std::memory_order_relaxed);
         leave_lent(h);
         return;
     }
@@ -236,6 +252,23 @@ SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
     FailedReads& f = failed_reads;
     if (f.of == b && --f.failed <= 0) [[unlikely]]
         f = {};
+}
+// The word of a container's lock and its note, in one look: as long as they are the same, nobody changed the container but for an
+// element of a list, this thread neither. (What another did changes the word, and what this one did while it was lent the lock or
+// was alone the note or the word.) So a loop may note where a list's elements are and how many (list::Seen), and look at the
+// stamp alone at each read.
+using Stamp = std::uint64_t;
+inline constexpr Stamp no_stamp = ~Stamp{0};
+SNAKEHEAD_INLINE Stamp stamp_of(const std::atomic<LockWord>& b, std::memory_order order) noexcept
+{
+    return reinterpret_cast<const std::atomic<Stamp>&>(b).load(order);
+}
+SNAKEHEAD_INLINE LockWord word_in(Stamp s) noexcept
+{
+    if constexpr (std::endian::native == std::endian::little)
+        return static_cast<LockWord>(s);
+    else
+        return static_cast<LockWord>(s >> 32);
 }
 // Before a fatal error's jump to the host entry: no Locked that it leaves is destroyed.
 inline void drop_held_locks() noexcept
@@ -356,7 +389,7 @@ public:
     SNAKEHEAD_INLINE explicit LockedRead(const T* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : detail::lock_of(p), nullptr, detail::is_container<T>}
     {
         if (held_.b != nullptr) [[unlikely]]
-            detail::lock_take(held_);
+            detail::lock_take(held_, false);
     }
     SNAKEHEAD_INLINE ~LockedRead()
     {
@@ -371,6 +404,27 @@ private:
 };
 
 #endif
+// The same, for the store of one element: what a loop noted of the list (list::Seen) holds on, where this thread is the only one to
+// have a note that the store could be hidden from.
+class LockedElement {
+public:
+    template <class T>
+    SNAKEHEAD_INLINE explicit LockedElement(const T* p) noexcept : held_{detail::lock_of(p), nullptr, detail::is_container<T>}
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_take(held_, false);
+    }
+    SNAKEHEAD_INLINE ~LockedElement()
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_drop(held_, held_.in != nullptr ? 0 : detail::lock_count);
+    }
+    LockedElement(const LockedElement&) = delete;
+    LockedElement& operator=(const LockedElement&) = delete;
+
+private:
+    detail::HeldLock held_;
+};
 // The locks of two objects, in address order; one when they are the same object.
 class LockedPair {
 public:
@@ -452,6 +506,7 @@ public:
 };
 using LockedWrite = Locked;
 using LockedRead = Locked;
+using LockedElement = Locked;
 using LockedPairWrite = LockedPair;
 #endif
 

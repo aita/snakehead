@@ -131,7 +131,7 @@ double fsum(Iterator<double>* seq)
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        const bool partials_own_1 = partials.unshared();
+        py::ListNote partials_own_1 = partials.look();
         // L624: for j in range(len(partials)):
         //           y = partials[j]
         //           if fabs(x) < fabs(y):
@@ -228,7 +228,7 @@ double fsum(Iterator<double>* seq)
         n -= 1;
         hi = partials.unchecked(n);
         lo = 0.0;
-        const bool partials_own_2 = partials.unshared();
+        py::ListNote partials_own_2 = partials.look();
         while (n > 0) {
             x = hi;
             n -= 1;

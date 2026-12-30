@@ -102,13 +102,13 @@ void write(Int rounds)
 
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
     list<Int> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 60; i++) {  SNK_GC();
         comp.append(py::small(i), py::Asked{comp_own_1});
     }
     list<Int> small = comp;  SNK_KEEP(small); SNK_DROP(comp);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (std::int64_t i_2 = 0; i_2 < 60; ) {  SNK_GC_POLL(72);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 60, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -119,27 +119,27 @@ void write(Int rounds)
     }
     list<str> names = comp_2;  SNK_KEEP(names); SNK_DROP(comp_2);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_3 = comp_3.unshared();
+    py::ListNote comp_own_1_3 = comp_3.look();
     for (std::int64_t i_3 = 0; i_3 < 60; i_3++) {  SNK_GC();
         comp_3.append(py::load_global(threads_reads_dicts::BIG) + py::small(i_3),
                 py::Asked{comp_own_1_3});
     }
     list<Int> big = comp_3;  SNK_KEEP(big); SNK_DROP(comp_3);
     list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1_4 = comp_4.unshared();
+    py::ListNote comp_own_1_4 = comp_4.look();
     for (std::int64_t i_4 = 0; i_4 < 60; i_4++) {  SNK_GC();
         comp_4.append(std::pair<Int, Int>{i_4, i_4 + 1}, py::Asked{comp_own_1_4});
     }
     list<std::pair<Int, Int>> places = comp_4;  SNK_KEEP(places); SNK_DROP(comp_4);
     dict<Int, Int> comp_5;  SNK_KEEP(comp_5);
-    const bool small_own_1 = small.unshared();
+    py::ListNote small_own_1 = small.look();
     const bool comp_own_1_5 = comp_5.unshared();
     for (Int i_5 : small.each_asked(small_own_1)) {  SNK_KEEP(i_5); SNK_GC_POLL(75);
         comp_5.set(i_5, 7 * i_5, py::Asked{comp_own_1_5});
     }
     dict<Int, Int> numbers = comp_5;  SNK_KEEP(numbers); SNK_DROP(comp_5);
     dict<Int, Int> comp_6;  SNK_KEEP(comp_6);
-    const bool big_own_1 = big.unshared();
+    py::ListNote big_own_1 = big.look();
     const bool comp_own_1_6 = comp_6.unshared();
     for (Int b : big.each_asked(big_own_1)) {  SNK_KEEP(b); SNK_GC_POLL(76);
         comp_6.set(b, py::own::add<2>(py::load_global(threads_reads_dicts::BIG), 7 * b),
@@ -147,7 +147,7 @@ void write(Int rounds)
     }
     dict<Int, Int> larger = comp_6;  SNK_KEEP(larger); SNK_DROP(comp_6);
     dict<str, str> comp_7;  SNK_KEEP(comp_7);
-    const bool names_own_1 = names.unshared();
+    py::ListNote names_own_1 = names.look();
     const bool comp_own_1_7 = comp_7.unshared();
     for (str n : names.each_asked(names_own_1)) {  SNK_KEEP(n); SNK_GC_POLL(77);
         comp_7.set(n, py::format(n, ":", n), py::Asked{comp_own_1_7});
@@ -163,7 +163,7 @@ void write(Int rounds)
     }
     dict<str, Node*> nodes = comp_8;  SNK_KEEP(nodes); SNK_DROP(comp_8);
     dict<Int, std::pair<Int, Int>> comp_9;  SNK_KEEP(comp_9);
-    const bool small_own_2 = small.unshared();
+    py::ListNote small_own_2 = small.look();
     const bool comp_own_1_8 = comp_9.unshared();
     for (Int i_7 : small.each_asked(small_own_2)) {  SNK_KEEP(i_7); SNK_GC_POLL(79);
         comp_9.set(i_7, std::pair<Int, Int>{i_7, 3 * i_7}, py::Asked{comp_own_1_8});
@@ -171,7 +171,7 @@ void write(Int rounds)
     dict<Int, std::pair<Int, Int>> pairs = comp_9;  SNK_KEEP(pairs); SNK_DROP(comp_9);
     dict<str, double> comp_10;  SNK_KEEP(comp_10);
     std::int64_t count80_37 = 0;
-    const bool names_own_2 = names.unshared();
+    py::ListNote names_own_2 = names.look();
     const bool comp_own_1_9 = comp_10.unshared();
     for (str counted80_37 : names.each_asked(names_own_2)) {
                 SNK_KEEP(counted80_37); SNK_GC_POLL(80);
@@ -185,7 +185,7 @@ void write(Int rounds)
     }
     dict<str, double> floats = comp_10;  SNK_KEEP(floats); SNK_DROP(comp_10);
     dict<std::pair<Int, Int>, Int> comp_11;  SNK_KEEP(comp_11);
-    const bool places_own_1 = places.unshared();
+    py::ListNote places_own_1 = places.look();
     const bool comp_own_1_10 = comp_11.unshared();
     for (std::pair<Int, Int> p : places.each_asked(places_own_1)) {  SNK_KEEP(p); SNK_GC_POLL(81);
         comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_10});
@@ -250,7 +250,7 @@ void write(Int rounds)
                 }
                 nodes = comp_12;  SNK_KEEP(nodes); SNK_DROP(comp_12);
                 list<str> comp_13;  SNK_KEEP(comp_13);
-                const bool comp_own_2 = comp_13.unshared();
+                py::ListNote comp_own_2 = comp_13.look();
                 for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                     const std::int64_t i_end_2 = py::range_block_end(i_10, 60, 1);
                     for (; i_10 < i_end_2; i_10++) {  SNK_GC();
@@ -300,7 +300,7 @@ void write(Int rounds)
                     }
                     nodes = comp_12;  SNK_KEEP(nodes); SNK_DROP(comp_12);
                     list<str> comp_13;  SNK_KEEP(comp_13);
-                    const bool comp_own_1_11 = comp_13.unshared();
+                    py::ListNote comp_own_1_11 = comp_13.look();
                     for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                         const std::int64_t i_end_1_2 = py::range_block_end(i_10, 60, 1);
                         for (; i_10 < i_end_1_2; i_10++) {  SNK_GC();
@@ -420,7 +420,7 @@ void main()
     SNK_DEF("main", 137, void);
 
     list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) bads, (list<::snk::threading::Thread*>) comp_2,
                     (list<str>) counted139_63, (py::shadow::ErasedWide) held, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1,
@@ -464,7 +464,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(144);
     }
             SNK_DROP(t, ts);
-    const bool bads_own_1 = bads.unshared();
+    py::ListNote bads_own_1 = bads.look();
     for (list<str> bad : bads.each_asked(bads_own_1)) {  SNK_KEEP(bad); SNK_GC_POLL(145);
         py::print(py::len(bad), bad.slice(0, 3));  SNK_CHECK(146);
     }

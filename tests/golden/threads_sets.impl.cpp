@@ -304,7 +304,7 @@ void reads(Shared* s, Int rounds, list<Int> lost)
 {
     SNK_DEF("reads", 58, void);
 
-    const bool lost_own_1 = lost.unshared();
+    py::ListNote lost_own_1 = lost.look();
     // L59: for _ in range(rounds):
     //          both = s.ints | s.updated
     //          some = s.ints & both
@@ -473,7 +473,7 @@ void main()
     }
             SNK_DROP(ts);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_POLL(82);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 3, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -505,7 +505,7 @@ void main()
     list<Int> tmp_2 =
             py::load(s->updated).sorted();  SNK_KEEP(tmp_2); SNK_GC();
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_2 = comp_3.unshared();
+    py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(90);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();

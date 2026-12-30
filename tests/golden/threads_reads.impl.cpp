@@ -86,26 +86,26 @@ void write(Int rounds)
 
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
     list<Int> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.append(py::small(7 * i), py::Asked{comp_own_1});
     }
     list<Int> small = comp;  SNK_KEEP(small); SNK_DROP(comp);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC();
         comp_2.append(py::load_global(threads_reads::BIG) + py::small(7 * i_2),
                 py::Asked{comp_own_1_2});
     }
     list<Int> big = comp_2;  SNK_KEEP(big); SNK_DROP(comp_2);
     list<double> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_3 = comp_3.unshared();
+    py::ListNote comp_own_1_3 = comp_3.look();
     for (std::int64_t i_3 = 0; i_3 < 50; i_3++) {  SNK_GC();
         comp_3.append(static_cast<double>(i_3) + 0.5, py::Asked{comp_own_1_3});
     }
     list<double> floats = comp_3;  SNK_KEEP(floats); SNK_DROP(comp_3);
     list<str> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1_4 = comp_4.unshared();
+    py::ListNote comp_own_1_4 = comp_4.look();
     for (std::int64_t i_4 = 0; i_4 < 50; i_4++) {  SNK_GC();
         comp_4.append(py::format(i_4, ":", i_4), py::Asked{comp_own_1_4});
     }
@@ -119,13 +119,13 @@ void write(Int rounds)
     }
     list<Node*> nodes = comp_5;  SNK_KEEP(nodes); SNK_DROP(comp_5);
     list<std::pair<Int, Int>> comp_6;  SNK_KEEP(comp_6);
-    const bool comp_own_1_5 = comp_6.unshared();
+    py::ListNote comp_own_1_5 = comp_6.look();
     for (std::int64_t i_6 = 0; i_6 < 50; i_6++) {  SNK_GC();
         comp_6.append(std::pair<Int, Int>{i_6, 3 * i_6}, py::Asked{comp_own_1_5});
     }
     list<std::pair<Int, Int>> pairs = comp_6;  SNK_KEEP(pairs); SNK_DROP(comp_6);
     list<list<Int>> comp_7;  SNK_KEEP(comp_7);
-    const bool comp_own_1_6 = comp_7.unshared();
+    py::ListNote comp_own_1_6 = comp_7.look();
     for (std::int64_t i_7 = 0; i_7 < 50; i_7++) {  SNK_GC();
         comp_7.append(list<Int>{i_7, i_7 + 1}, py::Asked{comp_own_1_6});
     }
@@ -193,7 +193,7 @@ void write(Int rounds)
                 }
                 nodes = comp_8;  SNK_KEEP(nodes); SNK_DROP(comp_8);
                 list<Int> comp_9;  SNK_KEEP(comp_9);
-                const bool comp_own_2 = comp_9.unshared();
+                py::ListNote comp_own_2 = comp_9.look();
                 for (std::int64_t i_9 = 0; i_9 < 50; i_9++) {  SNK_GC();
                     comp_9.append(py::own::add<2>(py::load_global(threads_reads::BIG),
                             py::own::mul<2>(Int(7), py::small(i_9) + k_big_1)),
@@ -241,7 +241,7 @@ void write(Int rounds)
                     }
                     nodes = comp_8;  SNK_KEEP(nodes); SNK_DROP(comp_8);
                     list<Int> comp_9;  SNK_KEEP(comp_9);
-                    const bool comp_own_1_7 = comp_9.unshared();
+                    py::ListNote comp_own_1_7 = comp_9.look();
                     for (std::int64_t i_9 = 0; i_9 < 50; i_9++) {  SNK_GC();
                         comp_9.append(py::own::add<2>(py::load_global(threads_reads::BIG),
                                 py::own::mul<2>(Int(7), py::small(i_9) + k)),
@@ -268,7 +268,7 @@ void read(Int seed, list<str> bad)
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
     Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
     Int reads = 0;  SNK_KEEP(reads);
-    const bool bad_own_1 = bad.unshared();
+    py::ListNote bad_own_1 = bad.look();
     while (reads < 200 || !py::load_global(threads_reads::DONE)->is_set()) {  SNK_GC_POLL(112);
         reads = py::own::add<1>(reads, Int(1));  SNK_KEEP(reads);
         Node* n;
@@ -398,7 +398,7 @@ void main()
     SNK_DEF("main", 151, void);
 
     list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) bads, (list<::snk::threading::Thread*>) comp_2,
                     (list<str>) counted153_63, (py::shadow::ErasedWide) held, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1,
@@ -442,7 +442,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(158);
     }
             SNK_DROP(t, ts);
-    const bool bads_own_1 = bads.unshared();
+    py::ListNote bads_own_1 = bads.look();
     for (list<str> bad : bads.each_asked(bads_own_1)) {  SNK_KEEP(bad); SNK_GC_POLL(159);
         py::print(py::len(bad), bad.slice(0, 3));  SNK_CHECK(160);
     }

@@ -211,7 +211,7 @@ void work(Int k)
                                 SNK_CHECK(76);
                         list<Node*> part_display{node_2};  SNK_KEEP(part_display);
                         list<Node*> comp;  SNK_KEEP(comp);
-                        const bool comp_own_1 = comp.unshared();
+                        py::ListNote comp_own_1 = comp.look();
                         list<Node*> listed_1 = threads_first_start::listed(
                                 py::load_global(threads_first_start::EITHER));
                                 SNK_KEEP(listed_1); SNK_CHECK(76);

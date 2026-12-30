@@ -284,8 +284,8 @@ void main()
             SNK_DROP(w);
     // L95: print([(w.name, w.result) for w in ws])
     list<std::pair<str, Int>> comp_4;  SNK_KEEP(comp_4);
-    const bool ws_own_1 = ws.unshared();
-    const bool comp_own_1 = comp_4.unshared();
+    py::ListNote ws_own_1 = ws.look();
+    py::ListNote comp_own_1 = comp_4.look();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(95);
         comp_4.append(std::pair<str, Int>{py::load(w_2->name), py::load(w_2->result)},
                 py::Asked{comp_own_1});

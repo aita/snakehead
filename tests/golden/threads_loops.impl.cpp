@@ -114,7 +114,7 @@ Int churn(Int k)
     SNK_DEF("churn", 45, Int);
 
     list<str> kept;
-    const bool kept_own_1 = kept.unshared();
+    py::ListNote kept_own_1 = kept.look();
     // L47: for i in range(k):
     //          kept.append(f"{i}")
     //          if len(kept) > 20:

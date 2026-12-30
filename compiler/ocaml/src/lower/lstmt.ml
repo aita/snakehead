@@ -237,7 +237,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       List.map (fun (v : var) ->
           let own = fresh fx (v.cname_ ^ "_own") in
           Hashtbl.replace fx.asked (s.id, v.vid) own;
-          C.s (C.Decl ("const bool", own, C.Eq (C.Call (C.Dot (C.Id (var_id v), "unshared"), []))))) vs
+          (* (of a list that others reach: where its elements are, which each read makes sure of) *)
+          let ty, ask = match v.vty with TList _ -> ("snakehead::ListNote", "look") | _ -> ("const bool", "unshared") in
+          C.s (C.Decl (ty, own, C.Eq (C.Call (C.Dot (C.Id (var_id v), ask), []))))) vs
     | _ -> [] in
   decls_before
   @ mark asks

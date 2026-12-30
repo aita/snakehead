@@ -1090,7 +1090,7 @@ bool _charset(list<Int> words, Int ch)
 
     bool ok = true;
     Int i = 0;
-    const bool words_own_1 = words.unshared();
+    py::ListNote words_own_1 = words.look();
             SNK_ROOTS_IN(py::ctx(), words, ch, i, (Int) op, (Int) item_3);
     while (true) {
         // L210: op = words[i]
@@ -1257,7 +1257,7 @@ Int _high_of(list<Int> words, Int fold, bool negated)
     bool some = false;
     bool every = false;
     Int i = 0;
-    const bool words_own_1 = words.unshared();
+    py::ListNote words_own_1 = words.look();
     // L282: while words[i] != FAILURE:
     //           op = words[i]
     //           i += 1
@@ -2092,7 +2092,7 @@ std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int6
             SNK_ROOTS_IN(py::ctx(), st, alts, (Node_*) alt);
     std::int64_t c = ptr < py::load(st->end) ? py::re::load(py::load(st->text), ptr)
             : static_cast<std::int64_t>(-1);  SNK_DROP(st);
-    const bool alts_own_1 = alts.unshared();
+    py::ListNote alts_own_1 = alts.look();
     while (i < n) {
         // L1094: alt = alts[int(i)]
         Node_* item_1 = nullptr;

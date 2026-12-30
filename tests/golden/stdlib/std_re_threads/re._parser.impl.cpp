@@ -70,7 +70,7 @@ void SubPattern::dump(Int level)
             py::print_with(" ", "", value_1 + item_1);  SNK_DROP(item_1, value_1); SNK_CHECK(257);
             if (op == ::snk::re::_constants::IN_) {
                 py::print();
-                const bool names_own_1 = names.unshared();
+                py::ListNote names_own_1 = names.look();
                 // L261: for a in item.get_items():
                 //           print((level + 1) * "  " + names[a.op], _shown(a))
                 list<Item*> get_items_1 = item->get_items();  SNK_KEEP(get_items_1); SNK_CHECK(261);

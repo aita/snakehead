@@ -1864,7 +1864,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     list<str> parts;  SNK_KEEP(parts);
     std::int64_t i = 0;
     std::int64_t n = py::len(name).value();
-    const bool parts_own_1 = parts.unshared();
+    py::ListNote parts_own_1 = parts.look();
     while (i < n) {
         str c = name.unchecked(i);  SNK_KEEP(c);
         std::int64_t end = i + 1;
@@ -1935,7 +1935,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
     auto& [drive, root, tail] = held;
     str prefix = drive + root;  SNK_KEEP(prefix);
     list<str> kept;  SNK_KEEP(kept);
-    const bool kept_own_1 = kept.unshared();
+    py::ListNote kept_own_1 = kept.look();
     // L294: for part in tail.split("\\"):
     //           if not part or part == ".":
     //               continue
@@ -2031,7 +2031,7 @@ void snk_h_top()
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
     list<str> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     {
         auto held = str("123456789¹²³").chars();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
@@ -2040,7 +2040,7 @@ void snk_h_top()
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     {
         auto held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);

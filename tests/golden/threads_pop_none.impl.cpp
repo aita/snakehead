@@ -80,7 +80,7 @@ void main()
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
     list<list<Int>> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu39_28 = 0; ZuZu39_28 < 4; ZuZu39_28++) {  SNK_GC();
         comp.append(list<Int>(), py::Asked{comp_own_1});
     }
@@ -115,7 +115,7 @@ void main()
     //          len(MORE),
     //      )
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool outs_own_1 = outs.unshared();
+    py::ListNote outs_own_1 = outs.look();
     for (list<Int> out_Zu47_12 : outs.each_asked(outs_own_1)) {
                 SNK_KEEP(out_Zu47_12); SNK_POLL(47);
         Int item_1{};
@@ -123,7 +123,7 @@ void main()
         sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    const bool outs_own_2 = outs.unshared();
+    py::ListNote outs_own_2 = outs.look();
     for (list<Int> out_Zu48_12 : outs.each_asked(outs_own_2)) {
                 SNK_KEEP(out_Zu48_12); SNK_POLL(48);
         Int item_2{};

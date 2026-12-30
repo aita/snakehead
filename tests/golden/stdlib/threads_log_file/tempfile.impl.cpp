@@ -1773,7 +1773,7 @@ list<str> _candidate_tempdir_list()
     SNK_LIB_FRAME(list<str>);
 
     list<str> dirlist;
-    const bool dirlist_own_1 = dirlist.unshared();
+    py::ListNote dirlist_own_1 = dirlist.look();
             SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) envname,
                     (Optional<str>) dirname, (str) expanduser_1, (str) expandvars_1);
     {

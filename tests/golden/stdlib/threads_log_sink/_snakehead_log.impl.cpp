@@ -502,7 +502,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     if (redact != none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
         list<str> comp;  SNK_KEEP(comp);
-        const bool comp_own_1 = comp.unshared();
+        py::ListNote comp_own_1 = comp.look();
         {
             auto held_2 = *redact;  SNK_KEEP(held_2);
             for (str k_2 : held_2) {  SNK_KEEP(k_2);
@@ -520,7 +520,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     if (levels != none) {
         // L366: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
         list<str> comp_2;  SNK_KEEP(comp_2);
-        const bool comp_own_1_2 = comp_2.unshared();
+        py::ListNote comp_own_1_2 = comp_2.look();
         {
             auto held_3 = (*levels).items();  SNK_KEEP(held_3);
             for (auto held_4 : held_3) {  SNK_KEEP(held_4);

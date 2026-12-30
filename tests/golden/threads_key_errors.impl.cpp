@@ -258,7 +258,7 @@ void main()
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
     list<list<str>> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu94_28 = 0; ZuZu94_28 < 4; ZuZu94_28++) {  SNK_GC();
         comp.append(list<str>(), py::Asked{comp_own_1});
     }
@@ -318,7 +318,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(101);
     }
             SNK_DROP(t, ts);
-    const bool outs_own_1 = outs.unshared();
+    py::ListNote outs_own_1 = outs.look();
     // L102: for line in outs[0]:
     //           print(line)
     list<str> item_5 = py::unfilled<list<str>>();

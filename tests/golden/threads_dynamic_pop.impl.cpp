@@ -504,7 +504,7 @@ void snk_h_top()
 
     list<Any> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 600; i++) {  SNK_GC();
 
         comp.append(py::mod64(i, 2) != 0 ? py::box(Int(i)) : py::box(py::to_str(Int(i))),

@@ -132,7 +132,7 @@ void main()
     // L33: print(found, len(whole), [whole.count(data) for data in DATA])
     Int snk_u = py::len(whole);  SNK_KEEP(snk_u);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1 = comp_3.unshared();
+    py::ListNote comp_own_1 = comp_3.look();
     {
         auto held = py::load_global(threads_zstd::DATA);  SNK_KEEP(held);
         for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(33);
@@ -155,7 +155,7 @@ void snk_h_top()
 
     list<bytes> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
 
         // L7: [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]

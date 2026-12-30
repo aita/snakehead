@@ -157,7 +157,7 @@ void main()
             SNK_KEEP(whole); SNK_DROP(b); SNK_CHECK_GC(41);
     // L42: print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     {
         auto held = seen.sorted();  SNK_KEEP(held); SNK_GC();
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);

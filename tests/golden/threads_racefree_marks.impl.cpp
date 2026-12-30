@@ -349,7 +349,7 @@ Int change(Store* s, Int i, Int k)
     Int result_1 = py::load(s->call)();  SNK_KEEP(result_1); SNK_DROP(s); SNK_CHECK_GC(134);
     Int total = result_1;  SNK_KEEP(total);
     threads_racefree_marks::churn(6);  SNK_CHECK(135);
-    const bool out_own_1 = out_.unshared();
+    py::ListNote out_own_1 = out_.look();
     for (Node* x : out_.each_asked(out_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(136);
         if (x->whole() != 0) {
             return -1;
@@ -399,7 +399,7 @@ void main()
     SNK_DEF("main", 152, void);
 
     list<list<Int>> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<Int>>) bads, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void(Int, list<Int>)>) function, (list<Int>) item_1, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
@@ -452,7 +452,7 @@ void main()
                     py::line_arg(py::load(s->items)));  SNK_KEEP(snk_u);
             bool comp_3 = true;
             list<bool> comp_4;  SNK_KEEP(comp_4);
-            const bool comp_own_1_2 = comp_4.unshared();
+            py::ListNote comp_own_1_2 = comp_4.look();
             {
                 auto held_2 = py::load(s->items);  SNK_KEEP(held_2);
                 for (Node* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(163);
