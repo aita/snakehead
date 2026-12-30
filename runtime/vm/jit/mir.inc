@@ -15,6 +15,7 @@ extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::siz
 constexpr std::size_t mir_room = std::size_t{1} << 20;
 constexpr std::int64_t mir_fails = 200;   // the guards of a loop's code that may fail before it is given up
 constexpr int mir_learns = 8;             // ... and how often again at once, for what an Any turned out to hold
+constexpr int mir_turns = 8;              // ... and because it is entered with other types than before (a function that is called with several)
 constexpr int mir_tries = 3;              // how often a loop is compiled, each time for what it holds then
 constexpr std::int64_t not_seen = 1;     // (no Any's word)
 #if defined(SNAKEHEAD_GC_MINI)
@@ -113,14 +114,21 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
                 }
         if (loop->known.size() == before) {
             mir.dropped++;
+            const bool entered = loop->last == static_cast<std::int64_t>(loop->pc);
+            // (a second Any of another type at one place: there will be more)
+            for (std::size_t i = 0; i < loop->known.size(); i += 2)
+                if (loop->known[i] == loop->last)
+                    loop->tries++;
             loop->known.clear();
             loop->learns = 0;
-            loop->asked = ++loop->tries >= mir_tries || loop->last < 0;
+            loop->asked = (entered ? ++loop->turned >= mir_turns : ++loop->tries >= mir_tries) || loop->last < 0;
             if (mir.why)
                 snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(loop->fn->name) + " at " + std::to_string(loop->pc) + ": dropped, left at "
                                       + (loop->last < 0 ? std::to_string(-1 - loop->last) + ", which it does not have" : std::to_string(loop->last)));
             loop->left = loop->asked ? INT64_MAX : mir.after;
-            return nullptr;
+            if (loop->asked || !entered)
+                return nullptr;
+            // (with the types it is entered with now)
         }
         loop->learns++;
         mir.learnt++;

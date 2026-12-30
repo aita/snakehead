@@ -64,7 +64,7 @@ struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     bool asked = false;
-    int tries = 0, learns = 0;
+    int tries = 0, learns = 0, turned = 0;
     std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
     std::int64_t seen[16] = {};       // Anys' words that the code met, at the pcs `recorded`

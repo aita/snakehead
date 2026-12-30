@@ -36,7 +36,7 @@ for number in [NOP, MOV, LOADK, LOADI, LOADB, ADDI, SUBI, MULI, FDIVI, MODI, BAN
     ALLOWED[number] = True
 for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR, LOADNIL, IS, GETF, NOTNONE]:
     ALLOWED[number] = True
-for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, SHL, SHR, DIVI, TRUTH, *range(LAPPENDI, LAPPENDR + 1)]:
+for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, SHL, SHR, DIVI, TRUTH, EQT, *range(LAPPENDI, LAPPENDR + 1)]:
     ALLOWED[number] = True
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
@@ -202,6 +202,10 @@ class Unit(Front):
                 raise Refused("whether an object is true that has to be asked")
         elif op == DYN2 and self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT:
             self.regs[a] = K_ANY
+        elif op == EQT:
+            if not self.numbers(self.get(b), self.get(c)) or self.f.code[pc + 1] >> 30 & 1:
+                raise Refused("whether two objects are equal")
+            self.regs[a] = K_BOOL
         elif op == TGET:
             self.regs[a] = self.given(pc)
         else:
@@ -214,8 +218,10 @@ class Unit(Front):
             self.words(b, c)
         if op == DYN and self.f.code[pc + 1] & 255 != D_LEN:
             raise Refused("a dynamic operation")
-        if op == DYN and self.k.all[self.get(b)][0] != im.LIST:
+        if op == DYN and self.k.all[self.get(b)][0] != im.LIST and self.get(b) != K_ANY:
             raise Refused("the length of an Any")
+        if op == DYN:
+            self.regs[a] = K_SMALL
         if op == DYN2 and not (self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT):
             if not self.numbers(self.get(b), self.get(c)) or not D_EQ <= self.dynamic_op(pc) <= D_GE and self.regs[a] == K_ANY:
                 raise Refused("a dynamic operation on what is no number")
@@ -411,6 +417,16 @@ class Unit(Front):
             self.env[a] = self.core("load ref", [self.place(CONSTANT + n)])
         elif op == SHL or op == SHR:
             self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
+        elif op == DYN and self.get(b) == K_ANY:
+            self.env[a] = self.op("py::list::len", [self.words_list(b)])[0]
+        elif op == EQT:
+            which = self.f.code[pc + 1] >> 31  # (not equal)
+            t, u = self.get(b), self.get(c)
+            if t <= K_INT and u <= K_INT:
+                self.env[a] = self.compared(which, self.have(b), self.have(c), False, self.small_ones(b, c))
+            else:
+                x = self.number(t, self.have(b), True)
+                self.env[a] = self.compared(which, x, self.number(u, self.have(c), True), True)
         elif op == DIVI:
             x = self.number(self.get(b), self.read(b, self.k.int), True)
             self.env[a] = self.checked("py::float::div", [x, self.number(self.get(c), self.read(c, self.k.int), True)])
