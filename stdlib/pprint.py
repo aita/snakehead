@@ -143,20 +143,25 @@ def _safe_tuple(t):
     return _safe_key(t[0]), _safe_key(t[1])
 
 
-def _snk_sorted_items(object: Any) -> Any:
-    "The dict's items by their keys, which need no _safe_key where they are strs alone or ints alone"
+def _snk_sorted_keys(object: Any) -> Any:
+    "The dict's keys in their order, where they are strs alone or ints alone, which need no _safe_key; else None"
     keys = list(object)
-    if len(keys) < 2:
-        return object.items()
-    typ = type(keys[0])
-    if typ is str or typ is int:
+    if len(keys) > 1:
+        typ = type(keys[0])
+        if typ is not str and typ is not int:
+            return None
         for k in keys:
             if type(k) is not typ:
-                break
-        else:
-            keys.sort()
-            return [(k, object[k]) for k in keys]
-    return sorted(object.items(), key=_safe_tuple)
+                return None
+        keys.sort()
+    return keys
+
+
+def _snk_sorted_items(object: Any) -> Any:
+    keys = _snk_sorted_keys(object)
+    if keys is None:
+        return sorted(object.items(), key=_safe_tuple)
+    return [(k, object[k]) for k in keys]
 
 
 class PrettyPrinter:
@@ -410,16 +415,6 @@ class PrettyPrinter:
         """
         return self._safe_repr(object, context, maxlevels, level)
 
-    def _snk_item(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
-        "format() of an item, without a call by name where no class overrides it"
-        if self._snk_plain:
-            typ = type(object)
-            if typ is str or typ is int and not self._underscore_numbers:
-                return repr(object), True, False
-            return self._snk_safe_repr(object, context, maxlevels, level)
-        rep, readable, recursive = self.format(object, context, maxlevels, level)
-        return rep, readable, recursive
-
     def _safe_repr(self, object, context, maxlevels, level):
         self._snk_plain = self._snk_unchanged()
         return self._snk_safe_repr(object, context, maxlevels, level)
@@ -428,8 +423,84 @@ class PrettyPrinter:
         "Whether format() is the one here: of no class below this one, and of no value set on the object"
         return type(self) is PrettyPrinter and "format" not in vars(self)
 
+    def _snk_item(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
+        "format() of an item, without a call by name where no class overrides it"
+        if self._snk_plain:
+            return self._snk_safe_repr(object, context, maxlevels, level)
+        rep, readable, recursive = self.format(object, context, maxlevels, level)
+        return rep, readable, recursive
+
+    def _snk_put(self, out: list[str], object: Any, context: Any, path: list[Any], maxlevels: Any, level: int) -> int:
+        """What _snk_safe_repr() gives where no class overrides format(), into the one list that is joined at the end: 1 where it is not
+        readable, 2 where it is recursive too. path: the ids of the containers around, which `context` has not"""
+        typ = type(object)
+        if typ is str:
+            out.append(repr(object))
+            return 0
+        if typ is int:
+            out.append(f"{object:_d}" if self._underscore_numbers else repr(object))
+            return 0
+        if typ is dict:
+            if not object:
+                out.append("{}")
+                return 0
+        elif typ is list or typ is tuple:
+            if not object:
+                out.append("[]" if typ is list else "()")
+                return 0
+        else:
+            rep: Any = repr(object)
+            out.append(rep)
+            return 0 if rep != '' and not rep.startswith('<') else 1
+        objid = id(object)
+        inside = objid in path or bool(context) and objid in context
+        if maxlevels and level >= maxlevels:
+            out.append("{...}" if typ is dict else "[...]" if typ is list else "(...,)" if len(object) == 1 else "(...)")
+            return 3 if inside else 1
+        if inside:
+            out.append(_recursion(object))
+            return 3
+        path.append(objid)
+        flags = 0
+        level += 1
+        first = True
+        if typ is dict:
+            out.append("{")
+            keys = _snk_sorted_keys(object) if self._sort_dicts else None
+            if keys is not None:
+                for k in keys:
+                    if not first:
+                        out.append(", ")
+                    first = False
+                    flags |= self._snk_put(out, k, context, path, maxlevels, level)
+                    out.append(": ")
+                    flags |= self._snk_put(out, object[k], context, path, maxlevels, level)
+            else:
+                for k, v in sorted(object.items(), key=_safe_tuple) if self._sort_dicts else object.items():
+                    if not first:
+                        out.append(", ")
+                    first = False
+                    flags |= self._snk_put(out, k, context, path, maxlevels, level)
+                    out.append(": ")
+                    flags |= self._snk_put(out, v, context, path, maxlevels, level)
+            out.append("}")
+        else:
+            out.append("[" if typ is list else "(")
+            for o in object:
+                if not first:
+                    out.append(", ")
+                first = False
+                flags |= self._snk_put(out, o, context, path, maxlevels, level)
+            out.append("]" if typ is list else ",)" if len(object) == 1 else ")")
+        path.pop()
+        return flags
+
     def _snk_safe_repr(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
         # Return triple (repr_string, isreadable, isrecursive).
+        if self._snk_plain:
+            out: list[str] = []
+            flags = self._snk_put(out, object, context, [], maxlevels, level)
+            return out[0] if len(out) == 1 else "".join(out), flags & 1 == 0, flags & 2 != 0
         typ = type(object)
         if typ is int:
             if self._underscore_numbers:

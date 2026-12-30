@@ -2726,6 +2726,8 @@ inline bool is_same(const Any& a, const Any& b)
 }
 // {}
 Any empty_dict();
+// del a[key]
+void delitem(Any a, Any key);
 // type(a), and id(a)
 Any type_of_other(Any a);
 inline Any type_of(Any a)

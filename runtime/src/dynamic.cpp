@@ -5644,10 +5644,39 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
         l.set(Int(i), items[Int(places[static_cast<std::size_t>(reverse ? m - 1 - i : i)])]);
 }
 
+// A short list of strs in its place, by insertion, which leaves equal ones in their order: true where it was one. No code of the
+// program's runs, which could see the list half sorted.
+bool sorted_strs(const list<Any>& l, bool reverse)
+{
+    ListObject<Any>* const o = static_cast<ListObject<Any>*>(l.object());
+    if (o->items.size() > 16 || is_lent(o) || watching_lists || snakehead::detail::shared_now(o))
+        return false;
+    const std::size_t n = o->items.size();
+    for (std::size_t i = 0; i < n; i++)
+        if (o->items[i].type() != &StrObject::descriptor)
+            return false;
+    for (std::size_t i = 1; i < n; i++) {
+        const Any x = o->items[i];
+        const std::string_view text = str_of(x).view();
+        std::size_t at = i;
+        for (; at > 0; at--) {
+            const Any before = o->items[at - 1];
+            const std::string_view its = str_of(before).view();
+            if (!(reverse ? its < text : text < its))
+                break;
+            o->items.in_place(at) = before;
+        }
+        o->items.in_place(at) = x;
+    }
+    return true;
+}
+
 // list.sort, as CPython's: the list is empty while its keys are computed and compared, and gets its
 // items back in their order where one raises; one that changed the list is a ValueError after it
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
+    if (key.is_none() && sorted_strs(l, reverse))
+        return;
     const list<Any> items = l.set_aside(), sorted_l = items.copy();
     if (raised() || items.size() == 0)   // (a list that typed code holds a copy of; one empty because another thread sorts it)
         return;
@@ -10638,6 +10667,13 @@ Any unpacked_other(Any v, std::int64_t n)
     return settled(unpack(v, n));
 }
 
+void delitem(Any a, Any key)
+{
+    if (AnyTable* const t = own_table(a))
+        if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
+            return t->remove_at(p.at);
+    (void)run(Op::DelItem, "", {a, key});
+}
 Any empty_dict()
 {
     set_dynamic_repr(repr_dynamic);
