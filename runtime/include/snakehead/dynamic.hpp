@@ -488,7 +488,7 @@ template <class T>
 Any box_copy(const list<T>& given)
 {
     const list<T> xs = given.stable();
-    list<Any> out;
+    list<Any> out = list<Any>::with_room(snakehead::room_of(xs));
     for (const T& x : xs)
         out.append(boxed(x));
     return box(out);
@@ -2386,8 +2386,14 @@ SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
 SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
 // a small int in a list or a tuple of ints, strs and Nones
 bool quick_contains(const Any& x, const Any& c, bool& out);
-// == of two values that are no objects of the program's
-bool quick_same(const Any& a, const Any& b, bool& out);
+// == of two values that are no objects of the program's: 0, 1, or -1 where it can not say. (By value, and with no place for the
+// answer: what a function is given by its address is kept in memory, on the way that does not call it too.)
+int quick_same(Any a, Any b);
+SNAKEHEAD_INLINE bool quick_told(int same, bool& out)
+{
+    out = same > 0;
+    return same >= 0;
+}
 #define SNK_DYN_QUICK(NAME, SYMBOL, REST)                                                                              \
     SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, bool& out)                                                  \
     {                                                                                                                  \
@@ -2401,8 +2407,7 @@ bool quick_same(const Any& a, const Any& b, bool& out);
         out = x SYMBOL y;                                                                                              \
         return true;                                                                                                   \
     }
-SNK_DYN_QUICK(quick_eq, ==, quick_same(a, b, out))
-SNK_DYN_QUICK(quick_ne, !=, quick_same(a, b, out) && (out = !out, true))
+SNK_DYN_QUICK(quick_eq, ==, quick_told(quick_same(a, b), out))
 SNK_DYN_QUICK(quick_lt, <, false)
 SNK_DYN_QUICK(quick_le, <=, false)
 SNK_DYN_QUICK(quick_gt, >, false)
@@ -2519,7 +2524,12 @@ SNAKEHEAD_INLINE bool is_a(const Any& o)
 template <class C>
 SNAKEHEAD_INLINE C* as_a(const Any& o)
 {
-    return static_cast<C*>(o.object_unchecked());
+    Object* const it = o.object_unchecked();
+#if defined(__clang__) || defined(__GNUC__)
+    if (it == nullptr)   // (the cast of a base that is not at the object's start would ask)
+        __builtin_unreachable();
+#endif
+    return static_cast<C*>(it);
 }
 template <class C>
 SNAKEHEAD_INLINE bool plainly(const Any& o)
@@ -2710,6 +2720,8 @@ inline bool is_same(const Any& a, const Any& b)
         return a.type() == b.type() && a.object() == b.object();
     if (a.kind() == Kind::Type && b.kind() == Kind::Type)
         return a.type_value() == b.type_value();
+    if (a.type() == b.type() && a.object() != nullptr && a.object() == b.object())
+        return true;
     return is_same_other(a, b);
 }
 // type(a), and id(a)
@@ -2765,6 +2777,13 @@ inline Int len(Any a)
         return Int::of_size(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
     return len_other(a);
 }
+// What a comprehension over a has room for from its start: 0 where that is not known at once
+SNAKEHEAD_INLINE std::size_t room_of(const Any& a)
+{
+    if ((a.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(a.object_unchecked())) || a.type() == &tuple_type) [[likely]]
+        return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size();
+    return 0;
+}
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
 Any unpacked_other(Any v, std::int64_t n);
 // ... where v is a tuple, or a list that no other thread reaches, of n items (as len() looks at them)
@@ -2813,7 +2832,11 @@ public:
                 return true;
             }
         }
-        return step(out);
+        Any one;   // (`out` in a register, not a place that step() is given)
+        if (!step(one))
+            return false;
+        out = one;
+        return true;
     }
     SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
 

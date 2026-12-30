@@ -195,7 +195,7 @@ type reach = Quiet | Steps | Bulk
 
 let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
-    [ "len"; "Octets"; "within"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+    [ "len"; "Octets"; "within"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "quick_store"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step"; "range_bounds";
       "structs::read_uint"; "structs::read_int"; "structs::read_bool"; "structs::read_float"; "structs::write_int";
@@ -210,7 +210,7 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
    run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
 let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
-    [ "len"; "Octets"; "within"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+    [ "len"; "Octets"; "within"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "quick_store"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step";
       "structs::read_bool"; "structs::read_float"; "structs::write_int"; "abs64"; "counted"; "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
@@ -251,6 +251,8 @@ let is_dyn_operation f =
 
 (* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
 let filled = "::filled"
+(* a list with room for the elements it is about to have (list<T>::with_room, to_fill, room_of): one allocation, of no more than there is *)
+let makes_room f = String.ends_with ~suffix:"::with_room" f || String.ends_with ~suffix:"::to_fill" f || String.ends_with ~suffix:"::room_of" f
 
 let reach_of (g : C.expr) =
   match g with
@@ -263,7 +265,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::unset<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
-  | C.Id f when is_access f || String.ends_with ~suffix:filled f -> Quiet
+  | C.Id f when is_access f || String.ends_with ~suffix:filled f || makes_room f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps

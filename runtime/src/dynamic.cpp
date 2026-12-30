@@ -9936,18 +9936,14 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
 }
 }  // namespace
 
-bool quick_same(const Any& a, const Any& b, bool& out)
+int quick_same(Any a, Any b)
 {
     const auto plain = [](const Any& x) {
         return x.is_none() || x.type() == &bool_type || x.type() == &StrObject::descriptor || (x.type() == &int_type && x.int_value().is_small()) || x.type() == &float_type;
     };
     if (!plain(a) || !plain(b) || (is_num(a) && is_num(b)))   // (a bool and an int: the general way)
-        return false;
-    if (a.type() != b.type())
-        out = false;
-    else
-        out = a.is_none() || str_of(a).view() == str_of(b).view();
-    return true;
+        return -1;
+    return a.type() == b.type() && (a.is_none() || str_of(a).view() == str_of(b).view());
 }
 
 [[gnu::noinline]] Any arith_rest(Op op, Any a, Any b);
@@ -10307,9 +10303,16 @@ Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args)
     if (std::int64_t more; quick_length(last, more) && n + static_cast<std::size_t>(more) <= most) [[likely]] {
         const std::size_t all = n + static_cast<std::size_t>(more);
         const Answer* a = s.last.load(std::memory_order_acquire);
-        if (o.type() != a->calls)
+        if (o.type() != a->type)
             a = find_answer(s, o);
-        if (o.type() == a->calls && a->nparams == all) {
+        // (or one whose objects may have attributes of their own, which this one has not)
+        const auto its_class_s = [&] {
+            if (o.type() != a->type || a->what != Answer::IsMethod || !a->plain || a->asks || s.name[0] == '_')
+                return false;
+            const Any* const own = extras_at(a, o);
+            return own == nullptr || load(*own).is_none();
+        };
+        if (a->nparams == all && (o.type() == a->calls || its_class_s())) {
             Any given[most];   // (the method has them in roots of its own before it runs anything)
             std::copy_n(args.begin(), n, given);
             for (std::size_t i = n; i < all; i++)

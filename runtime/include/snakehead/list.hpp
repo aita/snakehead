@@ -364,6 +364,16 @@ public:
         return out;
     }
 
+    // []: a list that is appended to soon, nearly always. Its first items have their place in its own cell
+    static list to_fill()
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        return with_room(4);
+#else
+        return list();
+#endif
+    }
+
     // Each operation holds the list's lock while it reads or changes it (Locked, LockedWrite: T7,
     // in a program with threads; nothing otherwise), and raises only after it let go.
     Int size() const
@@ -1774,6 +1784,13 @@ template <class T>
 Int len(const list<T>& xs)
 {
     return xs.size();
+}
+
+// What a comprehension over xs has room for from its start (list<T>::with_room)
+template <class T>
+SNAKEHEAD_INLINE std::size_t room_of(const list<T>& xs)
+{
+    return static_cast<std::size_t>(xs.size().value());
 }
 
 // sorted(xs), sorted(xs, reverse=True): a new list

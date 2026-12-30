@@ -255,6 +255,27 @@ let listed_range (b : stmt list) (into : var) : stmt list option =
      | _ -> None)
   | _ -> None
 
+(* The list that a loop walks, each round of which appends to [into]: a comprehension's with no condition, or one written so. [into], which is
+   [] before it, gets as many, and has their room from the start. (Only a hint: where the loop gives another number, the list is longer
+   or shorter than that.) *)
+let walked (into : var) (loop : stmt) : expr option =
+  let plain (x : expr) = match x.e with
+    | Local v -> not v.boxed && not v.vmaybe && v.vforward = None
+    | Field ({ e = Self | Local { boxed = false; vmaybe = false; vforward = None; vglobal = None; _ }; ty = TClass c; _ }, _, _) -> not c.value
+    | _ -> false in
+  let given (s : stmt) = match s.s with ExprStmt { e = Call (Builtin { bk = Append; _ }, { e = Local c; _ } :: _, _); _ } -> c == into | _ -> false in
+  let leaves = ref false in
+  let of_loop (xs : expr) body =
+    List.iter (iter_stmt (fun (s : stmt) -> match s.s with Break | Continue | Return _ | Raise _ | Yield _ -> leaves := true | _ -> ())) body;
+    if List.exists given body && not !leaves && plain xs && not (Semantic.Effects.has_checked_read xs) then Some xs else None in
+  if into.boxed then None
+  else match loop.s with
+    | ForList (_, xs, body) -> (match xs.ty with TList _ -> of_loop xs body | _ -> None)
+    | ForIter (_, xs, body) ->
+      let xs = match xs.e with Call (Builtin { bk = AnyBox | Dyn "iter"; _ }, [ a ], _) -> a | _ -> xs in
+      (match xs.ty with TAny | TList _ -> of_loop xs body | _ -> None)
+    | _ -> None
+
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
 (* ... of a field read: a std::int64_t where every value stored in it is proven to be a small int (Semantic.Field_ranges) *)
@@ -1432,6 +1453,9 @@ let assigned_test fx (v : var) =
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
+(* [] of dynamic values, which is appended to soon: list<T>::to_fill *)
+let to_fill (e : expr) = e.e = ListLit [] && e.ty = TList TAny
+
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let first, last = !stmt_lines in
   let l = e.loc.line in
@@ -2183,7 +2207,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | ListLit _ when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
-    (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
+    (pre, (if cs = [] then (if to_fill e then C.Call (C.Id (cty e.ty ^ "::to_fill"), []) else C.Call (C.Id (cty e.ty), []))
+           else C.Braced (Some (cty e.ty), cs)), KNone)
   | TupleLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, C.Braced (Some (cty e.ty), cs), KNone)
@@ -2863,7 +2888,7 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
   | Call ((Ctor (c, _) as ctor), args, order) when c.value ->
     let pre, ce = lcall fx sx ~top:true x ctor args order in
     (match ce with C.Braced (_, xs) when decl -> (pre, C.Brace xs) | C.Braced (_, xs) -> (pre, C.Eq (C.Braced (None, xs))) | _ -> (pre, C.Eq ce))
-  | ListLit [] when decl -> ([], C.NoInit)
+  | ListLit [] when decl && not (to_fill x) -> ([], C.NoInit)
   | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) when decl -> ([], C.NoInit)
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in
