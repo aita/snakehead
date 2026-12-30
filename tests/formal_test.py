@@ -302,6 +302,8 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             # (a list of int | float, by the hint that the flow of types gave its name; a field of None alone, an Any there; what a field
             # that starts as None holds past an `xs +=`)
             ("dynamic_int_or_float.py", "grows"), ("dynamic_any_hints.py", "Vec.__init__"), ("dynamic_none_updates.py", "B3.go"),
+            # (o, given a None that the flow of types saw and no call the verified inference sees)
+            ("dynamic_class_answers.py", "Point.__sub__"), ("dynamic_class_answers.py", "lambda (value)"),
             ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
             ("dynamic_none.py", "Box.__init__"), ("dynamic_none.py", "Item.__init__"),
             *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf")),
