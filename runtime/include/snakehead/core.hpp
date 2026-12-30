@@ -1842,7 +1842,7 @@ public:
     std::size_t size() const
     {
         if constexpr (hides)
-            return size_ | behind_;   // (one of them is 0, or they are the same)
+            return capacity_ != 0 ? size_ : behind_;   // (a tracer asks while another thread hides the length that an open one shows)
         else
             return size_;
     }

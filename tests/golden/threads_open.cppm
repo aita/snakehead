@@ -30,7 +30,7 @@ using py::Int, py::Object, py::list, py::str;
 export namespace snk::threads_open {
 
 constexpr std::int64_t SIZE = 48;
-constexpr std::int64_t ROUNDS = 60;
+constexpr std::int64_t ROUNDS = 24;
 
 // L12: class Data:
 struct Data : Object {

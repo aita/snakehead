@@ -61,6 +61,7 @@ SAME_CPP = [
     ("assert-ranges", ["--assert-ranges"]),
     ("host-threads", ["--host-threads"]),
     ("host-shares", ["--host-shares"]),
+    ("host-enters", ["--host-enters"]),
     ("no-bigint, modules,assert-ranges", ["--no-bigint", "--modules", "--assert-ranges"]),
     ("dynamic", ["--dynamic"]),
 ]
@@ -169,7 +170,7 @@ def same_cpp(snakehead: Path, tmp: Path, job: tuple[int, str, list[str]]) -> str
     if out[0] != out[1]:
         return f"{words}: the C++ differs from that of {' '.join(options)}"
     # (some change nothing here: what they are of is not in the program)
-    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "assert-ranges", "dynamic"):
+    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "host-enters", "assert-ranges", "dynamic"):
         return f"{words}: the C++ is that of no option"
     return None
 

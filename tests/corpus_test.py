@@ -215,6 +215,8 @@ PROGRAMS = [
     # a host that makes no call while a thread of the script's works; threads of the host's own (tests/hosts/waits, own_threads)
     ("waits", "tests/hosts/waits/run.py", "tests/hosts/waits/waits.py", []),
     ("own_threads", "tests/hosts/own_threads/run.py", "tests/hosts/own_threads/own_threads.py", []),
+    # one that keeps to its entries, so that shared lists are opened (tests/hosts/enters)
+    ("enters", "tests/hosts/enters/run.py", "tests/hosts/enters/enters.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)

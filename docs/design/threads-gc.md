@@ -1042,7 +1042,7 @@ count, each run fails. ThreadSanitizer does not look into the instruction, so un
 **The question.** Sections 10, 14 and 15 made a shared list's elements cheap to read and to store, and still a stand-alone `tiles` took three times as long as without threads: each read looks at the lock before
 and after, each store says that it is under way. Most of such lists are made once and never change their length again. If one knew that, nothing would be left to ask.
 
-**Built, for lists whose elements are one word, in stand-alone programs.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
+**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `build(host_enters=True)`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
 `begin_opening`):
 
 - *Open*, a shared list shows its length again (`HeapVec`, `size_`), so that an element is read, and a small int, a float or a bool stored, on the way of a list that nobody else reaches. The two are one load with
@@ -1060,8 +1060,10 @@ threads asked for were closed (and eight).
 
 *What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
 
-**Not in a program with a host.** The host's thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element nobody could know. A
-measurement of what it would give, with lists that never hide their length: `tiles+alive` 27 us for 69, `pool` 4.5 for 6.2, `lcg` 50 for 60.
+**Under a host only if it says so** (decided, 2026-12-30). The host's main thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element
+nobody could know. With `build(host_enters=True)` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
+who closes one waits for the end of such a step (`Record::collects`). A host that opens or closes a list outside its entries is stopped with a fatal error; a mere read or store there nobody sees.
+Times of `bench/host_frames`, whose host says it, a second thread there, us a frame before and after: `tiles` 69 and 30, `pool` 6.2 and 5.2, `lcg` 60 and 49, `entities` 20 and 18.
 
 **And the store of an element whose lock is lent** is made in place now, not in a call: `tiles+alive` of `bench/host_frames` takes 69 us a frame for 74.
 
@@ -1082,4 +1084,6 @@ With nothing shared the times are the same. `churn` and `pool` make their lists 
 - `tests/cases/threads_open.py`: five threads store and read elements while others copy, sort, lengthen and shorten the same lists and close two of them crosswise. Under the sanitizers a list is opened after three
   elements, and as often as one likes, so that every program with threads opens and closes lists all the time. Seven lines left out one by one were each found: the wait and `pop`'s test by ThreadSanitizer in
   every run, an int that is an object by the stress mode in one of three, a list that one thread alone closes and leaves open by the release build in one run of six, who waits by the hang.
+- `tests/hosts/enters`: a host's frames and a worker that closes the lists they use, also while the host collects; `tests/host_shares_test.py` has the host break its word. Without the wait for a host's collecting
+  thread no run fails: that line is the model's alone.
 - Not tested: ARM64.

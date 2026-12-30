@@ -29,6 +29,7 @@ MUTANTS = {
     "a look at who waits as well": "no-waiters",
     "the order of a wait's end and what comes after it": "early-out",
     "the order of a blocked call's end and what comes after it": "early-back",
+    "a look at a host's thread that collects between its entries": "no-collectors",
     "a safe point said only when it was asked for before it": "says-ahead",
 }
 
@@ -58,7 +59,10 @@ def lock(code: Code, name: str, xs: str, me: str, others: str, mutant: str) -> N
     if mutant != "no-wait":
         for o in others:
             code += [("label", f"{name}:{o}"), ("load", "p", "passed" + o), ("if", lambda r: r["p"] >= r["mine"], f"{name}:{o}:past"),
-                     ("load", "p", "blocked" + o), ("if", lambda r: r["p"] == 1, f"{name}:{o}:past")]
+                     ("load", "p", "blocked" + o), ("if", lambda r: r["p"] == 0, f"{name}:{o}:there")]
+            if mutant != "no-collectors":
+                code += [("load", "p", "collects" + o), ("if", lambda r: r["p"] == 1, f"{name}:{o}:there")]
+            code += [("if", lambda r: True, f"{name}:{o}:past"), ("label", f"{name}:{o}:there")]
             if mutant != "no-waiters":
                 code += [("load", "p", "waits" + o), ("if", lambda r: r["p"] == 1, f"{name}:{o}:past")]
             code += [("if", lambda r: True, f"{name}:{o}"), ("label", f"{name}:{o}:past")]
@@ -123,7 +127,14 @@ def scenarios(mutant: str) -> dict[str, tuple[list[Code], Regs]]:
     whole(third, "c", "x", "a", "b", "2", "13", mutant)
     beside: Code = []
     store(beside, "0", "x", "a", 1, "1", "23", mutant)
+    # a host's thread outside its entries, in a step of the collector: it looks at the list with no lock if the word says it is open
+    collecting: Code = [("swap", "blocked1", 1), ("swap", "collects1", 1), ("load", "word", "wordx"), ("if", lambda r: r["word"] != OPEN, "not"),
+                        ("load", "a", "a"), ("load", "a2", "a"), ("same", "a", "a2"), ("label", "not"), ("swap", "collects1", 0)]
+    longer: Code = []
+    lock(longer, "c", "x", "2", "1", mutant)
+    longer += [("store", "a", 1), ("swap", "wordx", FREE)]
     return {
+        "a collector between two entries": ([collecting, ended(longer, "2")], {"a": 1}),
         "stores and an operation on all": ([ended(user, "1"), ended(closer, "2")], {"a": 1, "b": 1}),
         "after a wait": ([ended(waiting, "1"), ended(closer, "2")], {"a": 1}),
         "after a blocked call": ([ended(calling, "1"), ended(closer, "2")], {"a": 1}),
@@ -138,7 +149,7 @@ def run(threads: list[Code], wanted: Regs) -> tuple[int, str]:
     for xs in "xy":
         memory |= {"word" + xs: OPEN, "shown" + xs: 2}
     for me in "123":
-        memory |= {"passed" + me: 0, "waits" + me: 0, "blocked" + me: 0}
+        memory |= {"passed" + me: 0, "waits" + me: 0, "blocked" + me: 0, "collects" + me: 0}
     # (each reads at its end what is to be there: when all have ended the last one sees all)
     checked = [[*code, ("barrier",), *(("load", "end " + at, at) for at in wanted)] for code in threads]
 

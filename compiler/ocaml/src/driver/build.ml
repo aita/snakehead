@@ -1135,6 +1135,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let opts = object_opts @
              [ "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
+               "host_enters " ^ string_of_bool (Semantic.Project.enters project);
                "libs " ^ Native.mode_name libs;
                "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
@@ -1178,6 +1179,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     Syntax.Threads.whole := not (Semantic.Project.has_host project);
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
+    Syntax.Threads.host_enters := Semantic.Project.enters project;
     Semantic.Value_classes.enabled := true;
     let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());

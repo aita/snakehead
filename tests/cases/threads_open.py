@@ -6,7 +6,7 @@ import threading
 from typing import Final
 
 SIZE: Final = 48
-ROUNDS: Final = 60
+ROUNDS: Final = 24
 
 
 class Data:

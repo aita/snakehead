@@ -238,6 +238,9 @@ type t = {
   host_shares : bool;
       (** build(host_shares=True) (--host-shares): the host makes objects of the program any thread's
           (Handle::share, begin_sharing), so none is proven to be one thread's own (Thread_types) *)
+  host_enters : bool;
+      (** build(host_enters=True) (--host-enters): the host uses the program's objects inside its entries and by
+          Handles alone, on its main thread too (docs/hosts.md) *)
   register : register;
       (** build(register=True), or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
@@ -270,7 +273,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -310,6 +313,8 @@ let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner
 (* Whether C++ that is not Snakehead's is part of the program: it may have threads that run the program's code. *)
 (* --host-shares *)
 let host_shares = ref false
+(* --host-enters *)
+let host_enters = ref false
 
 (* A keyword of build(...) that is an option too, of the values that the table of options has for it *)
 let choice loc k v =
@@ -335,6 +340,9 @@ let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sour
 
 (* Whether the program has a host that says it shares no object of it *)
 let host_keeps p = has_host p && not (p.host_shares || !host_shares || p.host_threads || !Relations.host_threads)
+
+(* Whether it has one that says it keeps to its entries *)
+let enters p = has_host p && (p.host_enters || !host_enters)
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -397,6 +405,7 @@ let read path : t =
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
             | "host_shares" -> p := { !p with host_shares = bool_ loc "host_shares" v }
+            | "host_enters" -> p := { !p with host_enters = bool_ loc "host_enters" v }
             | "register" ->
               p := { !p with register = (match v with
                   | VBool true -> Reg_all

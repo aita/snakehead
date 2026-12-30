@@ -125,6 +125,7 @@ struct Record {
     std::atomic<State> state{State::running};
     std::atomic<std::uint64_t> passed{0};       // the last wait_for_readers() that it was at a safe point in
     std::atomic<bool> waits_here{false};        // in the middle of a wait for others that holds no element (WaitsHere)
+    std::atomic<bool> collects{false};          // outside its entries, a host's: in a step of the shared heap's (shared_step)
     // under the World's lock:
     std::uint64_t promoted_seen = 0;            // promoted_here() at its last step (its own thread's)
     bool ending = false;                        // its region is being handed over
@@ -923,7 +924,8 @@ void wait_for_uses() noexcept
         {
             std::lock_guard<std::mutex> hold(w.lock);
             for (const Record* r = w.first; r != nullptr; r = r->next)
-                if (r != me && r->passed.load(std::memory_order_acquire) < mine && r->state.load(std::memory_order_seq_cst) == State::running
+                if (r != me && r->passed.load(std::memory_order_acquire) < mine
+                    && (r->state.load(std::memory_order_seq_cst) == State::running || r->collects.load(std::memory_order_seq_cst))
                     && !r->waits_here.load(std::memory_order_seq_cst))
                     all = false;
             if (all) {
@@ -1293,6 +1295,22 @@ void shared_step([[maybe_unused]] std::int64_t until)
 {
     if (self == nullptr || held_below)
         return;
+    // (between two entries, where nobody waits for this thread's next safe point: it may look at open lists all the same)
+    struct Collects {
+        Record* const me = outside ? self : nullptr;
+        Collects()
+        {
+            if (me != nullptr)
+                me->collects.exchange(true, std::memory_order_seq_cst);
+        }
+        ~Collects()
+        {
+            if (me != nullptr)
+                me->collects.exchange(false, std::memory_order_seq_cst);
+        }
+        Collects(const Collects&) = delete;
+        Collects& operator=(const Collects&) = delete;
+    } const collects;
     if (snakehead::gc::shared_mark_under_way()) {
         mark_step(*self, until);
         snakehead::gc::step_within(noted.load(std::memory_order_relaxed) < hurry_at.load(std::memory_order_relaxed) ? step_every
@@ -1630,10 +1648,22 @@ struct OwnerNumber {
 };
 #endif
 
+// A host that said build(host_enters=True) and opens or closes a list on its main thread outside every entry broke its word. (What it
+// reads and stores there with no look at a lock nobody notices.)
+void inside_an_entry() noexcept
+{
+#if defined(SNAKEHEAD_HOST_ENTERS)
+    if (threading::outside) [[unlikely]]
+        fatal(Fatal::host_contract, "a host built with build(host_enters=True) uses a list outside its entries while other threads are there: use it inside guarded_call() or enter()");
+#endif
+}
+
 // The lock b, seen lent (`was`), becomes this thread's to hold, its state then `as`; false: its word changed.
 bool take_back([[maybe_unused]] std::atomic<LockWord>& b, [[maybe_unused]] LockWord was, [[maybe_unused]] LockWord as) noexcept
 {
 #if defined(SNAKEHEAD_LENDS_LOCKS)
+    if (was == lock_open)
+        inside_an_entry();   // (before anything is held)
     if (!b.compare_exchange_strong(was, as, std::memory_order_seq_cst, std::memory_order_relaxed))
         return false;
     // (read once it is held: it may have been lent anew since `was`)
@@ -1720,9 +1750,14 @@ bool begin_opening(std::atomic<LockWord>& b) noexcept
     const std::uint64_t asked = times_asked.fetch_add(1, std::memory_order_relaxed);
     if (!lends_soon && times_closed.load(std::memory_order_relaxed) > first_ones + asked / asked_for_one)
         return false;
-    // (a host's thread may use the heap outside its entries, where it comes to no safe point: the program's own alone)
-    if (!stand_alone || !threading::may_open())
+    // (a host's thread may use the heap outside its entries, where it comes to no safe point, but for one that says it does not)
+#if !defined(SNAKEHEAD_HOST_ENTERS)
+    if (!stand_alone)
         return false;
+#endif
+    if (!threading::may_open())
+        return false;
+    inside_an_entry();
     LockWord was = b.load(std::memory_order_relaxed);
     if (was == lock_open)
         return false;

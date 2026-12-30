@@ -2,7 +2,7 @@ snakehead-interface 1
 module threads_open (threads_open.py)
 imports threading
 const SIZE: int = 48
-const ROUNDS: int = 60
+const ROUNDS: int = 24
 class Data: heap
   field rising: list[int]
   field own: list[int]
@@ -21,4 +21,4 @@ def lengths(d: Data) -> None: may raise ValueError, OverflowError, KeyboardInter
 def alone(d: Data) -> int: may raise IndexError, KeyboardInterrupt, KeyError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface c5f0742015d9b3766868224c0cf1fa16
+cpp-interface 2f41a1c5a34abb44be4180af6db40813

@@ -46,6 +46,10 @@ let alone = ref false
    told (SNAKEHEAD_HOST_KEEPS), which refuses begin_sharing(). Lifetime: one program. *)
 let host_keeps = ref false
 
+(* The host of such a program uses its objects inside entries and by Handles alone, on its main thread too: build(host_enters=True). The
+   runtime is told (SNAKEHEAD_HOST_ENTERS), which may then open lists (docs/design/threads-gc.md section 17). Lifetime: one program. *)
+let host_enters = ref false
+
 (* No lock and no atomic read, by either *)
 let unlocked () = !racy || !alone
 
