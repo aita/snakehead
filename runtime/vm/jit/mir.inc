@@ -61,7 +61,17 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         return &words;
     }
     case 6: return &loop->last;
+    case 7: return &nframes;
+    case 8: return &frame_last;
+    case 9: return regs + SNAKEHEAD_VM_REGISTERS;
+    case 10: return &regs_used;
     default:
+        // a function (of the image, or the loop's own) or a word of its code (inline.py)
+        if (which >= std::int64_t{1} << 40) {
+            const std::int64_t k = (which >= std::int64_t{1} << 41 ? which >> 20 : which) & 0xFFFFF;
+            const Func* const f = k == 0xFFFFF ? loop->fn : loop->fn->image->funcs[static_cast<std::size_t>(k)];
+            return which >= std::int64_t{1} << 41 ? static_cast<const void*>(f->code + (which & 0xFFFFF)) : f;
+        }
         if (which < 100)
             return &loop->seen[which - 32];
         if (which >= 1 << 20)
@@ -76,7 +86,15 @@ long mir_image(const Image* im)
         if (i == im)
             return number;
     const std::uint64_t t0 = mir_now();
-    const long number = im->bytes == nullptr ? -1 : snkmir_open(im->bytes, im->nbytes);
+    // (the compiler knows a function by its place in the image: each one that is called has to be that one, not another image's of its name)
+    bool own = im->bytes != nullptr;
+    std::unordered_map<std::string_view, const Func*> by_name;
+    for (const Func* f : im->funcs)
+        by_name[f->name] = f;
+    for (const Func* f : im->funcrefs)
+        if (const auto it = f == nullptr ? by_name.end() : by_name.find(f->name); it != by_name.end() && it->second != f)
+            own = false;
+    const long number = !own ? -1 : snkmir_open(im->bytes, im->nbytes);
     mir.opened += mir_now() - t0;
     mir.images.emplace_back(im, number);
     if (mir.why && number < 0)
@@ -93,7 +111,9 @@ long mir_layout()
         if (!c->exception && c->field_offset != plain)
             return 0;
     static_assert(align8(sizeof(VTuple)) == align8(sizeof(VObj)) && offsetof(VClass, set_slot) < 65536);
-    return static_cast<long>(plain | offsetof(VClass, set_slot) << 16);
+    static_assert(sizeof(Frame) == 48 && offsetof(Frame, ip) == 8 && offsetof(Frame, base) == 16 && offsetof(Frame, ret) == 24 && offsetof(Frame, mode) == 26
+                  && offsetof(Frame, gen) == 32 && offsetof(Frame, jret) == 40);   // (unit.py, write_frames)
+    return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32);
 }
 
 const void* optimise(Word* R, Frame*, MirLoop* loop)

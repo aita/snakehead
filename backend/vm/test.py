@@ -72,11 +72,27 @@ class P:
             self.z = w if b else v
         self.next: P | None = None
 
+    def m(self, i: int) -> int:
+        if i > 1 << 40:
+            raise ValueError("far")
+        return self.v + i
+
+    def set(self, i: int) -> None:
+        self.v = i
+        self.big = self.big + i
+
+    def h(self, x: float) -> float:
+        return self.w + x
+
 
 class Q(P):
     def __init__(self, v: int) -> None:
         super().__init__(v, 2.5, True, None)
         self.more = v
+
+    def h(self, x: float) -> float:
+        self.more += 1
+        return x * 0.5
 
 
 def said(z: Any) -> str:
@@ -96,8 +112,9 @@ def make() -> list[P]:
 class Program:
     """Loops in loops over three ints and three floats, whose values reach a small int's limits."""
 
-    def __init__(self, r: random.Random, lists: bool = False, dynamic: bool = False, objects: bool = False) -> None:
+    def __init__(self, r: random.Random, lists: bool = False, dynamic: bool = False, objects: bool = False, calls: bool = False) -> None:
         self.r = r
+        self.calls = calls
         self.objects = objects
         self.dynamic = dynamic
         self.lists = lists
@@ -110,8 +127,47 @@ class Program:
     def index(self) -> str:
         return self.r.choice(["k % 8", "i0 % 8", "i1 & 7", "3", "k", "-1", "i2", "(k + 1) % 8"])
 
+    def helper(self, j: int) -> None:
+        """A function that the loops call, of ints or of floats: short, and it may call those before it, raise, or store."""
+        r = self.r
+
+        def some(floats: bool) -> str:
+            if floats:
+                return r.choice(["x0", "a.w", "x0 * 0.5", "a.w - x0", "1.5", "a.h(x0)", "float(i1 & 255)", *([f"f{j - 1}(i1, i0 & 1023, x0, a, p)"] if j else [])])
+            return r.choice(["i0", "i1", "i0 + i1", "i0 - 3", "i1 & 1023", "a.v", "i0 * i1 % 1000003", "a.m(i0)", "G", "7", *([f"g{j - 1}(i1, a.v, x0, a, p)"] if j else [])])
+
+        def test() -> str:
+            return r.choice(["i0 < i1", "x0 > a.w", "p is None", "p is a", "a.b", "i0 % 3 == 0", "a.o is not None", f"{some(False)} >= {some(False)}"])
+
+        for kind in ("g", "f"):
+            floats = kind == "f"
+            self.line(0, f"def {kind}{j}(i0: int, i1: int, x0: float, a: P, p: P | None) -> {'float' if floats else 'int'}:")
+            for _ in range(r.randint(0, 3)):
+                n = r.randrange(9)
+                if n < 3:
+                    self.line(1, r.choice([f"i0 = {some(False)}", f"i1 = {some(False)}", f"x0 = {some(True)}"]))
+                elif n < 5:
+                    self.line(1, f"if {test()}:")
+                    self.line(2, f"return {some(floats)}")
+                elif n == 5:
+                    self.line(1, r.choice(["a.v = i0", "a.w = x0", "a.set(i0 & 65535)", "a.next = p", "a.b = i0 > 5"]))
+                elif n == 6:
+                    self.line(1, "if p is not None:")
+                    self.line(2, r.choice(["i0 += p.v", "a = p", "x0 = p.w", "p = p.next"]))
+                elif n == 7:
+                    self.line(1, f"if {test()} and i0 % 7 == 1:")
+                    self.line(2, "raise ValueError(str(i0 % 1000003))")
+                else:
+                    self.line(1, "for k in range(i1 & 3):")
+                    self.line(2, "i0 += k")
+            self.line(1, f"return {some(floats)}")
+            self.line(0, "")
+            self.line(0, "")
+
     def int_(self, d: int) -> str:
         r = self.r
+        if self.calls and d > 0 and r.random() < 0.12:
+            return f"g{r.randrange(3)}({self.int_(d - 1)}, {r.choice(['i1', 'k', '5'])}, x0, a, {r.choice(['p', 'a', 'None'])})"
         if self.dynamic and d > 0 and r.random() < 0.12:
             return r.choice([self.float_(d - 1), f"gs[{self.index()}]", f"(i0 / {r.choice([2, 4, 3])})", f"({self.int_(d - 1)} // 7)"])
         if self.lists and d > 0 and r.random() < 0.15:
@@ -158,6 +214,16 @@ class Program:
         if self.lists and r.random() < 0.3:
             self.line(depth, r.choice([f"fs[{self.index()}] = {self.float_(1)}", f"bs[{self.index()}] = {self.cond()}", f"bs[{self.index()}] = True",
                                        f"ns[{self.index()}] = i1 % 1024", "fs, gs = gs, fs"]))
+            return
+        if self.calls and r.random() < 0.35:
+            text = r.choice(["i0 = g{j}(i1, k, x1, a, p)", "x0 = f{j}(k, i2 & 1023, x1, a, q)", "i2 = a.m(i0 & 65535)", "a.set(k)", "x2 = a.h(x0)", "i1 += g{j}(k, 3, 0.5, ps[k & 3], None)"]).format(j=r.randrange(3))
+            if r.random() < 0.4:
+                self.line(depth, "try:")
+                self.line(depth + 1, text)
+                self.line(depth, "except ValueError as e:")
+                self.line(depth + 1, r.choice(["i1 += len(str(e))", "x1 = 0.25", "k = 1"]))
+            else:
+                self.line(depth, text)
             return
         if self.objects and r.random() < 0.4:
             k = r.randrange(24)
@@ -229,6 +295,9 @@ class Program:
         if self.objects:
             self.out += ["from __future__ import annotations", "from typing import Any", ""]
             self.out += OBJECTS.strip("\n").split("\n") + ["", ""]
+        if self.calls:
+            for j in range(3):
+                self.helper(j)
         self.line(0, "def f(n, i0, i1, i2, x0, x1, x2):" if self.dynamic else "def f(n: int, i0: int, i1: int, i2: int, x0: float, x1: float, x2: float) -> None:")
         if self.objects:
             self.line(1, "global G, H")
@@ -255,8 +324,17 @@ class Program:
         self.line(0, "")
         self.line(0, "")
         self.line(0, "def main() -> None:")
+        if self.calls:
+            self.line(1, "global G")
         for a in ("30, 1, 2, 3, 0.5, 1.5, -2.0", "50, 2 ** 61, -(2 ** 62), 7, 1e300, 0.0, -0.0", "12, 2 ** 90, 5, -1, float('nan'), float('inf'), 3.0", "0, 0, 0, 0, 0.0, 0.0, 0.0", "300, 3, 5, 9, 1.0, 2.0, 3.0", *(["40, 0.5, 3, 2.25, 4, 1, 2.0", "60, 7, 1.5, 2 ** 47 - 9, 1, 2, 3", "300, 3, 5, 9, 1.0, 2.0, 3.0"] if self.dynamic else [])):
-            self.line(1, f"f({a})")
+            if self.calls:
+                self.line(1, "try:")
+                self.line(2, f"f({a})")
+                self.line(1, "except (ValueError, OverflowError) as e:")
+                self.line(2, "print(e)")
+                self.line(1, "G = 0")
+            else:
+                self.line(1, f"f({a})")
         self.line(0, "")
         self.line(0, "")
         self.line(0, "main()")
@@ -269,6 +347,7 @@ class Runner:
         self.lists = False
         self.dynamic = False
         self.objects = False
+        self.calls = False
         self.patience = 5.0
         self.shvm = shvm
         self.snakehead = snakehead
@@ -317,7 +396,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
     def one(seed: int) -> tuple[int, str, int]:
         r = random.Random(seed)
         src = d / f"r{seed}.py"
-        src.write_text(Program(r, t.lists or t.dynamic, t.dynamic, t.objects).text())
+        src.write_text(Program(r, t.lists or t.dynamic, t.dynamic, t.objects or t.calls, t.calls).text())
         image = t.image(src)
         if image is None:
             return seed, "no image", 0
@@ -397,11 +476,13 @@ def main() -> int:
     ap.add_argument("--lists", action="store_true", help="random programs with lists too")
     ap.add_argument("--dynamic", action="store_true", help="... without hints, ints and floats mixed")
     ap.add_argument("--objects", action="store_true", help="... with fields, None and `is`")
+    ap.add_argument("--calls", action="store_true", help="... and calls of functions and methods")
     a = ap.parse_args()
     t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
     t.lists = a.lists
     t.dynamic = a.dynamic
     t.objects = a.objects
+    t.calls = a.calls
     if a.images is not None:
         a.images = a.images.resolve()
         a.images.mkdir(parents=True, exist_ok=True)

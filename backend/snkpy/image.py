@@ -24,6 +24,25 @@ class Handler:
 
 
 @dataclass
+class Region:
+    """A function's body in the code of another (inline.py): a call that is open there."""
+
+    start: int  # its first pc, which is the function's 0
+    end: int
+    name: str
+    function: int  # by its place among the image's
+    parent: int  # the region that the call is in; -1: the code itself
+    call: int  # the call's pc
+    shift: int  # its registers' place
+    nregs: int
+    params: list[int]
+    result: int
+    declared: dict[int, int]
+    stubs: int  # behind `end`: a MOV and a JMP for each way to return, up to here
+    slot: int  # a method's; -1: none
+
+
+@dataclass
 class Func:
     name: str
     nregs: int
@@ -33,6 +52,24 @@ class Func:
     lines: list[tuple[int, int]]  # from which word on, the source line
     handlers: list[Handler]
     declared: dict[int, int]  # a variable's register: its type
+    regions: list[Region] = field(default_factory=list)
+
+    def region(self, pc: int) -> int:
+        """The innermost that a pc is in, or -1."""
+        for i in range(len(self.regions)):
+            if self.regions[i].start <= pc < self.regions[i].stubs:
+                return i
+        return -1
+
+    def type_at(self, pc: int, r: int) -> int:
+        """A variable's type, by its register; -1: it is none's."""
+        i = self.region(pc) if self.regions else -1
+        if i < 0:
+            return self.declared.get(r, -1)
+        x = self.regions[i]
+        if pc >= x.end:
+            return x.result  # (what is returned)
+        return x.declared.get(r - x.shift, -1)
 
 
 @dataclass
@@ -48,6 +85,7 @@ class Image:
     constants: list[int | float | str | bytes] = field(default_factory=list)
     types: list[list[int]] = field(default_factory=list)  # a tag, and what belongs to it
     functions: dict[str, Func] = field(default_factory=dict)
+    places: dict[str, int] = field(default_factory=dict)  # of the functions, in the image
     classes: dict[str, Class] = field(default_factory=dict)
     funcrefs: list[str] = field(default_factory=list)
     classrefs: list[str] = field(default_factory=list)
@@ -209,9 +247,10 @@ def read_image(data: bytes) -> Image:
         else:
             im.constants.append(r.text() if kind == 2 else r.raw())
     im.types = [read_type(r) for _ in range(r.u32())]
-    for _ in range(r.u32()):
+    for i in range(r.u32()):
         f = read_function(r)
         im.functions[f.name] = f
+        im.places[f.name] = i
     for _ in range(r.u32()):
         c = read_class(r)
         im.classes[c.name] = c

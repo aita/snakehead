@@ -26,6 +26,7 @@ from snkpy.flow import Flow
 from snkpy.front import D_EQ, D_GE, D_ITEM, D_LEN, VERSIONS, Front, Refused
 from snkpy.image import Func, read_image
 from snkpy.kinds import *
+from snkpy.inline import LONGEST, Inliner
 from snkpy.opcodes import *
 from snkpy.ops import extend
 from snkx64.alloc import Refused as NoCode
@@ -36,17 +37,21 @@ for number in [NOP, MOV, LOADK, LOADI, LOADB, ADDI, SUBI, MULI, FDIVI, MODI, BAN
     ALLOWED[number] = True
 for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR, LOADNIL, IS, GETF, NOTNONE]:
     ALLOWED[number] = True
-for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, SHL, SHR, DIVI, TRUTH, EQT, *range(LAPPENDI, LAPPENDR + 1)]:
+for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, SHL, SHR, DIVI, TRUTH, EQT, INTO, *range(LAPPENDI, LAPPENDR + 1)]:
     ALLOWED[number] = True
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
 
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST = range(7)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED = range(11)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
+FUNCTION = 1 << 40  # and up: its functions' records, and
+WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
+ITSELF = (1 << 20) - 1  # the function that the loop is in
+FRAME = 48  # a frame of the VM's: the function, where it goes on, its registers, the result's register, a generator, where it returns to
 MOST_SEEN = 16  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
@@ -68,7 +73,7 @@ class Unit(Front):
     def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int, layout: int, seen: dict[int, int]) -> None:
         """`known`: the types of the registers before each instruction; `held`: what the registers hold now, a word each. A test: guard
         `fail` (-2: each) fails every so many times, a power of two. `layout`: where an object's fields start (0: that depends), and 65536 times where a class has the
-        number of its field "<set>". `seen`: by pc, an Any's word that was met there."""
+        number of its field "<set>", 1 << 32 times where it has its methods. `seen`: by pc, an Any's word that was met there."""
         super().__init__(kinds, func, True, head, False)
         self.known = self.plain = known
         self.now = held
@@ -85,7 +90,9 @@ class Unit(Front):
         self.lose = False
         self.int = K_SMALL
         self.header = layout & 0xFFFF
-        self.set_slot = layout >> 16
+        self.set_slot = layout >> 16 & 0xFFFF
+        self.vtable = layout >> 32
+        self.frame = -1  # the VM's, of the function
         self.seen_words = seen
         self.recorded: list[int] = []  # the pcs whose words are recorded
 
@@ -99,6 +106,8 @@ class Unit(Front):
         for pc in range(n):
             if self.at[pc] >= 0 and self.jump(pc) >= 0:
                 led[self.jump(pc)] = True
+        for x in self.f.regions:
+            led[x.start] = True
         groups: list[list[int]] = []  # of registers that hold the same, by a MOV since the last place a jump leads to
         pc = 0
         while pc < n:
@@ -167,7 +176,7 @@ class Unit(Front):
 
     def kind_now(self, r: int) -> int:
         """What register r is taken to hold at the head."""
-        if not self.touched >> r & 1 or not self.live[self.entry] >> r & 1:
+        if r >= len(self.now) or not self.touched >> r & 1 or not self.live[self.entry] >> r & 1:
             return UNSET
         t = self.known[self.entry][r]
         if t == K_ANY:
@@ -181,6 +190,7 @@ class Unit(Front):
 
     def step(self, pc: int) -> None:
         op, a, b, c = self.parts(pc)
+        self.pc = pc
         if not ALLOWED[op]:
             raise Refused(f"the instruction {op}")
         if op == LOADK:
@@ -370,6 +380,8 @@ class Unit(Front):
         i64 = kit.types[T_I64]
         if name in ["add", "and", "mul"]:
             return kit.simple(name, i64, [T_I64, T_I64], [T_I64])
+        if name == "above":
+            return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ugt")
         if name == "none of":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "eq")
         if name == "not below":
@@ -411,7 +423,13 @@ class Unit(Front):
         op, a, b, c = self.parts(pc)
         n = self.f.code[pc] >> 16
         gives = self.regs_after[a]
-        if op == DYNTO:
+        if op == INTO:
+            if c:
+                into = self.f.regions[self.f.region(self.jump(pc))]
+                table = self.core("load ptr", [self.offset(self.core("load ptr", [self.read(a, self.k.ref)]), self.vtable)])
+                self.guard(self.core("is set", [self.core("load word", [self.offset(table, 8 * into.slot)]), self.core("word of", [self.place(FUNCTION + into.function)])]))
+            self.go(self.jump(pc))
+        elif op == DYNTO:
             self.env[a] = self.env[b]
         elif op == LOADK and gives != K_FLOAT and gives != K_ANY and self.k.mir[gives] == self.k.ref:
             self.env[a] = self.core("load ref", [self.place(CONSTANT + n)])
@@ -544,6 +562,66 @@ class Unit(Front):
                         return True
         return False
 
+    def room(self) -> None:
+        """Leaves at once if the frames and the registers of the calls that were put in would have none."""
+        deepest = 0
+        for i in range(len(self.f.regions)):
+            deepest = max(deepest, len(self.open_at(self.f.regions[i].start)))
+        m = self.b
+        end = self.core("word of", [self.offset(self.file, 8 * self.f.nregs)])
+        last = self.core("word of", [self.offset(self.frame, FRAME * deepest)])
+        for x, y in [(end, self.core("word of", [self.place(REGS_END)])), (last, self.core("load word", [self.place(FRAME_LAST)]))]:
+            way = self.leaves(self.pc, self.regs, False)
+            _, on = m.branch(self.core("above", [x, y]), way.block, [], -1, [])
+            m.enter([on] if on >= 0 else [], [], 0)
+        used = self.core("load word", [self.place(REGS_USED)])
+        self.core("store word", [self.core("select", [self.core("above", [end, used]), end, used]), self.place(REGS_USED)])
+
+    def open_at(self, pc: int) -> list[int]:
+        """The regions that a pc is in, the outermost first."""
+        out: list[int] = []
+        i = self.f.region(pc) if self.f.regions else -1
+        while i >= 0:
+            out.append(i)
+            i = self.f.regions[i].parent
+        out.reverse()
+        return out
+
+    def write_frames(self, w: Way) -> int:
+        """The frames of the calls that are open where a way out leaves from; the pc in the innermost function."""
+        m = self.b
+        regions = self.open_at(w.pc)
+        if not regions:
+            return w.pc
+        inner = ITSELF
+        base = 0  # where that function's words begin
+        fp = self.frame
+        shift = 0
+        for i in regions:
+            x = self.f.regions[i]
+            self.core("store word", [self.core("word of", [self.place(WORD + (inner << 20) + x.call + 2 - base)]), self.offset(fp, 8)])
+            fp = self.offset(fp, FRAME)
+            words = [(0, self.core("word of", [self.place(FUNCTION + x.function)])), (16, self.core("word of", [self.offset(self.file, 8 * x.shift)]))]
+            words += [(24, m.number(T_I64, x.shift - shift)), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
+            for at, value in words:
+                self.core("store word", [value, self.offset(fp, at)])
+            inner, base, shift = x.function, x.start, x.shift
+        # (an int of 32 bits; what is behind it stays as it is)
+        at = self.place(NFRAMES)
+        self.core("store word", [self.core("add", [self.core("load word", [at]), m.number(T_I64, len(regions))]), at])
+        return w.pc - base
+
+    def clear_window(self, w: Way) -> None:
+        """0 in the registers of the open calls' windows that no way writes: the collector reads some by their type."""
+        regions = self.open_at(w.pc)
+        if not regions:
+            return
+        written = [r for r, _ in self.twins.get(w.pc, [])]
+        x = self.f.regions[regions[-1]]
+        for r in range(self.f.regions[regions[0]].shift, x.shift + x.nregs):
+            if (w.env[r] < 0 or not self.live[w.pc] >> r & 1) and r not in written:
+                self.core("store word", [self.b.number(T_I64, 0), self.offset(self.file, 8 * r)])
+
     def as_word(self, r: int) -> int:
         """What the VM's register r would hold, of a None, an Any or an object."""
         t = self.get(r)
@@ -575,6 +653,8 @@ class Unit(Front):
         self.regs = [UNSET] * len(first)
         self.env = [-1] * len(first)
         self.pc = self.entry
+        if self.f.regions:
+            self.room()
         if self.keeps():
             way = self.leaves(self.pc, self.regs, False)
             _, on = self.b.branch(self.core("load byte", [self.place(MARKING)]), way.block, [], -1, [])
@@ -613,7 +693,8 @@ class Unit(Front):
         m = self.b
         m.start(m.block([]))
         self.file = m.fresh(T_PTR)
-        m.params = [self.file]
+        self.frame = m.fresh(T_PTR)
+        m.params = [self.file, self.frame]
         m.results = [T_I64]
         for s in self.starts:
             self.made[s] = [-1] * len(self.before[s])
@@ -705,7 +786,8 @@ class Unit(Front):
                     self.write(held[sum([1 for x in w.env[:q] if x >= 0])], w.kinds[q], plain[q], at)
                 elif w.kinds[q] == K_NONE:
                     self.core("store word", [m.number(T_I64, 0), at])
-            m.give([m.number(T_I64, w.pc)])
+            self.clear_window(w)
+            m.give([m.number(T_I64, self.write_frames(w))])
 
     def write(self, x: int, t: int, to: int, at: int) -> None:
         """A value into a VM register whose type is `to`."""
@@ -743,6 +825,7 @@ class Session:
         self.table = core_table()
         extend(self.table)
         self.images: list[Kinds] = []
+        self.inliners: list[Inliner] = []
         self.known: list[dict[str, list[list[int]]]] = []  # by image and function: the registers' types before each instruction
         self.said = ""  # why the last loop was refused
         self.guards = 0
@@ -750,13 +833,14 @@ class Session:
 
     def open(self, data: bytes) -> int:
         self.images.append(Kinds(read_image(data), self.table))
+        self.inliners.append(Inliner(self.images[-1], ALLOWED, MOST))
         self.known.append({})
         return len(self.images) - 1
 
     def types(self, number: int, func: Func) -> list[list[int]]:
         """The types of the general form, which are what the VM's registers hold."""
         have = self.known[number]
-        if func.name in have:
+        if func.name in have and not func.regions:
             return have[func.name]
         kinds = self.images[number]
         flow = Flow(kinds.image, func, kinds.image.signatures)
@@ -769,7 +853,7 @@ class Session:
             if ask.at[pc] >= 0:
                 ask.masks[pc] = ask.read_mask(pc)
         for s in flow.before:
-            flow.regs = dict(flow.before[s])
+            flow.enter(s)
             for pc in flow.block(s):
                 regs = [UNSET] * func.nregs
                 for r in flow.regs:
@@ -780,15 +864,55 @@ class Session:
                 w = func.code[pc]
                 if w & 255 == LOADK and w >> 16 in kinds.image.raw and ask.wants_any(pc):
                     flow.regs[w >> 8 & 255] = T_ANY
-        have[func.name] = out
+        if not func.regions:
+            have[func.name] = out
         return out
 
-    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, layout: int, seen: dict[int, int]) -> Flat | None:
+    def with_bodies(self, number: int, func: Func, head: int) -> Func:
+        """With the bodies of short functions in place of the loop's calls."""
+        inliner = self.inliners[number]
+        code = Code(func)
+        code.decode()
+        last = head
+        for pc in range(head, len(func.code)):
+            if code.at[pc] >= 0 and code.jump(pc) == head:
+                last = pc
+        sites = [pc for pc in range(head, last) if code.at[pc] >= 0 and func.code[pc] & 255 in [CALL, CALLV]]
+        if not sites:
+            return func
+        # (the types of what may go in, for its methods' calls)
+        types = self.known[number]
+        self.types(number, func)
+        todo = [func.name]
+        seen: list[str] = []
+        while todo:
+            name = todo.pop()
+            if name in seen or name not in inliner.image.functions or len(seen) > 100:
+                continue
+            seen.append(name)
+            f = inliner.image.functions[name]
+            if name != func.name and len(f.code) > 4 * LONGEST:
+                continue
+            known = self.types(number, f)
+            c = Code(f)
+            c.decode()
+            places = sites if name == func.name else list(range(len(f.code)))
+            for pc in places:
+                if c.at[pc] >= 0 and f.code[pc] & 255 in [CALL, CALLV]:
+                    todo.append(inliner.callee(f, pc, known))
+        out = inliner.put(func, sites, types)
+        return out if out.regions else func
+
+    def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, layout: int, seen: dict[int, int], bodies: bool) -> Flat | None:
         kinds = self.images[number]
         func = kinds.image.functions[name]
         if func.nregs > MOST:
             self.said = "many registers"
             return None
+        if bodies:
+            func = self.with_bodies(number, func, head)
+            if not func.regions:
+                return None
         known = self.types(number, func)
         self.said = ""
         if not known[head]:
@@ -821,16 +945,22 @@ class Session:
         pcs, each with the word that was recorded there."""
         code = b""
         symbols: list[tuple[int, str]] = []
+        refused_by_code = False
         words = {seen[i]: seen[i + 1] for i in range(0, len(seen), 2)}
-        for versions in [VERSIONS, 1]:  # (blocks of several versions may make a loop with two ways in)
-            f = self.unit(number, name, head, held, fail, every, versions, lose, layout, words)
+        # (first with the bodies of what is called; blocks of several versions may make a loop with two ways in)
+        for bodies, versions in [(True, VERSIONS), (True, 1), (False, VERSIONS), (False, 1)]:
+            if versions == 1 and not refused_by_code:
+                continue
+            refused_by_code = False
+            f = self.unit(number, name, head, held, fail, every, versions, lose, layout, words, bodies)
             if f is None:
-                return []
+                continue
             try:
                 code, _, symbols = compile_flat([f], registers)
                 break
             except NoCode as e:
                 self.said = str(e)
+                refused_by_code = True
         if not code:
             return []
         out = [self.guards, len(symbols)]

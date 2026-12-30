@@ -19,10 +19,11 @@ from snkpy.image import Func
     JFGEF, FORLT, FORGT, BOX, ANYIS, UNBOX, DYN, DYNTO, ORD, LFIND, SETFS, GETFC, CALLM, DYN2, QDYN,
     LGETV, LSETV, LAPPENDV, HALT,
 ) = range(157)  # fmt: skip
+INTO = 200  # no instruction of the VM's: a call whose body was put in (inline.py). The arguments from A, B of them; C: a method's; a word: where to
 ONE_MORE = [
     EQT, ORD, LFIND, CMPIF, CALL, CALLV, CALLM, CALLN, NOTNONE, FUNC, BIND, BINDV, RESUME, NEWLIST, LIN, DITEMS, NEWTUP, TOSTR,
     REPR, TRUTH, NEWEXC, ISINST, ECHO, BOX, ANYIS, DYN, DYN2, QDYN, DYNTO, JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF,
-    JFLTF, JFLEF, JFGTF, JFGEF, FORLT, FORGT,
+    JFLTF, JFLEF, JFGTF, JFGEF, FORLT, FORGT, INTO,
 ]  # fmt: skip
 LEAVES = [RET, RET0, RAISE, RERAISE, HALT]
 LENGTHS = [1] * 256
@@ -69,6 +70,8 @@ class Code:
         op = w & 255
         if JMP <= op <= LOOP:
             return pc + 1 + (w >> 16) - 32768
+        if op == INTO:
+            return self.f.code[pc + 1]
         if JFEQI <= op <= FORGT:
             w = self.f.code[pc + 1]
             return pc + 2 + (w - (1 << 32) if w >> 31 else w)
@@ -80,7 +83,7 @@ class Code:
         if op in LEAVES:
             return []
         to = self.jump(pc)
-        if op == JMP or op == LOOP:
+        if op == JMP or op == LOOP or op == INTO:
             return [to]
         return [self.at[pc], to] if to >= 0 else [self.at[pc]]
 

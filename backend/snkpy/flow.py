@@ -28,7 +28,7 @@ BOOLS += [LIN, DIN, SIN, TRUTH, ISINST, ANYIS, LGETB]
 STRS = [SGET, CONCAT, STRMUL, SLICE, JOIN, TOSTR, REPR, FIXED, EXCSTR]
 NOTHING = [NOP, SETG, JMP, JT, JF, LOOP, RET, RET0, SETF, SETFS, LSET, LAPPEND, LSETI, LSETF, LSETB, LSETR, LAPPENDI, LAPPENDF]
 NOTHING += [LAPPENDB, LAPPENDR, LSETV, LAPPENDV, DSET, DDEL, PRINT, RAISE, RERAISE, ECHO, CHECK, NOTNONE, GEN, HALT]
-NOTHING += [JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF, JFLTF, JFLEF, JFGTF, JFGEF]
+NOTHING += [INTO, JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF, JFLTF, JFLEF, JFGTF, JFGEF]
 
 Types = dict[int, list[int]]
 Shape = tuple[int, ...]
@@ -228,8 +228,9 @@ class Flow(Code):
         if not t:
             return
         a = self.f.code[pc] >> 8 & 255
-        if a in self.f.declared:  # a variable's register
-            t = self.typed(self.f.declared[a])
+        declared = self.f.type_at(pc, a)
+        if declared >= 0:  # a variable's register
+            t = self.typed(declared)
         self.regs[a] = t
         if self.f.code[pc] & 255 == RESUME and self.f.code[pc + 1] & 127 in [1, 6, 7]:
             self.regs[a + 1] = T_INT
@@ -245,7 +246,7 @@ class Flow(Code):
         todo = [0]
         while todo:
             s = todo.pop()
-            self.regs = dict(self.before[s])
+            self.enter(s)
             pcs = self.block(s)
             for pc in pcs:
                 for h in self.f.handlers:
@@ -260,6 +261,17 @@ class Flow(Code):
             for to in self.ends(pcs[-1]):
                 if self.reach(to, self.regs):
                     todo.append(to)
+
+    def enter(self, s: int) -> None:
+        """What the registers hold where a block begins."""
+        self.regs = dict(self.before[s])
+        i = self.f.region(s) if self.f.regions else -1
+        if i >= 0 and self.f.regions[i].start == s:
+            x = self.f.regions[i]
+            self.regs = {r: self.regs[r] for r in self.regs if r < x.shift + len(x.params)}
+            for k in range(len(x.params)):
+                if x.params[k] >= 0:
+                    self.regs[x.shift + k] = self.typed(x.params[k])
 
     def reach(self, to: int, regs: Types) -> bool:
         """The block is reached with these: whether that changes what is known there."""

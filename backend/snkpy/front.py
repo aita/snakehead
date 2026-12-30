@@ -78,7 +78,7 @@ for code in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, AB
     READS[code] = R_B
 for code in [JT, JF, RET, SETG, NOTNONE, RAISE]:
     READS[code] = R_A
-for code in [CALL, CALLN, PRINT]:
+for code in [CALL, CALLN, PRINT, INTO]:
     READS[code] = R_FROM_A
 for code in [NEWLIST, DYN, JOIN, NEWTUP]:
     READS[code] = R_FROM_B
@@ -95,7 +95,7 @@ for code in [LGETV, LSETV, LAPPENDV, HALT]:
     READS[code] = R_ANY
 READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
-for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND]:
+for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND, INTO]:
     WRITES[code] = False
 for code in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
     WRITES[code] = False
@@ -271,8 +271,8 @@ class Front(Code):
 
     def set(self, r: int, t: int) -> None:
         # (a variable's register: its declared type says more than "a reference")
-        if t == K_OBJECT and r in self.f.declared:
-            t = self.k.at(self.f.declared[r])
+        if t == K_OBJECT and self.f.type_at(self.pc, r) >= 0:
+            t = self.k.at(self.f.type_at(self.pc, r))
         self.regs[r] = t
 
     def joined(self, a: int, b: int, plain: int) -> int:
@@ -298,6 +298,7 @@ class Front(Code):
         """The type of what an instruction writes."""
         op, a, b, c = self.parts(pc)
         k = self.f.code[pc] >> 16
+        self.pc = pc
         if not WRITES[op]:
             return
         given = GIVES[op]
@@ -477,19 +478,27 @@ class Front(Code):
     def wants_any(self, pc: int) -> bool:
         """Whether a constant without a type of its own (a float's bits, or an Any's word) is read as an Any."""
         r = self.f.code[pc] >> 8 & 255
-        while True:
-            pc = self.at[pc]
+        pc = self.at[pc]
+        for _ in range(len(self.f.code)):
             if pc >= len(self.f.code):
                 return False
             op, a, _, _ = self.parts(pc)
+            if op == JMP:
+                pc = self.jump(pc)
+                continue
             if self.masks[pc] >> r & 1:
                 if op == MOV:
-                    return a in self.f.declared and self.k.at(self.f.declared[a]) == K_ANY
+                    return self.k.at(self.f.type_at(pc, a)) == K_ANY
+                if op == INTO:
+                    x = self.f.regions[self.f.region(self.jump(pc))]
+                    return self.k.at(x.params[r - a]) == K_ANY
                 if op == RET:
                     return self.k.at(self.f.result) == K_ANY
                 return op in [DYN, DYN2, UNBOX, ANYIS]
             if self.jump(pc) >= 0 or self.writes(pc) == r:
-                return r in self.f.declared and self.k.at(self.f.declared[r]) == K_ANY
+                return self.k.at(self.f.type_at(pc, r)) == K_ANY
+            pc = self.at[pc]
+        return False
 
     def number(self, t: int, x: int, exact: bool) -> int:
         """An int or a float as a float; `exact`: for a comparison."""

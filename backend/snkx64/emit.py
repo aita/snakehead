@@ -516,7 +516,10 @@ class Emitter:
             else:
                 asm.movsd(w, q)
         elif kind == ITOP or kind == PTOI:
-            self.move(w, self.source(a[0]), False)
+            if f.what[a[0]] == SYM:
+                asm.symbol(w, f.symbols[f.num[a[0]]])
+            else:
+                self.move(w, self.source(a[0]), False)
         elif kind == LOAD:
             base = self.int_register(a[0], RAX)
             if floats:
