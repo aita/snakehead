@@ -1,4 +1,49 @@
 snakehead-interface 1
 module collections (../../stdlib/collections.py)
 imports 
-cpp-interface 7d391b4a9e4c026cfdc03c4fc6f6f4a7
+def _size(n: int) -> int: may raise OverflowError; noalloc; escapes n
+def _bad_index(i: int) -> IndexError: may allocate
+def _deque_items[T](d: deque[T], state: int) -> Iterator[T]: generator; may raise RuntimeError, IndexError; may allocate; escapes d, state
+def _deque_items_reversed[T](d: deque[T], state: int) -> Iterator[T]: generator; may raise RuntimeError, IndexError; may allocate; escapes d, state
+def _move[T](a: list[T], b: list[T], n: int) -> None: may raise TypeError, IndexError, KeyError; may allocate
+class deque: heap
+  field _left: list[T]
+  field _right: list[T]
+  field _limit: int
+  field _state: int
+  field _in_repr: bool
+  def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise OverflowError, ValueError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes maxlen
+  def maxlen() -> int | None: noalloc
+  def _fill_left() -> None: may raise TypeError, ValueError; may allocate
+  def _fill_right() -> None: may raise TypeError, ValueError; may allocate
+  def append(x: T) -> None: may raise TypeError, IndexError, ValueError, KeyError; may allocate; escapes x
+  def appendleft(x: T) -> None: may raise TypeError, IndexError, ValueError, KeyError; may allocate; escapes x
+  def pop() -> T: may raise IndexError, TypeError, ValueError, KeyError; may allocate
+  def popleft() -> T: may raise IndexError, TypeError, ValueError, KeyError; may allocate
+  def extend(iterable: Iterator[T]) -> None: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def extendleft(iterable: Iterator[T]) -> None: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def _items() -> list[T]: may raise ValueError, TypeError; may allocate
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[T]: may allocate; escapes self
+  def _iter_of(other: deque[T]) -> Iterator[T]: may raise ValueError, TypeError; may allocate; escapes other
+  def __reversed__() -> Iterator[T]: may allocate; escapes self
+  def __getitem__(i: int) -> T: may raise IndexError; may allocate
+  def __setitem__(i: int, x: T) -> None: may raise IndexError, TypeError; may allocate; escapes x
+  def __delitem__(i: int) -> None: may raise IndexError, TypeError, KeyError; may allocate
+  def __contains__(x: T) -> bool: may raise IndexError, RuntimeError; may allocate; escapes x
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt; may allocate
+  def clear() -> None: may raise TypeError; may allocate
+  def copy() -> deque[T]: may raise ValueError, TypeError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def __copy__() -> deque[T]: may raise ValueError, TypeError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def reverse() -> None: noalloc
+  def rotate(n: int) -> None: may raise OverflowError, TypeError, ValueError, IndexError, KeyError; may allocate; escapes n
+  def insert(i: int, x: T) -> None: may raise OverflowError, IndexError, TypeError; may allocate; escapes i, x
+  def count(x: T) -> int: may raise IndexError, RuntimeError; may allocate; escapes x
+  def index(x: T, start: int, stop: int | None) -> int: may raise IndexError, RuntimeError, ValueError; may allocate; escapes x, stop
+  def remove(value: T) -> None: may raise IndexError, TypeError, KeyError, ValueError; may allocate; escapes value
+  def __iadd__(value: Iterator[T]) -> deque[T]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes self
+  def __add__(value: deque[T]) -> deque[T]: may raise ValueError, TypeError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def __mul__(value: int) -> deque[T]: may raise ValueError, TypeError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, KeyboardInterrupt, RecursionError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def __imul__(value: int) -> deque[T]: may raise TypeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __eq__(other: deque[T]) -> bool: may raise ValueError, TypeError; may allocate
+cpp-interface 7f3a877caf83a0de861b8917af1e0e68

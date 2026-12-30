@@ -1014,11 +1014,15 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
-      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
+      (* (typed code's form, until something wants the other: Anys.std_other) *)
+      let late m = not whole && Syntax.Module_stores.of_module m = [] && List.mem m Syntax.Twins.by_module && not (Hashtbl.mem Anys.std_modules m) in
+      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None
+                                                  | Some _ when late m -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
-        then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
+        then Syntax.Twins.module_ ~twin ~absolute
+            ~note:(fun m l -> Hashtbl.replace Anys.std_uses (u.path, Anys.at l) m) { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ~typed:(not whole && not (Stdmods.in_dir u.path)) ast in
@@ -3357,6 +3361,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       blamed <> [] || later <> []
     end in
   let rec go again =
+    (* (another form of a standard module: other functions are reached) *)
+    if Hashtbl.length Anys.std_added > 0 then (last_reach := None; last_unreached := None);
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
@@ -3368,6 +3374,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let once_more () = as_before (); last_reach := None; last_unreached := None in
     match load_program_once ~first:(!runs = 1) ~again ~project source with
     | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Syntax.Memo.refuse_asked () -> go true
+    (* (a standard module is dynamic code's from now on: what this load found of names was of the other form) *)
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Hashtbl.length Anys.std_added > 0 -> once_more (); go false
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
     (* (what was one name for a field and a method are two in the next) *)
@@ -3433,8 +3441,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (all of them at once: an Any of one reaches the others) *)
       let ordinary = Hashtbl.length Anys.marked > 0 in
       Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
-      let widened = Hashtbl.length Anys.added > 0 || !Anys.imports_asked in
+      let widened = Hashtbl.length Anys.added > 0 || Hashtbl.length Anys.std_added > 0 || !Anys.imports_asked in
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
+      if Hashtbl.length Anys.std_added > 0 then (once_more (); go false) else begin
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
@@ -3443,6 +3452,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       ignore (lay_back None);
       go false
+      end
       end
     (* (with every name an Any, a hint that cannot be made is left: without it types are looked for again) *)
     | exception (Syntax.Diag.Error (l, m) as e) when not !Types.typed_rules && Hashtbl.length Anys.whole > 0 ->
@@ -3945,6 +3955,7 @@ and load_program_once ~first ~again ~project source : program =
     Decl.check_protocol_calls ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
+    if not (!Implicit.active && !Implicit.settled_some) then Std_uses.check modules;
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     modules in
   let units = List.map (fun (u : unit_) ->

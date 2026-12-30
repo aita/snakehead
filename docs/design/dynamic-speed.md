@@ -147,6 +147,19 @@ Else the first of these that adds any (`Anys.widen`):
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
 
+**The standard modules with a form of dynamic code's** (`stdlib/_dyn_re.py` and the like: `Syntax.Twins`). With every name an
+`Any`, a module has that form of all of them. In a module with exceptions a call of a function (`heapq.heappush`) is typed
+code's where the types of all it is given are known (`Check.with_typed_functions`). `collections` and `re` have objects that go
+from place to place, so theirs is one choice for the program: typed code's, as in an ordinary module, until something wants the other:
+
+- an error of a statement that names a function or class of the module, or whose text names such a class (`Anys.std_error`);
+- a statement that passes and gives one of them an `Any`, which typed code would convert, or makes an `Any` of its object or of
+  a list that it gives (`Std_uses`, over the checked program).
+
+The names that such a load made `Any`s are forgotten, as they may be for want of the other form, and the next load has it: one
+load more for a program that needs it. A log read by `re` into a `Counter`, in a program with one function that gives an int
+or a str: 23 ms before, 14 ms now, where `collections` is dynamic code's and `re` typed code's.
+
 A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
 tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
 such question is met after that, the program is loaded again with every tuple held as one object.

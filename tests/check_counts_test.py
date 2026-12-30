@@ -29,12 +29,13 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (The first load of a program with dynamic code is that of an ordinary one, and what it finds is kept only where the program
 # passes it: docs/design/flow-types.md, 9. That is a load more for each of these, and the names that an Any reached are tried once
 # more at the end.)
+# (re and collections are typed code's until an Any comes to them, which is a load more where one does: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (7, 125, 0),
     "tests/cases/dynamic_paths_files.py": (19, 1258, 223099),
     "tests/cases/dynamic_csv_writer.py": (11, 431, 45672),
-    "tests/cases/dynamic_program_parser.py": (5, 521, 38689),
-    "tests/cases/dynamic_re_lexer.py": (9, 415, 78048),
+    "tests/cases/dynamic_program_parser.py": (6, 598, 45024),
+    "tests/cases/dynamic_re_lexer.py": (11, 473, 87687),
     "tests/cases/dynamic_sort_calls.py": (10, 3108, 15166),
     "tests/cases/dynamic_list_of_tuples.py": (35, 3897, 0),
     "tests/vm/cases/dynamic_range_past_memory.py": (9, 976, 0),

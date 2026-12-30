@@ -97,6 +97,13 @@ let tried f =
   | r -> r
   | exception e -> suspect := None; Syntax.Diag.file := file; raise e
 
+(* The standard modules that are typed code's in a module taken with exceptions (Syntax.Twins.by_module) until an error or an
+   Any wants dynamic code's form: those that have it, in the whole program. They only grow, as the names do *)
+let std_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* ... those that this load of the program added, and what names one that is typed code's: the module's path and the place *)
+let std_added : (string, unit) Hashtbl.t = Hashtbl.create 4
+let std_uses : (string * (int * int), string) Hashtbl.t = Hashtbl.create 16
+
 (* What a statement that failed would have given a type, in this run: locals by their ids, names of a module's
    top, fields, results by their instances. A statement that reads one fails with [cascade], which blames
    nothing: the next run knows more. *)
@@ -111,11 +118,11 @@ exception Widened
 let added : (key, unit) Hashtbl.t = Hashtbl.create 64
 (* ... and whether the run went on with some of them: another of its errors may be of that *)
 let went_on = ref false
-let start_round () = Hashtbl.reset added; went_on := false
+let start_round () = Hashtbl.reset added; Hashtbl.reset std_added; Hashtbl.reset std_uses; went_on := false
 let finish_run () =
   if !forms_moved then raise Another_form;
   went_on := Hashtbl.length added > 0;
-  if !failures <> [] || !went_on then raise Widened
+  if !failures <> [] || !went_on || Hashtbl.length std_added > 0 then raise Widened
 (* The typed form of a standard module's function (Twins): the load ends here, and the next has it. No name becomes an Any
    for want of it *)
 let ask_typed_function m n =
@@ -207,7 +214,7 @@ let kept () =
   let ns = copy names and cs = copy causes in
   fun () -> back names ns; back causes cs; Hashtbl.reset added
 
-let reset () = reset_names (); Hashtbl.reset type_imports; Twins.reset (); imports_asked := false
+let reset () = reset_names (); Hashtbl.reset type_imports; Twins.reset (); List.iter Hashtbl.reset [ std_modules; std_added ]; Hashtbl.reset std_uses; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))
@@ -645,6 +652,42 @@ let all_of_them for_ =
   if !whole_for = "" then whole_for := for_;
   Hashtbl.iter (fun path () -> everything path) some; true
 
+(* Dynamic code's form of the standard module [m], from the next load on: whether this load found that. (A load that tries
+   names without their Any adds nothing: it is not taken.) *)
+let std_other ~for_ path pos m =
+  if !upgrading then (if not (Hashtbl.mem std_modules m) then flow_failed := true; false)
+  else Hashtbl.mem std_added m || (not (Hashtbl.mem std_modules m) && begin
+      Hashtbl.replace std_added m (); Hashtbl.replace std_modules m ();
+      if why then prerr_endline (Printf.sprintf "%s:%d:%d: dynamic code's %s, for: %s" path (fst pos) (snd pos + 1) m for_);
+      true
+    end)
+
+(* The places of what the statement [s] says before the statements in it *)
+let head (s : A.stmt) =
+  let blocks = match s.s with A.FunctionDef f -> [ f.body ] | A.ClassDef c -> [ c.cbody ] | _ -> W.blocks s in
+  (at s.sloc, match List.concat blocks with (x : A.stmt) :: _ -> at x.sloc | [] -> (s.sloc.end_line, s.sloc.end_col))
+
+(* The words of a message, for the names of classes in it *)
+let words msg = String.split_on_char ' ' (String.map (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' as c -> c | _ -> ' ') msg)
+let std_classes = [ ("collections", [ "deque"; "defaultdict"; "Counter"; "OrderedDict"; "ChainMap" ]); ("re", [ "Pattern"; "Match" ]) ]
+
+(* An error in a statement that names a standard module's function or class, or whose text names such a class: the other
+   form of the module, before any name is an Any. [every]: that of all the program names, for an error that nothing else is left for *)
+let std_error ?(every = false) path (m : A.module_) (l : A.loc) msg =
+  if !asked <> None || !upgrading || Hashtbl.length std_uses = 0 then false
+  else begin
+    let other p = Hashtbl.fold (fun ((path, pos) as k) md any -> (p k md && std_other ~for_:msg path pos md) || any) std_uses false in
+    if every then other (fun _ _ -> true)
+    else
+      (match find path None [] m.body (A.written_there l) with
+       | None -> false
+       | Some (s, _) -> let from, until = head s in other (fun (p, pos) _ -> p = path && pos >= from && pos < until))
+      || (let said = lazy (words msg) in
+          other (fun _ md -> match List.assoc_opt md std_classes with
+              | Some cs -> List.exists (fun c -> List.mem c (Lazy.force said)) cs
+              | None -> false))
+  end
+
 (* The error at [l] in [file], of text [msg], stopped the checker: names are added to the set, the first of
    these steps that has any new: what the statement gives a value; what the expression at the place reads;
    what the statement reads; the results and parameters of the functions it names; every name of the
@@ -673,6 +716,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
   match Hashtbl.fold (fun path (d, m) acc -> if d = file then Some (path, m) else acc) trees None with
   | None -> false   (* an ordinary module's *)
   | Some (path, _) when Hashtbl.mem whole path -> false
+  | Some (path, m) when std_error path m l msg -> true
   | Some (path, m) ->
     let all = functions () in
     let l = A.written_there l in
@@ -750,7 +794,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,
@@ -878,7 +922,8 @@ let in_run ~again file (l : A.loc) msg =
     running := true; fresh_only := again; step := [];
     if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file l.line ((A.written l).col + 1) msg;
     let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false; because := "") (fun () -> widen (file, l, msg, blamed)) in
-    if not any then None else begin
+    (* (a standard module's other form is there from the next load on: the statement fails in this one) *)
+    if not any || (!step = [] && Hashtbl.length std_added > 0) then None else begin
       suspect := None;
       let fns = Hashtbl.fold (fun path (d, (m : A.module_)) acc ->
           if d <> file then acc else match find path None [] m.body (A.written_there l) with Some (_, fns) -> fns | None -> acc) trees [] in

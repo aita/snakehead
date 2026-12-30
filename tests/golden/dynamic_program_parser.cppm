@@ -18,7 +18,7 @@ module;
 export module dynamic_program_parser;
 
 import snakehead;
-import _dyn_collections;
+import collections;
 
 namespace snk::dynamic_program_parser {
 
@@ -92,17 +92,14 @@ struct Lexer : Object {
 struct Parser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<::snk::_dyn_collections::deque> toks{};
+    py::member<::snk::collections::deque<Token*>> toks{};
     Any env{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self, s):
     SNK_SMALL void init_(str s);
 
-    // L18: def peek(self):
     SNK_SMALL Token* peek();
 
-    // L19: def expr(self, p=0):
     std::variant<double, Int> expr(Int p = 0);
 
     void trace_fields(py::Tracer& t) const;
