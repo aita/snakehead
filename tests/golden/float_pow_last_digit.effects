@@ -8,5 +8,5 @@ inverse: may raise OverflowError, ZeroDivisionError; noalloc
 power_of_two: may raise OverflowError, ZeroDivisionError; noalloc
 by_math: may raise ValueError, OverflowError; noalloc
 by_name: may raise OverflowError, ZeroDivisionError; noalloc
-$init: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 37 makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates
-$start: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 4 calls $init, which makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates (line 37)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 41 makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates
+$start: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 4 calls $init, which makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates (line 41)

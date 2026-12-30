@@ -41,16 +41,16 @@ SNK_SMALL double square(double x);
 // L11: def square_by_float(x: float) -> float:
 SNK_SMALL double square_by_float(double x);
 
-// L15: def inverse(x: float) -> float:
+// L16: def inverse(x: float) -> float:
 SNK_SMALL double inverse(double x);
 
-// L19: def power_of_two(x: float) -> float:
+// L21: def power_of_two(x: float) -> float:
 SNK_SMALL double power_of_two(double x);
 
-// L23: def by_math(x: float) -> float:
+// L26: def by_math(x: float) -> float:
 SNK_SMALL double by_math(double x);
 
-// L27: def by_name(x: float, n: float) -> float:
+// L30: def by_name(x: float, n: float) -> float:
 SNK_SMALL double by_name(double x, double n);
 
 // The module variables that hold references: roots of the collector.

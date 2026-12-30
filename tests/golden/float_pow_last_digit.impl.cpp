@@ -41,53 +41,57 @@ SNK_SMALL double square_by_float(double x)
 {
     SNK_DEF_LEAF("square_by_float", 11, double);
 
-    // L12: return x ** 2.0
+    // L12: r: float = x ** 2.0
     double fpow_1{};
     SNK_REQUIRE(py::fpow(x, 2.0, fpow_1), 12);
-    return fpow_1;
+    double r = fpow_1;
+    return r;
 }
 
-// L15: def inverse(x: float) -> float:
+// L16: def inverse(x: float) -> float:
 SNK_SMALL double inverse(double x)
 {
-    SNK_DEF_LEAF("inverse", 15, double);
+    SNK_DEF_LEAF("inverse", 16, double);
 
-    // L16: return x ** -1.0
+    // L17: r: float = x ** -1.0
     double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, -1.0, fpow_1), 16);
-    return fpow_1;
+    SNK_REQUIRE(py::fpow(x, -1.0, fpow_1), 17);
+    double r = fpow_1;
+    return r;
 }
 
-// L19: def power_of_two(x: float) -> float:
+// L21: def power_of_two(x: float) -> float:
 SNK_SMALL double power_of_two(double x)
 {
-    SNK_DEF_LEAF("power_of_two", 19, double);
+    SNK_DEF_LEAF("power_of_two", 21, double);
 
-    // L20: return 2.0 ** x
+    // L22: r: float = 2.0 ** x
     double fpow_1{};
-    SNK_REQUIRE(py::fpow(2.0, x, fpow_1), 20);
-    return fpow_1;
+    SNK_REQUIRE(py::fpow(2.0, x, fpow_1), 22);
+    double r = fpow_1;
+    return r;
 }
 
-// L23: def by_math(x: float) -> float:
+// L26: def by_math(x: float) -> float:
 SNK_SMALL double by_math(double x)
 {
-    SNK_DEF("by_math", 23, double);
+    SNK_DEF("by_math", 26, double);
 
-    // L24: return math.pow(x, 2.0)
-    double tmp_1 = py::math::pow(x, 2.0);  SNK_CHECK(24);
+    // L27: return math.pow(x, 2.0)
+    double tmp_1 = py::math::pow(x, 2.0);  SNK_CHECK(27);
     return tmp_1;
 }
 
-// L27: def by_name(x: float, n: float) -> float:
+// L30: def by_name(x: float, n: float) -> float:
 SNK_SMALL double by_name(double x, double n)
 {
-    SNK_DEF_LEAF("by_name", 27, double);
+    SNK_DEF_LEAF("by_name", 30, double);
 
-    // L28: return x ** n
+    // L31: r: float = x ** n
     double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, n, fpow_1), 28);
-    return fpow_1;
+    SNK_REQUIRE(py::fpow(x, n, fpow_1), 31);
+    double r = fpow_1;
+    return r;
 }
 
 // float_pow_last_digit.py's top, which the initialisation runs.
@@ -97,33 +101,33 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    // L31: print(square(-1.3e11), square(1.3e11), 1.3e11 * 1.3e11, square_by_float(1.3e11),
+    // L35: print(square(-1.3e11), square(1.3e11), 1.3e11 * 1.3e11, square_by_float(1.3e11),
     //         by_math(1.3e11), by_name(1.3e11, 2.0))
-    double square_1 = float_pow_last_digit::square(-1.3e11);  SNK_CHECK(31);
-    double square_2 = float_pow_last_digit::square(1.3e11);  SNK_CHECK(31);
-    double square_by_float_1 = float_pow_last_digit::square_by_float(1.3e11);  SNK_CHECK(31);
-    double by_math_1 = float_pow_last_digit::by_math(1.3e11);  SNK_CHECK(31);
-    double by_name_1 = float_pow_last_digit::by_name(1.3e11, 2.0);  SNK_CHECK(31);
+    double square_1 = float_pow_last_digit::square(-1.3e11);  SNK_CHECK(35);
+    double square_2 = float_pow_last_digit::square(1.3e11);  SNK_CHECK(35);
+    double square_by_float_1 = float_pow_last_digit::square_by_float(1.3e11);  SNK_CHECK(35);
+    double by_math_1 = float_pow_last_digit::by_math(1.3e11);  SNK_CHECK(35);
+    double by_name_1 = float_pow_last_digit::by_name(1.3e11, 2.0);  SNK_CHECK(35);
     py::print(square_1, square_2, 1.3e11 * 1.3e11, square_by_float_1, by_math_1, by_name_1);
             SNK_GC();
     float_pow_last_digit::unlike = 0;
-    for (std::int64_t i_i_1 = 1; i_i_1 < 4000; ) {  SNK_GC_POLL(33);
+    for (std::int64_t i_i_1 = 1; i_i_1 < 4000; ) {  SNK_GC_POLL(37);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 4000, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             float_pow_last_digit::i = i_i_1;
             float_pow_last_digit::snk_h_set_i = true;
-            // L34: x = i * 1e9 + 1e5
+            // L38: x = i * 1e9 + 1e5
             Int i_1 = float_pow_last_digit::i;
             double value_1{};
-            SNK_REQUIRE(py::to_float(i_1, value_1), 34);
+            SNK_REQUIRE(py::to_float(i_1, value_1), 38);
             float_pow_last_digit::x = value_1 * 1e9 + 1e5;
             float_pow_last_digit::snk_h_set_x = true;
-            // L35: a = square(x)
+            // L39: a = square(x)
             double x_1 = float_pow_last_digit::x;
-            double square_3 = float_pow_last_digit::square(x_1);  SNK_CHECK(35);
-            float_pow_last_digit::a = square_3;  SNK_CHECK(35);
+            double square_3 = float_pow_last_digit::square(x_1);  SNK_CHECK(39);
+            float_pow_last_digit::a = square_3;  SNK_CHECK(39);
             float_pow_last_digit::snk_h_set_a = true;
-            // L36: if a != x * x:
+            // L40: if a != x * x:
             //          unlike += 1
             double a_1 = float_pow_last_digit::a;
             double x_2 = float_pow_last_digit::x;
@@ -132,60 +136,60 @@ void snk_h_top()
                 float_pow_last_digit::unlike += 1;
                 float_pow_last_digit::unlike = py::stored_global<Int>(float_pow_last_digit::unlike);
             }
-            // L38: if a != by_name(x, 2.0) or a != by_math(x) or a != square_by_float(x):
+            // L42: if a != by_name(x, 2.0) or a != by_math(x) or a != square_by_float(x):
             //          print("another square", x)
             double a_2 = float_pow_last_digit::a;
             double x_4 = float_pow_last_digit::x;
-            double by_name_2 = float_pow_last_digit::by_name(x_4, 2.0);  SNK_CHECK(38);
+            double by_name_2 = float_pow_last_digit::by_name(x_4, 2.0);  SNK_CHECK(42);
             bool or_1 = a_2 != by_name_2;
             if (!or_1) {
                 double a_3 = float_pow_last_digit::a;
                 double x_5 = float_pow_last_digit::x;
-                double by_math_2 = float_pow_last_digit::by_math(x_5);  SNK_CHECK(38);
+                double by_math_2 = float_pow_last_digit::by_math(x_5);  SNK_CHECK(42);
                 or_1 = a_3 != by_math_2;
             }
             if (!or_1) {
                 double a_4 = float_pow_last_digit::a;
                 double x_6 = float_pow_last_digit::x;
                 double square_by_float_2 = float_pow_last_digit::square_by_float(x_6);
-                        SNK_CHECK(38);
+                        SNK_CHECK(42);
                 or_1 = a_4 != square_by_float_2;
             }
             if (or_1) {
-                // L39: print("another square", x)
+                // L43: print("another square", x)
                 double x_7 = float_pow_last_digit::x;
                 py::print("another square", x_7);
             }
-            // L40: y = i / 7.0
+            // L44: y = i / 7.0
             Int i_2 = float_pow_last_digit::i;
             double value_2{};
-            SNK_REQUIRE(py::to_float(i_2, value_2), 40);
+            SNK_REQUIRE(py::to_float(i_2, value_2), 44);
             float_pow_last_digit::y = value_2 / 7.0;
             float_pow_last_digit::snk_h_set_y = true;
-            // L41: if inverse(y) != by_name(y, -1.0) or power_of_two(y / 9.0) != by_name(2.0, y /
+            // L45: if inverse(y) != by_name(y, -1.0) or power_of_two(y / 9.0) != by_name(2.0, y /
             //         9.0):
             //          print("another power", y)
             double y_1 = float_pow_last_digit::y;
-            double inverse_1 = float_pow_last_digit::inverse(y_1);  SNK_CHECK(41);
+            double inverse_1 = float_pow_last_digit::inverse(y_1);  SNK_CHECK(45);
             double y_2 = float_pow_last_digit::y;
-            double by_name_3 = float_pow_last_digit::by_name(y_2, -1.0);  SNK_CHECK(41);
+            double by_name_3 = float_pow_last_digit::by_name(y_2, -1.0);  SNK_CHECK(45);
             bool or_2 = inverse_1 != by_name_3;
             if (!or_2) {
                 double y_3 = float_pow_last_digit::y;
                 double power_of_two_1 = float_pow_last_digit::power_of_two(y_3 / 9.0);
-                        SNK_CHECK(41);
+                        SNK_CHECK(45);
                 double y_4 = float_pow_last_digit::y;
-                double by_name_4 = float_pow_last_digit::by_name(2.0, y_4 / 9.0);  SNK_CHECK(41);
+                double by_name_4 = float_pow_last_digit::by_name(2.0, y_4 / 9.0);  SNK_CHECK(45);
                 or_2 = power_of_two_1 != by_name_4;
             }
             if (or_2) {
-                // L42: print("another power", y)
+                // L46: print("another power", y)
                 double y_5 = float_pow_last_digit::y;
                 py::print("another power", y_5);
             }
         }
     }
-    py::print(float_pow_last_digit::unlike);  SNK_CHECK_GC(43);
+    py::print(float_pow_last_digit::unlike);  SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (float_pow_last_digit.py's top): it runs once, at the first import of

@@ -9,15 +9,18 @@ def square(x: float) -> float:
 
 
 def square_by_float(x: float) -> float:
-    return x ** 2.0
+    r: float = x ** 2.0
+    return r
 
 
 def inverse(x: float) -> float:
-    return x ** -1.0
+    r: float = x ** -1.0
+    return r
 
 
 def power_of_two(x: float) -> float:
-    return 2.0 ** x
+    r: float = 2.0 ** x
+    return r
 
 
 def by_math(x: float) -> float:
@@ -25,7 +28,8 @@ def by_math(x: float) -> float:
 
 
 def by_name(x: float, n: float) -> float:
-    return x ** n
+    r: float = x ** n
+    return r
 
 
 print(square(-1.3e11), square(1.3e11), 1.3e11 * 1.3e11, square_by_float(1.3e11), by_math(1.3e11), by_name(1.3e11, 2.0))
