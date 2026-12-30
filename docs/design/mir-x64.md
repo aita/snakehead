@@ -37,6 +37,8 @@ Milliseconds, the fastest of 9 (`backend/bench/x64.py SHVM`), of two runs on a n
 
 ## 3. How long it takes to compile
 
+**Since then it is 15 to 54 times as fast: [mir-fast.md](mir-fast.md).** What follows is how it was.
+
 `tests/subset_x64.py`, the whole way from bytecode compiled by `snakehead build --release`; one function, without the general form it leaves to; medians, µs, the second of two runs:
 
 | | instructions | translate | expand to simplify | `ranges`, simplify | machine code | of it, registers | all |

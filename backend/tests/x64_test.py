@@ -472,9 +472,10 @@ def check_functions() -> tuple[int, int]:
     right = left = k = 0
     context = multiprocessing.get_context("fork")
     for name, inputs in (py_test.TYPED | py_test.OURS).items():
-        for guarded in [False, True]:
-            m = translate(image, table, [f"programs.{name}"], guarded)
-            run_passes(m, table, py_test.passes({}, [0.0]))
+        for guarded, direct in [(False, False), (True, False), (False, True), (True, True)]:
+            m = translate(image, table, [f"programs.{name}"], guarded, direct=direct)
+            if not direct:
+                run_passes(m, table, py_test.passes({}, [0.0]))
             for i in range(len(inputs)):
                 for registers in REGISTERS:
                     if abs(inputs[i]) >= 1 << 62:

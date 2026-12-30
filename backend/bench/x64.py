@@ -22,12 +22,11 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parent / "tests"), str(HERE)]
 import any_test
 from anys import RUNTIME, runtime
 from py_runtime import load_image
-from py_test import COMPILER, ROOT, passes
+from py_test import COMPILER, ROOT
 from x64_test import Code
 
 from snkbe.cgen import COptions, mangle, write_c
 from snkbe.ir import Module
-from snkbe.passes import run_passes
 from snkbe.table import Table, core_table
 from snkpy.front import T_ANY, translate
 from snkpy.image import FLOAT, INT, Image
@@ -61,8 +60,7 @@ def ready(
         link = any_test.find(image, name, args)
     else:
         link = f"typed.{name}"
-    m = translate(image, table, [link], guarded, seen=seen)
-    run_passes(m, table, passes({}, [0.0]))
+    m = translate(image, table, [link], guarded, seen=seen, direct=True)
     return m, link, args
 
 

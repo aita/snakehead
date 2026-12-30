@@ -9,12 +9,12 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 
 | | time |
 |---|---|
-| a function today, from bytecode to machine code ([mir-x64.md](mir-x64.md), 3) | 0.6 to 11 ms, the first up to 2.2 times that |
+| a function, from bytecode to machine code ([mir-fast.md](mir-fast.md)) | 0.04 to 0.27 ms, the first 0.1 to 0.7. It was 0.6 to 11 ms when this page was begun |
 | a loop by step 0's path (`mir-step0.md`, on `claude/05-mir-step0`) | 11 and 15 µs; in shvm 51 on average, the first 0.2 to 0.3 ms |
 | the aim, 1 µs a value | about 0.3 ms for a loop of 300 values |
 | a frame of a game at 60 a second | 16.7 ms |
 
-- **It hides the pause.** At 11 ms a compile takes two thirds of a frame, and the aim's 0.3 ms would still be seen where several come at once.
+- **It hides the pause.** One compile of 0.3 ms is no longer seen in a frame; several that come at once, larger functions and the first one are.
 - **It does not make the compiler cheaper.** The code comes as late as before, and the baseline runs meanwhile. Where there is only one core the compile still takes the program's time, if in pieces. So the budget of 1 µs a value stays, and so does the work on it.
 - **It is not the item "threads in the VM"** (SPEC.md 10). This thread runs no code of the program and has no frames. It need not wait for that item, and must not be in its way.
 
@@ -44,7 +44,7 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 ### The code is made known
 
 - **There today** (read): new pages take the old ones' place in one step, so code can be added to a page that another thread runs; a function's address is stored after its code. Not tested with two threads.
-- **`cache_lock` is held for the whole of a compile today** (read: `compile`). The optimiser may hold it only while it places the code, or a baseline compile of 30 µs waits for one of 11 ms.
+- **`cache_lock` is held for the whole of a compile today** (read: `compile`). The optimiser may hold it only while it places the code, or a baseline compile of 30 µs waits for one ten times as long.
 - **The compiler's thread places the code, the program's thread makes it known.** What the code took for true may have ended meanwhile: a function defined anew, a class that hides a method, a new image. All of that happens on the program's thread. So a count of such changes goes with the request, and the thread that raises it is
   the one that compares it: no race. If it differs, the code is dropped. One count for the whole VM is enough, as changes are rare but at a prompt.
 - Entering a processor's new code may need a step on the thread that enters (`isb` on arm64), which then has its place too.
@@ -54,7 +54,7 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 
 ### The collector
 
-- **The program's collector knows nothing of this thread.** It has no roots there, does not stop it and does not wait for it. So a compile of 11 ms delays no collection.
+- **The program's collector knows nothing of this thread.** It has no roots there, does not stop it and does not wait for it. So a compile delays no collection.
 - That holds as long as requests and answers are plain memory, of neither heap. In the code there is no address of an object, as in the baseline's: constants are read from the image's table.
 - **The compiler has a heap of its own**, and collects it on its own thread after each answer. Step 0 found this to be needed: without, 300 loops left 23 MB.
 

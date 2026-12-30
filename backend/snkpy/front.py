@@ -22,6 +22,7 @@ What is made is held in numbers (`flat.py`). `translate` gives a module in the n
 
 from __future__ import annotations
 
+from snkbe.bits import wrap
 from snkbe.flat import FLOAT, MADE, Flat, Kit, unflatten
 from snkbe.ir import Function, Generic, Inst, Module, Value
 from snkbe.layout import DataLayout
@@ -449,13 +450,11 @@ class Front(Code):
 
     def inside(self, bits: int) -> tuple[int, int]:
         """What an Any's word that is a constant holds: an int's value, or a float's bits."""
-        w = bits & (1 << 64) - 1
-        if w >> 48 == 0xFFFF:
-            n = w & (1 << 48) - 1
+        if bits >> 48 & 0xFFFF == 0xFFFF:
+            n = bits & (1 << 48) - 1
             return K_INT, n - (1 << 48) if n >> 47 else n
-        if w >= 1 << 49:
-            n = w - (1 << 49)
-            return K_FLOAT, n - (1 << 64) if n >> 63 else n
+        if bits < 0 or bits >= 1 << 49:
+            return K_FLOAT, wrap(bits - (1 << 49), 64)
         return K_ANY, bits
 
     def wants_any(self, pc: int) -> bool:
@@ -569,13 +568,25 @@ class Front(Code):
                 out[r] = regs[r]
         return out
 
+    def alike(self, a: list[int], b: list[int]) -> bool:
+        """The same, but that an int is known to be small in one of them."""
+        for r in range(len(a)):
+            if a[r] != b[r] and (a[r] > K_INT or b[r] > K_INT or a[r] < 0 or b[r] < 0):
+                return False
+        return True
+
     def reach(self, to: int, regs: list[int]) -> int:
         """The block is reached with these types: which version has to be looked at (again); -1: none."""
         want = self.wanted(to, regs)
         have = self.before[to]
-        for h in have:
-            if h == want:
-                return -1
+        for i in range(len(have)):
+            if self.alike(have[i], want):
+                old = have[i]
+                now = [K_INT if old[r] != want[r] else old[r] for r in range(len(old))]
+                if now == old:
+                    return -1
+                have[i] = now
+                return i
         if len(have) < (VERSIONS if self.seen else 1):
             have.append(want)
             return len(have) - 1
@@ -848,7 +859,7 @@ class Front(Code):
         have = self.before[to]
         k = len(have) - 1
         for i in range(len(have)):
-            if have[i] == want:
+            if self.alike(have[i], want):
                 k = i
                 break
         args: list[int] = []
@@ -1169,7 +1180,7 @@ class Front(Code):
             self.guarded = True
             self.int = K_SMALL
             for r in range(len(first)):  # (it is tested where the function begins)
-                if first[r] != UNSET and self.k.mir[first[r]] == k.int and self.live[0] >> r & 1:
+                if first[r] == K_INT and self.live[0] >> r & 1:
                     first[r] = K_SMALL
             self.regs = list(first)
         self.types()
@@ -1193,7 +1204,7 @@ class Front(Code):
         if self.guarded:  # (a loop then asks no more whether its bound is small)
             self.regs = list(first)
             for r in range(len(first)):
-                if first[r] == K_SMALL:
+                if first[r] != UNSET and self.mir(first[r]) == k.int and self.live[0] >> r & 1:
                     self.tested("py::int::large", [self.env[r]])
         self.regs = self.regs_after = list(first)
         self.go(self.entry)

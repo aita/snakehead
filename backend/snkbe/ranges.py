@@ -28,6 +28,7 @@ class Range:
     zeros: int = 0
 
 
+LEAST, MOST = bits.least(64), bits.low_mask(64)  # no number here goes beyond them, so that ints of 64 bits would do
 WIDEN = 2  # a loop's parameter that grew so often grows to the next number the function speaks of
 STEP = 8  # ... each time one that is so many bits further on
 END = 5  # ... and so often, to its type's last one
@@ -235,7 +236,7 @@ class Ranges:
             if lo < old_lo:
                 least = self.least[t]
                 if n <= END:
-                    to = lo << far
+                    to = min(lo, LEAST if lo < LEAST >> far else lo << far)
                     for m in self.marks:
                         if least < m <= to:
                             least = m
@@ -243,7 +244,7 @@ class Ranges:
             if hi > old_hi:
                 most = self.most[t]
                 if n <= END:
-                    to = hi << far
+                    to = max(hi, MOST if hi > MOST >> far else hi << far)
                     for m in self.marks:
                         if to <= m < most:
                             most = m
@@ -375,16 +376,22 @@ class Ranges:
         """The first, where `first pred second` holds: into a, b and z. False: it cannot hold."""
         step = 1 << min(z, z2, 62)  # both are multiples of it
         if pred == SLT:
+            if hi2 < LEAST + step:
+                return False
             hi = min(hi, hi2 - step)
         elif pred == SLE:
             hi = min(hi, hi2)
         elif pred == SGT:
+            if lo2 > MOST - step:
+                return False
             lo = max(lo, lo2 + step)
         elif pred == SGE:
             lo = max(lo, lo2)
         elif pred == EQ:
             lo, hi, z = max(lo, lo2), min(hi, hi2), max(z, z2)
         elif lo2 == hi2:
+            if lo == hi == lo2:
+                return False
             lo += step if lo == lo2 else 0
             hi -= step if hi == lo2 else 0
         self.a, self.b, self.z = lo, hi, z
@@ -440,13 +447,23 @@ class Ranges:
         """An operation on two ints: its result into a, b and z; and whether it is never too large for the type."""
         least, most, size = self.least[t], self.most[t], self.f.shapes.bits[t]
         zeros = 0
+        over = False  # beyond 64 bits
         if kind == ADD or kind == ADD_OVF:
-            lo, hi, zeros = lo + lo2, hi + hi2, min(z, z2)
+            zeros = min(z, z2)
+            over = lo2 < 0 and lo < LEAST - lo2 or hi2 > 0 and hi > MOST - hi2
+            if not over:
+                lo, hi = lo + lo2, hi + hi2
         elif kind == SUB or kind == SUB_OVF:
-            lo, hi, zeros = lo - hi2, hi - lo2, min(z, z2)
+            zeros = min(z, z2)
+            over = hi2 > 0 and lo < LEAST + hi2 or lo2 < 0 and hi > MOST + lo2
+            if not over:
+                lo, hi = lo - hi2, hi - lo2
         elif kind == MUL or kind == MUL_OVF:
-            p, q, r, s = lo * lo2, lo * hi2, hi * lo2, hi * hi2
-            lo, hi, zeros = min(p, q, r, s), max(p, q, r, s), z + z2
+            zeros = z + z2
+            over = too_much(lo, lo2) or too_much(lo, hi2) or too_much(hi, lo2) or too_much(hi, hi2)
+            if not over:
+                p, q, r, s = lo * lo2, lo * hi2, hi * lo2, hi * hi2
+                lo, hi = min(p, q, r, s), max(p, q, r, s)
         elif kind == AND:
             zeros = max(z, z2)
             if lo < 0 and lo2 < 0:
@@ -454,16 +471,16 @@ class Ranges:
             else:
                 hi = min(hi, hi2) if lo >= 0 and lo2 >= 0 else hi if lo >= 0 else hi2
                 lo = 0
-                if hi < 1 << zeros:  # (a mask below the lowest bit that may be set)
+                if zeros > 62 or hi < 1 << zeros:  # (a mask below the lowest bit that may be set)
                     hi, zeros = 0, size
         elif kind == OR or kind == XOR:
             zeros = min(z, z2)
             if lo < 0 or lo2 < 0:
                 lo, hi = least, most
             else:
-                lo, hi = 0, (1 << max(hi, hi2).bit_length()) - 1
+                lo, hi = 0, bits.low_mask(max(hi, hi2).bit_length() + 1)
         elif kind == SREM:
-            top = max(abs(lo2), abs(hi2)) - 1
+            top = MOST if lo2 == LEAST else max(abs(lo2), abs(hi2)) - 1
             if top < 0:
                 lo, hi = least, most
             else:
@@ -471,9 +488,12 @@ class Ranges:
         else:  # a shift
             n = lo2 & (size - 1) if lo2 == hi2 else -1
             if kind == SHL and n >= 0:
-                lo, hi, zeros = lo << n, hi << n, z + n
+                zeros = z + n
+                over = lo < LEAST >> n or hi > MOST >> n
+                if not over:
+                    lo, hi = lo << n, hi << n
             elif kind == LSHR and not (lo >= 0 and n >= 0):
-                lo, hi = (0, (1 << (size - n)) - 1) if n > 0 else (least, most)
+                lo, hi = (0, bits.low_mask(size - n + 1)) if n > 0 else (least, most)
             elif kind == SHL:
                 lo, hi = least, most
             elif n < 0:
@@ -481,7 +501,7 @@ class Ranges:
             else:
                 lo, hi, zeros = lo >> n, hi >> n, max(z - n, 0)
         self.z = min(zeros, size)
-        if lo < least or hi > most:  # it may have wrapped
+        if over or lo < least or hi > most:  # it may have wrapped
             self.a, self.b = least, most
             return False
         self.a, self.b = lo, hi
@@ -550,6 +570,15 @@ def compare(pred: int, lo: int, hi: int, lo2: int, hi2: int) -> int:
     else:
         got = 1 if lo == hi == lo2 == hi2 else 0 if hi < lo2 or hi2 < lo else 2
     return 1 - got if got < 2 and pred in [SGE, SLE, NE] else got
+
+
+def too_much(a: int, b: int) -> bool:
+    """Whether the product has more than 64 bits."""
+    if -(1 << 31) <= a <= 1 << 31 and -(1 << 31) <= b <= 1 << 31 or a == 0 or b == 0:
+        return False
+    if a == LEAST or b == LEAST:
+        return True
+    return abs(a) > MOST // abs(b)
 
 
 def low_bits(n: int) -> int:

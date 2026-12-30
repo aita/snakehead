@@ -23,6 +23,7 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/cgen.py` | the C writer |
 | `snkpy/natives.sig` | the types and effects of the VM's natives ([report](../docs/design/mir-step2.md)) |
 | `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md), [guards](../docs/design/mir-step4.md), [`Any`](../docs/design/mir-any.md)). `snkbe` knows nothing of it |
+| `snkbe/flat.py`, `shape.py`, `tidy.py` | a function held in numbers, for whoever has microseconds ([report](../docs/design/mir-fast.md)) |
 | `snkx64/` | x86-64 machine code from MIR, a trial ([report](../docs/design/mir-x64.md)) |
 
 The tool (CPython 3.14, from this directory):
