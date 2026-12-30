@@ -1156,7 +1156,8 @@ struct Taken {
 };
 Taken taken_at(Heap &h, std::uintptr_t a) noexcept
 {
-    if ((detail::entry_of(reinterpret_cast<const void *>(a)) & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
+    const std::uint16_t entry = detail::entry_of(reinterpret_cast<const void *>(a));
+    if ((entry & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
         return {};
     const Records &r = *h.records;
     /* a large object first: only a run's first page has a header */
@@ -1167,6 +1168,10 @@ Taken taken_at(Heap &h, std::uintptr_t a) noexcept
         if (it->second.size > medium_max && a - it->first < (it->second.size + page_size) / page_size * page_size)
             return {};  /* (past its end, in its last page) */
     }
+    /* a later page of a freed run, which waits as a spare or a stale one: it is this heap's still, and
+     * what would be read as its header is the dead object's bytes */
+    if ((entry & detail::cont_bit) != 0)
+        return {};
     const std::uintptr_t base = a & ~(page_size - 1);
     if (a < base + page_header)
         return {};
