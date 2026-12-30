@@ -26,8 +26,8 @@ ONE_MORE = [
 ]  # fmt: skip
 LEAVES = [RET, RET0, RAISE, RERAISE, HALT]
 LENGTHS = [1] * 256
-for op in ONE_MORE:
-    LENGTHS[op] = 2
+for one in ONE_MORE:
+    LENGTHS[one] = 2
 LENGTHS[UNBOX] = 3
 
 

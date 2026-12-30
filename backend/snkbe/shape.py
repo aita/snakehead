@@ -63,12 +63,13 @@ class Shapes:
         self.ints: list[bool] = []
         self.bits: list[int] = []
         self.core: list[int] = []  # by type: what it is made of
-        for t in COMMON:
-            self.type(t)
         self.all: list[Shape] = []
         self.ids: dict[str, int] = {}
         self.machine = Machine(Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], []).layouts())
         self.nothing = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
+        self.br = self.brif = -1
+        for t in COMMON:
+            self.type(t)
         self.br = self.simple("br", None, [], [])
         self.brif = self.simple("brif", None, [T_I8], [])
 

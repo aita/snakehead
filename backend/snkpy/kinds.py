@@ -21,19 +21,21 @@ class Kinds:
     def __init__(self, image: Image, table: Table) -> None:
         self.image = image
         self.kit = Kit(table)
-        self.int = self.kit.type(table.types["py::int"])
-        self.ref = self.kit.type(table.types["py::ref"])
-        self.any = self.kit.type(table.types["py::any"])
+        self.int = self.ref = self.any = -1
         self.numbers: dict[tuple[int, ...], int] = {}
         self.all: list[list[int]] = []  # by number: the type as the image has it, its tag first
         self.mir: list[int] = []  # ... and MIR's, by its number; -1: there is none
-        anys = image.types.index(T_ANY) if T_ANY in image.types else -1
-        for t in [[im.INT], [im.FLOAT], [im.BOOL], [im.NONE], T_ANY, OBJECT, CLASH, [im.STR], [im.LIST, anys, 0]]:
-            self.of(t)
-        self.typed = [self.of(t) for t in image.types]  # by the image's number for a type
+        self.typed: list[int] = []  # by the image's number for a type
         self.shapes: dict[str, int] = {}  # of the extension's ops, and others by a word
         self.runtime: dict[str, list[tuple[list[int], list[int], int, str]]] = {}  # by name: arguments, results, shape and own name
         self.functions = {name: i for i, name in enumerate(image.functions)}
+        self.int = self.kit.type(table.types["py::int"])
+        self.ref = self.kit.type(table.types["py::ref"])
+        self.any = self.kit.type(table.types["py::any"])
+        anys = image.types.index(T_ANY) if T_ANY in image.types else -1
+        for t in [[im.INT], [im.FLOAT], [im.BOOL], [im.NONE], T_ANY, OBJECT, CLASH, [im.STR], [im.LIST, anys, 0]]:
+            self.of(t)
+        self.typed = [self.of(t) for t in image.types]
 
     def of(self, t: list[int]) -> int:
         key = tuple(t)

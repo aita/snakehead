@@ -69,38 +69,38 @@ PLAIN: dict[int, tuple[str, str]] = {
 # which registers an instruction reads: none, or by its fields
 R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC, R_CHECK = range(12)
 READS = [R_BC] * 256
-for op in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
-    READS[op] = R_NONE
-for op in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS]:
-    READS[op] = R_B
-for op in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
-    READS[op] = R_B
-for op in [JT, JF, RET, SETG, NOTNONE, RAISE]:
-    READS[op] = R_A
-for op in [CALL, CALLN, PRINT]:
-    READS[op] = R_FROM_A
-for op in [NEWLIST, DYN, JOIN, NEWTUP]:
-    READS[op] = R_FROM_B
-for op in [SLICE, LSLICE]:
-    READS[op] = R_SLICE
-for op in [DDEL, *range(JFEQI, JFGEF + 1), *range(LAPPENDI, LAPPENDR + 1)]:
-    READS[op] = R_AB
-for op in [FORLT, FORGT, DSET, *range(LSETI, LSETR + 1)]:
-    READS[op] = R_ABC
+for code in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
+    READS[code] = R_NONE
+for code in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS]:
+    READS[code] = R_B
+for code in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
+    READS[code] = R_B
+for code in [JT, JF, RET, SETG, NOTNONE, RAISE]:
+    READS[code] = R_A
+for code in [CALL, CALLN, PRINT]:
+    READS[code] = R_FROM_A
+for code in [NEWLIST, DYN, JOIN, NEWTUP]:
+    READS[code] = R_FROM_B
+for code in [SLICE, LSLICE]:
+    READS[code] = R_SLICE
+for code in [DDEL, *range(JFEQI, JFGEF + 1), *range(LAPPENDI, LAPPENDR + 1)]:
+    READS[code] = R_AB
+for code in [FORLT, FORGT, DSET, *range(LSETI, LSETR + 1)]:
+    READS[code] = R_ABC
 READS[SETF], READS[NEWEXC], READS[CHECK] = R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
-for op in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE]:
-    WRITES[op] = False
-for op in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
-    WRITES[op] = False
+for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE]:
+    WRITES[code] = False
+for code in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
+    WRITES[code] = False
 # what an instruction gives whatever its operands are
 GIVES = [UNSET] * 256
-for op in [LOADB, NOT, DIN, CMPIF, ANYIS, *range(EQI, GEF + 1)]:
-    GIVES[op] = K_BOOL
-for op in [LOADI, LLEN, DLEN, STRLEN, NEGI, INVI, FORLT, FORGT, ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR, LGETI]:
-    GIVES[op] = K_INT
-for op in [NEGF, I2F, LGETF, *range(ADDF, DIVF + 1)]:
-    GIVES[op] = K_FLOAT
+for code in [LOADB, NOT, DIN, CMPIF, ANYIS, *range(EQI, GEF + 1)]:
+    GIVES[code] = K_BOOL
+for code in [LOADI, LLEN, DLEN, STRLEN, NEGI, INVI, FORLT, FORGT, ADDI, SUBI, MULI, FDIVI, MODI, BAND, BOR, BXOR, LGETI]:
+    GIVES[code] = K_INT
+for code in [NEGF, I2F, LGETF, *range(ADDF, DIVF + 1)]:
+    GIVES[code] = K_FLOAT
 GIVES[LGETB], GIVES[LOADNIL], GIVES[NEWLIST], GIVES[NEWDICT] = K_BOOL, K_NONE, K_OBJECT, K_OBJECT
 INT_WORDS = {ADDI: "add", SUBI: "sub", MULI: "mul", FDIVI: "floordiv", MODI: "mod", BAND: "and", BOR: "or", BXOR: "xor"}
 DYNAMIC_WORDS = {D_ADD: "add", D_SUB: "sub", D_MUL: "mul", D_FLOORDIV: "floordiv", D_MOD: "mod"}
@@ -940,7 +940,9 @@ class Front(Code):
                 args.append(self.value(a + j, to))
                 types.append(K.ref if to == K_NONE else self.mir(to))
             nothing = self.regs_after[a] == K_NONE
-            gives = [] if nothing else [self.mir(self.regs_after[a])]
+            gives: list[int] = []
+            if not nothing:
+                gives.append(self.mir(self.regs_after[a]))
             out = self.runtime(name, args, types, gives + ([T_I8] if raises else []), native.effects)
             if raises:
                 self.leave_if(out + len(gives))
@@ -1121,7 +1123,9 @@ class Front(Code):
         self.raised = m.block([])
         for r in self.starts:
             self.made[r] = [-1] * len(self.before[r])
-            self.ways[r] = [[] for _ in self.before[r]]
+            for _ in self.before[r]:
+                none: list[int] = []
+                self.ways[r].append(none)
         m.results = [t if self.named else self.kit.core[t] for t in self.results(self.f)]
         for r in range(len(first)):
             if first[r] != UNSET:
@@ -1161,7 +1165,9 @@ class Front(Code):
         if self.raised in m.to:
             m.start(self.raised)
             t = k.at(self.f.result)
-            zeros = [] if t == K_NONE else [self.zero(self.mir(t))]
+            zeros: list[int] = []
+            if t != K_NONE:
+                zeros.append(self.zero(self.mir(t)))
             m.give(zeros + [m.number(T_I8, 1)])
         m.graph()
         reduce_params(m)
