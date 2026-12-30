@@ -12221,7 +12221,20 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | A.Return (Some _) -> true
       | _ -> List.exists (List.exists gives) (W.blocks s) in
     let gives = is_gen && List.exists gives body in
-    let ret = match gen with Some y -> if gives then TGen (y, TNone, retv) else TIter y | None -> retv in
+    (* (what a `v = yield x` is given: None, or what the calls of send() give) *)
+    let rec takes (s : A.stmt) = match s.s with
+      | A.Assign (_, { desc = A.Yield _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _; _ }, _) -> true
+      | A.FunctionDef _ | A.ClassDef _ -> false
+      | _ -> List.exists (List.exists takes) (W.blocks s) in
+    let sent = if not (is_gen && List.exists takes body) then TNone else begin
+        let k = "sent@" ^ key in
+        match Implicit.find_partial k with
+        | Some text -> parse_ty ~at:loc menv text
+        | None -> Implicit.wait k; Implicit.partial_var k "none"
+      end in
+    let ret = match gen with
+      | Some y -> if gives then TGen (y, sent, retv) else if sent <> TNone then TGen (y, sent, TNone) else TIter y
+      | None -> retv in
     let saved_stack = !Implicit.stack and saved_cls = fctx.cls and saved_mod = !cur_mod in
     Implicit.stack := i :: saved_stack;
     let restore () = Implicit.stack := saved_stack; fctx.cls <- saved_cls; enter_mod saved_mod in
@@ -12247,7 +12260,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
     let result = match gen with
       | Some _ -> (match i.yields with
-          | Some y when gives -> TGen (y, TNone, Option.value i.binding ~default:TNone)
+          | Some y when gives || sent <> TNone -> TGen (y, sent, Option.value i.binding ~default:TNone)
           | Some y -> TIter y
           | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in

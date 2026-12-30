@@ -701,6 +701,9 @@ let join (a : ty) (b : ty) : ty option =
     | TNone, t | t, TNone -> Some (opt t true)
     | TVar f, TVar g when f <> g && grouped f g <> None -> Option.map (fun t -> opt t (an || bn)) (grouped f g)
     | _ when eq a' b' -> Some (opt a' (an || bn))
+    (* (what re's group() gives, `str | Any`, and a str) *)
+    | TMaybe t, _ when eq t b' -> Some a'
+    | _, TMaybe t when eq t a' -> Some b'
     | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))
     | TClass c, TClass d when c.cbuiltin = false && d.cbuiltin = false && c.tparams = [] && d.tparams = [] -> (
       match List.find_opt (fun k -> List.memq k (bases d)) (bases c) with

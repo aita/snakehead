@@ -288,7 +288,7 @@ let ann_expr (l : A.loc) text = relocate l (Syntax.Ast_walk.expr_of_text text)
 let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 
 (* The names hints use, by the module they are imported from *)
-let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]); ("types", [ "TracebackType" ]) ]
+let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated"; "Any" ]); ("types", [ "TracebackType" ]) ]
 
 let mentions text n =
   let k = String.length n and m = String.length text in

@@ -1014,7 +1014,7 @@ and load_unit ?(again = false) st (u : unit_) =
         then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
-      let ast = Syntax.Decorate.module_ ~dynamic ast in
+      let ast = Syntax.Decorate.module_ ~dynamic ~typed:(not whole && not (Stdmods.in_dir u.path)) ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
       let ast = if not dynamic then Syntax.Iterclass.module_ ast
         else if whole || Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname then ast

@@ -665,7 +665,8 @@ let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f
 
 let cache_misused loc n = error loc "functools.%s is supported only as a decorator of a function at the module's top" n
 
-let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
+(* [typed]: dynamic code whose types are inferred, where what the decorators give is looked for as any variable's type is *)
+let module_ ?(dynamic = false) ?(typed = false) (m : A.module_) : A.module_ =
   copies := 0;
   let any = ref false in
   let rec look (s : A.stmt) =
@@ -839,7 +840,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       (* f's own name, in dynamic code an Any from the start: its body may call it, and is read before
          what the decorators give *)
       let bind v (l : A.loc) =
-        if dynamic && at_top then { A.s = A.AnnAssign (name f.fname l, name any_name l, Some v, true); sloc = l } else set f.fname v l in
+        if dynamic && at_top && not typed then { A.s = A.AnnAssign (name f.fname l, name any_name l, Some v, true); sloc = l } else set f.fname v l in
       if not expanded then begin
         if at_top then Hashtbl.replace values f.fname ();
         (* the decorators evaluated from the top down, then applied from the bottom up, each at
