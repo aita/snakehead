@@ -44,6 +44,8 @@ builds no list, a branch no constant condition reaches is dropped. `--no-opt` tu
 same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
 `snakehead.build`. The command line is over the environment, which is over the project file.
 `quick` names the quick copies of loops ([design/quick-loops.md](design/quick-loops.md)), which the lowering to C++ makes.
+In an image for the VM small functions stand in the place of their calls ([design/bytecode-opt.md](design/bytecode-opt.md), 7);
+`SNAKEHEAD_VM_INLINE=0` leaves them out.
 Neither the output of a program nor whether it is accepted (`@noalloc` and `@noraise` judge it as
 written) depends on them. `snakehead check` reports each with `--opts`; its other reports are of the program
 as written. The tethered REPL rewrites nothing.

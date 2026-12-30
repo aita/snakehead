@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* Small functions in the place of their calls, in the bytecode of a whole program, before its image is written
-   (docs/design/bytecode-opt.md, 7). Off unless SNAKEHEAD_VM_INLINE is set.
+   (docs/design/bytecode-opt.md, 7). SNAKEHEAD_VM_INLINE=0 leaves them out. The port is compiler/python/vm/inline.py: a
+   change here is made there too.
 
    A callee's registers are where its frame's would be (a CALL's window), so nothing is copied, and what lies above is
    the callee's to write as before. Only a function that calls no other of the program's or a host's, once those it called

@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: experiment** (2026-12-30), on the branch `claude/05-bytecode-opt` alone. It is a prototype beside the compiler: `tools/vm_shrink/shrink.py` reads an image (`.shbc`) and writes another that any
-shvm runs. **Section 7 is what came next**, on `claude/05-inline`: the calls alone, in the compiler itself, ready for 0.5 and off unless `SNAKEHEAD_VM_INLINE` is set. For sections 1 to 6 the compiler, the VM and the JIT are as they were. It tries points 1 and 5 of "Optimisations to take up" in [jit.md](jit.md), without MIR and without making machine code.
+shvm runs. **Section 7 is what came next**, on `claude/05-inline`: the calls alone, in the compiler itself, for 0.5 and on by default. For sections 1 to 6 the compiler, the VM and the JIT are as they were. It tries points 1 and 5 of "Optimisations to take up" in [jit.md](jit.md), without MIR and without making machine code.
 
 **Result.**
 - **On programs made for it the gain is large**: `objects` takes 2.4 ms in place of 25 with the JIT, and 8.5 in place of 56 interpreted.
@@ -130,8 +130,8 @@ What keeps a function out most often: it calls another that stays, a native, or 
 
 ## 7. The calls, in the compiler
 
-**Ready to be taken in for 0.5**, off unless `SNAKEHEAD_VM_INLINE=1` is set when a program is compiled for the VM. Without it an image is the same bytes as the 0.4 branch's (631 programs compared). Whether it is on by default
-is to be decided when it is taken in. Functions that may raise are taken in too; objects are left alone.
+**For 0.5, on by default** (the owner, 2026-12-30: 「0.5 で有効にする」). `SNAKEHEAD_VM_INLINE=0` set when a program is compiled for the VM leaves it out: the image is then the same bytes as the 0.4 branch's (631 programs compared).
+Functions that may raise are taken in too; objects are left alone.
 
 **Result.** The 32 public programs of section 2 are **1.11 times as fast without hints and 1.17 times with** in the JIT, and as much interpreted. The best gains 1.9 times; what is below 1 is within the noise (0.97). Every output,
 traceback and recursion depth that was compared is the same.
@@ -140,6 +140,7 @@ traceback and recursion depth that was compared is the same.
 |---|---|
 | `compiler/ocaml/src/vm/inline.ml` | the pass, some 460 lines, on the functions as `vmgen.ml` made them, before anything is written |
 | `vmgen.ml` | a function is kept as it is (`Inline.raw`) until the image is written, and which natives and types are harmless |
+| `compiler/python/vm/inline.py` | the same in the port of the compiler ([self-hosting-vm.md](self-hosting-vm.md)); a change in one is made in both, and `tests/selfhost_test.py` compares the images |
 | `runtime/vm/vm.cpp` | 45 lines: a traceback's entries of the frames that are gone. No new instruction, no new image version |
 
 **Which functions.** At most 60 instructions, no loop, no handler, no generator, and **nothing in it that may run the program's code or a host's**, once the functions it called are in: no call, no operation of an `Any`, no `==` or
@@ -198,4 +199,4 @@ only when an exception passes.
 **When `claude/05-baseline-jit` is merged with this**: there a word follows `LGETV`, `LSETV` and `LAPPENDV` (image version 34). `inline.ml` has its own list of the instructions that a word follows (`one_word`), and the three have to be added to it
 in the same merge, or code behind them is read wrongly.
 
-**Left for later**: methods by a class's table (`CALLV`); the port of the compiler in Python (`compiler/python/vm`), which makes the same images as long as this is off, and has to follow when it is on by default.
+**Left for later**: methods by a class's table (`CALLV`).

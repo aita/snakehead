@@ -51,6 +51,7 @@ from hir.hir import (
     children,
 )
 from vm.image import Unsupported, float_bits, u8, u16, u32, u64, ztext
+from vm.inline import Raw
 from vm.vm_ops import FORGT, JFEQI, MOV
 from vm.vm_types import INT_MAX, INT_MIN, Gen, global_index, param_word, type_index
 
@@ -462,7 +463,9 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
     ztext(b, b"" if f.shown.startswith("$") else f.file.encode("utf-8"))  # (without one: in no traceback)
     u32(b, max(0, f.line))
     u16(b, f.nparams)
-    u16(b, max(code.maxreg, f.nparams, 1))
+    regs_at = len(b)
+    count = max(code.maxreg, f.nparams, 1)
+    u16(b, count)
     # the parameters' and the result's types, then what a generator yields and returns, for dynamic code
     types = f.types if len(f.params) == 0 else [p.var.ty for p in f.params]
     for _ in range(f.nparams - len(types)):
@@ -493,36 +496,16 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
         b.extend(name)
         u8(b, param_kind(p.kind) | LENT.index(p.lent) << 4)
         default_word(g, b, p.default)
-    u32(b, len(code.words))
-    rest = bytearray()
-    for w in code.words:
-        u32(rest, w)
     im = g.image
     for _, line in code.lines:
         if f.file != "" and (f.file, line) not in im.src_lines:
             shown = source_line(g, f.file, line)
             if shown != "":
                 im.src_lines[(f.file, line)] = shown
-    u32(rest, len(code.lines))
-    for pc, line in code.lines:
-        u32(rest, pc)
-        u32(rest, line)
-    u32(rest, len(code.handlers))
-    for h in code.handlers:
-        u32(rest, h.start)
-        u32(rest, h.end)
-        u32(rest, h.target)
-        u32(rest, h.cls)
-        u16(rest, h.reg)
-        u16(rest, 0)
     typed: list[tuple[int, int]] = []
     for reg, held in sorted(code.rtypes, key=lambda x: x[0]):
         k = type_word(g, held, f.line)
         if k != 0:
             typed.append((reg, k))
-    u32(rest, len(typed))
-    for reg, k in typed:
-        u16(rest, reg)
-        u16(rest, 0)
-        u32(rest, k)
-    im.add_func(b, rest)
+    catches = [(h.start, h.end, h.target, h.cls, h.reg) for h in code.handlers]
+    im.add_func(b, regs_at, Raw(f.link, f.nparams, count, max(0, f.line), code.words, code.lines, catches, typed))

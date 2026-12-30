@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Programs compiled with small functions put in the place of their calls (SNAKEHEAD_VM_INLINE, an experiment:
-docs/design/bytecode-opt.md, 7) against the same compiled without: output, traceback and exit status, interpreted and compiled.
+"""Programs compiled with small functions put in the place of their calls (docs/design/bytecode-opt.md, 7) against
+the same compiled with SNAKEHEAD_VM_INLINE=0: output, traceback and exit status, interpreted and compiled.
 
-    python tests/vm_inline_test.py --shvm SHVM [PROGRAM.py...] [--seeds 200] [--first 0]
+    python tests/vm_inline_test.py [--shvm SHVM] [PROGRAM.py...] [--seeds 200] [--first 0]
+
+shvm is built first (runtime/vm/build.py) unless --shvm names one.
 """
 from __future__ import annotations
 
@@ -84,12 +86,12 @@ def program(seed: int) -> str:
 
 def check(src: Path, snakehead: Path, shvm: Path, tmp: Path) -> str:
     images = []
-    for how in ("", "1"):
+    for how in ("0", ""):
         out = tmp / (re.sub(r"\W", "_", str(src))[-80:] + how + ".shbc")
         env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_VM_INLINE"} | ({"SNAKEHEAD_VM_INLINE": how} if how else {})
         made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out)], capture_output=True, text=True, env=env, cwd=ROOT)
         if made.returncode != 0:
-            return "refused" if not how else "differs: does not compile: " + made.stderr[-200:]
+            return "refused" if how else "differs: does not compile: " + made.stderr[-200:]
         images.append(out)
     same = images[0].read_bytes() == images[1].read_bytes()
     want = vm_shrink_test.run(shvm, images[0], "off")
@@ -107,13 +109,19 @@ def check(src: Path, snakehead: Path, shvm: Path, tmp: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--shvm", type=Path, required=True)
+    ap.add_argument("--shvm", type=Path, help="(default: built as vm_test.py's, which has the JIT where there is a clang)")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--seeds", type=int, default=0)
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--keep", type=Path)
     ap.add_argument("programs", type=Path, nargs="*")
     a = ap.parse_args()
+    if a.shvm is None:
+        built = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        a.shvm = Path((built.stdout.strip().splitlines() or ["?"])[-1])
+        if built.returncode != 0:
+            print(built.stdout + built.stderr + "FAIL: shvm does not build")
+            return 1
     count: dict[str, int] = {}
     with tempfile.TemporaryDirectory() as t, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         tmp = (a.keep or Path(t)).resolve()

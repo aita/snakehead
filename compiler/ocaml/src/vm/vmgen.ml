@@ -4898,7 +4898,7 @@ let put_code b (r : Inline.raw) =
 (* The image is for a board's firmware (--uses): its flash is small *)
 let for_board = ref false
 
-(* Small functions in the place of their calls (inline.ml), where SNAKEHEAD_VM_INLINE is set. `small`, and on a board: only
+(* Small functions in the place of their calls (inline.ml), but where SNAKEHEAD_VM_INLINE is 0. `small`, and on a board: only
    those that take about as much room as their call *)
 let inline_small how =
   let im = !img in
@@ -4920,9 +4920,8 @@ let inline_small how =
   im.funcs <- List.map2 (fun (hd, at, _) r -> (hd, at, r)) im.funcs funcs
 
 let write_image ?exports ~entry () =
-  (match Sys.getenv_opt "SNAKEHEAD_VM_INLINE" with
-   | Some how when how <> "0" && exports = None && not (loads_modules ()) -> inline_small how
-   | _ -> ());
+  let how = Option.value (Sys.getenv_opt "SNAKEHEAD_VM_INLINE") ~default:"" in
+  if how <> "0" && exports = None && not (loads_modules ()) then inline_small how;   (* (a module loaded can put another function in one's place) *)
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
