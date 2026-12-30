@@ -109,7 +109,9 @@ let why_not (ps : param list) (ret : ty) =
 
 (* Whether pickle finds the class by its name: the program's own, and the one of the library whose pickle it knows *)
 let pickled (c : cls) =
-  Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
+  (* (a class with a __new__ is found the same way: Syntax.New_method) *)
+  Hir.find_method c Syntax.New_method.make <> None
+  || Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
   && (not (Semantic.Stdmods.is_std_module c.cmod) || (c.cmod = "datetime" && c.cname = "date"))
 
 (* What of a field of type [t] typed code holds in a form of its own, for pickle (snakehead::dyn::PickledClass::held): l a list,

@@ -7655,6 +7655,13 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     }
             if (vc == nullptr)
                 return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
+            if (const Func* const own = find_method(vc, "_snk_make"); own != nullptr) {   // (a class with a __new__)
+                Few<Word> all(n);
+                all[0] = wp(new_object(vc));
+                for (std::uint32_t i = 1; i < n; i++)
+                    all[i] = x[i];
+                return dyn_call(own, &all[0], n, 1, kws);
+            }
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
                 shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)

@@ -7047,6 +7047,7 @@ and builtin_isinstance fs loc args kws =
   | [ a; { desc = A.Constant (A.Str "<sequence>"); _ } ], [] when dynamic_now () ->   (* (sequence_pattern's: a range, a deque) *)
     dyn "builtin:isinstance_builtin" TBool loc [ as_bound (check_expr fs a); mk (Str "<sequence>") TStr loc ]
   | [ a; t ], [] when dynamic_now () && (match t.desc with
+      | A.Name "cls" when lookup_local fs "cls" = None && global_of fs "cls" = None -> true   (* (a class method's) *)
       | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with
           | Some (GClass c) -> not (Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname))
           | Some (GEnum _ | GTyping _) -> true
@@ -8214,6 +8215,9 @@ and call_global fs ?expected loc n args kws =
         if fn.name = "deepcopy" then deep_fields fs loc (given x);
         (match given x with TAny -> call | t -> for_dynamic (fun () -> dyn_to loc ~target:t call))
       | _ -> memo_call fs loc fn args kws xs order)
+  | Some (GClass c) when find_method c Syntax.New_method.make <> None ->   (* (a class with a __new__) *)
+    let e d = A.mk d loc in
+    check_expr fs (e (A.Call (e (A.Attribute (e (A.Name n), Syntax.New_method.make)), args, kws)))
   | Some (GClass c) when maker c <> None -> overload_call ~name:n fs loc (Option.get (maker c)) args kws
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;

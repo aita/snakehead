@@ -6428,6 +6428,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         }
         if (t == nullptr || t->make == nullptr)
             return not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object"), Any();
+        if (const Method* const own = find_member(f.type_value(), "_snk_make").method; own != nullptr && t->itself != nullptr)   // (a class with a __new__)
+            return call_bound(t->itself(), own, args, s.npos, s.kw.data(), s.nkw, held);
         const std::string_view shown = t->init_name;
         if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__")) {
             if (!is_subtype(f.type_value(), &BaseException::descriptor))
