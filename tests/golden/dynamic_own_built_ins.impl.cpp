@@ -176,8 +176,8 @@ void snk_h_top()
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(held25); SNK_CHECK_GC(25);
     Any tmp_10 = py::dyn::run(py::dyn::Op(37), "/default",
-            {dynamic_own_built_ins::g, py::dyn::hand(py::box(list<Any>()), 100), py::box(Int(4))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
+            {dynamic_own_built_ins::g, py::dyn::hand(py::box(list<Any>::to_fill()), 100),
+            py::box(Int(4))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
     Any held26 = py::dyn::handed_over(tmp_10);  SNK_KEEP(held26); SNK_GC();
     Any snk_u_1 = py::box(str("a"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u_2 = py::box(str("bb"));  SNK_KEEP(snk_u_2); SNK_GC();

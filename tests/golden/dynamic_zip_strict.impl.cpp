@@ -127,7 +127,7 @@ Any walk(Any it)
     Any x = py::dyn::unbound();
             SNK_ROOTS(it, got, x, (Any) _dyn_x_15_8, (py::dyn::Loop) loop_1, (Any) tmp_1,
                     (str) tmp_2);
-    got = py::box(list<Any>());  SNK_KEEP(got); SNK_GC();
+    got = py::box(list<Any>::to_fill());  SNK_KEEP(got); SNK_GC();
     SNK_TRY {
         Any _dyn_x_15_8;  SNK_KEEP(_dyn_x_15_8);
         // L15: for x in it:
@@ -196,7 +196,7 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 56, Any);
 
     // L56: [a for a, b in zip([1, 2], [3], strict=True)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item56_83;
             SNK_ROOTS(comp, item56_83, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
@@ -278,7 +278,7 @@ void snk_h_top()
             //         * n for n in sizes])))
             Any sizes_1 = dynamic_zip_strict::sizes;  SNK_KEEP(sizes_1);
             Any held44 = sizes_1;  SNK_KEEP(held44);
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any n;  SNK_KEEP(n);
             Any sizes_2 = dynamic_zip_strict::sizes;  SNK_KEEP(sizes_2);
             py::dyn::Loop loop_1 = py::dyn::loop(sizes_2);  SNK_KEEP(loop_1); SNK_CHECK(44);
@@ -294,7 +294,7 @@ void snk_h_top()
             Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip/*", {tmp_2, tmp_3});
                     SNK_KEEP(tmp_4); SNK_CHECK(44);
             Any held44_2 = dynamic_zip_strict::walk(tmp_4);  SNK_KEEP(held44_2); SNK_CHECK(44);
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             Any n_2;  SNK_KEEP(n_2);
             Any sizes_3 = dynamic_zip_strict::sizes;  SNK_KEEP(sizes_3);
             py::dyn::Loop loop_2 = py::dyn::loop(sizes_3);  SNK_KEEP(loop_2); SNK_CHECK(44);
@@ -328,7 +328,7 @@ void snk_h_top()
                         [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
                         return f(a0_); });  SNK_KEEP(tmp_10); SNK_CHECK(46);
-                list<Any> comp_3;  SNK_KEEP(comp_3);
+                list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
                 Any n_3;  SNK_KEEP(n_3);
                 Any sizes_5 = dynamic_zip_strict::sizes;  SNK_KEEP(sizes_5);
                 py::dyn::Loop loop_3 = py::dyn::loop(sizes_5);  SNK_KEEP(loop_3); SNK_CHECK(46);
@@ -353,7 +353,7 @@ void snk_h_top()
                         [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
                         return f(a0_); });  SNK_KEEP(tmp_15); SNK_CHECK(46);
-                list<Any> comp_4;  SNK_KEEP(comp_4);
+                list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
                 Any n_4;  SNK_KEEP(n_4);
                 Any sizes_6 = dynamic_zip_strict::sizes;  SNK_KEEP(sizes_6);
                 py::dyn::Loop loop_4 = py::dyn::loop(sizes_6);  SNK_KEEP(loop_4); SNK_CHECK(46);
@@ -394,7 +394,7 @@ void snk_h_top()
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "zip/strict", {snk_u_1, snk_u_2, py::box(true)});
             SNK_KEEP(tmp_21); SNK_CHECK_GC(47);
     Any held47_2 = dynamic_zip_strict::walk(tmp_21);  SNK_KEEP(held47_2); SNK_CHECK(47);
-    Any snk_u_3 = py::box(list<Any>());  SNK_KEEP(snk_u_3); SNK_GC();
+    Any snk_u_3 = py::box(list<Any>::to_fill());  SNK_KEEP(snk_u_3); SNK_GC();
     Any snk_u_4 = py::dyn::from_iterator(py::make<dynamic_zip_strict::numbers>(3));
             SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "zip/strict", {snk_u_3, snk_u_4, py::box(true)});
@@ -475,7 +475,7 @@ void snk_h_top()
             SNK_KEEP(item54_4); SNK_CHECK_GC(54);
     // L56: print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b
     //         in zip([1, 2], [3], strict=True)]))
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     Any item56_17;  SNK_KEEP(item56_17);
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),

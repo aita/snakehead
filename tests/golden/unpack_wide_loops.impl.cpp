@@ -281,7 +281,7 @@ void snk_h_top()
         }
     }
     // L42: print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(unpack_wide_loops::xs));  SNK_KEEP(comp_2);
     {
         auto&& held_2 = unpack_wide_loops::xs;  SNK_KEEP(held_2);
         for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_3 : held_2) {

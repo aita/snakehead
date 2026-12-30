@@ -216,7 +216,7 @@ str runs(Int k)
         return tmp_7;
     } else if (k == 9) {
         // L41: return str([fail(x) for x in xs])
-        list<Int> comp_8;  SNK_KEEP(comp_8);
+        list<Int> comp_8 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_8);
         for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(41);
             Int fail_9 = genexp_stop_iteration::fail(x_10);  SNK_CHECK(41);
             comp_8.append(fail_9);

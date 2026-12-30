@@ -16,50 +16,50 @@ f 31 66 31 all
 82 38 return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1, self.whole
 f 70 88 35 used
 91 52 def read(self):
-96 53 return self.count, self.count2, self.first, self.count2 + 0.5
-f 92 105 52 read
-108 60 def read(self):
-115 61 return self.limit, self.half
-f 109 120 60 read
-123 0 
-188 7 bits = 32
-190 8 one = 1
-193 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
-207 10 scale = 1.0 / float(top)
-214 11 third = one / 3
-218 12 down = -7 // 2
-220 13 rest = -7 % 5
-222 14 halves = -7.5 // 2
-224 15 left = -7.5 % 2
-226 16 zero = -0.0
-229 17 minus = -bits
-233 18 huge = one << 80
-237 19 lowest = -(1 << 63)
-240 20 power = 2 ** 10
-243 21 root = 2 ** 0.5
-247 22 tiny = 5e-324
-249 23 big = 1e308 * 10
-251 24 exact = 0.1 + 0.2
-253 25 whole = float(3)
-256 26 long = float((1 << 53) + 1)
-259 27 mixed = 3 + 0.5
-261 28 flag = True
-264 29 flagged = flag + 1
-269 41 n = Numbers()
-271 42 print([repr(v) for v in n.all()])
-282 43 print(n.used(-5), n.used(5), n.used(0.25))
-292 47 count = 0
-294 48 count2 = len("abc")
-296 49 names = [1, 2]
-299 50 first = names[0]
-303 57 limit = 10
-306 58 half = limit / 2
-312 64 print(Made().read(), Stored().read())
-316 65 Stored.limit = 20
-319 66 print(Stored().read())
-f 124 321 1 <module>
-325 0 
-g 378
-g 381
-g 492
-g 523
+110 53 return self.count, self.count2, self.first, self.count2 + 0.5
+f 92 119 52 read
+122 60 def read(self):
+129 61 return self.limit, self.half
+f 123 134 60 read
+137 0 
+202 7 bits = 32
+204 8 one = 1
+207 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
+221 10 scale = 1.0 / float(top)
+228 11 third = one / 3
+232 12 down = -7 // 2
+234 13 rest = -7 % 5
+236 14 halves = -7.5 // 2
+238 15 left = -7.5 % 2
+240 16 zero = -0.0
+243 17 minus = -bits
+247 18 huge = one << 80
+251 19 lowest = -(1 << 63)
+254 20 power = 2 ** 10
+257 21 root = 2 ** 0.5
+261 22 tiny = 5e-324
+263 23 big = 1e308 * 10
+265 24 exact = 0.1 + 0.2
+267 25 whole = float(3)
+270 26 long = float((1 << 53) + 1)
+273 27 mixed = 3 + 0.5
+275 28 flag = True
+278 29 flagged = flag + 1
+283 41 n = Numbers()
+285 42 print([repr(v) for v in n.all()])
+296 43 print(n.used(-5), n.used(5), n.used(0.25))
+306 47 count = 0
+308 48 count2 = len("abc")
+310 49 names = [1, 2]
+313 50 first = names[0]
+317 57 limit = 10
+320 58 half = limit / 2
+326 64 print(Made().read(), Stored().read())
+330 65 Stored.limit = 20
+333 66 print(Stored().read())
+f 138 335 1 <module>
+339 0 
+g 392
+g 395
+g 506
+g 537

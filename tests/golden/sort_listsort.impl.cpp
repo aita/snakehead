@@ -396,7 +396,7 @@ void big_cases()
         auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
                 "nan_dups"};  SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);
-            list<Int> row;  SNK_KEEP(row);
+            list<Int> row = list<Int>::with_room(py::room_of(sizes));  SNK_KEEP(row);
             for (Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(108);
                 // L109: xs = make(kind, n, 7 * n + len(kind))
                 list<double> make_1 = sort_listsort::make(kind, n,

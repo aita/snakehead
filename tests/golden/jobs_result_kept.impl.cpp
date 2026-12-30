@@ -175,7 +175,7 @@ void main()
                 SNK_DROP(tallies);
         py::print();  SNK_GC();
         // L44: print([x.result() for x in labels])
-        list<str> comp_3;  SNK_KEEP(comp_3);
+        list<str> comp_3 = list<str>::with_room(py::room_of(labels));  SNK_KEEP(comp_3);
         for (py::Future<str>* x : labels) {  SNK_KEEP(x); SNK_GC_POLL(44);
             str tmp_3 = x->result();  SNK_CHECK(44);
             comp_3.append(tmp_3);

@@ -9,6 +9,7 @@
 //         mapping has.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -30,8 +31,25 @@ constexpr const char* snk_file_ = "dynamic_mapping_views.py";
 // L31: def __missing__(self, key):
 SNK_SMALL Any Sub::snk_u_ZuZumissing_Zu(Any key)
 {
-    SNK_DEF("__missing__", 31, Any);  SNK_ROOTS(key, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(key, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(key, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__missing__", snk_file_, 31};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(key, (Any) tmp_1);
     // L31: return key * 2
     Any tmp_1 = py::dyn::mul(key, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_DROP(key); SNK_CHECK_GC(31);
@@ -107,7 +125,7 @@ void ordered()
     Any held47 = k;  SNK_KEEP(held47);
     Any held47_2 = py::dyn::run(py::dyn::Op(49), "list", {v});
             SNK_KEEP(held47_2); SNK_CHECK_GC(47);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(i);  SNK_KEEP(loop_1); SNK_CHECK_GC(47);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(47);
@@ -430,7 +448,7 @@ void snk_h_top()
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
             py::box(str("q")), py::box(Int(1))});  SNK_KEEP(tmp_16); SNK_CHECK_GC(10);
     bool tmp_17 = py::dyn::eq(dynamic_mapping_views::c, tmp_16);  SNK_CHECK(10);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_18); SNK_CHECK_GC(10);
+    Any tmp_18 = py::dyn::empty_dict();  SNK_KEEP(tmp_18); SNK_CHECK(10);
     bool tmp_19 = py::dyn::ne(dynamic_mapping_views::c, tmp_18);  SNK_CHECK(10);
     Any tmp_20 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::defaultdict>(
             dynamic_mapping_views::c)
@@ -455,7 +473,7 @@ void snk_h_top()
             SNK_KEEP(held11_2); SNK_CHECK(11);
     py::print_in_turn(held11, held11_2);  SNK_CHECK_GC(11);
     // L12: d = {}
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_24); SNK_CHECK_GC(12);
+    Any tmp_24 = py::dyn::empty_dict();  SNK_KEEP(tmp_24); SNK_CHECK(12);
     dynamic_mapping_views::d = py::stored_global<Any>(tmp_24);  SNK_CHECK(12);
     py::dyn::callmethod(site_update_1, dynamic_mapping_views::d, {dynamic_mapping_views::c});
             SNK_CHECK(13);
@@ -631,13 +649,22 @@ void snk_h_top()
             SNK_KEEP(tmp_41); SNK_CHECK_GC(33);
     bool held33_3 = py::dyn::le(tmp_41, dynamic_mapping_views::k);  SNK_CHECK(33);
     Any tmp_42 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("b"))});
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(33);
-    bool held33_4 = py::dyn::ge(dynamic_mapping_views::k, tmp_42);  SNK_CHECK(33);
+            SNK_KEEP(tmp_42);
+            SNK_DROP(chainmap_1, chainmap_2, copy_1, defaultdict_1, loop_1, held11_2, held11);
+            SNK_DROP(held17_2, held17, held21_2, held21, held22_2, held22_3, held22_4, held22);
+            SNK_DROP(held32, held32_2, held32_3, held32_5, held7_3, held7, held7_5, held7_6);
+            SNK_DROP(held9_2, held9_3, held9_6, item14_4, print_arg0, print_arg1, sub_1, tmp_1);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_15, tmp_16, tmp_18, tmp_2, tmp_20);
+            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_28, tmp_29, tmp_3, tmp_30);
+            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
+            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(33);
+    bool held33_4 = py::dyn::ge(dynamic_mapping_views::k, tmp_42);  SNK_DROP(tmp_42); SNK_CHECK(33);
     Any held33_5 = py::dyn::callmethod(site_isdisjoint_1, dynamic_mapping_views::k,
             {py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(held33_5); SNK_CHECK_GC(33);
     bool held33_6 = py::dyn::eq(dynamic_mapping_views::k, py::box(list<Any>{py::box(Int(1))}));
             SNK_CHECK_GC(33);
-    py::print_in_turn(held33, held33_2, held33_3, held33_4, held33_5, held33_6);  SNK_CHECK_GC(33);
+    py::print_in_turn(held33, held33_2, held33_3, held33_4, held33_5, held33_6);
+            SNK_DROP(held33_2, held33_5); SNK_CHECK_GC(33);
     SNK_TRY {
         // L34: print(c['nope'])
         Any tmp_43 = py::dyn::getitem(dynamic_mapping_views::c, py::box(str("nope")));
@@ -662,22 +689,12 @@ void snk_h_top()
         py::print(print_text1, print_arg2_2);  SNK_DROP(print_text1); SNK_CHECK_GC(37);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(46), "", {dynamic_mapping_views::c, py::box(str("nope"))});
-                SNK_CHECK_GC(38);
+        py::dyn::delitem(dynamic_mapping_views::c, py::box(str("nope")));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(KeyError, x) {
         // L39: print(repr(x))
         str tmp_45 = py::exception_own_repr(x);  SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
         py::print(tmp_45);  SNK_DROP(tmp_45); SNK_CHECK_GC(39);
-    } SNK_END_GUARD
-            SNK_DROP(chainmap_1, chainmap_2, copy_1, defaultdict_1, loop_1, held11_2, held11);
-            SNK_DROP(held17_2, held17, held21_2, held21, held22_2, held22_3, held22_4, held22);
-            SNK_DROP(held32, held32_2, held32_3, held32_5, held33_2, held33_5, held7_3, held7);
-            SNK_DROP(held7_5, held7_6, held9_2, held9_3, held9_6, item14_4, print_arg0, print_arg1);
-            SNK_DROP(sub_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_15, tmp_16, tmp_18);
-            SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_23, tmp_24, tmp_25, tmp_28, tmp_29);
-            SNK_DROP(tmp_3, tmp_30, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37);
-            SNK_DROP(tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_PASS();
+    } SNK_END_TRY
 
     dynamic_mapping_views::ordered();  SNK_CHECK(58);
 }

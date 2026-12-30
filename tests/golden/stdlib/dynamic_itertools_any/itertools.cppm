@@ -2420,7 +2420,7 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("repeat argument cannot be negative"))), 481);
     }
-    list<list<T>> pools;  SNK_KEEP(pools);
+    list<list<T>> pools = list<list<T>>::with_room(py::room_of(iterables));  SNK_KEEP(pools);
     for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
         // L484: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);

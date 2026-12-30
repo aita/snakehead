@@ -37,8 +37,21 @@ constexpr const char* snk_file_ = "dynamic_beside_any.py";
 // L21: def twice(self):
 SNK_SMALL Int Colour::twice()
 {
-    SNK_DEF_LEAF("twice", 21, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (!py::field_is_set(this, &::snk::_enum::Enum::fields_set_, 1))
+            break;
+        const Any _value_1 = this->_value_;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_value_1, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_mul(n_1, 2, n_2))
+            break;
+        return Int(n_2);
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 21};
+    SNK_FRAME(Int);
     // L22: return self.value * 2
     Any value_1 = value();  SNK_CHECK(22);
     Int tmp_1 = py::dyn::to_int(value_1);  SNK_CHECK(22);
@@ -64,8 +77,40 @@ SNK_SMALL void Job::init_(Int n)
 // L51: def __eq__(self, o):
 SNK_SMALL bool Job::eq_(Any o)
 {
-    SNK_DEF("__eq__", 51, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &Job::descriptor) {
+                Job* const object_1 = py::dyn::as_a<Job>(o);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                return n_1 == n_2;
+            }
+            if (type_1 == &Maybe::descriptor) {
+                Maybe* const object_2 = py::dyn::as_a<Maybe>(o);
+                std::int64_t n_3 = 0;
+                if (!py::quick_int(object_2->n, n_3))
+                    break;
+                return n_1 == n_3;
+            }
+            if (type_1 == &Countdown::descriptor) {
+                Countdown* const object_3 = py::dyn::as_a<Countdown>(o);
+                std::int64_t n_4 = 0;
+                if (!py::quick_int(object_3->n, n_4))
+                    break;
+                return n_1 == n_4;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 51};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L52: return self.n == o.n
@@ -80,8 +125,40 @@ SNK_SMALL bool Job::eq_(Any o)
 // L54: def __lt__(self, o):
 SNK_SMALL bool Job::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 54, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &Job::descriptor) {
+                Job* const object_1 = py::dyn::as_a<Job>(o);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                return n_1 < n_2;
+            }
+            if (type_1 == &Maybe::descriptor) {
+                Maybe* const object_2 = py::dyn::as_a<Maybe>(o);
+                std::int64_t n_3 = 0;
+                if (!py::quick_int(object_2->n, n_3))
+                    break;
+                return n_1 < n_3;
+            }
+            if (type_1 == &Countdown::descriptor) {
+                Countdown* const object_3 = py::dyn::as_a<Countdown>(o);
+                std::int64_t n_4 = 0;
+                if (!py::quick_int(object_3->n, n_4))
+                    break;
+                return n_1 < n_4;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 54};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L55: return self.n < o.n
@@ -102,8 +179,42 @@ SNK_SMALL void Maybe::init_(Int n)
 // L62: def __lt__(self, o):
 SNK_SMALL bool Maybe::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 62, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (o.is_none())
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &Job::descriptor) {
+                Job* const object_1 = py::dyn::as_a<Job>(o);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                return n_1 < n_2;
+            }
+            if (type_1 == &Maybe::descriptor) {
+                Maybe* const object_2 = py::dyn::as_a<Maybe>(o);
+                std::int64_t n_3 = 0;
+                if (!py::quick_int(object_2->n, n_3))
+                    break;
+                return n_1 < n_3;
+            }
+            if (type_1 == &Countdown::descriptor) {
+                Countdown* const object_3 = py::dyn::as_a<Countdown>(o);
+                std::int64_t n_4 = 0;
+                if (!py::quick_int(object_3->n, n_4))
+                    break;
+                return n_1 < n_4;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 62};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L63: return NotImplemented if o is None else self.n < o.n
@@ -272,7 +383,7 @@ void colours()
     py::print(total, py::text_of(c), print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
             SNK_CHECK_GC(43);
     // L44: print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
             SNK_KEEP(tmp_9); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_4, tmp_6, tmp_7, tmp_8);
             SNK_DROP(value_2); SNK_CHECK_GC(44);
@@ -626,7 +737,7 @@ void snk_h_top()
     //
     //          def twice(self):
     //              return self.value * 2
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(17);
     dynamic_beside_any::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(17);
 
@@ -659,7 +770,7 @@ void snk_h_top()
     // L25: class Mixed(Enum):
     //          ONE = 1
     //          TWO = "two"
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(25);
     dynamic_beside_any::snk_u_Zudyncls_MixedZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_6);
             SNK_CHECK(25);
 
@@ -695,7 +806,7 @@ void snk_h_top()
     //          def __init__(self, x, y):
     //              self.x = x
     //              self.y = y
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(30);
     dynamic_beside_any::snk_u_Zudyncls_PairZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_11);
             SNK_CHECK(30);
 

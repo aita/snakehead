@@ -438,6 +438,8 @@ void snk_h_top()
     dynamic_early_calls::snk_h_set_V8 = false;
     dynamic_early_calls::V9 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::snk_h_set_V9 = false;
+
+    dynamic_early_calls::registry = py::stored_global<list<Any>>(list<Any>::to_fill());
             SNK_ROOTS((Any) tmp_1, (Any) register_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (fn<Iterator<Any>*(Any)>) _genexpr_73_6, (Any) tmp_12,
@@ -445,10 +447,8 @@ void snk_h_top()
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
                     (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
                     (Any) item_1);
-
-    dynamic_early_calls::registry = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
-
     // L37: register
+
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_calls::_decorated_reg>,
             fn<Int()>>(dynamic_early_calls::_decorated_reg,

@@ -205,7 +205,8 @@ void main()
     }
 
     list<py::Future<list<list<str>>>*> grids = comp_2;  SNK_KEEP(grids);
-    list<list<list<str>>> comp_3;  SNK_KEEP(comp_3);
+    list<list<list<str>>> comp_3 = list<list<list<str>>>::with_room(py::room_of(grids));
+            SNK_KEEP(comp_3);
     for (py::Future<list<list<str>>>* j_3 : grids) {  SNK_KEEP(j_3); SNK_GC_POLL(53);
         // L53: [j.result() for j in grids]
         list<list<str>> tmp_7 = j_3->result();  SNK_CHECK(53);

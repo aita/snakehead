@@ -82,7 +82,7 @@ void main()
             Any snk_u = py::box(str("n2"));  SNK_KEEP(snk_u);
             Any tmp_5 = py::dyn::getattr(site_notes_3, e);  SNK_CHECK(25);
             bool held25_3 = py::dyn::is_in(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(25);
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any n;  SNK_KEEP(n);
             Any tmp_6 = py::dyn::getattr(site_notes_4, e);  SNK_CHECK(25);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_1); SNK_CHECK(25);

@@ -319,7 +319,7 @@ void main()
     py::print(a, b);  SNK_DROP(b); SNK_CHECK_GC(38);
     SNK_TRY {
         // L40: print([stop(x) for x in xs])
-        list<Int> comp_10;  SNK_KEEP(comp_10);
+        list<Int> comp_10 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_10);
         for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(40);
             Int stop_1 = map_function_stops::stop(x_3);  SNK_CHECK(40);
             comp_10.append(stop_1);

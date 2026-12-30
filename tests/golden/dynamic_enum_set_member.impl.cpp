@@ -28,21 +28,21 @@ void snk_h_top()
     dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
-            SNK_ROOTS((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1, (Color*) color_1,
+
+    // L8: class Color(Enum):
+    //         RED = 1
+    //         BLUE = 2
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(8);
+    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(8);
+
+    dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
+            SNK_ROOTS(tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1, (Color*) color_1,
                     (Any) tmp_2, (Any) _add_1, (Color*) tmp_3, (Color*) self_2,
                     (Any) _dyncls_Color_members_2, (Color*) color_2, (Any) tmp_4, (Any) _add_2,
                     (Color*) tmp_5, (Color*) _dyncls_Color_RED_1, (Color*) _dyncls_Color_RED_2,
                     (Any) print_arg0, (Color*) _dyncls_Color_BLUE_1, (Color*) print_arg1,
                     (Any) tmp_6);
-    // L8: class Color(Enum):
-    //         RED = 1
-    //         BLUE = 2
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(8);
-
-    dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
     // L9: RED = 1
     Color* self_1 = py::class_object<Color>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Color_members_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;

@@ -151,7 +151,8 @@ void apart(Int k, list<Int> out_)
     // L29: out.append(len(cap.records) if all([r.thread == threading.get_ident() for r in
     //         cap.records]) else -1)
     bool comp = true;
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(py::load(cap->records)));
+            SNK_KEEP(comp_2);
     const bool comp_own_1 = comp_2.unshared();
     {
         auto held_2 = py::load(cap->records);  SNK_KEEP(held_2);
@@ -272,7 +273,8 @@ void main()
     Int snk_u = py::len(py::load(lines->lines));  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(kept);  SNK_KEEP(snk_u_1);
     bool comp_2 = true;
-    list<bool> comp_3;  SNK_KEEP(comp_3);
+    list<bool> comp_3 = list<bool>::with_room(py::room_of(py::load(lines->lines)));
+            SNK_KEEP(comp_3);
     const bool comp_own_1 = comp_3.unshared();
     {
         auto held = py::load(lines->lines);  SNK_KEEP(held);
@@ -329,7 +331,7 @@ void main()
                     SNK_DROP(comp_6);
             bool comp_7 = true;
             const bool order_own_2 = order.unshared();
-            list<bool> comp_8;  SNK_KEEP(comp_8);
+            list<bool> comp_8 = list<bool>::with_room(py::room_of(order));  SNK_KEEP(comp_8);
             const bool comp_own_1_4 = comp_8.unshared();
             for (str s_4 : order.each_asked(order_own_2)) {  SNK_KEEP(s_4); SNK_GC_POLL(52);
                 comp_8.append(s_4.contains("\"thread\":"), py::Asked{comp_own_1_4});

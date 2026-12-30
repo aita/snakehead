@@ -234,8 +234,7 @@ void snk_h_top()
                     py::stored_global<list<Any>>(list<Any>{tmp_2, tmp_3, tmp_7, tmp_9, m_1});
             dynamic_below_dict_raw::snk_h_set_out = true;
             // L19: e = {}; e.update(d); out.append(e)
-            Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_10); SNK_CHECK(19);
+            Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(19);
             dynamic_below_dict_raw::e = py::stored_global<Any>(tmp_10);  SNK_CHECK(19);
             dynamic_below_dict_raw::snk_h_set_e = true;
             Any e_1 = dynamic_below_dict_raw::e;  SNK_KEEP(e_1);

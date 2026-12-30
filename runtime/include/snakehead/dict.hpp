@@ -1491,6 +1491,13 @@ public:
         }
     }
 
+    // room for n entries in this new dict, which nothing else knows yet
+    void reserve(std::int64_t n) const
+    {
+        o_->table.presize(n);
+        o_->table.entries.reserve(static_cast<std::size_t>(n));
+    }
+
     Int size() const
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)

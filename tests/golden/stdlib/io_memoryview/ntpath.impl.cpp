@@ -1811,7 +1811,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
         str user = name.slice(1, i);  SNK_KEEP(user);
         Optional<str> current = ::snk::snakehead_osbase::environ_->get("USERNAME",
                 Optional<str>{py::nothing});  SNK_KEEP(current);
-        if (Optional<str>{py::some, user} != current) {
+        if (user != current) {
             // L229: if current is None or current != basename(profile):
             //           return name
             bool or_1 = current == none;

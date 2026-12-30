@@ -246,7 +246,7 @@ void main()
             SNK_KEEP(both); SNK_GC();
     // L147: print(total(both), [b.name for b in both], stored(both[2]), stored())
     Int total_1 = protocol_property::total(both);  SNK_KEEP(total_1); SNK_CHECK(147);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(both));  SNK_KEEP(comp);
     for (NamedSized* b : both) {  SNK_KEEP(b); SNK_GC_POLL(147);
         str name_1 = NamedSized_name_(b);  SNK_CHECK(147);
         comp.append(name_1);

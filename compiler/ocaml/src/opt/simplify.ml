@@ -15,6 +15,11 @@
    hold, the branch it guards runs always. The operands compute on locals, constants and lengths: they
    have no effect and raise nothing.
 
+   Lemma (names never read). `a, b = x` of dynamic code, where each name is assigned again, or the function ends, before it
+   is read, is the test that x has two values. The names are the function's own, in no closure and unbound at no read.
+   Precondition: no yield in the function, and the statement is in no `try` or `with`, whose handlers a raise may reach
+   between two statements.
+
    With threads: what is dropped never ran, and what is left reads what it read. *)
 
 open Hir
@@ -64,8 +69,48 @@ let body cx (b : stmt list) =
     | _ -> x
   and block ?(comp = false) (b : stmt list) =
     let after = List.concat_map stmt b in
+    let after = if comp || !Fuse.for_vm then after else items after in
     let after = if comp then after else live after in
     if after = [] && b <> [] then [ stmt_at (List.hd b).sloc Pass ] else after
+  (* `o[k] op= v` of dynamic code, which the checker writes as three statements, by a v that is there already *)
+  and items = function
+    | ({ s = Assign (item, { e = Call (Builtin { bk = Dyn "getitem"; _ }, [ o; k ], _); _ }); _ } as s)
+      :: ({ s = Assign (item', { e = Call (Builtin { bk = Dyn op; _ }, [ { e = Local i1; _ }; v ], _); _ }); _ } as s2)
+      :: ({ s = ExprStmt { e = Call (Builtin { bk = Dyn "setitem"; _ }, [ o'; k'; { e = Local i2; _ } ], _); _ }; _ } as s3) :: rest
+      when item.vid = item'.vid && item.vid = i1.vid && item.vid = i2.vid && Semantic.Names.is_hidden item.vname && plain item
+           && same_place o o' && same_place k k' && there v
+           && (match List.assoc_opt op Semantic.Dynamic.ops with Some n -> n >= List.assoc "iadd" Semantic.Dynamic.ops | None -> false)
+           && not (List.exists (exists_stmt (fun s -> mentions item [ s ] > 0)) rest) ->
+      let n = List.assoc op Semantic.Dynamic.ops in
+      candidate cx ~at:s.sloc ~what:"an item changed by a value" ~keep:(s :: s2 :: s3 :: items rest) (fun () ->
+          { s with s = ExprStmt (Semantic.Builtin_facts.call (Dyn (Printf.sprintf "builtin:aug_item+%d" n)) TNone s.sloc [ o; k; v ]) } :: items rest)
+    (* ... of an object whose type is known, of a class of the library that has a method for it: Counter *)
+    | ({ s = Assign (item, { e = Call (Method m, [ ({ e = Local _; ty = TClass c; _ } as o); k ], _); _ }); _ } as s)
+      :: ({ s = Assign (item', { e = Call (Builtin { bk = Dyn "iadd"; _ }, [ { e = Local i1; _ }; v ], _); _ }); _ } as s2)
+      :: ({ s = ExprStmt { e = Call (Method m', [ o'; k'; { e = Local i2; _ } ], _); _ }; _ } as s3) :: rest
+      when m.mname = "__getitem__" && m'.mname = "__setitem__" && find_method c "_snk_bump" <> None
+           && item.vid = item'.vid && item.vid = i1.vid && item.vid = i2.vid && Semantic.Names.is_hidden item.vname && plain item
+           && same_place o o' && same_place k k' && there v
+           && not (List.exists (exists_stmt (fun s -> mentions item [ s ] > 0)) rest) ->
+      candidate cx ~at:s.sloc ~what:"an item changed by a value" ~keep:(s :: s2 :: s3 :: items rest) (fun () ->
+          let spec = Printf.sprintf "builtin:aug_item+%d" (List.assoc "iadd" Semantic.Dynamic.ops) in
+          { s with s = ExprStmt (Semantic.Builtin_facts.call (Dyn spec) TNone s.sloc [ Semantic.Builtin_facts.call AnyBox TAny o.loc [ o ]; k; v ]) } :: items rest)
+    | s :: rest -> s :: items rest
+    | [] -> []
+  (* the same local or constant, which nothing between two reads changes; a value that is there: reading it runs nothing *)
+  and same_place (x : expr) (y : expr) = match x.e, y.e with
+    | Local v, Local w -> v.vid = w.vid && (plain v || v.boxed)
+    | Call (Builtin { bk = AnyBox; _ }, [ x ], _), Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there x && same_place x y
+    | Int a, Int b -> a = b
+    | Str a, Str b -> a = b
+    | Bool a, Bool b -> a = b
+    | None_, None_ -> true
+    | _ -> false
+  and there (x : expr) = match x.e with
+    | Local v -> plain v
+    | Int _ | Str _ | Bool _ | None_ | Float _ -> true
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there y
+    | _ -> false
   (* the statements of a block some path reaches *)
   and live = function
     | s :: (next :: _ as rest) when leaves s ->
@@ -95,4 +140,122 @@ let body cx (b : stmt list) =
     | _ -> [ s ] in
   block b
 
-let rewrite = { name = "simplify"; body }
+module Vars = Set.Make (Int)
+
+(* The unpackings whose names nothing reads (the last lemma): what is read later, from the end of the body on *)
+let unread cx (b : stmt list) =
+  let unpacks (s : stmt) = match s.s with
+    | Unpack (_, { e = Call (Builtin { bk = Dyn op; _ }, _, _); _ }) -> String.starts_with ~prefix:"unpack:" op && not (String.contains op '*')
+    | _ -> false in
+  if not (List.exists (exists_stmt unpacks) b) || Semantic.Cpp_shape.has_yield b then b
+  else begin
+    let captured = ref Vars.empty in
+    iter_exprs (fun x -> match x.e with Closure f -> List.iter (fun (v : var) -> captured := Vars.add v.vid !captured) f.captures | _ -> ()) b;
+    let of_vars vs = Vars.of_list (List.map (fun (v : var) -> v.vid) vs) in
+    (* (a comprehension's own names among them: more than is read, never less) *)
+    let reads_in (b : stmt list) =
+      let out = ref Vars.empty in
+      let add (v : var) = out := Vars.add v.vid !out in
+      iter_exprs (fun x -> match x.e with
+          | Local v | Comp (_, v) -> add v
+          | Closure f -> List.iter add f.captures
+          | _ -> ()) b;
+      List.iter (iter_stmt (fun (s : stmt) -> match s.s with
+          | AugLocal (v, _, _) | Raise (_, Some v) -> add v
+          | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter add h.hvar; Option.iter add h.hunbind) hs
+          | _ -> ())) b;
+      !out in
+    let reads xs = reads_in (List.map (fun (x : expr) -> stmt_at x.loc (ExprStmt x)) xs) in
+    (* the block rewritten where [write], and what it reads of what came before it; [after]: what is read after it, [out] after
+       the loop around it, [again] at that loop's next round *)
+    let rec block ~write ~out ~again (b : stmt list) after =
+      List.fold_right (fun s (rest, after) ->
+          let s, before = stmt ~write ~out ~again s after in
+          (s :: rest, before)) b ([], after)
+    and stmt ~write ~out ~again (s : stmt) after =
+      let ( + ) = Vars.union in
+      let loop target xs body =
+        let into round = Vars.diff (snd (block ~write:false ~out:after ~again:round body round)) target in
+        let rec settle round = let next = round + into round in if Vars.equal next round then round else settle next in
+        let round = settle after in
+        (fst (block ~write ~out:after ~again:round body round), round + reads xs) in
+      match s.s with
+      | Unpack (vs, x) ->
+        let own = List.for_all (fun (v : var) -> plain v && not (Vars.mem v.vid !captured) && not (Vars.mem v.vid after)) vs in
+        let s = if write && own && unpacks s
+          then candidate cx ~at:s.sloc ~what:"names never read" ~keep:s (fun () -> { s with s = ExprStmt { x with ty = TAny } }) else s in
+        (s, Vars.diff after (of_vars vs) + reads [ x ])
+      | Assign (v, x) -> (s, Vars.remove v.vid after + reads [ x ])
+      | If (c, a, b) ->
+        let a, x = block ~write ~out ~again a after in
+        let b, y = block ~write ~out ~again b after in
+        ({ s with s = If (c, a, b) }, x + y + reads [ c ])
+      | While (c, b) -> let b, before = loop Vars.empty [ c ] ([ stmt_at c.loc (ExprStmt c) ] @ b) in
+        ({ s with s = While (c, List.tl b) }, before)
+      | ForRange (v, x, y, step, b) -> let b, before = loop (of_vars [ v ]) [ x; y ] b in ({ s with s = ForRange (v, x, y, step, b) }, before)
+      | ForList (v, x, b) -> let b, before = loop (of_vars [ v ]) [ x ] b in ({ s with s = ForList (v, x, b) }, before)
+      | ForIter (v, x, b) -> let b, before = loop (of_vars [ v ]) [ x ] b in ({ s with s = ForIter (v, x, b) }, before)
+      | Break -> (s, out)
+      | Continue -> (s, again)
+      | Return x | Raise (x, None) -> (s, reads (Option.to_list x))
+      | _ -> (s, after + out + again + reads_in [ s ]) in
+    fst (block ~write:true ~out:Vars.empty ~again:Vars.empty b Vars.empty)
+  end
+
+(* `for pair in zip(a[:-1], a[1:]): d[pair] op= v` of dynamic code, where the pair is read for its items or as the key of a changed item
+   alone, and the loop does nothing more: it is lent one pair again and again, and reads the lists where they are (snakehead::dyn::loop_pairs).
+   Lemma: no other place has the pair, so nobody sees its items change; and code of the program's runs in the loop only within the change of an
+   item, which copies the key and what is left of the lists before it (before_own_code). *)
+let lent_pairs cx (b : stmt list) =
+  let rec there (x : expr) = match x.e with
+    | Local v -> plain v
+    | Int _ | Float _ | Str _ | Bool _ | None_ -> true
+    | Neg y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there y
+    | _ -> false in
+  let none loc = Semantic.Builtin_facts.call AnyBox TAny loc [ { e = None_; ty = TNone; loc } ] in
+  let left_out (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) -> true | _ -> false in
+  let part (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "getslice"; _ }, [ _; lo; hi; _ ], _) when left_out lo && left_out hi -> None   (* (a copy of the whole) *)
+    | Call (Builtin { bk = Dyn "getslice"; _ }, [ o; lo; hi; step ], _) when there o && there lo && there hi
+                                                                         && left_out step -> Some [ o; lo; hi ]
+    | _ when there x -> Some [ x; none x.loc; none x.loc ]
+    | _ -> None in
+  let rec lent (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "builtin:zip"; _ }, [ x1; x2 ], _) ->
+      (match part x1, part x2 with
+       | Some a, Some b -> Some (Semantic.Builtin_facts.call (Dyn "builtin:loop_pairs") x.ty x.loc (a @ b))
+       | _ -> None)
+    | Call ((Builtin { bk = IterOp "borrow" | Dyn "iter"; _ } as c), [ y ], order) -> Option.map (fun y -> { x with e = Call (c, [ y ], order) }) (lent y)
+    | _ -> None in
+  let only (body : stmt list) = List.for_all (fun (s : stmt) -> match s.s with
+      | ExprStmt { e = Call (Builtin { bk = Dyn op; _ }, args, _); _ } ->
+        String.starts_with ~prefix:"builtin:aug_item+" op
+        && List.for_all (fun (x : expr) -> there x || (match x.e with Local v -> v.boxed && v.vglobal = None && not v.vmaybe && v.vforward = None | _ -> false)) args
+      | _ -> false) body in
+  let pairs (s : stmt) = match s.s with
+    | ForIter (v, x, body) when plain v && only body -> Option.map (fun x -> (v, x, body)) (lent x)
+    | _ -> None in
+  if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt (fun s -> pairs s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
+  else
+    let is (v : var) (x : expr) = match x.e with Local w -> w.vid = v.vid | _ -> false in
+    (* the places that only look at it, or give it a value of its own *)
+    let looks (v : var) =
+      let n = ref 0 in
+      List.iter (iter_stmt (fun s -> List.iter (fun (w : var) -> if w.vid = v.vid then incr n) (written s))) b;
+      iter_exprs (fun x -> match x.e with
+          | Call (Builtin { bk = Dyn "getitem"; _ }, [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Int _; _ } ], _); _ } ], _) when is v o -> incr n
+          | Call (Builtin { bk = Dyn op; _ }, [ _; k; _ ], _) when String.starts_with ~prefix:"builtin:aug_item+" op && is v k -> incr n
+          | Call (Builtin { bk = Dyn "unpack:2"; _ }, [ o ], _) when is v o -> incr n
+          | _ -> ()) b;
+      !n in
+    let rec stmt (s : stmt) =
+      let s = map_stmt Fun.id (List.map stmt) s in
+      match pairs s with
+      | Some (v, x, body) ->
+        candidate cx ~at:s.sloc ~what:"a loop over pairs" ~keep:s (fun () ->
+            if mentions v b <> looks v then refuse "the pair is read in another way";
+            { s with s = ForIter (v, x, body) })
+      | None -> s in
+    List.map stmt b
+
+let rewrite = { name = "simplify"; body = (fun cx b -> lent_pairs cx (unread cx (body cx b))) }

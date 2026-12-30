@@ -59,7 +59,8 @@ list<str> Shelf::sizes(list<str> names)
 {
     SNK_DEF("sizes", 22, list<str>);
 
-    list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*> comp;
+    list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*> comp =
+            list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*>::with_room(py::room_of(names));
             SNK_ROOTS(names, comp, (str) n, (list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*>) books,
                     (list<str>) comp_2, (snk_u_ShelfZpsizesZpZflocalsZgZpBook*) b,
                     (snk_u_ShelfZpsizesZpZflocalsZgZpBook*) item_1);
@@ -73,7 +74,7 @@ list<str> Shelf::sizes(list<str> names)
 
     list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*> books = comp;  SNK_KEEP(books); SNK_DROP(comp);
     // L31: return [repr(b) for b in books] + [type(books[0]).__name__]
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(books));  SNK_KEEP(comp_2);
     for (snk_u_ShelfZpsizesZpZflocalsZgZpBook* b : books) {  SNK_KEEP(b); SNK_GC_POLL(31);
         str tmp_1 = str(repr_text(b));  SNK_CHECK(31);
         comp_2.append(tmp_1);

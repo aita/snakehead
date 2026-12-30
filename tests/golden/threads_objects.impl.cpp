@@ -326,7 +326,7 @@ void main()
             sum_of_comp += n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(ws));  SNK_KEEP(comp_2);
     const bool ws_own_1 = ws.unshared();
     const bool comp_own_1 = comp_2.unshared();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(120);

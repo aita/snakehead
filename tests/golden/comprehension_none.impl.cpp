@@ -165,7 +165,7 @@ void main()
     list<Sized*> boxes = comp_4;  SNK_KEEP(boxes); SNK_DROP(comp_4);
     boxes.set_unchecked(0, py::make<Sized_of<Box*>>(py::make<Box>()));
     // L52: print([0 if b is None else b.size() for b in boxes])
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(boxes));  SNK_KEEP(comp_5);
     for (Sized* b : boxes) {  SNK_KEEP(b); SNK_GC_POLL(52);
         Int value_1;
         if (b == none) {

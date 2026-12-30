@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -143,14 +144,41 @@ list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b)
     bool tmp_5 = py::num::lt(a, 1);  SNK_CHECK(28);
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, a);
             SNK_KEEP(part_chained_1); SNK_GC();
-    bool tmp_6 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
-    bool and_1 = tmp_6;
-    if (and_1) {
-        bool tmp_7 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
-        and_1 = tmp_7;
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(py::box(Int(0)), part_chained_1, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_lt(part_chained_1, py::box(Int(10)), is_2))
+                break;
+            if (is_2) {
+                value_2 = true;
+                quick_2 = true;
+                break;
+            }
+            value_2 = false;
+            quick_2 = true;
+            break;
+        }
+        value_2 = false;
+        quick_2 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_2) {
+        bool tmp_6 = py::dyn::lt(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(28);
+        bool and_1 = tmp_6;
+        if (and_1) {
+            bool tmp_7 = py::dyn::lt(part_chained_1, py::box(Int(10)));  SNK_CHECK_GC(28);
+            and_1 = tmp_7;
+        }
+        value_2 = and_1;
     }
             SNK_DROP(part_chained_1);
-    bool part_chained_1_result = and_1;
+    bool part_chained_1_result = value_2;
     bool tmp_8 = py::num::truth(a);  SNK_CHECK(28);
     bool tmp_9 = py::num::truth(a);  SNK_CHECK(28);
     return list<bool>{tmp_1, tmp_2, py::py_eq(a, b), !py::py_eq(a, b), tmp_3, tmp_4, tmp_5,
@@ -245,7 +273,7 @@ void main()
         py::print(ops_1, tests_1);  SNK_DROP(ops_1); SNK_CHECK(46);
     }
     // L47: print([a ** b for a, b in pairs[:3]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = pairs.slice(0, 3);  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
@@ -258,7 +286,7 @@ void main()
     }
     py::print(py::box(comp));  SNK_CHECK_GC(47);
     // L48: print([(int(a), float(b)) for a, b in pairs])
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_2);
     for (auto held_4 : pairs) {  SNK_KEEP(held_4); SNK_GC();
         auto& [a_3, b_3] = held_4;  SNK_POLL(48);
         Int tmp_2 = py::dyn::whole_of(std::visit([](const auto& v) { return py::box(v); }, a_3));
@@ -325,7 +353,7 @@ void main()
 
     // L59: print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a,
     //         1) for a, b in pairs])
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_3);
 
     for (auto held_5 : pairs) {  SNK_KEEP(held_5); SNK_GC();
         auto& [a_4, b_4] = held_5;  SNK_POLL(59);
@@ -341,7 +369,7 @@ void main()
     Any held59_2 = py::dyn::greater(py::box(Int(1)), py::box(2.5));
             SNK_KEEP(held59_2); SNK_CHECK_GC(59);
 
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_4);
 
     for (auto held_6 : pairs) {  SNK_KEEP(held_6); SNK_GC();
         auto& [a_5, b_5] = held_6;  SNK_POLL(59);
@@ -354,7 +382,7 @@ void main()
 
     Any held59_3 = py::box(comp_4);  SNK_KEEP(held59_3); SNK_GC();
 
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_5);
 
     for (auto held_7 : pairs) {  SNK_KEEP(held_7); SNK_GC();
         auto& [a_6, b_6] = held_7;  SNK_POLL(59);
@@ -370,7 +398,7 @@ void main()
     py::print_in_turn(held59, held59_2, held59_3, held59_4);  SNK_CHECK_GC(59);
     // L60: print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a,
     //         b in pairs])
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     {
         auto&& held_8 = pairs.slice(0, 3);  SNK_KEEP(held_8); SNK_GC();
         for (auto held_9 : held_8) {  SNK_KEEP(held_9); SNK_GC();
@@ -382,7 +410,7 @@ void main()
         }
     }
     Any held60 = py::box(comp_6);  SNK_KEEP(held60); SNK_GC();
-    list<Any> comp_7;  SNK_KEEP(comp_7);
+    list<Any> comp_7 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_7);
     for (auto held_10 : pairs) {  SNK_KEEP(held_10); SNK_GC();
         auto& [a_8, b_8] = held_10;  SNK_POLL(60);
         comp_7.append(std::visit([](const auto& v) { return py::box(v); }, a_8));  SNK_CHECK(60);
@@ -392,7 +420,7 @@ void main()
             SNK_DROP(comp, comp_2, comp_3, comp_4, comp_5, comp_6, comp_7, held59);
             SNK_DROP(held59_2, held59_3, held59_4, print_arg1, print_arg2, total_1, total_2);
             SNK_DROP(total_3, total_4, v); SNK_CHECK_GC(60);
-    list<Any> comp_8;  SNK_KEEP(comp_8);
+    list<Any> comp_8 = list<Any>::with_room(py::room_of(pairs));  SNK_KEEP(comp_8);
     for (auto held_11 : pairs) {  SNK_KEEP(held_11); SNK_GC();
         auto& [a_9, b_9] = held_11;  SNK_POLL(60);
         double tmp_12 = py::num::to_float(a_9);  SNK_CHECK(60);

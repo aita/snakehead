@@ -71,8 +71,8 @@ void work(Any o, Any k, Any bad)
             SNK_ROOTS(o, k, bad, v, (Any) tmp_2, (Any) snk_u, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Node*) node_1, (Any) tmp_9,
                     (list<Any>) values, (str) t, (Any) tmp_10, (Any) tmp_13, (Any) tmp_15,
-                    (Any) snk_u_1, (str) tmp_18, (str) value_1, (Any) snk_u_2, (Any) tmp_19,
-                    (Any) tmp_21, (str) tmp_23, (str) value_2, (Int) tmp_24, (Any) snk_u_3,
+                    (Any) snk_u_1, (str) tmp_18, (str) value_4, (Any) snk_u_2, (Any) tmp_19,
+                    (Any) tmp_21, (str) tmp_23, (str) value_5, (Int) tmp_24, (Any) snk_u_3,
                     (Any) tmp_25, (str) tmp_28, (Any) tmp_31, (Any) tmp_34, (Any) tmp_35,
                     (Any) tmp_36, (Any) tmp_38);
     // L22: values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
@@ -136,8 +136,8 @@ void work(Any o, Any k, Any bad)
         // L35: setattr(o, "name", str(k) * 3)
         Any snk_u_1 = py::box(str("name"));  SNK_KEEP(snk_u_1);
         str tmp_18 = py::dyn::as_str(py::dyn::str_text(k));  SNK_KEEP(tmp_18); SNK_CHECK(35);
-        str value_1 = tmp_18 * 3;  SNK_KEEP(value_1); SNK_CHECK(35);
-        Any snk_u_2 = py::box(value_1);  SNK_KEEP(snk_u_2);
+        str value_4 = tmp_18 * 3;  SNK_KEEP(value_4); SNK_CHECK(35);
+        Any snk_u_2 = py::box(value_4);  SNK_KEEP(snk_u_2);
         py::dyn::run(py::dyn::Op(49), "setattr", {o, snk_u_1, snk_u_2});  SNK_CHECK(35);
         // L36: if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
         //          bad.append("name")
@@ -164,8 +164,8 @@ void work(Any o, Any k, Any bad)
         py::dyn::setattr(site_f_1, o, py::box(tmp_22));  SNK_CHECK(40);
         // L41: o.s = str(k) * 20
         str tmp_23 = py::dyn::as_str(py::dyn::str_text(k));  SNK_KEEP(tmp_23); SNK_CHECK(41);
-        str value_2 = tmp_23 * 20;  SNK_KEEP(value_2); SNK_CHECK(41);
-        py::dyn::setattr(site_s_1, o, py::box(value_2));  SNK_CHECK(41);
+        str value_5 = tmp_23 * 20;  SNK_KEEP(value_5); SNK_CHECK(41);
+        py::dyn::setattr(site_s_1, o, py::box(value_5));  SNK_CHECK(41);
         py::dyn::setattr(site_xs_1, o, py::dyn::hand(py::box(list<Any>{k, k}), 1));  SNK_CHECK(42);
         py::dyn::handed_over(Any());
         // L43: if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs))
@@ -220,7 +220,7 @@ void work(Any o, Any k, Any bad)
         Any tmp_38 = py::dyn::getattr(site_count_1, o);  SNK_KEEP(tmp_38); SNK_CHECK(48);
         Any tmp_39 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
                 SNK_DROP(snk_u_1, snk_u_2, snk_u_3, t, tmp_18, tmp_19, tmp_21, tmp_23);
-                SNK_DROP(tmp_25, tmp_34, tmp_35, tmp_36, value_1, value_2); SNK_CHECK(48);
+                SNK_DROP(tmp_25, tmp_34, tmp_35, tmp_36, value_4, value_5); SNK_CHECK(48);
         bool tmp_40 = py::dyn::is_not_in(tmp_38, tmp_39);  SNK_DROP(tmp_38); SNK_CHECK(48);
         if (tmp_40) {
             py::dyn::callmethod(site_append_8, bad, {py::box(str("count"))});  SNK_CHECK(49);
@@ -239,7 +239,7 @@ void main()
             (Int) snk_u_1, (str) tmp_1);
 
     Node* o = py::init_rooted(py::make<Node>(), py::box(Int(0)));  SNK_KEEP(o); SNK_CHECK_GC(53);
-    list<Any> bad;  SNK_KEEP(bad);
+    list<Any> bad = list<Any>::to_fill();  SNK_KEEP(bad);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);

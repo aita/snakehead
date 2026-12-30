@@ -255,7 +255,8 @@ void main()
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()},
             std::variant<bytes, str>{std::in_place_index<1>, ""}};  SNK_KEEP(xs); SNK_GC();
     // L100: print(xs, [flip(x) for x in xs])
-    list<std::variant<bytes, str>> comp;  SNK_KEEP(comp);
+    list<std::variant<bytes, str>> comp =
+            list<std::variant<bytes, str>>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
         std::variant<bytes, str> flip_3 = bytes_unions::flip(x_2);  SNK_CHECK(100);
         comp.append(flip_3);

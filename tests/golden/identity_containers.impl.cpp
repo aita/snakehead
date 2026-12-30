@@ -88,7 +88,7 @@ void main()
             Optional<dict<str, Int>>{py::nothing})->items));  SNK_GC();
     list<list<Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(rows));  SNK_KEEP(comp);
     for (list<Int> r : rows) {  SNK_KEEP(r); SNK_GC_POLL(36);
         comp.append(py::same_object(r, a));
     }

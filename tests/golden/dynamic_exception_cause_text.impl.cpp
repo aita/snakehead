@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_exception_cause_text;
@@ -90,8 +91,25 @@ ValueError* fails(Any cause)
 // L32: def last(errors):
 SNK_SMALL Any last(Any errors)
 {
-    SNK_DEF("last", 32, Any);  SNK_ROOTS(errors, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_sub(0, 1, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(errors, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(errors, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"last", snk_file_, 32};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(errors, (Any) tmp_1);
     // L33: return errors[-1]
     Any tmp_1 = py::dyn::getitem(errors, py::box(Int(-1)));
             SNK_KEEP(tmp_1); SNK_DROP(errors); SNK_CHECK_GC(33);

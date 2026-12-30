@@ -1096,9 +1096,9 @@ Int _v6_from_string(str text)
     }
     SNK_TRY {
         Int value = 0;  SNK_KEEP(value);
-        Int i_from_1 = Int(0);
-        Int i_to_1 = hi;
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_from_2 = Int(0);
+        Int i_to_2 = hi;
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                 SNK_KEEP(i_range_1);
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
             // L357: value = value << 16 | _parse_hextet(parts[i])
@@ -1112,9 +1112,9 @@ Int _v6_from_string(str text)
         const Int old_1 = value;
         value = py::lshift(value, Int(16 * skipped));  SNK_KEEP(value);
         py::drop(old_1, value);
-        Int i_from_2 = py::len(parts) - lo;
-        Int i_to_2 = py::len(parts);
-        py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+        Int i_from_3 = py::len(parts) - lo;
+        Int i_to_3 = py::len(parts);
+        py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
                 SNK_KEEP(i_range_2);
         for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
             // L360: value = value << 16 | _parse_hextet(parts[i])

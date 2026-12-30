@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -371,8 +372,26 @@ namespace snk::dynamic_function_own_attributes {
 // G doc.
 SNK_SMALL Any _decorated_g(Any x, Any y)
 {
-    SNK_DEF("g", 26, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x, y, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x, y, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"g", snk_file_, 26};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L29: return x + y
     Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;
@@ -422,18 +441,35 @@ namespace snk::dynamic_function_own_attributes {
 // L38: def fact(n):
 Any fact(Any n)
 {
-    SNK_DEF_RECURSIVE("fact", 38, Any);  SNK_ROOTS(n, (Any) value_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("fact", 38, Any);
 
-    // L38: return 1 if n < 2 else n * fact(n - 1)
-    bool tmp_1 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(38);
-    Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
-        value_1 = py::box(Int(1));  SNK_KEEP(value_1); SNK_GC();
-    } else {
-        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        Any fact_1 = dynamic_function_own_attributes::fact(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(38);
-        Any tmp_3 = py::dyn::mul(n, fact_1);  SNK_CHECK(38);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+    Any value_1;
+    bool quick_1 = false;  SNK_ROOTS(n, value_1, (Any) value_2, (Any) tmp_2);
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(n, py::box(Int(2)), is_1))
+            break;
+        if (is_1) {
+            value_1 = py::box(Int(1));
+            quick_1 = true;
+            break;
+        }
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        bool tmp_1 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(38);
+        Any value_2;  SNK_KEEP(value_2);
+        if (tmp_1) {
+            value_2 = py::box(Int(1));  SNK_KEEP(value_2); SNK_GC();
+        } else {
+            Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+            Any fact_1 = dynamic_function_own_attributes::fact(tmp_2);
+                    SNK_DROP(tmp_2); SNK_CHECK(38);
+            Any tmp_3 = py::dyn::mul(n, fact_1);  SNK_CHECK(38);
+            value_2 = tmp_3;  SNK_KEEP(value_2);
+        }
+        value_1 = value_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -641,7 +677,7 @@ void snk_h_top()
             py::box(false));  SNK_KEEP(held11); SNK_CHECK_GC(11);
     Any held11_2 = py::dyn::call(dynamic_function_own_attributes::f, {py::box(Int(3))});
             SNK_KEEP(held11_2); SNK_CHECK_GC(11);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{dynamic_function_own_attributes::f};  SNK_KEEP(held);
         for (Any g : held) {  SNK_KEEP(g); SNK_GC_POLL(11);
@@ -731,7 +767,7 @@ void snk_h_top()
     py::print_in_turn(held30, held30_2, held30_3, held30_4, held30_5, held30_6, held30_7);
             SNK_CHECK_GC(30);
     dynamic_function_own_attributes::snk_u_Zudyn_attr_regZdall =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L34: def h1(): pass
     Any documented_3 = ::snk::_dyn_builtins::documented_(Any());
             SNK_KEEP(documented_3); SNK_CHECK_GC(34);

@@ -540,7 +540,8 @@ void main()
     list<Node*> kept = shadow_quiet::in_a_branch(nodes);
             SNK_KEEP(kept); SNK_DROP(nodes); SNK_CHECK(146);
     // L147: print([(k.tag, total(k)) for k in kept])
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(kept));
+            SNK_KEEP(comp_3);
     for (Node* k_2 : kept) {  SNK_KEEP(k_2); SNK_GC_POLL(147);
         Int tmp_1 = k_2->tag;  SNK_KEEP(tmp_1);
         Int total_1 = shadow_quiet::total(k_2);  SNK_CHECK(147);
@@ -562,7 +563,8 @@ void main()
     }
     list<Bag*> bags = comp_4;  SNK_KEEP(bags); SNK_DROP(comp_4);
     // L150: print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-    list<std::pair<str, Int>> comp_5;  SNK_KEEP(comp_5);
+    list<std::pair<str, Int>> comp_5 = list<std::pair<str, Int>>::with_room(py::room_of(bags));
+            SNK_KEEP(comp_5);
     for (Bag* b : bags) {  SNK_KEEP(b); SNK_GC_POLL(150);
         str tmp_2 = b->label;  SNK_KEEP(tmp_2);
         Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
@@ -585,7 +587,7 @@ void main()
     }
     py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(151);
     // L152: print([replaced(c, 30) for c in counters])
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::with_room(py::room_of(counters));  SNK_KEEP(comp_7);
     for (Counter* c_3 : counters) {  SNK_KEEP(c_3); SNK_GC_POLL(152);
         Int replaced_1 = shadow_quiet::replaced(c_3, 30);  SNK_CHECK(152);
         comp_7.append(replaced_1);

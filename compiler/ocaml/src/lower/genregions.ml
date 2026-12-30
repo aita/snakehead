@@ -313,14 +313,22 @@ let rec lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
    a tuple, a set or a range *)
 and lfor_any fx sx (s : stmt) (v : var) (over : expr) (b : stmt list) =
   let lp = { break_flag = None; cont_flag = None } in
-  let pre, c = lexpr fx sx over in
+  let whole = if boxed_here over then unboxed over else over in
+  let pre, c = match Known_classes.held whole.ty "__iter__" (C.Id "") with
+    | None -> lexpr fx sx over
+    | Some _ -> let pre, c = lexpr fx sx whole in (pre, C.Call (C.Id "snakehead::box", [ Option.get (Known_classes.held whole.ty "__iter__" c) ])) in
   let c = if over.ty = TAny then c else C.Call (C.Id "snakehead::box", [ c ]) in
+  let pre, looped = match over.e with
+    | Call (Builtin { bk = Dyn "builtin:loop_pairs"; _ }, xs, _) when List.length xs = 6 ->
+      let lowered = List.map (lexpr fx sx) xs in
+      (List.concat_map fst lowered, C.Call (C.Id "snakehead::dyn::loop_pairs", List.map snd lowered))
+    | _ -> (pre, C.Call (C.Id "snakehead::dyn::loop", [ c ])) in
   let loop = fresh fx "loop" in
   let body = loop_flags lp (polled fx sx s (lblock fx { sx with loop = Some lp; crossed = false } b)) in
   C.s (C.Comment (stmt_comment fx.src s.sloc))
   :: with_src s.id
     (pre
-     @ [ C.s (C.Decl ("snakehead::dyn::Loop", loop, C.Eq (C.Call (C.Id "snakehead::dyn::loop", [ c ]))));
+     @ [ C.s (C.Decl ("snakehead::dyn::Loop", loop, C.Eq looped));
          check_stmt fx sx;
          C.s (C.While (C.Call (C.Dot (C.Id loop, "next"), [ C.Id v.cname_ ]), body));
          check_stmt fx sx ])

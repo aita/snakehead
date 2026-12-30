@@ -108,7 +108,7 @@ SNK_SMALL bool Tokenizer::match(str char_)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, char_);
 
-    if (this->next == Optional<str>{py::some, char_}) {
+    if (this->next == char_) {
         _advance();  SNK_CHECK(390);
         return true;
     }

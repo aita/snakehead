@@ -2607,7 +2607,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
                 SNK_LEAVE_PASS();
         indices = snk_h_comp_563_14;
         // L564: yield _as_tuple(*[pool[i] for i in indices])
-        snk_h_comp_564_21 = list<T>();
+        snk_h_comp_564_21 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_564_21_seq_1 = indices;
         snk_h_v_i_564_21_it_1 = snk_h_v_i_564_21_seq_1.begin();
         while (snk_h_v_i_564_21_it_1 != snk_h_v_i_564_21_seq_1.end()) {
@@ -2671,7 +2671,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             }
                     SNK_LEAVE_PASS();
             // L576: yield _as_tuple(*[pool[i] for i in indices])
-            snk_h_comp_576_25 = list<T>();
+            snk_h_comp_576_25 = list<T>::with_room(py::room_of(indices));
             snk_h_v_i_576_25_seq_1 = indices;
             snk_h_v_i_576_25_it_1 = snk_h_v_i_576_25_seq_1.begin();
             while (snk_h_v_i_576_25_it_1 != snk_h_v_i_576_25_seq_1.end()) {
@@ -2848,7 +2848,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
         }
         indices = snk_h_comp_593_14;
         // L594: yield _as_tuple(*[pool[i] for i in indices])
-        snk_h_comp_594_21 = list<T>();
+        snk_h_comp_594_21 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_594_21_seq_1 = indices;
         snk_h_v_i_594_21_it_1 = snk_h_v_i_594_21_seq_1.begin();
         while (snk_h_v_i_594_21_it_1 != snk_h_v_i_594_21_seq_1.end()) {
@@ -2906,7 +2906,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
             }
                     SNK_LEAVE_PASS();
             // L606: yield _as_tuple(*[pool[i] for i in indices])
-            snk_h_comp_606_25 = list<T>();
+            snk_h_comp_606_25 = list<T>::with_room(py::room_of(indices));
             snk_h_v_i_606_25_seq_1 = indices;
             snk_h_v_i_606_25_it_1 = snk_h_v_i_606_25_seq_1.begin();
             while (snk_h_v_i_606_25_it_1 != snk_h_v_i_606_25_seq_1.end()) {
@@ -3704,7 +3704,7 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("repeat argument cannot be negative"))), 481);
     }
-    list<list<T>> pools;  SNK_KEEP(pools);
+    list<list<T>> pools = list<list<T>>::with_room(py::room_of(iterables));  SNK_KEEP(pools);
     for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
         // L484: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);

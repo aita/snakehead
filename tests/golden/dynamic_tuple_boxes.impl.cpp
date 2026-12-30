@@ -137,7 +137,7 @@ void snk_h_top()
             dynamic_tuple_boxes::same(Optional<list<tuple_of<Int>>>{py::nothing});
             SNK_KEEP(held34_2);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     list<tuple_of<Int>> rows_2 = dynamic_tuple_boxes::rows(4);  SNK_KEEP(rows_2); SNK_CHECK(34);
     Optional<list<tuple_of<Int>>> value_1 =

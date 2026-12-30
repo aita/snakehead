@@ -157,7 +157,7 @@ template <class S, class T> list<T> convert(list<S> xs, fn<T(S)> f)
 {
     SNK_DEF("convert", 31, list<T>);
 
-    list<T> comp;  SNK_ROOTS(xs, f, comp, (S) x);
+    list<T> comp = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp, (S) x);
     for (S x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
         // L32: [f(x) for x in xs]
         T result_1 = f(x);  SNK_CHECK(32);

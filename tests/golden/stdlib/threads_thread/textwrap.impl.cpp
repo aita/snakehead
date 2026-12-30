@@ -103,7 +103,7 @@ str dedent(str text)
     }
             SNK_DROP(l1);
     // L361: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
     const bool lines_own_2 = lines.unshared();
     const bool comp_own_1_2 = comp_2.unshared();
     for (str ln_2 : lines.each_asked(lines_own_2)) {  SNK_KEEP(ln_2);

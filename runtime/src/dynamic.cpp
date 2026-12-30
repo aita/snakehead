@@ -1683,8 +1683,12 @@ struct ZipIter final : DynIterator {
     static const Descriptor descriptor;
     Any its;   // a list of iterators
     bool strict = false;
+    // zip(a, b) of lists or tuples: the two (None once one ended), and the place in both, with no iterators
+    Any a, b;
+    std::int64_t at = 0;
     bool next(Any& out) override;
-    void trace_fields(Tracer& t) const { trace(t, its); }
+    bool next_pair(Any& out);
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, a); trace(t, b); }
 };
 const GcType ZipIter::gc_type = heap_type<ZipIter>();
 const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
@@ -3407,15 +3411,47 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
 struct Place {
     std::int64_t at, hash;
 };
-// Keys whose hash and == run no code of the program's and that are neither a str nor a small int: bytes, and a tuple of strs,
-// small ints, bytes and such tuples (`deep` levels). false: another key.
-bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
+// The table of a's class, a NamedTuple with no __hash__ and no __eq__ of its own, whose objects keep their hash; or null
+const ClassTable* plain_named(const Any& a)
+{
+    struct Known {
+        const Descriptor* type;
+        const ClassTable* table;
+    };
+#if defined(SNAKEHEAD_MCU)
+    static constinit thread_local Known known_types[2] = {};
+#else
+    static constinit thread_local Known known_types[16] = {};
+#endif
+    if (a.kind() != Kind::Class)
+        return nullptr;
+    Known& k = known_types[(reinterpret_cast<std::uintptr_t>(a.type()) >> 4) % std::size(known_types)];
+    if (k.type != a.type()) [[unlikely]] {
+        const ClassTable* const t = namedtuple_table(a);
+        k = {a.type(), t != nullptr && t->hash != nullptr && !defines(a, "__hash__"_site) && !defines(a, "__eq__"_site) ? t : nullptr};
+    }
+    return k.table;
+}
+
+// Keys whose hash and == run no code of the program's: a str, a small int, a bool, a float, None, bytes, and a tuple or a NamedTuple of such
+// values (`deep` levels). false: another key.
+// The hash of a str or a bytes that has it
+SNK_AT_ONCE bool hash_kept(const Any& a, std::int64_t& h)
+{
+    const std::int64_t kept = a.type() == &BytesObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const BytesObject*>(a.object_unchecked())->kept_hash()
+        : a.type() == &StrObject::descriptor && a.object_unchecked() != nullptr ? static_cast<const StrObject*>(a.object_unchecked())->kept_hash() : 0;
+    h = detail::hash_seen_word(kept);
+    return kept != 0;
+}
+bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
 {
     if (a.type() == &StrObject::descriptor) {
         h = detail::hash_seen_word(detail::hash_text(str_of(a)));
         return true;
     }
     if (a.type() == &BytesObject::descriptor) {
+        if (const auto* const o = static_cast<const BytesObject*>(a.object_unchecked()); o != nullptr && o->kept_hash() != 0) [[likely]]
+            return h = detail::hash_seen_word(o->kept_hash()), true;
         h = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
         return true;
     }
@@ -3423,48 +3459,98 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
         h = hash_int(a.int_value()).value();
         return true;
     }
-    if (a.type() != &tuple_type || deep == 0)
+    if (a.is_none() || a.type() == &bool_type || a.type() == &float_type) {
+        const char* none = nullptr;
+        return hash_of(a, &h, &none);
+    }
+    if (deep == 0)
         return false;
-    const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
     std::uint64_t acc = snk_hash_tuple_start;
-    for (std::size_t i = 0; i < items.size(); i++) {
+    if (a.type() == &tuple_type) {
+        const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+        for (std::size_t i = 0; i < items.size(); i++) {
+            std::int64_t lane;
+            if (!hash_kept(items[i], lane) && !plain_hash(items[i], lane, deep - 1))
+                return false;
+            acc = snk_hash_tuple_add(acc, lane);
+        }
+        h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+        return true;
+    }
+    const ClassTable* const t = plain_named(a);
+    if (t == nullptr)
+        return false;
+    KeptHash* const kept = t->hash(a.object());
+    if (h = kept->get(); h != 0) [[likely]]
+        return true;
+    for (std::uint16_t i = 0; i < t->ndata; i++) {
         std::int64_t lane;
-        if (!plain_hash(items[i], lane, deep - 1))
+        if (!plain_hash(data_field(a, t, i), lane, deep - 1))
             return false;
         acc = snk_hash_tuple_add(acc, lane);
     }
-    h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+    h = detail::hash_seen_word(snk_hash_tuple_end(acc, t->ndata));
+    kept->set(h);
     return true;
 }
-bool of_plain_key(const Any& a) { return a.type() == &StrObject::descriptor || a.type() == &BytesObject::descriptor || a.type() == &tuple_type || is_index(a); }
-// a == b of such values: 1, 0, or -1 where one of them is another value
-int plain_same(const Any& a, const Any& b, int deep = 3)
+// a == b of such values, as the items of a container are compared: 1, 0, or -1 where that is not told here
+int plain_same(const Any& a, const Any& b, int deep = 6)
 {
-    if (a.type() != b.type())
-        return of_plain_key(a) && of_plain_key(b) ? 0 : -1;
-    if (a.type() == &BytesObject::descriptor)
-        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    enum Sort { other, text, binary, number, none, tuple };
+    const auto sort = [](const Any& x) {
+        return x.type() == &StrObject::descriptor ? text : x.type() == &BytesObject::descriptor ? binary
+            : is_index(x) || x.type() == &bool_type || x.type() == &float_type ? number : x.is_none() ? none
+            : x.type() == &tuple_type || plain_named(x) != nullptr ? tuple : other;
+    };
+    if (a.type() != b.type()) {   // (True is 1, and a NamedTuple equal to a tuple)
+        const Sort x = sort(a), y = sort(b);
+        return x == other || y == other || x == y ? -1 : 0;
+    }
     if (a.type() == &StrObject::descriptor)
         return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view() ? 1 : 0;
     if (a.type() == &int_type)
         return is_index(a) && is_index(b) ? (a.same_bits(b) ? 1 : 0) : -1;
-    if (a.type() != &tuple_type)
+    if (a.type() == &BytesObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    if (a.is_none())
+        return 1;
+    if (a.type() == &bool_type)
+        return a.bool_value() == b.bool_value() ? 1 : 0;
+    if (a.type() == &float_type)
+        return a.float_value() == b.float_value() || detail::same_float(a.float_value(), b.float_value()) ? 1 : 0;
+    if (a.type() == &tuple_type) {
+        const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+        const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+        if (x.size() != y.size())
+            return 0;
+        if (&x == &y)
+            return 1;
+        if (deep == 0)
+            return -1;
+        for (std::size_t i = 0; i < x.size(); i++)
+            if (!x[i].same_bits(y[i]))   // (an object is what it is, whatever its ==)
+                if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+                    return same;
+        return 1;
+    }
+    const ClassTable* const t = plain_named(a);
+    if (t == nullptr)
         return -1;
-    const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
-    const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
-    if (x.size() != y.size())
+    if (a.object_unchecked() == b.object_unchecked())
+        return 1;
+    if (const std::int64_t x = t->hash(a.object())->get(), y = t->hash(b.object())->get(); x != 0 && y != 0 && x != y)
         return 0;
     if (deep == 0)
         return -1;
-    for (std::size_t i = 0; i < x.size(); i++)
-        if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        if (const int same = plain_same(data_field(a, t, i), data_field(b, t, i), deep - 1); same != 1)
             return same;
     return 1;
 }
 [[gnu::noinline]] Place place_of_plain(const AnyTable& t, const Any& key)
 {
     std::int64_t h;
-    if ((key.type() != &BytesObject::descriptor && key.type() != &tuple_type) || !plain_hash(key, h))
+    if (!plain_hash(key, h))
         return {AnyTable::ask, 0};
     return {t.find_at_once(h, [&](const AnyKey& held) { return plain_same(held.a, key); }), h};
 }
@@ -4332,8 +4418,30 @@ void ends_together(const list<Any>& its, std::size_t ended, const char* name)
     raise_built(FaultKind::ValueError, [&] { return uneven_text(name, other, ended != 0); });
 }
 
+bool ZipIter::next_pair(Any& out)
+{
+    const Any x = load(a), y = load(b);   // (load, store: another thread may step it too)
+    if (x.is_none() || y.is_none())
+        return false;
+    const std::int64_t i = load(at);
+    const auto item = [&](const Any& s) { return list<Any>::of_object(static_cast<ListObject<Any>*>(s.object())).at_now(i); };
+    const std::optional<Any> v = item(x);
+    const std::optional<Any> w = v ? item(y) : std::nullopt;
+    if (!w) {
+        store(a, stored(this, Any()));
+        for (const Any& s : {x, y})
+            if (s.type() == list_desc() && is_lent(s.object()))
+                check_kept(s.object());
+        return false;
+    }
+    store(at, i + 1);
+    out = tuple_any(list<Any>{*v, *w});
+    return true;
+}
 bool ZipIter::next(Any& out)
 {
+    if (its.is_none())
+        return next_pair(out);
     const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
     if (l.size().value() == 0)
         return false;
@@ -5555,10 +5663,39 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
         l.set(Int(i), items[Int(places[static_cast<std::size_t>(reverse ? m - 1 - i : i)])]);
 }
 
+// A short list of strs in its place, by insertion, which leaves equal ones in their order: true where it was one. No code of the
+// program's runs, which could see the list half sorted.
+bool sorted_strs(const list<Any>& l, bool reverse)
+{
+    ListObject<Any>* const o = static_cast<ListObject<Any>*>(l.object());
+    if (o->items.size() > 16 || is_lent(o) || watching_lists || snakehead::detail::shared_now(o))
+        return false;
+    const std::size_t n = o->items.size();
+    for (std::size_t i = 0; i < n; i++)
+        if (o->items[i].type() != &StrObject::descriptor)
+            return false;
+    for (std::size_t i = 1; i < n; i++) {
+        const Any x = o->items[i];
+        const std::string_view text = str_of(x).view();
+        std::size_t at = i;
+        for (; at > 0; at--) {
+            const Any before = o->items[at - 1];
+            const std::string_view its = str_of(before).view();
+            if (!(reverse ? its < text : text < its))
+                break;
+            o->items.in_place(at) = before;
+        }
+        o->items.in_place(at) = x;
+    }
+    return true;
+}
+
 // list.sort, as CPython's: the list is empty while its keys are computed and compared, and gets its
 // items back in their order where one raises; one that changed the list is a ValueError after it
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
+    if (key.is_none() && sorted_strs(l, reverse))
+        return;
     const list<Any> items = l.set_aside(), sorted_l = items.copy();
     if (raised() || items.size() == 0)   // (a list that typed code holds a copy of; one empty because another thread sorts it)
         return;
@@ -9127,7 +9264,116 @@ list<Int> range_list(Int from, Int to, std::int64_t step)
     return snakehead::range_list(from, to, step);
 }
 
-Loop loop(Any v)
+// What a loop over pairs is at (loop_pairs): the two lists or tuples, read from a place on, and the pair that it lends
+struct PairView : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any a, b, pair;
+    std::int64_t at = 0, size = 0, a_from = 0, b_from = 0;   // (size: of the slices, those of the two that are)
+    bool a_live = false, b_live = false;   // no slice: the list as it is at each step
+    bool views = true;   // slices of the program's own lists, not copies
+    void trace_fields(Tracer& t) const { trace(t, a); trace(t, b); trace(t, pair); }
+};
+const GcType PairView::gc_type = heap_type<PairView>();
+const Descriptor PairView::descriptor = detail::runtime_descriptor<PairView>("pairs");
+// one that no loop has now, for the next, and the one of the loop that gave its pair last
+constinit thread_local PairView* spare_view = nullptr;
+constinit thread_local PairView* lending_view = nullptr;
+[[maybe_unused]] const bool spare_rooted = (add_root_tracer([](Tracer& t, void*) noexcept {
+    t.edge(spare_view);
+    t.edge(lending_view);
+}, nullptr), true);
+const Any& view_item(const Any& s, std::int64_t i) { return static_cast<const ListObject<Any>*>(s.object_unchecked())->items.begin()[i]; }
+
+// Before code of the program's runs in such a loop, which may change its lists or keep the key: the key a pair of its own, and copies
+Any before_own_code(const Any& key)
+{
+    PairView* const v = lending_view;
+    if (v == nullptr || key.type() != &tuple_type || key.object_unchecked() != v->pair.object_unchecked()) [[likely]]
+        return key;
+    if (v->views) {
+        const auto part = [&](const Any& s, std::int64_t from) { return list_any(list_of(s).slice(Bound(Int(from)), Bound(Int(from + v->size)), Int(1))); };
+        if (!v->a_live)
+            v->a = stored(v, part(v->a, v->a_from)), v->a_from = 0;
+        if (!v->b_live)
+            v->b = stored(v, part(v->b, v->b_from)), v->b_from = 0;
+        v->views = false;
+    }
+    return tuple_any(list<Any>{view_item(key, 0), view_item(key, 1)});
+}
+bool step_pair(PairView* v, Any& out)
+{
+    const auto length = [](const Any& s) { return static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(s.object_unchecked())->items.size()); };
+    if (v->at >= v->size || (v->a_live && v->at >= length(v->a)) || (v->b_live && v->at >= length(v->b))) {
+        v->a = v->b = Any();
+        auto& items = static_cast<ListObject<Any>*>(v->pair.object_unchecked())->items;
+        items.in_place(0) = items.in_place(1) = Any();
+        spare_view = v;
+        lending_view = nullptr;
+        return false;
+    }
+    if (v->views && quick_poll()) [[unlikely]] {   // (a host that is asked at each safe point: it may do anything)
+        lending_view = v;
+        (void)before_own_code(v->pair);
+    }
+    auto& items = static_cast<ListObject<Any>*>(v->pair.object_unchecked())->items;
+    items.in_place(0) = stored(v->pair.object_unchecked(), view_item(v->a, v->a_from + v->at));
+    items.in_place(1) = stored(v->pair.object_unchecked(), view_item(v->b, v->b_from + v->at));
+    v->at++;
+    lending_view = v;
+    out = v->pair;
+    return true;
+}
+const Descriptor* const pairs_type = &PairView::descriptor;
+Any pairs_over(Any a, Any b, const PairBounds& bounds)
+{
+    const auto& [a_from, a_to, b_from, b_to] = bounds;
+    const auto plain = [](const Any& x) { return x.type() == &tuple_type || (x.type() == list_desc() && !is_lent(x.object_unchecked()) && !watching_lists); };
+    const auto bound = [](const Any& x) { return x.is_none() || two_small(x, x); };
+    if (plain(a) && plain(b) && bound(a_from) && bound(a_to) && bound(b_from) && bound(b_to) && !quick_poll()) [[likely]] {
+        const auto part = [](const Any& s, const Any& from, const Any& to, std::int64_t& at) {
+            const auto n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(s.object_unchecked())->items.size());
+            const auto place = [n](const Any& x, std::int64_t none) {
+                if (x.is_none())
+                    return none;
+                const std::int64_t i = x.int_value().value();
+                return i < 0 ? std::max<std::int64_t>(i + n, 0) : std::min(i, n);
+            };
+            at = place(from, 0);
+            return std::max<std::int64_t>(place(to, n) - at, 0);
+        };
+        PairView* v = std::exchange(spare_view, nullptr);
+        if (v == nullptr) {
+            v = make<PairView>();
+            v->pair = stored_new(v, tuple_any(list<Any>{Any(), Any()}));
+        }
+        v->a = stored(v, a);
+        v->b = stored(v, b);
+        v->at = 0;
+        v->views = true;
+        v->a_live = a_from.is_none() && a_to.is_none();
+        v->b_live = b_from.is_none() && b_to.is_none();
+        const std::int64_t n = part(a, a_from, a_to, v->a_from), m = part(b, b_from, b_to, v->b_from);
+        v->size = std::min(v->a_live ? INT64_MAX : n, v->b_live ? INT64_MAX : m);
+        return Any::of_object(&PairView::descriptor, v);
+    }
+    // (as written: each slice, zip() and its iterator)
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<1>(roots, b);
+    const Any x = a_from.is_none() && a_to.is_none() ? a : getslice(a, a_from, a_to, Any());
+    if (raised())
+        return Any();
+    shadow::root<0>(roots, x);
+    const Any y = b_from.is_none() && b_to.is_none() ? b : getslice(b, b_from, b_to, Any());
+    if (raised())
+        return Any();
+    shadow::root<1>(roots, y);
+    const Any z = zip_of(x, y);
+    return raised() ? Any() : z;   // (an iterator)
+}
+Loop loop_other(Any v)
 {
     Loop l;
     if ((v.type() == list_desc() && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
@@ -9152,6 +9398,8 @@ bool Loop::step(Any& out)
 {
     if (of_ == Of::iterator)
         return dyn_iter(over_)->next(out);
+    if (of_ == Of::pairs)
+        return step_pair(static_cast<PairView*>(over_.object_unchecked()), out);
     if (of_ == Of::range) {
         if (at_ < size_) [[likely]] {
             const RangeObj* const r = range_obj(over_);
@@ -9287,15 +9535,22 @@ bool is_same_other(const Any& a, const Any& b)
     return same;
 }
 
-Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
+// What the rest of the runtime asks of dynamic code's values: their text, a dict's entries, whether one is an Enum's member. Whichever
+// operation is a program's first says it, and all of it: a part alone would keep the others from doing so.
+static void hook_values()
 {
-    const Any* x = args.begin();
-    const std::size_t n = args.size();
-    hook_dynamic();   // an exception's args may hold the values made here
+    hook_dynamic();
     if (dyn_dict_hook.load(std::memory_order_relaxed) == nullptr) [[unlikely]] {
         dyn_pairs_hook.store(pairs_of, std::memory_order_relaxed);
         dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
     }
+}
+
+Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    const Any* x = args.begin();
+    const std::size_t n = args.size();
+    hook_values();   // an exception's args may hold the values made here
     Any r;
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:
@@ -9785,6 +10040,16 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
 }
 }  // namespace
 
+int quick_same(Any a, Any b)
+{
+    const auto plain = [](const Any& x) {
+        return x.is_none() || x.type() == &bool_type || x.type() == &StrObject::descriptor || (x.type() == &int_type && x.int_value().is_small()) || x.type() == &float_type;
+    };
+    if (!plain(a) || !plain(b) || (is_num(a) && is_num(b)))   // (a bool and an int: the general way)
+        return -1;
+    return a.type() == b.type() && (a.is_none() || str_of(a).view() == str_of(b).view());
+}
+
 [[gnu::noinline]] Any arith_rest(Op op, Any a, Any b);
 }  // namespace snakehead::dyn
 
@@ -10061,6 +10326,8 @@ bool truth_of(Any a)
         return !str_of(a).view().empty();
     if (items_here(a))
         return items_in(a)->items.size() != 0;
+    if (is_dict(a))
+        return dict_len(a) != 0;
     const bool r = truth_value(a);
     settle();
     return r;
@@ -10220,12 +10487,47 @@ void setattr_of(const Site& s, Any o, Any v)
     (void)run(Op::SetAttr, std::string_view(s.name, s.size), {o, v});
 }
 
+Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args)
+{
+    constexpr std::size_t most = 12;
+    const std::size_t n = args.size() - 1;
+    const Any& last = args.begin()[n];
+    if (std::int64_t more; quick_length(last, more) && n + static_cast<std::size_t>(more) <= most) [[likely]] {
+        const std::size_t all = n + static_cast<std::size_t>(more);
+        const Answer* a = s.last.load(std::memory_order_acquire);
+        if (o.type() != a->type)
+            a = find_answer(s, o);
+        // (or one whose objects may have attributes of their own, which this one has not)
+        const auto its_class_s = [&] {
+            if (o.type() != a->type || a->what != Answer::IsMethod || !a->plain || a->asks || s.name[0] == '_')
+                return false;
+            const Any* const own = extras_at(a, o);
+            return own == nullptr || load(*own).is_none();
+        };
+        if (a->nparams == all && (o.type() == a->calls || its_class_s())) {
+            Any given[most];   // (the method has them in roots of its own before it runs anything)
+            std::copy_n(args.begin(), n, given);
+            for (std::size_t i = n; i < all; i++)
+                given[i] = quick_part(last, static_cast<std::int64_t>(i - n));
+            return a->call(o.object_unchecked(), given);
+        }
+    }
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, o);
+    const Any l = run(Op::Builtin, "list*" + std::string(n, '0') + "1", args);
+    if (raised())
+        return Any();
+    shadow::root<1>(roots, l);
+    const Any none = box_adict(ADict());
+    return run(Op::CallMethod, std::string(s.name, s.size) + "/*", {o, l, none});
+}
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
     if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
         && is_dict(o) && !is_iter(*args.begin())) {
-        set_dynamic_repr(repr_dynamic);
-        dyn_dict_hook = str_dict;
+        hook_values();
         const std::optional<Any> v = dict_find(o, *args.begin());
         return settled(v ? *v : n == 2 && !raised() ? args.begin()[1] : Any());   // (it may be held here alone by then)
     }
@@ -10236,8 +10538,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
             return Any();
         }
         if (o.type() == &SetObj::descriptor && s.hash == name_hash("add") && std::string_view(s.name, s.size) == "add") {
-            set_dynamic_repr(repr_dynamic);
-            dyn_dict_hook = str_dict;
+            hook_values();
             if (SetObj* const to = set_write(o); to != nullptr) [[likely]]
                 set_add(to, *args.begin());
             else
@@ -10248,8 +10549,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
         const std::string_view name(s.name, s.size);
         if (const Any& it = *args.begin(); is_iter(it) && ((o.type() == list_desc() && name == "extend") || (o.type() == &SetObj::descriptor && name == "update"))) {
             // (each value as it comes, and a safe point after it: what is held is here)
-            set_dynamic_repr(repr_dynamic);
-            dyn_dict_hook = str_dict;
+            hook_values();
             if (o.type() == list_desc() && !left_fits(it))
                 return settled(Any());
             for (Any v; next_of(it, v);) {
@@ -10279,8 +10579,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
     Spec spec;
     spec.name = std::string_view(s.name, s.size);
     spec.npos = args.size();
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     return settled(call_method(o, spec, args.begin(), args.size(), false));
 }
 
@@ -10323,8 +10622,7 @@ bool quick_call(const NativeBound* b, const Any* args, std::size_t n, Any& out)
         return m->call(f.object_unchecked(), args.begin());
     Spec spec;
     spec.npos = args.size();
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     return settled(call_spec(f, spec, args.begin(), false));
 }
 }  // namespace
@@ -10449,6 +10747,14 @@ void setitem_other(Any a, Any key, Any v)
         if (auto* const o = static_cast<ArrayObject*>(a.object_unchecked()); v.type() == &float_type && o->code == 'd' && two_small(key, key)) [[likely]]
             if (const LockedWrite hold(o); static_cast<std::uint64_t>(key.int_value().value()) < static_cast<std::uint64_t>(o->count())) [[likely]]
                 return detail::array_save(o->items.begin(), o->shift, key.int_value().value(), std::bit_cast<std::uint64_t>(v.float_value()));
+        // (... an int that fits into one of up to 32 bits)
+        if (auto* const o = static_cast<ArrayObject*>(a.object_unchecked()); two_small(key, v) && o->shift < 3 && std::strchr("bBhHiIlL", o->code) != nullptr) [[likely]] {
+            const std::int64_t x = v.int_value().value(), bits = std::int64_t{8} << o->shift;
+            const bool is_signed = o->code >= 'a';
+            const std::int64_t low = is_signed ? -(std::int64_t{1} << (bits - 1)) : 0, high = is_signed ? -low : std::int64_t{1} << bits;
+            if (const LockedWrite hold(o); x >= low && x < high && static_cast<std::uint64_t>(key.int_value().value()) < static_cast<std::uint64_t>(o->count())) [[likely]]
+                return detail::array_save(o->items.begin(), o->shift, key.int_value().value(), static_cast<std::uint64_t>(x));
+        }
         return array_setitem(a, key, v, array_host);
     }
     return setitem_rest(a, key, v);
@@ -10490,6 +10796,8 @@ Int len_other(Any a)
 {
     if (items_here(a))
         return Int::of_size(items_in(a)->items.size());
+    if (is_dict(a))
+        return Int(dict_len(a));
     if (a.type() == &StrObject::descriptor)
         return str_of(a).size();
     if (a.type() == &BytesObject::descriptor)
@@ -10499,7 +10807,7 @@ Int len_other(Any a)
     return Int(n);
 }
 
-Any unpacked(Any v, std::int64_t n)
+Any unpacked_other(Any v, std::int64_t n)
 {
     if (items_here(v) && static_cast<std::int64_t>(items_in(v)->items.size()) == n)
         return v;
@@ -10507,6 +10815,18 @@ Any unpacked(Any v, std::int64_t n)
     return settled(unpack(v, n));
 }
 
+void delitem(Any a, Any key)
+{
+    if (AnyTable* const t = own_table(a))
+        if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
+            return t->remove_at(p.at);
+    (void)run(Op::DelItem, "", {a, key});
+}
+Any empty_dict()
+{
+    hook_values();
+    return box_adict(ADict());
+}
 Any lesser(Any a, Any b)
 {
     if (two_small(a, b))
@@ -10570,8 +10890,7 @@ bool drained(std::string_view name, const Any& it, Any& out)
     const bool set = name == "set";
     if (!set && name != "list" && name != "tuple" && name != "sorted")
         return false;
-    set_dynamic_repr(repr_dynamic);
-    dyn_dict_hook = str_dict;
+    hook_values();
     Context& c = ctx();
     shadow::Roots<Any, Any> roots{c};
     const shadow::Unlink unlink{c, roots.prev};
@@ -10650,8 +10969,70 @@ Any zip_of(Any a, Any b)
     if (!plain(a) || !plain(b))
         return run(Op::Builtin, "zip", {a, b});
     ZipIter* const z = make<ZipIter>();
-    z->its = stored_new(z, list_any(list<Any>{seq_iter(a), seq_iter(b)}));
+    z->a = stored_new(z, a);
+    z->b = stored_new(z, b);
     return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
+}
+// a key that is to be kept: a pair that a loop lends, copied
+static Any key_kept(const Any& key)
+{
+    const PairView* const v = lending_view;
+    if (v == nullptr || key.type() != &tuple_type || key.object_unchecked() != v->pair.object_unchecked()) [[likely]]
+        return key;
+    return tuple_any(list<Any>{view_item(key, 0), view_item(key, 1)});
+}
+// d[key] op= v for the dict d in one look, where the value there and v are small ints, or (`counts`) none is there and v is
+// one: false is any other case, with nothing done
+static bool add_in_place(const Any& d, const Any& key, const Any& v, bool counts)
+{
+    AnyTable* const t = own_table(d);
+    if (t == nullptr || !two_small(v, v))
+        return false;
+    const Place p = place_of(*t, key);
+    if (p.at == AnyTable::ask || (p.at < 0 && !counts))
+        return false;
+    if (p.at < 0)
+        return put_at(*t, p, key_kept(key), v), true;
+    const Any was = t->entries[static_cast<std::size_t>(p.at)].value;
+    if (!two_small(was, v))
+        return false;
+    return put_at(*t, p, key, Any::of_int(was.int_value() + v.int_value())), true;
+}
+void aug_item(Op op, Any o, Any key, Any v)
+{
+    if (op == Op::IAdd && add_in_place(o, key, v, false)) [[likely]]
+        return settle();
+    Context& c = ctx();
+    shadow::Roots<Any, Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, o);
+    shadow::root<1>(roots, v);
+    key = before_own_code(key);
+    shadow::root<2>(roots, key);
+    Any item = getitem(o, key);
+    if (raised())
+        return;
+    item = op == Op::IAdd ? iadd(item, v) : op == Op::ISub ? isub(item, v) : arith(op, item, v);
+    if (!raised())
+        setitem(o, key, item);
+}
+void bump(Any d, Any key, Any v)
+{
+    if (add_in_place(d, key, v, true)) [[likely]]
+        return settle();
+    Context& c = ctx();
+    shadow::Roots<Any, Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, d);
+    shadow::root<1>(roots, v);
+    key = before_own_code(key);
+    shadow::root<2>(roots, key);
+    const std::optional<Any> was = dict_find(d, key);
+    if (raised())
+        return;
+    const Any sum = iadd(was ? *was : Any::of_int(Int(0)), v);
+    if (!raised())
+        dict_set(d, key, sum);
 }
 // x looked for in c by its table (1: there, 0: not), or -1: by the operation
 int in_table(const Any& x, const Any& c)
@@ -10661,14 +11042,35 @@ int in_table(const Any& x, const Any& c)
             return p.at >= 0 ? 1 : 0;
     return -1;
 }
+bool quick_contains(const Any& x, const Any& c, bool& out)
+{
+    std::int64_t n, k;
+    if (!quick_length(c, n) || !quick_small(x, k))
+        return false;
+    for (std::int64_t i = 0; i < n; ++i) {
+        const Any& v = quick_part(c, i);
+        if (std::int64_t w; quick_small(v, w)) [[likely]] {
+            if (w == k)
+                return out = true;
+        } else if (!v.is_none() && v.type() != &StrObject::descriptor) {
+            return false;
+        }
+    }
+    out = false;
+    return true;
+}
 bool is_in(Any x, Any c)
 {
+    if (bool in; quick_contains(x, c, in))
+        return in;
     if (const int in = in_table(x, c); in >= 0) [[likely]]
         return in != 0;
     return run(Op::Contains, "", {x, c}).bool_value();
 }
 bool is_not_in(Any x, Any c)
 {
+    if (bool in; quick_contains(x, c, in))
+        return !in;
     if (const int in = in_table(x, c); in >= 0) [[likely]]
         return in == 0;
     return run(Op::NotContains, "", {x, c}).bool_value();

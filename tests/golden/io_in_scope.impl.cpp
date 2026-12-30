@@ -409,7 +409,7 @@ void held()
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_2); SNK_DROP(open_2); SNK_CHECK_GC(73);
     list<::snk::io::TextIOWrapper*> files{tmp_1, tmp_2};  SNK_KEEP(files); SNK_DROP(tmp_1, tmp_2);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(files));  SNK_KEEP(comp);
     for (::snk::io::TextIOWrapper* f : files) {  SNK_KEEP(f); SNK_GC_POLL(74);
         // L74: [f.fileno() for f in files]
         Int fileno_1 = f->fileno();  SNK_CHECK(74);

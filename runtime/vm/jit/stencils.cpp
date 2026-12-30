@@ -999,7 +999,7 @@ AI unsigned char* any_byte(u64 b, u64 i, bool changes)
         n = static_cast<i64>(l->size);
     } else if (!changes && type == NEAR(J_bytes_type)) {
         n = reinterpret_cast<const i64*>(b)[1];
-        data = reinterpret_cast<unsigned char*>(b) + 16;
+        data = reinterpret_cast<unsigned char*>(b) + bytes_head;
     } else {
         return nullptr;
     }
@@ -1106,7 +1106,7 @@ AI unsigned char* typed_byte(u64 b, i64 w, bool changes)
         n = l->size;
     } else if (!changes && likely(type == NEAR(J_bytes_type))) {
         n = reinterpret_cast<const u64*>(b)[1];
-        data = reinterpret_cast<unsigned char*>(b) + 16;
+        data = reinterpret_cast<unsigned char*>(b) + bytes_head;
     } else {
         return nullptr;
     }

@@ -46,28 +46,28 @@ l 210 213
 216 51 g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
 232 52 h.copy_from(g)
 235 53 h.data[0] += 7
-243 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
-253 55 for bad in ["x", None]:
-259 56 try:
-261 57 g.data[1] = bad
-l 260 265
-267 59 print(e)
-l 266 269
-273 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
-280 61 for name, v in kept.items():
-290 62 v.append(9)
-293 63 print(name, v, len(v), v[-1], sum(v))
-310 61 for name, v in kept.items():
-312 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
-f 153 324 1 <module>
-328 20 a = canvas(3, 2, 7)
+240 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
+250 55 for bad in ["x", None]:
+256 56 try:
+258 57 g.data[1] = bad
+l 257 262
+264 59 print(e)
+l 263 266
+270 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
+277 61 for name, v in kept.items():
+287 62 v.append(9)
+290 63 print(name, v, len(v), v[-1], sum(v))
+307 61 for name, v in kept.items():
+309 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
+f 153 321 1 <module>
+325 20 a = canvas(3, 2, 7)
+g 383
+384 20 a = canvas(3, 2, 7)
 g 386
 387 20 a = canvas(3, 2, 7)
-g 389
-390 20 a = canvas(3, 2, 7)
-g 414
-415 20 a = canvas(3, 2, 7)
-g 430
-431 20 a = canvas(3, 2, 7)
-g 438
-439 20 a = canvas(3, 2, 7)
+g 411
+412 20 a = canvas(3, 2, 7)
+g 427
+428 20 a = canvas(3, 2, 7)
+g 435
+436 20 a = canvas(3, 2, 7)

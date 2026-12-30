@@ -84,7 +84,7 @@ template <class T> list<T> each(list<T> xs, py::fn<T(T)> f)
 {
     SNK_DEF("each", 39, list<T>);
 
-    list<T> out_;  SNK_ROOTS(xs, f, out_, (T) x);
+    list<T> out_ = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         out_.append(f(x));  SNK_CHECK(42);
     }

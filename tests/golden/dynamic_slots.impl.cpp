@@ -42,8 +42,18 @@ SNK_SMALL Any S::m()
 // L23: def __init__(self):
 SNK_SMALL void U::init_()
 {
-    SNK_DEF("__init__", 23, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            py::quick_store<Any>(this, this->a, py::box(Int(9)));
+            py::quick_store<Any>(this, this->snk_u_ZuS_Zup, py::box(Int(1)));
+            py::quick_store<Any>(this, this->c, py::box(Int(3)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 23};
+    SNK_FRAME(void);
+    SNK_ENTER();
     S::init_(py::box(Int(9)));  SNK_CHECK(23);
     this->c = py::stored<Any>(this, py::box(Int(3)));
 }

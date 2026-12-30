@@ -191,41 +191,36 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (snk_u_OuterZpColor*) self_1,
-                    (snk_u_OuterZpColor*) outer_color_1, (Any) tmp_2, (Any) _add_1,
-                    (snk_u_OuterZpColor*) tmp_3, (Any) tmp_4, (snk_u_OuterZpNum*) outer_num_1,
-                    (Any) tmp_5, (snk_u_OuterZpNum*) tmp_6);
+            SNK_ROOTS((snk_u_OuterZpColor*) outer_color_1, (Any) tmp_2, (snk_u_OuterZpColor*) tmp_3,
+                    (snk_u_OuterZpNum*) outer_num_1, (Any) tmp_5, (snk_u_OuterZpNum*) tmp_6);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep =
             py::stored_global<Any>(py::box(&snk_u_OuterZpItemZpDeep::descriptor));  SNK_GC();
 
     // L19: class Color(Enum):
     //          RED = 1
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(19);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(tmp_1);  SNK_CHECK(19);
     // L20: RED = 1
-    snk_u_OuterZpColor* self_1 = py::class_object<snk_u_OuterZpColor>();
-            SNK_KEEP(self_1); SNK_GC();
+    snk_u_OuterZpColor* self_1 = py::class_object<snk_u_OuterZpColor>();  SNK_GC();
     snk_u_OuterZpColor* outer_color_1 =
             py::init_rooted(py::make<snk_u_OuterZpColor>(), py::box(str("RED")), py::box(Int(1)));
             SNK_KEEP(outer_color_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::box(outer_color_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_2 = py::box(outer_color_1);  SNK_KEEP(tmp_2); SNK_DROP(outer_color_1); SNK_CHECK_GC(20);
     Any _add_1 = snk_u_OuterZpColor::_add_(
             dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu, tmp_2);
-            SNK_KEEP(_add_1); SNK_CHECK(20);
+            SNK_DROP(tmp_2); SNK_CHECK(20);
     snk_u_OuterZpColor* tmp_3 = py::dyn::to_object<snk_u_OuterZpColor>(_add_1, false);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED =
-            py::stored_global<snk_u_OuterZpColor*>(tmp_3);  SNK_CHECK(20);
+            py::stored_global<snk_u_OuterZpColor*>(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(20);
     dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED = true;
 
     // L22: class Num(IntEnum):
     //          ONE = 1
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_4); SNK_DROP(_add_1, outer_color_1, self_1, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(22);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(22);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu =
-            py::stored_global<Any>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(22);
+            py::stored_global<Any>(tmp_4);  SNK_CHECK(22);
     // L23: ONE = 1
     snk_u_OuterZpNum* self_2 = py::class_object<snk_u_OuterZpNum>();  SNK_GC();
     snk_u_OuterZpNum* outer_num_1 = py::init_rooted(py::make<snk_u_OuterZpNum>(),

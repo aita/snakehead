@@ -47,8 +47,18 @@ SNK_SMALL double F::snk_u_ZuZufloat_Zu()
 // L254: def __eq__(self, o):
 SNK_SMALL bool E::eq_(Any o)
 {
-    SNK_DEF("__eq__", 254, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(o, py::box(Int(2)), is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 254};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(o);
     // L255: return o == 2
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(255);
@@ -409,7 +419,7 @@ std::pair<list<Any>, Any> growing()
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(b); SNK_CHECK_GC(225);
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     Any x;  SNK_KEEP(x);
     // L227: for x in b:
     //           out.append(x)
@@ -529,7 +539,7 @@ Any d_closure_3::operator()()
     // L48: del b[k]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 48);  SNK_GC();
-    py::dyn::run(py::dyn::Op(46), "", {b, dynamic_array_ops::k});  SNK_CHECK_GC(48);
+    py::dyn::delitem(b, dynamic_array_ops::k);  SNK_CHECK(48);
     return b;
 }
 
@@ -995,7 +1005,8 @@ Any lambda_closure_38::operator()()
     SNK_DEF("<lambda>", 154, Any);
 
     // L154: [1 for x in [a] if (lambda v: v)(x) is a]
-    list<Any> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u);
     // L154: [1 for x in [a] if (lambda v: v)(x) is a]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 154);  SNK_GC();

@@ -195,7 +195,7 @@ void snk_h_top()
     //         "xml_declaration": True}, {"short_empty_elements": False}, {"method": "html"},
     //         {"method": "text", "encoding": "unicode"}):
     //          print(ET.tostring(root, **kw))
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+    Any tmp_7 = py::dyn::empty_dict();  SNK_KEEP(tmp_7); SNK_CHECK(20);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("encoding")), py::box(str("unicode"))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
@@ -250,7 +250,7 @@ void snk_h_top()
     }
     // L22: print([e.tag if isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()],
     //         ET.tostring(one), ET.tostring(ET.Element("alone")))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any e;  SNK_KEEP(e);
     ::snk::xml::etree::ElementTree::Element_iter* Element_iter_1 =
             py::make<::snk::xml::etree::ElementTree::Element_iter>(dynamic_xml_written::root,
@@ -348,10 +348,10 @@ void snk_h_top()
     //                  print(type(x).__name__, x, end=" ")
     Any tmp_24 = py::box(Int(5));  SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = Any();  SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_26); SNK_CHECK_GC(30);
+    Any tmp_26 = py::dyn::empty_dict();  SNK_KEEP(tmp_26); SNK_CHECK(30);
     Any tmp_27 = py::box(std::tuple<Any, Any, Any>{tmp_24, tmp_25, tmp_26});
             SNK_KEEP(tmp_27); SNK_GC();
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
+    Any tmp_28 = py::dyn::empty_dict();  SNK_KEEP(tmp_28); SNK_CHECK(30);
     Any tmp_29 = py::box(std::tuple<str, Int, Any>{"a", 5, tmp_28});  SNK_KEEP(tmp_29); SNK_GC();
     Any tmp_30 = py::box(str("a"));  SNK_KEEP(tmp_30); SNK_GC();
     Any tmp_31 = Any();  SNK_KEEP(tmp_31); SNK_GC();
@@ -366,12 +366,12 @@ void snk_h_top()
     Any tmp_37 = py::box(std::tuple<Any, Any, Any>{tmp_34, tmp_35, tmp_36});
             SNK_KEEP(tmp_37); SNK_GC();
     list<str> tmp_38 = list<str>{"x"};  SNK_KEEP(tmp_38);
-    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_39); SNK_CHECK_GC(30);
+    Any tmp_39 = py::dyn::empty_dict();  SNK_KEEP(tmp_39); SNK_CHECK(30);
     Any tmp_40 = py::dyn::boxed(std::tuple<str, list<str>, Any>{"a", tmp_38, tmp_39});
             SNK_KEEP(tmp_40); SNK_GC();
     Any tmp_41 = py::box(py::bytes_literal<"a">());  SNK_KEEP(tmp_41); SNK_GC();
     Any tmp_42 = Any();  SNK_KEEP(tmp_42); SNK_GC();
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_43); SNK_CHECK_GC(30);
+    Any tmp_43 = py::dyn::empty_dict();  SNK_KEEP(tmp_43); SNK_CHECK(30);
     Any tmp_44 = py::box(std::tuple<Any, Any, Any>{tmp_41, tmp_42, tmp_43});
             SNK_KEEP(tmp_44); SNK_GC();
     {
@@ -453,7 +453,7 @@ void snk_h_top()
     }
     py::print();  SNK_GC();
     dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L51: parent = Keeping("p")
     Keeping* keeping_1 = py::init_rooted(py::make<Keeping>(), py::box(str("p")),
@@ -478,7 +478,7 @@ void snk_h_top()
             py::box(str("z")), py::dyn::omitted_value(), dict<str, Any>());
             SNK_DROP(parent); SNK_CHECK_GC(55);
     // L56: print([k is mine for k in Keeping.kept], len({id(k) for k in Keeping.kept}))
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept);
             SNK_KEEP(loop_1); SNK_CHECK_GC(56);

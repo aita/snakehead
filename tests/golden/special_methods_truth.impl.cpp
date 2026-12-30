@@ -121,13 +121,13 @@ void main()
     list<A*> xs{py::init(py::make<A>(), 1), py::init(py::make<B>(), 2), py::init(py::make<A>(), 0)};
             SNK_KEEP(xs);
     // L36: print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(36);
         Int _len_1 = x_2->snk_u_ZuZulen_Zu();
         Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(36);
         comp.append(tmp_1);
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (A* x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(36);
         Int pick_1 = special_methods_truth::pick(x_3);  SNK_CHECK(36);
         comp_2.append(pick_1);

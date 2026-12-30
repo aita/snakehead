@@ -67,8 +67,25 @@ str Shown::str_()
 // L33: def __getitem__(self, i):
 SNK_SMALL Any Shown::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 33, Any);  SNK_ROOTS(i, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(i, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(i, py::box(Int(1)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 33};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i, (Any) tmp_1);
     // L34: return i + 1
     Any tmp_1 = py::dyn::add(i, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(34);
     return tmp_1;

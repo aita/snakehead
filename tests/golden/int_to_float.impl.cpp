@@ -108,7 +108,7 @@ void main()
     xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u_2 = py::list_fsum(xs, 0.0);  SNK_GC();
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (double v : xs) {  SNK_GC_POLL(49);
         comp.append(v * 1.0);
     }

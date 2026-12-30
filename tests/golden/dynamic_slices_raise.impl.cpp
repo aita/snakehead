@@ -242,8 +242,30 @@ SNK_SMALL void s3(Any a, Any v)
 // L49: def s4(a, v):
 SNK_SMALL void s4(Any a, Any v)
 {
-    SNK_DEF("s4", 49, void);  SNK_ROOTS(a);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(a, real_1))
+                break;
+            double real_2 = 0.0;
+            if (!py::dyn::quick_real(v, real_2))
+                break;
+            const double real_3 = real_1 + real_2;
+            if (!py::dyn::quick_sum(real_3))
+                break;
+            return;
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(a, v, sum_1))
+                break;
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"s4", snk_file_, 49};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(a);
     a = py::dyn::iadd(a, v);  SNK_DROP(a); SNK_CHECK_GC(50);
 }
 

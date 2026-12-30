@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -50,8 +51,30 @@ SNK_SMALL Any Vec::dot(Vec* o)
 // L20: def scaled(self, k: Any) -> Any:
 SNK_SMALL Vec* Vec::scaled(Int k)
 {
-    SNK_DEF("scaled", 20, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            if (k_1 == 0) {
+                return nullptr;
+            }
+            break;
+        }
+        while (true) {
+            std::int64_t k_3 = 0;
+            if (!py::quick_int(k, k_3))
+                break;
+            if (k_3 == 0) {
+                return nullptr;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"scaled", snk_file_, 20};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     if (k == 0) {
         return nullptr;
     }
@@ -153,10 +176,10 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())), py::box(Int(1))}));
             SNK_KEEP(total_3); SNK_CHECK_GC(46);
-    double value_1{};
-    SNK_REQUIRE(py::to_float(dynamic_any_hints::LIMIT, value_1), 46);
+    double value_2{};
+    SNK_REQUIRE(py::to_float(dynamic_any_hints::LIMIT, value_2), 46);
     py::print(dynamic_any_hints::union_text_(total_1), dynamic_any_hints::union_text_(total_2),
-            dynamic_any_hints::union_text_(total_3), value_1 + 0.5);
+            dynamic_any_hints::union_text_(total_3), value_2 + 0.5);
             SNK_DROP(total_1, total_2, total_3); SNK_CHECK_GC(46);
     Int k = 1;  SNK_KEEP(k);
     k = k + 1;  SNK_KEEP(k);

@@ -27,8 +27,21 @@ constexpr const char* snk_file_ = "dynamic_exception_args.py";
 // L6: def f(x):
 Int f(std::variant<Int, str> x)
 {
-    SNK_DEF("f", 6, Int);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                break;
+            }
+            return Int(1);
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 6};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L7: if x:
     //         raise ValueError("a", x)
     bool tmp_1 = py::dyn::truth(std::visit([](const auto& v) { return py::box(v); }, x));
@@ -44,8 +57,38 @@ Int f(std::variant<Int, str> x)
 // L12: def total(n):
 Int total(Int n)
 {
-    SNK_DEF("total", 12, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            bool left_1 = false;
+            std::int64_t t_1 = 0;
+            for (std::int64_t i_1 = 0; i_1 < n_1; i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t t_2 = t_1;
+                const std::int64_t i_2 = i_1;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(t_2, i_2, n_2)) {
+                    left_1 = true;
+                    break;
+                }
+                t_1 = n_2;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t t_3 = t_1;
+            return Int(t_3);
+        }
+    }
+    static constexpr py::Function fn_{"total", snk_file_, 12};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     Int t = 0;
     // L14: for i in range(n):
     //          t += i
@@ -125,7 +168,7 @@ void snk_h_top()
                 // L25: print(a, repr(e), [x for x in e.args])
                 Any a_1 = dynamic_exception_args::a;  SNK_KEEP(a_1);
                 str held25 = py::exception_repr(e);  SNK_KEEP(held25); SNK_CHECK(25);
-                list<Any> comp;  SNK_KEEP(comp);
+                list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
                 Any tmp_5 = py::dyn::getattr(site_args_5, py::box(e));  SNK_CHECK(25);
                 py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK(25);

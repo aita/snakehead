@@ -63,7 +63,7 @@ Any Lexer::run()
             SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_1, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (::snk::_dyn_collections::deque*) self_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) popleft_1);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_m_15_8;  SNK_KEEP(_dyn_m_15_8);
     // L15: for m in self.rx.finditer(self.text):
     //          self.m = m

@@ -337,7 +337,7 @@ SNK_SMALL bool Tokenizer::match(str char_)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, char_);
 
-    if (this->next == Optional<str>{py::some, char_}) {
+    if (this->next == char_) {
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -1588,8 +1588,8 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
 {
     SNK_LIB_FRAME(void);
 
-    std::uint64_t lo_digits_room = 0;
     std::uint64_t hi_digits_room = 0;
+    std::uint64_t lo_digits_room = 0;
     Int here = source->tell();
     Int lo = 0;
     Int hi = ::snk::re::_constants::MAXREPEAT;
@@ -1600,7 +1600,7 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
     } else if (this_ == "+") {
         lo = 1;  SNK_KEEP(lo);
     } else if (this_ == "{") {
-        if (source->next == Optional<str>{py::some, "}"}) {
+        if (source->next == "}") {
             subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, 123,
                     0, 0, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                     Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
@@ -2203,7 +2203,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
                         // L829: if source.get() == ")":
                         //           break
                         Optional<str> get_1 = source->get();  SNK_CHECK(829);
-                        if (get_1 == Optional<str>{py::some, ")"}) {
+                        if (get_1 == ")") {
                             break;
                         }
                     }
@@ -2452,7 +2452,7 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, Int nes
     if (match_1) {
         item_no = _parser::_parse(source, state_, verbose, nested + 1, false);
                 SNK_KEEP(item_no); SNK_CHECK(943);
-        if (source->next == Optional<str>{py::some, "|"}) {
+        if (source->next == "|") {
             // L945: raise source.error("conditional backref with more than two branches")
             ::snk::re::_constants::PatternError* error_3 =
                     source->error("conditional backref with more than two branches", 0);

@@ -132,14 +132,34 @@ namespace snk::dynamic_starred_lambdas {
 // L10: nt(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0])) fs = [] for i in range(3):
 SNK_SMALL Any _snk_lambda_10_38(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("<lambda>", 10, Any);  SNK_ROOTS((Any) a, (Any) tmp_1);
+    SNK_DEF("<lambda>", 10, Any);  SNK_ROOTS((Any) a, (Any) value_1, (Any) tmp_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    // L10: -a[0]
-    Any tmp_1 = py::dyn::getitem(a, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(10);
-    Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(10);
-    return tmp_2;
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(a, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(a, at_1);
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(item_1, real_1))
+            break;
+        const double real_2 = -real_1;
+        value_1 = py::box(real_2);
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Any tmp_1 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+        Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(10);
+        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_CHECK(10);
+    }
+    return value_1;
 }
 
 // L14: {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x} print(d["a"](1, 2, z=3), d["b"](5))
@@ -310,7 +330,7 @@ void snk_h_top()
     Any held10_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_3});
             SNK_KEEP(held10_2); SNK_CHECK_GC(10);
     py::print_in_turn(held10, held10_2);  SNK_CHECK_GC(10);
-    dynamic_starred_lambdas::fs = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_starred_lambdas::fs = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     for (std::int64_t _dyn_i_12_0_i_1 = 0; _dyn_i_12_0_i_1 < 3; _dyn_i_12_0_i_1++) {  SNK_GC();
         dynamic_starred_lambdas::_dyn_i_12_0 = _dyn_i_12_0_i_1;
         dynamic_starred_lambdas::snk_h_set_Zudyn_i_12_0 = true;
@@ -334,7 +354,7 @@ void snk_h_top()
         py::dyn::callmethod(site_append_1, dynamic_starred_lambdas::fs, {tmp_4});  SNK_CHECK(12);
     }
     // L13: print([q(0) for q in fs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any q;  SNK_KEEP(q);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_starred_lambdas::fs);
             SNK_KEEP(loop_1); SNK_CHECK_GC(13);

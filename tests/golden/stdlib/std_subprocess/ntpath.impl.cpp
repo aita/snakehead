@@ -1773,7 +1773,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
         str user = name.slice(1, i);  SNK_KEEP(user);
         Optional<str> current = ::snk::snakehead_osbase::environ_->get("USERNAME",
                 Optional<str>{py::nothing});  SNK_KEEP(current);
-        if (Optional<str>{py::some, user} != current) {
+        if (user != current) {
             if (current == none || *current !=
                     ntpath::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, profile})) {

@@ -191,7 +191,8 @@ void main()
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-    list<Any> fs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(fs);
+    list<Any> fs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
+            SNK_KEEP(fs); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
     Any v;  SNK_KEEP(v);
     Any f;  SNK_KEEP(f);
     // L44: for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2),
@@ -211,8 +212,7 @@ void main()
     Any tmp_16 = Any();  SNK_KEEP(tmp_16); SNK_GC();
     Any tmp_17 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_17); SNK_CHECK_GC(44);
     Any tmp_18 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(tmp_18); SNK_GC();
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_19); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(44);
+    Any tmp_19 = py::dyn::empty_dict();  SNK_KEEP(tmp_19); SNK_CHECK(44);
     Any tmp_20 =
             py::box(
             (

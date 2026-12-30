@@ -139,9 +139,9 @@ bool values::snk_h_step(Any& out)
         tmp_11 = py::box(bytearray::of_view(py::bytes_literal<"c">()));  SNK_GC();
         tmp_12 = py::box(std::tuple<>{});  SNK_GC();
         tmp_13 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC();
-        tmp_14 = py::box(list<Any>());  SNK_GC();
+        tmp_14 = py::box(list<Any>::to_fill());  SNK_GC();
         tmp_15 = py::box(list<Any>{py::box(Int(1))});  SNK_GC();
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_GC();
+        tmp_1 = py::dyn::empty_dict();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
@@ -423,7 +423,7 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         tmp_44 = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC();
-        tmp_40 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_GC();
+        tmp_40 = py::dyn::empty_dict();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
@@ -724,7 +724,7 @@ Any exactly(Any x)
                     (py::shadow::ErasedWide) held, (Any) item50_19, (py::shadow::ErasedWide) held_2,
                     (Any) tmp_41);
     t = py::dyn::type_of(x);  SNK_KEEP(t); SNK_CHECK_GC(49);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L50: [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple",
     //         tuple), ("list", list), ("dict", dict),
     //                      ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray",
@@ -882,10 +882,10 @@ void main()
             SNK_DROP(held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(values_1, x); SNK_CHECK_GC(62);
     // L63: print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(std::tuple<>{}),
-                py::box(list<Any>()), py::box(true)};  SNK_KEEP(held); SNK_GC();
+                py::box(list<Any>::to_fill()), py::box(true)};  SNK_KEEP(held); SNK_GC();
         for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(63);
             Any tmp_6 = py::dyn::method_there(site_get_1, kinds);  SNK_KEEP(tmp_6); SNK_CHECK(63);
             Any tmp_7 = py::dyn::type_of(x_2);  SNK_KEEP(tmp_7); SNK_CHECK(63);
@@ -908,7 +908,7 @@ void main()
     }
             SNK_DROP(part_asked);
     bool part_asked_result = or_1;
-    list<Any> part_asked_2;  SNK_KEEP(part_asked_2);
+    list<Any> part_asked_2 = list<Any>::to_fill();  SNK_KEEP(part_asked_2);
     bool or_2 = py::any_is_dict(py::box(part_asked_2));  SNK_GC();
     if (!or_2) {
         bool tmp_10 = py::dyn::is_tuple_value(py::box(part_asked_2));  SNK_CHECK_GC(64);
@@ -923,9 +923,8 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Colour*) self_1, (Any) _dyncls_Colour_members_1, (Colour*) colour_1,
-            (Any) tmp_2, (Any) _add_1, (Colour*) tmp_3, (Any) tmp_4, (Any) _dyncls_Word_members_1,
-            (Word*) word_1, (Any) tmp_5, (Word*) tmp_6);
+    SNK_ROOTS((Any) _dyncls_Colour_members_1, (Colour*) colour_1, (Any) tmp_2, (Colour*) tmp_3,
+            (Any) _dyncls_Word_members_1, (Word*) word_1, (Any) tmp_5, (Word*) tmp_6);
 
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
@@ -945,32 +944,30 @@ void snk_h_top()
 
     // L23: class Colour(enum.IntEnum):
     //          RED = 1
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(23);
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(23);
 
     dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = true;
     // L24: RED = 1
-    Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
+    Colour* self_1 = py::class_object<Colour>();  SNK_GC();
     Any _dyncls_Colour_members_1 = dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Colour_members_1);
     Colour* colour_1 = py::init_rooted(py::make<Colour>(), py::box(str("RED")), py::box(Int(1)));
             SNK_KEEP(colour_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::box(colour_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(24);
+    Any tmp_2 = py::box(colour_1);  SNK_KEEP(tmp_2); SNK_DROP(colour_1); SNK_CHECK_GC(24);
+    Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_2);
+            SNK_DROP(_dyncls_Colour_members_1, tmp_2); SNK_CHECK(24);
     Colour* tmp_3 = py::dyn::to_object<Colour>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Colour*>(tmp_3);
-            SNK_CHECK(24);
+            SNK_DROP(tmp_3); SNK_CHECK(24);
     dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED = true;
 
     // L27: class Word(enum.StrEnum):
     //          YES = "yes"
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_4);
-            SNK_DROP(_add_1, _dyncls_Colour_members_1, colour_1, self_1, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(27);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(27);
     dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
-            SNK_DROP(tmp_4); SNK_CHECK(27);
+            SNK_CHECK(27);
 
     dynamic_type_questions::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = true;
     // L28: YES = "yes"

@@ -1319,7 +1319,7 @@ list<Int> held_elsewhere(Int n)
         }
     }
     // L279: return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(keep));
     for (Int x : keep) {  SNK_GC_WITH(keep, a, b, comp, x); SNK_POLL(279);
         comp.append(x % 1000003);
     }

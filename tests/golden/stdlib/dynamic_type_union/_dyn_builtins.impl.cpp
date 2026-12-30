@@ -35,7 +35,7 @@ Any isinstance_(Any obj, Any class_or_tuple)
                     (Any) tmp_2);
     if (tmp_1) {
         // L61: return any([isinstance_(obj, c) for c in class_or_tuple])
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any c;  SNK_KEEP(c);
         py::dyn::Loop loop_1 = py::dyn::loop(class_or_tuple);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
         while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(61);

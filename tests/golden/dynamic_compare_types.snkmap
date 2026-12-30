@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
+28 69 def len_(obj, /):
+39 70 return len(obj)
 file dynamic_compare_types.cppm dynamic_compare_types.py
 30 6 class C:
 45 14 class A:
@@ -10,59 +10,59 @@ file dynamic_compare_types.cppm dynamic_compare_types.py
 66 50 class N2:
 81 58 class A2:
 file dynamic_compare_types.impl.cpp dynamic_compare_types.py
-29 7 def __eq__(self, o):
-31 8 return True
-35 10 def __ne__(self, o):
-37 11 return False
-41 39 def __ne__(self, o):
-43 40 return False
-47 51 def __ne__(self, o):
-49 52 return False
-53 54 def __eq__(self, o):
-55 55 return True
-59 18 def f(a, b):
-64 19 return a == b, a != b, b == a, b != a
-f 60 69 18 f
-72 43 def g(a, b):
-77 44 return a != b, b != a
-f 73 80 43 g
-83 62 def h(a, b):
-88 63 return a != b, b != a, a == b, b == a
-f 84 93 62 h
-96 0 
-128 23 f(A, C()),
-131 24 f(int, C()),
-136 25 f(len, C()),
-g 142
-143 25 f(len, C()),
-147 26 f([1], C()),
-150 27 f(None, C()),
-153 28 f((1,), C()),
-156 29 f("a", C()),
-159 30 f({1: 2}, C()),
-164 31 f({1}, C()),
-169 32 f(1.5, C()),
-172 33 f(range(2), C()),
-177 34 f(b"a", C()),
-181 22 print(
-182 23 f(A, C()),
-183 24 f(int, C()),
-184 25 f(len, C()),
-185 26 f([1], C()),
-186 27 f(None, C()),
-187 28 f((1,), C()),
-188 29 f("a", C()),
-189 30 f({1: 2}, C()),
-190 31 f({1}, C()),
-191 32 f(1.5, C()),
-192 33 f(range(2), C()),
-193 34 f(b"a", C()),
-196 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
-215 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
-f 97 230 1 <module>
-234 0 
-g 302
-g 305
-g 325
-g 339
+30 7 def __eq__(self, o):
+32 8 return True
+36 10 def __ne__(self, o):
+38 11 return False
+42 39 def __ne__(self, o):
+44 40 return False
+48 51 def __ne__(self, o):
+50 52 return False
+54 54 def __eq__(self, o):
+56 55 return True
+60 18 def f(a, b):
+78 19 return a == b, a != b, b == a, b != a
+f 61 83 18 f
+86 43 def g(a, b):
+104 44 return a != b, b != a
+f 87 107 43 g
+110 62 def h(a, b):
+128 63 return a != b, b != a, a == b, b == a
+f 111 133 62 h
+136 0 
+168 23 f(A, C()),
+171 24 f(int, C()),
+176 25 f(len, C()),
+g 182
+183 25 f(len, C()),
+187 26 f([1], C()),
+190 27 f(None, C()),
+193 28 f((1,), C()),
+196 29 f("a", C()),
+199 30 f({1: 2}, C()),
+204 31 f({1}, C()),
+209 32 f(1.5, C()),
+212 33 f(range(2), C()),
+217 34 f(b"a", C()),
+221 22 print(
+222 23 f(A, C()),
+223 24 f(int, C()),
+224 25 f(len, C()),
+225 26 f([1], C()),
+226 27 f(None, C()),
+227 28 f((1,), C()),
+228 29 f("a", C()),
+229 30 f({1: 2}, C()),
+230 31 f({1}, C()),
+231 32 f(1.5, C()),
+232 33 f(range(2), C()),
+233 34 f(b"a", C()),
+236 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
+255 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
+f 137 270 1 <module>
+274 0 
 g 342
+g 345
+g 365
+g 379
+g 382

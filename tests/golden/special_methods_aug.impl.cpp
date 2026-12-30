@@ -342,7 +342,7 @@ void plain()
             SNK_KEEP(aug_item135_4); SNK_CHECK_GC(135);
     ds.set("a", aug_item135_4);  SNK_DROP(aug_item135_4);
     // L136: print([v.n for v in vs], ds["a"].n)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(vs));  SNK_KEEP(comp);
     for (V* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(136);
         comp.append(v->n);
     }

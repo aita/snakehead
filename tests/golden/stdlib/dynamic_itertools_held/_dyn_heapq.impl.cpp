@@ -57,7 +57,7 @@ bool merge::snk_h_step(Any& out)
         best = py::dyn::unbound();
         i = py::dyn::unbound();
         _ = py::dyn::unbound();
-        heads = py::box(list<Any>());
+        heads = py::box(list<Any>::to_fill());
         snk_h_count354_27 = 0;
         // L354: for order, iterable in enumerate(iterables):
         //           it = iter(iterable)
@@ -155,7 +155,7 @@ bool merge::snk_h_step(Any& out)
             //           heads[best] = (value if key is None else key(value), order, value, it)
             tmp_13 = py::dyn::is_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
             if (tmp_13) {
-                py::dyn::run(py::dyn::Op(46), "", {heads, best});  SNK_LEAVE_PASS();
+                py::dyn::delitem(heads, best);  SNK_LEAVE_PASS();
             } else {
                 // L370: heads[best] = (value if key is None else key(value), order, value, it)
                 if (key.is_none()) {
@@ -199,9 +199,75 @@ namespace snk::_dyn_heapq {
 // L334: def _entry_less(a, b, reverse):
 Any _entry_less(Any a, Any b, Any reverse)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(a, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(a, at_1);
+        std::int64_t size_2 = 0;
+        if (!py::dyn::quick_length(b, size_2))
+            break;
+        std::int64_t at_2 = 0;
+        if (!py::quick_index(0, size_2, at_2))
+            break;
+        const Any item_2 = py::dyn::quick_part(b, at_2);
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(item_1, item_2, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_truth(reverse, is_2))
+                break;
+            if (is_2) {
+                return py::box(false);
+            }
+            return py::box(true);
+        }
+        std::int64_t size_3 = 0;
+        if (!py::dyn::quick_length(b, size_3))
+            break;
+        std::int64_t at_3 = 0;
+        if (!py::quick_index(0, size_3, at_3))
+            break;
+        const Any item_3 = py::dyn::quick_part(b, at_3);
+        std::int64_t size_4 = 0;
+        if (!py::dyn::quick_length(a, size_4))
+            break;
+        std::int64_t at_4 = 0;
+        if (!py::quick_index(0, size_4, at_4))
+            break;
+        const Any item_4 = py::dyn::quick_part(a, at_4);
+        bool is_3 = false;
+        if (!py::dyn::quick_lt(item_3, item_4, is_3))
+            break;
+        if (is_3) {
+            return reverse;
+        }
+        std::int64_t size_5 = 0;
+        if (!py::dyn::quick_length(a, size_5))
+            break;
+        std::int64_t at_5 = 0;
+        if (!py::quick_index(1, size_5, at_5))
+            break;
+        const Any item_5 = py::dyn::quick_part(a, at_5);
+        std::int64_t size_6 = 0;
+        if (!py::dyn::quick_length(b, size_6))
+            break;
+        std::int64_t at_6 = 0;
+        if (!py::quick_index(1, size_6, at_6))
+            break;
+        const Any item_6 = py::dyn::quick_part(b, at_6);
+        bool is_4 = false;
+        if (!py::dyn::quick_lt(item_5, item_6, is_4))
+            break;
+        return py::box(is_4);
+    }
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), a, b, reverse, (Any) tmp_1, (Any) tmp_5, (Any) tmp_8);
-
+            SNK_ROOTS_IN(py::ctx(), a, b, reverse, (Any) tmp_1, (Any) tmp_5, (Any) tmp_8);
     // L336: if a[0] < b[0]:
     //           return not reverse
     Any tmp_1 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(336);

@@ -617,12 +617,12 @@ void main()
     list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}};
             SNK_KEEP(pairs);
     // L110: nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-    list<Int> comp_10;  SNK_KEEP(comp_10);
+    list<Int> comp_10 = list<Int>::with_room(py::room_of(pairs));  SNK_KEEP(comp_10);
     for (auto held_10 : pairs) {  SNK_KEEP(held_10); SNK_GC();
         auto& [n_2, ZuZu110_20] = held_10;  SNK_POLL(110);
         comp_10.append(n_2);
     }
-    list<str> comp_11;  SNK_KEEP(comp_11);
+    list<str> comp_11 = list<str>::with_room(py::room_of(pairs));  SNK_KEEP(comp_11);
     for (auto held_11 : pairs) {  SNK_KEEP(held_11); SNK_GC();
         auto& [ZuZu110_43, s_2] = held_11;  SNK_POLL(110);
         comp_11.append(s_2);

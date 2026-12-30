@@ -45,8 +45,29 @@ SNK_SMALL void snk_u_simpleZpZflocalsZgZpC::init_(Any a)
 // L22: def twice(self) -> "C":
 SNK_SMALL snk_u_simpleZpZflocalsZgZpC* snk_u_simpleZpZflocalsZgZpC::twice()
 {
-    SNK_DEF("twice", 22, snk_u_simpleZpZflocalsZgZpC*);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any a_2 = this->a;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(a_2, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::quick_made<snk_u_simpleZpZflocalsZgZpC, &snk_u_simpleZpZflocalsZgZpC::a>(
+                    py::box(real_4));
+        }
+        while (true) {
+            const Any a_3 = this->a;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(a_3, py::box(Int(2)), sum_1))
+                break;
+            return py::quick_made<snk_u_simpleZpZflocalsZgZpC, &snk_u_simpleZpZflocalsZgZpC::a>(
+                    sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 22};
+    SNK_FRAME(snk_u_simpleZpZflocalsZgZpC*);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L23: return C(self.a * 2)
     Any tmp_1 = py::dyn::mul(this->a, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     return py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), tmp_1);
@@ -55,8 +76,44 @@ SNK_SMALL snk_u_simpleZpZflocalsZgZpC* snk_u_simpleZpZflocalsZgZpC::twice()
 // L25: def __eq__(self, other):
 SNK_SMALL bool snk_u_simpleZpZflocalsZgZpC::eq_(Any other)
 {
-    SNK_DEF("__eq__", 25, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<snk_u_simpleZpZflocalsZgZpC>(other)) {
+                const Any a_1 = this->a;
+                const py::Descriptor* type_1 = other.type();
+                if (type_1 == &snk_u_simpleZpZflocalsZgZpC::descriptor) {
+                    snk_u_simpleZpZflocalsZgZpC* const object_1 =
+                            py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(other);
+                    const Any a_2 = object_1->a;
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(a_1, a_2, is_1))
+                        break;
+                    if (is_1) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &snk_u_reducesZpZflocalsZgZpC::descriptor) {
+                    snk_u_reducesZpZflocalsZgZpC* const object_2 =
+                            py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(other);
+                    const Any a_3 = object_2->a;
+                    bool is_2 = false;
+                    if (!py::dyn::quick_eq(a_1, a_3, is_2))
+                        break;
+                    if (is_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                break;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 25};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L26: return isinstance(other, C) and self.a == other.a
@@ -151,7 +208,7 @@ Any Outer::make(Any xs)
     SNK_DEF("make", 80, Any);
 
     // L90: return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
 
     Any x;
             SNK_ROOTS(comp, x, (py::dyn::Loop) loop_1, (Any) tmp_1, (fn<Any(Any)>) tmp_2,
@@ -178,9 +235,9 @@ Any Outer::points()
     SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3),
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3)};
-            SNK_KEEP(held); SNK_GC();
+            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
+            3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
+            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
     p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
@@ -1064,7 +1121,7 @@ static const py::dyn::ClassTable snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_{
         [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(
         o)->dyn_attrs_; }, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>())
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>::to_fill())
         : py::dyn::to_list(a[1])); const auto a2_ =
         (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();

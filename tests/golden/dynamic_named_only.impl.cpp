@@ -10,6 +10,7 @@
 // callback, a pattern, a base class. Those that nothing names do not run, here or in CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_named_only;
@@ -100,8 +101,23 @@ str Tool::hook()
 // L43: def run_hook(self):
 SNK_SMALL str Tool::run_hook()
 {
-    SNK_DEF("run_hook", 43, str);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &Tool::descriptor) {
+                return str("base");
+            }
+            if (type_1 == &Sub::descriptor) {
+                py::quick_store<Any>(static_cast<Sub*>(this), static_cast<Sub*>(this)->n, Any());
+                return str("sub");
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"run_hook", snk_file_, 43};
+    SNK_FRAME(str);
+    SNK_ENTER();
     // L44: return self.hook()
     str hook_1 = hook();  SNK_CHECK(44);
     return hook_1;

@@ -129,28 +129,27 @@ void step(Rows* a, Int ii, Int j, Int n)
     std::int64_t jj_stop_1 = 0;
     if (py::quick_int(jj_from_1, jj_quick_1) && py::quick_int(jj_to_1, jj_stop_1)) {
         for (; jj_quick_1 < jj_stop_1; ) {  SNK_GC_WITH(a, ii, j, jj_from_1, jj_to_1); SNK_POLL(25);
-            std::int64_t ii_1 = 0;
-            if (!py::quick_int(ii, ii_1))
+            std::int64_t ii_4 = 0;
+            if (!py::quick_int(ii, ii_4))
                 break;
             double* row_1 = nullptr;
             std::int64_t row_len_1 = 0;
-            if (!py::quick_row(a->data, ii_1, row_1, row_len_1))
+            if (!py::quick_row(a->data, ii_4, row_1, row_len_1))
                 break;
-            std::int64_t j_1 = 0;
-            if (!py::quick_int(j, j_1) || !py::quick_inside(j_1, row_len_1))
+            std::int64_t j_4 = 0;
+            if (!py::quick_int(j, j_4) || !py::quick_inside(j_4, row_len_1))
                 break;
             double* row_2 = nullptr;
             std::int64_t row_len_2 = 0;
-            if (!py::quick_row(a->data, j_1, row_2, row_len_2))
+            if (!py::quick_row(a->data, j_4, row_2, row_len_2))
                 break;
             const std::int64_t jj_end_1 = py::range_block_end(jj_quick_1, jj_stop_1, 1);
             for (; jj_quick_1 < jj_end_1; jj_quick_1++) {
-                if (!py::quick_inside(jj_quick_1, row_len_1))
+                if (!py::quick_inside(jj_quick_1, row_len_1) ||
+                        !py::quick_inside(jj_quick_1, row_len_2))
                     break;
                 const double item_4 = row_1[jj_quick_1];
-                const double item_5 = row_1[j_1];
-                if (!py::quick_inside(jj_quick_1, row_len_2))
-                    break;
+                const double item_5 = row_1[j_4];
                 const double item_6 = row_2[jj_quick_1];
                 const double value_1 = item_4 - item_5 * item_6;
                 row_1[jj_quick_1] = value_1;
@@ -216,11 +215,10 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
                     if (!py::quick_inside(i_quick_1, ints_1.size))
                         break;
                     const std::int64_t at_1 = py::quick_int_item(ints_1, i_quick_1);
-                    if (!py::quick_inside(at_1, items_len_1))
+                    if (!py::quick_inside(at_1, items_len_1) ||
+                            !py::quick_inside(i_quick_1, items_len_2))
                         break;
                     const double item_4 = items_1[at_1];
-                    if (!py::quick_inside(i_quick_1, items_len_2))
-                        break;
                     const double item_5 = items_2[i_quick_1];
                     total = total + item_4 * item_5;
                 }

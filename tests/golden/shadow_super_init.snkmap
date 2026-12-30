@@ -59,16 +59,16 @@ f 129 135 64 text
 165 89 points.append(Placed(i + 50))
 171 90 print([d.k for d in made])
 178 91 print([(b.k, b.twice) for b in below])
-185 92 print([(p.x, p.y) for p in points])
-191 93 kept: list[Strict] = []
-192 94 for i in range(4):
-195 95 try:
-197 96 kept.append(Strict(1 - i))
-l 196 200
-202 98 print("ValueError", str(e)[:8])
-l 201 204
-208 99 print([(s.k, s.tag) for s in kept])
-f 139 214 81 main
-217 17 quiet = Quiet()
-243 81 def main() -> None:
-248 103 main()
+186 92 print([(p.x, p.y) for p in points])
+193 93 kept: list[Strict] = []
+194 94 for i in range(4):
+197 95 try:
+199 96 kept.append(Strict(1 - i))
+l 198 202
+204 98 print("ValueError", str(e)[:8])
+l 203 206
+210 99 print([(s.k, s.tag) for s in kept])
+f 139 217 81 main
+220 17 quiet = Quiet()
+246 81 def main() -> None:
+251 103 main()

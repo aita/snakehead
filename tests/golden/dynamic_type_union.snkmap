@@ -20,53 +20,53 @@ file dynamic_type_union.cppm dynamic_type_union.py
 28 9 class P:
 file dynamic_type_union.impl.cpp dynamic_type_union.py
 28 13 def either(a, b):
-33 14 return a | b
-f 29 35 13 either
-38 17 def of(t, *args):
-44 18 return t[args if len(args) != 1 else args[0]]
-f 39 55 17 of
-58 21 def says(f, *args):
-64 22 try:
-66 23 print(f(*args))
-l 65 73
-74 25 print("TypeError:", e)
-l 74 75
-f 59 76 21 says
-79 4 from typing import TypeVar
-83 0 
-117 6 T = TypeVar("T")
-122 28 x = int | None
-128 29 print(x, x == (None | int), isinstance(3, x), isinstance("a", x), type(x), type(x).__name__)
-148 30 print(either(int, str), either(P, int), either(int, int), either(either(int, str), P), either(None, str), [either(str, float)])
-182 31 print(either(int, str) == either(str, int), either(int, str) == either(int, P), either(int, str) != int, int == either(int, str))
-219 32 print(hash(either(int, str)) == hash(either(str, int)), {either(int, str): "found"}[either(str, int)])
-250 33 print(isinstance(P(), either(P, int)), isinstance(P(), either(str, int)), isinstance(True, either(int, str)), issubclass(bool, either(str, int)))
-289 34 print(isinstance(2.5, (str, either(int, float))), issubclass(P, either(int, str)), callable(P))
-319 35 print(either(either(int, str), either(str, float)), either(int, T), either(of(list, T), int), of(dict, str, either(int, None)))
-352 36 print(of(list, int), of(tuple, int, str), of(tuple), type(of(list, int)), of(list, int) == of(list, int), of(set, P))
-389 37 says(isinstance, None, x)
-g 397
-398 37 says(isinstance, None, x)
-402 38 says(either, int, 3)
-g 408
-409 38 says(either, int, 3)
-414 39 says(either, "a", int)
-g 420
-421 39 says(either, "a", int)
-427 40 says(either, None, None)
-g 433
-434 40 says(either, None, None)
-437 41 says(isinstance, [1], of(list, int))
-g 445
-446 41 says(isinstance, [1], of(list, int))
-455 42 says(isinstance, 1, either(int, of(list, int)))
-g 463
-464 42 says(isinstance, 1, either(int, of(list, int)))
-476 43 says(isinstance, [1], either(int, of(list, int)))
-g 484
-485 43 says(isinstance, [1], either(int, of(list, int)))
-497 44 says(of, int, str)
-g 503
-504 44 says(of, int, str)
-f 80 530 1 <module>
-534 4 from typing import TypeVar
+47 14 return a | b
+f 29 49 13 either
+52 17 def of(t, *args):
+58 18 return t[args if len(args) != 1 else args[0]]
+f 53 114 17 of
+117 21 def says(f, *args):
+123 22 try:
+125 23 print(f(*args))
+l 124 132
+133 25 print("TypeError:", e)
+l 133 134
+f 118 135 21 says
+138 4 from typing import TypeVar
+142 0 
+176 6 T = TypeVar("T")
+181 28 x = int | None
+187 29 print(x, x == (None | int), isinstance(3, x), isinstance("a", x), type(x), type(x).__name__)
+207 30 print(either(int, str), either(P, int), either(int, int), either(either(int, str), P), either(None, str), [either(str, float)])
+241 31 print(either(int, str) == either(str, int), either(int, str) == either(int, P), either(int, str) != int, int == either(int, str))
+278 32 print(hash(either(int, str)) == hash(either(str, int)), {either(int, str): "found"}[either(str, int)])
+309 33 print(isinstance(P(), either(P, int)), isinstance(P(), either(str, int)), isinstance(True, either(int, str)), issubclass(bool, either(str, int)))
+348 34 print(isinstance(2.5, (str, either(int, float))), issubclass(P, either(int, str)), callable(P))
+378 35 print(either(either(int, str), either(str, float)), either(int, T), either(of(list, T), int), of(dict, str, either(int, None)))
+411 36 print(of(list, int), of(tuple, int, str), of(tuple), type(of(list, int)), of(list, int) == of(list, int), of(set, P))
+448 37 says(isinstance, None, x)
+g 456
+457 37 says(isinstance, None, x)
+461 38 says(either, int, 3)
+g 467
+468 38 says(either, int, 3)
+473 39 says(either, "a", int)
+g 479
+480 39 says(either, "a", int)
+486 40 says(either, None, None)
+g 492
+493 40 says(either, None, None)
+496 41 says(isinstance, [1], of(list, int))
+g 504
+505 41 says(isinstance, [1], of(list, int))
+514 42 says(isinstance, 1, either(int, of(list, int)))
+g 522
+523 42 says(isinstance, 1, either(int, of(list, int)))
+535 43 says(isinstance, [1], either(int, of(list, int)))
+g 543
+544 43 says(isinstance, [1], either(int, of(list, int)))
+556 44 says(of, int, str)
+g 562
+563 44 says(of, int, str)
+f 139 589 1 <module>
+593 4 from typing import TypeVar

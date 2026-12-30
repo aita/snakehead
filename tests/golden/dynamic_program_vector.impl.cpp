@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -145,8 +147,32 @@ str Vec::repr_()
 // L12: def __truediv__(self, k):
 Vec* Vec::operator/(Any k)
 {
-    SNK_DEF("__truediv__", 12, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any x_1 = this->x;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(x_1, real_1))
+                break;
+            double real_2 = 0.0;
+            if (!py::dyn::quick_real(k, real_2))
+                break;
+            if (real_2 == 0.0)
+                break;
+            const double ratio_1 = real_1 / real_2;
+            const Any y_1 = this->y;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_real(y_1, real_3))
+                break;
+            if (real_2 == 0.0)
+                break;
+            const double ratio_2 = real_3 / real_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(ratio_1), py::box(ratio_2));
+        }
+    }
+    static constexpr py::Function fn_{"__truediv__", snk_file_, 12};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, k, (Any) tmp_1);
     // L12: return Vec(self.x / k, self.y / k)
     Any tmp_1 = py::dyn::truediv(this->x, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
@@ -216,8 +242,17 @@ Vec* Vec::snk_u_ZuZupos_Zu()
 // L17: def __invert__(self):
 Vec* Vec::snk_u_ZuZuinvert_Zu()
 {
-    SNK_DEF("__invert__", 17, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            const Any y_1 = this->y;
+            const Any x_1 = this->x;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(y_1, x_1);
+        }
+    }
+    static constexpr py::Function fn_{"__invert__", snk_file_, 17};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     return py::init(py::make<Vec>(), this->y, this->x);
 }
 

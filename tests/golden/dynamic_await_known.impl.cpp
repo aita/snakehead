@@ -1031,7 +1031,7 @@ bool _dyn_co_looped::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        out_ = list<Any>();  SNK_GC();
+        out_ = list<Any>::to_fill();
         for (i = 0; i < 3; i++) {  SNK_GC(); SNK_LEAVE_POLL();
             tells_1 = dynamic_await_known::tells(py::small(i));  SNK_LEAVE_CHECK(61);
             awaited_1 = ::snk::_dyn_coroutines::awaited(tells_1);  SNK_LEAVE_CHECK(61);
@@ -1643,7 +1643,7 @@ Any drive(Any coro, Any answers)
         answers = dynamic_await_known::snk_u_Zudyndef_driveZd_answers;  SNK_KEEP(answers);
     }
     // L82: asked, value, answers = [], None, list(answers)
-    Any tmp_2 = py::box(list<Any>());  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_2 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {answers});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
@@ -1710,7 +1710,7 @@ void snk_h_top()
             SNK_KEEP(drive_1); SNK_CHECK_GC(93);
     py::print(drive_1);  SNK_CHECK_GC(93);
     // L94: print(drive(order([]), ["sent"]))
-    Any order_1 = dynamic_await_known::order(py::box(list<Any>()));
+    Any order_1 = dynamic_await_known::order(py::box(list<Any>::to_fill()));
             SNK_KEEP(order_1); SNK_CHECK_GC(94);
     Any drive_2 = dynamic_await_known::drive(order_1, py::box(list<Any>{py::box(str("sent"))}));
             SNK_KEEP(drive_2); SNK_CHECK_GC(94);

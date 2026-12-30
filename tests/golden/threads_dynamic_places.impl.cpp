@@ -214,7 +214,7 @@ void main()
     Int tmp_1 = py::dyn::len(makers);  SNK_CHECK(72);
     list<Int> value_1 = list<Int>::filled(tmp_1, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
     out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_DROP(value_1); SNK_CHECK_GC(72);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Int count73_75 = 0;  SNK_KEEP(count73_75);
     Any counted73_75;  SNK_KEEP(counted73_75);
     // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
