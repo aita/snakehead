@@ -218,11 +218,11 @@ def dataclasses_replace(n: int) -> int:
     return t
 
 
-def dataclasses_asdict(n: int) -> int:
+def dataclasses_astuple(n: int) -> int:
     t = 0
     it = Item(1)
     for i in range(n):
-        t += len(dataclasses.asdict(it))
+        t += dataclasses.astuple(it)[0]
     return t
 
 
@@ -290,7 +290,7 @@ run("dataclass new+eq", dataclass_new_eq)
 run("dataclass order sort 100", dataclass_order_sort_100)
 run("dataclass frozen hash", dataclass_frozen_hash)
 run("dataclasses.replace", dataclasses_replace)
-run("dataclasses.asdict", dataclasses_asdict)
+run("dataclasses.astuple", dataclasses_astuple)
 run("Enum name+value+[]", enum_name_value)
 run("for m in Enum", for_m_in_enum)
 run("IntEnum <", intenum)

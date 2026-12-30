@@ -223,6 +223,27 @@ def pickle_dumps_objects__item(n: int) -> int:
     return t
 
 
+def pickle_loads_list(n: int) -> int:
+    t = 0
+    z = pickle.dumps([k * 7919 for k in range(1000)])
+    for _ in range(n):
+        held = pickle.loads(z)
+        assert isinstance(held, list)
+        t += len(held)
+    return t
+
+
+def pickle_loads_objects(n: int) -> int:
+    t = 0
+    z = pickle.dumps([Point(k, k / 2, f"p{k}") for k in range(200)])
+    for _ in range(n):
+        held = pickle.loads(z)
+        assert isinstance(held, list)
+        t += len(held)
+    return t
+
+
+
 run("zlib.compress 17KB", zlib_compress_17kb)
 run("zlib.decompress 17KB", zlib_decompress_17kb)
 run("gzip roundtrip 17KB", gzip_roundtrip_17kb)
@@ -249,3 +270,5 @@ run("quopri 1KB", quopri_1kb)
 run("pickle.dumps list /item", pickle_dumps_list__item, 1000)
 run("pickle.dumps dict /item", pickle_dumps_dict__item, 200)
 run("pickle.dumps objects /item", pickle_dumps_objects__item, 200)
+run("pickle.loads list /item", pickle_loads_list, 1000)
+run("pickle.loads objects /item", pickle_loads_objects, 200)

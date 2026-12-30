@@ -253,11 +253,35 @@ def _ratio(numerator: int, exponent: int, denominator: int) -> float:
 
 
 def _dot(x: list[float], y: list[float]) -> float:
-    """the sum of the products, rounded once"""
-    total = _Sum()
+    """math.sumprod() of floats: their products and sums in triple the precision, as CPython's tl_fma() and tl_to_d()"""
+    high = low = tiny = 0.0
     for i in range(len(x)):
-        total.add_product(x[i], y[i])
-    return total.over(1)
+        p = x[i]
+        q = y[i]
+        product = p * q
+        total = high + product
+        if not math.isfinite(product) or not math.isfinite(total):
+            return _dot_plain(x, y, i, tiny + low + high)
+        rest = math.fma(p, q, -product)
+        part = total - high
+        error = (high - (total - part)) + (product - part)
+        high = total
+        r = low + rest
+        part = r - low
+        r_error = (low - (r - part)) + (rest - part)
+        low = r + error
+        part = low - r
+        tiny += r_error + ((r - (low - part)) + (error - part))
+    total = low + high
+    part = total - low
+    return tiny + ((low - (total - part)) + (high - part)) + total
+
+
+def _dot_plain(x: list[float], y: list[float], start: int, total: float) -> float:
+    """the rest of a _dot() that an infinity, a nan or an overflow ended"""
+    for i in range(start, len(x)):
+        total += x[i] * y[i]
+    return total
 
 
 def mean(data: Iterable[float]) -> float:

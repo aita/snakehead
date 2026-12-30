@@ -7129,6 +7129,44 @@ bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
     return true;
 }
 
+// vars(x): a dict of x's attributes, a copy (CPython's is x's own); names: the classes whose attributes' order is not known
+// (Dynamic.unordered), each " " after it
+Any vars_dict(const Any& x, std::string_view names)
+{
+    if (x.kind() == Kind::Type || is_func(x))
+        return refusal("vars() of a '" + std::string(type_name(x)) + "' is not supported by Snakehead yet"), Any();
+    if (!has_table(x) || x.type() == &PlainObject::descriptor)
+        return type_error("vars() argument must have __dict__ attribute"), Any();
+    const Any out = box_adict(ADict());
+    const Any* const extra = extras_of(x);
+    const bool more = extra != nullptr && !extra->is_none();
+    bool known = !more || (x.type()->flags & DescFlags::complete) != 0;   // (else one set while __init__ ran, before others)
+    for (const Descriptor* d = x.type(); d != nullptr; d = d->base)
+        if (vars_unordered(names, d->name, more && d != x.type()))
+            known = false;
+    if (!known && names != "? ")   // ("? ": it does not show)
+        return refusal(std::string("vars() of a '") + type_name(x) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
+    // (a value in its box: reflection's offsets are from the value, not from the box; its fields below, all set by __init__)
+    if (dict<str, Any> in_order; x.kind() != Kind::Value && reflect::vars_status(x.object(), &in_order) == reflect::Status::ok) {
+        for (auto [k, v] : in_order.items())
+            dict_set(out, of_str(k), v);
+        return out;
+    }
+    std::vector<const ClassTable*> chain;
+    for (const Descriptor* d = x.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d))
+            chain.push_back(t);
+    Object* const o = x.object();
+    for (auto t = chain.rbegin(); t != chain.rend(); ++t)
+        for (std::uint16_t i = 0; i < (*t)->nfields; i++)
+            if (const Field& f = (*t)->fields[i]; !std::string_view(f.name).starts_with("_snk_") && (f.has == nullptr || f.has(o)))
+                dict_set(out, of_str(str(f.name)), field_get(&f, o));
+    if (const Any* extras = extras_of(x); extras != nullptr && !extras->is_none())
+        for (const Any& k : dict_list(*extras, 0))
+            dict_set(out, k, *dict_find(*extras, k));
+    return out;
+}
+
 Any builtin(const Spec& s, const Any* x, std::size_t n)
 {
     const LargeFrame frame(2);
@@ -7453,42 +7491,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 names.append(k);
         return list_any(names);
     }
-    if (is("vars")) {   // a loop's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
-        if (x[0].kind() == Kind::Type || is_func(x[0]))
-            return refusal("vars() of a '" + std::string(type_name(x[0])) + "' is not supported by Snakehead yet"), Any();
-        if (!has_table(x[0]) || x[0].type() == &PlainObject::descriptor)
-            return type_error("vars() argument must have __dict__ attribute"), Any();
-        const Any out = box_adict(ADict());
-        // (npos 2: the classes whose attributes' order is not known (Dynamic.unordered), each " " after it)
-        const Any* const extra = extras_of(x[0]);
-        const bool more = extra != nullptr && !extra->is_none();
-        const std::string_view names = npos == 2 ? str_of(x[1]).view() : std::string_view();
-        bool known = !more || (x[0].type()->flags & DescFlags::complete) != 0;   // (else one set while __init__ ran, before others)
-        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
-            if (vars_unordered(names, d->name, more && d != x[0].type()))
-                known = false;
-        if (!known && names != "? ")   // ("? ": it does not show)
-            return refusal(std::string("vars() of a '") + type_name(x[0]) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
-        // (a value in its box: reflection's offsets are from the value, not from the box; its fields below, all set by __init__)
-        if (dict<str, Any> in_order; x[0].kind() != Kind::Value && reflect::vars_status(x[0].object(), &in_order) == reflect::Status::ok) {
-            for (auto [k, v] : in_order.items())
-                dict_set(out, of_str(k), v);
-            return out;
-        }
-        std::vector<const ClassTable*> chain;
-        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
-            if (const ClassTable* t = table_of(d))
-                chain.push_back(t);
-        Object* const o = x[0].object();
-        for (auto t = chain.rbegin(); t != chain.rend(); ++t)
-            for (std::uint16_t i = 0; i < (*t)->nfields; i++)
-                if (const Field& f = (*t)->fields[i]; !std::string_view(f.name).starts_with("_snk_") && (f.has == nullptr || f.has(o)))
-                    dict_set(out, of_str(str(f.name)), field_get(&f, o));
-        if (const Any* extras = extras_of(x[0]); extras != nullptr && !extras->is_none())
-            for (const Any& k : dict_list(*extras, 0))
-                dict_set(out, k, *dict_find(*extras, k));
-        return out;
-    }
+    if (is("vars"))   // (a loop's)
+        return vars_dict(x[0], npos == 2 ? str_of(x[1]).view() : std::string_view());
     if (is("id")) {
         if (!only({}) || !arity(1, 1))
             return Any();
@@ -11522,11 +11526,72 @@ const Descriptor* date_type()
     return nullptr;
 }
 
-// A stream of protocol 4 or 5 of a value made of None, bools, ints, floats, strs, bytes, dates, lists, tuples and dicts. No code of the
-// program's runs, so that every object stays where it is and is known by its address.
+bool in_program(std::string_view modules, std::string_view module)
+{
+    for (std::size_t at = 0; at <= modules.size();) {
+        const std::size_t end = std::min(modules.find(' ', at), modules.size());
+        if (modules.substr(at, end - at) == module)
+            return true;
+        at = end + 1;
+    }
+    return false;
+}
+// A class of the program's modules whose objects are nothing but their attributes: `plain` is false where pickle.py's _Class
+// refuses them, or they are written in another way
+struct PlainClass {
+    const Descriptor* type;
+    const PickledClass* made = nullptr;
+    bool plain;
+    std::string module, name;
+    std::vector<const Field*> fields;
+    PlainClass(const Descriptor* t, std::string_view modules) : type(t) { plain = look(modules); }
+
+private:
+    bool look(std::string_view modules)
+    {
+        for (const Descriptor* d = type; d != nullptr; d = d->base) {
+            if (d == &BaseException::descriptor)
+                return false;
+            const ClassTable* const t = table_of(d);
+            if (t == nullptr)
+                continue;
+            if ((t->generated & (data_tuple_bit | no_dict)) != 0)
+                return false;
+            if (const std::string of = type_attr_module(d).text(); of != "abc" && !in_program(modules, of))
+                return false;
+            for (std::uint16_t i = 0; i < t->nmethods; i++)
+                for (const std::string_view special : {"__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__",
+                                                       "__new__", "__slots__", "__setattr__", "__getattr__", "__getattribute__", "__del__", "__fspath__"})
+                    if (special == t->methods[i].name)
+                        return false;
+            for (std::uint16_t i = 0; i < t->nattrs; i++)
+                if (std::string_view(t->attrs[i].name) == "__slots__")
+                    return false;
+            for (std::uint16_t i = 0; i < t->nfields; i++)
+                fields.push_back(&t->fields[i]);
+        }
+        if (Any members; type->kind == Kind::Value || enum_members(Any::of_type(type), members))
+            return false;
+        module = type_attr_module(type).text();
+        name = type_attr_qualname(type).text();
+        if (name.find("<locals>") != std::string::npos)
+            return false;
+        int named = 0;   // (a class defined again has its name)
+        for (const PickledClass* p = pickled_classes; p != nullptr; p = p->next)
+            if (p->table->type == type || (type_attr_qualname(p->table->type).view() == name && type_attr_module(p->table->type).view() == module)) {
+                named++;
+                made = p;
+            }
+        return named == 1;
+    }
+};
+
+// A stream of protocol 4 or 5 of a value made of None, bools, ints, floats, strs, bytes, dates, lists, tuples, dicts, sets and objects of
+// the program's plain classes. No code of the program's runs, and nothing is collected, so that every object stays where it is and is
+// known by its address.
 class PlainWriter {
 public:
-    explicit PlainWriter(int protocol) : out_{'\x80', static_cast<char>(protocol)}, places_(64) {}
+    PlainWriter(int protocol, std::string_view modules) : out_{'\x80', static_cast<char>(protocol)}, places_(64), modules_(modules), date_(date_type()) {}
     bool value(const Any& a, int depth)   // false: a value that it does not take
     {
         if (buf_.size() >= frame_target)
@@ -11578,8 +11643,34 @@ public:
                 const auto& e = t->entries[at++];
                 return value(e.key.a, depth - 1) && value(e.value, depth - 1);
             });
-        } else if (const Descriptor* const d = a.kind() == Kind::Class ? date_type() : nullptr; d != nullptr && a.type() == d) {
-            return date(a, d);
+        } else if (a.kind() == Kind::Class) {
+            return a.type() == date_ ? date(a, date_) : object(a, depth);
+        } else if (is_field_list(a)) {
+            const FieldList* const l = static_cast<const FieldList*>(a.object());
+            if (known(identity(a)))
+                return true;
+            buf_ += ']';
+            memoize(identity(a));
+            Any item;
+            return batches(static_cast<std::int64_t>(l->kind->size(l->of)), 1, 'a', 'e', [&](std::int64_t i) {
+                return l->kind->read(l->of, static_cast<std::size_t>(i), item) && !raised() && value(item, depth - 1);
+            });
+        } else if (a.type() == &TypedTable::descriptor) {
+            const TypedTable* const t = static_cast<const TypedTable*>(a.object());
+            if (known(identity(a)))
+                return true;
+            buf_ += '}';
+            memoize(identity(a));
+            std::int64_t at = 0;
+            return batches(t->kind->size(t->of), 2, 's', 'u', [&](std::int64_t) {
+                Any key, v;
+                const std::int64_t places = t->kind->places(t->of);
+                while (at < places && !t->kind->entry(t->of, at, &key, &v))
+                    at++;
+                return at++ < places && !raised() && value(key, depth - 1) && value(v, depth - 1);
+            });
+        } else if (is_set(a)) {
+            return set(a, depth);
         } else if (a.type() == &BytesObject::descriptor) {
             const std::string_view t = byte_view(a);
             const Object* const o = t.empty() ? empty(1) : a.object();
@@ -11699,6 +11790,116 @@ private:
         return true;
     }
 
+    bool set(const Any& a, int depth)
+    {
+        if (known(identity(a)))
+            return true;
+        const list<Any> items = values_of(a);
+        const std::int64_t n = items.size().value();
+        const auto each = [&](std::int64_t i) { return value(items[Int(i)], depth - 1); };
+        if (raised())
+            return false;
+        if (is_frozenset(a)) {
+            buf_ += '(';
+            for (std::int64_t i = 0; i < n; i++)
+                if (!each(i))
+                    return false;
+            if (find(identity(a)) >= 0)   // (it holds itself)
+                return false;
+            buf_ += '\x91';
+            memoize(identity(a));
+            return true;
+        }
+        buf_ += '\x8f';
+        memoize(identity(a));
+        if (n == 0)
+            return true;
+        std::int64_t i = 0;
+        for (bool full = true; full;) {   // (after a full one another, of none at the end)
+            const std::int64_t end = std::min(i + batch, n);
+            full = end - i == batch;
+            buf_ += '(';
+            for (; i < end; i++)
+                if (!each(i))
+                    return false;
+            buf_ += '\x90';
+        }
+        return true;
+    }
+
+    // -- objects of the program's classes, as object.__reduce_ex__() has them: the class, no arguments, and the attributes --
+    // One address for each name, as CPython's interned strs of attributes, classes and modules
+    const Object* name_key(std::string_view name)
+    {
+        for (const auto& n : names_)
+            if (n->text == name)
+                return reinterpret_cast<const Object*>(n.get());
+        names_.push_back(std::make_unique<Name>(Name{std::string(name)}));
+        return reinterpret_cast<const Object*>(names_.back().get());
+    }
+    void name(std::string_view text)
+    {
+        if (buf_.size() >= frame_target)
+            commit_frame();
+        const Object* const o = text.empty() ? empty(0) : name_key(text);
+        if (!known(o)) {
+            sized(text, '\x8c', 'X', '\x8d');
+            memoize(o);
+        }
+    }
+    const PlainClass& class_of(const Descriptor* type)
+    {
+        for (const auto& c : classes_)
+            if (c->type == type)
+                return *c;
+        classes_.push_back(std::make_unique<PlainClass>(type, modules_));
+        return *classes_.back();
+    }
+    bool object(const Any& a, int depth)
+    {
+        const PlainClass& c = class_of(a.type());
+        if (!c.plain || raised())
+            return false;
+        if (known(a.object()))
+            return true;
+        // (a refusal of its attributes is pickle.py's to say)
+        const Any state = vars_dict(a, {});
+        if (raised()) {
+            (void)take_raised();
+            return false;
+        }
+        const AnyTable* const t = own_table(state);
+        if (t == nullptr)
+            return false;
+        if (const auto* const cls = reinterpret_cast<const Object*>(c.type); !known(cls)) {
+            name(c.module);
+            name(c.name);
+            buf_ += '\x93';
+            memoize(cls);
+        }
+        buf_ += ")\x81";
+        memoize(a.object());
+        if (t->used == 0)
+            return true;
+        if (buf_.size() >= frame_target)
+            commit_frame();
+        buf_ += '}';
+        memoize(nullptr);
+        std::size_t at = 0;
+        const bool written = batches(t->used, 2, 's', 'u', [&](std::int64_t) {
+            while (!t->entries[at].live)
+                at++;
+            const auto& e = t->entries[at++];
+            const std::string_view attribute = str_of(e.key.a).view();
+            if (attribute.starts_with("_snk_") || find_field(a, attribute) == nullptr)
+                return false;
+            name(attribute);
+            return value(e.value, depth - 1);
+        });
+        buf_ += 'b';
+        return written;
+    }
+
     // datetime.date, called with its four bytes
     bool date(const Any& a, const Descriptor* d)
     {
@@ -11778,6 +11979,13 @@ private:
     std::string out_, buf_;   // what is written; the frame under way
     std::vector<Slot> places_;
     std::int64_t count_ = 0;
+    struct alignas(16) Name {
+        std::string text;
+    };
+    std::vector<std::unique_ptr<Name>> names_;
+    std::vector<std::unique_ptr<PlainClass>> classes_;
+    std::string_view modules_;
+    const Descriptor* date_;
 };
 
 // Whether t is UTF-8, a surrogate allowed as "surrogatepass" does
@@ -11809,13 +12017,42 @@ bool utf8_or_surrogates(std::string_view t)
 
 // The value of such a stream (and of protocols 2 and 3), with the opcodes that CPython writes for it; an empty optional where
 // it has another opcode or is not well formed, which pickle.py then reads from the start
-std::optional<Any> plain_read(std::string_view data)
+std::optional<Any> plain_read(std::string_view data, std::string_view modules)
 {
     const Unrooted held;   // (a date's __init__ runs, and what is made is in these alone)
     std::vector<Any> stack, memo;
     std::vector<std::size_t> marks;
     stack.reserve(64);
     memo.reserve(64);
+    std::vector<std::unique_ptr<PlainClass>> classes;
+    std::vector<const Object*> open;   // the objects made that have no attributes yet: the last ones first
+    // A list, a dict, a set or a tuple that the stream refers to again, and one that went into an attribute whose hint gives
+    // its items' types: one that is both may have to be two, which is pickle.py's to say (docs/design/pickle.md, "One object in two places")
+    std::unordered_set<const Object*> again, taken;
+    const auto holds = [](const Any& v) {
+        return v.type() == &ListObject<Any>::descriptor || v.type() == &tuple_type || v.type() == &DictObject<AnyKey, Any>::descriptor || v.kind() == Kind::Set;
+    };
+    // v goes into such an attribute: false where a part of it is elsewhere too
+    const auto take = [&](const Any& v) {
+        std::vector<Any> todo{v};
+        while (!todo.empty()) {
+            const Any x = todo.back();
+            todo.pop_back();
+            if (!holds(x))
+                continue;
+            if (again.contains(x.object()) || !taken.insert(x.object()).second)
+                return false;
+            if (const AnyTable* const t = own_table(x)) {
+                for (std::size_t i = 0, n = static_cast<std::size_t>(t->used); n != 0; i++)
+                    if (t->entries[i].live)
+                        todo.push_back(t->entries[i].value), n--;
+            } else if (x.type() == &ListObject<Any>::descriptor || x.type() == &tuple_type) {
+                for (const Any& y : static_cast<const ListObject<Any>*>(x.object())->items)
+                    todo.push_back(y);
+            }
+        }
+        return true;
+    };
     const char* p = data.data();
     const char* const end = p + data.size();
     const auto left = [&] { return static_cast<std::uint64_t>(end - p); };
@@ -11862,6 +12099,11 @@ std::optional<Any> plain_read(std::string_view data)
                 return std::nullopt;
             stack.push_back(memo[number_at(p, n)]);
             p += n;
+            if (holds(stack.back())) {
+                if (taken.contains(stack.back().object()))
+                    return std::nullopt;
+                again.insert(stack.back().object());
+            }
             break;
         }
         case 'K': case 'M': case 'J': {   // BININT1, BININT2, BININT
@@ -11956,10 +12198,78 @@ std::optional<Any> plain_read(std::string_view data)
             const Any module = stack[stack.size() - 2], name = stack.back();
             const Descriptor* const d = module.type() == &StrObject::descriptor && name.type() == &StrObject::descriptor
                                                 && str_of(module).view() == "datetime" && str_of(name).view() == "date" ? date_type() : nullptr;
-            if (d == nullptr)
+            if (d != nullptr) {
+                stack.resize(stack.size() - 2);
+                stack.push_back(Any::of_type(d));
+                break;
+            }
+            if (module.type() != &StrObject::descriptor || name.type() != &StrObject::descriptor)
                 return std::nullopt;
+            const PickledClass* found = nullptr;
+            for (const PickledClass* c = pickled_classes; c != nullptr && found == nullptr; c = c->next)
+                if (type_attr_qualname(c->table->type).view() == str_of(name).view() && type_attr_module(c->table->type).view() == str_of(module).view())
+                    found = c;
+            if (found == nullptr)
+                return std::nullopt;
+            if (std::none_of(classes.begin(), classes.end(), [&](const auto& c) { return c->type == found->table->type; }))
+                classes.push_back(std::make_unique<PlainClass>(found->table->type, modules));
             stack.resize(stack.size() - 2);
-            stack.push_back(Any::of_type(d));
+            stack.push_back(Any::of_type(found->table->type));
+            break;
+        }
+        case 0x81: {   // NEWOBJ: of a plain class, whose objects take no arguments
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any cls = stack[stack.size() - 2], given = stack.back();
+            const auto c = std::find_if(classes.begin(), classes.end(), [&](const auto& k) { return cls.kind() == Kind::Type && k->type == cls.type_value(); });
+            if (c == classes.end() || !(*c)->plain || given.type() != &tuple_type || list_of(given).size() != 0)
+                return std::nullopt;
+            const Any made = (*c)->made->blank();
+            if (raised() || made.kind() != Kind::Class)
+                return std::nullopt;
+            open.push_back(made.object());
+            stack.resize(stack.size() - 2);
+            stack.push_back(made);
+            break;
+        }
+        case 'b': {   // BUILD: the attributes of an object that has none yet, each a field of its class and no field left out
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any state = stack.back(), x = stack[stack.size() - 2];
+            const AnyTable* const t = own_table(state);
+            const auto at = std::find(open.rbegin(), open.rend(), x.object());
+            if (t == nullptr || x.kind() != Kind::Class || at == open.rend())
+                return std::nullopt;
+            open.erase(std::next(at).base());
+            const PlainClass& c = **std::find_if(classes.begin(), classes.end(), [&](const auto& k) { return k->type == x.type(); });
+            std::size_t set = 0;
+            for (std::size_t i = 0, n = static_cast<std::size_t>(t->used); n != 0; i++) {
+                const auto& e = t->entries[i];
+                if (!e.live)
+                    continue;
+                n--;
+                if (e.key.a.type() != &StrObject::descriptor)
+                    return std::nullopt;
+                const std::string_view name = str_of(e.key.a).view();
+                const auto f = std::find_if(c.fields.begin(), c.fields.end(), [&](const Field* k) { return name == k->name; });
+                if (f == c.fields.end() || name.starts_with("_snk_"))
+                    return std::nullopt;
+                if ((*f)->slot == nullptr && !take(e.value))
+                    return std::nullopt;
+                hand_list(nullptr, -100, ctx().depth_left);
+                const bool there = object_setattr(x, name, e.value, true);
+                snakehead::handed_now = 0;
+                if (raised()) {   // (a value that the hint does not take)
+                    (void)take_raised();
+                    return std::nullopt;
+                }
+                if (!there)
+                    return std::nullopt;
+                set += (*f)->has == nullptr;
+            }
+            if (set != static_cast<std::size_t>(std::count_if(c.fields.begin(), c.fields.end(), [](const Field* k) { return k->has == nullptr; })))
+                return std::nullopt;
+            stack.pop_back();
             break;
         }
         case 'R': {   // REDUCE
@@ -11984,7 +12294,7 @@ std::optional<Any> plain_read(std::string_view data)
             break;
         }
         case '.':
-            if (stack.size() <= floor())
+            if (stack.size() <= floor() || !open.empty())
                 return std::nullopt;
             return stack.back();
         default: return std::nullopt;
@@ -11994,14 +12304,15 @@ std::optional<Any> plain_read(std::string_view data)
 }
 }  // namespace
 
-Any plain_dumps(const Any& v, const Int& protocol)
+Any plain_dumps(const Any& v, const Int& protocol, const str& modules)
 {
-    PlainWriter w(static_cast<int>(protocol.value()));
+    const Unrooted held;   // (what an object's attributes are read into is new)
+    PlainWriter w(static_cast<int>(protocol.value()), modules.view());
     return w.value(v, deepest) ? settled(box(bytes(w.finish()))) : Any();
 }
-Any plain_loads(const bytes& data)
+Any plain_loads(const bytes& data, const str& modules)
 {
-    const std::optional<Any> v = plain_read(data.view());
+    const std::optional<Any> v = plain_read(data.view(), modules.view());
     return v && !raised() ? settled(list_any(list<Any>{*v})) : Any();
 }
 
