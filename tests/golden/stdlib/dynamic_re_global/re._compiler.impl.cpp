@@ -404,7 +404,7 @@ void Dis_::dis(Int start, Int end)
                     at = py::small(i.value() + 6);  SNK_KEEP(at);
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp);
                     for (Int x : prefix) {  SNK_KEEP(x); SNK_GC_POLL(802);
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14);
@@ -412,7 +412,7 @@ void Dis_::dis(Int start, Int end)
                     str text = str("").join(comp);  SNK_KEEP(text);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
-                    list<str> comp_2;  SNK_KEEP(comp_2);
+                    list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
                     for (Int x_2 : prefix) {  SNK_KEEP(x_2); SNK_GC_POLL(803);
                         comp_2.append(py::format(py::format_int(x_2, "#02x")));
                     }
@@ -1590,7 +1590,8 @@ namespace snk::re::_compiler {
 str _hex_code(list<Int> code)
 {
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
+    list<str> comp = list<str>::with_room(py::room_of(code));
+            SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code) {  SNK_KEEP(x);
         comp.append(py::format(py::format_int(x, "#010x")));
     }

@@ -175,7 +175,7 @@ void snk_h_top()
     Any held17_2 = dynamic_zip_pairs::pairs(py::box(str("ab")),
             py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(held17_2); SNK_CHECK_GC(17);
 
-    Any held17_3 = dynamic_zip_pairs::pairs(py::box(list<Any>()),
+    Any held17_3 = dynamic_zip_pairs::pairs(py::box(list<Any>::to_fill()),
             py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(held17_3); SNK_CHECK_GC(17);
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});

@@ -289,14 +289,13 @@ Any a6(Any x)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1)) {
+                break;
+            }
             bool left_1 = false;
             while (true) {
                 if (py::quick_poll()) {
-                    left_1 = true;
-                    break;
-                }
-                bool is_1 = false;
-                if (!py::dyn::quick_truth(x, is_1)) {
                     left_1 = true;
                     break;
                 }
@@ -355,7 +354,8 @@ Any a8(Any x)
 {
     SNK_DEF("a8", 37, Any);
 
-    list<Any> comp;  SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(37);

@@ -26,8 +26,8 @@ SNK_SMALL void Text::init_(str text)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            this->up = py::stored<Any>(this, Any());
-            this->text = py::stored<str>(this, text);
+            py::quick_store<Any>(this, this->up, Any());
+            py::quick_store<str>(this, this->text, text);
             return;
         }
     }
@@ -44,8 +44,8 @@ SNK_SMALL void Record::init_(Any items)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            this->up = py::stored<Any>(this, Any());
-            this->items = py::stored<Any>(this, items);
+            py::quick_store<Any>(this, this->up, Any());
+            py::quick_store<Any>(this, this->items, items);
             return;
         }
     }
@@ -105,10 +105,10 @@ Record* Value::as_object()
 // L10: def other(self):
 Record* Value::other()
 {
-    SNK_DEF("other", 10, Record*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("other", 10, Record*);
 
     // L11: return Record({})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
     return record_1;
 }

@@ -120,7 +120,7 @@ void main()
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(30);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(31);
     }
-    list<bytes> comp_2;  SNK_KEEP(comp_2);
+    list<bytes> comp_2 = list<bytes>::with_room(py::room_of(frames));  SNK_KEEP(comp_2);
     for (bytes frame : frames) {  SNK_KEEP(frame); SNK_GC_POLL(32);
         // L32: [zstd.decompress(frame) for frame in frames]
         bytes decompress_1 = ::snk::_zstd::decompress(frame, Any(),
@@ -131,7 +131,8 @@ void main()
     list<bytes> whole = comp_2;  SNK_KEEP(whole); SNK_DROP(comp_2);
     // L33: print(found, len(whole), [whole.count(data) for data in DATA])
     Int snk_u = py::len(whole);  SNK_KEEP(snk_u);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(py::load_global(threads_zstd::DATA)));
+            SNK_KEEP(comp_3);
     const bool comp_own_1 = comp_3.unshared();
     {
         auto held = py::load_global(threads_zstd::DATA);  SNK_KEEP(held);

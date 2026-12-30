@@ -126,9 +126,9 @@ SNK_SMALL void Nones::exit_(Any t, Any v, Any tb)
 // L129: def __init__(self):
 SNK_SMALL void Keep::init_()
 {
-    SNK_DEF("__init__", 129, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 129, void);
 
-    this->seen = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->seen = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L132: def __enter__(self):
@@ -439,7 +439,7 @@ void snk_h_top()
     Any tmp_4 = Any();  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(str(""));  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::box(str("a"));  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(list<Any>());  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_7 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(66);
     {

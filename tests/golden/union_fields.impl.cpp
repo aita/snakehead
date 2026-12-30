@@ -101,7 +101,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
     // L50: print(p.line, [q.line for q in both])
     Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line;
             SNK_KEEP(snk_u); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(both));  SNK_KEEP(comp);
     for (std::variant<A*, Plain*> q : both) {  SNK_KEEP(q); SNK_GC_POLL(50);
         comp.append(q.index() == 0 ? (*std::get_if<0>(&q))->line : (*std::get_if<1>(&q))->line);
     }

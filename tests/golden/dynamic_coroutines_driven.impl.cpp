@@ -178,7 +178,7 @@ bool _dyn_co_ask::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        out_ = py::box(list<Any>());  SNK_GC();
+        out_ = py::box(list<Any>::to_fill());  SNK_GC();
         i_from_1 = Int(0);
         i_to_1 = times;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
@@ -1446,7 +1446,7 @@ Any drive(Any coro, Any answers)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
     bool returning = false;
-    list<Any> asked;  SNK_ROOTS(coro, answers, result, asked, (Any) value);
+    list<Any> asked = list<Any>::to_fill();  SNK_ROOTS(coro, answers, result, asked, (Any) value);
     Any value = Any();  SNK_KEEP(value); SNK_GC();
     while (true) {  SNK_GC_POLL(55);
         SNK_TRY {
@@ -1656,7 +1656,7 @@ void snk_h_top()
 
     Any fibonacci_1 = dynamic_coroutines_driven::fibonacci(12);
             SNK_KEEP(fibonacci_1); SNK_CHECK_GC(63);
-    Any drive_1 = dynamic_coroutines_driven::drive(fibonacci_1, py::box(list<Any>()));
+    Any drive_1 = dynamic_coroutines_driven::drive(fibonacci_1, py::box(list<Any>::to_fill()));
             SNK_KEEP(drive_1); SNK_CHECK_GC(63);
     py::print(drive_1);  SNK_CHECK_GC(63);
     // L64: print(drive(ask("q", 1, 2, times=2, k=3), ["a", "b"]))
@@ -1678,7 +1678,7 @@ void snk_h_top()
     py::print_in_turn(held65, held65_2);  SNK_CHECK_GC(65);
     // L66: print(drive(Service.none(), []), drive(Dearer.named(), [0]))
     Any none_1 = Service::none();  SNK_KEEP(none_1); SNK_CHECK(66);
-    Any held66 = dynamic_coroutines_driven::drive(none_1, py::box(list<Any>()));
+    Any held66 = dynamic_coroutines_driven::drive(none_1, py::box(list<Any>::to_fill()));
             SNK_KEEP(held66); SNK_CHECK_GC(66);
     Any named_1 = py::class_object<Dearer>()->named();  SNK_KEEP(named_1); SNK_CHECK_GC(66);
     Any held66_2 = dynamic_coroutines_driven::drive(named_1, py::box(list<Any>{py::box(Int(0))}));

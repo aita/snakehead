@@ -692,7 +692,7 @@ Any nsmallest(Any n, Any iterable, Any key)
                 SNK_KEEP(result); SNK_CHECK(133);
         // L134: return [] if result is sentinel else [result]
         bool tmp_2 = py::dyn::is_same(result, sentinel);  SNK_CHECK(134);
-        return py::box(tmp_2 ? list<Any>() : list<Any>{result});
+        return py::box(tmp_2 ? list<Any>::to_fill() : list<Any>{result});
     }
 
     SNK_TRY {
@@ -719,7 +719,7 @@ Any nsmallest(Any n, Any iterable, Any key)
 
     if (key.is_none()) {
         it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(147);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any item150_32;  SNK_KEEP(item150_32);
         // L150: [(elem, i) for i, elem in zip(range(n), it)]
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_7); SNK_CHECK(150);
@@ -810,7 +810,7 @@ Any nsmallest(Any n, Any iterable, Any key)
         }
                 SNK_DROP(_dyn_elem_157_8, loop_2); SNK_CHECK(157);
         py::dyn::callmethod(site_sort_1, result, {});  SNK_CHECK(162);
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any item163_25;  SNK_KEEP(item163_25);
         // L163: [elem for (elem, order) in result]
         py::dyn::Loop loop_3 = py::dyn::loop(result);  SNK_KEEP(loop_3); SNK_CHECK(163);
@@ -824,7 +824,7 @@ Any nsmallest(Any n, Any iterable, Any key)
     }
 
     it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(166);
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any item167_39;  SNK_KEEP(item167_39);
     // L167: [(key(elem), i, elem) for i, elem in zip(range(n), it)]
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_14); SNK_CHECK(167);
@@ -918,7 +918,7 @@ Any nsmallest(Any n, Any iterable, Any key)
     }
             SNK_KEEP(_dyn_elem_174_4); SNK_CHECK(174);
     py::dyn::callmethod(site_sort_2, result, {});  SNK_CHECK(180);
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     Any item181_21;  SNK_KEEP(item181_21);
     // L181: [elem for (k, order, elem) in result]
     py::dyn::Loop loop_6 = py::dyn::loop(result);  SNK_KEEP(loop_6); SNK_CHECK(181);
@@ -981,7 +981,7 @@ Any nlargest(Any n, Any iterable, Any key)
                 SNK_KEEP(result); SNK_CHECK(194);
         // L195: return [] if result is sentinel else [result]
         bool tmp_2 = py::dyn::is_same(result, sentinel);  SNK_CHECK(195);
-        return py::box(tmp_2 ? list<Any>() : list<Any>{result});
+        return py::box(tmp_2 ? list<Any>::to_fill() : list<Any>{result});
     }
 
     SNK_TRY {
@@ -1008,7 +1008,7 @@ Any nlargest(Any n, Any iterable, Any key)
 
     if (key.is_none()) {
         it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(208);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any item209_32;  SNK_KEEP(item209_32);
         // L209: [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
         Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
@@ -1101,7 +1101,7 @@ Any nlargest(Any n, Any iterable, Any key)
         py::dyn::run(py::dyn::Op(36), "sort/reverse", {result, py::box(true)});
                 SNK_DROP(_dyn_elem_216_8, loop_1, loop_2, comp, item209_32, snk_u, tmp_7, tmp_8);
                 SNK_DROP(tmp_9, value_1); SNK_CHECK(221);
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any item222_25;  SNK_KEEP(item222_25);
         // L222: [elem for (elem, order) in result]
         py::dyn::Loop loop_3 = py::dyn::loop(result);  SNK_KEEP(loop_3); SNK_CHECK(222);
@@ -1115,7 +1115,7 @@ Any nlargest(Any n, Any iterable, Any key)
     }
 
     it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(225);
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any item226_39;  SNK_KEEP(item226_39);
     // L226: [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
     Any snk_u_1 = py::box(Int(0));  SNK_KEEP(snk_u_1);
@@ -1212,7 +1212,7 @@ Any nlargest(Any n, Any iterable, Any key)
     }
             SNK_KEEP(_dyn_elem_233_4); SNK_CHECK(233);
     py::dyn::run(py::dyn::Op(36), "sort/reverse", {result, py::box(true)});  SNK_CHECK(239);
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     Any item240_21;  SNK_KEEP(item240_21);
     // L240: [elem for (k, order, elem) in result]
     py::dyn::Loop loop_6 = py::dyn::loop(result);  SNK_KEEP(loop_6); SNK_CHECK(240);

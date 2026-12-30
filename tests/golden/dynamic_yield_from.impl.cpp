@@ -195,7 +195,7 @@ bool gen::snk_h_step(Any& out)
     case 0:
         got = py::dyn::unbound();
         sent_1 = py::dyn::unbound();
-        got = py::box(list<Any>());  SNK_GC();
+        got = py::box(list<Any>::to_fill());  SNK_GC();
         // L8: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -952,7 +952,7 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
 
     Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
     Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(32);
@@ -1244,7 +1244,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(str("a"))}),
-            py::box(list<Any>())}), py::box(list<Any>{py::box(list<Any>{Any()})})})))});
+            py::box(list<Any>::to_fill())}), py::box(list<Any>{py::box(list<Any>{Any()})})})))});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(105);
     py::print(tmp_26);  SNK_CHECK_GC(105);
     // L106: print(list(three([1, [2]])))

@@ -480,7 +480,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(81);
     std::pair<Any, Any> tmp_4 = std::pair<Any, Any>{tmp_3,
             py::box(std::tuple<Any, Any, Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(5))}),
-            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>())})};
+            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>::to_fill())})};
             SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::closed>,

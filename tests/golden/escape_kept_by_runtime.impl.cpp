@@ -275,21 +275,24 @@ void main()
             py::print(how, use_1);  SNK_CHECK(80);
             escape_kept_by_runtime::burn(20);  SNK_CHECK(81);
             // L82: print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_by_runtime::KEPT));
+                    SNK_KEEP(comp);
             {
                 auto&& held_2 = escape_kept_by_runtime::KEPT;  SNK_KEEP(held_2);
                 for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(82);
                     comp.append(k->n);
                 }
             }
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::REPR));
+                    SNK_KEEP(comp_2);
             {
                 auto&& held_3 = escape_kept_by_runtime::REPR;  SNK_KEEP(held_3);
                 for (R* r : held_3) {  SNK_KEEP(r); SNK_GC_POLL(82);
                     comp_2.append(r->n);
                 }
             }
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::STR));
+                    SNK_KEEP(comp_3);
             {
                 auto&& held_4 = escape_kept_by_runtime::STR;  SNK_KEEP(held_4);
                 for (T* t : held_4) {  SNK_KEEP(t); SNK_GC_POLL(82);

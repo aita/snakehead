@@ -223,7 +223,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(51);
     }
     // L52: print([t.right for t in threads])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(threads));  SNK_KEEP(comp_2);
     const bool threads_own_1 = threads.unshared();
     const bool comp_own_1 = comp_2.unshared();
     for (Runs* t_2 : threads.each_asked(threads_own_1)) {  SNK_KEEP(t_2); SNK_GC_POLL(52);
@@ -275,7 +275,7 @@ void main()
         w->join(Optional<double>{py::nothing});  SNK_CHECK(59);
     }
     // L60: print([w.code for w in waits], child.returncode)
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(waits));  SNK_KEEP(comp_4);
     const bool waits_own_1 = waits.unshared();
     const bool comp_own_1_2 = comp_4.unshared();
     for (Waits* w_2 : waits.each_asked(waits_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(60);

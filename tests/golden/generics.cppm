@@ -70,7 +70,7 @@ template <class T, class U> list<U> map_list(list<T> xs, fn<U(T)> f)
 {
     SNK_DEF("map_list", 24, list<U>);
 
-    list<U> out_;  SNK_ROOTS(xs, f, out_, (T) x);
+    list<U> out_ = list<U>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(26);
         // L27: out.append(f(x))
         U result_1 = f(x);  SNK_CHECK(27);

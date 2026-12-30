@@ -265,7 +265,7 @@ void snk_h_top()
             tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_28, tmp_29, tmp_30, py::box(Int(1)),
             py::box(1.0)}));  SNK_GC();
     // L24: d = {}
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_31); SNK_CHECK_GC(24);
+    Any tmp_31 = py::dyn::empty_dict();  SNK_KEEP(tmp_31); SNK_CHECK(24);
     dynamic_plain_keys::d = py::stored_global<Any>(tmp_31);  SNK_CHECK(24);
     Int count25_12 = 0;  SNK_KEEP(count25_12);
     Any counted25_12;  SNK_KEEP(counted25_12);
@@ -306,7 +306,7 @@ void snk_h_top()
             SNK_KEEP(tmp_35); SNK_CHECK_GC(27);
     py::print(tmp_35);  SNK_CHECK_GC(27);
     // L28: print([d[k] for k in keys], [k in d for k in keys])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any k_4;  SNK_KEEP(k_4);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_plain_keys::keys);
             SNK_KEEP(loop_2); SNK_CHECK_GC(28);
@@ -316,7 +316,7 @@ void snk_h_top()
     }
             SNK_KEEP(k_4); SNK_CHECK_GC(28);
     Any held28 = py::box(comp);  SNK_KEEP(held28); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any k_5;  SNK_KEEP(k_5);
     py::dyn::Loop loop_3 = py::dyn::loop(dynamic_plain_keys::keys);
             SNK_KEEP(loop_3); SNK_CHECK_GC(28);
@@ -423,8 +423,8 @@ void snk_h_top()
     //              print(e)
     Any tmp_46 = py::dyn::boxed(std::pair<Int, list<Int>>{1, list<Int>{2}});
             SNK_KEEP(tmp_46); SNK_GC();
-    Any tmp_47 = py::box(std::tuple<list<Any>>{list<Any>()});  SNK_KEEP(tmp_47); SNK_GC();
-    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_48); SNK_CHECK_GC(37);
+    Any tmp_47 = py::box(std::tuple<list<Any>>{list<Any>::to_fill()});  SNK_KEEP(tmp_47); SNK_GC();
+    Any tmp_48 = py::dyn::empty_dict();  SNK_KEEP(tmp_48); SNK_CHECK(37);
     Any tmp_49 = py::box(std::pair<Any, Int>{tmp_48, 1});  SNK_KEEP(tmp_49); SNK_GC();
     {
         auto&& held = list<Any>{tmp_46, tmp_47, tmp_49,
@@ -443,11 +443,9 @@ void snk_h_top()
             } SNK_END_TRY
         }
     }
-    py::dyn::run(py::dyn::Op(46), "",
-            {dynamic_plain_keys::d,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_CHECK_GC(42);
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_plain_keys::d, py::box(py::bytes_literal<"ab">())});
-            SNK_CHECK_GC(42);
+    py::dyn::delitem(dynamic_plain_keys::d,
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(42);
+    py::dyn::delitem(dynamic_plain_keys::d, py::box(py::bytes_literal<"ab">()));  SNK_CHECK_GC(42);
     // L43: print((1.0, 2) in d, b"ab" in d, len(d), d.pop((b"1", 2)), {(1, b"a")} & {(1, b"a"), (2,
     //         b"a")})
     bool held43 = py::dyn::is_in(py::box(std::pair<double, Int>{1.0, 2}), dynamic_plain_keys::d);
@@ -467,7 +465,7 @@ void snk_h_top()
             SNK_KEEP(tmp_52); SNK_CHECK_GC(43);
     Any held43_5 = py::dyn::bit_and(tmp_51, tmp_52);  SNK_KEEP(held43_5); SNK_CHECK(43);
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i = 0; i < 100; i++) {  SNK_GC();
         // L44: [bytes([i % 7, i % 5]) for i in range(100)]
         bytes tmp_53 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});

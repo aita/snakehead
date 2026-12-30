@@ -264,7 +264,7 @@ void snk_h_top()
             Any tmp_14 = py::box(Int(5));  SNK_KEEP(tmp_14);
             Any tmp_15 = Any();  SNK_KEEP(tmp_15);
             Any tmp_16 = py::box(str(""));  SNK_KEEP(tmp_16);
-            Any tmp_17 = py::box(list<Any>());  SNK_KEEP(tmp_17);
+            Any tmp_17 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_17);
             Any tmp_18 = py::dyn::run(py::dyn::Op(49), "range",
                     {py::box(Int(std::int64_t{10000000000}))});  SNK_KEEP(tmp_18); SNK_CHECK(43);
             {

@@ -437,7 +437,7 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                 } else {
                     // L272: stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in
                     //         chunks])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(chunks));  SNK_KEEP(comp);
                     for (str s : chunks) {  SNK_KEEP(s);
                         comp.append(s.replace("\\", "\\\\").replace("-", "\\-"));
                     }

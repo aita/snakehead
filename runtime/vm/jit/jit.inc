@@ -24,6 +24,7 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 static_assert(offsetof(TupleHead, n) == offsetof(VObj, nfields));
+static_assert(sizeof(BytesObject) == bytes_head && offsetof(BytesObject, size) == 8);
 static_assert(sizeof(StrObject) == 24);   // (its text follows: same_value, stencils.cpp)
 static_assert(UNBOUND == 4);   // (BOUND, stencils.cpp)
 static_assert(sizeof(Fn) == align8(sizeof(FnObj)) && offsetof(Fn, fn) == offsetof(FnObj, fn) && offsetof(Fn, self) == offsetof(FnObj, self_)

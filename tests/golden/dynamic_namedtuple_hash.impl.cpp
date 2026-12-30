@@ -279,9 +279,9 @@ void main()
     // L64: print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)),
     //         refused(Point(1, Key(-1))))
     str refused_1 = dynamic_namedtuple_hash::refused(
-            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(list<Any>())));
+            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(list<Any>::to_fill())));
             SNK_KEEP(refused_1); SNK_CHECK_GC(64);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(64);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(64);
     str refused_2 = dynamic_namedtuple_hash::refused(
             py::init_rooted(py::make<Point>(), tmp_11, py::box(Int(1))));
             SNK_KEEP(refused_2); SNK_CHECK_GC(64);
@@ -297,7 +297,7 @@ void main()
             py::init_rooted(py::make<Point>(), x_4, tmp_13));
             SNK_KEEP(refused_4); SNK_CHECK_GC(64);
     py::print(refused_1, refused_2, refused_3, refused_4);  SNK_CHECK_GC(64);
-    counts = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(counts); SNK_CHECK_GC(65);
+    counts = py::dyn::empty_dict();  SNK_KEEP(counts); SNK_CHECK(65);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

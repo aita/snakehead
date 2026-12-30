@@ -177,7 +177,7 @@ void snk_h_top()
                     (Any) tmp_2, (Any) call_1, (Any) t_2, (Any) tmp_4, (Any) call_2,
                     (py::dyn::Loop) loop_1, (Any) t_3, (Any) tmp_5, (Any) tmp_6, (Any) x_1,
                     (Any) tmp_7, (Any) held10, (Any) x_2, (Any) tmp_8, (Any) held10_2);
-    dynamic_lambda_defaults::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_lambda_defaults::log = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L6: t(1)
     Any t_1 = dynamic_lambda_defaults::t(py::box(Int(1)));  SNK_KEEP(t_1); SNK_CHECK_GC(6);
     dynamic_lambda_defaults::snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k = py::stored_global<Any>(t_1);

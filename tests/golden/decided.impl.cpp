@@ -373,7 +373,8 @@ void sorted_without_key()
             std::pair<bool, Int>{true, 1}};  SNK_KEEP(flags);
     flags.sort(false);  SNK_GC();
     // L103: print(flags, sorted([(b, n) for n, b in flags]))
-    list<std::pair<Int, bool>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, bool>> comp = list<std::pair<Int, bool>>::with_room(py::room_of(flags));
+            SNK_KEEP(comp);
     for (auto held : flags) {  SNK_KEEP(held); SNK_GC();
         auto& [n, b] = held;  SNK_POLL(103);
         comp.append(std::pair<Int, bool>{b, n});

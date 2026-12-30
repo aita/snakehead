@@ -630,7 +630,7 @@ void snk_h_top()
     py::print(tmp_3);  SNK_CHECK_GC(25);
 
     // L48: print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     {
         auto&& held = list<const py::Descriptor*>{&Chosen::descriptor, &Below::descriptor};

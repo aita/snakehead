@@ -369,7 +369,7 @@ void main()
             SNK_KEEP(held85_3); SNK_CHECK_GC(85);
     py::print_in_turn(held85, held85_2, held85_3);  SNK_CHECK_GC(85);
     // L86: print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto held = list<Any>{Any(), py::box(Int(1)), py::box(Int(3)), py::box(0.5), py::box(2.5),
                 py::box(

@@ -25,7 +25,7 @@ void V::init_(Any x)
 {
     SNK_DEF("__init__", 6, void);
 
-    list<Any> comp;  SNK_ROOTS(this, x, comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(this, x, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(py::box(py::to_str(Int(i))));  SNK_CHECK(7);
     }
@@ -286,7 +286,7 @@ void snk_h_top()
     Any held25_2 = py::dyn::run(py::dyn::Op(49), "max/key",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}),
             py::box(&V::descriptor)});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any v;  SNK_KEEP(v);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map", {py::box(&V::descriptor), py::box(str("ab"))});
             SNK_KEEP(tmp_7);

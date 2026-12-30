@@ -164,7 +164,7 @@ void parts()
     list<Int> xs{1};
     // L45: print([[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<list<Int>> part_display;
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, part_display, comp, (Int) y, (list<Int>) side_1, (list<Int>) comp_2,
                     (Int) y_2, (list<list<Int>>) comp_3, (Int) z, (list<Int>) part_display_2,
                     (list<Int>) comp_4, (list<Int>) side_2, (Int) elt, (list<Int>) comp_5,
@@ -180,12 +180,12 @@ void parts()
     part_display.extend(list<list<Int>>{comp});  SNK_DROP(comp); SNK_GC();
     list<Int> side_1 = list_starred::side(xs, 2);  SNK_KEEP(side_1); SNK_CHECK(45);
     part_display.extend(list<list<Int>>{side_1});  SNK_DROP(side_1); SNK_GC();
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int y_2 : xs) {  SNK_KEEP(y_2); SNK_GC_POLL(45);
         comp_2.append(y_2 + 1);
     }
     part_display.extend(list<list<Int>>{comp_2});  SNK_DROP(comp_2); SNK_GC();
-    list<list<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<list<Int>> comp_3 = list<list<Int>>::with_room(py::room_of(xs));  SNK_KEEP(comp_3);
     for (Int z : xs) {  SNK_KEEP(z); SNK_GC_POLL(45);
         comp_3.append(list<Int>{z});
     }
@@ -229,7 +229,7 @@ void parts()
     list<C*> cs{py::init_rooted(py::make<C>(), 5, 0)};  SNK_KEEP(cs); SNK_GC();
     // L51: items: list[A] = [A(1), *cs]
     list<A*> part_display_8{py::init_rooted(py::make<A>(), 1)};  SNK_KEEP(part_display_8); SNK_GC();
-    list<A*> comp_6;  SNK_KEEP(comp_6);
+    list<A*> comp_6 = list<A*>::with_room(py::room_of(cs));  SNK_KEEP(comp_6);
     for (C* elt_3 : cs) {  SNK_KEEP(elt_3); SNK_GC_POLL(51);
         comp_6.append(elt_3);
     }
@@ -237,14 +237,14 @@ void parts()
     list<A*> items = part_display_8;  SNK_KEEP(items); SNK_DROP(part_display_8);
     // L52: print(items, [A(3), *cs], [*cs, A(4)])
     list<A*> part_display_9{py::init_rooted(py::make<A>(), 3)};  SNK_KEEP(part_display_9); SNK_GC();
-    list<A*> comp_7;  SNK_KEEP(comp_7);
+    list<A*> comp_7 = list<A*>::with_room(py::room_of(cs));  SNK_KEEP(comp_7);
     for (C* elt_4 : cs) {  SNK_KEEP(elt_4); SNK_GC_POLL(52);
         comp_7.append(elt_4);
     }
     part_display_9.extend(comp_7);  SNK_DROP(comp_7); SNK_GC();
     list<A*> held52 = part_display_9;  SNK_KEEP(held52); SNK_DROP(part_display_9);
     list<A*> part_display_10;  SNK_KEEP(part_display_10);
-    list<A*> comp_8;  SNK_KEEP(comp_8);
+    list<A*> comp_8 = list<A*>::with_room(py::room_of(cs));  SNK_KEEP(comp_8);
     for (C* elt_5 : cs) {  SNK_KEEP(elt_5); SNK_GC_POLL(52);
         comp_8.append(elt_5);
     }
@@ -659,7 +659,7 @@ void main()
     part_display_11.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<Int> chain_1 = list_starred::chain(5);  SNK_KEEP(chain_1); SNK_CHECK(211);
     list<Int> part_display_12;  SNK_KEEP(part_display_12);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_7);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(211);
         comp_7.append(x + 1);
     }
@@ -680,7 +680,7 @@ void main()
     list<std::variant<A*, B*>> items = part_display_13;  SNK_KEEP(items); SNK_DROP(part_display_13);
     // L213: some: list[int | None] = [None, *xs]
     list<Optional<Int>> part_display_14{Optional<Int>{py::nothing}};  SNK_KEEP(part_display_14);
-    list<Optional<Int>> comp_8;  SNK_KEEP(comp_8);
+    list<Optional<Int>> comp_8 = list<Optional<Int>>::with_room(py::room_of(xs));  SNK_KEEP(comp_8);
     for (Int elt_6 : xs) {  SNK_KEEP(elt_6); SNK_GC_POLL(213);
         comp_8.append(Optional<Int>{py::some, elt_6});
     }

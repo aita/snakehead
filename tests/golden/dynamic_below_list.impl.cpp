@@ -229,7 +229,7 @@ void snk_h_top()
     bool held12_5 = py::dyn::is_in(py::box(Int(5)), dynamic_below_list::a);  SNK_CHECK_GC(12);
     Any held12_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_below_list::a});
             SNK_KEEP(held12_6); SNK_CHECK_GC(12);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_below_list::a);
             SNK_KEEP(loop_1); SNK_CHECK_GC(12);
@@ -370,7 +370,7 @@ void snk_h_top()
             py::print_in_turn(held17, v_1);  SNK_DROP(v_1); SNK_CHECK(17);
         }
     }
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_below_list::m, py::box(Int(0))});  SNK_CHECK_GC(18);
+    py::dyn::delitem(dynamic_below_list::m, py::box(Int(0)));  SNK_CHECK_GC(18);
     py::dyn::setitem(dynamic_below_list::m, py::box(Int(0)), py::box(Int(7)));  SNK_CHECK_GC(18);
     py::print(dynamic_below_list::m);  SNK_CHECK_GC(18);
     // L18: m += [1]; print(m, type(m).__name__)

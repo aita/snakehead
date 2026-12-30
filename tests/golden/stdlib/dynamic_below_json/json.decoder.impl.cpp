@@ -111,7 +111,8 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
         boolop_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
                 SNK_KEEP(boolop_2); SNK_CHECK(351);
     }
-    this->parse_int = py::stored<Any>(this, boolop_2);
+            SNK_DROP(boolop);
+    this->parse_int = py::stored<Any>(this, boolop_2);  SNK_DROP(boolop_2);
     // L352: self.parse_constant = parse_constant or _CONSTANTS.__getitem__
     Any boolop_3 = parse_constant;  SNK_KEEP(boolop_3);
     bool tmp_3 = py::dyn::truth(boolop_3);  SNK_CHECK(352);
@@ -121,13 +122,12 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
         boolop_3 = py::dyn::getattr(site_getitem_1, decoder::CONSTANTS_);
                 SNK_KEEP(boolop_3); SNK_CHECK(352);
     }
-    this->parse_constant = py::stored<Any>(this, boolop_3);
+    this->parse_constant = py::stored<Any>(this, boolop_3);  SNK_DROP(boolop_3);
     this->strict = py::stored<Any>(this, py::box(strict));
     this->object_pairs_hook = py::stored<Any>(this, object_pairs_hook);
     // L355: self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the
     //         keys)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(boolop, boolop_2, boolop_3); SNK_CHECK(355);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(355);
     this->memo = py::stored<Any>(this, tmp_4);
     // L357: self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant
     //         or object_pairs_hook)
@@ -540,7 +540,7 @@ Any JSONObject(Any decoder, Any s, Any end)
             : py::dyn::getattr(site_object_pairs_hook_1, decoder);
             SNK_KEEP(object_pairs_hook); SNK_CHECK(96);
     _ws = decoder::WHITESPACE_STR;  SNK_KEEP(_ws);
-    pairs = py::box(list<Any>());  SNK_KEEP(pairs); SNK_GC();
+    pairs = py::box(list<Any>::to_fill());  SNK_KEEP(pairs); SNK_GC();
     // L101: nextchar = s[end:end + 1]
     Any tmp_1 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
     nextchar = py::dyn::getslice(s, end, tmp_1, Any());  SNK_KEEP(nextchar); SNK_CHECK_GC(101);
@@ -601,8 +601,7 @@ Any JSONObject(Any decoder, Any s, Any end)
                 return py::box(std::pair<Any, Any>{result, tmp_9});
             }
                     SNK_GC();
-            pairs = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(pairs); SNK_CHECK_GC(112);
+            pairs = py::dyn::empty_dict();  SNK_KEEP(pairs); SNK_CHECK(112);
             if (!object_hook.is_none()) {
                 pairs = py::dyn::call(object_hook, {pairs});  SNK_KEEP(pairs); SNK_CHECK(114);
             }
@@ -846,7 +845,7 @@ Any JSONArray(Any decoder, Any s, Any end)
                     (str) tmp_9, (Int) tmp_10, (Any) tmp_11, (str) tmp_13, (Any) tmp_16,
                     (str) tmp_19, (Int) tmp_21, (str) tmp_27, (Any) tmp_30, (str) tmp_33,
                     (Int) tmp_34);
-    values = py::box(list<Any>());  SNK_KEEP(values); SNK_GC();
+    values = py::box(list<Any>::to_fill());  SNK_KEEP(values); SNK_GC();
     // L177: nextchar = s[end:end + 1]
     Any tmp_1 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
     nextchar = py::dyn::getslice(s, end, tmp_1, Any());
@@ -1041,12 +1040,12 @@ Any _number(Any s, Any idx)
         bool in_1 = false;
         if (!py::dyn::quick_contains(item_1, digits, in_1))
             break;
-        if (!in_1) {
-            value_2 = true;
+        if (in_1) {
+            value_2 = false;
             quick_2 = true;
             break;
         }
-        value_2 = false;
+        value_2 = true;
         quick_2 = true;
         break;
     }

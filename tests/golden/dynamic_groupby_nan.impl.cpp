@@ -46,7 +46,7 @@ Any groups(Any xs, Any key)
 {
     SNK_DEF("groups", 18, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item19_36;
     ::snk::_dyn_itertools::groupby* groupby_1 = py::make<::snk::_dyn_itertools::groupby>(xs, key);
             SNK_ROOTS(comp, item19_36, groupby_1, (py::shadow::ErasedWide) held, (list<Any>) comp_2,
@@ -55,7 +55,7 @@ Any groups(Any xs, Any key)
         auto held = py::dyn::as_pair(py::dyn::unpacked(item19_36, 2));  SNK_KEEP(held);
         auto& [k, g] = held;  SNK_CHECK(19);
         // L19: [(k, [x for x in g]) for k, g in itertools.groupby(xs, key)]
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(g);  SNK_KEEP(loop_1); SNK_CHECK(19);
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(19);
@@ -129,7 +129,7 @@ void snk_h_top()
             SNK_KEEP(held24_2); SNK_DROP(tmp_2, xs); SNK_CHECK(24);
     py::print_in_turn(held24, held24_2);  SNK_DROP(held24_2, held24); SNK_CHECK_GC(24);
     // L25: print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item25_13;  SNK_KEEP(item25_13);
     ::snk::_dyn_itertools::groupby* groupby_1 =
             py::make<::snk::_dyn_itertools::groupby>(
@@ -182,7 +182,9 @@ void snk_h_top()
     dynamic_groupby_nan::old = py::stored_global<list<std::pair<Int, Iterator<Int>*>>>(comp_2);
             SNK_DROP(comp_2);
     // L29: print([(k, list(g)) for k, g in old])
-    list<std::pair<Int, list<Int>>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, list<Int>>> comp_3 =
+            list<std::pair<Int, list<Int>>>::with_room(py::room_of(dynamic_groupby_nan::old));
+            SNK_KEEP(comp_3);
     {
         auto&& held_2 = dynamic_groupby_nan::old;  SNK_KEEP(held_2);
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();

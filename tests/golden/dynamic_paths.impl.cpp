@@ -8,6 +8,7 @@
 //         with __fspath__.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <type_traits>
 #include <variant>
@@ -41,8 +42,24 @@ SNK_SMALL str P::snk_u_ZuZufspath_Zu()
 // L4: def f(a, b):
 SNK_SMALL Any f(Any a, Any b)
 {
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(a, real_1))
+                break;
+            double real_2 = 0.0;
+            if (!py::dyn::quick_real(b, real_2))
+                break;
+            if (real_2 == 0.0)
+                break;
+            const double ratio_1 = real_1 / real_2;
+            return py::box(ratio_1);
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 4};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1);
     // L4: return a / b
     Any tmp_1 = py::dyn::truediv(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
     return tmp_1;

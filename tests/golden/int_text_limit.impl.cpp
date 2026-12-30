@@ -243,7 +243,7 @@ str joined(list<Int> xs)
     SNK_DEF("joined", 46, str);
 
     // L47: return ",".join([str(x) for x in xs])
-    list<str> comp;  SNK_ROOTS(xs, comp, (Int) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(47);
         str tmp_1 = py::to_str(x);  SNK_CHECK(47);
         comp.append(tmp_1);

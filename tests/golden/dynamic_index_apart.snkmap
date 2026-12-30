@@ -111,7 +111,7 @@ file dynamic_index_apart.impl.cpp dynamic_index_apart.py
 34 10 self.width = w
 35 11 self.height = h
 38 12 self.data = [0.0] * (w * h)
-42 13 self.names = {}
+43 13 self.names = {}
 f 31 45 9 __init__
 48 15 def __getitem__(self, at):
 90 16 x, y = at

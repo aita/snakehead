@@ -49,7 +49,7 @@ SNK_SMALL Any Num::operator+(Any o)
         while (true) {
             if (py::dyn::is_a<Num>(o)) {
                 const Any n_1 = this->n;
-                this->met = py::stored<Any>(this, o);
+                py::quick_store<Any>(this, this->met, o);
                 return py::box(py::quick_made<Num, &Num::n, &Num::met>(n_1, Any()));
             }
             break;
@@ -80,7 +80,7 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any o)
     if (py::quick_room(2) && !py::gc::step_wanted()) {
         while (true) {
             const Any n_1 = this->n;
-            this->met = py::stored<Any>(this, o);
+            py::quick_store<Any>(this, this->met, o);
             return py::quick_made<Num, &Num::n, &Num::met>(n_1, Any());
         }
     }
@@ -109,13 +109,13 @@ SNK_SMALL bool Num::eq_(Any o)
                 if (!py::dyn::quick_eq(n_1, n_2, is_1))
                     break;
                 if (is_1) {
-                    this->met = py::stored<Any>(this, o);
+                    py::quick_store<Any>(this, this->met, o);
                     return true;
                 }
-                this->met = py::stored<Any>(this, o);
+                py::quick_store<Any>(this, this->met, o);
                 return false;
             }
-            this->met = py::stored<Any>(this, o);
+            py::quick_store<Any>(this, this->met, o);
             return false;
         }
     }
@@ -164,10 +164,10 @@ SNK_SMALL Any Told::snk_u_ZuZuiadd_Zu(Any o)
             if (!py::dyn::quick_eq(o, py::box(Int(2)), is_1))
                 break;
             if (is_1) {
-                this->met = py::stored<Any>(this, o);
+                py::quick_store<Any>(this, this->met, o);
                 return py::box(1.5);
             }
-            this->met = py::stored<Any>(this, o);
+            py::quick_store<Any>(this, this->met, o);
             return py::box(this);
         }
     }
@@ -834,7 +834,7 @@ void operators()
     dynamic_flow_wider::show(tuple_of<Any>{tmp_15, tmp_16});
             SNK_DROP(tmp_15, tmp_16); SNK_CHECK(66);
     // L67: print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Num* num_5 = py::init(py::make<Num>(), py::box(Int(3)));  SNK_KEEP(num_5); SNK_CHECK_GC(67);
     Num* num_6 = py::init(py::make<Num>(), py::box(Int(1)));  SNK_KEEP(num_6); SNK_CHECK_GC(67);
     Num* num_7 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_7); SNK_CHECK_GC(67);
@@ -972,7 +972,8 @@ void generators()
     Any tmp_8 = py::dyn::iterator_of(py::box(py::init(py::make<Turns>())));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(143);
     Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {tmp_8});  SNK_KEEP(tmp_9); SNK_CHECK_GC(143);
-    Any tmp_10 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_10); SNK_CHECK_GC(143);
+    Any tmp_10 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(143);
     Any tmp_11 = py::dyn::run(py::dyn::Op(42), "", {tmp_10, Any()});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(143);
     dynamic_flow_wider::show(tuple_of<Any>{tmp_7, tmp_9, tmp_11});  SNK_CHECK(143);
@@ -1045,7 +1046,7 @@ void generators()
     Bag* unpacked152_4 = py::init(py::make<Bag>(),
             py::box(list<Any>{py::box(1.5), py::box(Int(2)), py::box(str("three"))}));
             SNK_KEEP(unpacked152_4); SNK_GC();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any elt_3;  SNK_KEEP(elt_3);
     // L152: Bag([1.5, 2, "three"])
     py::dyn::Loop loop_6 = py::dyn::loop(py::box(unpacked152_4));

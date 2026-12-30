@@ -181,15 +181,15 @@ void snk_h_top()
             SNK_KEEP(last_1); SNK_CHECK(26);
     py::print(walk_1, fill_1, dynamic_recursion_displays::union_text_(last_1));  SNK_CHECK_GC(26);
     // L32: print(mixed(3, []), mixed(2, [None]))
-    list<Any> mixed_1 = dynamic_recursion_displays::mixed(3, list<Any>());
-            SNK_KEEP(mixed_1); SNK_CHECK_GC(32);
+    list<Any> mixed_1 = dynamic_recursion_displays::mixed(3, list<Any>::to_fill());
+            SNK_KEEP(mixed_1); SNK_CHECK(32);
     Any held32 = py::box(mixed_1);  SNK_KEEP(held32); SNK_GC();
     list<Any> mixed_2 = dynamic_recursion_displays::mixed(2, list<Any>{Any()});
             SNK_KEEP(mixed_2); SNK_CHECK_GC(32);
     Any held32_2 = py::box(mixed_2);  SNK_KEEP(held32_2); SNK_GC();
     py::print_in_turn(held32, held32_2);  SNK_CHECK_GC(32);
     // L35: print(pairs(3, {}), pairs(1, {5: 5}))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(35);
     Any held35 = dynamic_recursion_displays::pairs(3, tmp_1);  SNK_KEEP(held35); SNK_CHECK(35);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(5)), py::box(Int(5))});
             SNK_KEEP(tmp_2); SNK_DROP(fill_1, last_1, mixed_1, mixed_2, held32_2, held32, tmp_1);

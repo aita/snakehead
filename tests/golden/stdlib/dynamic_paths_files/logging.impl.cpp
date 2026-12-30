@@ -491,7 +491,7 @@ void Logger::init_(str name, Any level)
     this->_snk_least = py::stored<Int>(this, tmp_1);
     this->parent = py::stored<Any>(this, Any());
     this->propagate = py::stored<Any>(this, py::box(true));
-    this->handlers = py::stored<list<Any>>(this, list<Any>());
+    this->handlers = py::stored<list<Any>>(this, list<Any>::to_fill());
     this->disabled = py::stored<Any>(this, py::box(false));
 }
 
@@ -1647,62 +1647,62 @@ void basicConfig(dict<str, Any> kwargs)
         bool quick_2 = false;
         while (!quick_2) {
             bool is_5 = false;
-            if (!py::dyn::quick_ne(key, py::box(str("force")), is_5))
+            if (!py::dyn::quick_eq(key, py::box(str("force")), is_5))
                 break;
             if (is_5) {
-                bool is_6 = false;
-                if (!py::dyn::quick_ne(key, py::box(str("level")), is_6))
-                    break;
-                if (is_6) {
-                    bool is_7 = false;
-                    if (!py::dyn::quick_ne(key, py::box(str("format")), is_7))
-                        break;
-                    if (is_7) {
-                        bool is_8 = false;
-                        if (!py::dyn::quick_ne(key, py::box(str("datefmt")), is_8))
-                            break;
-                        if (is_8) {
-                            bool is_9 = false;
-                            if (!py::dyn::quick_ne(key, py::box(str("style")), is_9))
-                                break;
-                            if (is_9) {
-                                bool is_10 = false;
-                                if (!py::dyn::quick_ne(key, py::box(str("stream")), is_10))
-                                    break;
-                                if (is_10) {
-                                    bool is_11 = false;
-                                    if (!py::dyn::quick_ne(key, py::box(str("handlers")), is_11))
-                                        break;
-                                    if (is_11) {
-                                        value_2 = true;
-                                        quick_2 = true;
-                                        break;
-                                    }
-                                    value_2 = false;
-                                    quick_2 = true;
-                                    break;
-                                }
-                                value_2 = false;
-                                quick_2 = true;
-                                break;
-                            }
-                            value_2 = false;
-                            quick_2 = true;
-                            break;
-                        }
-                        value_2 = false;
-                        quick_2 = true;
-                        break;
-                    }
-                    value_2 = false;
-                    quick_2 = true;
-                    break;
-                }
                 value_2 = false;
                 quick_2 = true;
                 break;
             }
-            value_2 = false;
+            bool is_6 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("level")), is_6))
+                break;
+            if (is_6) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            bool is_7 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("format")), is_7))
+                break;
+            if (is_7) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            bool is_8 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("datefmt")), is_8))
+                break;
+            if (is_8) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            bool is_9 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("style")), is_9))
+                break;
+            if (is_9) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            bool is_10 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("stream")), is_10))
+                break;
+            if (is_10) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            bool is_11 = false;
+            if (!py::dyn::quick_eq(key, py::box(str("handlers")), is_11))
+                break;
+            if (is_11) {
+                value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            value_2 = true;
             quick_2 = true;
             break;
         }
@@ -1816,7 +1816,7 @@ void basicConfig(dict<str, Any> kwargs)
                     Handler* const object_1 = py::dyn::as_a<Handler>(h);
                     if (!py::dyn::quick_plain(object_1))
                         break;
-                    object_1->formatter = py::stored<Any>(object_1, fmt);
+                    py::quick_store<Any>(object_1, object_1->formatter, fmt);
                     quick_3 = true;
                     break;
                 }
@@ -1824,7 +1824,7 @@ void basicConfig(dict<str, Any> kwargs)
                     StreamHandler* const object_2 = py::dyn::as_a<StreamHandler>(h);
                     if (!py::dyn::quick_plain(object_2))
                         break;
-                    object_2->formatter = py::stored<Any>(object_2, fmt);
+                    py::quick_store<Any>(object_2, object_2->formatter, fmt);
                     quick_3 = true;
                     break;
                 }
@@ -1832,7 +1832,7 @@ void basicConfig(dict<str, Any> kwargs)
                     NullHandler* const object_3 = py::dyn::as_a<NullHandler>(h);
                     if (!py::dyn::quick_plain(object_3))
                         break;
-                    object_3->formatter = py::stored<Any>(object_3, fmt);
+                    py::quick_store<Any>(object_3, object_3->formatter, fmt);
                     quick_3 = true;
                     break;
                 }

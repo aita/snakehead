@@ -159,7 +159,8 @@ void main()
                 // L45: print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
                 str at_1 = places_in_lists::at(xs, i);  SNK_KEEP(at_1); SNK_CHECK(45);
                 str put_1 = places_in_lists::put(xs.copy(), i);  SNK_KEEP(put_1); SNK_CHECK(45);
-                list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+                list<std::pair<Int, str>> comp =
+                        list<std::pair<Int, str>>::with_room(py::room_of(xs));  SNK_KEEP(comp);
                 for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
                     str value_1 = py::format("<", x, ">");  SNK_CHECK(45);
                     comp.append(std::pair<Int, str>{x, value_1});

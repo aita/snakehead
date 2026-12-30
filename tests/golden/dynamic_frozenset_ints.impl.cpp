@@ -50,7 +50,7 @@ Any some(Dice* d, Int n, Int top)
 {
     SNK_DEF("some", 15, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L16: [d.roll(top) for _ in range(n)]
     Int ZuZu16_11_from_1 = Int(0);
     Int ZuZu16_11_to_1 = n;

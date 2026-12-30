@@ -34,26 +34,26 @@ SNK_SMALL void K::init_(Any x)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            if (!x.is_none()) {
-                const py::Descriptor* type_1 = x.type();
-                if (type_1 == &N::descriptor) {
-                    N* const object_1 = py::dyn::as_a<N>(x);
-                    if (!py::dyn::quick_plain(object_1))
-                        break;
-                    const Any n_1 = object_1->n;
-                    bool is_1 = false;
-                    if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
-                        break;
-                    if (is_1) {
-                        this->x = py::stored<Any>(this, py::box(object_1));
-                        return;
-                    }
+            if (x.is_none()) {
+                py::quick_store<Any>(this, this->x, x);
+                return;
+            }
+            const py::Descriptor* type_1 = x.type();
+            if (type_1 == &N::descriptor) {
+                N* const object_1 = py::dyn::as_a<N>(x);
+                if (!py::dyn::quick_plain(object_1))
                     break;
+                const Any n_1 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
+                    break;
+                if (is_1) {
+                    py::quick_store<Any>(this, this->x, py::box(object_1));
+                    return;
                 }
                 break;
             }
-            this->x = py::stored<Any>(this, x);
-            return;
+            break;
         }
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 32};
@@ -201,9 +201,10 @@ SNK_SMALL void Bare::init_(Any x)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            if (!x.is_none())
-                break;
-            return;
+            if (x.is_none()) {
+                return;
+            }
+            break;
         }
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 83};

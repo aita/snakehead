@@ -959,7 +959,8 @@ void snk_h_top()
     py::print(dynamic_below_list_field::m);  SNK_CHECK_GC(63);
     py::dyn::callmethod(site_init_2, dynamic_below_list_field::m, {});  SNK_CHECK(64);
     // L65: print(m, m == [], bool(m))
-    bool tmp_32 = py::dyn::eq(dynamic_below_list_field::m, py::box(list<Any>()));  SNK_CHECK_GC(65);
+    bool tmp_32 = py::dyn::eq(dynamic_below_list_field::m, py::box(list<Any>::to_fill()));
+            SNK_CHECK_GC(65);
     bool tmp_33 = py::dyn::truth(dynamic_below_list_field::m);  SNK_CHECK(65);
     py::print(dynamic_below_list_field::m, tmp_32, tmp_33);  SNK_CHECK_GC(65);
     py::dyn::callmethod(site_init_3, dynamic_below_list_field::m, {dynamic_below_list_field::m});

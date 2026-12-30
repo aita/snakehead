@@ -208,7 +208,7 @@ Any Outer::make(Any xs)
     SNK_DEF("make", 80, Any);
 
     // L90: return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
 
     Any x;
             SNK_ROOTS(comp, x, (py::dyn::Loop) loop_1, (Any) tmp_1, (fn<Any(Any)>) tmp_2,
@@ -235,9 +235,9 @@ Any Outer::points()
     SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3),
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3)};
-            SNK_KEEP(held); SNK_GC();
+            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
+            3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
+            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
     p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
@@ -1121,7 +1121,7 @@ static const py::dyn::ClassTable snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_{
         [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(
         o)->dyn_attrs_; }, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>())
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>::to_fill())
         : py::dyn::to_list(a[1])); const auto a2_ =
         (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();

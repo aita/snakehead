@@ -71,7 +71,7 @@ Any K::shown()
     SNK_DEF("shown", 25, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item26_33;
             SNK_ROOTS(this, comp, item26_33, (Any) object_dict_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (str) tmp_2, (str) tmp_3);
@@ -110,7 +110,7 @@ Any pairs(Any o)
     Any out_ = py::dyn::unbound();
             SNK_ROOTS(o, out_, (Any) item37_8, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     Any item37_8;  SNK_KEEP(item37_8);
     // L37: for k, v in vars(o).items():
     //          out.append((k, v))

@@ -163,7 +163,7 @@ void snk_h_top()
                 // L25: print(a, repr(e), [x for x in e.args])
                 Any a_1 = dynamic_exception_args::a;  SNK_KEEP(a_1);
                 str held25 = py::exception_repr(e);  SNK_KEEP(held25); SNK_CHECK(25);
-                list<Any> comp;  SNK_KEEP(comp);
+                list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
                 Any tmp_4 = py::dyn::getattr(site_args_5, py::box(e));  SNK_CHECK(25);
                 py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK(25);

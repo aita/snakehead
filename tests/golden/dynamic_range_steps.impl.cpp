@@ -772,7 +772,7 @@ Any anything(Any a, Optional<Int> b, Any step)
     Any out_ = py::dyn::unbound();
             SNK_ROOTS(a, b, step, out_, (Any) i, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3,
                     (str) tmp_4, (str) tmp_5);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         Any i;  SNK_KEEP(i);
         // L81: for i in range(a, b, step):

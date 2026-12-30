@@ -35,7 +35,7 @@ Any parts(str s)
             SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
                     (Any) tmp_3, (Any) unpacked11_8, (std::pair<Any, Any>) items11_8, (Any) word,
                     (Any) rest);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     n = py::box(Int(1));  SNK_KEEP(n); SNK_GC();
     n = py::box(str("|"));  SNK_KEEP(n); SNK_GC();
     Any piece;  SNK_KEEP(piece);

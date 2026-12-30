@@ -58,7 +58,7 @@ void taken_at(Int n)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
-    list<Any> mine;
+    list<Any> mine = list<Any>::to_fill();
     // L14: for i in range(n):
     //          mine.append(ITEMS.pop((i * 37) % 100))
     //          while mine:
@@ -401,7 +401,7 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(67);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(68);
                 const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
@@ -448,7 +448,7 @@ void main()
             py::print(k, tmp_1, tmp_4);  SNK_CHECK(73);
         }
     }
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu74_14 = 0; ZuZu74_14 < 4; ) {  SNK_GC_POLL(74);
         const std::int64_t ZuZu74_14_end_1 = py::range_block_end(ZuZu74_14, 4, 1);
         for (; ZuZu74_14 < ZuZu74_14_end_1; ZuZu74_14++) {  SNK_GC();
@@ -480,7 +480,7 @@ void main()
             SNK_DROP(loop_4, t); SNK_CHECK_GC(77);
     // L79: print(len(EQUAL), [x for x in EQUAL if x != "other"])
     std::int64_t held79 = py::len(py::load_global(threads_dynamic_pop::EQUAL)).value();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     {
         auto held = py::load_global(threads_dynamic_pop::EQUAL);  SNK_KEEP(held);
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(79);
@@ -502,7 +502,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     const bool comp_own_1 = comp.unshared();
     for (std::int64_t i = 0; i < 600; i++) {  SNK_GC();
@@ -519,7 +519,7 @@ void snk_h_top()
     py::store_global(threads_dynamic_pop::ITEMS, py::stored_global<Any>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(9);
 
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
 
     for (std::int64_t i_2 = 0; i_2 < 1000; ) {  SNK_GC_POLL(47);
 

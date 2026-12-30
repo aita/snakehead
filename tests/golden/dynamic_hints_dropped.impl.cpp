@@ -168,7 +168,7 @@ Any grouped(list<Int> xs)
     Any out_ = py::dyn::unbound();
     Any more = py::dyn::unbound();
     Any ys = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, out_, more, ys, comp, (Int) x, (bytes) tmp_1, (Any) _dyn_ys_42_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_4, (Int) item_1);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
@@ -186,7 +186,7 @@ Any grouped(list<Int> xs)
         Int tmp_2 = py::dyn::len(out_);  SNK_CHECK(40);
         if (!(tmp_2 > 2))
             break;  SNK_POLL(40);
-        more = py::box(list<Any>());  SNK_KEEP(more);
+        more = py::box(list<Any>::to_fill());  SNK_KEEP(more);
         Any _dyn_ys_42_8;  SNK_KEEP(_dyn_ys_42_8);
         // L42: for ys in out[1:]:
         //          more.append(ys + [xs[0]])
@@ -254,7 +254,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
     dynamic_hints_dropped::r = py::stored_global<Row*>(
             py::init_rooted(py::make<Row>(), "a", tmp_2,
-            py::box(list<Any>{py::box(str("x")), Any()}), list<Any>()));  SNK_GC();
+            py::box(list<Any>{py::box(str("x")), Any()}), list<Any>::to_fill()));  SNK_GC();
     dynamic_hints_dropped::r->notes.append(py::box(Int(1)));  SNK_CHECK_GC(51);
     // L52: print(r, r == Row("a", range(2), ["x", None], [1]))
     Any snk_u_1 = py::box(dynamic_hints_dropped::r);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -413,7 +413,7 @@ static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
         snk_dyn_Row_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<Any>>(list<Any>())
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<Any>>(list<Any>::to_fill())
         : py::dyn::to_list(a[3])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Row>(), a0_, a[1], a[2], a3_))); }, "Row.__init__", 131,

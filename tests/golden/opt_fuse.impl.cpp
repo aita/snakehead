@@ -297,17 +297,17 @@ void ints(list<Int> xs)
     py::print(len_of_comp, len_of_comp_2, len_of_comp_3);  SNK_CHECK_GC(26);
     // L27: print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True),
     //         sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(27);
         comp.append(py::own::mod<1>(x_8 * 7, Int(5)));
     }
     comp.sort(false);  SNK_GC();
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int x_9 : xs) {  SNK_KEEP(x_9); SNK_GC_POLL(27);
         comp_2.append(x_9 % 3);
     }
     comp_2.sort(true);  SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_3);
     for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(27);
         comp_3.append(x_10);
     }
@@ -841,7 +841,7 @@ void strs(list<str> xs)
     if (!seen_of_comp_2) {
         max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(59);
     }
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (str x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(59);
         comp.append(x_3.upper());
     }
@@ -1162,7 +1162,7 @@ void empty(list<Int> xs)
     for (Int x_5 : xs) {  SNK_POLL(102);
         len_of_comp += 1;
     }
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(102);
         comp.append(x_6);
     }
@@ -1257,7 +1257,7 @@ void nested(list<Row*> rows)
         Int widest_1 = r_4->widest();  SNK_CHECK(119);
         comp_2.set(len_of_comp, widest_1);
     }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(rows));  SNK_KEEP(comp_3);
     for (Row* r_5 : rows) {  SNK_KEEP(r_5); SNK_GC_POLL(119);
         Int total_1 = r_5->total();  SNK_CHECK(119);
         comp_3.append(total_1);
@@ -1388,19 +1388,19 @@ void named(list<Int> xs)
     list<Int> kept3 = py::unset<list<Int>>();  SNK_KEEP(kept3);
     // L155: print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2,
     //         sum(kept3 := [x for x in xs]), kept3)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(155);
         comp.append(x_5 + 1);
     }
     kept = comp;  SNK_KEEP(kept); SNK_DROP(comp);
     Int snk_u = py::len(kept);  SNK_KEEP(snk_u);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(155);
         comp_2.append(-x_6);
     }
     kept2 = comp_2;  SNK_KEEP(kept2); SNK_DROP(comp_2);
     list<Int> snk_u_1 = py::sorted(kept2, false);  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_3);
     for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(155);
         comp_3.append(x_7);
     }

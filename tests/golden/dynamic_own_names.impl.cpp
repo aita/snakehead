@@ -241,10 +241,10 @@ Any m(Any v)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 11, Any);
 
     // L11: {}["a"]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::str("a")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     return tmp_2;
@@ -308,7 +308,7 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, e) {
         py::print("|", py::text_of_exception(e));  SNK_CHECK_GC(22);
     } SNK_END_TRY
-    dynamic_own_names::log = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_own_names::log = py::stored_global<list<Any>>(list<Any>::to_fill());
     dynamic_own_names::snk_h_set_log = true;
     // L27: print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
     tuple_of<Any> _dyn_args = tuple_of<Any>{py::box(py::make<T>()), py::box(py::make<T>())};

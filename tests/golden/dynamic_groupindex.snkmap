@@ -1590,21 +1590,21 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 1582 673 return code
 1590 676 def _hex_code(code: list[int]) -> str:
 1593 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1602 819 def _count(n: int) -> str:
-1607 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1622 823 def dis(code: list[int]) -> None:
-1627 824 _Dis(code).dis(0, len(code))
-1631 23 from ._casefix import EXTRA_CASES
-g 1699
-1700 23 from ._casefix import EXTRA_CASES
-g 1738
-1739 23 from ._casefix import EXTRA_CASES
-g 1743
-1744 23 from ._casefix import EXTRA_CASES
-g 1749
-1750 23 from ._casefix import EXTRA_CASES
-g 1753
-1754 23 from ._casefix import EXTRA_CASES
+1603 819 def _count(n: int) -> str:
+1608 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1623 823 def dis(code: list[int]) -> None:
+1628 824 _Dis(code).dis(0, len(code))
+1632 23 from ._casefix import EXTRA_CASES
+g 1700
+1701 23 from ._casefix import EXTRA_CASES
+g 1739
+1740 23 from ._casefix import EXTRA_CASES
+g 1744
+1745 23 from ._casefix import EXTRA_CASES
+g 1750
+1751 23 from ._casefix import EXTRA_CASES
+g 1754
+1755 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 125 176 class _Node:
 153 337 class _Linker:
@@ -3070,20 +3070,18 @@ g 3654
 3655 1892 return False
 g 3724
 3725 1892 return False
-g 3731
-3732 1892 return False
-g 3768
-3769 1892 return False
-g 3825
-3826 1892 return False
+g 3765
+3766 1892 return False
+g 3822
+3823 1892 return False
+g 3894
+3895 1892 return False
 g 3897
 3898 1892 return False
 g 3900
 3901 1892 return False
 g 3903
 3904 1892 return False
-g 3906
-3907 1892 return False
 file re.cppm ../../stdlib/re/__init__.py
 198 204 class _Template[AnyStr: (str, bytes)]:
 212 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
@@ -3622,7 +3620,7 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 496 156 return tuple(out)
 501 158 def groupdict(self, default=None):
 506 159 """Return a dictionary containing all the named subgroups of the match, keyed by the subgroup name.
-511 163 out = {}
+509 163 out = {}
 516 164 for name in self.re.groupindex:
 520 165 part = self._snk_one(name)
 521 166 out[name] = default if part is None else part
@@ -3899,41 +3897,41 @@ f 29 51 7 attempt
 54 12 def store(): g['other'] = 0
 f 55 60 12 store
 63 13 def drop(): del g['a']
-f 64 69 13 drop
-72 17 def f(**k): return k
-f 73 78 17 f
-80 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-f 81 88 14 <lambda>
-f 91 99 14 <lambda>
-f 102 110 14 <lambda>
-f 113 120 14 <lambda>
-123 3 import re
-158 0 
-160 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
-164 5 g = p.groupindex
-168 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
-187 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 192
-193 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 200
-201 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 206
-207 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 212
-213 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 218
-219 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 224
-225 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-231 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
-271 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
-299 18 print(f(**g))
-g 305
-306 18 print(f(**g))
-315 19 c = g.copy(); c['new'] = 1
-323 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
-344 21 print({'a': 1, 'b': 2} == g)
-351 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
-357 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
-f 124 386 1 <module>
-390 3 import re
+f 64 68 13 drop
+71 17 def f(**k): return k
+f 72 77 17 f
+79 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+f 80 87 14 <lambda>
+f 90 98 14 <lambda>
+f 101 109 14 <lambda>
+f 112 119 14 <lambda>
+122 3 import re
+157 0 
+159 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
+163 5 g = p.groupindex
+167 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
+186 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 191
+192 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 199
+200 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 205
+206 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 211
+212 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 217
+218 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 223
+224 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+230 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
+270 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
+298 18 print(f(**g))
+g 304
+305 18 print(f(**g))
+314 19 c = g.copy(); c['new'] = 1
+322 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
+343 21 print({'a': 1, 'b': 2} == g)
+350 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
+356 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
+f 123 385 1 <module>
+389 3 import re

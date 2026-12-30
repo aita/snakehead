@@ -138,7 +138,7 @@ list<Any> parts(Int n)
 {
     SNK_DEF("parts", 36, list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     // L38: for i in range(n):
     //          out.append((str(i), b"x" * i))
     Int i_from_1 = Int(0);

@@ -85,7 +85,7 @@ Any Tokens_::next()
         if (!py::quick_index(n_1, size_4, at_4))
             break;
         const Any item_1 = py::dyn::quick_part(tokens_3, at_4);
-        this->at = py::stored<Any>(this, sum_1);
+        py::quick_store<Any>(this, this->at, sum_1);
         return item_1;
     }
     SNK_LIB_FRAME(Any);
@@ -1334,7 +1334,7 @@ bool select_parent::snk_h_step(Any& out)
         get_parent_map_1 = ElementPath::get_parent_map(context);  SNK_LEAVE_PASS();
         parent_map = get_parent_map_1;
         // L185: result_map = {}
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::empty_dict();  SNK_LEAVE_PASS();
         result_map = tmp_1;
         // L186: for elem in result:
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {result}));  SNK_LEAVE_PASS();
@@ -2331,8 +2331,7 @@ Any get_parent_map(Any context)
             ? py::dyn::as_a<SelectorContext_>(context)->parent_map
             : py::dyn::getattr(site_parent_map_1, context);  SNK_KEEP(parent_map); SNK_CHECK(110);
     if (parent_map.is_none()) {
-        Any chained112_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(chained112_8); SNK_CHECK(112);
+        Any chained112_8 = py::dyn::empty_dict();  SNK_KEEP(chained112_8); SNK_CHECK(112);
         static_cast<void>(py::dyn::is_exactly<SelectorContext_>(context)
                 ? static_cast<void>(py::dyn::as_a<SelectorContext_>(context)->parent_map =
                 py::stored<Any>(py::dyn::as_a<SelectorContext_>(context), chained112_8))
@@ -3245,7 +3244,7 @@ Any compiled(Any path, Any namespaces)
             {py::dyn::from_generator(py::make<ElementPath::xpath_tokenizer>(path, namespaces))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(391);
     tokens = py::box(py::init(py::make<Tokens_>(), tmp_3));  SNK_KEEP(tokens); SNK_DROP(tmp_3);
-    steps = py::box(list<Any>());  SNK_KEEP(steps);
+    steps = py::box(list<Any>::to_fill());  SNK_KEEP(steps);
     token = py::dyn::is_exactly_plainly<Tokens_>(tokens) ? py::dyn::as_a<Tokens_>(tokens)->next()
             : py::dyn::callmethod(site_next_1, tokens, {});  SNK_KEEP(token); SNK_CHECK(393);
     if (token.is_none()) {
@@ -3266,23 +3265,23 @@ Any compiled(Any path, Any namespaces)
         bool value_2;
         bool quick_2 = false;
         while (!quick_2) {
-            if (!token.is_none()) {
-                std::int64_t size_1 = 0;
-                if (!py::dyn::quick_length(token, size_1))
-                    break;
-                std::int64_t at_1 = 0;
-                if (!py::quick_index(0, size_1, at_1))
-                    break;
-                const Any item_1 = py::dyn::quick_part(token, at_1);
-                bool is_1 = false;
-                if (!py::dyn::quick_eq(item_1, py::box(str("/")), is_1))
-                    break;
-                if (is_1) {
-                    value_2 = true;
-                    quick_2 = true;
-                    break;
-                }
+            if (token.is_none()) {
                 value_2 = false;
+                quick_2 = true;
+                break;
+            }
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(token, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(token, at_1);
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(item_1, py::box(str("/")), is_1))
+                break;
+            if (is_1) {
+                value_2 = true;
                 quick_2 = true;
                 break;
             }
@@ -3365,7 +3364,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
         steps = ElementPath::compiled(path, namespaces);  SNK_KEEP(steps); SNK_CHECK(430);
         if (steps.is_none()) {
             // L432: return iter([])
-            Any tmp_8 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_CHECK(432);
+            Any tmp_8 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));  SNK_CHECK(432);
             return tmp_8;
         }
         py::dyn::setitem(ElementPath::_cache, cache_key, steps);  SNK_CHECK(433);
@@ -3459,7 +3458,7 @@ Any findtext(Any elem, Any path, Any default_, Any namespaces)
 // ../../stdlib/xml/etree/ElementPath.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1);
+    SNK_LIB_FRAME(void);
 
     ::snk::re::snk_h_init();
     ElementPath::_cache = py::stored_global<Any>(py::dyn::unbound());
@@ -3480,12 +3479,12 @@ void snk_h_top()
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "('[^']*'|\\\"[^\\\"]*\\\"|::|//?|\\.\\.|\\(\\)|!=|[/.*:\\[\\]\\(\\)@=])|((?:\\{[^}]+\\})?[^/\\[\\]\\(\\)@!=\\s]+)|\\s+"},
-            0);  SNK_KEEP(compile_1); SNK_CHECK(72);
+            0);  SNK_CHECK(72);
     ElementPath::xpath_tokenizer_re = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
             SNK_CHECK(72);
 
     // L405: _cache = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(405);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(405);
     ElementPath::_cache = py::stored_global<Any>(tmp_1);  SNK_CHECK(405);
 }
 

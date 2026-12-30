@@ -239,7 +239,7 @@ void main()
             (Int) snk_u_1, (str) tmp_1);
 
     Node* o = py::init_rooted(py::make<Node>(), py::box(Int(0)));  SNK_KEEP(o); SNK_CHECK_GC(53);
-    list<Any> bad;  SNK_KEEP(bad);
+    list<Any> bad = list<Any>::to_fill();  SNK_KEEP(bad);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);

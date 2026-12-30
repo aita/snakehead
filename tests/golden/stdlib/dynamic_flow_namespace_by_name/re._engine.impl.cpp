@@ -3741,14 +3741,11 @@ static const py::dyn::Method snk_dyn_Program_methods_[] = {
         const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
         if (py::raised()) return Any(); static_cast<Program*>(o)->init_(a0_, a1_, a2_);
         return Any(); }},
-    {"_look_ahead", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Program*>(o)->_look_ahead(); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Program_init_[] =
         {{"code", 0, false}, {"groups", 0, false}, {"istext", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Program_{&Program::descriptor, snk_dyn_Program_fields_, 16,
-        snk_dyn_Program_methods_, 2, nullptr, 0, nullptr, snk_dyn_Program_init_, 3,
+        snk_dyn_Program_methods_, 1, nullptr, 0, nullptr, snk_dyn_Program_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });

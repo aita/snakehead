@@ -388,7 +388,7 @@ Any run(Any cases)
     Any count = py::dyn::unbound();
             SNK_ROOTS(cases, out_, case_, obj, count, (Any) _dyn_case_21_4, (py::dyn::Loop) loop_1,
                     (Any) _dyn_global_1, (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_case_21_4;  SNK_KEEP(_dyn_case_21_4);
     // L21: for case in cases:
     //          obj, count = globals()[case]
@@ -456,14 +456,14 @@ void snk_h_top()
     dynamic_globals_read::snk_h_set_later = false;
     dynamic_globals_read::name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::snk_h_set_name = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held34, (Any) tmp_3, (Any) held34_2,
-                    (Any) ask_1, (Any) held35, (Any) ask_2, (Any) held35_2, (Any) held35_3,
-                    (Any) held35_4, (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
+
+    // L6: EMPTY = ({}, 20)
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(6);
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) held34, (Any) tmp_3, (Any) held34_2, (Any) ask_1,
+                    (Any) held35, (Any) ask_2, (Any) held35_2, (Any) held35_3, (Any) held35_4,
+                    (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_name_38_0_item_1, (Any) name_1,
                     (Any) _dyn_global_1, (Any) name_2, (Any) ask_3);
-    // L6: EMPTY = ({}, 20)
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     dynamic_globals_read::EMPTY = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{tmp_1, py::box(Int(20))}));  SNK_GC();
     // L7: SMALL = ({"a": 1}, 10)

@@ -35,10 +35,10 @@ using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::dict, py::s
 // L27: def __init__(self):
 SNK_SMALL void DictBase::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     // L28: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(28);
     this->_snk_d = py::stored<Any>(this, tmp_1);
 }
 
@@ -163,9 +163,9 @@ void DictBase::snk_u_ZuZusetitem_Zu(Any key, Any value)
 // L54: def __delitem__(self, key):
 void DictBase::snk_u_ZuZudelitem_Zu(Any key)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    py::dyn::run(py::dyn::Op(46), "", {this->_snk_d, key});  SNK_CHECK(55);
+    py::dyn::delitem(this->_snk_d, key);  SNK_CHECK(55);
 }
 
 // L57: def __eq__(self, other):

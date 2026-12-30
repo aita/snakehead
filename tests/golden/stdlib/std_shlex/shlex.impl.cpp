@@ -216,11 +216,11 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     this->escape = py::stored<str>(this, "\\");
     this->escapedquotes = py::stored<str>(this, "\"");
     this->state_ = py::stored<Any>(this, py::box(str(" ")));
-    this->pushback = py::stored<Any>(this, py::box(list<Any>()));
+    this->pushback = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->lineno = 1;
     this->debug = 0;
     this->token = py::stored<Any>(this, py::box(str("")));
-    this->filestack = py::stored<Any>(this, py::box(list<Any>()));
+    this->filestack = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->source = py::stored<Any>(this, Any());
     // L97: if not punctuation_chars:
     //          punctuation_chars = ''
@@ -249,7 +249,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     bool tmp_4 = py::dyn::truth(punctuation_chars);  SNK_CHECK(102);
     if (tmp_4) {
         py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>())});
+                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>::to_fill())});
                 SNK_CHECK(104);
         this->wordchars = py::stored<str>(this, this->wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))

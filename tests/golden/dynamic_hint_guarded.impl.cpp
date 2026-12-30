@@ -126,7 +126,7 @@ Any tests(Any v)
                     (Int) tmp_40, (Any) tmp_41, (Any) value_1, (Int) tmp_43, (Any) tmp_44,
                     (Any) boolop, (Int) tmp_47, (Any) tmp_48, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Any) x, (Int) tmp_50);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L17: if type(v) is int:
     //          out.append(f(v))
     bool tmp_1 =
@@ -296,7 +296,7 @@ Any tests(Any v)
     py::dyn::callmethod(site_append_26, tmp_44, {boolop});  SNK_CHECK(41);
     // L42: out.extend([f(x) for x in [v] if type(x) is int])
     Any tmp_48 = py::dyn::method_there(site_extend_1, out_);  SNK_KEEP(tmp_48); SNK_CHECK(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{v};  SNK_KEEP(held);
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);

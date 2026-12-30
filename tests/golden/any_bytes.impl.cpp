@@ -160,7 +160,7 @@ void main()
             SNK_DROP(item_6, item_7, item_8, item_9, tmp_1, tmp_2, tmp_3, v); SNK_DROP(value_1, w);
             SNK_GC();
     // L48: print(x is None, [y is None for y in r], len(row(3)))
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(r));  SNK_KEEP(comp);
     for (Any y : r) {  SNK_KEEP(y); SNK_GC_POLL(48);
         comp.append(y.is_none());
     }
@@ -203,7 +203,7 @@ void more(Int n)
             SNK_KEEP(d); SNK_DROP(n); SNK_GC();
     // L75: print(a, b, len(c), [len(x) for x in d], a[2] == 5)
     Int snk_u = py::len(c);  SNK_KEEP(snk_u); SNK_DROP(c);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(d));  SNK_KEEP(comp);
     for (tuple_of<Any> x_2 : d) {  SNK_KEEP(x_2); SNK_GC_POLL(75);
         comp.append(py::len(x_2));
     }

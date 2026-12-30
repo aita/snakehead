@@ -491,7 +491,7 @@ void main()
             SNK_KEEP(tmp_50); SNK_CHECK_GC(74);
     Any held74_3 = py::dyn::getitem(tmp_50, py::box(zero));  SNK_KEEP(held74_3); SNK_CHECK_GC(74);
     py::print_in_turn(held74, held74_2, held74_3);  SNK_CHECK_GC(74);
-    seen = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(seen); SNK_CHECK_GC(75);
+    seen = py::dyn::empty_dict();  SNK_KEEP(seen); SNK_CHECK(75);
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(76);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -510,7 +510,7 @@ void main()
     }
     // L79: print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
     Int held79 = py::dyn::len(seen);  SNK_KEEP(held79); SNK_CHECK(79);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item79_51;  SNK_KEEP(item79_51);
     Any tmp_53 = py::dyn::callmethod(site_items_1, seen, {});  SNK_KEEP(tmp_53); SNK_CHECK(79);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);

@@ -330,7 +330,7 @@ void snk_h_top()
     Any held10_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_3});
             SNK_KEEP(held10_2); SNK_CHECK_GC(10);
     py::print_in_turn(held10, held10_2);  SNK_CHECK_GC(10);
-    dynamic_starred_lambdas::fs = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_starred_lambdas::fs = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     for (std::int64_t _dyn_i_12_0_i_1 = 0; _dyn_i_12_0_i_1 < 3; _dyn_i_12_0_i_1++) {  SNK_GC();
         dynamic_starred_lambdas::_dyn_i_12_0 = _dyn_i_12_0_i_1;
         dynamic_starred_lambdas::snk_h_set_Zudyn_i_12_0 = true;
@@ -354,7 +354,7 @@ void snk_h_top()
         py::dyn::callmethod(site_append_1, dynamic_starred_lambdas::fs, {tmp_4});  SNK_CHECK(12);
     }
     // L13: print([q(0) for q in fs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any q;  SNK_KEEP(q);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_starred_lambdas::fs);
             SNK_KEEP(loop_1); SNK_CHECK_GC(13);

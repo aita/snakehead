@@ -173,7 +173,7 @@ Any reads(Any c, Any o)
                     (list<Any>) out_, (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     Any g = py::dyn::getattr(site_m_1, c);  SNK_KEEP(g); SNK_CHECK_GC(52);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"m", "__len__", "s", "zz", "v"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(53);
@@ -382,7 +382,7 @@ void snk_h_top()
             SNK_DROP(tmp_10, tmp_11);
     dynamic_class_functions::snk_h_set_table = true;
     // L72: print([f(C(7)) for f in table.values()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     dict<str, Any> table_1 = dynamic_class_functions::table;  SNK_KEEP(table_1);
     {
         auto&& held_2 = table_1.values();  SNK_KEEP(held_2); SNK_GC();

@@ -109,7 +109,7 @@ SNK_SMALL str Tool::run_hook()
                 return str("base");
             }
             if (type_1 == &Sub::descriptor) {
-                static_cast<Sub*>(this)->n = py::stored<Any>(static_cast<Sub*>(this), Any());
+                py::quick_store<Any>(static_cast<Sub*>(this), static_cast<Sub*>(this)->n, Any());
                 return str("sub");
             }
             break;

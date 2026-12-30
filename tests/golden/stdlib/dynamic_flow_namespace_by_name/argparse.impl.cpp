@@ -92,8 +92,8 @@ str AttributeHolder_::repr_()
                     (py::shadow::ErasedWide) held, (Any) tmp_5, (str) tmp_6, (str) tmp_7,
                     (Any) tmp_9, (Any) snk_u, (str) tmp_12, (Any) _join_1, (str) tmp_13);
     type_name = py::box(py::type_attr_name(py::type_of(this)));  SNK_KEEP(type_name);
-    arg_strings = py::box(list<Any>());  SNK_KEEP(arg_strings);
-    star_args = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(star_args); SNK_CHECK(121);
+    arg_strings = py::box(list<Any>::to_fill());  SNK_KEEP(arg_strings);
+    star_args = py::dyn::empty_dict();  SNK_KEEP(star_args); SNK_CHECK(121);
     Any _dyn_arg_122_8;  SNK_KEEP(_dyn_arg_122_8);
     // L122: for arg in self._get_args():
     //           arg_strings.append(repr(arg))
@@ -180,7 +180,7 @@ Any AttributeHolder_::_get_kwargs()
 // L136: def _get_args(self):
 SNK_SMALL Any AttributeHolder_::_get_args()
 {
-    return py::box(list<Any>());
+    return py::box(list<Any>::to_fill());
 }
 
 }  // namespace snk::argparse
@@ -196,7 +196,7 @@ Any RawDescriptionHelpFormatter::_fill_text(Any text, Any width, Any indent)
 
     // L713: return _join('', [indent + line for line in text.splitlines(keepends=True)])
     Any separator = py::box(str(""));  SNK_KEEP(separator);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any line;  SNK_KEEP(line);
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "splitlines/keepends", {text, py::box(true)});
             SNK_CHECK(713);
@@ -316,7 +316,7 @@ Any Action::_get_kwargs()
             py::box(str("type")), py::box(str("choices")), py::box(str("required")),
             py::box(str("help")), py::box(str("metavar")), py::box(str("deprecated"))});
             SNK_KEEP(names);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any name;  SNK_KEEP(name);
     // L911: [(name, getattr(self, name)) for name in names]
     py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(911);
@@ -380,7 +380,7 @@ void BooleanOptionalAction::init_(Any option_strings, Any dest, Any default_, An
                     deprecated, _option_strings, option_string, (Any) _dyn_option_string_930_8,
                     (py::dyn::Loop) loop_1, (str) tmp_5, (Any) snk_u);
 
-    _option_strings = py::box(list<Any>());  SNK_KEEP(_option_strings);
+    _option_strings = py::box(list<Any>::to_fill());  SNK_KEEP(_option_strings);
     Any _dyn_option_string_930_8;  SNK_KEEP(_dyn_option_string_930_8);
     // L930: for option_string in option_strings:
     //           _option_strings.append(option_string)
@@ -489,17 +489,17 @@ SNK_SMALL void StoreConstAction_::init_(Any option_strings, Any dest, Any const_
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, const_);
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, const_);
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, required);
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     Action::init_(option_strings, dest, py::box(Int(0)), const_, default_, Any(), Any(), required,
@@ -523,17 +523,17 @@ SNK_SMALL void StoreTrueAction_::init_(Any option_strings, Any dest, Any default
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, py::box(true));
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, py::box(true));
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, required);
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     StoreConstAction_::init_(option_strings, dest, py::box(true), default_, required, help, Any(),
@@ -547,17 +547,17 @@ SNK_SMALL void StoreFalseAction_::init_(Any option_strings, Any dest, Any defaul
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, py::box(false));
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, py::box(false));
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, required);
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     StoreConstAction_::init_(option_strings, dest, py::box(false), default_, required, help, Any(),
@@ -571,17 +571,17 @@ SNK_SMALL void AppendConstAction_::init_(Any option_strings, Any dest, Any const
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, const_);
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, metavar);
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, const_);
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, required);
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, metavar);
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     Action::init_(option_strings, dest, py::box(Int(0)), const_, default_, Any(), Any(), required,
@@ -615,17 +615,17 @@ SNK_SMALL void CountAction_::init_(Any option_strings, Any dest, Any default_, A
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, Any());
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, Any());
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, required);
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     Action::init_(option_strings, dest, py::box(Int(0)), Any(), default_, Any(), Any(), required,
@@ -674,8 +674,8 @@ void ChoicesPseudoAction_::init_(Any name, Any aliases, Any help)
         metavar = py::dyn::iadd(metavar, tmp_2);  SNK_KEEP(metavar); SNK_CHECK(1207);
     }
             SNK_DROP(chained1205_8);
-    Action::init_(py::box(list<Any>()), dest, Any(), Any(), Any(), Any(), Any(), py::box(false),
-            help, metavar, py::box(false));
+    Action::init_(py::box(list<Any>::to_fill()), dest, Any(), Any(), Any(), Any(), Any(),
+            py::box(false), help, metavar, py::box(false));
 }
 
 }  // namespace snk::argparse
@@ -871,7 +871,7 @@ str FileType::repr_()
     //                             ['%s=%r' % (kw, arg) for kw, arg in kwargs
     //                              if arg is not None])
     Any separator = py::box(str(", "));  SNK_KEEP(separator);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any arg;  SNK_KEEP(arg);
     py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK(1374);
     while (loop_1.next(arg)) {  SNK_KEEP(arg);
@@ -882,7 +882,7 @@ str FileType::repr_()
         }
     }
             SNK_KEEP(arg); SNK_CHECK(1374);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any item1375_54;  SNK_KEEP(item1375_54);
     py::dyn::Loop loop_2 = py::dyn::loop(kwargs);  SNK_KEEP(loop_2); SNK_CHECK(1375);
     while (loop_2.next(item1375_54)) {  SNK_KEEP(item1375_54);
@@ -1020,7 +1020,7 @@ void ArgumentGroup_::init_(Any container, Any title, Any description, dict<str, 
     Any kinds = py::box(str("nnnn"));  SNK_KEEP(kinds);
     Any given = py::box(str("0000"));  SNK_KEEP(given);
     Any defaults = py::box(list<Any>{Any(), Any(), Any(), Any()});  SNK_KEEP(defaults);
-    Any args = py::box(list<Any>());  SNK_KEEP(args);
+    Any args = py::box(list<Any>::to_fill());  SNK_KEEP(args);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("description")), description});  SNK_KEEP(tmp_4); SNK_CHECK(1745);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict*1", {kwargs});
@@ -1047,7 +1047,8 @@ void ArgumentGroup_::init_(Any container, Any title, Any description, dict<str, 
     py::set_field(this, &ArgumentGroup_::title, &ArgumentGroup_::fields_set_, 0,
             &ArgumentGroup_::fields_order_, 12) = py::stored<Any>(this, title);
     py::set_field(this, &ArgumentGroup_::_group_actions, &ArgumentGroup_::fields_set_, 1,
-            &ArgumentGroup_::fields_order_, 13) = py::stored<Any>(this, py::box(list<Any>()));
+            &ArgumentGroup_::fields_order_, 13) =
+            py::stored<Any>(this, py::box(list<Any>::to_fill()));
 
     // L1752: self._registries = container._registries
     Any tmp_10 = py::dyn::is_a<ActionsContainer_>(container)
@@ -1326,7 +1327,7 @@ void Section_::init_(Any formatter, Any parent, Any heading)
     this->parent = py::stored<Any>(this, parent);
     this->heading = py::stored<Any>(this, heading);
             SNK_ROOTS_IN(py::ctx(), this, formatter, parent, heading);
-    this->items = py::stored<Any>(this, py::box(list<Any>()));
+    this->items = py::stored<Any>(this, py::box(list<Any>::to_fill()));
 }
 
 // L168: def format_help(self):
@@ -1359,7 +1360,7 @@ Any Section_::format_help()
     }
     join = py::dyn::getattr(site_join_parts_1, this->formatter);  SNK_KEEP(join); SNK_CHECK(172);
     // L173: item_help = join([func(*args) for func, args in self.items])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item173_42;  SNK_KEEP(item173_42);
     py::dyn::Loop loop_1 = py::dyn::loop(this->items);  SNK_KEEP(loop_1); SNK_CHECK(173);
     while (loop_1.next(item173_42)) {  SNK_KEEP(item173_42);
@@ -1593,8 +1594,8 @@ void HelpFormatter::_indent()
         if (!py::dyn::quick_float(_level_1, real_5))
             break;
         const double real_6 = real_5 + static_cast<double>(1);
-        this->_current_indent = py::stored<Any>(this, py::box(real_4));
-        this->_level = py::stored<Any>(this, py::box(real_6));
+        py::quick_store<Any>(this, this->_current_indent, py::box(real_4));
+        py::quick_store<Any>(this, this->_level, py::box(real_6));
         return;
     }
     while (true) {
@@ -1607,8 +1608,8 @@ void HelpFormatter::_indent()
         Any sum_2 = {};
         if (!py::dyn::quick_add(_level_2, py::box(Int(1)), sum_2))
             break;
-        this->_current_indent = py::stored<Any>(this, sum_1);
-        this->_level = py::stored<Any>(this, sum_2);
+        py::quick_store<Any>(this, this->_current_indent, sum_1);
+        py::quick_store<Any>(this, this->_level, sum_2);
         return;
     }
     SNK_LIB_FRAME(void);
@@ -1641,8 +1642,8 @@ void HelpFormatter::_dedent()
             if (!py::dyn::quick_float(_level_1, real_5))
                 break;
             const double real_6 = real_5 - static_cast<double>(1);
-            this->_current_indent = py::stored<Any>(this, py::box(real_4));
-            this->_level = py::stored<Any>(this, py::box(real_6));
+            py::quick_store<Any>(this, this->_current_indent, py::box(real_4));
+            py::quick_store<Any>(this, this->_level, py::box(real_6));
             return;
         }
         break;
@@ -1661,8 +1662,8 @@ void HelpFormatter::_dedent()
             Any sum_2 = {};
             if (!py::dyn::quick_sub(_level_2, py::box(Int(1)), sum_2))
                 break;
-            this->_current_indent = py::stored<Any>(this, sum_1);
-            this->_level = py::stored<Any>(this, sum_2);
+            py::quick_store<Any>(this, this->_current_indent, sum_1);
+            py::quick_store<Any>(this, this->_level, sum_2);
             return;
         }
         break;
@@ -1714,7 +1715,7 @@ void HelpFormatter::start_section(Any heading)
             heading));  SNK_KEEP(section);
     // L262: self._add_item(section.format_help, [])
     Any tmp_1 = py::dyn::getattr(site_format_help_1, section);  SNK_KEEP(tmp_1); SNK_CHECK(262);
-    _add_item(tmp_1, py::box(list<Any>()));  SNK_CHECK(262);
+    _add_item(tmp_1, py::box(list<Any>::to_fill()));  SNK_CHECK(262);
     this->_current_section = py::stored<Any>(this, section);
 }
 
@@ -1741,9 +1742,9 @@ void HelpFormatter::end_section()
             if (!py::dyn::quick_float(_level_1, real_5))
                 break;
             const double real_6 = real_5 - static_cast<double>(1);
-            this->_current_section = py::stored<Any>(this, parent_2);
-            this->_current_indent = py::stored<Any>(this, py::box(real_4));
-            this->_level = py::stored<Any>(this, py::box(real_6));
+            py::quick_store<Any>(this, this->_current_section, parent_2);
+            py::quick_store<Any>(this, this->_current_indent, py::box(real_4));
+            py::quick_store<Any>(this, this->_level, py::box(real_6));
             return;
         }
         break;
@@ -1767,9 +1768,9 @@ void HelpFormatter::end_section()
             Any sum_2 = {};
             if (!py::dyn::quick_sub(_level_2, py::box(Int(1)), sum_2))
                 break;
-            this->_current_section = py::stored<Any>(this, parent_3);
-            this->_current_indent = py::stored<Any>(this, sum_1);
-            this->_level = py::stored<Any>(this, sum_2);
+            py::quick_store<Any>(this, this->_current_section, parent_3);
+            py::quick_store<Any>(this, this->_current_indent, sum_1);
+            py::quick_store<Any>(this, this->_level, sum_2);
             return;
         }
         break;
@@ -1982,7 +1983,7 @@ Any HelpFormatter::_join_parts(Any part_strings)
     //                       for part in part_strings
     //                       if part and part is not SUPPRESS])
     Any separator = py::box(str(""));  SNK_KEEP(separator);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any part;  SNK_KEEP(part);
     py::dyn::Loop loop_1 = py::dyn::loop(part_strings);  SNK_KEEP(loop_1); SNK_CHECK(311);
     while (loop_1.next(part)) {  SNK_KEEP(part);
@@ -2366,7 +2367,7 @@ Any HelpFormatter::_format_usage(Any usage, Any actions, Any groups, Any prefix)
                     //           lines.extend(get_lines(pos_parts, indent))
                     Int tmp_42 = py::dyn::len(lines);  SNK_KEEP(tmp_42); SNK_CHECK(390);
                     if (tmp_42 > 1) {
-                        lines = py::box(list<Any>());  SNK_KEEP(lines);
+                        lines = py::box(list<Any>::to_fill());  SNK_KEEP(lines);
                         // L392: lines.extend(get_lines(opt_parts, indent))
                         Any tmp_43 = py::dyn::method_there(site_extend_3, lines);
                                 SNK_KEEP(tmp_43); SNK_CHECK(392);
@@ -2495,7 +2496,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
     Any option_string = py::dyn::unbound();
     Any option_color = py::dyn::unbound();
     Any args_string = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any action_2;
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (this, actions, groups, action_groups, group, action, positionals,
@@ -2562,7 +2563,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                 SNK_KEEP(_dyn_action_420_12); SNK_DROP(loop_3); SNK_CHECK(420);
     }
             SNK_KEEP(_dyn_group_419_8); SNK_CHECK(419);
-    positionals = py::box(list<Any>());  SNK_KEEP(positionals);
+    positionals = py::box(list<Any>::to_fill());  SNK_KEEP(positionals);
     Any _dyn_action_425_8;  SNK_KEEP(_dyn_action_425_8);
     // L425: for action in actions:
     //           if not action.option_strings:
@@ -2612,7 +2613,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                 //           if action2.option_strings and
                 //              action_groups.pop(action2, None)
                 //       ] + [action]
-                list<Any> comp_2;  SNK_KEEP(comp_2);
+                list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
                 Any action2;  SNK_KEEP(action2);
                 Any tmp_9 = py::dyn::getattr(site_group_actions_2, group);
                         SNK_KEEP(tmp_9); SNK_CHECK(430);
@@ -2654,7 +2655,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
         }
     }
             SNK_KEEP(_dyn_action_425_8); SNK_CHECK(425);
-    optionals = py::box(list<Any>());  SNK_KEEP(optionals);
+    optionals = py::box(list<Any>::to_fill());  SNK_KEEP(optionals);
     Any _dyn_action_440_8;  SNK_KEEP(_dyn_action_440_8);
     // L440: for action in actions:
     //           if action.option_strings and action in action_groups:
@@ -2707,7 +2708,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                     //              action_groups.pop(action2, None)
                     //       ]
                     list<Any> tmp_20 = list<Any>{action};  SNK_KEEP(tmp_20);
-                    list<Any> comp_3;  SNK_KEEP(comp_3);
+                    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
                     Any action2_2;  SNK_KEEP(action2_2);
                     Any tmp_21 = py::dyn::getattr(site_group_actions_3, group);
                             SNK_KEEP(tmp_21); SNK_CHECK(445);
@@ -2754,7 +2755,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
     }
             SNK_KEEP(_dyn_action_440_8); SNK_CHECK(440);
 
-    parts = py::box(list<Any>());  SNK_KEEP(parts);
+    parts = py::box(list<Any>::to_fill());  SNK_KEEP(parts);
     t = this->_theme;  SNK_KEEP(t);
     pos_start = Any();  SNK_KEEP(pos_start);
     Int count457_36 = 0;  SNK_KEEP(count457_36);
@@ -3949,7 +3950,7 @@ Any HelpFormatter::_format_args(Any action, Any default_metavar)
                                 result = py::box(str(""));  SNK_KEEP(result); SNK_GC();
                             } else {
                                 SNK_TRY {
-                                    list<Any> comp;  SNK_KEEP(comp);
+                                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                                     Int ZuZu651_26_from_1 = Int(0);  SNK_KEEP(ZuZu651_26_from_1);
                                     Any tmp_19 = py::dyn::is_a<Action>(action)
                                             ? py::dyn::as_a<Action>(action)->nargs
@@ -4065,7 +4066,7 @@ Any HelpFormatter::_expand_help(Any action)
         //           params[name] = value.__name__
         bool tmp_4 = py::dyn::is_same(value, argparse::SUPPRESS);  SNK_CHECK(665);
         if (tmp_4) {
-            py::dyn::run(py::dyn::Op(46), "", {params, name});  SNK_CHECK(666);
+            py::dyn::delitem(params, name);  SNK_CHECK(666);
         } else {
             // L667: elif hasattr(value, '__name__'):
             //           params[name] = value.__name__
@@ -4245,8 +4246,8 @@ Any get_lines_closure_1::operator()(Any parts, Any indent, Any prefix)
             SNK_ROOTS_IN(py::ctx(), parts, indent, prefix, lines, line, indent_length, line_len,
                     part, part_len, (Int) tmp_2, (Any) _dyn_part_359_20, (py::dyn::Loop) loop_1,
                     (Any) tmp_9, (Any) tmp_13, (Any) tmp_15, (Any) tmp_16);
-    lines = py::box(list<Any>());  SNK_KEEP(lines);
-    line = py::box(list<Any>());  SNK_KEEP(line);
+    lines = py::box(list<Any>::to_fill());  SNK_KEEP(lines);
+    line = py::box(list<Any>::to_fill());  SNK_KEEP(line);
     // L354: indent_length = len(indent)
     Int tmp_1 = py::dyn::len(indent);  SNK_CHECK(354);
     indent_length = py::box(tmp_1);  SNK_KEEP(indent_length);
@@ -4291,7 +4292,7 @@ Any get_lines_closure_1::operator()(Any parts, Any indent, Any prefix)
                 Any tmp_10 = py::dyn::add(indent, _join_1);  SNK_CHECK(362);
                 py::dyn::callmethod(site_append_2, tmp_9, {tmp_10});
                         SNK_DROP(tmp_9); SNK_CHECK(362);
-                line = py::box(list<Any>());  SNK_KEEP(line);
+                line = py::box(list<Any>::to_fill());  SNK_KEEP(line);
                 line_len = py::dyn::sub(indent_length, py::box(Int(1)));
                         SNK_KEEP(line_len); SNK_CHECK(364);
             }
@@ -4341,7 +4342,7 @@ Any color_option_strings_closure_2::operator()(Any strings)
                     (Any) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (str) tmp_11, (Any) tmp_12,
                     (str) tmp_13);
-    parts = py::box(list<Any>());  SNK_KEEP(parts);
+    parts = py::box(list<Any>::to_fill());  SNK_KEEP(parts);
     Any _dyn_s_591_16;  SNK_KEEP(_dyn_s_591_16);
     // L591: for s in strings:
     //           if self._is_long_option(s):
@@ -4509,39 +4510,39 @@ void StoreAction_::init_(Any option_strings, Any dest, Any nargs, Any const_, An
         if (is_1) {
             break;
         }
-        if (!const_.is_none()) {
-            const Any OPTIONAL_1 = argparse::OPTIONAL_;
-            bool is_2 = false;
-            if (!py::dyn::quick_ne(nargs, OPTIONAL_1, is_2))
-                break;
-            if (is_2) {
-                break;
-            }
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, dest);
-            this->nargs = py::stored<Any>(this, nargs);
-            this->const_ = py::stored<Any>(this, const_);
-            this->default_ = py::stored<Any>(this, default_);
-            this->type_ = py::stored<Any>(this, type_);
-            this->choices = py::stored<Any>(this, choices);
-            this->required = py::stored<Any>(this, required);
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, metavar);
-            this->deprecated = py::stored<Any>(this, deprecated);
+        if (const_.is_none()) {
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, nargs);
+            py::quick_store<Any>(this, this->const_, const_);
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, type_);
+            py::quick_store<Any>(this, this->choices, choices);
+            py::quick_store<Any>(this, this->required, required);
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, metavar);
+            py::quick_store<Any>(this, this->deprecated, deprecated);
             return;
         }
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, nargs);
-        this->const_ = py::stored<Any>(this, const_);
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, type_);
-        this->choices = py::stored<Any>(this, choices);
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, metavar);
-        this->deprecated = py::stored<Any>(this, deprecated);
-        return;
+        const Any OPTIONAL_1 = argparse::OPTIONAL_;
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(nargs, OPTIONAL_1, is_2))
+            break;
+        if (is_2) {
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, nargs);
+            py::quick_store<Any>(this, this->const_, const_);
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, type_);
+            py::quick_store<Any>(this, this->choices, choices);
+            py::quick_store<Any>(this, this->required, required);
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, metavar);
+            py::quick_store<Any>(this, this->deprecated, deprecated);
+            return;
+        }
+        break;
     }
     SNK_LIB_FRAME(void);
             SNK_ROOTS_IN(py::ctx(), this, option_strings, dest, nargs, const_, default_, type_,
@@ -4597,39 +4598,39 @@ void AppendAction_::init_(Any option_strings, Any dest, Any nargs, Any const_, A
         if (is_1) {
             break;
         }
-        if (!const_.is_none()) {
-            const Any OPTIONAL_1 = argparse::OPTIONAL_;
-            bool is_2 = false;
-            if (!py::dyn::quick_ne(nargs, OPTIONAL_1, is_2))
-                break;
-            if (is_2) {
-                break;
-            }
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, dest);
-            this->nargs = py::stored<Any>(this, nargs);
-            this->const_ = py::stored<Any>(this, const_);
-            this->default_ = py::stored<Any>(this, default_);
-            this->type_ = py::stored<Any>(this, type_);
-            this->choices = py::stored<Any>(this, choices);
-            this->required = py::stored<Any>(this, required);
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, metavar);
-            this->deprecated = py::stored<Any>(this, deprecated);
+        if (const_.is_none()) {
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, nargs);
+            py::quick_store<Any>(this, this->const_, const_);
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, type_);
+            py::quick_store<Any>(this, this->choices, choices);
+            py::quick_store<Any>(this, this->required, required);
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, metavar);
+            py::quick_store<Any>(this, this->deprecated, deprecated);
             return;
         }
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, nargs);
-        this->const_ = py::stored<Any>(this, const_);
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, type_);
-        this->choices = py::stored<Any>(this, choices);
-        this->required = py::stored<Any>(this, required);
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, metavar);
-        this->deprecated = py::stored<Any>(this, deprecated);
-        return;
+        const Any OPTIONAL_1 = argparse::OPTIONAL_;
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(nargs, OPTIONAL_1, is_2))
+            break;
+        if (is_2) {
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, nargs);
+            py::quick_store<Any>(this, this->const_, const_);
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, type_);
+            py::quick_store<Any>(this, this->choices, choices);
+            py::quick_store<Any>(this, this->required, required);
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, metavar);
+            py::quick_store<Any>(this, this->deprecated, deprecated);
+            return;
+        }
+        break;
     }
     SNK_LIB_FRAME(void);
             SNK_ROOTS_IN(py::ctx(), this, option_strings, dest, nargs, const_, default_, type_,
@@ -4691,59 +4692,59 @@ void HelpAction_::init_(Any option_strings, Any dest, Any default_, Any help, An
             if (py::dyn::is_omitted(default_)) {
                 const Any _dyndef_HelpAction_init_default_1 =
                         argparse::snk_u_Zudyndef_ZuHelpActionZd_ZuZuinit_ZuZd_default;
-                this->option_strings = py::stored<Any>(this, option_strings);
-                this->dest = py::stored<Any>(this, _dyndef_HelpAction_init_dest_1);
-                this->nargs = py::stored<Any>(this, py::box(Int(0)));
-                this->const_ = py::stored<Any>(this, Any());
-                this->default_ = py::stored<Any>(this, _dyndef_HelpAction_init_default_1);
-                this->type_ = py::stored<Any>(this, Any());
-                this->choices = py::stored<Any>(this, Any());
-                this->required = py::stored<Any>(this, py::box(false));
-                this->help = py::stored<Any>(this, help);
-                this->metavar = py::stored<Any>(this, Any());
-                this->deprecated = py::stored<Any>(this, deprecated);
+                py::quick_store<Any>(this, this->option_strings, option_strings);
+                py::quick_store<Any>(this, this->dest, _dyndef_HelpAction_init_dest_1);
+                py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+                py::quick_store<Any>(this, this->const_, Any());
+                py::quick_store<Any>(this, this->default_, _dyndef_HelpAction_init_default_1);
+                py::quick_store<Any>(this, this->type_, Any());
+                py::quick_store<Any>(this, this->choices, Any());
+                py::quick_store<Any>(this, this->required, py::box(false));
+                py::quick_store<Any>(this, this->help, help);
+                py::quick_store<Any>(this, this->metavar, Any());
+                py::quick_store<Any>(this, this->deprecated, deprecated);
                 return;
             }
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, _dyndef_HelpAction_init_dest_1);
-            this->nargs = py::stored<Any>(this, py::box(Int(0)));
-            this->const_ = py::stored<Any>(this, Any());
-            this->default_ = py::stored<Any>(this, default_);
-            this->type_ = py::stored<Any>(this, Any());
-            this->choices = py::stored<Any>(this, Any());
-            this->required = py::stored<Any>(this, py::box(false));
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, Any());
-            this->deprecated = py::stored<Any>(this, deprecated);
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, _dyndef_HelpAction_init_dest_1);
+            py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+            py::quick_store<Any>(this, this->const_, Any());
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, Any());
+            py::quick_store<Any>(this, this->choices, Any());
+            py::quick_store<Any>(this, this->required, py::box(false));
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, Any());
+            py::quick_store<Any>(this, this->deprecated, deprecated);
             return;
         }
         if (py::dyn::is_omitted(default_)) {
             const Any _dyndef_HelpAction_init_default_2 =
                     argparse::snk_u_Zudyndef_ZuHelpActionZd_ZuZuinit_ZuZd_default;
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, dest);
-            this->nargs = py::stored<Any>(this, py::box(Int(0)));
-            this->const_ = py::stored<Any>(this, Any());
-            this->default_ = py::stored<Any>(this, _dyndef_HelpAction_init_default_2);
-            this->type_ = py::stored<Any>(this, Any());
-            this->choices = py::stored<Any>(this, Any());
-            this->required = py::stored<Any>(this, py::box(false));
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, Any());
-            this->deprecated = py::stored<Any>(this, deprecated);
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+            py::quick_store<Any>(this, this->const_, Any());
+            py::quick_store<Any>(this, this->default_, _dyndef_HelpAction_init_default_2);
+            py::quick_store<Any>(this, this->type_, Any());
+            py::quick_store<Any>(this, this->choices, Any());
+            py::quick_store<Any>(this, this->required, py::box(false));
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, Any());
+            py::quick_store<Any>(this, this->deprecated, deprecated);
             return;
         }
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, Any());
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, py::box(false));
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, deprecated);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, Any());
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, py::box(false));
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, deprecated);
         return;
     }
     SNK_LIB_FRAME(void);
@@ -4789,126 +4790,127 @@ void VersionAction_::init_(Any option_strings, Any version, Any dest, Any defaul
                 const Any _dyndef_VersionAction_init_default_1 =
                         argparse::snk_u_Zudyndef_ZuVersionActionZd_ZuZuinit_ZuZd_default;
                 if (help.is_none()) {
-                    this->option_strings = py::stored<Any>(this, option_strings);
-                    this->dest = py::stored<Any>(this, _dyndef_VersionAction_init_dest_1);
-                    this->nargs = py::stored<Any>(this, py::box(Int(0)));
-                    this->const_ = py::stored<Any>(this, Any());
-                    this->default_ = py::stored<Any>(this, _dyndef_VersionAction_init_default_1);
-                    this->type_ = py::stored<Any>(this, Any());
-                    this->choices = py::stored<Any>(this, Any());
-                    this->required = py::stored<Any>(this, py::box(false));
-                    this->help = py::stored<Any>(this,
+                    py::quick_store<Any>(this, this->option_strings, option_strings);
+                    py::quick_store<Any>(this, this->dest, _dyndef_VersionAction_init_dest_1);
+                    py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+                    py::quick_store<Any>(this, this->const_, Any());
+                    py::quick_store<Any>(this, this->default_,
+                            _dyndef_VersionAction_init_default_1);
+                    py::quick_store<Any>(this, this->type_, Any());
+                    py::quick_store<Any>(this, this->choices, Any());
+                    py::quick_store<Any>(this, this->required, py::box(false));
+                    py::quick_store<Any>(this, this->help,
                             py::box(str("show program's version number and exit")));
-                    this->metavar = py::stored<Any>(this, Any());
-                    this->deprecated = py::stored<Any>(this, py::box(false));
-                    this->version = py::stored<Any>(this, version);
+                    py::quick_store<Any>(this, this->metavar, Any());
+                    py::quick_store<Any>(this, this->deprecated, py::box(false));
+                    py::quick_store<Any>(this, this->version, version);
                     return;
                 }
-                this->option_strings = py::stored<Any>(this, option_strings);
-                this->dest = py::stored<Any>(this, _dyndef_VersionAction_init_dest_1);
-                this->nargs = py::stored<Any>(this, py::box(Int(0)));
-                this->const_ = py::stored<Any>(this, Any());
-                this->default_ = py::stored<Any>(this, _dyndef_VersionAction_init_default_1);
-                this->type_ = py::stored<Any>(this, Any());
-                this->choices = py::stored<Any>(this, Any());
-                this->required = py::stored<Any>(this, py::box(false));
-                this->help = py::stored<Any>(this, help);
-                this->metavar = py::stored<Any>(this, Any());
-                this->deprecated = py::stored<Any>(this, py::box(false));
-                this->version = py::stored<Any>(this, version);
+                py::quick_store<Any>(this, this->option_strings, option_strings);
+                py::quick_store<Any>(this, this->dest, _dyndef_VersionAction_init_dest_1);
+                py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+                py::quick_store<Any>(this, this->const_, Any());
+                py::quick_store<Any>(this, this->default_, _dyndef_VersionAction_init_default_1);
+                py::quick_store<Any>(this, this->type_, Any());
+                py::quick_store<Any>(this, this->choices, Any());
+                py::quick_store<Any>(this, this->required, py::box(false));
+                py::quick_store<Any>(this, this->help, help);
+                py::quick_store<Any>(this, this->metavar, Any());
+                py::quick_store<Any>(this, this->deprecated, py::box(false));
+                py::quick_store<Any>(this, this->version, version);
                 return;
             }
             if (help.is_none()) {
-                this->option_strings = py::stored<Any>(this, option_strings);
-                this->dest = py::stored<Any>(this, _dyndef_VersionAction_init_dest_1);
-                this->nargs = py::stored<Any>(this, py::box(Int(0)));
-                this->const_ = py::stored<Any>(this, Any());
-                this->default_ = py::stored<Any>(this, default_);
-                this->type_ = py::stored<Any>(this, Any());
-                this->choices = py::stored<Any>(this, Any());
-                this->required = py::stored<Any>(this, py::box(false));
-                this->help = py::stored<Any>(this,
+                py::quick_store<Any>(this, this->option_strings, option_strings);
+                py::quick_store<Any>(this, this->dest, _dyndef_VersionAction_init_dest_1);
+                py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+                py::quick_store<Any>(this, this->const_, Any());
+                py::quick_store<Any>(this, this->default_, default_);
+                py::quick_store<Any>(this, this->type_, Any());
+                py::quick_store<Any>(this, this->choices, Any());
+                py::quick_store<Any>(this, this->required, py::box(false));
+                py::quick_store<Any>(this, this->help,
                         py::box(str("show program's version number and exit")));
-                this->metavar = py::stored<Any>(this, Any());
-                this->deprecated = py::stored<Any>(this, py::box(false));
-                this->version = py::stored<Any>(this, version);
+                py::quick_store<Any>(this, this->metavar, Any());
+                py::quick_store<Any>(this, this->deprecated, py::box(false));
+                py::quick_store<Any>(this, this->version, version);
                 return;
             }
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, _dyndef_VersionAction_init_dest_1);
-            this->nargs = py::stored<Any>(this, py::box(Int(0)));
-            this->const_ = py::stored<Any>(this, Any());
-            this->default_ = py::stored<Any>(this, default_);
-            this->type_ = py::stored<Any>(this, Any());
-            this->choices = py::stored<Any>(this, Any());
-            this->required = py::stored<Any>(this, py::box(false));
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, Any());
-            this->deprecated = py::stored<Any>(this, py::box(false));
-            this->version = py::stored<Any>(this, version);
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, _dyndef_VersionAction_init_dest_1);
+            py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+            py::quick_store<Any>(this, this->const_, Any());
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, Any());
+            py::quick_store<Any>(this, this->choices, Any());
+            py::quick_store<Any>(this, this->required, py::box(false));
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, Any());
+            py::quick_store<Any>(this, this->deprecated, py::box(false));
+            py::quick_store<Any>(this, this->version, version);
             return;
         }
         if (py::dyn::is_omitted(default_)) {
             const Any _dyndef_VersionAction_init_default_2 =
                     argparse::snk_u_Zudyndef_ZuVersionActionZd_ZuZuinit_ZuZd_default;
             if (help.is_none()) {
-                this->option_strings = py::stored<Any>(this, option_strings);
-                this->dest = py::stored<Any>(this, dest);
-                this->nargs = py::stored<Any>(this, py::box(Int(0)));
-                this->const_ = py::stored<Any>(this, Any());
-                this->default_ = py::stored<Any>(this, _dyndef_VersionAction_init_default_2);
-                this->type_ = py::stored<Any>(this, Any());
-                this->choices = py::stored<Any>(this, Any());
-                this->required = py::stored<Any>(this, py::box(false));
-                this->help = py::stored<Any>(this,
+                py::quick_store<Any>(this, this->option_strings, option_strings);
+                py::quick_store<Any>(this, this->dest, dest);
+                py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+                py::quick_store<Any>(this, this->const_, Any());
+                py::quick_store<Any>(this, this->default_, _dyndef_VersionAction_init_default_2);
+                py::quick_store<Any>(this, this->type_, Any());
+                py::quick_store<Any>(this, this->choices, Any());
+                py::quick_store<Any>(this, this->required, py::box(false));
+                py::quick_store<Any>(this, this->help,
                         py::box(str("show program's version number and exit")));
-                this->metavar = py::stored<Any>(this, Any());
-                this->deprecated = py::stored<Any>(this, py::box(false));
-                this->version = py::stored<Any>(this, version);
+                py::quick_store<Any>(this, this->metavar, Any());
+                py::quick_store<Any>(this, this->deprecated, py::box(false));
+                py::quick_store<Any>(this, this->version, version);
                 return;
             }
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, dest);
-            this->nargs = py::stored<Any>(this, py::box(Int(0)));
-            this->const_ = py::stored<Any>(this, Any());
-            this->default_ = py::stored<Any>(this, _dyndef_VersionAction_init_default_2);
-            this->type_ = py::stored<Any>(this, Any());
-            this->choices = py::stored<Any>(this, Any());
-            this->required = py::stored<Any>(this, py::box(false));
-            this->help = py::stored<Any>(this, help);
-            this->metavar = py::stored<Any>(this, Any());
-            this->deprecated = py::stored<Any>(this, py::box(false));
-            this->version = py::stored<Any>(this, version);
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+            py::quick_store<Any>(this, this->const_, Any());
+            py::quick_store<Any>(this, this->default_, _dyndef_VersionAction_init_default_2);
+            py::quick_store<Any>(this, this->type_, Any());
+            py::quick_store<Any>(this, this->choices, Any());
+            py::quick_store<Any>(this, this->required, py::box(false));
+            py::quick_store<Any>(this, this->help, help);
+            py::quick_store<Any>(this, this->metavar, Any());
+            py::quick_store<Any>(this, this->deprecated, py::box(false));
+            py::quick_store<Any>(this, this->version, version);
             return;
         }
         if (help.is_none()) {
-            this->option_strings = py::stored<Any>(this, option_strings);
-            this->dest = py::stored<Any>(this, dest);
-            this->nargs = py::stored<Any>(this, py::box(Int(0)));
-            this->const_ = py::stored<Any>(this, Any());
-            this->default_ = py::stored<Any>(this, default_);
-            this->type_ = py::stored<Any>(this, Any());
-            this->choices = py::stored<Any>(this, Any());
-            this->required = py::stored<Any>(this, py::box(false));
-            this->help = py::stored<Any>(this,
+            py::quick_store<Any>(this, this->option_strings, option_strings);
+            py::quick_store<Any>(this, this->dest, dest);
+            py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+            py::quick_store<Any>(this, this->const_, Any());
+            py::quick_store<Any>(this, this->default_, default_);
+            py::quick_store<Any>(this, this->type_, Any());
+            py::quick_store<Any>(this, this->choices, Any());
+            py::quick_store<Any>(this, this->required, py::box(false));
+            py::quick_store<Any>(this, this->help,
                     py::box(str("show program's version number and exit")));
-            this->metavar = py::stored<Any>(this, Any());
-            this->deprecated = py::stored<Any>(this, py::box(false));
-            this->version = py::stored<Any>(this, version);
+            py::quick_store<Any>(this, this->metavar, Any());
+            py::quick_store<Any>(this, this->deprecated, py::box(false));
+            py::quick_store<Any>(this, this->version, version);
             return;
         }
-        this->option_strings = py::stored<Any>(this, option_strings);
-        this->dest = py::stored<Any>(this, dest);
-        this->nargs = py::stored<Any>(this, py::box(Int(0)));
-        this->const_ = py::stored<Any>(this, Any());
-        this->default_ = py::stored<Any>(this, default_);
-        this->type_ = py::stored<Any>(this, Any());
-        this->choices = py::stored<Any>(this, Any());
-        this->required = py::stored<Any>(this, py::box(false));
-        this->help = py::stored<Any>(this, help);
-        this->metavar = py::stored<Any>(this, Any());
-        this->deprecated = py::stored<Any>(this, py::box(false));
-        this->version = py::stored<Any>(this, version);
+        py::quick_store<Any>(this, this->option_strings, option_strings);
+        py::quick_store<Any>(this, this->dest, dest);
+        py::quick_store<Any>(this, this->nargs, py::box(Int(0)));
+        py::quick_store<Any>(this, this->const_, Any());
+        py::quick_store<Any>(this, this->default_, default_);
+        py::quick_store<Any>(this, this->type_, Any());
+        py::quick_store<Any>(this, this->choices, Any());
+        py::quick_store<Any>(this, this->required, py::box(false));
+        py::quick_store<Any>(this, this->help, help);
+        py::quick_store<Any>(this, this->metavar, Any());
+        py::quick_store<Any>(this, this->deprecated, py::box(false));
+        py::quick_store<Any>(this, this->version, version);
         return;
     }
     SNK_LIB_FRAME(void);
@@ -5006,9 +5008,9 @@ void SubParsersAction_::init_(Any option_strings, Any prog, Any parser_class, An
     this->_prog_prefix = py::stored<Any>(this, prog);
     this->_parser_class = py::stored<Any>(this, parser_class);
     // L1224: self._name_parser_map = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(1224);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(1224);
     this->_name_parser_map = py::stored<Any>(this, tmp_2);
-    this->_choices_actions = py::stored<Any>(this, py::box(list<Any>()));
+    this->_choices_actions = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     // L1226: self._deprecated = set()
     Any tmp_3 = py::dyn::empty_set();  SNK_CHECK(1226);
     this->_deprecated = py::stored<Any>(this, tmp_3);
@@ -5307,24 +5309,23 @@ void ActionsContainer_::init_(Any description, Any prefix_chars, Any argument_de
     this->argument_default = py::stored<Any>(this, argument_default);
     this->prefix_chars = py::stored<Any>(this, prefix_chars);
     this->conflict_handler = py::stored<Any>(this, conflict_handler);
-            SNK_ROOTS_IN(py::ctx(), this, description, prefix_chars, argument_default,
-                    conflict_handler, (Any) tmp_1, (Any) tmp_2);
+
     // L1418: self._registries = {}
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(1418);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(1418);
     this->_registries = py::stored<Any>(this, tmp_1);
+            SNK_ROOTS_IN(py::ctx(), this, description, prefix_chars, argument_default,
+                    conflict_handler);
 
-    this->_actions = py::stored<Any>(this, py::box(list<Any>()));
+    this->_actions = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     // L1422: self._option_string_actions = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_2); SNK_CHECK(1422);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(1422);
     this->_option_string_actions = py::stored<Any>(this, tmp_2);
 
-    this->_action_groups = py::stored<Any>(this, py::box(list<Any>()));
-    this->_mutually_exclusive_groups = py::stored<Any>(this, py::box(list<Any>()));
+    this->_action_groups = py::stored<Any>(this, py::box(list<Any>::to_fill()));
+    this->_mutually_exclusive_groups = py::stored<Any>(this, py::box(list<Any>::to_fill()));
 
     // L1429: self._defaults = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(1429);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(1429);
     this->_defaults = py::stored<Any>(this, tmp_3);
 
     // L1432: self._negative_number_matcher: _re.Pattern[str] = _re.compile(r'-\.?\d')
@@ -5333,7 +5334,7 @@ void ActionsContainer_::init_(Any description, Any prefix_chars, Any argument_de
             std::in_place_index<1>, "-\\.?\\d"}, 0);  SNK_CHECK(1432);
     this->_negative_number_matcher = compile_1;
 
-    this->_has_negative_number_optionals = py::stored<Any>(this, py::box(list<Any>()));
+    this->_has_negative_number_optionals = py::stored<Any>(this, py::box(list<Any>::to_fill()));
 
     register_(py::box(str("action")), Any(), py::box(&StoreAction_::descriptor));  SNK_CHECK(1439);
     register_(py::box(str("action")), py::box(str("store")), py::box(&StoreAction_::descriptor));
@@ -5370,13 +5371,12 @@ void ActionsContainer_::register_(Any registry_name, Any value, Any object)
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
     Any registry = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, registry_name, value, object, registry, (Any) tmp_1);
+            SNK_ROOTS_IN(py::ctx(), this, registry_name, value, object, registry);
     // L1460: registry = self._registries.setdefault(registry_name, {})
-    Any tmp_1 = py::dyn::method_there(site_setdefault_1, this->_registries);
-            SNK_KEEP(tmp_1); SNK_CHECK(1460);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(1460);
+    Any tmp_1 = py::dyn::method_there(site_setdefault_1, this->_registries);  SNK_CHECK(1460);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(1460);
     registry = py::dyn::callmethod(site_setdefault_2, tmp_1, {registry_name, tmp_2});
-            SNK_KEEP(registry); SNK_DROP(tmp_1); SNK_CHECK(1460);
+            SNK_KEEP(registry); SNK_CHECK(1460);
     py::dyn::setitem(registry, value, object);  SNK_CHECK(1461);
 }
 
@@ -5439,7 +5439,7 @@ void ActionsContainer_::set_defaults(dict<str, Any> _dyn_kwargs)
                 if (!py::quick_index(n_1, size_1, at_1))
                     break;
                 const Any item_1 = py::dyn::quick_part(kwargs, at_1);
-                object_1->default_ = py::stored<Any>(object_1, item_1);
+                py::quick_store<Any>(object_1, object_1->default_, item_1);
                 quick_1 = true;
                 break;
             }
@@ -5562,12 +5562,12 @@ Any ActionsContainer_::add_argument(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
                 bool in_1 = false;
                 if (!py::dyn::quick_contains(item_2, chars, in_1))
                     break;
-                if (!in_1) {
-                    value_1 = true;
+                if (in_1) {
+                    value_1 = false;
                     quick_1 = true;
                     break;
                 }
-                value_1 = false;
+                value_1 = true;
                 quick_1 = true;
                 break;
             }
@@ -5928,17 +5928,16 @@ void ActionsContainer_::_add_container_actions(Any container)
     Any action = py::dyn::unbound();
     Any cont = py::dyn::unbound();
     Any mutex_group = py::dyn::unbound();
+    title_group_map = py::dyn::empty_dict();  SNK_CHECK(1585);
+    Any _dyn_group_1586_8;
             SNK_ROOTS_IN(py::ctx(), this, container, title_group_map, group, msg, group_map, action,
-                    cont, mutex_group, (Any) _dyn_group_1586_8, (py::dyn::Loop) loop_1, (Any) tmp_3,
+                    cont, mutex_group, _dyn_group_1586_8, (py::dyn::Loop) loop_1, (Any) tmp_3,
                     (str) tmp_4, (Any) _dyn_group_1596_8, (Any) tmp_6, (py::dyn::Loop) loop_2,
                     (Any) tmp_9, (Any) tmp_10, (dict<str, Any>) _dyn_kwargs, (Any) snk_u,
                     (Any) _dyn_action_1607_12, (py::dyn::Loop) loop_3, (Any) _dyn_group_1613_8,
                     (Any) tmp_16, (py::dyn::Loop) loop_4, (Any) tmp_17, (Any) tmp_21, (Any) tmp_22,
                     (Any) _dyn_action_1622_12, (py::dyn::Loop) loop_5, (Any) _dyn_action_1626_8,
                     (py::dyn::Loop) loop_6, (Any) tmp_25);
-    title_group_map = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(title_group_map); SNK_CHECK(1585);
-    Any _dyn_group_1586_8;  SNK_KEEP(_dyn_group_1586_8);
     // L1586: for group in self._action_groups:
     //            if group.title in title_group_map:
     //                # This branch could happen if a derived class added
@@ -5972,7 +5971,7 @@ void ActionsContainer_::_add_container_actions(Any container)
     }
             SNK_KEEP(_dyn_group_1586_8); SNK_CHECK(1586);
 
-    group_map = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(group_map); SNK_CHECK(1595);
+    group_map = py::dyn::empty_dict();  SNK_KEEP(group_map); SNK_CHECK(1595);
     Any _dyn_group_1596_8;  SNK_KEEP(_dyn_group_1596_8);
     // L1596: for group in container._action_groups:
     //
@@ -6164,7 +6163,7 @@ Any ActionsContainer_::_get_positional_kwargs(Any dest, dict<str, Any> _dyn_kwar
 
     // L1644: return dict(kwargs, dest=dest, option_strings=[])
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict/dest,option_strings",
-            {kwargs, dest, py::box(list<Any>())});  SNK_CHECK(1644);
+            {kwargs, dest, py::box(list<Any>::to_fill())});  SNK_CHECK(1644);
     return tmp_4;
 }
 
@@ -6194,8 +6193,8 @@ Any ActionsContainer_::_get_optional_kwargs(tuple_of<Any> _dyn_args, dict<str, A
     Any dest = py::dyn::unbound();  SNK_KEEP(dest);
     Any dest_option_string = py::dyn::unbound();  SNK_KEEP(dest_option_string);
     Any msg = py::dyn::unbound();  SNK_KEEP(msg);
-    option_strings = py::box(list<Any>());  SNK_KEEP(option_strings);
-    long_option_strings = py::box(list<Any>());  SNK_KEEP(long_option_strings);
+    option_strings = py::box(list<Any>::to_fill());  SNK_KEEP(option_strings);
+    long_option_strings = py::box(list<Any>::to_fill());  SNK_KEEP(long_option_strings);
     Any _dyn_option_string_1650_8;  SNK_KEEP(_dyn_option_string_1650_8);
     // L1650: for option_string in args:
     //            # error on strings that don't start with an appropriate prefix
@@ -6354,7 +6353,7 @@ void ActionsContainer_::_check_conflict(Any action)
             SNK_ROOTS_IN(py::ctx(), this, action, confl_optionals, option_string, confl_optional,
                     conflict_handler, (Any) _dyn_option_string_1695_8, (py::dyn::Loop) loop_1);
 
-    confl_optionals = py::box(list<Any>());  SNK_KEEP(confl_optionals);
+    confl_optionals = py::box(list<Any>::to_fill());  SNK_KEEP(confl_optionals);
     Any _dyn_option_string_1695_8;  SNK_KEEP(_dyn_option_string_1695_8);
     // L1695: for option_string in action.option_strings:
     //            if option_string in self._option_string_actions:
@@ -6414,7 +6413,7 @@ void ActionsContainer_::_handle_conflict_error(Any action, Any conflicting_actio
     //                                     for option_string, action
     //                                     in conflicting_actions])
     Any separator = py::box(str(", "));  SNK_KEEP(separator);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item1710_41;  SNK_KEEP(item1710_41);
     py::dyn::Loop loop_1 = py::dyn::loop(conflicting_actions);  SNK_KEEP(loop_1); SNK_CHECK(1709);
     while (loop_1.next(item1710_41)) {  SNK_KEEP(item1710_41);
@@ -6623,7 +6622,8 @@ void ArgumentParser::init_(Any prog, Any usage, Any description, Any epilog, Any
     py::set_field(this, &ArgumentParser::_subparsers, &ArgumentParser::fields_set_, 13,
             &ArgumentParser::fields_order_, 25) = py::stored<Any>(this, Any());
     py::set_field(this, &ArgumentParser::_snk_unrecognized, &ArgumentParser::fields_set_, 14,
-            &ArgumentParser::fields_order_, 26) = py::stored<Any>(this, py::box(list<Any>()));
+            &ArgumentParser::fields_order_, 26) =
+            py::stored<Any>(this, py::box(list<Any>::to_fill()));
     add_group = py::dyn::getattr(site_add_argument_group_1, py::box(this));
             SNK_KEEP(add_group); SNK_CHECK(1866);
     // L1867: self._positionals = add_group(_('positional arguments'))
@@ -6724,7 +6724,7 @@ Any ArgumentParser::_get_kwargs()
             py::box(list<Any>{py::box(str("prog")), py::box(str("usage")),
             py::box(str("description")), py::box(str("formatter_class")),
             py::box(str("conflict_handler")), py::box(str("add_help"))});  SNK_KEEP(names);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any name;  SNK_KEEP(name);
     // L1903: [(name, getattr(self, name)) for name in names]
     py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(1903);
@@ -6868,7 +6868,7 @@ SubParsersAction_* ArgumentParser::add_subparsers(dict<str, Any> _dyn_kwargs)
     // L1936: action = parsers_class(option_strings=[], **kwargs)
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_8); SNK_CHECK(1936);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*01",
-            {py::box(str("option_strings")), py::box(list<Any>()), kwargs});
+            {py::box(str("option_strings")), py::box(list<Any>::to_fill()), kwargs});
             SNK_KEEP(tmp_9); SNK_CHECK(1936);
     action = py::dyn::run(py::dyn::Op(37), "/*", {parsers_class, tmp_8, tmp_9});
             SNK_KEEP(action); SNK_DROP(tmp_1, tmp_5, tmp_8, tmp_9); SNK_CHECK(1936);
@@ -6932,7 +6932,7 @@ Any ArgumentParser::_get_optional_actions()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_option_strings_1{"option_strings"};
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any action;  SNK_ROOTS_IN(py::ctx(), this, comp, action, (py::dyn::Loop) loop_1);
     // L1952: [action
     //         for action in self._actions
@@ -6961,7 +6961,7 @@ Any ArgumentParser::_get_positional_actions()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_option_strings_1{"option_strings"};
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any action;  SNK_ROOTS_IN(py::ctx(), this, comp, action, (py::dyn::Loop) loop_1);
     // L1957: [action
     //         for action in self._actions
@@ -7212,7 +7212,8 @@ Any ArgumentParser::_parse_known_args2(Any args, Any namespace_, Any intermixed)
                 &ArgumentParser::fields_set_, 14, "_snk_unrecognized")});
                 SNK_DROP(tmp_15); SNK_CHECK(2012);
         py::set_field(this, &ArgumentParser::_snk_unrecognized, &ArgumentParser::fields_set_, 14,
-                &ArgumentParser::fields_order_, 26) = py::stored<Any>(this, py::box(list<Any>()));
+                &ArgumentParser::fields_order_, 26) =
+                py::stored<Any>(this, py::box(list<Any>::to_fill()));
     }
     return py::box(std::pair<Any, Any>{namespace_, args});
 }
@@ -7339,7 +7340,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
     }
 
     // L2023: action_conflicts = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(2023);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(2023);
     action_conflicts->value = py::stored<Any>(action_conflicts, tmp_1);  SNK_CHECK(2023);
     Any _dyn_mutex_group_2024_8;  SNK_KEEP(_dyn_mutex_group_2024_8);
     // L2024: for mutex_group in self._mutually_exclusive_groups:
@@ -7369,7 +7370,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
             i = _dyn_i_2026_12;  SNK_KEEP(i);
             mutex_action = _dyn_mutex_action_2026_12;  SNK_KEEP(mutex_action);
             conflicts = py::dyn::callmethod(site_setdefault_1, action_conflicts->value,
-                    {mutex_action, py::box(list<Any>())});  SNK_KEEP(conflicts); SNK_CHECK(2027);
+                    {mutex_action, py::box(list<Any>::to_fill())});
+                    SNK_KEEP(conflicts); SNK_CHECK(2027);
             // L2028: conflicts.extend(group_actions[:i])
             Any tmp_3 = py::dyn::method_there(site_extend_1, conflicts);
                     SNK_KEEP(tmp_3); SNK_CHECK(2028);
@@ -7388,9 +7390,9 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
             SNK_KEEP(_dyn_mutex_group_2024_8); SNK_CHECK(2024);
 
     // L2034: option_string_indices = {}
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_8); SNK_CHECK(2034);
+    Any tmp_8 = py::dyn::empty_dict();  SNK_KEEP(tmp_8); SNK_CHECK(2034);
     option_string_indices->value = py::stored<Any>(option_string_indices, tmp_8);  SNK_CHECK(2034);
-    arg_string_pattern_parts = py::box(list<Any>());  SNK_KEEP(arg_string_pattern_parts);
+    arg_string_pattern_parts = py::box(list<Any>::to_fill());  SNK_KEEP(arg_string_pattern_parts);
     arg_strings_iter = py::dyn::iterator_of(arg_strings->value);
             SNK_KEEP(arg_strings_iter); SNK_CHECK(2036);
     Int count2037_29 = 0;  SNK_KEEP(count2037_29);
@@ -7498,8 +7500,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
             consume_positionals_closure_6{this, arg_strings_pattern, positionals, arg_strings,
             warned, take_action};  SNK_KEEP(consume_positionals);
 
-    extras->value = py::stored<Any>(extras, py::box(list<Any>()));
-    extras_pattern->value = py::stored<Any>(extras_pattern, py::box(list<Any>()));
+    extras->value = py::stored<Any>(extras, py::box(list<Any>::to_fill()));
+    extras_pattern->value = py::stored<Any>(extras_pattern, py::box(list<Any>::to_fill()));
     start_index = py::box(Int(0));  SNK_KEEP(start_index);
     // L2224: if option_string_indices:
     //            max_option_string_index = max(option_string_indices)
@@ -7683,7 +7685,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         if (!(tmp_30 == tmp_31)) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(2268);
         }
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any item2270_33;  SNK_KEEP(item2270_33);
         // L2270: [s for s, c in zip(extras, extras_pattern) if c != 'O']
         Any tmp_32 = py::dyn::zip_of(extras->value, extras_pattern->value);  SNK_CHECK(2270);
@@ -7740,7 +7742,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
             }
         }
                 SNK_DROP(loop_6, counted2274_24); SNK_CHECK(2274);
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any s_2;  SNK_KEEP(s_2);
         // L2280: [s for s in extras if s is not None]
         py::dyn::Loop loop_7 = py::dyn::loop(extras->value);  SNK_KEEP(loop_7); SNK_CHECK(2280);
@@ -7753,7 +7755,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         extras->value = py::stored<Any>(extras, py::box(comp_2));  SNK_DROP(comp_2);
     }
 
-    required_actions = py::box(list<Any>());  SNK_KEEP(required_actions);
+    required_actions = py::box(list<Any>::to_fill());  SNK_KEEP(required_actions);
     Any _dyn_action_2285_8;  SNK_KEEP(_dyn_action_2285_8);
     // L2285: for action in self._actions:
     //            if action not in seen_actions:
@@ -7967,7 +7969,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
             }
                     SNK_KEEP(_dyn_action_2308_16); SNK_DROP(loop_10); SNK_CHECK(2308);
             if (!broke2308_16) {
-                list<Any> comp_3;  SNK_KEEP(comp_3);
+                list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
                 Any action_2;  SNK_KEEP(action_2);
                 // L2314: [_get_action_name(action)
                 //         for action in group._group_actions
@@ -8039,7 +8041,7 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
                     (::snk::io::TextIOWrapper*) _dyn_as_2337_59, (Any) _dyn_arg_line_2339_24,
                     (py::dyn::Loop) loop_2, (Any) _dyn_arg_2340_28, (py::dyn::Loop) loop_3,
                     (Any) argument, (Any) arg_1, (Any) arg_2);
-    new_arg_strings = py::box(list<Any>());  SNK_KEEP(new_arg_strings); SNK_GC();
+    new_arg_strings = py::box(list<Any>::to_fill());  SNK_KEEP(new_arg_strings); SNK_GC();
     Any _dyn_arg_string_2326_8;  SNK_KEEP(_dyn_arg_string_2326_8);
     // L2326: for arg_string in arg_strings:
     //
@@ -8128,7 +8130,7 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
                 SNK_WITH(tmp_7, 2335, ::snk::io::TextIOWrapper* _dyn_as_2337_59) {
                             SNK_KEEP(_dyn_as_2337_59);
                     args_file = py::box(_dyn_as_2337_59);  SNK_KEEP(args_file);
-                    arg_strings = py::box(list<Any>());  SNK_KEEP(arg_strings);
+                    arg_strings = py::box(list<Any>::to_fill());  SNK_KEEP(arg_strings);
                     Any _dyn_arg_line_2339_24;  SNK_KEEP(_dyn_arg_line_2339_24);
                     // L2339: for arg_line in args_file.read().splitlines():
                     //            for arg in self.convert_arg_line_to_args(arg_line):
@@ -8297,7 +8299,7 @@ Any ArgumentParser::_match_arguments_partial(Any actions, Any arg_strings_patter
             // L2380: pattern = _join('', [self._get_nargs_pattern(action)
             //                           for action in actions_slice])
             Any separator = py::box(str(""));  SNK_KEEP(separator);
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any action;  SNK_KEEP(action);
             py::dyn::Loop loop_1 = py::dyn::loop(actions_slice);  SNK_KEEP(loop_1); SNK_CHECK(2380);
             while (loop_1.next(action)) {  SNK_KEEP(action);
@@ -8319,7 +8321,7 @@ Any ArgumentParser::_match_arguments_partial(Any actions, Any arg_strings_patter
             ::snk::re::Match<str>* match = ::snk::re::match<str>(pattern_1, tmp_3, 0);
                     SNK_KEEP(match); SNK_CHECK(2382);
             if (match != none) {
-                list<Any> comp_2;  SNK_KEEP(comp_2);
+                list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
                 // L2384: [len(string) for string in match.groups()]
                 list<Optional<str>> groups_1 = match->groups(Optional<str>{py::nothing});
                         SNK_KEEP(groups_1); SNK_CHECK(2384);
@@ -8329,7 +8331,8 @@ Any ArgumentParser::_match_arguments_partial(Any actions, Any arg_strings_patter
                             2384);
                     comp_2.append(py::box(py::len(py::not_none(string))));  SNK_CHECK(2384);
                 }
-                result = py::box(comp_2);  SNK_KEEP(result);
+                        SNK_DROP(groups_1);
+                result = py::box(comp_2);  SNK_KEEP(result); SNK_DROP(comp_2);
                 // L2385: if (match.end() < len(arg_strings_pattern)
                 //            and arg_strings_pattern[match.end()] == 'O'):
                 //            while result and not result[-1]:
@@ -8342,7 +8345,8 @@ Any ArgumentParser::_match_arguments_partial(Any actions, Any arg_strings_patter
                             SNK_KEEP(end_2); SNK_CHECK(2386);
                     Any tmp_5 = py::dyn::getitem(arg_strings_pattern, py::box(end_2));
                             SNK_KEEP(tmp_5); SNK_CHECK(2386);
-                    bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("O")));  SNK_CHECK(2386);
+                    bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("O")));
+                            SNK_DROP(tmp_5); SNK_CHECK(2386);
                     if (
                             tmp_6) {
                         // L2387: while result and not result[-1]:
@@ -8358,19 +8362,16 @@ Any ArgumentParser::_match_arguments_partial(Any actions, Any arg_strings_patter
                             }
                             if (!and_1)
                                 break;
-                            py::dyn::run(py::dyn::Op(46), "", {result, py::box(Int(-1))});
-                                    SNK_CHECK(2388);
+                            py::dyn::delitem(result, py::box(Int(-1)));  SNK_CHECK(2388);
                         }
                     }
-                            SNK_DROP(tmp_5);
                 }
-                        SNK_DROP(groups_1, comp_2);
                 return result;
             }
                     SNK_DROP(loop_1, parts, pattern_1, separator, comp, action, tmp_2, tmp_3);
         }
     }
-    return py::box(list<Any>());
+    return py::box(list<Any>::to_fill());
 }
 
 // L2392: def _parse_optional(self, arg_string):
@@ -8511,7 +8512,7 @@ Any ArgumentParser::_get_option_tuples(Any option_string)
                     (std::tuple<Any, Any, Any>) values_1, (py::dyn::Loop) loop_1, (Any) tmp_14,
                     (std::tuple<Any, Any, Any>) values_2, (py::dyn::Loop) loop_2, (Any) argument,
                     (Any) arg_1, (Any) arg_2);
-    result = py::box(list<Any>());  SNK_KEEP(result);
+    result = py::box(list<Any>::to_fill());  SNK_KEEP(result);
 
     chars = this->prefix_chars;  SNK_KEEP(chars);
     bool value_1;
@@ -8645,12 +8646,12 @@ Any ArgumentParser::_get_option_tuples(Any option_string)
                 bool in_4 = false;
                 if (!py::dyn::quick_contains(item_4, chars, in_4))
                     break;
-                if (!in_4) {
-                    value_2 = true;
+                if (in_4) {
+                    value_2 = false;
                     quick_3 = true;
                     break;
                 }
-                value_2 = false;
+                value_2 = true;
                 quick_3 = true;
                 break;
             }
@@ -9020,7 +9021,7 @@ Any ArgumentParser::parse_known_intermixed_args(Any args, Any namespace_)
                     (Any) tmp_5);
 
     positionals = _get_positional_actions();  SNK_KEEP(positionals); SNK_CHECK(2547);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any action;  SNK_KEEP(action);
     // L2548: [action for action in positionals
     //         if action.nargs in [PARSER, REMAINDER]]
@@ -9221,7 +9222,7 @@ Any ArgumentParser::_get_values(Any action, Any arg_strings)
                         : py::dyn::getattr(site_default_3, action);
                         SNK_KEEP(value); SNK_CHECK(2575);
             } else {
-                value = py::box(list<Any>());  SNK_KEEP(value);
+                value = py::box(list<Any>::to_fill());  SNK_KEEP(value);
             }
         } else {
             // L2580: elif len(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
@@ -9288,7 +9289,7 @@ Any ArgumentParser::_get_values(Any action, Any arg_strings)
                         : py::dyn::getattr(site_nargs_4, action);  SNK_CHECK(2586);
                 bool tmp_17 = py::dyn::eq(tmp_16, argparse::REMAINDER);  SNK_CHECK(2586);
                 if (tmp_17) {
-                    list<Any> comp;  SNK_KEEP(comp);
+                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     Any v_2;  SNK_KEEP(v_2);
                     py::dyn::Loop loop_1 = py::dyn::loop(arg_strings);
                             SNK_KEEP(loop_1); SNK_CHECK(2587);
@@ -9317,7 +9318,7 @@ Any ArgumentParser::_get_values(Any action, Any arg_strings)
                             : py::dyn::getattr(site_nargs_5, action);  SNK_CHECK(2590);
                     bool tmp_19 = py::dyn::eq(tmp_18, argparse::PARSER);  SNK_CHECK(2590);
                     if (tmp_19) {
-                        list<Any> comp_2;  SNK_KEEP(comp_2);
+                        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
                         Any v_3;  SNK_KEEP(v_3);
                         py::dyn::Loop loop_2 = py::dyn::loop(arg_strings);
                                 SNK_KEEP(loop_2); SNK_CHECK(2591);
@@ -9346,7 +9347,7 @@ Any ArgumentParser::_get_values(Any action, Any arg_strings)
                         if (tmp_22) {
                             value = argparse::SUPPRESS;  SNK_KEEP(value);
                         } else {
-                            list<Any> comp_3;  SNK_KEEP(comp_3);
+                            list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
                             Any v_4;  SNK_KEEP(v_4);
                             py::dyn::Loop loop_3 = py::dyn::loop(arg_strings);
                                     SNK_KEEP(loop_3); SNK_CHECK(2600);
@@ -9513,7 +9514,7 @@ void ArgumentParser::_check_value(Any action, Any value)
         Any snk_u_1 = py::box(tmp_2);  SNK_KEEP(snk_u_1);
         Any snk_u_2 = py::box(str("choices"));  SNK_KEEP(snk_u_2);
         Any separator = py::box(str(", "));  SNK_KEEP(separator);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any choice;  SNK_KEEP(choice);
         Any tmp_3 = py::dyn::is_a<Action>(action) ? py::dyn::as_a<Action>(action)->choices
                 : py::dyn::getattr(site_choices_2, action);  SNK_KEEP(tmp_3); SNK_CHECK(2642);
@@ -9758,9 +9759,9 @@ str ArgumentParser::format_help()
                     if (!py::dyn::quick_float(_level_1, real_17))
                         break;
                     const double real_18 = real_17 - static_cast<double>(1);
-                    object_29->_current_section = py::stored<Any>(object_29, parent_6);
-                    object_29->_current_indent = py::stored<Any>(object_29, py::box(real_16));
-                    object_29->_level = py::stored<Any>(object_29, py::box(real_18));
+                    py::quick_store<Any>(object_29, object_29->_current_section, parent_6);
+                    py::quick_store<Any>(object_29, object_29->_current_indent, py::box(real_16));
+                    py::quick_store<Any>(object_29, object_29->_level, py::box(real_18));
                     quick_4 = true;
                     break;
                 }
@@ -9789,9 +9790,9 @@ str ArgumentParser::format_help()
                     if (!py::dyn::quick_float(_level_2, real_20))
                         break;
                     const double real_21 = real_20 - static_cast<double>(1);
-                    object_31->_current_section = py::stored<Any>(object_31, parent_7);
-                    object_31->_current_indent = py::stored<Any>(object_31, py::box(real_19));
-                    object_31->_level = py::stored<Any>(object_31, py::box(real_21));
+                    py::quick_store<Any>(object_31, object_31->_current_section, parent_7);
+                    py::quick_store<Any>(object_31, object_31->_current_indent, py::box(real_19));
+                    py::quick_store<Any>(object_31, object_31->_level, py::box(real_21));
                     quick_4 = true;
                     break;
                 }
@@ -9820,9 +9821,9 @@ str ArgumentParser::format_help()
                     if (!py::dyn::quick_float(_level_3, real_23))
                         break;
                     const double real_24 = real_23 - static_cast<double>(1);
-                    object_33->_current_section = py::stored<Any>(object_33, parent_8);
-                    object_33->_current_indent = py::stored<Any>(object_33, py::box(real_22));
-                    object_33->_level = py::stored<Any>(object_33, py::box(real_24));
+                    py::quick_store<Any>(object_33, object_33->_current_section, parent_8);
+                    py::quick_store<Any>(object_33, object_33->_current_indent, py::box(real_22));
+                    py::quick_store<Any>(object_33, object_33->_level, py::box(real_24));
                     quick_4 = true;
                     break;
                 }
@@ -9851,9 +9852,9 @@ str ArgumentParser::format_help()
                     if (!py::dyn::quick_float(_level_4, real_26))
                         break;
                     const double real_27 = real_26 - static_cast<double>(1);
-                    object_35->_current_section = py::stored<Any>(object_35, parent_9);
-                    object_35->_current_indent = py::stored<Any>(object_35, py::box(real_25));
-                    object_35->_level = py::stored<Any>(object_35, py::box(real_27));
+                    py::quick_store<Any>(object_35, object_35->_current_section, parent_9);
+                    py::quick_store<Any>(object_35, object_35->_current_indent, py::box(real_25));
+                    py::quick_store<Any>(object_35, object_35->_level, py::box(real_27));
                     quick_4 = true;
                     break;
                 }
@@ -9883,9 +9884,9 @@ str ArgumentParser::format_help()
                     if (!py::dyn::quick_float(_level_5, real_29))
                         break;
                     const double real_30 = real_29 - static_cast<double>(1);
-                    object_37->_current_section = py::stored<Any>(object_37, parent_10);
-                    object_37->_current_indent = py::stored<Any>(object_37, py::box(real_28));
-                    object_37->_level = py::stored<Any>(object_37, py::box(real_30));
+                    py::quick_store<Any>(object_37, object_37->_current_section, parent_10);
+                    py::quick_store<Any>(object_37, object_37->_current_indent, py::box(real_28));
+                    py::quick_store<Any>(object_37, object_37->_level, py::box(real_30));
                     quick_4 = true;
                     break;
                 }
@@ -9917,9 +9918,9 @@ str ArgumentParser::format_help()
                     Any sum_2 = {};
                     if (!py::dyn::quick_sub(_level_6, py::box(Int(1)), sum_2))
                         break;
-                    object_39->_current_section = py::stored<Any>(object_39, parent_11);
-                    object_39->_current_indent = py::stored<Any>(object_39, sum_1);
-                    object_39->_level = py::stored<Any>(object_39, sum_2);
+                    py::quick_store<Any>(object_39, object_39->_current_section, parent_11);
+                    py::quick_store<Any>(object_39, object_39->_current_indent, sum_1);
+                    py::quick_store<Any>(object_39, object_39->_level, sum_2);
                     quick_4 = true;
                     break;
                 }
@@ -9948,9 +9949,9 @@ str ArgumentParser::format_help()
                     Any sum_4 = {};
                     if (!py::dyn::quick_sub(_level_7, py::box(Int(1)), sum_4))
                         break;
-                    object_41->_current_section = py::stored<Any>(object_41, parent_12);
-                    object_41->_current_indent = py::stored<Any>(object_41, sum_3);
-                    object_41->_level = py::stored<Any>(object_41, sum_4);
+                    py::quick_store<Any>(object_41, object_41->_current_section, parent_12);
+                    py::quick_store<Any>(object_41, object_41->_current_indent, sum_3);
+                    py::quick_store<Any>(object_41, object_41->_level, sum_4);
                     quick_4 = true;
                     break;
                 }
@@ -9979,9 +9980,9 @@ str ArgumentParser::format_help()
                     Any sum_6 = {};
                     if (!py::dyn::quick_sub(_level_8, py::box(Int(1)), sum_6))
                         break;
-                    object_43->_current_section = py::stored<Any>(object_43, parent_13);
-                    object_43->_current_indent = py::stored<Any>(object_43, sum_5);
-                    object_43->_level = py::stored<Any>(object_43, sum_6);
+                    py::quick_store<Any>(object_43, object_43->_current_section, parent_13);
+                    py::quick_store<Any>(object_43, object_43->_current_indent, sum_5);
+                    py::quick_store<Any>(object_43, object_43->_level, sum_6);
                     quick_4 = true;
                     break;
                 }
@@ -10010,9 +10011,9 @@ str ArgumentParser::format_help()
                     Any sum_8 = {};
                     if (!py::dyn::quick_sub(_level_9, py::box(Int(1)), sum_8))
                         break;
-                    object_45->_current_section = py::stored<Any>(object_45, parent_14);
-                    object_45->_current_indent = py::stored<Any>(object_45, sum_7);
-                    object_45->_level = py::stored<Any>(object_45, sum_8);
+                    py::quick_store<Any>(object_45, object_45->_current_section, parent_14);
+                    py::quick_store<Any>(object_45, object_45->_current_indent, sum_7);
+                    py::quick_store<Any>(object_45, object_45->_level, sum_8);
                     quick_4 = true;
                     break;
                 }
@@ -10041,9 +10042,9 @@ str ArgumentParser::format_help()
                     Any sum_10 = {};
                     if (!py::dyn::quick_sub(_level_10, py::box(Int(1)), sum_10))
                         break;
-                    object_47->_current_section = py::stored<Any>(object_47, parent_15);
-                    object_47->_current_indent = py::stored<Any>(object_47, sum_9);
-                    object_47->_level = py::stored<Any>(object_47, sum_10);
+                    py::quick_store<Any>(object_47, object_47->_current_section, parent_15);
+                    py::quick_store<Any>(object_47, object_47->_current_indent, sum_9);
+                    py::quick_store<Any>(object_47, object_47->_level, sum_10);
                     quick_4 = true;
                     break;
                 }
@@ -10325,7 +10326,7 @@ void take_action_closure_4::operator()(Any action, Any argument_strings, Any opt
         //                action_name = _get_action_name(conflict_action)
         //                raise ArgumentError(action, msg % action_name)
         Any tmp_4 = py::dyn::callmethod(site_get_1, action_conflicts->value,
-                {action, py::box(list<Any>())});  SNK_CHECK(2072);
+                {action, py::box(list<Any>::to_fill())});  SNK_CHECK(2072);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK(2072);
         while (loop_1.next(_dyn_conflict_action_2072_16)) {  SNK_KEEP(_dyn_conflict_action_2072_16);
             conflict_action = _dyn_conflict_action_2072_16;  SNK_KEEP(conflict_action);
@@ -10436,7 +10437,7 @@ Any consume_optional_closure_5::operator()(Any start_index)
         // L2090: options = _join(', ', [option_string
         //            for action, option_string, sep, explicit_arg in option_tuples])
         Any separator = py::box(str(", "));  SNK_KEEP(separator);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any item2091_24;  SNK_KEEP(item2091_24);
         py::dyn::Loop loop_1 = py::dyn::loop(option_tuples);  SNK_KEEP(loop_1); SNK_CHECK(2090);
         while (loop_1.next(item2091_24)) {  SNK_KEEP(item2091_24);
@@ -10482,7 +10483,7 @@ Any consume_optional_closure_5::operator()(Any start_index)
 
     match_argument = py::dyn::getattr(site_match_argument_1, py::box(self_));
             SNK_KEEP(match_argument); SNK_CHECK(2100);
-    action_tuples = py::box(list<Any>());  SNK_KEEP(action_tuples);
+    action_tuples = py::box(list<Any>::to_fill());  SNK_KEEP(action_tuples);
     while (true) {
         if (action.is_none()) {
             // L2106: extras.append(arg_strings[start_index])
@@ -10585,7 +10586,7 @@ Any consume_optional_closure_5::operator()(Any start_index)
                 }
                 py::dyn::callmethod(site_append_4, action_tuples,
                         {
-                        py::box(std::tuple<Any, Any, Any>{action, py::box(list<Any>()),
+                        py::box(std::tuple<Any, Any, Any>{action, py::box(list<Any>::to_fill()),
                         option_string})});  SNK_CHECK(2127);
                 char_ = py::dyn::getitem(option_string, py::box(Int(0)));
                         SNK_KEEP(char_); SNK_CHECK(2128);
@@ -10988,7 +10989,7 @@ Any _join(Any separator, Any parts)
                     (py::dyn::Loop) loop_1, (str) tmp_2);
     // L99: return separator.join([str(part) for part in parts])
     Any tmp_1 = py::dyn::method_there(site_join_1, separator);  SNK_KEEP(tmp_1); SNK_CHECK(99);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any part;  SNK_KEEP(part);
     py::dyn::Loop loop_1 = py::dyn::loop(parts);  SNK_KEEP(loop_1); SNK_CHECK(99);
     while (loop_1.next(part)) {  SNK_KEEP(part);
@@ -11009,10 +11010,10 @@ Any _attributes(AttributeHolder_* obj)
     Any found = py::dyn::unbound();
     Any name = py::dyn::unbound();
     Any value = py::dyn::unbound();
-            SNK_ROOTS(obj, found, name, value, (Any) item104_8, (Any) tmp_1, (Any) tmp_2,
+    found = py::dyn::empty_dict();  SNK_CHECK(103);
+    Any item104_8;
+            SNK_ROOTS(obj, found, name, value, item104_8, (Any) tmp_1, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
-    found = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(found); SNK_CHECK_GC(103);
-    Any item104_8;  SNK_KEEP(item104_8);
     // L104: for name, value in vars(obj).items():
     //           found[name] = value
     Any tmp_1 = py::box(obj);  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
@@ -11037,7 +11038,7 @@ Any _copy_items(Any items)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), items);
 
     if (items.is_none()) {
-        return py::box(list<Any>());
+        return py::box(list<Any>::to_fill());
     }
     // L146: if type(items) is list:
     //           return items[:]
@@ -11330,7 +11331,7 @@ void snk_h_top()
     argparse::snk_u_Zudyndef_ZuSubParsersActionZd_ZuZuinit_ZuZd_dest =
             py::stored_global<Any>(argparse::SUPPRESS);
     argparse::snk_u_Zudyndef_ArgumentParserZd_ZuZuinit_ZuZd_parents =
-            py::stored_global<Any>(py::box(list<Any>()));
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));
     argparse::snk_u_Zudyndef_ArgumentParserZd_ZuZuinit_ZuZd_formatter_class =
             py::stored_global<Any>(py::box(&HelpFormatter::descriptor));
 }

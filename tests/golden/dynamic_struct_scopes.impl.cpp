@@ -180,7 +180,7 @@ list<Any> i()
 {
     SNK_DEF("i", 14, list<Any>);
 
-    list<Any> out_;  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (str) F);
+    list<Any> out_ = list<Any>::to_fill();  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (str) F);
     {
         auto&& held = list<str>{"<b", "<i"};  SNK_KEEP(held);
         for (str F : held) {  SNK_KEEP(F); SNK_GC_POLL(16);
@@ -210,7 +210,7 @@ Any j()
 
     // L18: return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F
     //         in ["<b"])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (str) F, (Any) tmp_1,
                     (fn<Any(Any)>) tmp_2, (Any) result_1, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (str) F_2, (Any) tmp_3);
@@ -225,7 +225,7 @@ Any j()
     Any tmp_1 = py::box(comp);  SNK_KEEP(tmp_1); SNK_GC();
     fn<Any(Any)> tmp_2 = lambda_closure_0{};  SNK_KEEP(tmp_2);
     Any result_1 = tmp_2(py::box(str("<I")));  SNK_KEEP(result_1); SNK_CHECK_GC(18);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     SNK_TRY {
         {
             auto&& held_2 = list<str>{"<b"};  SNK_KEEP(held_2);
@@ -484,7 +484,7 @@ void snk_h_top()
         }
     }
     // L44: print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<str>{"<b", "<i"};  SNK_KEEP(held_2);
         for (str F : held_2) {  SNK_KEEP(F); SNK_GC_POLL(44);

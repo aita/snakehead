@@ -83,7 +83,7 @@ SNK_SMALL void Flags::init_()
     SNK_ROOTS_IN(py::ctx(), this);
 
     this->_flags = py::stored<py::dict<str, Any>>(this, py::dict<str, Any>());
-    this->_pending_flags = py::stored<list<Any>>(this, list<Any>());
+    this->_pending_flags = py::stored<list<Any>>(this, list<Any>::to_fill());
 }
 
 // L192: def add_pending(self, key, flag):
@@ -193,8 +193,7 @@ void Flags::set(Any key, Any flag, Any recursive)
             Any snk_u_1 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_1);
             Any tmp_5 = py::dyn::empty_set();  SNK_KEEP(tmp_5); SNK_CHECK(213);
             Any snk_u_2 = py::box(str("nested"));  SNK_KEEP(snk_u_2);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_6); SNK_CHECK(213);
+            Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(213);
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {snk_u, tmp_4, snk_u_1, tmp_5, snk_u_2, tmp_6});
                     SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_4, tmp_5, tmp_6); SNK_CHECK(213);
@@ -216,8 +215,7 @@ void Flags::set(Any key, Any flag, Any recursive)
         Any snk_u_4 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_4);
         Any tmp_11 = py::dyn::empty_set();  SNK_KEEP(tmp_11); SNK_CHECK(216);
         Any snk_u_5 = py::box(str("nested"));  SNK_KEEP(snk_u_5);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_12); SNK_CHECK(216);
+        Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(216);
         Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {snk_u_3, tmp_10, snk_u_4, tmp_11, snk_u_5, tmp_12});
                 SNK_DROP(snk_u_3, snk_u_4, snk_u_5, tmp_10, tmp_11, tmp_12); SNK_CHECK(216);
@@ -335,7 +333,7 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
         bool tmp_1 = py::dyn::is_not_in(k, cont);  SNK_CHECK(250);
         if (tmp_1) {
             // L251: cont[k] = {}
-            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(251);
+            Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(251);
             py::dyn::setitem(cont, k, tmp_2);  SNK_CHECK(251);
         }
         cont = py::dyn::getitem(cont, k);  SNK_KEEP(cont); SNK_CHECK(252);
@@ -376,12 +374,12 @@ void NestedDict::append_nest_to_list(Any key)
     Any cont = py::dyn::unbound();
     Any last_key = py::dyn::unbound();
     Any list_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1,
-                    (list<Any>) tmp_3, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1, (Any) tmp_5);
     // L260: cont = self.get_or_create_nest(key[:-1])
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(260);
-    cont = get_or_create_nest(tmp_1, py::box(true));  SNK_KEEP(cont); SNK_CHECK(260);
+    cont = get_or_create_nest(tmp_1, py::box(true));
+            SNK_KEEP(cont); SNK_DROP(tmp_1); SNK_CHECK(260);
     last_key = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(last_key); SNK_CHECK(261);
     // L262: if last_key in cont:
     //           list_ = cont[last_key]
@@ -399,12 +397,12 @@ void NestedDict::append_nest_to_list(Any key)
                     py::box(str("An object other than list found behind this key"))), 265);
         }
         // L266: list_.append({})
-        list<Any> tmp_3 = py::unbox_list(list_, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(266);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(266);
+        list<Any> tmp_3 = py::unbox_list(list_, nullptr);  SNK_CHECK(266);
+        Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(266);
         tmp_3.append(tmp_4);  SNK_CHECK(266);
     } else {
         // L268: cont[last_key] = [{}]
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_5); SNK_CHECK(268);
+        Any tmp_5 = py::dyn::empty_dict();  SNK_KEEP(tmp_5); SNK_CHECK(268);
         py::dyn::setitem(cont, last_key, py::dyn::hand(py::box(list<Any>{tmp_5}), 1));
                 SNK_DROP(tmp_5); SNK_CHECK(268);
         py::dyn::handed_over(Any());
@@ -1523,7 +1521,7 @@ Any parse_array(Any src, Any pos, Any parse_float)
                     (Any) parse_value_1, (Any) tmp_4, (Any) tmp_6, (str) tmp_8, (Int) tmp_9,
                     (Any) tmp_12);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(466);
-    list<Any> array;  SNK_KEEP(array);
+    list<Any> array = list<Any>::to_fill();  SNK_KEEP(array);
 
     pos = _parser::skip_comments_and_array_ws(src, pos);  SNK_KEEP(pos); SNK_CHECK(469);
     // L470: if src.startswith("]", pos):
@@ -1909,13 +1907,12 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
         if (!py::dyn::quick_length(hex_str, size_1))
             break;
         bool is_1 = false;
-        if (!py::dyn::quick_ne(py::box(Int(size_1)), hex_len, is_1))
+        if (!py::dyn::quick_eq(py::box(Int(size_1)), hex_len, is_1))
             break;
-        if (is_1) {
-            value_1 = true;
-            quick_1 = true;
+        if (is_1)
             break;
-        }
+        value_1 = true;
+        quick_1 = true;
         break;
     }
     if (!quick_1) {
@@ -2615,7 +2612,7 @@ void snk_h_top()
     _parser::MAX_KEY_PARTS = py::stored_global<Int>(py::sys::getrecursionlimit());
 
     // L33: ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     SNK_TRY {
         for (std::int64_t i = 0; i < 32; i++) {

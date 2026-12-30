@@ -64,9 +64,9 @@ SNK_SMALL void Mid::init_()
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            this->mid = py::stored<Any>(this, py::box(Int(1)));
-            this->tag = py::stored<Any>(this, py::box(str("r")));
-            this->z = py::stored<Any>(this, py::box(Int(3)));
+            py::quick_store<Any>(this, this->mid, py::box(Int(1)));
+            py::quick_store<Any>(this, this->tag, py::box(str("r")));
+            py::quick_store<Any>(this, this->z, py::box(Int(3)));
             return;
         }
     }
@@ -121,29 +121,29 @@ SNK_SMALL void D2::init_(Int k)
             if (!py::quick_int(k, k_1))
                 break;
             if (k_1 > 1) {
-                this->first = py::stored<Any>(this, py::box(Int(1)));
-                this->z = py::stored<Any>(this, py::box(Int(0)));
-                this->y = py::stored<Any>(this, py::box(Int(1)));
-                this->b = py::stored<Any>(this, py::box(Int(2)));
-                this->a = py::stored<Any>(this, py::box(Int(4)));
-                this->last = py::stored<Any>(this, py::box(Int(2)));
+                py::quick_store<Any>(this, this->first, py::box(Int(1)));
+                py::quick_store<Any>(this, this->z, py::box(Int(0)));
+                py::quick_store<Any>(this, this->y, py::box(Int(1)));
+                py::quick_store<Any>(this, this->b, py::box(Int(2)));
+                py::quick_store<Any>(this, this->a, py::box(Int(4)));
+                py::quick_store<Any>(this, this->last, py::box(Int(2)));
                 return;
             }
             if (k_1 != 0) {
-                this->first = py::stored<Any>(this, py::box(Int(1)));
-                this->z = py::stored<Any>(this, py::box(Int(0)));
-                this->y = py::stored<Any>(this, py::box(Int(5)));
-                this->b = py::stored<Any>(this, py::box(Int(3)));
-                this->a = py::stored<Any>(this, py::box(Int(4)));
-                this->last = py::stored<Any>(this, py::box(Int(2)));
+                py::quick_store<Any>(this, this->first, py::box(Int(1)));
+                py::quick_store<Any>(this, this->z, py::box(Int(0)));
+                py::quick_store<Any>(this, this->y, py::box(Int(5)));
+                py::quick_store<Any>(this, this->b, py::box(Int(3)));
+                py::quick_store<Any>(this, this->a, py::box(Int(4)));
+                py::quick_store<Any>(this, this->last, py::box(Int(2)));
                 return;
             }
-            this->first = py::stored<Any>(this, py::box(Int(1)));
-            this->z = py::stored<Any>(this, py::box(Int(0)));
-            this->y = py::stored<Any>(this, Any());
-            this->b = py::stored<Any>(this, Any());
-            this->a = py::stored<Any>(this, py::box(Int(4)));
-            this->last = py::stored<Any>(this, py::box(Int(2)));
+            py::quick_store<Any>(this, this->first, py::box(Int(1)));
+            py::quick_store<Any>(this, this->z, py::box(Int(0)));
+            py::quick_store<Any>(this, this->y, Any());
+            py::quick_store<Any>(this, this->b, Any());
+            py::quick_store<Any>(this, this->a, py::box(Int(4)));
+            py::quick_store<Any>(this, this->last, py::box(Int(2)));
             return;
         }
     }
@@ -193,7 +193,7 @@ void show(Any o)
 
     static constinit const py::dyn::Site site_items_1{"items"};
     // L24: print([k for k, v in vars(o).items()])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item24_17;
             SNK_ROOTS(comp, item24_17, (Any) object_dict_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
@@ -236,7 +236,7 @@ Any names(Any o)
             SNK_KEEP(tmp_2); SNK_CHECK(61);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_2});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(61);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any item61_66;  SNK_KEEP(item61_66);
@@ -260,7 +260,7 @@ Any names(Any o)
     } SNK_END_TRY
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(61);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     bool part_running_2 = false;
     SNK_TRY {
         Any item61_110;  SNK_KEEP(item61_110);

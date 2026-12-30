@@ -33,14 +33,14 @@ SNK_SMALL void Flat::init_(Int w, Int h)
 
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, (list<double>) value_1, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, w, h, (list<double>) value_1, (Any) tmp_1);
     // L12: self.data = [0.0] * (w * h)
-    list<double> value_1 = list<double>::filled(w * h, 0.0);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
-    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    list<double> value_1 = list<double>::filled(w * h, 0.0);
+            SNK_KEEP(value_1); SNK_DROP(h, w); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(12);
     py::set_field(this, &Flat::data, &Flat::fields_set_, 2) = py::stored<Any>(this, tmp_1);
     // L13: self.names = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_2); SNK_DROP(h, tmp_1, value_1, w); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(13);
     py::set_field(this, &Flat::names, &Flat::fields_set_, 3) = py::stored<Any>(this, tmp_2);
 }
 
@@ -293,11 +293,11 @@ void Rows::snk_u_ZuZusetitem_Zu(Any at, Any v)
 // L49: def __init__(self):
 SNK_SMALL void Early::init_()
 {
-    SNK_DEF("__init__", 49, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 49, void);  SNK_ROOTS(this);
 
     this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
     // L51: self.cells = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
     this->cells = py::stored<Any>(this, tmp_1);
 }
 
@@ -823,7 +823,7 @@ Any rows(Rows* m, Int h)
 {
     SNK_DEF("rows", 155, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L156: [[c * 2 for c in m[y]] for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -839,7 +839,7 @@ Any rows(Rows* m, Int h)
         Int y_big_1;  SNK_KEEP(y_big_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(156);
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             Any c;  SNK_KEEP(c);
             Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(y_big_1));  SNK_CHECK(156);
             py::dyn::Loop loop_1 = py::dyn::loop(_getitem_1);  SNK_KEEP(loop_1); SNK_CHECK(156);

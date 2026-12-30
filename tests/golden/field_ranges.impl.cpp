@@ -603,12 +603,13 @@ void main()
             comp_2.append(py::small(sum_of_comp));
         }
     }
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(balls));
+            SNK_KEEP(comp_3);
     for (Ball* b_3 : balls) {  SNK_KEEP(b_3); SNK_GC_POLL(297);
         comp_3.append(std::pair<Int, Int>{b_3->x, b_3->vx});
     }
     Int local_1 = field_ranges::local(balls);  SNK_KEEP(local_1); SNK_CHECK(297);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(balls));  SNK_KEEP(comp_4);
     for (Ball* b_4 : balls) {  SNK_KEEP(b_4); SNK_GC_POLL(297);
         comp_4.append(py::small(b_4->x));
     }

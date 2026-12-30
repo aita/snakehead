@@ -35,8 +35,8 @@ SNK_SMALL void C::init_(Any x, Any y)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            this->x = py::stored<Any>(this, x);
-            this->y = py::stored<Any>(this, y);
+            py::quick_store<Any>(this, this->x, x);
+            py::quick_store<Any>(this, this->y, y);
             return;
         }
     }
@@ -123,8 +123,7 @@ void main()
                     //              print(c.__name__, args, kw, "ok")
                     //          except TypeError as e:
                     //              print(c.__name__, args, kw, e)
-                    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                            SNK_KEEP(tmp_1); SNK_CHECK(70);
+                    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(70);
                     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
                             {py::box(str("zz")), py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_CHECK(70);
                     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",

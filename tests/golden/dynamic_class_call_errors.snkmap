@@ -29,19 +29,19 @@ f 90 95 58 __init__
 108 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
 115 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
 126 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-140 71 try:
-142 72 c(*args, **kw)
-147 73 print(c.__name__, args, kw, "ok")
-l 141 151
-153 75 print(c.__name__, args, kw, e)
-l 152 158
-f 99 165 67 main
-168 0 
-175 25 z = 1
-178 52 class N(NamedTuple):
-182 78 main()
-f 169 183 1 <module>
-187 0 
-g 351
-g 382
-g 496
+139 71 try:
+141 72 c(*args, **kw)
+146 73 print(c.__name__, args, kw, "ok")
+l 140 150
+152 75 print(c.__name__, args, kw, e)
+l 151 157
+f 99 164 67 main
+167 0 
+174 25 z = 1
+177 52 class N(NamedTuple):
+181 78 main()
+f 168 182 1 <module>
+186 0 
+g 350
+g 381
+g 495

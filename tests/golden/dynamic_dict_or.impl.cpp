@@ -130,10 +130,9 @@ void main()
                     (K*) k_6, (Any) tmp_10, (Any) tmp_11, (K*) k_7, (Any) tmp_12, (Any) tmp_13,
                     (K*) k_8, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10,
                     (Any) tmp_16, (Any) snk_u_4, (K*) k_11, (Any) tmp_17, (Any) tmp_18, (K*) k_12,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (K*) k_13, (Any) tmp_23, (str) tmp_24,
-                    (K*) k_14, (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27,
-                    (K*) k_17, (Any) tmp_28, (K*) k_18, (Any) tmp_29, (K*) k_19, (Any) tmp_30,
-                    (Any) comp);
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (K*) k_14,
+                    (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27, (K*) k_17,
+                    (Any) tmp_28, (K*) k_18, (Any) tmp_29, (K*) k_19, (Any) tmp_30, (Any) comp);
     Any a = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(str("x")), py::box(Int(3))});
             SNK_KEEP(a); SNK_CHECK_GC(37);
@@ -215,19 +214,17 @@ void main()
     // L54: del d[K(7)]
     K* k_12 = py::init(py::make<K>(), 7);  SNK_KEEP(k_12); SNK_CHECK(54);
     Any tmp_20 = py::box(k_12);  SNK_KEEP(tmp_20); SNK_CHECK_GC(54);
-    py::dyn::run(py::dyn::Op(46), "", {d, tmp_20});  SNK_CHECK_GC(54);
+    py::dyn::delitem(d, tmp_20);  SNK_CHECK(54);
     dynamic_dict_or::show("del", d);  SNK_CHECK(55);
     // L56: show("popitem", d.popitem())
     Any tmp_21 = py::dyn::callmethod(site_popitem_1, d, {});  SNK_KEEP(tmp_21); SNK_CHECK(56);
     dynamic_dict_or::show("popitem", tmp_21);  SNK_CHECK(56);
     SNK_TRY {
         // L58: del {}[K(3)]
-        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_22); SNK_CHECK_GC(58);
-        K* k_13 = py::init(py::make<K>(), 3);  SNK_KEEP(k_13); SNK_CHECK(58);
+        Any tmp_22 = py::dyn::empty_dict();  SNK_KEEP(tmp_22); SNK_CHECK(58);
+        K* k_13 = py::init(py::make<K>(), 3);  SNK_CHECK(58);
         Any tmp_23 = py::box(k_13);  SNK_KEEP(tmp_23); SNK_CHECK_GC(58);
-        py::dyn::run(py::dyn::Op(46), "", {tmp_22, tmp_23});
-                SNK_DROP(k_13, tmp_22, tmp_23); SNK_CHECK_GC(58);
+        py::dyn::delitem(tmp_22, tmp_23);  SNK_DROP(tmp_22, tmp_23); SNK_CHECK(58);
     } SNK_EXCEPT(KeyError, err) {
         // L60: show("del of an empty dict", repr(err))
         str tmp_24 = py::exception_repr(err);  SNK_KEEP(tmp_24); SNK_CHECK_GC(60);
@@ -287,7 +284,7 @@ void snk_h_top()
 
     dynamic_dict_or::LOG = py::stored_global<Any>(py::dyn::unbound());
 
-    dynamic_dict_or::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_dict_or::LOG = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     dynamic_dict_or::main();  SNK_CHECK(69);
 }

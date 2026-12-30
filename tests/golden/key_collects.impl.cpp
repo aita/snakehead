@@ -124,7 +124,7 @@ str names(list<Item*> xs)
     SNK_DEF("names", 29, str);
 
     // L30: return " ".join([x.name + str(x.rank) for x in xs])
-    list<str> comp;  SNK_ROOTS(xs, comp, (Item*) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Item*) x);
     for (Item* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
         str value_1 = py::format(x->name, x->rank);  SNK_CHECK(30);
         comp.append(value_1);

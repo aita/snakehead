@@ -412,7 +412,7 @@ void Dis_::dis(Int start, Int end)
                     at = py::small(i.value() + 6);  SNK_KEEP(at);
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp);
                     const bool prefix_own_1 = prefix.unshared();
                     const bool comp_own_1 = comp.unshared();
                     for (Int x : prefix.each_asked(prefix_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(802);
@@ -422,7 +422,7 @@ void Dis_::dis(Int start, Int end)
                     str text = str("").join(comp);  SNK_KEEP(text);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
-                    list<str> comp_2;  SNK_KEEP(comp_2);
+                    list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
                     const bool prefix_own_2 = prefix.unshared();
                     const bool comp_own_1_2 = comp_2.unshared();
                     for (Int x_2 : prefix.each_asked(prefix_own_2)) {
@@ -1684,7 +1684,7 @@ namespace snk::re::_compiler {
 str _hex_code(list<Int> code)
 {
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(code));
     const bool code_own_1 = code.unshared();
     const bool comp_own_1 = comp.unshared();  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code.each_asked(code_own_1)) {  SNK_KEEP(x);

@@ -425,7 +425,7 @@ SNK_SMALL void Lazy::init_(Any on)
                 break;
             if (is_1)
                 break;
-            this->on = py::stored<Any>(this, on);
+            py::quick_store<Any>(this, this->on, on);
             return;
         }
     }
@@ -567,7 +567,7 @@ list<Any> attrs(Any o, list<str> names)
 {
     SNK_DEF("attrs", 122, list<Any>);
 
-    list<Any> comp;  SNK_ROOTS(o, names, comp, (str) n);
+    list<Any> comp = list<Any>::with_room(py::room_of(names));  SNK_ROOTS(o, names, comp, (str) n);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(122);
         // L122: [getattr(o, n) for n in names]
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(n)});  SNK_CHECK(122);
@@ -907,7 +907,7 @@ void snk_h_top()
     W* w2_2 = dynamic_getattr_method::w2;  SNK_KEEP(w2_2);
     Any held98_2 = py::dyn::callmethod(site_replace_1, py::box(w2_2),
             {py::box(str("a")), py::box(str("z"))});  SNK_KEEP(held98_2); SNK_CHECK_GC(98);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<str>{"upper", "nope"};  SNK_KEEP(held_2);
         for (str m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(98);
@@ -929,7 +929,7 @@ void snk_h_top()
     Any tmp_20 = py::dyn::getattr(site_pop_1, py::box(w_7));  SNK_KEEP(tmp_20); SNK_CHECK_GC(99);
     dynamic_getattr_method::fs = py::stored_global<list<Any>>(list<Any>{tmp_19, tmp_20});
     dynamic_getattr_method::snk_h_set_fs = true;
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     list<Any> fs_1 = dynamic_getattr_method::fs;  SNK_KEEP(fs_1);
     for (Any f : fs_1) {  SNK_KEEP(f); SNK_GC_POLL(99);
         Any tmp_21 = py::dyn::call(f, {});  SNK_CHECK(99);

@@ -27,6 +27,6 @@ f 95 118 46 k
 121 5 n = 0
 132 23 print(g())
 137 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
-161 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
-f 122 177 1 <module>
-181 5 n = 0
+160 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
+f 122 176 1 <module>
+180 5 n = 0

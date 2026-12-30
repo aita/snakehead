@@ -86,7 +86,7 @@ list<Any> f(Any x, list<Any> ys)
     SNK_DEF("f", 60, list<Any>);
 
     static constinit const py::dyn::Site site_area_1{"area"};
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any y;  SNK_ROOTS(x, ys, comp, y, (Any) tmp_1, (py::dyn::Loop) loop_1);
     // L61: [y.area() for y in [x, *ys]]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {x, py::box(ys)});
@@ -155,7 +155,7 @@ void snk_h_top()
             SNK_GC();
     dynamic_protocols::snk_h_set_Zudyncls_BagZd_size = true;
 
-    dynamic_protocols::snk_h_default_fZd_ys = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_protocols::snk_h_default_fZd_ys = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     {
         auto&& held = list<Any>{py::box(py::init(py::make<Sq>(), 2)),

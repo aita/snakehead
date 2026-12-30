@@ -242,11 +242,11 @@ f 290 300 190 with_captured
 408 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
 409 204 print(
 418 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
-f 304 429 175 main
-432 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
-438 129 lock = Lock()
-441 130 table: dict[str, list[InGlobal]] = {}
-443 131 made: list[MadeThere] = []
-446 210 main()
-f 433 447 1 <module>
-451 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+f 304 430 175 main
+433 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+439 129 lock = Lock()
+442 130 table: dict[str, list[InGlobal]] = {}
+444 131 made: list[MadeThere] = []
+447 210 main()
+f 434 448 1 <module>
+452 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).

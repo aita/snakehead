@@ -149,20 +149,20 @@ SNK_SMALL bool Vec::eq_(Any other)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            if (!other.is_none()) {
-                std::int64_t x_1 = 0;
-                if (!py::quick_int(this->x, x_1))
-                    break;
-                if (!py::dyn::is_exactly<Vec>(other))
-                    break;
-                Vec* const object_1 = py::dyn::as_a<Vec>(other);
-                std::int64_t x_2 = 0;
-                if (!py::quick_int(object_1->x, x_2))
-                    break;
-                if (x_1 == x_2) {
-                    return true;
-                }
+            if (other.is_none()) {
                 return false;
+            }
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            if (!py::dyn::is_exactly<Vec>(other))
+                break;
+            Vec* const object_1 = py::dyn::as_a<Vec>(other);
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(object_1->x, x_2))
+                break;
+            if (x_1 == x_2) {
+                return true;
             }
             return false;
         }

@@ -322,7 +322,8 @@ Int counted()
     Int n = 0;
     // L165: for note in [x for x in BY_GENERATOR]:
     //           n += len(note.text)
-    list<Note*> comp;
+    list<Note*> comp = list<Note*>::with_room(
+            py::room_of(py::load_global(threads_vars::BY_GENERATOR)));
     const bool comp_own_1 = comp.unshared();
             SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Note*) x, (Note*) note);
     {

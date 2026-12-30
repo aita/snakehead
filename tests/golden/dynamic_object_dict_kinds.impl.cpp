@@ -82,8 +82,8 @@ SNK_SMALL void Child::init_()
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            this->a = py::stored<Any>(this, py::box(Int(1)));
-            this->c = py::stored<Any>(this, py::box(Int(2)));
+            py::quick_store<Any>(this, this->a, py::box(Int(1)));
+            py::quick_store<Any>(this, this->c, py::box(Int(2)));
             return;
         }
     }

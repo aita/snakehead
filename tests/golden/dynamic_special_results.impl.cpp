@@ -26,8 +26,8 @@ SNK_SMALL void A::init_(Any n)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            this->n = py::stored<Any>(this, n);
-            this->i = py::stored<Any>(this, py::box(Int(1)));
+            py::quick_store<Any>(this, this->n, n);
+            py::quick_store<Any>(this, this->i, py::box(Int(1)));
             return;
         }
     }

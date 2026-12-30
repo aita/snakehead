@@ -85,7 +85,7 @@ Any itemgetter::snk_u_ZuZucall_Zu(Any obj)
         return tmp_3;
     }
     // L305: return tuple([obj[i] for i in self._snk_items])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(305);
     while (loop_1.next(i)) {  SNK_KEEP(i);
@@ -161,7 +161,7 @@ Any attrgetter::snk_u_ZuZucall_Zu(Any obj)
         return _resolve_1;
     }
     // L335: return tuple([_resolve(obj, a) for a in self._snk_attrs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(335);
     while (loop_1.next(a)) {  SNK_KEEP(a);
@@ -247,7 +247,7 @@ str methodcaller::repr_()
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
     // L361: args.extend([repr(a) for a in self._snk_args])
     Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(361);
     while (loop_1.next(a)) {  SNK_KEEP(a);
@@ -260,7 +260,7 @@ str methodcaller::repr_()
     py::dyn::handed_over(tmp_4);
     // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
     Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(362);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any item362_38;  SNK_KEEP(item362_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_6); SNK_CHECK(362);
@@ -737,9 +737,9 @@ SNK_SMALL void setitem(Any a, Any b, Any c)
 // Same as del a[b].
 SNK_SMALL void delitem(Any a, Any b)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, b);
+    SNK_LIB_FRAME(void);
 
-    py::dyn::run(py::dyn::Op(46), "", {a, b});  SNK_CHECK(209);
+    py::dyn::delitem(a, b);  SNK_CHECK(209);
 }
 
 // L212: def iadd(a, b, /):

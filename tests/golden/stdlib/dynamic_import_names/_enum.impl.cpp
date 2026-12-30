@@ -131,9 +131,9 @@ SNK_SMALL bool IntEnum::snk_u_ZuZubool_Zu()
             break;
         const Any _value_1 = this->_value_;
         bool is_1 = false;
-        if (!py::dyn::quick_ne(_value_1, py::box(Int(0)), is_1))
+        if (!py::dyn::quick_eq(_value_1, py::box(Int(0)), is_1))
             break;
-        return is_1;
+        return !is_1;
     }
     SNK_LIB_FRAME(bool);
     // L103: return self._value_ != 0
@@ -316,9 +316,9 @@ SNK_SMALL bool IntEnum::ne_(Any other)
         if (py::dyn::is_a<StrEnum>(other))
             break;
         bool is_1 = false;
-        if (!py::dyn::quick_ne(_value_1, other, is_1))
+        if (!py::dyn::quick_eq(_value_1, other, is_1))
             break;
-        return is_1;
+        return !is_1;
     }
     SNK_LIB_FRAME(bool);
     // L136: return self._value_ != plain(other)
@@ -506,45 +506,10 @@ SNK_SMALL Any IntEnum::snk_u_ZuZursub_Zu(Any other)
 // L162: def __mul__(self, other):
 Any IntEnum::operator*(Any other)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        if (other.is_none())
-            break;
-        if (!other.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_2 = this->_value_;
-        if (py::dyn::is_a<IntEnum>(other))
-            break;
-        if (py::dyn::is_a<StrEnum>(other))
-            break;
-        double left_1 = 0.0;
-        double right_1 = 0.0;
-        if (!py::dyn::quick_floats(_value_2, other, left_1, right_1))
-            break;
-        const double real_4 = left_1 * right_1;
-        return py::box(real_4);
-    }
-    while (true) {
-        if (other.is_none())
-            break;
-        if (!other.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_3 = this->_value_;
-        if (py::dyn::is_a<IntEnum>(other))
-            break;
-        if (py::dyn::is_a<StrEnum>(other))
-            break;
-        Any sum_1 = {};
-        if (!py::dyn::quick_mul(_value_3, other, sum_1))
-            break;
-        return sum_1;
-    }
     SNK_LIB_FRAME(Any);
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) own_1, (Any) snk_u);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS_IN(py::ctx(), this, other, (Any) own_1, (Any) value_1, (Any) snk_u);
     // L163: if other is None or own(other) and hasattr(other, "__rmul__"):
     //           return NotImplemented
     bool or_1 = other.is_none();
@@ -566,13 +531,50 @@ Any IntEnum::operator*(Any other)
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(164);
         return tmp_4;
     }
-    // L165: return self._value_ * plain(other)
-    SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 165);
-    Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-            SNK_KEEP(snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_DROP(other); SNK_CHECK(165);
-    Any tmp_5 = py::dyn::mul(snk_u, plain_1);  SNK_CHECK(165);
-    return tmp_5;
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        if (!py::field_is_set(this, &Enum::fields_set_, 1))
+            break;
+        const Any _value_2 = this->_value_;
+        if (py::dyn::is_a<IntEnum>(other))
+            break;
+        if (py::dyn::is_a<StrEnum>(other))
+            break;
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(_value_2, other, left_1, right_1))
+            break;
+        const double real_4 = left_1 * right_1;
+        value_1 = py::box(real_4);
+        quick_1 = true;
+        break;
+    }
+    while (!quick_1) {
+        if (!py::field_is_set(this, &Enum::fields_set_, 1))
+            break;
+        const Any _value_3 = this->_value_;
+        if (py::dyn::is_a<IntEnum>(other))
+            break;
+        if (py::dyn::is_a<StrEnum>(other))
+            break;
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(_value_3, other, sum_1))
+            break;
+        value_1 = sum_1;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1);
+    if (!quick_1) {
+        SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 165);
+        Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
+                SNK_KEEP(snk_u);
+        Any plain_1 = _enum::plain(other);  SNK_CHECK(165);
+        Any tmp_5 = py::dyn::mul(snk_u, plain_1);  SNK_CHECK(165);
+        value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(165);
+    }
+    return value_1;
 }
 
 // L167: def __rmul__(self, other):
@@ -1325,9 +1327,9 @@ SNK_SMALL bool StrEnum::ne_(Any other)
         if (py::dyn::is_a<StrEnum>(other))
             break;
         bool is_1 = false;
-        if (!py::dyn::quick_ne(_value_1, other, is_1))
+        if (!py::dyn::quick_eq(_value_1, other, is_1))
             break;
-        return is_1;
+        return !is_1;
     }
     SNK_LIB_FRAME(bool);
     // L298: return self._value_ != plain(other)
@@ -1439,36 +1441,38 @@ Any StrEnum::operator+(Any other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        if (!other.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_2 = this->_value_;
-        if (py::dyn::is_a<IntEnum>(other))
-            break;
-        if (py::dyn::is_a<StrEnum>(other))
-            break;
-        double left_1 = 0.0;
-        double right_1 = 0.0;
-        if (!py::dyn::quick_floats(_value_2, other, left_1, right_1))
-            break;
-        const double real_4 = left_1 + right_1;
-        return py::box(real_4);
+        if (other.is_none()) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_2 = this->_value_;
+            if (py::dyn::is_a<IntEnum>(other))
+                break;
+            if (py::dyn::is_a<StrEnum>(other))
+                break;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(_value_2, other, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        break;
     }
     while (true) {
-        if (!other.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_3 = this->_value_;
-        if (py::dyn::is_a<IntEnum>(other))
-            break;
-        if (py::dyn::is_a<StrEnum>(other))
-            break;
-        Any sum_1 = {};
-        if (!py::dyn::quick_add(_value_3, other, sum_1))
-            break;
-        return sum_1;
+        if (other.is_none()) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_3 = this->_value_;
+            if (py::dyn::is_a<IntEnum>(other))
+                break;
+            if (py::dyn::is_a<StrEnum>(other))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(_value_3, other, sum_1))
+                break;
+            return sum_1;
+        }
+        break;
     }
     SNK_LIB_FRAME(Any);
     py::Unrooted unrooted_;
@@ -1523,28 +1527,30 @@ SNK_SMALL Any StrEnum::operator*(Any n)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     while (true) {
-        if (!n.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_2 = this->_value_;
-        double left_1 = 0.0;
-        double right_1 = 0.0;
-        if (!py::dyn::quick_floats(_value_2, n, left_1, right_1))
-            break;
-        const double real_4 = left_1 * right_1;
-        return py::box(real_4);
+        if (n.is_none()) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_2 = this->_value_;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(_value_2, n, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
+        }
+        break;
     }
     while (true) {
-        if (!n.is_none())
-            break;
-        if (!py::field_is_set(this, &Enum::fields_set_, 1))
-            break;
-        const Any _value_3 = this->_value_;
-        Any sum_1 = {};
-        if (!py::dyn::quick_mul(_value_3, n, sum_1))
-            break;
-        return sum_1;
+        if (n.is_none()) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_3 = this->_value_;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(_value_3, n, sum_1))
+                break;
+            return sum_1;
+        }
+        break;
     }
     SNK_LIB_FRAME(Any);
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, n, (Any) own_1, (Any) tmp_2);
@@ -2850,7 +2856,7 @@ Any Enum::_auto_(Any members, Any name, Any start)
             SNK_ROOTS_IN(py::ctx(), this, members, name, start, values, m, (Any) _dyn_m_62_8,
                     (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) part_asked, (Any) tmp_2,
                     (Any) value_1, (Any) tmp_5);
-    values = py::box(list<Any>());  SNK_KEEP(values);
+    values = py::box(list<Any>::to_fill());  SNK_KEEP(values);
     Any _dyn_m_62_8;  SNK_KEEP(_dyn_m_62_8);
     // L62: for m in members.values():
     //          if not isinstance(m._value_, (int, float)):

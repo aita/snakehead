@@ -412,7 +412,7 @@ void main()
     Any tmp_10 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(py::make<B>());  SNK_KEEP(tmp_11); SNK_GC();
     Any tmp_12 = py::box(py::make<F>());  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(list<Any>());  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_13 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_14); SNK_CHECK_GC(63);
     {
         auto&& held_6 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, py::box(str("")),
@@ -589,7 +589,7 @@ void made_again()
                         I* const object_2 = py::dyn::as_a<I>(s);
                         if (!py::dyn::quick_plain(object_2))
                             break;
-                        object_2->v = py::stored<Any>(object_2, py::box(bad));
+                        py::quick_store<Any>(object_2, object_2->v, py::box(bad));
                         quick_1 = true;
                         break;
                     }

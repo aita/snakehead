@@ -189,16 +189,15 @@ void snk_h_top()
     dynamic_unassigned_globals::snk_h_set_tag = false;
     dynamic_unassigned_globals::sign = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unassigned_globals::snk_h_set_sign = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tried_1, (Any) tmp_2, (Any) tried_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tried_3, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_item_33_0_item_1, (str) tmp_6, (Any) tmp_8, (Any) unicode2_3,
-                    (Any) tmp_9, (Any) unicode2_4, (Any) tmp_10, (Int) tmp_11, (Any) w_2,
-                    (Any) tmp_13, (str) tmp_14, (Any) tmp_15, (Any) tried_4, (Any) count_1,
-                    (Any) held59, (list<Any>) comp, (Any) held59_2, (Any) result_1,
-                    (list<Any>) comp_2, (str) tmp_17, (Any) held65, (Any) tmp_18, (Any) held65_2,
-                    (Any) tmp_19, (Any) held75, (Any) tmp_20, (Any) held75_2, (str) tmp_21,
-                    (Any) snk_u, (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (Any) held81,
-                    (Any) held81_2, (Any) snk_u_1, (Any) tmp_25, (Any) held81_3);
+            SNK_ROOTS((Any) tmp_1, (Any) tried_1, (Any) tmp_2, (Any) tried_2, (Any) tmp_4,
+                    (Any) tried_3, (py::shadow::ErasedWide) held, (Any) _dyn_item_33_0_item_1,
+                    (str) tmp_6, (Any) tmp_8, (Any) unicode2_3, (Any) tmp_9, (Any) unicode2_4,
+                    (Any) tmp_10, (Int) tmp_11, (Any) w_2, (Any) tmp_13, (str) tmp_14, (Any) tmp_15,
+                    (Any) tried_4, (Any) count_1, (Any) held59, (list<Any>) comp, (Any) held59_2,
+                    (Any) result_1, (list<Any>) comp_2, (str) tmp_17, (Any) held65, (Any) tmp_18,
+                    (Any) held65_2, (Any) tmp_19, (Any) held75, (Any) tmp_20, (Any) held75_2,
+                    (str) tmp_21, (Any) snk_u, (Any) tmp_22, (Any) tmp_23, (str) tmp_24,
+                    (Any) held81, (Any) held81_2, (Any) snk_u_1, (Any) tmp_25, (Any) held81_3);
     // L27: print(tried(early))
 
     Any tmp_1 =
@@ -224,10 +223,8 @@ void snk_h_top()
     py::print(tried_2);  SNK_CHECK_GC(29);
     if (py::len(py::sys::argv) > 9) {
         // L31: cfg = {}
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-        dynamic_unassigned_globals::cfg = py::stored_global<Any>(tmp_3);
-                SNK_DROP(tmp_3); SNK_CHECK(31);
+        Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(31);
+        dynamic_unassigned_globals::cfg = py::stored_global<Any>(tmp_3);  SNK_CHECK(31);
         dynamic_unassigned_globals::snk_h_set_cfg = true;
     }
     // L32: print(tried(later))
@@ -241,7 +238,7 @@ void snk_h_top()
     Any tried_3 = dynamic_unassigned_globals::tried(tmp_4);  SNK_KEEP(tried_3); SNK_CHECK(32);
     py::print(tried_3);  SNK_CHECK_GC(32);
     {
-        auto&& held = list<Any>();  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<Any>::to_fill();  SNK_KEEP(held);
         for (Any _dyn_item_33_0_item_1 : held) {  SNK_KEEP(_dyn_item_33_0_item_1); SNK_GC();
             dynamic_unassigned_globals::_dyn_item_33_0 = _dyn_item_33_0_item_1;  SNK_POLL(33);
             dynamic_unassigned_globals::snk_h_set_Zudyn_item_33_0 = true;
@@ -325,7 +322,7 @@ void snk_h_top()
     }
     // L59: print(n, [n for _ in range(2)], (lambda: n)())
     Any held59 = dynamic_unassigned_globals::n;  SNK_KEEP(held59);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu59_9 = 0; ZuZu59_9 < 2; ZuZu59_9++) {  SNK_GC();
         comp.append(dynamic_unassigned_globals::n);  SNK_CHECK(59);
     }
@@ -334,7 +331,7 @@ void snk_h_top()
     py::print_in_turn(held59, held59_2, result_1);  SNK_CHECK_GC(59);
     SNK_TRY {
         // L61: print([zz for _ in range(1)])
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 1; ZuZu61_10++) {  SNK_GC();
             Any tmp_16 = py::dyn::defined(dynamic_unassigned_globals::zz, "zz");  SNK_CHECK(61);
             comp_2.append(tmp_16);  SNK_CHECK(61);

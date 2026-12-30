@@ -291,7 +291,7 @@ void comprehensions()
     set<Int> scomp = comp_5;  SNK_KEEP(scomp); SNK_DROP(comp_5);
     py::print(comp, pairs, dcomp, scomp.sorted());  SNK_DROP(comp, dcomp, scomp); SNK_CHECK_GC(94);
     // L95: print([y for (x, y) in pairs])
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(pairs));  SNK_KEEP(comp_6);
     for (auto held_2 : pairs) {  SNK_KEEP(held_2); SNK_GC();
         auto& [x_4, y_2] = held_2;  SNK_POLL(95);
         comp_6.append(y_2);

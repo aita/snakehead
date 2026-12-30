@@ -43,7 +43,7 @@ Any kinds(Int x)
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance",
             {snk_u, dynamic_built_ins_rebound::str}));  SNK_DROP(snk_u); SNK_CHECK_GC(10);
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-    py::list<Any> comp;  SNK_KEEP(comp);
+    py::list<Any> comp = py::list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = py::str("12").chars();  SNK_KEEP(held); SNK_GC();
         for (py::str y : held) {  SNK_KEEP(y); SNK_GC_POLL(10);
@@ -151,11 +151,12 @@ void snk_h_top()
     dynamic_built_ins_rebound::max = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
     dynamic_built_ins_rebound::int_ = py::stored_global<Any>(py::box(&py::int_type));  SNK_GC();
     // L0:
-    Any tmp_2 = py::dyn::type_of(py::box(py::list<Any>()));  SNK_KEEP(tmp_2); SNK_CHECK_GC(0);
+    Any tmp_2 = py::dyn::type_of(py::box(py::list<Any>::to_fill()));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(0);
     dynamic_built_ins_rebound::list = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_list = true;
     // L0:
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(0);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_KEEP(tmp_3); SNK_CHECK(0);
     Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(0);
     dynamic_built_ins_rebound::dict = py::stored_global<Any>(tmp_4);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_dict = true;

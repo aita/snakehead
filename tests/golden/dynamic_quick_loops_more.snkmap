@@ -16,42 +16,42 @@ f 103 110 17 __setitem__
 f 114 118 17 __setitem__
 121 24 def step(a, ii, j, n):
 125 25 for jj in range(j + 1, n):
-169 26 a[ii][jj] -= a[ii][j] * a[j][jj]
-f 122 183 24 step
-186 29 def dot(x, col, val, lo, hi):
-190 30 total = 0.5
-193 31 try:
-194 32 for i in range(lo, hi):
-239 33 total += x[col[i]] * val[i]
-l 194 249
-250 35 print("IndexError", e)
-l 250 251
-252 36 return total
-f 187 253 29 dot
-256 39 r = Rows(4)
-274 40 step(r, 1, 0, 4)
-276 41 print([list(row) for row in r.data])
-285 42 r[3] = r[2]
-291 43 r[1, 2] = 7.0
-293 44 step(r, 3, 2, 4)
-294 45 step(r, 2, 2, 4)
-296 46 print([list(row) for row in r.data])
-304 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
-318 48 try:
-320 49 step(r, ii, j, n)
-l 319 325
-326 51 print("IndexError", e)
-l 326 327
-331 52 print([list(row) for row in r.data])
-340 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
-351 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
-371 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
-385 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
-f 257 403 1 <module>
-407 39 r = Rows(4)
-g 462
-463 39 r = Rows(4)
-g 466
-467 39 r = Rows(4)
-g 470
-471 39 r = Rows(4)
+168 26 a[ii][jj] -= a[ii][j] * a[j][jj]
+f 122 182 24 step
+185 29 def dot(x, col, val, lo, hi):
+189 30 total = 0.5
+192 31 try:
+193 32 for i in range(lo, hi):
+237 33 total += x[col[i]] * val[i]
+l 193 247
+248 35 print("IndexError", e)
+l 248 249
+250 36 return total
+f 186 251 29 dot
+254 39 r = Rows(4)
+272 40 step(r, 1, 0, 4)
+274 41 print([list(row) for row in r.data])
+283 42 r[3] = r[2]
+289 43 r[1, 2] = 7.0
+291 44 step(r, 3, 2, 4)
+292 45 step(r, 2, 2, 4)
+294 46 print([list(row) for row in r.data])
+302 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
+316 48 try:
+318 49 step(r, ii, j, n)
+l 317 323
+324 51 print("IndexError", e)
+l 324 325
+329 52 print([list(row) for row in r.data])
+338 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
+349 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
+369 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
+383 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
+f 255 401 1 <module>
+405 39 r = Rows(4)
+g 460
+461 39 r = Rows(4)
+g 464
+465 39 r = Rows(4)
+g 468
+469 39 r = Rows(4)

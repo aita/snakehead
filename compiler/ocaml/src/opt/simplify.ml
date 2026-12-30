@@ -213,9 +213,11 @@ let lent_pairs cx (b : stmt list) =
     | Neg y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> there y
     | _ -> false in
   let none loc = Semantic.Builtin_facts.call AnyBox TAny loc [ { e = None_; ty = TNone; loc } ] in
+  let left_out (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) -> true | _ -> false in
   let part (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "getslice"; _ }, [ _; lo; hi; _ ], _) when left_out lo && left_out hi -> None   (* (a copy of the whole) *)
     | Call (Builtin { bk = Dyn "getslice"; _ }, [ o; lo; hi; step ], _) when there o && there lo && there hi
-                                                                         && (match step.e with Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) -> true | _ -> false) -> Some [ o; lo; hi ]
+                                                                         && left_out step -> Some [ o; lo; hi ]
     | _ when there x -> Some [ x; none x.loc; none x.loc ]
     | _ -> None in
   let rec lent (x : expr) = match x.e with

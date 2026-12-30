@@ -58,8 +58,41 @@ SNK_SMALL Up* Up::snk_u_ZuZuiter_Zu()
 // L99: def __next__(self):
 SNK_SMALL Any Up::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 99, Any);  SNK_ROOTS(this, (Any) aug_item102_8);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            bool is_2 = false;
+            if (!py::dyn::quick_gt(n_2, py::box(Int(4)), is_2))
+                break;
+            if (is_2) {
+                break;
+            }
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(n_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            py::quick_store<Any>(this, this->n, py::box(real_4));
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            bool is_3 = false;
+            if (!py::dyn::quick_gt(n_3, py::box(Int(4)), is_3))
+                break;
+            if (is_3) {
+                break;
+            }
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n_3, py::box(Int(1)), sum_1))
+                break;
+            py::quick_store<Any>(this, this->n, sum_1);
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__next__", snk_file_, 99};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) aug_item102_8);
     // L100: if self.n > 4:
     //           raise StopIteration
     bool tmp_1 = py::dyn::gt(this->n, py::box(Int(4)));  SNK_CHECK_GC(100);
@@ -4453,7 +4486,7 @@ void snk_h_top()
     py::print_in_turn(held112, held112_2, held112_3, held112_4, held112_5);  SNK_CHECK_GC(112);
     // L113: print(two(None), two(iter([])), two(iter({1, 2})))
     Int two_1 = dynamic_iterator_any::two(nullptr);  SNK_KEEP(two_1); SNK_CHECK(113);
-    Any part_settled_20 = py::dyn::iterator_of(py::box(list<Any>()));
+    Any part_settled_20 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
             SNK_KEEP(part_settled_20); SNK_CHECK_GC(113);
     if (!part_settled_20.is_none()) {
         Any tmp_87 = py::dyn::run(py::dyn::Op(49), "hasattr",
@@ -4604,7 +4637,7 @@ void snk_h_top()
     dynamic_iterator_any::xs = py::stored_global<list<Any>>(
             list<Any>{tmp_109, tmp_110, tmp_111, tmp_112});
     // L122: print([two(x) for x in xs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dynamic_iterator_any::xs;  SNK_KEEP(held);
         for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(122);
@@ -4645,7 +4678,7 @@ void snk_h_top()
     }
     py::print(py::box(comp));  SNK_CHECK_GC(122);
     // L123: print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any tmp_117 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_117); SNK_CHECK_GC(123);
     Any tmp_118 = py::dyn::iterator_of(py::box(str("ab")));  SNK_KEEP(tmp_118); SNK_CHECK_GC(123);
@@ -4688,7 +4721,7 @@ void snk_h_top()
     Any tmp_125 = py::dyn::iterator_of(tmp_124);  SNK_KEEP(tmp_125); SNK_CHECK_GC(124);
     dynamic_iterator_any::k = py::stored_global<Any>(tmp_125);  SNK_CHECK(124);
     // L125: print([first_or(k) for _ in range(6)])
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t ZuZu125_6 = 0; ZuZu125_6 < 6; ) {  SNK_GC_POLL(125);
         const std::int64_t ZuZu125_6_end_1 = py::range_block_end(ZuZu125_6, 6, 1);
         for (; ZuZu125_6 < ZuZu125_6_end_1; ZuZu125_6++) {  SNK_GC();

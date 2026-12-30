@@ -229,7 +229,7 @@ void main()
                     if (0 < 0) {
                         break;
                     }
-                    item_1->_pos = py::stored<Int>(item_1, Int(0));
+                    py::quick_store<Int>(item_1, item_1->_pos, Int(0));
                     quick_2 = true;
                     break;
                 }

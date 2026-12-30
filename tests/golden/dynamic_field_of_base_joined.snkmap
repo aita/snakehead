@@ -3,35 +3,35 @@ file dynamic_field_of_base_joined.cppm dynamic_field_of_base_joined.py
 25 5 class State:
 44 17 class Block(State):
 file dynamic_field_of_base_joined.impl.cpp dynamic_field_of_base_joined.py
-23 6 def __init__(self):
-27 7 self.pending = False
-f 24 28 6 __init__
-31 9 def is_pending(self):
-36 10 return self.pending
-f 32 38 9 is_pending
-41 12 def with_pending(self):
-45 13 self.pending = True
-46 14 return self
-f 42 47 12 with_pending
-50 18 def __init__(self, link, initial, given):
-54 19 super().__init__()
-55 20 self.link = link
-57 21 self.pending = initial.is_pending()
-59 22 self.pending = given
-f 51 60 18 __init__
-63 25 def check(given: int) -> bool:
-65 26 return given > 0
-69 29 x = [1, "a", None]
-79 30 b = Block(None, State(), x[0])
-84 31 c = Block(b, State().with_pending(), x[1])
-89 32 print(b.pending, c.pending, c.link is b, check(3))
-f 70 92 1 <module>
-96 29 x = [1, "a", None]
-g 151
-152 29 x = [1, "a", None]
-g 154
-155 29 x = [1, "a", None]
-g 157
-158 29 x = [1, "a", None]
-g 178
-179 29 x = [1, "a", None]
+24 6 def __init__(self):
+28 7 self.pending = False
+f 25 29 6 __init__
+32 9 def is_pending(self):
+45 10 return self.pending
+f 33 47 9 is_pending
+50 12 def with_pending(self):
+54 13 self.pending = True
+55 14 return self
+f 51 56 12 with_pending
+59 18 def __init__(self, link, initial, given):
+63 19 super().__init__()
+64 20 self.link = link
+66 21 self.pending = initial.is_pending()
+68 22 self.pending = given
+f 60 69 18 __init__
+72 25 def check(given: int) -> bool:
+74 26 return given > 0
+78 29 x = [1, "a", None]
+88 30 b = Block(None, State(), x[0])
+93 31 c = Block(b, State().with_pending(), x[1])
+98 32 print(b.pending, c.pending, c.link is b, check(3))
+f 79 101 1 <module>
+105 29 x = [1, "a", None]
+g 160
+161 29 x = [1, "a", None]
+g 163
+164 29 x = [1, "a", None]
+g 166
+167 29 x = [1, "a", None]
+g 187
+188 29 x = [1, "a", None]

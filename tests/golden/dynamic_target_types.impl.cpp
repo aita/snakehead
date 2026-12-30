@@ -42,10 +42,10 @@ Any Shape::grow()
             const Any _dyncls_Kind_SOME_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
             const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
             bool is_1 = false;
-            if (!py::dyn::quick_ne(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
+            if (!py::dyn::quick_eq(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
                 break;
-            this->kind = py::stored<Any>(this, _dyncls_Kind_SOME_1);
-            return py::box(is_1);
+            py::quick_store<Any>(this, this->kind, _dyncls_Kind_SOME_1);
+            return py::box(!is_1);
         }
     }
     static constexpr py::Function fn_{"grow", snk_file_, 23};
@@ -96,9 +96,9 @@ void Round::init_(Any name)
     if (py::quick_room(2)) {
         while (true) {
             const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
-            this->name = py::stored<Any>(this, name);
-            this->next = py::stored<Any>(this, Any());
-            this->kind = py::stored<Any>(this, _dyncls_Kind_NONE_1);
+            py::quick_store<Any>(this, this->name, name);
+            py::quick_store<Any>(this, this->next, Any());
+            py::quick_store<Any>(this, this->kind, _dyncls_Kind_NONE_1);
             return;
         }
     }
@@ -656,9 +656,9 @@ void items(Any shapes)
                     const Any _dyncls_Kind_NONE_1 =
                             dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
                     bool is_1 = false;
-                    if (!py::dyn::quick_ne(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
+                    if (!py::dyn::quick_eq(_dyncls_Kind_SOME_1, _dyncls_Kind_NONE_1, is_1))
                         break;
-                    object_1->kind = py::stored<Any>(object_1, _dyncls_Kind_SOME_1);
+                    py::quick_store<Any>(object_1, object_1->kind, _dyncls_Kind_SOME_1);
                     quick_1 = true;
                     break;
                 }
@@ -671,9 +671,9 @@ void items(Any shapes)
                     const Any _dyncls_Kind_NONE_2 =
                             dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
                     bool is_2 = false;
-                    if (!py::dyn::quick_ne(_dyncls_Kind_SOME_2, _dyncls_Kind_NONE_2, is_2))
+                    if (!py::dyn::quick_eq(_dyncls_Kind_SOME_2, _dyncls_Kind_NONE_2, is_2))
                         break;
-                    object_2->kind = py::stored<Any>(object_2, _dyncls_Kind_SOME_2);
+                    py::quick_store<Any>(object_2, object_2->kind, _dyncls_Kind_SOME_2);
                     quick_1 = true;
                     break;
                 }

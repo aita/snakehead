@@ -677,7 +677,7 @@ void snk_h_top()
             py::box(false));  SNK_KEEP(held11); SNK_CHECK_GC(11);
     Any held11_2 = py::dyn::call(dynamic_function_own_attributes::f, {py::box(Int(3))});
             SNK_KEEP(held11_2); SNK_CHECK_GC(11);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{dynamic_function_own_attributes::f};  SNK_KEEP(held);
         for (Any g : held) {  SNK_KEEP(g); SNK_GC_POLL(11);
@@ -767,7 +767,7 @@ void snk_h_top()
     py::print_in_turn(held30, held30_2, held30_3, held30_4, held30_5, held30_6, held30_7);
             SNK_CHECK_GC(30);
     dynamic_function_own_attributes::snk_u_Zudyn_attr_regZdall =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L34: def h1(): pass
     Any documented_3 = ::snk::_dyn_builtins::documented_(Any());
             SNK_KEEP(documented_3); SNK_CHECK_GC(34);

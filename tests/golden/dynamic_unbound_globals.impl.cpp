@@ -229,7 +229,7 @@ void snk_h_top()
     } SNK_END_TRY
     SNK_TRY {
         // L55: print([total for i in range(3)])
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
             Any total_3 = dynamic_unbound_globals::total;
             Any tmp_13 = py::dyn::defined(total_3, "total");  SNK_CHECK(55);

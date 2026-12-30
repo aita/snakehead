@@ -137,45 +137,45 @@ file graphlib.impl.cpp ../../stdlib/graphlib.py
 645 219 itstack = []
 646 220 seen = set()
 647 221 node2stacki = {}
-679 223 for node in n2i:
-685 224 if node in seen:
-687 225 continue
-690 227 while True:
-702 228 if node in seen:
-706 231 if node in node2stacki:
-709 232 return stack[node2stacki[node] :] + [node]
-718 235 seen.add(node)
-720 236 itstack.append(iter(n2i[node].successors).__next__)
-732 237 node2stacki[node] = len(stack)
-734 238 stack.append(node)
-737 242 while stack:
-753 243 try:
-755 244 node = itstack[-1]()
-758 245 break
-l 754 760
-763 247 del node2stacki[stack.pop()]
-767 248 itstack.pop()
-l 761 768
-769 243 try:
-773 242 while stack:
-774 250 break
-780 251 return None
-784 253 def static_order(self) -> Iterator[Any]:
-790 0 
-797 21 _NODE_OUT = -1
-798 22 _NODE_DONE = -2
-803 0 
-g 899
-g 937
+678 223 for node in n2i:
+684 224 if node in seen:
+686 225 continue
+689 227 while True:
+701 228 if node in seen:
+705 231 if node in node2stacki:
+708 232 return stack[node2stacki[node] :] + [node]
+717 235 seen.add(node)
+719 236 itstack.append(iter(n2i[node].successors).__next__)
+731 237 node2stacki[node] = len(stack)
+733 238 stack.append(node)
+736 242 while stack:
+752 243 try:
+754 244 node = itstack[-1]()
+757 245 break
+l 753 759
+762 247 del node2stacki[stack.pop()]
+764 248 itstack.pop()
+l 760 765
+766 243 try:
+770 242 while stack:
+771 250 break
+777 251 return None
+781 253 def static_order(self) -> Iterator[Any]:
+787 0 
+794 21 _NODE_OUT = -1
+795 22 _NODE_DONE = -2
+800 0 
+g 896
+g 934
+g 939
 g 942
-g 945
+g 946
 g 949
 g 952
 g 955
 g 958
-g 961
+g 962
 g 965
-g 968
 file std_graphlib.cppm std_graphlib.py
 0 39 main()
 file std_graphlib.impl.cpp std_graphlib.py

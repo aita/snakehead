@@ -38,19 +38,20 @@ SNK_SMALL Any rx(Any p)
             bool in_1 = false;
             if (!py::dyn::quick_contains(p, cache_1, in_1))
                 break;
-            if (!in_1)
-                break;
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(p, n_1))
-                break;
-            std::int64_t size_1 = 0;
-            if (!py::dyn::quick_length(cache_1, size_1))
-                break;
-            std::int64_t at_1 = 0;
-            if (!py::quick_index(n_1, size_1, at_1))
-                break;
-            const Any item_1 = py::dyn::quick_part(cache_1, at_1);
-            return item_1;
+            if (in_1) {
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(p, n_1))
+                    break;
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(cache_1, size_1))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(n_1, size_1, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(cache_1, at_1);
+                return item_1;
+            }
+            break;
         }
     }
     static constexpr py::Function fn_{"rx", snk_file_, 5};
@@ -127,7 +128,7 @@ void snk_h_top()
     dynamic_re_any_patterns::r = py::stored_global<Any>(py::dyn::unbound());
     dynamic_re_any_patterns::x = py::stored_global<Any>(py::dyn::unbound());
     // L4: cache = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(4);
     dynamic_re_any_patterns::cache = py::stored_global<Any>(tmp_1);  SNK_CHECK(4);
     // L9: r = f("a", "banab")
     Any f_1 = dynamic_re_any_patterns::f("a", "banab");  SNK_KEEP(f_1); SNK_CHECK(9);
@@ -186,7 +187,7 @@ void snk_h_top()
             dynamic_re_any_patterns::q);
     // L21: print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)],
     //         collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any m;  SNK_KEEP(m);
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("a|b")), py::box(str("cab")),
             enum_value_(::snk::re::M));  SNK_KEEP(finditer_1); SNK_CHECK_GC(21);

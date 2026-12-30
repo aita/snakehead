@@ -91,7 +91,7 @@ SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
             if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
                 break;
             const double real_4 = left_1 + right_1;
-            this->x = py::stored<Any>(this, py::box(real_4));
+            py::quick_store<Any>(this, this->x, py::box(real_4));
             return this;
         }
         while (true) {
@@ -103,7 +103,7 @@ SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
             Any sum_1 = {};
             if (!py::dyn::quick_add(x_5, x_6, sum_1))
                 break;
-            this->x = py::stored<Any>(this, sum_1);
+            py::quick_store<Any>(this, this->x, sum_1);
             return this;
         }
     }
@@ -336,7 +336,7 @@ Any lambda_closure_7::operator()()
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, py::box(list<Any>()),
+    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, py::box(list<Any>::to_fill()),
             py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_DROP(tmp_1); SNK_CHECK_GC(69);
     return reduce_1;
 }
@@ -557,7 +557,7 @@ void snk_h_top()
     //         w), operator.eq({1: 2}, {1: 2}))
     Any held41 = ::snk::_dyn_operator::concat(py::box(list<Any>{py::box(Int(1))}),
             py::box(list<Any>{py::box(Int(2))}));  SNK_KEEP(held41); SNK_CHECK_GC(41);
-    Any held41_2 = ::snk::_dyn_operator::not_(py::box(list<Any>()));
+    Any held41_2 = ::snk::_dyn_operator::not_(py::box(list<Any>::to_fill()));
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
     Any held41_3 = ::snk::_dyn_operator::truth(py::box(str("x")));
             SNK_KEEP(held41_3); SNK_CHECK_GC(41);
@@ -570,7 +570,7 @@ void snk_h_top()
     Any held41_5 = ::snk::_dyn_operator::eq(tmp_9, tmp_10);  SNK_KEEP(held41_5); SNK_CHECK(41);
     py::print_in_turn(held41, held41_2, held41_3, held41_4, held41_5);  SNK_CHECK_GC(41);
     // L42: d = {}
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(42);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(42);
     dyn_operator::d = py::stored_global<Any>(tmp_11);  SNK_CHECK(42);
     ::snk::_dyn_operator::setitem(dyn_operator::d,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("q")));
@@ -862,7 +862,7 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_42); SNK_CHECK_GC(75);
-    Any held75_2 = ::snk::_dyn_functools::reduce(tmp_42, py::box(list<Any>()), Any());
+    Any held75_2 = ::snk::_dyn_functools::reduce(tmp_42, py::box(list<Any>::to_fill()), Any());
             SNK_KEEP(held75_2); SNK_CHECK_GC(75);
     py::print_in_turn(held75, held75_2);  SNK_CHECK_GC(75);
 
@@ -884,7 +884,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(4)), py::box(Int(2)), py::box(Int(8))}),
             py::dyn::omitted_value());  SNK_KEEP(held78); SNK_CHECK_GC(78);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     Any tmp_44 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,

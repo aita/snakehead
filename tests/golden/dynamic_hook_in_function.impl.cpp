@@ -170,7 +170,7 @@ void snk_h_top()
     py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L13: print(f(1), f(2))
     str f_1 = dynamic_hook_in_function::f(1);  SNK_KEEP(f_1); SNK_CHECK(13);
     str f_2 = dynamic_hook_in_function::f(2);  SNK_CHECK(13);

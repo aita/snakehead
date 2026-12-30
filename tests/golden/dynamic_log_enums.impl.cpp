@@ -141,14 +141,11 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1, (Color*) color_1,
-            (Any) tmp_2, (Any) _add_1, (Color*) tmp_3, (Color*) self_2,
-            (Any) _dyncls_Color_members_2, (Color*) color_2, (Any) tmp_4, (Any) _add_2,
-            (Color*) tmp_5, (Any) tmp_6, (Level*) self_3, (Any) _dyncls_Level_members_1,
-            (Level*) level_1, (Any) tmp_7, (Any) _add_3, (Level*) tmp_8, (Any) tmp_9,
-            (Kind*) self_4, (Any) _dyncls_Kind_members_1, (Kind*) kind_1, (Any) tmp_10,
-            (Any) _add_4, (Kind*) tmp_11, (Any) tmp_12, (Any) _dyncls_Own_members_1, (Own*) own_1,
-            (Any) tmp_13, (Own*) tmp_14);
+    SNK_ROOTS((Any) _dyncls_Color_members_1, (Color*) color_1, (Any) tmp_2, (Color*) tmp_3,
+            (Any) _dyncls_Color_members_2, (Color*) color_2, (Any) tmp_4, (Color*) tmp_5,
+            (Any) _dyncls_Level_members_1, (Level*) level_1, (Any) tmp_7, (Level*) tmp_8,
+            (Any) _dyncls_Kind_members_1, (Kind*) kind_1, (Any) tmp_10, (Kind*) tmp_11,
+            (Any) _dyncls_Own_members_1, (Own*) own_1, (Any) tmp_13, (Own*) tmp_14);
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(7);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
@@ -167,73 +164,78 @@ void snk_h_top()
     // L10: class Color(Enum):
     //          RED = 1
     //          BLUE = "b"
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(10);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(10);
 
     dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
     // L11: RED = 1
-    Color* self_1 = py::class_object<Color>();  SNK_KEEP(self_1); SNK_GC();
+    Color* self_1 = py::class_object<Color>();  SNK_GC();
     Any _dyncls_Color_members_1 = dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Color_members_1);
     Color* color_1 = py::init_rooted(py::make<Color>(), py::box(str("RED")), py::box(Int(1)));
             SNK_KEEP(color_1); SNK_CHECK_GC(11);
-    Any tmp_2 = py::box(color_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    Any _add_1 = Color::_add_(_dyncls_Color_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(11);
+    Any tmp_2 = py::box(color_1);  SNK_KEEP(tmp_2); SNK_DROP(color_1); SNK_CHECK_GC(11);
+    Any _add_1 = Color::_add_(_dyncls_Color_members_1, tmp_2);
+            SNK_DROP(_dyncls_Color_members_1, tmp_2); SNK_CHECK(11);
     Color* tmp_3 = py::dyn::to_object<Color>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Color*>(tmp_3);
-            SNK_CHECK(11);
+            SNK_DROP(tmp_3); SNK_CHECK(11);
     dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_RED = true;
     // L12: BLUE = "b"
-    Color* self_2 = py::class_object<Color>();  SNK_KEEP(self_2); SNK_GC();
+    Color* self_2 = py::class_object<Color>();  SNK_GC();
     Any _dyncls_Color_members_2 = dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Color_members_2);
     Color* color_2 = py::init_rooted(py::make<Color>(), py::box(str("BLUE")), py::box(str("b")));
             SNK_KEEP(color_2); SNK_CHECK_GC(12);
-    Any tmp_4 = py::box(color_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-    Any _add_2 = Color::_add_(_dyncls_Color_members_2, tmp_4);  SNK_KEEP(_add_2); SNK_CHECK(12);
+    Any tmp_4 = py::box(color_2);  SNK_KEEP(tmp_4); SNK_DROP(color_2); SNK_CHECK_GC(12);
+    Any _add_2 = Color::_add_(_dyncls_Color_members_2, tmp_4);
+            SNK_DROP(_dyncls_Color_members_2, tmp_4); SNK_CHECK(12);
     Color* tmp_5 = py::dyn::to_object<Color>(_add_2, false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = py::stored_global<Color*>(tmp_5);
-            SNK_CHECK(12);
+            SNK_DROP(tmp_5); SNK_CHECK(12);
     dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_BLUE = true;
 
     // L15: class Level(IntEnum):
     //          LOW = 1
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(15);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_CHECK(15);
     dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_6);
             SNK_CHECK(15);
 
     dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = true;
     // L16: LOW = 1
-    Level* self_3 = py::class_object<Level>();  SNK_KEEP(self_3); SNK_GC();
+    Level* self_3 = py::class_object<Level>();  SNK_GC();
     Any _dyncls_Level_members_1 = dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Level_members_1);
     Level* level_1 = py::init_rooted(py::make<Level>(), py::box(str("LOW")), py::box(Int(1)));
             SNK_KEEP(level_1); SNK_CHECK_GC(16);
-    Any tmp_7 = py::box(level_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(16);
-    Any _add_3 = Level::_add_(_dyncls_Level_members_1, tmp_7);  SNK_KEEP(_add_3); SNK_CHECK(16);
+    Any tmp_7 = py::box(level_1);  SNK_KEEP(tmp_7); SNK_DROP(level_1); SNK_CHECK_GC(16);
+    Any _add_3 = Level::_add_(_dyncls_Level_members_1, tmp_7);
+            SNK_DROP(_dyncls_Level_members_1, tmp_7); SNK_CHECK(16);
     Level* tmp_8 = py::dyn::to_object<Level>(_add_3, false);  SNK_KEEP(tmp_8); SNK_CHECK_GC(16);
     dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = py::stored_global<Level*>(tmp_8);
-            SNK_CHECK(16);
+            SNK_DROP(tmp_8); SNK_CHECK(16);
     dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_LOW = true;
 
     // L19: class Kind(StrEnum):
     //          A = "a:b"
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(19);
+    Any tmp_9 = py::dyn::empty_dict();  SNK_CHECK(19);
     dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_9);
             SNK_CHECK(19);
 
     dynamic_log_enums::snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu = true;
     // L20: A = "a:b"
-    Kind* self_4 = py::class_object<Kind>();  SNK_KEEP(self_4); SNK_GC();
+    Kind* self_4 = py::class_object<Kind>();  SNK_GC();
     Any _dyncls_Kind_members_1 = dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Kind_members_1);
     Kind* kind_1 = py::init_rooted(py::make<Kind>(), py::box(str("A")), py::box(str("a:b")));
             SNK_KEEP(kind_1); SNK_CHECK_GC(20);
-    Any tmp_10 = py::box(kind_1);  SNK_KEEP(tmp_10); SNK_CHECK_GC(20);
-    Any _add_4 = Kind::_add_(_dyncls_Kind_members_1, tmp_10);  SNK_KEEP(_add_4); SNK_CHECK(20);
+    Any tmp_10 = py::box(kind_1);  SNK_KEEP(tmp_10); SNK_DROP(kind_1); SNK_CHECK_GC(20);
+    Any _add_4 = Kind::_add_(_dyncls_Kind_members_1, tmp_10);
+            SNK_DROP(_dyncls_Kind_members_1, tmp_10); SNK_CHECK(20);
     Kind* tmp_11 = py::dyn::to_object<Kind>(_add_4, false);  SNK_KEEP(tmp_11); SNK_CHECK_GC(20);
-    dynamic_log_enums::snk_u_Zudyncls_KindZd_A = py::stored_global<Kind*>(tmp_11);  SNK_CHECK(20);
+    dynamic_log_enums::snk_u_Zudyncls_KindZd_A = py::stored_global<Kind*>(tmp_11);
+            SNK_DROP(tmp_11); SNK_CHECK(20);
     dynamic_log_enums::snk_h_set_Zudyncls_KindZd_A = true;
 
     // L23: class Own(Enum):
@@ -244,14 +246,9 @@ void snk_h_top()
     //
     //          def __str__(self):
     //              return "text"
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_12); SNK_DROP(_add_1, _add_2, _add_3, _add_4, _dyncls_Color_members_1);
-            SNK_DROP(_dyncls_Color_members_2, _dyncls_Kind_members_1, _dyncls_Level_members_1);
-            SNK_DROP(color_1, color_2, kind_1, level_1, self_1, self_2, self_3, self_4);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(23);
+    Any tmp_12 = py::dyn::empty_dict();  SNK_CHECK(23);
     dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_12);
-            SNK_DROP(tmp_12); SNK_CHECK(23);
+            SNK_CHECK(23);
 
     dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu = true;
     // L24: X = 1

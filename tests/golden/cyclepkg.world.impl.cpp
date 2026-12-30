@@ -53,7 +53,8 @@ str World::names()
     SNK_DEF("names", 18, str);
 
     // L19: return ", ".join(u.name for u in self.units)
-    list<str> comp;  SNK_ROOTS(this, comp, (::snk::cyclepkg::units::Unit*) u);
+    list<str> comp = list<str>::with_room(py::room_of(this->units));
+            SNK_ROOTS(this, comp, (::snk::cyclepkg::units::Unit*) u);
     for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_KEEP(u); SNK_GC_POLL(19);
         comp.append(u->name);
     }

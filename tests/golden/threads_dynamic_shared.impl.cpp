@@ -406,20 +406,19 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_a1_1{"a1"};
     static constinit const py::dyn::Site site_a2_1{"a2"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<str>) comp, (list<str>) comp_2,
-                    (fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1,
-                    (fn<void()>) _call1_2, (::snk::threading::Thread*) thread_2,
-                    (list<::snk::threading::Thread*>) old_1, (fn<void(Any)>) function,
-                    (list<Any>) bad_1, (fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3,
-                    (fn<void(Any)>) function_1, (list<Any>) bad_2, (fn<void()>) _call1_4,
-                    (::snk::threading::Thread*) thread_4, (list<::snk::threading::Thread*>) old_2,
-                    (fn<void()>) _call1_5, (::snk::threading::Thread*) thread_5,
-                    (fn<void()>) _call1_6, (::snk::threading::Thread*) thread_6,
-                    (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
-                    (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-                    (::snk::threading::Thread*) t_2, (Any) held91, (Any) held91_2, (Any) held91_4,
-                    (Any) held91_5);
+            SNK_ROOTS((Any) tmp_1, (list<str>) comp, (list<str>) comp_2, (fn<void()>) _call1_1,
+                    (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
+                    (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) old_1,
+                    (fn<void(Any)>) function, (list<Any>) bad_1, (fn<void()>) _call1_3,
+                    (::snk::threading::Thread*) thread_3, (fn<void(Any)>) function_1,
+                    (list<Any>) bad_2, (fn<void()>) _call1_4, (::snk::threading::Thread*) thread_4,
+                    (list<::snk::threading::Thread*>) old_2, (fn<void()>) _call1_5,
+                    (::snk::threading::Thread*) thread_5, (fn<void()>) _call1_6,
+                    (::snk::threading::Thread*) thread_6, (::snk::threading::Thread*) t_value,
+                    (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_value_item_1,
+                    (::snk::threading::Thread*) t_1, (py::shadow::ErasedWide) held_2,
+                    (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
+                    (Any) held91, (Any) held91_2, (Any) held91_4, (Any) held91_5);
     ::snk::threading::snk_h_init();  SNK_GC();
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(py::dyn::unbound()));
@@ -427,16 +426,15 @@ void snk_h_top()
 
     // L11: SEEN = set()
     Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(tmp_1));  SNK_CHECK(11);
+    py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(tmp_1));
+            SNK_DROP(tmp_1); SNK_CHECK(11);
     py::store_global(threads_dynamic_shared::OBJ, py::stored_global<Thing*>(py::make<Thing>()));
     // L13: TABLE = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(13);
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(tmp_2));  SNK_CHECK(13);
     // L14: KEYED = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
-    py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(tmp_3));
-            SNK_DROP(tmp_3); SNK_CHECK(14);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(14);
+    py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(tmp_3));  SNK_CHECK(14);
 
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
     list<str> comp;  SNK_KEEP(comp);
@@ -464,11 +462,11 @@ void snk_h_top()
             SNK_DROP(comp_2); SNK_GC();
 
     threads_dynamic_shared::one_thread();  SNK_CHECK(81);
-    py::store_global(threads_dynamic_shared::bad, py::stored_global<list<Any>>(list<Any>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::bad,
+            py::stored_global<list<Any>>(list<Any>::to_fill()));
     py::store_global(threads_dynamic_shared::snk_h_set_bad, true);
-    py::store_global(threads_dynamic_shared::out_, py::stored_global<list<Any>>(list<Any>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::out_,
+            py::stored_global<list<Any>>(list<Any>::to_fill()));
     // L84: ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change,
     //         args=(2,))]
     fn<void()> _call1_1 = ::snk::threading::_call1<Any>(threads_dynamic_shared::change,

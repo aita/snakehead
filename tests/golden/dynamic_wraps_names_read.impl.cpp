@@ -151,7 +151,7 @@ void snk_h_top()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     Any held18_3 = py::dyn::getattr(site_name_1, tmp_3);  SNK_KEEP(held18_3); SNK_CHECK(18);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_4 = py::box(&C::descriptor);  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_5); SNK_DROP(pr_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);

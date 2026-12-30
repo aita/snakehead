@@ -139,12 +139,18 @@ let way env f = match f () with
 (* It leaves here, whatever the values: where the program raises *)
 let leaves env = if env.cost <= most_lost || env.looping then env.leave else raise No
 
-let either st env (c : C.expr) ~yes ~no =
+let rec either st env (c : C.expr) ~yes ~no =
   match c with
   | C.Id "true" -> yes env
   | C.Id "false" -> no env
+  | C.Un ("!", c) -> either st env c ~yes:no ~no:yes
+  | _ -> match List.assoc_opt c env.facts with
+  | Some (Boo (C.Id "true")) -> yes env
+  | Some (Boo (C.Id "false")) -> no env
   | _ ->
     let env = tick st env 1 in
+    let so b does env = does { env with facts = (c, Boo (id (string_of_bool b))) :: env.facts } in
+    let yes = so true yes and no = so false no in
     match way env (fun () -> yes env), way env (fun () -> no env) with
     | None, None -> raise No
     | Some a, Some b -> line (C.If (c, a, [])) :: b
@@ -361,8 +367,13 @@ let compare st env (op : A.cmpop) (a : value) (b : value) k =
   | As_is (_, TStr), (Nil | Num _) | (Nil | Num _), As_is (_, TStr) when equality -> k env (Boo (id (if op = A.Eq then "false" else "true")))
   | (Dyn _ | Num _ | Nil | Boo _ | As_is (_, TStr)), (Dyn _ | Num _ | Nil | Boo _ | As_is (_, TStr)) ->
     st.worth <- true;
-    let f = match op with A.Lt -> "lt" | A.LtE -> "le" | A.Gt -> "gt" | A.GtE -> "ge" | A.Eq -> "eq" | A.NotEq -> "ne" | _ -> raise No in
-    bool_given st env "is" (id ("snakehead::dyn::quick_" ^ f)) [ any st env a; any st env b ] k
+    let f = match op with A.Lt -> "lt" | A.LtE -> "le" | A.Gt -> "gt" | A.GtE -> "ge" | A.Eq | A.NotEq -> "eq" | _ -> raise No in
+    let args = [ any st env a; any st env b ] in
+    let asked = C.Call (id ("snakehead::dyn::quick_" ^ f), args) in
+    let next env v = k env (match v with Boo c when op = A.NotEq -> Boo (negated c) | v -> v) in
+    (match List.assoc_opt asked env.facts with
+     | Some v -> next env v
+     | None -> bool_given st env "is" (id ("snakehead::dyn::quick_" ^ f)) args (fun env v -> next (learn env asked v) v))
   | _ -> raise No
 
 (* -- objects ---------------------------------------------------------------------- *)
@@ -594,9 +605,12 @@ and by_name st env (o : value) name args k =
   | Ref { at; cls; exact } ->
     let plainly env next = test st env (C.Un ("!", dyn "quick_plain" [ at ])) next in
     let all = cls :: if exact then [] else below cls in
-    let m = method_of cls name in
-    if List.for_all (fun c -> method_of c name == m) all then plainly env (fun env -> call st env m (known env o) args k)
-    else plainly env (fun env -> by_class st env (C.Call (rt "type_of", [ at ])) all (fun env (c, exact) ->
+    (* (where [cls] has none, and classes below it do: those alone) *)
+    let of_class c = match find_method c name with None when not (List.exists (fun k -> Known_classes.has k name) (c :: above c)) -> None | _ -> Some (method_of c name) in
+    let known_ = List.filter_map (fun c -> Option.map (fun m -> (c, m)) (of_class c)) all in
+    let m = match known_ with (_, m) :: _ -> m | [] -> raise No in
+    if List.length known_ = List.length all && List.for_all (fun (_, n) -> n == m) known_ then plainly env (fun env -> call st env m (known env o) args k)
+    else plainly env (fun env -> by_class st env (C.Call (rt "type_of", [ at ])) (List.map fst known_) (fun env (c, exact) ->
         call st env (method_of c name) (Ref { at = (if c == cls then at else C.Call (id (Printf.sprintf "static_cast<%s*>" (cls_cpp c)), [ at ])); cls = c; exact }) args k))
   | Dyn d ->
     let families = match Known_classes.families ~most:Known_classes.most_called name with Some (_ :: _ as cs) -> cs | _ -> raise No in
@@ -923,6 +937,39 @@ and over st env v size item body go =
       C.For ({ C.ftype = Some "std::int64_t"; fvar = i; fstart = id "0"; fcond = C.Bin ("<", id i, size); fstep = C.Post ("++", id i) }, round))
     (fun env i k -> item env i (fun env v -> k env (Some v)))
 
+(* What the rounds of a loop begin with and find each time anew, before the loop: the tests and the locals that name nothing a round
+   changes. Nothing is stored in a round, so what was read is so to the end; and where one of these tests leaves before the loop, nothing
+   was done. What such a test guards (a null, a class, a divisor) names the same values as it does: it is moved with it, in its order. *)
+and before_rounds ~leave ~out ~changed (round : C.stmt list) =
+  let rec names (e : C.expr) = match e with
+    | C.Id t -> [ t ]
+    | C.Line _ -> []
+    | C.Call (f, xs) -> names f @ List.concat_map names xs
+    | C.Bin (_, a, b) | C.Index (a, b) -> names a @ names b
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> names a
+    | C.Cond (a, b, c) -> names a @ names b @ names c
+    | C.Braced (_, xs) | C.Rows (_, _, xs) -> List.concat_map names xs in
+  let changed = ref ("snakehead::quick_poll" :: changed) in
+  let fixed e = not (List.exists (fun n -> List.exists (fun c -> n = c || Shadow.mentions c n) !changed) (names e)) in
+  (* [set]: the locals that the next test gives a value *)
+  let rec go moved kept set = function
+    | ({ C.st = C.Decl (ty, n, C.Eq c); _ } as s) :: rest when String.starts_with ~prefix:"const " ty || String.ends_with ~suffix:"* const" ty ->
+      if set <> [] then stop moved kept set (s :: rest)
+      else if fixed c then go (s :: moved) kept [] rest
+      else (changed := n :: !changed; go moved (s :: kept) [] rest)
+    | ({ C.st = C.Decl (_, _, C.Eq _); _ } as s) :: rest -> go moved kept (s :: set) rest
+    | ({ C.st = (C.Check (c, _) | C.If (c, _, [])); _ } as s) :: rest when leaves s ->
+      let own = List.filter_map (fun (d : C.stmt) -> match d.C.st with C.Decl (_, n, _) -> Some n | _ -> None) set in
+      if fixed c && List.for_all (fun n -> List.mem n (names c)) own then go (List.concat [ [ line (C.If (c, out, [])) ]; set; moved ]) kept [] rest
+      else (changed := own @ !changed; go moved ((s :: set) @ kept) [] rest)
+    | rest -> stop moved kept set rest
+  and stop moved kept set rest = (List.rev moved, List.rev_append kept (List.rev_append set rest))
+  and leaves (s : C.stmt) = match s.C.st with
+    | C.If (_, a, []) -> a = leave
+    | C.Check (_, one) -> [ one ] = leave
+    | _ -> false in
+  go [] [] [] round
+
 (* A loop. What a round changes in the names of the function is carried in locals of the loop's own, each of one kind: of the kind that the name's
    value has before the loop, or all of them as Anys. Nothing is made or stored in a round. *)
 and loop st env ~var ?test:while_ body go head element =
@@ -991,7 +1038,9 @@ and loop st env ~var ?test:while_ body go head element =
                   | None -> run st inner body
                   | Some c -> cond st inner c ~yes:(fun env -> run st env body) ~no:(keep C.Break env)))) in
     let rest = test st { start with next = env.next; out = env.out } (id left) (fun env -> current env carried go) in
-    line (C.Decl ("bool", left, C.Eq (id "false")))
+    let first, round = before_rounds ~leave ~out:env.leave ~changed:(left :: i :: List.map (fun (_, n, _, _, _) -> n) carried) round in
+    first
+    @ line (C.Decl ("bool", left, C.Eq (id "false")))
     :: List.map (fun (_, n, ty, first, _) -> line (C.Decl (ty, n, C.Eq first))) carried
     @ [ line (head i round) ] @ rest in
   match attempt ~anys:false with
@@ -1013,8 +1062,8 @@ let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt l
     | s :: more when List.exists (fun t -> t.obj = s.obj && t.fld == s.fld) seen -> last seen more
     | s :: more -> s :: last (s :: seen) more in
   let stores = List.rev_map (fun s ->
-      line (C.ExprS (C.Bin ("=", C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname),
-                            C.Call (id (Printf.sprintf "snakehead::stored<%s>" (cty s.fld.fty)), [ s.obj; as_type st env s.fld.fty s.what ]))))) (last [] env.stores) in
+      line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
+                             [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))) (last [] env.stores) in
   (* (an object made for the result is made after what was stored, and reads none of it) *)
   stores @ how result
 

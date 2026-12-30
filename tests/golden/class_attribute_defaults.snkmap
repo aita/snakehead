@@ -46,5 +46,5 @@ f 105 160 22 show
 306 57 xs = [a, b]
 308 58 xs[1].sides = 77
 311 59 print([x.sides for x in xs])
-f 182 326 1 <module>
-330 8 scale: float = 1.5
+f 182 327 1 <module>
+331 8 scale: float = 1.5

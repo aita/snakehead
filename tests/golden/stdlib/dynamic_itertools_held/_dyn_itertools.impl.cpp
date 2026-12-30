@@ -894,7 +894,7 @@ bool zip_longest::snk_h_step(Any& out)
         values = py::dyn::unbound();
         i = py::dyn::unbound();
         value = py::dyn::unbound();
-        snk_h_comp_163_10 = list<Any>();
+        snk_h_comp_163_10 = list<Any>::to_fill();
         // L163: [iter(it) for it in iterables]
         loop_1 = py::dyn::loop(iterables);  SNK_LEAVE_PASS();
         while (loop_1.next(snk_h_v_it_163_10)) {
@@ -927,7 +927,7 @@ bool zip_longest::snk_h_step(Any& out)
             tmp_4 = py::dyn::truth(live);  SNK_LEAVE_PASS();
             if (!tmp_4)
                 break;
-            values = py::box(list<Any>());
+            values = py::box(list<Any>::to_fill());
             _dyn_i_168_8_from_1 = Int(0);
             tmp_5 = py::dyn::len(its);  SNK_LEAVE_PASS();
             _dyn_i_168_8_to_1 = tmp_5;

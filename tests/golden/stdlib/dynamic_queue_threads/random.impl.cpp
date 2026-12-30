@@ -1008,7 +1008,7 @@ list<Any> Random::snk_h_own_6_sample_Random(Any population, Int k)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, population, k, comp, (list<Int>) _sample_indices_1,
                     (Int) at);
     // L374: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
@@ -1038,7 +1038,7 @@ list<Any> Random::snk_h_own_7_choices_Random(Any population, Any weights, Any cu
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, population, weights, cum_weights, k, comp, (Int) tmp_1,
                     (Optional<list<double>>) value_1, (Optional<list<double>>) value_2,
                     (list<Int>) _weighted_1, (Int) at);

@@ -163,8 +163,8 @@ SNK_SMALL void Square::init_(Int side)
             std::int64_t side_1 = 0;
             if (!py::quick_int(side, side_1))
                 break;
-            this->name = py::stored<str>(this, str("square"));
-            this->side = py::stored<Any>(this, py::box(Int(side_1)));
+            py::quick_store<str>(this, this->name, str("square"));
+            py::quick_store<Any>(this, this->side, py::box(Int(side_1)));
             return;
         }
     }
@@ -230,8 +230,8 @@ SNK_SMALL void Circle::init_(Int r)
             std::int64_t r_1 = 0;
             if (!py::quick_int(r, r_1))
                 break;
-            this->name = py::stored<str>(this, str("circle"));
-            this->r = py::stored<Int>(this, Int(r_1));
+            py::quick_store<str>(this, this->name, str("circle"));
+            py::quick_store<Int>(this, this->r, Int(r_1));
             return;
         }
     }
@@ -288,8 +288,8 @@ SNK_SMALL void Dot::init_()
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2)) {
         while (true) {
-            this->name = py::stored<str>(this, str("circle"));
-            this->r = py::stored<Int>(this, Int(0));
+            py::quick_store<str>(this, this->name, str("circle"));
+            py::quick_store<Int>(this, this->r, Int(0));
             return;
         }
     }
@@ -340,7 +340,7 @@ list<Any> names(list<Any> items)
     SNK_DEF("names", 69, list<Any>);
 
     static constinit const py::dyn::Site site_describe_1{"describe"};
-    list<Any> comp;  SNK_ROOTS(items, comp, (Any) it);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_ROOTS(items, comp, (Any) it);
     for (Any it : items) {  SNK_KEEP(it); SNK_GC_POLL(70);
         // L70: [it.describe("a ") for it in items]
         Any tmp_1 = py::dyn::is_exactly_plainly<Other>(it)
@@ -378,7 +378,7 @@ void main()
     Any held75_2 = py::box(names_1);  SNK_KEEP(held75_2); SNK_GC();
     py::print_in_turn(held75, held75_2);  SNK_DROP(held75, held75_2); SNK_CHECK_GC(75);
     // L76: print([s.twice() for s in items[:4]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = items.slice(0, 4);  SNK_KEEP(held); SNK_GC();
         for (Any s : held) {  SNK_KEEP(s); SNK_GC_POLL(76);

@@ -24,43 +24,43 @@ g 35
 200 52 self._snk_d[key] = value
 207 54 def __delitem__(self, key):
 212 55 del self._snk_d[key]
-220 57 def __eq__(self, other):
-243 58 if isinstance(other, DictBase):
-245 59 return self._snk_d == other._snk_held()
-255 60 if isinstance(other, dict):
-264 61 return self._snk_d == other
-271 62 return NotImplemented
-276 64 def keys(self):
-282 65 return self._snk_d.keys()
-291 67 def values(self):
-297 68 return self._snk_d.values()
-306 70 def items(self):
-312 71 return self._snk_d.items()
-321 73 def get(self, key, default=None):
-327 74 return self._snk_d.get(key, default)
-336 76 def setdefault(self, key, default=None):
-342 77 return self._snk_d.setdefault(key, default)
-351 79 def pop(self, key, *default):
-363 80 if default:
-366 81 return self._snk_d.pop(key, default[0])
-377 82 return self._snk_d.pop(key)
-385 84 def popitem(self):
-391 85 return self._snk_d.popitem()
-400 87 def clear(self):
-406 88 self._snk_d.clear()
-414 90 def update(self, /, *args, **kwds):
-422 91 self._snk_merge(self._snk_d, "update", args, kwds)
-428 93 def _snk_merge(self, d, what, args, kwds):
-432 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-439 95 if len(args) > 1:
-442 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-452 97 for other in args:
-455 98 _fill(d, other)
-461 99 for key in kwds:
-465 100 d[key] = kwds[key]
-472 126 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-479 127 if default_factory is not None and not callable(default_factory):
-487 128 raise TypeError("first argument must be callable or None")
+219 57 def __eq__(self, other):
+242 58 if isinstance(other, DictBase):
+244 59 return self._snk_d == other._snk_held()
+254 60 if isinstance(other, dict):
+263 61 return self._snk_d == other
+270 62 return NotImplemented
+275 64 def keys(self):
+281 65 return self._snk_d.keys()
+290 67 def values(self):
+296 68 return self._snk_d.values()
+305 70 def items(self):
+311 71 return self._snk_d.items()
+320 73 def get(self, key, default=None):
+326 74 return self._snk_d.get(key, default)
+335 76 def setdefault(self, key, default=None):
+341 77 return self._snk_d.setdefault(key, default)
+350 79 def pop(self, key, *default):
+362 80 if default:
+365 81 return self._snk_d.pop(key, default[0])
+376 82 return self._snk_d.pop(key)
+384 84 def popitem(self):
+390 85 return self._snk_d.popitem()
+399 87 def clear(self):
+405 88 self._snk_d.clear()
+413 90 def update(self, /, *args, **kwds):
+421 91 self._snk_merge(self._snk_d, "update", args, kwds)
+427 93 def _snk_merge(self, d, what, args, kwds):
+431 94 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+438 95 if len(args) > 1:
+441 96 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+451 97 for other in args:
+454 98 _fill(d, other)
+460 99 for key in kwds:
+464 100 d[key] = kwds[key]
+471 126 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+478 127 if default_factory is not None and not callable(default_factory):
+486 128 raise TypeError("first argument must be callable or None")
 492 129 self._snk_d = {}
 495 130 self.default_factory = default_factory
 496 131 self._snk_in_repr = False
@@ -225,7 +225,7 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
 38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-79 215 kwds = {}
+55 215 kwds = {}
 87 216 for part in keywords:
 96 217 for key in part:
 102 218 if key in kwds:

@@ -129,9 +129,9 @@ SNK_SMALL Any seti(Any b, Any i, Any x)
 // L44: def deli(b, i):
 SNK_SMALL Any deli(Any b, Any i)
 {
-    SNK_DEF("deli", 44, Any);  SNK_ROOTS(b, i);
+    SNK_DEF("deli", 44, Any);  SNK_ROOTS(b);
 
-    py::dyn::run(py::dyn::Op(46), "", {b, i});  SNK_DROP(i); SNK_CHECK_GC(45);
+    py::dyn::delitem(b, i);  SNK_CHECK_GC(45);
     return b;
 }
 
@@ -661,7 +661,7 @@ void run(Any b)
     //         sum(b), b or 1, not b)
     Any tmp_49 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_49); SNK_CHECK_GC(155);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
     py::dyn::Loop loop_1 = py::dyn::loop(b);  SNK_KEEP(loop_1); SNK_CHECK_GC(155);
     while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(155);
@@ -701,7 +701,7 @@ void run(Any b)
     Any held156_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {py::box(bytearray()), py::box(str("append"))});
             SNK_KEEP(held156_3); SNK_CHECK_GC(156);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any tmp_56 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,

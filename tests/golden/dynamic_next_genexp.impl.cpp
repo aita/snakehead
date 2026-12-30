@@ -1083,7 +1083,7 @@ void snk_h_top()
             SNK_KEEP(held8_5); SNK_CHECK_GC(8);
     py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK_GC(8);
     SNK_TRY {
-        py::init(t_obj.make(), list<Any>())->first();  SNK_CHECK_GC(9);
+        py::init(t_obj.make(), list<Any>::to_fill())->first();  SNK_CHECK_GC(9);
     } SNK_EXCEPT(StopIteration, e) {
         // L10: print("stop", repr(e))
         str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
@@ -1091,7 +1091,7 @@ void snk_h_top()
     } SNK_END_TRY
     // L11: print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0,
     //         None]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("q")), py::box(1.0), Any()};
                 SNK_KEEP(held); SNK_GC();
@@ -1160,7 +1160,7 @@ void snk_h_top()
     Optional<Int> f_1 = dynamic_next_genexp::f(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}), 1);
             SNK_KEEP(f_1); SNK_CHECK_GC(19);
-    Optional<Int> f_2 = dynamic_next_genexp::f(py::box(list<Any>()), 1);
+    Optional<Int> f_2 = dynamic_next_genexp::f(py::box(list<Any>::to_fill()), 1);
             SNK_KEEP(f_2); SNK_CHECK_GC(19);
     py::print(dynamic_next_genexp::union_text_(f_1), dynamic_next_genexp::union_text_(f_2));
             SNK_DROP(f_1, f_2); SNK_CHECK_GC(19);

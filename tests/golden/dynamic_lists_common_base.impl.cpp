@@ -233,7 +233,7 @@ list<Any> base_first(Int n)
     SNK_REQUIRE(items.item(0, item_1), 42);  SNK_KEEP(item_1);
     dynamic_lists_common_base::poke(py::box(item_1), n != 0 ? str("n") : str("m"));
             SNK_DROP(item_1, n); SNK_CHECK_GC(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(43);
         // L43: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(43);
@@ -252,7 +252,7 @@ list<Any> base_last(Int n)
     items.append(py::init(py::make<Item>(), py::box(n)));  SNK_GC();
     dynamic_lists_common_base::poke(py::box(items.unchecked(0)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(50);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(51);
         // L51: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(51);
@@ -271,7 +271,7 @@ list<Any> siblings(Int n)
     items.append(py::init(py::make<Other>(), py::box(n)));  SNK_GC();
     dynamic_lists_common_base::poke(py::box(items.unchecked(1)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(58);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(59);
         // L59: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(59);
@@ -293,7 +293,7 @@ list<Any> unrelated(Any n)
     Any items = py::dyn::unbound();
             SNK_ROOTS(n, items, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1);
-    items = py::box(list<Any>());  SNK_KEEP(items); SNK_GC();
+    items = py::box(list<Any>::to_fill());  SNK_KEEP(items); SNK_GC();
     // L64: items.append(Special(n))
     Any tmp_1 = py::dyn::method_there(site_append_1, items);  SNK_KEEP(tmp_1); SNK_CHECK(64);
     py::dyn::callmethod(site_append_2, tmp_1, {py::box(py::init(py::make<Special>(), n))});
@@ -307,7 +307,7 @@ list<Any> unrelated(Any n)
     bool tmp_4 = py::dyn::truth(n);  SNK_CHECK(66);
     dynamic_lists_common_base::poke(tmp_3, tmp_4 ? str("n") : str("m"));
             SNK_DROP(n, tmp_3); SNK_CHECK_GC(66);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     // L67: [x.step(1) for x in items]
     py::dyn::Loop loop_1 = py::dyn::loop(items);

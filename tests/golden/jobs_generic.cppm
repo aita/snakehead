@@ -74,7 +74,7 @@ template <class T> list<T> gather(list<py::Future<T>*> fs)
 {
     SNK_DEF("gather", 16, list<T>);
 
-    list<T> comp;  SNK_ROOTS(fs, comp, (py::Future<T>*) f);
+    list<T> comp = list<T>::with_room(py::room_of(fs));  SNK_ROOTS(fs, comp, (py::Future<T>*) f);
     for (py::Future<T>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(17);
         // L17: [f.result() for f in fs]
         T tmp_1 = f->result();  SNK_CHECK(17);

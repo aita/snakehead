@@ -1030,7 +1030,20 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
     | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 
-and lblock fx sx (b : stmt list) = List.concat_map (lstmt fx sx) b
+and lblock fx sx (b : stmt list) = match b with
+  | [] -> []
+  | ({ s = Assign (v, { e = ListLit []; _ }); _ } as made) :: loop :: _ when walked v loop <> None ->
+    let xs = Option.get (walked v loop) in
+    let n = v.cname_ in
+    let roomy ty = match lexpr fx sx xs with
+      | [], c -> Some (C.Call (C.Id (ty ^ "::with_room"), [ C.Call (C.Id (if xs.ty = TAny then "snakehead::dyn::room_of" else "snakehead::room_of"), [ c ]) ]))
+      | _ -> None in
+    let code = List.map (fun (s : C.stmt) -> match s.C.st with
+        | C.Decl (ty, m, (C.NoInit | C.Eq _)) when m = n -> (match roomy ty with Some c -> { s with C.st = C.Decl (ty, m, C.Eq c) } | None -> s)
+        | C.ExprS (C.Bin ("=", C.Id m, C.Call _)) when m = n -> (match roomy (cty v.vty) with Some c -> { s with C.st = C.ExprS (C.Bin ("=", C.Id m, c)) } | None -> s)
+        | _ -> s) (lstmt fx sx made) in
+    code @ lblock fx sx (List.tl b)
+  | s :: rest -> let code = lstmt fx sx s in code @ lblock fx sx rest
 
 (* Whether a loop's body is small enough to be written twice, for a 64-bit counter and for a
    RangeLoop: in dynamic code, where the bounds of a range() are rarely proven, any other has the

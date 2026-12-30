@@ -29,8 +29,8 @@ void store(Any x)
     SNK_DEF("store", 21, void);
 
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
-    Any d = py::dyn::unbound();  SNK_ROOTS(x, d, (Any) tmp_5);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(22);
+    Any d = py::dyn::unbound();
+    d = py::dyn::empty_dict();  SNK_CHECK(22);  SNK_ROOTS(x, d, (Any) tmp_5);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

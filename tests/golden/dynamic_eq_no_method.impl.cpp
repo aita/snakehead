@@ -160,9 +160,9 @@ SNK_SMALL bool ne(Any a, Any b)
     if (py::quick_room(1)) {
         while (true) {
             bool is_1 = false;
-            if (!py::dyn::quick_ne(a, b, is_1))
+            if (!py::dyn::quick_eq(a, b, is_1))
                 break;
-            return is_1;
+            return !is_1;
         }
     }
     static constexpr py::Function fn_{"ne", snk_file_, 54};
@@ -247,8 +247,8 @@ void main()
             SNK_GC();
     bool snk_u_2 = py::py_eq(std::pair<Plain*, Plain*>{p, q}, std::pair<Plain*, Plain*>{q, p});
             SNK_GC();
-    bool value_1 = py::py_eq(list<WithEq*>{w}, list<WithEq*>{x});  SNK_CHECK_GC(69);
-    py::print(snk_u, tmp_13, snk_u_1, snk_u_2, value_1,
+    bool value_3 = py::py_eq(list<WithEq*>{w}, list<WithEq*>{x});  SNK_CHECK_GC(69);
+    py::print(snk_u, tmp_13, snk_u_1, snk_u_2, value_3,
             py::py_eq(list<Plain*>{p}, list<Plain*>{q}));  SNK_CHECK_GC(69);
 }
 

@@ -410,7 +410,7 @@ Any Match::group(tuple_of<Any> _dyn_groups)
         return _snk_one_1;
     }
     // L141: return tuple([self._snk_one(g) for g in groups])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any g;  SNK_KEEP(g);
     py::dyn::Loop loop_1 = py::dyn::loop(groups);  SNK_KEEP(loop_1); SNK_CHECK(141);
     while (loop_1.next(g)) {  SNK_KEEP(g);
@@ -450,7 +450,7 @@ Any Match::groups(Any default_)
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4, (Int) _dyn_i_153_8_to_1,
                     (py::RangeLoop<true>) _dyn_i_153_8_range_1, (Int) _dyn_i_153_8_big_1,
                     (Any) tmp_5, (Any) tmp_6);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     // L153: for i in range(1, self.re.groups + 1):
     //           part = self._snk_one(i)
     //           out.append(default if part is None else part)
@@ -506,10 +506,10 @@ Any Match::groupdict(Any default_)
     Any out_ = py::dyn::unbound();
     Any name = py::dyn::unbound();
     Any part = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, default_, out_, name, part, (Any) _dyn_name_164_8,
+    out_ = py::dyn::empty_dict();  SNK_CHECK(163);
+    Any _dyn_name_164_8;
+            SNK_ROOTS_IN(py::ctx(), this, default_, out_, name, part, _dyn_name_164_8,
                     (py::dyn::Loop) loop_1);
-    out_ = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(out_); SNK_CHECK(163);
-    Any _dyn_name_164_8;  SNK_KEEP(_dyn_name_164_8);
     // L164: for name in self.re.groupindex:
     //           part = self._snk_one(name)
     //           out[name] = default if part is None else part
@@ -704,7 +704,7 @@ Any Match::regs()
 
     static constinit const py::dyn::Site site_groups_1{"groups"};
     // L209: return tuple([self.span(i) for i in range(self.re.groups + 1)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
             SNK_ROOTS_IN(py::ctx(), this, comp, i_from_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Int) tmp_4, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
@@ -1272,7 +1272,7 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
     if (tmp_1) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_findallZd_endpos;  SNK_KEEP(endpos);
     }
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     Any _dyn_m_298_8;  SNK_KEEP(_dyn_m_298_8);
     // L298: for m in self.finditer(string, pos, endpos):
     //           if self.groups <= 1:
@@ -1343,7 +1343,7 @@ Any Pattern::split(Any string, Any maxsplit)
                     (::snk::re::Pattern<bytes>*) _snk_of_b_1, (::snk::re::Pattern<bytes>*) self_2,
                     (bytes) _bytes_1, (Int) tmp_2, (list<Optional<bytes>>) split_2,
                     (Optional<bytes>) _dyn_b_312_12);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     // L308: if self._snk_s is not None:
     //           for s in self._snk_s.split(_str(string), maxsplit):
     //               out.append(s)
@@ -1468,7 +1468,7 @@ Any Pattern::subn(Any repl, Any string, Any count)
                 SNK_DROP(repl_2, self_2); SNK_CHECK(325);
         return py::box(subn_2);
     }
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     last = py::box(Int(0));  SNK_KEEP(last);
     n = py::box(Int(0));  SNK_KEEP(n);
     Any _dyn_m_328_8;  SNK_KEEP(_dyn_m_328_8);
@@ -1871,7 +1871,7 @@ void snk_h_top()
 
     _dyn_re::MAXCACHE_ = py::stored_global<Any>(py::box(Int(512)));
     // L357: _known = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(357);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(357);
     _dyn_re::_known = py::stored_global<Any>(tmp_1);  SNK_CHECK(357);
 }
 

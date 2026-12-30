@@ -70,12 +70,24 @@ void snk_h_top()
     dynamic_enum_call::snk_u_Zudyncls_TagZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_call::snk_h_set_Zudyncls_TagZd_ZuZumembers_Zu = false;
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Colour*) self_1,
-                    (Any) _dyncls_Colour_members_1, (Any) member_name, (Colour*) self_2,
-                    (Any) _dyncls_Colour_members_2, (Any) _auto_1, (Colour*) colour_1, (Any) tmp_3,
-                    (Any) _add_1, (Colour*) tmp_4, (Colour*) self_3, (Any) _dyncls_Colour_members_3,
-                    (Any) member_name_1, (Colour*) self_4, (Any) _dyncls_Colour_members_4,
-                    (Any) _auto_2, (Colour*) colour_2, (Any) tmp_5, (Any) _add_2, (Colour*) tmp_6,
+
+    // L7: Thing = Enum("Thing", [])
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(7);
+    dynamic_enum_call::snk_u_Zudyncls_ThingZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(7);
+
+    dynamic_enum_call::snk_h_set_Zudyncls_ThingZd_ZuZumembers_Zu = true;
+    // L8: Colour = Enum("Colour", "RED, GREEN BLUE")
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(8);
+    dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_2);
+            SNK_CHECK(8);
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = true;
+            SNK_ROOTS_GROUPS((tmp_1, tmp_2, (Colour*) self_1, (Any) _dyncls_Colour_members_1,
+                    (Any) member_name, (Colour*) self_2, (Any) _dyncls_Colour_members_2,
+                    (Any) _auto_1, (Colour*) colour_1, (Any) tmp_3, (Any) _add_1, (Colour*) tmp_4,
+                    (Colour*) self_3, (Any) _dyncls_Colour_members_3, (Any) member_name_1,
+                    (Colour*) self_4, (Any) _dyncls_Colour_members_4, (Any) _auto_2,
+                    (Colour*) colour_2, (Any) tmp_5, (Any) _add_2, (Colour*) tmp_6,
                     (Colour*) self_5, (Any) _dyncls_Colour_members_5, (Any) member_name_2,
                     (Colour*) self_6, (Any) _dyncls_Colour_members_6, (Any) _auto_3,
                     (Colour*) colour_3, (Any) tmp_7, (Any) _add_3, (Colour*) tmp_8, (Any) tmp_9,
@@ -128,18 +140,6 @@ void snk_h_top()
                     (Any) held36_2, (Colour*) _dyncls_Colour_RED_2, (dict<Colour*, Int>) tmp_56,
                     (Colour*) _dyncls_Colour_RED_3, (Int) item_1, (Int) held36_3, (Any) held37,
                     (Any) held37_2, (Any) tmp_57, (Any) held37_3, (str) tmp_58));
-    // L7: Thing = Enum("Thing", [])
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    dynamic_enum_call::snk_u_Zudyncls_ThingZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(7);
-
-    dynamic_enum_call::snk_h_set_Zudyncls_ThingZd_ZuZumembers_Zu = true;
-    // L8: Colour = Enum("Colour", "RED, GREEN BLUE")
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_2);
-            SNK_CHECK(8);
-    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = true;
     Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Colour_members_1 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Colour_members_1);
@@ -192,7 +192,7 @@ void snk_h_top()
             SNK_CHECK(8);
     dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_BLUE = true;
     // L9: Size = IntEnum("Size", ("small", "large"), start=0)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(9);
+    Any tmp_9 = py::dyn::empty_dict();  SNK_KEEP(tmp_9); SNK_CHECK(9);
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_9);
             SNK_CHECK(9);
     dynamic_enum_call::snk_h_set_Zudyncls_SizeZd_ZuZumembers_Zu = true;
@@ -231,7 +231,7 @@ void snk_h_top()
             SNK_CHECK(9);
     dynamic_enum_call::snk_h_set_Zudyncls_SizeZd_large = true;
     // L10: Word = StrEnum("Word", ["Yes", "No"])
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(10);
+    Any tmp_14 = py::dyn::empty_dict();  SNK_KEEP(tmp_14); SNK_CHECK(10);
     dynamic_enum_call::snk_u_Zudyncls_WordZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_14);
             SNK_CHECK(10);
     dynamic_enum_call::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = true;
@@ -268,7 +268,7 @@ void snk_h_top()
     dynamic_enum_call::snk_u_Zudyncls_WordZd_No = py::stored_global<Word*>(tmp_18);  SNK_CHECK(10);
     dynamic_enum_call::snk_h_set_Zudyncls_WordZd_No = true;
     // L11: Pair = enum.Enum("Pair", [("a", 1), ("b", "two"), ("c", 1)])
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_19); SNK_CHECK_GC(11);
+    Any tmp_19 = py::dyn::empty_dict();  SNK_KEEP(tmp_19); SNK_CHECK(11);
     dynamic_enum_call::snk_u_Zudyncls_PairZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_19);
             SNK_CHECK(11);
     dynamic_enum_call::snk_h_set_Zudyncls_PairZd_ZuZumembers_Zu = true;
@@ -303,7 +303,7 @@ void snk_h_top()
     dynamic_enum_call::snk_u_Zudyncls_PairZd_c = py::stored_global<Pair*>(tmp_25);  SNK_CHECK(11);
     dynamic_enum_call::snk_h_set_Zudyncls_PairZd_c = true;
     // L12: Mapped = Enum("Mapped", {"x": (1, 2), "y": None})
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_26); SNK_CHECK_GC(12);
+    Any tmp_26 = py::dyn::empty_dict();  SNK_KEEP(tmp_26); SNK_CHECK(12);
     dynamic_enum_call::snk_u_Zudyncls_MappedZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_26);
             SNK_CHECK(12);
     dynamic_enum_call::snk_h_set_Zudyncls_MappedZd_ZuZumembers_Zu = true;
@@ -335,7 +335,7 @@ void snk_h_top()
             SNK_CHECK(12);
     dynamic_enum_call::snk_h_set_Zudyncls_MappedZd_y = true;
     // L13: Named = Enum("Named", names=["one"], start=7)
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_31); SNK_CHECK_GC(13);
+    Any tmp_31 = py::dyn::empty_dict();  SNK_KEEP(tmp_31); SNK_CHECK(13);
     dynamic_enum_call::snk_u_Zudyncls_NamedZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_31);
             SNK_CHECK(13);
     dynamic_enum_call::snk_h_set_Zudyncls_NamedZd_ZuZumembers_Zu = true;
@@ -360,14 +360,14 @@ void snk_h_top()
     // L16: class Loud(Enum):
     //          def shout(self):
     //              return self.name.upper() + "!"
-    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_34); SNK_CHECK_GC(16);
+    Any tmp_34 = py::dyn::empty_dict();  SNK_KEEP(tmp_34); SNK_CHECK(16);
     dynamic_enum_call::snk_u_Zudyncls_LoudZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_34);
             SNK_CHECK(16);
 
     dynamic_enum_call::snk_h_set_Zudyncls_LoudZd_ZuZumembers_Zu = true;
 
     // L21: Animal = Loud("Animal", "ant bee")
-    Any tmp_35 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_35); SNK_CHECK_GC(21);
+    Any tmp_35 = py::dyn::empty_dict();  SNK_KEEP(tmp_35); SNK_CHECK(21);
     dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_35);
             SNK_CHECK(21);
 
@@ -419,7 +419,7 @@ void snk_h_top()
     //          First = auto()
     //          second = "2"
     //          THIRD = auto()
-    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_40); SNK_CHECK_GC(24);
+    Any tmp_40 = py::dyn::empty_dict();  SNK_KEEP(tmp_40); SNK_CHECK(24);
     dynamic_enum_call::snk_u_Zudyncls_TagZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_40);
             SNK_CHECK(24);
 

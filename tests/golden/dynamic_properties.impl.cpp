@@ -50,7 +50,7 @@ SNK_SMALL void Q::init_(Int x)
             std::int64_t x_1 = 0;
             if (!py::quick_int(x, x_1))
                 break;
-            this->x = py::stored<Int>(this, Int(x_1));
+            py::quick_store<Int>(this, this->x, Int(x_1));
             return;
         }
     }

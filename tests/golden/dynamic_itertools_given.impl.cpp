@@ -179,7 +179,7 @@ void changed()
     // L33: xs = xs if len(xs) else None
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(33);
     xs = tmp_1 != 0 ? xs : Any();  SNK_KEEP(xs); SNK_GC();
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     Any x;  SNK_KEEP(x);
     // L35: for x in itertools.islice(xs, 6):
     //          out.append(x)

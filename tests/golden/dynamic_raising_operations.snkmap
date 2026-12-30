@@ -52,14 +52,14 @@ f 251 261 30 a4
 264 31 def a5(x): return 1 if x else 2
 f 265 284 31 a5
 287 32 def a6(x):
-317 33 while x: return 3
-325 34 raise KeyError("wrong")
-f 288 326 32 a6
-329 35 def a7(x):
-347 36 assert x, "wrong"
-f 330 351 35 a7
-354 37 def a8(x): return [i for i in [1, 2] if x]
-f 355 371 37 a8
+316 33 while x: return 3
+324 34 raise KeyError("wrong")
+f 288 325 32 a6
+328 35 def a7(x):
+346 36 assert x, "wrong"
+f 329 350 35 a7
+353 37 def a8(x): return [i for i in [1, 2] if x]
+f 354 371 37 a8
 374 38 def a9(x): return bool(x)
 f 375 391 38 a9
 394 39 def b1(x):

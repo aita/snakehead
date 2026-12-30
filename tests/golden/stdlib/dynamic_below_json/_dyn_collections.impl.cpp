@@ -41,10 +41,10 @@ bool DictBase::ne_(Any other)
 // L27: def __init__(self):
 SNK_SMALL void DictBase::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     // L28: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(28);
     py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, &DictBase::fields_order_, 0) =
             py::stored<Any>(this, tmp_1);
 }
@@ -212,9 +212,8 @@ void DictBase::snk_u_ZuZudelitem_Zu(Any key)
     // L55: del self._snk_d[key]
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 55);
             SNK_ROOTS_IN(py::ctx(), this, key);
-    py::dyn::run(py::dyn::Op(46), "",
-            {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), key});
-            SNK_CHECK(55);
+    py::dyn::delitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
+            key);  SNK_CHECK(55);
 }
 
 // L57: def __eq__(self, other):

@@ -146,7 +146,7 @@ Any lambda_closure_4::operator()()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
-    list<Any> comp;  SNK_ROOTS(comp, (Any) tmp_1);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(comp, (Any) tmp_1);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(33);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -343,7 +343,7 @@ void main()
                         SNK_DROP(comp_2, comp_3, snk_u_1, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
                         SNK_DROP(x); SNK_PASS();
                 py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
-                        py::box(list<Any>()));  SNK_CHECK(66);
+                        py::box(list<Any>::to_fill()));  SNK_CHECK(66);
                 py::print(op, act, s->value, t, r);  SNK_CHECK(67);
             }
         }
@@ -357,7 +357,8 @@ void snk_h_top()
 
     dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::dyn::unbound());
 
-    dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::box(list<Any>::to_fill()));
+            SNK_GC();
 
     dynamic_set_changed_by_eq::main();  SNK_CHECK(70);
 }

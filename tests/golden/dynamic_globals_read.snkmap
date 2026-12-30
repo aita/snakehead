@@ -31,7 +31,7 @@ l 432 439
 440 28 try:
 f 419 443 27 ask
 446 0 
-466 6 EMPTY = ({}, 20)
+461 6 EMPTY = ({}, 20)
 470 7 SMALL = ({"a": 1}, 10)
 474 8 CASES = ["EMPTY", "SMALL"]
 476 16 sides = 4

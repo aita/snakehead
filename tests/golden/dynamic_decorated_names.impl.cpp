@@ -243,10 +243,10 @@ void snk_h_top()
                     (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
                     (str) tmp_7);
 
-    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L20: registry = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(20);
     dynamic_decorated_names::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
 
     // L29: logged("> ")

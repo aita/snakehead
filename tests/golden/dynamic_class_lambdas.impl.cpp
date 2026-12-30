@@ -470,7 +470,7 @@ list<Any> g(Any q)
             (Any) tmp_20, (Any) tmp_21, (str) tmp_22, (Any) tmp_23, (list<Any>) r);
 
     py::dyn::setitem(q, py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(66);
-    py::dyn::run(py::dyn::Op(46), "", {q, py::box(Int(3))});  SNK_CHECK_GC(67);
+    py::dyn::delitem(q, py::box(Int(3)));  SNK_CHECK_GC(67);
     // L68: r = [
     //          1 + q,
     //          repr(q),

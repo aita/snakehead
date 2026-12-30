@@ -106,8 +106,8 @@ Any Queue::add(Node* node)
             if (!py::dyn::quick_eq(NO_NODE_1, first_1, is_1))
                 break;
             if (is_1) {
-                node->next = py::stored<Any>(node, NO_NODE_1);
-                this->first = py::stored<Any>(this, py::box(node));
+                py::quick_store<Any>(node, node->next, NO_NODE_1);
+                py::quick_store<Any>(this, this->first, py::box(node));
                 return py::box(node);
             }
             break;

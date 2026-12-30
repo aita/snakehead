@@ -31,8 +31,8 @@ SNK_SMALL void A::init_(Any x, Any y)
         std::int64_t n_2 = 0;
         if (!py::dyn::quick_small(y, n_2))
             break;
-        this->x = py::stored<Int>(this, Int(n_1));
-        this->y = py::stored<Int>(this, Int(n_2));
+        py::quick_store<Int>(this, this->x, Int(n_1));
+        py::quick_store<Int>(this, this->y, Int(n_2));
         return;
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 5};

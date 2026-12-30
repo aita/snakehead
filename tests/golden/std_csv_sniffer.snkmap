@@ -1590,21 +1590,21 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 1582 673 return code
 1590 676 def _hex_code(code: list[int]) -> str:
 1593 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1602 819 def _count(n: int) -> str:
-1607 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1622 823 def dis(code: list[int]) -> None:
-1627 824 _Dis(code).dis(0, len(code))
-1631 23 from ._casefix import EXTRA_CASES
-g 1699
-1700 23 from ._casefix import EXTRA_CASES
-g 1738
-1739 23 from ._casefix import EXTRA_CASES
-g 1743
-1744 23 from ._casefix import EXTRA_CASES
-g 1749
-1750 23 from ._casefix import EXTRA_CASES
-g 1753
-1754 23 from ._casefix import EXTRA_CASES
+1603 819 def _count(n: int) -> str:
+1608 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1623 823 def dis(code: list[int]) -> None:
+1628 824 _Dis(code).dis(0, len(code))
+1632 23 from ._casefix import EXTRA_CASES
+g 1700
+1701 23 from ._casefix import EXTRA_CASES
+g 1739
+1740 23 from ._casefix import EXTRA_CASES
+g 1744
+1745 23 from ._casefix import EXTRA_CASES
+g 1750
+1751 23 from ._casefix import EXTRA_CASES
+g 1754
+1755 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 125 176 class _Node:
 153 337 class _Linker:
@@ -3070,20 +3070,18 @@ g 3658
 3659 1892 return False
 g 3728
 3729 1892 return False
-g 3735
-3736 1892 return False
-g 3772
-3773 1892 return False
-g 3829
-3830 1892 return False
+g 3769
+3770 1892 return False
+g 3826
+3827 1892 return False
+g 3898
+3899 1892 return False
 g 3901
 3902 1892 return False
 g 3904
 3905 1892 return False
 g 3907
 3908 1892 return False
-g 3910
-3911 1892 return False
 file re.cppm ../../stdlib/re/__init__.py
 355 204 class _Template[AnyStr: (str, bytes)]:
 369 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:

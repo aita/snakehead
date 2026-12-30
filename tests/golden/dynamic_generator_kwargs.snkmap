@@ -35,7 +35,7 @@ l 181 184
 216 208 thrown = e
 254 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
 263 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-304 215 kwds = {}
+280 215 kwds = {}
 312 216 for part in keywords:
 321 217 for key in part:
 327 218 if key in kwds:

@@ -26,35 +26,35 @@ f 74 101 13 conv
 f 105 124 33 total
 127 0 
 g 147
-g 170
-g 186
-g 200
-210 5 sys.setrecursionlimit(5000)
-211 6 input = "not read"
-214 17 print(kinds(1), conv(0), input)
-222 18 max = min
-g 231
-232 18 max = min
-237 19 int = float
-241 20 print(kinds(1))
-244 21 list = tuple
-247 22 dict = sorted = bool = None
-254 23 print(list("ab"))
-258 24 try:
-260 25 print(conv(1))
-l 259 262
-264 27 print(e)
-l 263 266
-268 28 print(len("ab"))
-273 29 len = sum
-277 30 print(len([4, 5]))
-283 37 print(total([1, 2]))
-289 38 if total([1])[0] is False:
-295 39 str = repr
-g 301
-302 39 str = repr
-311 40 sum = max
-314 41 tuple = list
-318 42 print(total([1, 2]), total((1, 2)), str("a"))
-f 128 329 1 <module>
-333 0 
+g 171
+g 187
+g 201
+211 5 sys.setrecursionlimit(5000)
+212 6 input = "not read"
+215 17 print(kinds(1), conv(0), input)
+223 18 max = min
+g 232
+233 18 max = min
+238 19 int = float
+242 20 print(kinds(1))
+245 21 list = tuple
+248 22 dict = sorted = bool = None
+255 23 print(list("ab"))
+259 24 try:
+261 25 print(conv(1))
+l 260 263
+265 27 print(e)
+l 264 267
+269 28 print(len("ab"))
+274 29 len = sum
+278 30 print(len([4, 5]))
+284 37 print(total([1, 2]))
+290 38 if total([1])[0] is False:
+296 39 str = repr
+g 302
+303 39 str = repr
+312 40 sum = max
+315 41 tuple = list
+319 42 print(total([1, 2]), total((1, 2)), str("a"))
+f 128 330 1 <module>
+334 0 

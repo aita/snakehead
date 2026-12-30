@@ -128,7 +128,7 @@ void ask(Any x, list<Any> values)
     SNK_DEF("ask", 36, void);
 
     // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
-    list<Any> comp;
+    list<Any> comp = list<Any>::with_room(py::room_of(values));
             SNK_ROOTS(x, values, comp, (Any) v, (Any) held37, (list<Any>) comp_2, (Any) v_2,
                     (Any) held37_2, (list<Any>) comp_3, (Any) v_3, (Any) held37_3);
     for (Any v : values) {  SNK_KEEP(v); SNK_GC_POLL(37);
@@ -136,13 +136,13 @@ void ask(Any x, list<Any> values)
         comp.append(py::box(tmp_1));  SNK_CHECK(37);
     }
     Any held37 = py::box(comp);  SNK_KEEP(held37); SNK_DROP(comp); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
     for (Any v_2 : values) {  SNK_KEEP(v_2); SNK_GC_POLL(37);
         bool tmp_2 = py::dyn::eq(v_2, x);  SNK_CHECK(37);
         comp_2.append(py::box(tmp_2));  SNK_CHECK(37);
     }
     Any held37_2 = py::box(comp_2);  SNK_KEEP(held37_2); SNK_DROP(comp_2); SNK_GC();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_3);
     for (Any v_3 : values) {  SNK_KEEP(v_3); SNK_GC_POLL(37);
         bool tmp_3 = py::dyn::ne(x, v_3);  SNK_CHECK(37);
         comp_3.append(py::box(tmp_3));  SNK_CHECK(37);

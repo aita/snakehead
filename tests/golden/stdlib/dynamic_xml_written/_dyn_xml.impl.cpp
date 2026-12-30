@@ -31,9 +31,7 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::StopIt
 // L17: def __init__(self):
 SNK_SMALL void Events::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    this->items = py::stored<Any>(this, py::box(list<Any>()));
+    this->items = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->at = py::stored<Any>(this, py::box(Int(0)));
 }
 

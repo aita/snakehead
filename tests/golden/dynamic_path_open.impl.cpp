@@ -108,7 +108,7 @@ void go(Any p)
         SNK_TRY {
             f = _dyn_with_got_10_9;  SNK_KEEP(f);
             // L11: print([line for line in f])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any line_2;  SNK_KEEP(line_2);
             py::dyn::Loop loop_1 = py::dyn::loop(f);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
             while (loop_1.next(line_2)) {  SNK_KEEP(line_2); SNK_GC_POLL(11);

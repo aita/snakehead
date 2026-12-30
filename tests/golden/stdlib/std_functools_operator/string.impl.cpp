@@ -64,7 +64,7 @@ str capwords(str s, Optional<str> sep)
     list<str> words = value_1;  SNK_KEEP(words); SNK_DROP(value_1);
     str joiner = sep == none || *sep == "" ? " " : *sep;  SNK_KEEP(joiner); SNK_DROP(sep);
     // L48: return joiner.join([w.capitalize() for w in words])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(words));  SNK_KEEP(comp);
     for (str w : words) {  SNK_KEEP(w);
         comp.append(w.capitalize());
     }

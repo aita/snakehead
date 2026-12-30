@@ -48,7 +48,7 @@ Vec* Point::operator-(Point* o)
     //          return Point(self.x - o.x, self.y - o.y)
     SNK_REQUIRE(py::not_none_attr_ok(o, "is_point"), 33);
             SNK_ROOTS(this, o, (std::variant<double, Int>) x_1, (std::variant<double, Int>) snk_u,
-                    (std::variant<double, Int>) tmp_2, (Int) x_2,
+                    (std::variant<double, Int>) tmp_2, (Int) x_8,
                     (std::variant<double, Int>) snk_u_1, (std::variant<double, Int>) tmp_4,
                     (Vec*) tmp_5);
     if (py::not_none(o)->is_point()) {
@@ -67,12 +67,12 @@ Vec* Point::operator-(Point* o)
         // L36: return Point(self.x - o.x, self.y - o.y)
         Int tmp_3 = this->x;
         SNK_REQUIRE(py::not_none_attr_ok(o, "x"), 36);
-        Int x_2 = tmp_3 - py::not_none(o)->x;  SNK_KEEP(x_2);
+        Int x_8 = tmp_3 - py::not_none(o)->x;  SNK_KEEP(x_8);
         std::variant<double, Int> snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
         SNK_REQUIRE(py::not_none_attr_ok(o, "y"), 36);
         std::variant<double, Int> tmp_4 = py::num::sub(snk_u_1, py::not_none(o)->y);
                 SNK_KEEP(tmp_4); SNK_DROP(snk_u_1); SNK_CHECK_GC(36);
-        Vec* tmp_5 = py::dyn::to_object<Vec>(py::box(py::init(py::make<Point>(), x_2, tmp_4)),
+        Vec* tmp_5 = py::dyn::to_object<Vec>(py::box(py::init(py::make<Point>(), x_8, tmp_4)),
                 false);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(36);
         return tmp_5;
     }
@@ -163,17 +163,17 @@ Vec* Vec::operator-(std::variant<Point*, Vec*> o)
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     // L13: if o.is_point():
     //          raise TypeError("a point from a vector")
-    Any value_1;
-            SNK_ROOTS(this, o, value_1, (Any) tmp_1, (std::variant<double, Int>) tmp_3,
+    Any value_2;
+            SNK_ROOTS(this, o, value_2, (Any) tmp_1, (std::variant<double, Int>) tmp_3,
                     (std::variant<double, Int>) tmp_4);
     if (o.index() == 0) {
-        value_1 = py::box((*std::get_if<0>(&o))->is_point());  SNK_KEEP(value_1); SNK_GC();
+        value_2 = py::box((*std::get_if<0>(&o))->is_point());  SNK_KEEP(value_2); SNK_GC();
     } else {
         Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&o)), {});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
     }
-    bool tmp_2 = py::dyn::truth(value_1);  SNK_DROP(value_1); SNK_CHECK(13);
+    bool tmp_2 = py::dyn::truth(value_2);  SNK_DROP(value_2); SNK_CHECK(13);
     if (tmp_2) {
         // L14: raise TypeError("a point from a vector")
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("a point from a vector"))), 14);
@@ -236,16 +236,16 @@ SNK_SMALL str kind(std::variant<Point*, Vec*> a)
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     // L74: if not a.is_point():
     //          return "vector"
-    Any value_1;  SNK_ROOTS(a, value_1, (Any) tmp_1);
+    Any value_2;  SNK_ROOTS(a, value_2, (Any) tmp_1);
     if (a.index() == 0) {
-        value_1 = py::box((*std::get_if<0>(&a))->is_point());  SNK_KEEP(value_1); SNK_GC();
+        value_2 = py::box((*std::get_if<0>(&a))->is_point());  SNK_KEEP(value_2); SNK_GC();
     } else {
         Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&a)), {});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
     }
             SNK_DROP(a);
-    bool tmp_2 = py::dyn::truth(value_1);  SNK_CHECK(74);
+    bool tmp_2 = py::dyn::truth(value_2);  SNK_CHECK(74);
     if (!tmp_2) {
         return "vector";
     }
@@ -381,7 +381,7 @@ void snk_h_top()
     dynamic_class_answers::tried(lambda_closure_2{});  SNK_CHECK(99);
     // L100: print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1),
     //         Below(3, 3))])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_1 =
             py::box(py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_1); SNK_GC();

@@ -192,7 +192,7 @@ list<MyErr*> held(list<Int> xs)
 {
     SNK_DEF("held", 89, list<MyErr*>);
 
-    list<MyErr*> comp;
+    list<MyErr*> comp = list<MyErr*>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(90);
         comp.append(py::exception_with<MyErr>(py::box(py::init(py::make<T>(), x))));
     }
@@ -311,7 +311,8 @@ void main()
         }
     }
     // L109: print([b.n for b in KEPT])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(exception_args_objects::KEPT));
+            SNK_KEEP(comp);
     {
         auto&& held = exception_args_objects::KEPT;  SNK_KEEP(held);
         for (Bad* b : held) {  SNK_KEEP(b); SNK_GC_POLL(109);

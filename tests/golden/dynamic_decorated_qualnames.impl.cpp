@@ -312,7 +312,7 @@ void snk_h_top()
             SNK_KEEP(held22); SNK_CHECK(22);
     Any held22_2 = py::dyn::call(dynamic_decorated_qualnames::same, {py::box(Int(1))});
             SNK_KEEP(held22_2); SNK_CHECK_GC(22);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{dynamic_decorated_qualnames::area,
                 dynamic_decorated_qualnames::same};  SNK_KEEP(held);

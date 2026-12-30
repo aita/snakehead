@@ -371,7 +371,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     if (tmp_1) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping;  SNK_KEEP(mapping);
     }
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     Any item77_12;  SNK_KEEP(item77_12);
     _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
             py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
@@ -462,7 +462,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping;
                 SNK_KEEP(mapping);
     }
-    out_ = py::box(list<Any>());  SNK_KEEP(out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     Any item90_12;  SNK_KEEP(item90_12);
     _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
             py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
@@ -579,7 +579,7 @@ Any Template::get_identifiers()
             SNK_ROOTS_IN(py::ctx(), this, ids, _, name, (Any) item112_12,
                     (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
                     (std::tuple<Any, Any, Any>) held);
-    ids = py::box(list<Any>());  SNK_KEEP(ids);
+    ids = py::box(list<Any>::to_fill());  SNK_KEEP(ids);
     Any item112_12;  SNK_KEEP(item112_12);
     _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
             py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
@@ -675,7 +675,7 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
 
     // L20: _nothing = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(20);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(20);
     _dyn_string::_nothing = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
 
     _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping =

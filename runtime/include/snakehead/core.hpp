@@ -1051,7 +1051,12 @@ SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
     if (snakehead::gc::marking()) [[unlikely]] {
         Tracer t;
-        trace(t, v);
+        if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
+            const T copy = v;   // (a value whose address is taken here would be kept in memory on the other way too)
+            trace(t, copy);
+        } else {
+            trace(t, v);
+        }
     }
     return v;
 }
@@ -1239,6 +1244,30 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
     return detail::only_shaded(v);
 }
 #endif
+
+// The store of a quick way (compiler/ocaml/src/lower/twin.ml): the value is shaded after it is stored, from its place, so that it is in
+// a register until then. (Nothing is marked between the two.)
+namespace detail {
+template <class T>
+SNAKEHEAD_COLD void shade_place(const T& place)
+{
+    Tracer t;
+    trace(t, place);
+}
+}  // namespace detail
+template <class T, class H, class Place>
+SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_FREEZE)
+    place = stored<T>(holder, v);
+#else
+    (void)holder;
+    place = v;
+    if constexpr (!std::is_arithmetic_v<T>)
+        if (snakehead::gc::marking()) [[unlikely]]
+            detail::shade_place<Place>(place);
+#endif
+}
 
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
 // which stores into the field)

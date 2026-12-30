@@ -31,7 +31,7 @@ void Rows::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 11, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L12: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;

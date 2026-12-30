@@ -82,7 +82,7 @@ Any pairs(Any keys, bool reverse)
     SNK_DEF("pairs", 15, Any);
 
     Any given = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int count16_32 = 0;
     Any counted16_32;
             SNK_ROOTS(keys, given, comp, count16_32, counted16_32, (py::dyn::Loop) loop_1,
@@ -219,7 +219,7 @@ void snk_h_top()
     dynamic_sort_plain::wide = py::stored_global<Any>(py::dyn::unbound());
     dynamic_sort_plain::words = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) held29, (Any) tmp_2, (Any) held29_2, (Any) pairs_1,
                     (Int) summed_1, (Any) pairs_2, (Int) summed_2, (list<Any>) comp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) pairs_3, (Int) summed_3, (Any) pairs_4, (Int) summed_4,
@@ -257,7 +257,7 @@ void snk_h_top()
             SNK_KEEP(pairs_2); SNK_CHECK(30);
     Int summed_2 = dynamic_sort_plain::summed(pairs_2);  SNK_KEEP(summed_2); SNK_CHECK(30);
     py::print(summed_1, summed_2);  SNK_CHECK_GC(30);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 100; i_2++) {  SNK_GC();
         comp_2.append(py::box(Int(py::mod64(i_2 * 7919, 10007) * 1000000000)));  SNK_CHECK(31);
     }
@@ -341,7 +341,7 @@ void snk_h_top()
     py::print(summed_5, summed_6);  SNK_CHECK_GC(40);
     // L41: print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]),
     //         sorted([]), sorted([4]))
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     list<Key*> snk_u = list<Key*>{py::init(py::make<Key>(), 3), py::init(py::make<Key>(), 1),
             py::init(py::make<Key>(), 2)};  SNK_KEEP(snk_u);
     fn<bool(Key*, Key*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
@@ -353,7 +353,7 @@ void snk_h_top()
     list<list<Int>> held41_2 = py::sorted(
             list<list<Int>>{list<Int>{2}, list<Int>{1, 5}, list<Int>{1}}, false);
             SNK_KEEP(held41_2); SNK_GC();
-    Any held41_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>())});
+    Any held41_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>::to_fill())});
             SNK_KEEP(held41_3); SNK_CHECK_GC(41);
     list<Int> held41_4 = py::sorted(list<Int>{4}, false);  SNK_KEEP(held41_4); SNK_GC();
     py::print_in_turn(held41, held41_2, held41_3, held41_4);  SNK_CHECK_GC(41);

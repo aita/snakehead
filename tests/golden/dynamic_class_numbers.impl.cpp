@@ -282,7 +282,7 @@ void snk_h_top()
 
     dynamic_class_numbers::n = py::stored_global<Numbers*>(py::make<Numbers>());
     // L42: print([repr(v) for v in n.all()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any all_1 = dynamic_class_numbers::n->all();  SNK_CHECK(42);
     py::dyn::Loop loop_1 = py::dyn::loop(all_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);

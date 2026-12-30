@@ -30,9 +30,9 @@ SNK_SMALL void ObjectDict::init_(Any of)
 {
     SNK_LIB_FRAME(void);
 
-    this->_snk_of = py::stored<Any>(this, of);  SNK_ROOTS_IN(py::ctx(), this, of);
+    this->_snk_of = py::stored<Any>(this, of);
     // L13: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(13);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(13);
     this->_snk_d = py::stored<Any>(this, tmp_1);
 }
 
@@ -447,16 +447,15 @@ void ObjectDict::clear()
 void ObjectDict::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) d, (Any) key,
+    SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (Any) args, (Any) kwds, (Any) d, (Any) key,
             (Any) _dyn_key_112_8, (py::dyn::Loop) loop_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
     Any d = py::dyn::unbound();  SNK_KEEP(d);
     Any key = py::dyn::unbound();  SNK_KEEP(key);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(d); SNK_DROP(_dyn_args, _dyn_kwds); SNK_CHECK(110);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(110);
     _snk_merge(d, py::box(str("update")), args, kwds);  SNK_DROP(args, kwds); SNK_CHECK(111);
     Any _dyn_key_112_8;  SNK_KEEP(_dyn_key_112_8);
     // L112: for key in d:

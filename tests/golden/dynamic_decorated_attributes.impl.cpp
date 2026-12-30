@@ -597,7 +597,7 @@ void snk_h_top()
     dynamic_decorated_attributes::top =
             py::stored_global<Any>(dynamic_decorated_attributes::reg(tmp_1));
     // L16: print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any g;  SNK_KEEP(g);
     Any tmp_2 = py::dyn::call(dynamic_decorated_attributes::top, {});
             SNK_KEEP(tmp_2); SNK_CHECK(16);
@@ -608,7 +608,7 @@ void snk_h_top()
     }
             SNK_KEEP(g); SNK_CHECK_GC(16);
     Any held16 = py::box(comp);  SNK_KEEP(held16); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any g_2;  SNK_KEEP(g_2);
     Any tmp_4 = py::dyn::call(dynamic_decorated_attributes::top, {});
             SNK_KEEP(tmp_4); SNK_CHECK(16);

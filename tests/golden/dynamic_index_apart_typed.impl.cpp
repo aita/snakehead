@@ -398,7 +398,7 @@ double picks(Rows* m, bool up)
 
     std::int64_t k = (up ? Int(1) : Int(0)).value();
     // L98: t = sum([c * 2 for c in m[k]])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     py::array<double> ov240_ZuZugetitem_Zu_1 = m->snk_h_ov240_ZuZugetitem_Zu(py::small(k));
             SNK_CHECK(98);  SNK_ROOTS(m, comp, ov240_ZuZugetitem_Zu_1, (Any) tmp_1);
     for (double c : ov240_ZuZugetitem_Zu_1) {  SNK_GC_POLL(98);

@@ -66,15 +66,9 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b)
             if (!py::dyn::quick_eq(a, b, is_1))
                 break;
             bool is_2 = false;
-            if (!py::dyn::quick_ne(a, b, is_2))
+            if (!py::dyn::quick_eq(b, a, is_2))
                 break;
-            bool is_3 = false;
-            if (!py::dyn::quick_eq(b, a, is_3))
-                break;
-            bool is_4 = false;
-            if (!py::dyn::quick_ne(b, a, is_4))
-                break;
-            return std::tuple<bool, bool, bool, bool>{is_1, is_2, is_3, is_4};
+            return std::tuple<bool, bool, bool, bool>{is_1, !is_1, is_2, !is_2};
         }
     }
     static constexpr py::Function fn_{"f", snk_file_, 18};
@@ -95,12 +89,12 @@ SNK_SMALL std::pair<bool, bool> g(Any a, Any b)
     if (py::quick_room(1)) {
         while (true) {
             bool is_1 = false;
-            if (!py::dyn::quick_ne(a, b, is_1))
+            if (!py::dyn::quick_eq(a, b, is_1))
                 break;
             bool is_2 = false;
-            if (!py::dyn::quick_ne(b, a, is_2))
+            if (!py::dyn::quick_eq(b, a, is_2))
                 break;
-            return std::pair<bool, bool>{is_1, is_2};
+            return std::pair<bool, bool>{!is_1, !is_2};
         }
     }
     static constexpr py::Function fn_{"g", snk_file_, 43};
@@ -119,18 +113,12 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b)
     if (py::quick_room(1)) {
         while (true) {
             bool is_1 = false;
-            if (!py::dyn::quick_ne(a, b, is_1))
+            if (!py::dyn::quick_eq(a, b, is_1))
                 break;
             bool is_2 = false;
-            if (!py::dyn::quick_ne(b, a, is_2))
+            if (!py::dyn::quick_eq(b, a, is_2))
                 break;
-            bool is_3 = false;
-            if (!py::dyn::quick_eq(a, b, is_3))
-                break;
-            bool is_4 = false;
-            if (!py::dyn::quick_eq(b, a, is_4))
-                break;
-            return std::tuple<bool, bool, bool, bool>{is_1, is_2, is_3, is_4};
+            return std::tuple<bool, bool, bool, bool>{!is_1, !is_2, is_1, is_2};
         }
     }
     static constexpr py::Function fn_{"h", snk_file_, 62};

@@ -335,7 +335,7 @@ void containers()
         Optional<dict<str, Any>> made_88_102_ =
                 py::log::emit("log_values", 20, "lists", "a b c d e", "log_values.py", 88,
                 "containers", list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))},
-                list<Any>(), list<Any>{py::box(str("a")), py::box(str("b c"))},
+                list<Any>::to_fill(), list<Any>{py::box(str("a")), py::box(str("b c"))},
                 list<Any>{py::box(Int(1)), py::box(2.5), py::box(str("x")), Any(), py::box(true)},
                 list<Any>{py::box(list<Any>{py::box(Int(1))}),
                 py::box(list<Any>{py::box(Int(2)), py::box(Int(3))})});
@@ -353,7 +353,7 @@ void containers()
                 "containers", list<Any>{py::box(Int(1)), py::box(str("a"))},
                 list<Any>{py::box(1.5)},
                 list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("z"))},
-                list<Any>());  SNK_KEEP(made_89_67_); SNK_CHECK_GC(89);
+                list<Any>::to_fill());  SNK_KEEP(made_89_67_); SNK_CHECK_GC(89);
         if (made_89_67_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_67_, "log_values", 20, "tuples",
                     "log_values.py", 89, "containers");  SNK_CHECK_GC(89);

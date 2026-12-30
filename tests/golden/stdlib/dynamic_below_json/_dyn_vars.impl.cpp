@@ -31,9 +31,8 @@ SNK_SMALL void ObjectDict::init_(Any of)
     SNK_LIB_FRAME(void);
 
     py::stamp_field(this->_snk_of, this->fields_order_, 1) = py::stored<Any>(this, of);
-            SNK_ROOTS_IN(py::ctx(), this, of);
     // L13: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(13);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(13);
     py::set_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
             &::snk::_dyn_collections::DictBase::fields_set_, 0,
             &::snk::_dyn_collections::DictBase::fields_order_, 0) = py::stored<Any>(this, tmp_1);
@@ -464,7 +463,7 @@ void ObjectDict::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     Any d = py::dyn::unbound();  SNK_KEEP(d);
     Any key = py::dyn::unbound();  SNK_KEEP(key);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK(110);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(110);
     _snk_merge(d, py::box(str("update")), args, kwds);  SNK_CHECK(111);
     Any _dyn_key_112_8;  SNK_KEEP(_dyn_key_112_8);
     // L112: for key in d:

@@ -45,7 +45,7 @@ list<Int> double_(list<Int> xs)
 {
     SNK_DEF("double", 14, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(15);
         comp.append(x * 2);
     }

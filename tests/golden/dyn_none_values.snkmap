@@ -3,7 +3,7 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
 38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-79 215 kwds = {}
+55 215 kwds = {}
 87 216 for part in keywords:
 96 217 for key in part:
 102 218 if key in kwds:

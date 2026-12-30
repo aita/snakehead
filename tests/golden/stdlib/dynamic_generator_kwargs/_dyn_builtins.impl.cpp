@@ -277,32 +277,32 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     Any letters = py::dyn::unbound();
     Any missing = py::dyn::unbound();
     Any shown = py::dyn::unbound();
+    kwds = py::dyn::empty_dict();  SNK_CHECK(215);
+    Any _dyn_part_216_4;
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (name, names, kinds, given, defaults, args, keywords, module_, kwds, part, key,
                     values, have, positional, i, value, least, most, takes, rest, at, what, letters,
-                    missing, shown, (Any) _dyn_part_216_4, (py::dyn::Loop) loop_1,
-                    (Any) _dyn_key_217_8, (py::dyn::Loop) loop_2, (str) tmp_2, (str) tmp_3,
-                    (str) tmp_4, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_3,
-                    (list<Any>) comp_2, (Int) count223_32, (Any) counted223_32,
-                    (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held, (Any) item224_8,
-                    (Any) tmp_8, (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held_2,
-                    (Int) tmp_10, (Any) snk_u, (Any) tmp_11, (Any) tmp_12, (Int) tmp_14,
-                    (Int) tmp_15, (Int) len_of_comp, (Any) i_3, (py::dyn::Loop) loop_6,
-                    (Any) tmp_16, (Int) tmp_18, (str) value_3, (str) tmp_20, (str) tmp_22,
-                    (str) tmp_24, (str) tmp_25, (Int) tmp_26, (str) value_4, (Any) _dyn_key_235_4,
-                    (py::dyn::Loop) loop_7), ((list<Any>) comp_3, (Int) count236_28,
-                    (Any) counted236_28, (py::dyn::Loop) loop_8, (py::shadow::ErasedWide) held_3,
-                    (Any) tmp_31, (Any) snk_u_1, (Int) tmp_32, (Any) snk_u_2, (Any) tmp_33,
-                    (str) tmp_35, (str) tmp_36, (Any) tmp_37, (Any) snk_u_3, (str) tmp_42,
-                    (str) tmp_43, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    missing, shown, _dyn_part_216_4, (py::dyn::Loop) loop_1, (Any) _dyn_key_217_8,
+                    (py::dyn::Loop) loop_2, (str) tmp_2, (str) tmp_3, (str) tmp_4, (list<Any>) comp,
+                    (Any) c, (py::dyn::Loop) loop_3, (list<Any>) comp_2, (Int) count223_32,
+                    (Any) counted223_32, (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held,
+                    (Any) item224_8, (Any) tmp_8, (py::dyn::Loop) loop_5,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_10, (Any) snk_u, (Any) tmp_11,
+                    (Any) tmp_12, (Int) tmp_14, (Int) tmp_15, (Int) len_of_comp, (Any) i_3,
+                    (py::dyn::Loop) loop_6, (Any) tmp_16, (Int) tmp_18, (str) value_3, (str) tmp_20,
+                    (str) tmp_22, (str) tmp_24, (str) tmp_25, (Int) tmp_26, (str) value_4,
+                    (Any) _dyn_key_235_4, (py::dyn::Loop) loop_7),
+                    ((list<Any>) comp_3, (Int) count236_28, (Any) counted236_28,
+                    (py::dyn::Loop) loop_8, (py::shadow::ErasedWide) held_3, (Any) tmp_31,
+                    (Any) snk_u_1, (Int) tmp_32, (Any) snk_u_2, (Any) tmp_33, (str) tmp_35,
+                    (str) tmp_36, (Any) tmp_37, (Any) snk_u_3, (str) tmp_42, (str) tmp_43,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
                     (list<Any>) comp_4, (Int) count249_46, (Any) counted249_46,
                     (py::dyn::Loop) loop_9, (py::shadow::ErasedWide) held_6, (Any) tmp_49,
                     (str) tmp_50, (Any) value_6, (Int) tmp_52, (Any) value_7, (Int) tmp_54,
                     (Any) value_8, (Any) snk_u_4, (Any) tmp_56, (str) tmp_57, (Any) snk_u_5,
                     (str) tmp_60, (Int) tmp_61, (Int) tmp_62, (str) tmp_63, (Int) tmp_64,
                     (str) tmp_65, (str) tmp_66, (str) value_9));
-    kwds = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(kwds); SNK_CHECK(215);
-    Any _dyn_part_216_4;  SNK_KEEP(_dyn_part_216_4);
     // L216: for part in keywords:
     //           for key in part:
     //               if key in kwds:
@@ -346,7 +346,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     }
             SNK_KEEP(_dyn_part_216_4); SNK_CHECK(216);
     values = py::dyn::run(py::dyn::Op(49), "list", {defaults});  SNK_KEEP(values); SNK_CHECK(221);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
     // L222: [c == "1" for c in given]
     py::dyn::Loop loop_3 = py::dyn::loop(given);  SNK_KEEP(loop_3); SNK_CHECK(222);
@@ -357,7 +357,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     }
             SNK_KEEP(c); SNK_CHECK(222);
     have = py::box(comp);  SNK_KEEP(have);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Int count223_32 = 0;  SNK_KEEP(count223_32);
     Any counted223_32;  SNK_KEEP(counted223_32);
     // L223: [i for i, c in enumerate(kinds) if c in "pn"]
@@ -489,7 +489,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             SNK_RAISE(py::exception_with<TypeError>(py::box(value_4)), 233);
         }
     }
-    rest = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(rest); SNK_CHECK(234);
+    rest = py::dyn::empty_dict();  SNK_KEEP(rest); SNK_CHECK(234);
     Any _dyn_key_235_4;  SNK_KEEP(_dyn_key_235_4);
     // L235: for key in kwds:
     //           at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
@@ -505,7 +505,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     py::dyn::Loop loop_7 = py::dyn::loop(kwds);  SNK_KEEP(loop_7); SNK_CHECK(235);
     while (loop_7.next(_dyn_key_235_4)) {  SNK_KEEP(_dyn_key_235_4);
         key = _dyn_key_235_4;  SNK_KEEP(key);
-        list<Any> comp_3;  SNK_KEEP(comp_3);
+        list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
         Int count236_28 = 0;  SNK_KEEP(count236_28);
         Any counted236_28;  SNK_KEEP(counted236_28);
         py::dyn::Loop loop_8 = py::dyn::loop(names);  SNK_KEEP(loop_8); SNK_CHECK(236);
@@ -623,7 +623,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             auto& [_dyn_what_248_4, _dyn_letters_248_4] = held_5;
             what = _dyn_what_248_4;  SNK_KEEP(what);
             letters = _dyn_letters_248_4;  SNK_KEEP(letters);
-            list<Any> comp_4;  SNK_KEEP(comp_4);
+            list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
             Int count249_46 = 0;  SNK_KEEP(count249_46);
             Any counted249_46;  SNK_KEEP(counted249_46);
             // L249: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]

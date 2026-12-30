@@ -9,69 +9,69 @@ file dynamic_special_results.cppm dynamic_special_results.py
 143 45 attempt(lambda: bool(C(0)))
 164 46 attempt(lambda: "yes" if C(-2) else "no")
 file dynamic_special_results.impl.cpp dynamic_special_results.py
-23 13 def __init__(self, n):
-27 14 self.n = n
-28 15 self.i = pick(1)
-f 24 29 13 __init__
-32 17 def __len__(self):
-37 18 return self.n
-f 33 39 17 __len__
-42 20 def __float__(self):
-47 21 return self.i
-f 43 51 20 __float__
-54 25 def __init__(self, n):
-56 26 self.n = n
-60 28 def __len__(self):
-62 29 return self.n
-66 8 def pick(x):
-68 9 return x
-72 32 def attempt(f):
-76 33 try:
-78 34 print(f())
-l 77 80
-82 36 print(type(e).__name__, e)
-l 81 84
-f 73 85 32 attempt
-87 41 attempt(lambda: len(a))
-f 88 95 41 <lambda>
-f 98 105 41 <lambda>
-f 108 114 41 <lambda>
-116 42 attempt(lambda: len(A(True)))
-f 117 126 42 <lambda>
-f 129 138 42 <lambda>
-f 141 148 42 <lambda>
-150 43 attempt(lambda: float(a))
-f 151 157 43 <lambda>
-159 44 attempt(lambda: bool(C(-1)))
-f 160 168 44 <lambda>
-f 171 179 44 <lambda>
-f 182 188 44 <lambda>
-190 45 attempt(lambda: bool(C(0)))
-f 191 199 45 <lambda>
-f 202 210 45 <lambda>
-f 213 219 45 <lambda>
-221 46 attempt(lambda: "yes" if C(-2) else "no")
-f 222 229 46 <lambda>
-f 232 239 46 <lambda>
-f 242 249 46 <lambda>
-252 39 def main() -> None:
-256 40 a: Any = A(-1)
-257 41 attempt(lambda: len(a))
-258 42 attempt(lambda: len(A(True)))
-259 43 attempt(lambda: float(a))
-260 44 attempt(lambda: bool(C(-1)))
-261 45 attempt(lambda: bool(C(0)))
-262 46 attempt(lambda: "yes" if C(-2) else "no")
-f 253 263 39 main
-266 49 main()
-f 267 271 1 <module>
-g 367
-368 49 main()
-g 370
-371 49 main()
-g 373
-374 49 main()
-g 393
-394 49 main()
-g 397
-398 49 main()
+24 13 def __init__(self, n):
+37 14 self.n = n
+38 15 self.i = pick(1)
+f 25 39 13 __init__
+42 17 def __len__(self):
+58 18 return self.n
+f 43 60 17 __len__
+63 20 def __float__(self):
+68 21 return self.i
+f 64 72 20 __float__
+75 25 def __init__(self, n):
+77 26 self.n = n
+81 28 def __len__(self):
+83 29 return self.n
+87 8 def pick(x):
+89 9 return x
+93 32 def attempt(f):
+97 33 try:
+99 34 print(f())
+l 98 101
+103 36 print(type(e).__name__, e)
+l 102 105
+f 94 106 32 attempt
+108 41 attempt(lambda: len(a))
+f 109 116 41 <lambda>
+f 119 126 41 <lambda>
+f 129 135 41 <lambda>
+137 42 attempt(lambda: len(A(True)))
+f 138 147 42 <lambda>
+f 150 159 42 <lambda>
+f 162 169 42 <lambda>
+171 43 attempt(lambda: float(a))
+f 172 178 43 <lambda>
+180 44 attempt(lambda: bool(C(-1)))
+f 181 189 44 <lambda>
+f 192 200 44 <lambda>
+f 203 209 44 <lambda>
+211 45 attempt(lambda: bool(C(0)))
+f 212 220 45 <lambda>
+f 223 231 45 <lambda>
+f 234 240 45 <lambda>
+242 46 attempt(lambda: "yes" if C(-2) else "no")
+f 243 250 46 <lambda>
+f 253 260 46 <lambda>
+f 263 270 46 <lambda>
+273 39 def main() -> None:
+277 40 a: Any = A(-1)
+278 41 attempt(lambda: len(a))
+279 42 attempt(lambda: len(A(True)))
+280 43 attempt(lambda: float(a))
+281 44 attempt(lambda: bool(C(-1)))
+282 45 attempt(lambda: bool(C(0)))
+283 46 attempt(lambda: "yes" if C(-2) else "no")
+f 274 284 39 main
+287 49 main()
+f 288 292 1 <module>
+g 388
+389 49 main()
+g 391
+392 49 main()
+g 394
+395 49 main()
+g 414
+415 49 main()
+g 418
+419 49 main()

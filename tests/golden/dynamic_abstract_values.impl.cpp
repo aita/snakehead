@@ -234,7 +234,7 @@ void snk_h_top()
             py::stored_global<dict<str, const py::Descriptor*>>(
             dict<str, const py::Descriptor*>{{"a", &A::descriptor}, {"b", &B::descriptor}});
     // L20: print([h(k) for k in kinds.values()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = dynamic_abstract_values::kinds.values();  SNK_KEEP(held_2); SNK_GC();
         for (const py::Descriptor* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(20);

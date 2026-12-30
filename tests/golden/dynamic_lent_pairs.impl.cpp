@@ -40,9 +40,8 @@ SNK_SMALL void Odd::init_(Any items)
     _snk_start();  SNK_CHECK_GC(28);
     ::snk::_dyn_bases::DictObject::init_(tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(29);
     py::set_field(this, &Odd::items_, &Odd::fields_set_, 0) = py::stored<Any>(this, items);
-            SNK_DROP(items);
     py::set_field(this, &Odd::lost, &Odd::fields_set_, 1) =
-            py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+            py::stored<list<Any>>(this, list<Any>::to_fill());
 }
 
 // L33: def __missing__(self, key):
@@ -137,6 +136,53 @@ SNK_SMALL str Same::repr_()
     Any tmp_1 = py::dyn::mod(py::box(str("S%d")), this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(55);
     return tmp_2;
+}
+
+// L83: def __missing__(self, key):
+Any Grows::snk_u_ZuZumissing_Zu(Any key)
+{
+    SNK_DEF("__missing__", 83, Any);
+
+    static constinit const py::dyn::Site site_list_1{"list_"};
+    static constinit const py::dyn::Site site_list_2{"list_"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_list_3{"list_"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7,
+                    (Int) tmp_9);
+    // L84: if len(self.list_) < 9:
+    //          self.list_.append(len(self.list_))
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+    Any tmp_2 = py::dyn::getattr(site_list_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(84);
+    Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(84);
+    if (tmp_3 < 9) {
+        // L85: self.list_.append(len(self.list_))
+        Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
+        Any tmp_5 = py::dyn::getattr(site_list_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(85);
+        Any tmp_6 = py::dyn::method_there(site_append_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(85);
+        Any tmp_7 = py::box(this);  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
+        Any tmp_8 = py::dyn::getattr(site_list_3, tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(85);
+        Int tmp_9 = py::dyn::len(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(85);
+        py::dyn::callmethod(site_append_2, tmp_6, {py::box(tmp_9)});
+                SNK_DROP(tmp_6); SNK_CHECK_GC(85);
+    }
+    return py::box(Int(0));
+}
+
+// L82: class Grows(dict):
+SNK_SMALL ::snk::_dyn_bases::DictObject* Grows::snk_h_new_1_DictObject_0()
+{
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Grows*) grows_1);
+
+    // L82: class Grows(dict):
+    //          def __missing__(self, key):
+    //              if len(self.list_) < 9:
+    //                  self.list_.append(len(self.list_))
+    //              return 0
+
+    Grows* grows_1 = py::init_rooted(py::make<Grows>(), tuple_of<Any>(), dict<str, Any>());
+            SNK_KEEP(grows_1); SNK_CHECK_GC(82);
+    return grows_1;
 }
 
 // L9: def count(words):
@@ -298,7 +344,7 @@ Any same(Any items)
             SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
     py::dyn::callmethod(site_extend_2, tmp_1, {py::box(list<Any>{tmp_2, tmp_3, tmp_4, tmp_5})});
             SNK_CHECK_GC(66);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(67);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(67);
     // L68: d[items[0], items[1]] = 0
     Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_6 = py::dyn::getitem(items, py::box(Int(0)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(68);
@@ -321,116 +367,219 @@ Any same(Any items)
     return py::box(std::pair<Any, Any>{d, items});
 }
 
-// L74: def known(a, b, c):
+// L74: def live(items, d):
+Any live(Any items, Any d)
+{
+    SNK_DEF("live", 74, Any);
+
+    Any pair;
+            SNK_ROOTS(items, d, pair, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) other,
+                    (py::dyn::Loop) loop_2);
+    // L75: for pair in zip(items, items[:]):
+    //          d[pair] += 1
+    Any tmp_1 = py::dyn::getslice(items, Any(), Any(), Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Any tmp_2 = py::dyn::zip_of(items, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(75);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(75);
+    while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(75);
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
+                ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(pair,
+                py::box(Int(1))) : py::dyn::aug_item(py::dyn::Op(50), d, pair, py::box(Int(1))));
+                SNK_KEEP(pair); SNK_CHECK(76);
+    }
+            SNK_KEEP(pair); SNK_CHECK_GC(75);
+    Any other;  SNK_KEEP(other);
+    // L77: for other in zip(items, items):
+    //          d[other] += 1
+    py::dyn::Loop loop_2 = py::dyn::loop_pairs(items, Any(), Any(), items, Any(), Any());
+            SNK_KEEP(loop_2); SNK_CHECK_GC(77);
+    while (loop_2.next(other)) {  SNK_KEEP(other); SNK_GC_POLL(77);
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
+                ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(other,
+                py::box(Int(1))) : py::dyn::aug_item(py::dyn::Op(50), d, other, py::box(Int(1))));
+                SNK_KEEP(other); SNK_CHECK(78);
+    }
+            SNK_DROP(loop_1, loop_2, other, pair, tmp_1, tmp_2); SNK_CHECK_GC(77);
+    return py::box(std::pair<Any, Any>{d, items});
+}
+
+// L89: def growing(items):
+Any growing(Any items)
+{
+    SNK_DEF("growing", 89, Any);
+
+    static constinit const py::dyn::Site site_list_1{"list_"};
+            SNK_ROOTS(items, (Grows*) grows_1, (Grows*) d, (Any) tmp_1, (Any) pair, (Any) tmp_2,
+                    (py::dyn::Loop) loop_1, (Grows*) part_none_held_93_15, (Any) aug_item93_8,
+                    (Any) tmp_3, (Int) n, (Any) other, (Any) tmp_4, (Any) tmp_5,
+                    (py::dyn::Loop) loop_2, (Grows*) part_none_held_96_16, (Any) aug_item96_8,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
+    // L90: d = [Grows(), None][0]
+    Grows* grows_1 = py::init_rooted(py::make<Grows>(), tuple_of<Any>(), dict<str, Any>());
+            SNK_KEEP(grows_1); SNK_CHECK_GC(90);
+    Grows* d = list<Grows*>{grows_1, nullptr}.unchecked(0);  SNK_KEEP(d);
+    // L91: d.list_ = items
+    Any tmp_1 = py::box(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
+    py::dyn::setattr(site_list_1, tmp_1, items);  SNK_CHECK(91);
+    Any pair;  SNK_KEEP(pair);
+    // L92: for pair in zip(items, items):
+    //          d[pair] += 1
+    Any tmp_2 = py::dyn::zip_of(items, items);  SNK_KEEP(tmp_2); SNK_CHECK(92);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(92);
+    while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(92);
+        // L93: d[pair] += 1
+        SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 93);
+        Grows* part_none_held_93_15 = py::not_none(d);  SNK_KEEP(part_none_held_93_15);
+        Any aug_item93_8 = part_none_held_93_15->snk_u_ZuZugetitem_Zu(pair);
+                SNK_KEEP(aug_item93_8); SNK_CHECK(93);
+        aug_item93_8 = py::dyn::iadd(aug_item93_8, py::box(Int(1)));
+                SNK_KEEP(aug_item93_8); SNK_CHECK(93);
+        part_none_held_93_15->snk_u_ZuZusetitem_Zu(pair, aug_item93_8);
+                SNK_DROP(aug_item93_8, part_none_held_93_15); SNK_CHECK(93);
+    }
+            SNK_KEEP(pair); SNK_CHECK_GC(92);
+    // L94: n = len(d)
+    SNK_REQUIRE(py::not_none_or(d, "object of type 'NoneType' has no len()"), 94);  SNK_GC();
+    Any tmp_3 = py::box(py::not_none(d));  SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
+    Int n = py::dyn::len(tmp_3);  SNK_KEEP(n); SNK_CHECK(94);
+    Any other;  SNK_KEEP(other);
+    // L95: for other in zip(items[1:], items):
+    //          d[other] += 1
+    Any tmp_4 = py::dyn::getslice(items, py::box(Int(1)), Any(), Any());
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(95);
+    Any tmp_5 = py::dyn::zip_of(tmp_4, items);  SNK_KEEP(tmp_5); SNK_CHECK(95);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK_GC(95);
+    while (loop_2.next(other)) {  SNK_KEEP(other); SNK_GC_POLL(95);
+        // L96: d[other] += 1
+        SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 96);
+        Grows* part_none_held_96_16 = py::not_none(d);  SNK_KEEP(part_none_held_96_16);
+        Any aug_item96_8 = part_none_held_96_16->snk_u_ZuZugetitem_Zu(other);
+                SNK_KEEP(aug_item96_8); SNK_CHECK(96);
+        aug_item96_8 = py::dyn::iadd(aug_item96_8, py::box(Int(1)));
+                SNK_KEEP(aug_item96_8); SNK_CHECK(96);
+        part_none_held_96_16->snk_u_ZuZusetitem_Zu(other, aug_item96_8);
+                SNK_DROP(aug_item96_8, part_none_held_96_16); SNK_CHECK(96);
+    }
+            SNK_KEEP(other); SNK_CHECK_GC(95);
+    // L97: return n, dict(d), items
+    Any tmp_6 = py::box(n);  SNK_KEEP(tmp_6);
+    SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not iterable"), 97);  SNK_GC(); SNK_GC();
+    Any tmp_7 = py::box(py::not_none(d));  SNK_KEEP(tmp_7); SNK_CHECK_GC(97);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_7});
+            SNK_KEEP(tmp_8); SNK_DROP(d, grows_1, loop_1, loop_2, other, pair, tmp_1, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_7); SNK_CHECK_GC(97);
+    return py::box(std::tuple<Any, Any, Any>{tmp_6, tmp_8, items});
+}
+
+// L100: def known(a, b, c):
 Any known(Any a, Any b, Any c)
 {
-    SNK_DEF("known", 74, Any);
+    SNK_DEF("known", 100, Any);
 
     Any n = py::dyn::unbound();
-            SNK_ROOTS(a, b, c, n, (Any) x, (py::dyn::Loop) loop_1, (Any) y, (py::dyn::Loop) loop_2,
+    n = py::dyn::empty_dict();  SNK_CHECK(101);
+    Any x;
+            SNK_ROOTS(a, b, c, n, x, (py::dyn::Loop) loop_1, (Any) y, (py::dyn::Loop) loop_2,
                     (Any) q, (py::dyn::Loop) loop_3, (Any) s, (py::dyn::Loop) loop_4);
-    n = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(n); SNK_CHECK_GC(75);
-    Any x;  SNK_KEEP(x);
-    // L76: for x in a:
-    //          for y in b:
-    //              n[x, y] = 0
-    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
-    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(76);
+    // L102: for x in a:
+    //           for y in b:
+    //               n[x, y] = 0
+    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK_GC(102);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(102);
         Any y;  SNK_KEEP(y);
-        // L77: for y in b:
-        //          n[x, y] = 0
-        py::dyn::Loop loop_2 = py::dyn::loop(b);  SNK_KEEP(loop_2); SNK_CHECK(77);
-        while (loop_2.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(77);
+        // L103: for y in b:
+        //           n[x, y] = 0
+        py::dyn::Loop loop_2 = py::dyn::loop(b);  SNK_KEEP(loop_2); SNK_CHECK(103);
+        while (loop_2.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(103);
             py::dyn::setitem(n, py::box(std::pair<Any, Any>{x, y}), py::box(Int(0)));
-                    SNK_CHECK(78);
+                    SNK_CHECK(104);
         }
-                SNK_DROP(loop_2, y); SNK_CHECK(77);
+                SNK_DROP(loop_2, y); SNK_CHECK(103);
     }
-            SNK_KEEP(x); SNK_CHECK_GC(76);
+            SNK_KEEP(x); SNK_CHECK_GC(102);
     Any q;  SNK_KEEP(q);
-    // L79: for q in zip(a[1:], b[:-1]):
-    //          n[q] += 1
+    // L105: for q in zip(a[1:], b[:-1]):
+    //           n[q] += 1
     py::dyn::Loop loop_3 = py::dyn::loop_pairs(a, py::box(Int(1)), Any(), b, Any(),
-            py::box(Int(-1)));  SNK_KEEP(loop_3); SNK_CHECK_GC(79);
-    while (loop_3.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(79);
+            py::box(Int(-1)));  SNK_KEEP(loop_3); SNK_CHECK_GC(105);
+    while (loop_3.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(105);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(n)
                 ? py::dyn::as_a<::snk::_dyn_collections::Counter>(n)->_snk_bump(q, py::box(Int(1)))
                 : py::dyn::aug_item(py::dyn::Op(50), n, q, py::box(Int(1))));
-                SNK_KEEP(q); SNK_CHECK(80);
+                SNK_KEEP(q); SNK_CHECK(106);
     }
-            SNK_KEEP(q); SNK_CHECK_GC(79);
+            SNK_KEEP(q); SNK_CHECK_GC(105);
     Any s;  SNK_KEEP(s);
-    // L81: for s in zip(a[-2:], b[c:]):
-    //          n[s] -= 0.5
+    // L107: for s in zip(a[-2:], b[c:]):
+    //           n[s] -= 0.5
     py::dyn::Loop loop_4 = py::dyn::loop_pairs(a, py::box(Int(-2)), Any(), b, c, Any());
-            SNK_KEEP(loop_4); SNK_CHECK_GC(81);
-    while (loop_4.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(81);
-        py::dyn::aug_item(py::dyn::Op(51), n, s, py::box(0.5));  SNK_CHECK(82);
+            SNK_KEEP(loop_4); SNK_CHECK_GC(107);
+    while (loop_4.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(107);
+        py::dyn::aug_item(py::dyn::Op(51), n, s, py::box(0.5));  SNK_CHECK(108);
     }
-            SNK_DROP(a, b, c, loop_1, loop_3, loop_4, q, s); SNK_DROP(x); SNK_CHECK_GC(81);
+            SNK_DROP(a, b, c, loop_1, loop_3, loop_4, q, s); SNK_DROP(x); SNK_CHECK_GC(107);
     return n;
 }
 
-// L86: def nested(a):
+// L112: def nested(a):
 Any nested(Any a)
 {
-    SNK_DEF("nested", 86, Any);
+    SNK_DEF("nested", 112, Any);
 
     Any d = py::dyn::unbound();
     Any first = py::dyn::unbound();
             SNK_ROOTS(a, d, first, (::snk::_dyn_collections::Counter*) counter_1, (Any) pair,
                     (py::dyn::Loop) loop_1, (Any) tmp_2);
-    // L87: d = collections.Counter()
+    // L113: d = collections.Counter()
     ::snk::_dyn_collections::Counter* counter_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
-            SNK_KEEP(counter_1); SNK_CHECK_GC(87);
-    d = py::box(counter_1);  SNK_KEEP(d); SNK_CHECK_GC(87);
-    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(88);
+            SNK_KEEP(counter_1); SNK_CHECK_GC(113);
+    d = py::box(counter_1);  SNK_KEEP(d); SNK_CHECK_GC(113);
+    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(114);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             Any pair;  SNK_KEEP(pair);
-            // L89: for pair in zip(a, a[1:]):
-            //          d[pair] += 1
+            // L115: for pair in zip(a, a[1:]):
+            //           d[pair] += 1
             py::dyn::Loop loop_1 = py::dyn::loop_pairs(a, Any(), Any(), a, py::box(Int(1)), Any());
-                    SNK_KEEP(loop_1); SNK_CHECK(89);
-            while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(89);
+                    SNK_KEEP(loop_1); SNK_CHECK(115);
+            while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(115);
                 static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(d)
                         ? py::dyn::as_a<::snk::_dyn_collections::Counter>(d)->_snk_bump(pair,
                         py::box(Int(1))) : py::dyn::aug_item(py::dyn::Op(50), d, pair,
-                        py::box(Int(1))));  SNK_KEEP(pair); SNK_CHECK(90);
+                        py::box(Int(1))));  SNK_KEEP(pair); SNK_CHECK(116);
             }
-                    SNK_KEEP(pair); SNK_CHECK(89);
+                    SNK_KEEP(pair); SNK_CHECK(115);
             first = py::dyn::run(py::dyn::Op(49), "list", {d});
-                    SNK_KEEP(first); SNK_DROP(loop_1, pair); SNK_CHECK(91);
+                    SNK_KEEP(first); SNK_DROP(loop_1, pair); SNK_CHECK(117);
         }
     }
             SNK_DROP(a, counter_1);
-    // L92: return first, d
-    Any tmp_2 = py::dyn::bound(first, "first");  SNK_KEEP(tmp_2); SNK_DROP(first); SNK_CHECK(92);
+    // L118: return first, d
+    Any tmp_2 = py::dyn::bound(first, "first");  SNK_KEEP(tmp_2); SNK_DROP(first); SNK_CHECK(118);
     return py::box(std::pair<Any, Any>{tmp_2, d});
 }
 
-// L95: def attempt(f, *args):
+// L121: def attempt(f, *args):
 void attempt(Any f, tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("attempt", 95, void);
+    SNK_DEF("attempt", 121, void);
     SNK_ROOTS(f, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
-        // L97: print(f(*args))
+        // L123: print(f(*args))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(123);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(97);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(97);
+                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(123);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(123);
     } SNK_EXCEPT(Exception, e) {
-        // L99: print(type(e).__name__, e)
+        // L125: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::own_text_of_exception(e));
-                SNK_DROP(print_arg0); SNK_CHECK_GC(99);
+                SNK_DROP(print_arg0); SNK_CHECK_GC(125);
     } SNK_END_TRY
 }
 
@@ -440,14 +589,16 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
             (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
-            (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21);
+            (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+            (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_18, (Any) tmp_19,
+            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
+            (Any) tmp_26);
 
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
 
     ::snk::_dyn_collections::snk_h_init();
 
-    // L102: attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+    // L128: attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
             fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
@@ -457,14 +608,15 @@ void snk_h_top()
             [](
             const fn<::snk::_dyn_collections::Counter*(
             Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
     dynamic_lent_pairs::attempt(tmp_1,
             tuple_of<Any>{
             py::box(list<Any>{py::box(py::bytes_literal<"hello">()), py::box(str("abcab")),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(1)), py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(list<Any>()),
-            py::box(list<Any>{py::box(Int(5))})})});  SNK_CHECK_GC(102);
-    // L103: attempt(count, [[[], []]])
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
+            py::box(list<Any>::to_fill()), py::box(list<Any>{py::box(Int(5))})})});
+            SNK_CHECK_GC(128);
+    // L129: attempt(count, [[[], []]])
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
             fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
@@ -474,12 +626,14 @@ void snk_h_top()
             [](
             const fn<::snk::_dyn_collections::Counter*(
             Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(129);
     dynamic_lent_pairs::attempt(tmp_2,
             tuple_of<Any>{
-            py::box(list<Any>{py::box(list<Any>{py::box(list<Any>()), py::box(list<Any>())})})});
-            SNK_CHECK_GC(103);
-    // L104: attempt(count, [3])
+            py::box(
+            list<Any>{
+            py::box(list<Any>{py::box(list<Any>::to_fill()), py::box(list<Any>::to_fill())})})});
+            SNK_CHECK_GC(129);
+    // L130: attempt(count, [3])
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
             fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
@@ -489,10 +643,10 @@ void snk_h_top()
             [](
             const fn<::snk::_dyn_collections::Counter*(
             Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(104);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
     dynamic_lent_pairs::attempt(tmp_3, tuple_of<Any>{py::box(list<Any>{py::box(Int(3))})});
-            SNK_CHECK_GC(104);
-    // L105: attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0,
+            SNK_CHECK_GC(130);
+    // L131: attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0,
     //         float("inf"), (1, (2, None))]])
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::twice>,
@@ -501,7 +655,7 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"words", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(105);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(131);
     Any tmp_5 =
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_5); SNK_GC();
@@ -513,14 +667,14 @@ void snk_h_top()
     Any tmp_9 = py::box(true);  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::box(Int(1));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(1.0);  SNK_KEEP(tmp_11); SNK_GC();
-    double tmp_12 = py::parse_float("inf");  SNK_CHECK_GC(105);
+    double tmp_12 = py::parse_float("inf");  SNK_CHECK_GC(131);
     dynamic_lent_pairs::attempt(tmp_4,
             tuple_of<Any>{
             py::box(list<Any>{tmp_5, tmp_6, tmp_7,
             py::box(list<Any>{tmp_8, tmp_9, tmp_10, tmp_11, py::box(tmp_12),
             py::box(std::pair<Any, Any>{py::box(Int(1)),
-            py::box(std::pair<Any, Any>{py::box(Int(2)), Any()})})})})});  SNK_CHECK_GC(105);
-    // L106: attempt(odd, [1, 2, 3, 1, 2])
+            py::box(std::pair<Any, Any>{py::box(Int(2)), Any()})})})})});  SNK_CHECK_GC(131);
+    // L132: attempt(odd, [1, 2, 3, 1, 2])
     Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::odd>, fn<Any(Any)>>(
             dynamic_lent_pairs::odd,
@@ -528,12 +682,12 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"items", 0, false}};
             static constexpr py::dyn::FuncInfo info{"odd", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(106);
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(132);
     dynamic_lent_pairs::attempt(tmp_13,
             tuple_of<Any>{
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(1)),
-            py::box(Int(2))})});  SNK_CHECK_GC(106);
-    // L107: attempt(same, [])
+            py::box(Int(2))})});  SNK_CHECK_GC(132);
+    // L133: attempt(same, [])
     Any tmp_14 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::same>, fn<Any(Any)>>(
             dynamic_lent_pairs::same,
@@ -541,77 +695,39 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"items", 0, false}};
             static constexpr py::dyn::FuncInfo info{"same", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(107);
-    dynamic_lent_pairs::attempt(tmp_14, tuple_of<Any>{py::box(list<Any>())});  SNK_CHECK_GC(107);
-    // L108: attempt(known, [1, 1, 1], [1, 1, 1], 0)
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(133);
+    dynamic_lent_pairs::attempt(tmp_14, tuple_of<Any>{py::box(list<Any>::to_fill())});
+            SNK_CHECK_GC(133);
+    // L134: attempt(live, [1, 2, 3], collections.defaultdict(int))
     Any tmp_15 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
-            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::live>,
+            fn<Any(Any, Any)>>(dynamic_lent_pairs::live,
             []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(108);
-    dynamic_lent_pairs::attempt(tmp_15,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
-            py::box(Int(0))});  SNK_CHECK_GC(108);
-    // L109: attempt(known, [1, 1, 1], [1, 1, 2], -5)
-    Any tmp_16 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
-            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_16); SNK_CHECK_GC(109);
-    dynamic_lent_pairs::attempt(tmp_16,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(2))}),
-            py::box(Int(-5))});  SNK_CHECK_GC(109);
-    // L110: attempt(known, "aaa", "aaa", 1)
-    Any tmp_17 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
-            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_17); SNK_CHECK_GC(110);
-    dynamic_lent_pairs::attempt(tmp_17,
-            tuple_of<Any>{py::box(str("aaa")), py::box(str("aaa")), py::box(Int(1))});
-            SNK_CHECK_GC(110);
-    // L111: attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-    Any tmp_18 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
-            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_18); SNK_CHECK_GC(111);
-    dynamic_lent_pairs::attempt(tmp_18,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(2.0), py::box(Int(2))}),
-            py::box(std::tuple<Any, Any, Any, Any>{py::box(Int(1)), py::box(Int(2)),
-            py::box(Int(2)), py::box(Int(2))}), py::box(Int(1))});  SNK_CHECK_GC(111);
-    // L112: attempt(known, [1], [2], None)
+             static constexpr py::dyn::Param ps[] = {{"items", 0, false}, {"d", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"live", ps, 2}; return &info; }(),
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(134);
+    Any tmp_16 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(134);
+    ::snk::_dyn_collections::defaultdict* defaultdict_1 =
+            py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_17, Any(),
+            dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(134);
+    Any tmp_18 = py::box(defaultdict_1);  SNK_KEEP(tmp_18); SNK_CHECK_GC(134);
+    dynamic_lent_pairs::attempt(tmp_15, tuple_of<Any>{tmp_16, tmp_18});  SNK_CHECK(134);
+    // L135: attempt(growing, [0])
     Any tmp_19 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
-            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::growing>,
+            fn<Any(Any)>>(dynamic_lent_pairs::growing,
             []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_19); SNK_CHECK_GC(112);
-    dynamic_lent_pairs::attempt(tmp_19,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))}),
-            Any()});  SNK_CHECK_GC(112);
-    // L113: attempt(known, [1, 2], [3, 4], "x")
+             static constexpr py::dyn::Param ps[] = {{"items", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"growing", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(135);
+    dynamic_lent_pairs::attempt(tmp_19, tuple_of<Any>{py::box(list<Any>{py::box(Int(0))})});
+            SNK_CHECK_GC(135);
+    // L136: attempt(known, [1, 1, 1], [1, 1, 1], 0)
     Any tmp_20 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
             fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
@@ -620,28 +736,97 @@ void snk_h_top()
             {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
             [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_20); SNK_CHECK_GC(113);
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_20); SNK_CHECK_GC(136);
     dynamic_lent_pairs::attempt(tmp_20,
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
+            py::box(Int(0))});  SNK_CHECK_GC(136);
+    // L137: attempt(known, [1, 1, 1], [1, 1, 2], -5)
+    Any tmp_21 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
+            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_21); SNK_CHECK_GC(137);
+    dynamic_lent_pairs::attempt(tmp_21,
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(1))}),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(2))}),
+            py::box(Int(-5))});  SNK_CHECK_GC(137);
+    // L138: attempt(known, "aaa", "aaa", 1)
+    Any tmp_22 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
+            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_22); SNK_CHECK_GC(138);
+    dynamic_lent_pairs::attempt(tmp_22,
+            tuple_of<Any>{py::box(str("aaa")), py::box(str("aaa")), py::box(Int(1))});
+            SNK_CHECK_GC(138);
+    // L139: attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+    Any tmp_23 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
+            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_23); SNK_CHECK_GC(139);
+    dynamic_lent_pairs::attempt(tmp_23,
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(2.0), py::box(Int(2))}),
+            py::box(std::tuple<Any, Any, Any, Any>{py::box(Int(1)), py::box(Int(2)),
+            py::box(Int(2)), py::box(Int(2))}), py::box(Int(1))});  SNK_CHECK_GC(139);
+    // L140: attempt(known, [1], [2], None)
+    Any tmp_24 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
+            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(140);
+    dynamic_lent_pairs::attempt(tmp_24,
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))}),
+            Any()});  SNK_CHECK_GC(140);
+    // L141: attempt(known, [1, 2], [3, 4], "x")
+    Any tmp_25 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::known>,
+            fn<Any(Any, Any, Any)>>(dynamic_lent_pairs::known,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"known", ps, 3}; return &info; }(),
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_25); SNK_CHECK_GC(141);
+    dynamic_lent_pairs::attempt(tmp_25,
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}), py::box(str("x"))});
-            SNK_CHECK_GC(113);
-    // L114: attempt(nested, ["x", b"y", "x", b"y", b"y"])
-    Any tmp_21 =
+            SNK_CHECK_GC(141);
+    // L142: attempt(nested, ["x", b"y", "x", b"y", b"y"])
+    Any tmp_26 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::nested>,
             fn<Any(Any)>>(dynamic_lent_pairs::nested,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}};
             static constexpr py::dyn::FuncInfo info{"nested", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_21);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(114);
-    dynamic_lent_pairs::attempt(tmp_21,
+            SNK_KEEP(tmp_26);
+            SNK_DROP(defaultdict_1, tmp_1, tmp_10, tmp_11, tmp_13, tmp_14, tmp_15, tmp_16);
+            SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
+            SNK_DROP(tmp_24, tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
+            SNK_CHECK_GC(142);
+    dynamic_lent_pairs::attempt(tmp_26,
             tuple_of<Any>{
             py::box(list<Any>{py::box(str("x")), py::box(py::bytes_literal<"y">()),
             py::box(str("x")), py::box(py::bytes_literal<"y">()),
-            py::box(py::bytes_literal<"y">())})});  SNK_DROP(tmp_21); SNK_CHECK_GC(114);
+            py::box(py::bytes_literal<"y">())})});  SNK_DROP(tmp_26); SNK_CHECK_GC(142);
 }
 
 // The module's initialisation (dynamic_lent_pairs.py's top): it runs once, at the first import of
@@ -700,6 +885,18 @@ const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__
 static const bool Same_repr_registered_ =
         py::register_object_repr(&Same::descriptor,
         [](Object* o) -> str { return static_cast<Same*>(o)->repr_(); });
+
+void Grows::trace_fields(py::Tracer& t) const
+{
+    ::snk::_dyn_bases::DictObject::trace_fields(t);
+}
+
+const py::GcType Grows::gc_type{sizeof(Grows), &py::trace_object<Grows>,
+        ::snk::_dyn_bases::DictObject::gc_type.finalize, false, 0, &Grows::descriptor};
+const py::Descriptor Grows::descriptor{"Grows", &::snk::_dyn_bases::DictObject::descriptor,
+        &Grows::gc_type, "__main__", py::type_id("__main__", "Grows"), py::Kind::Class, 0,
+        py::object_offset_of<Grows>, 2,
+        py::ancestors<::snk::_dyn_collections::DictBase, ::snk::_dyn_bases::DictObject>};
 // the names of class Odd for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Odd_fields_[] = {
     {"items_", [](Object* o) -> Any { return static_cast<Odd*>(o)->items_; },
@@ -761,5 +958,22 @@ static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_f
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a[0], a[1])));
         }, "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
 static const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
+// the names of class Grows for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Grows_params0_[] = {{"key", 0, false}};
+static const py::dyn::Method snk_dyn_Grows_methods_[] = {
+    {"__missing__", snk_dyn_Grows_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Grows*>(o)->snk_u_ZuZumissing_Zu(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Grows_init_[] =
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+static const py::dyn::ClassTable snk_dyn_Grows_{&Grows::descriptor, nullptr, 0,
+        snk_dyn_Grows_methods_, 1, nullptr, 0, nullptr, snk_dyn_Grows_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grows>(), a0_, a1_))); },
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grows>, false,
+        &py::dyn::class_itself<Grows>};
+static const bool snk_dyn_Grows_registered_ = py::dyn::register_class(&snk_dyn_Grows_);
 
 }  // namespace snk::dynamic_lent_pairs

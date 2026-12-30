@@ -256,7 +256,7 @@ void snk_h_top()
     //
     //          def plain(self):
     //              return self.name
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(12);
     dynamic_enum_flow::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(12);
 
@@ -287,14 +287,14 @@ void snk_h_top()
     // L28: class Loud(enum.Enum):
     //          def shout(self, more=""):
     //              return self.name.upper() + more
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(28);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(28);
     dynamic_enum_flow::snk_u_Zudyncls_LoudZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_6);
             SNK_CHECK(28);
 
     dynamic_enum_flow::snk_h_set_Zudyncls_LoudZd_ZuZumembers_Zu = true;
 
     // L33: Animal = Loud("Animal", "ant bee")
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
+    Any tmp_7 = py::dyn::empty_dict();  SNK_KEEP(tmp_7); SNK_CHECK(33);
     dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_7);
             SNK_CHECK(33);
 
@@ -338,7 +338,7 @@ void snk_h_top()
 
     dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_bee = true;
     // L34: Plant = Loud("Plant", names=["oak"])
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(34);
+    Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(34);
     dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_12);
             SNK_CHECK(34);
     dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_ZuZumembers_Zu = true;
@@ -371,7 +371,7 @@ void snk_h_top()
     Any held41_2 = py::dyn::callmethod(site_text_1, tmp_16, {py::box(str("?"))});
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Kind::descriptor)});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(41);
@@ -407,7 +407,7 @@ void snk_h_top()
             SNK_KEEP(tmp_23); SNK_CHECK_GC(42);
     Any held42_3 = py::dyn::callmethod(site_shout_1, tmp_23, {});
             SNK_KEEP(held42_3); SNK_CHECK(42);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Animal::descriptor)});
             SNK_KEEP(tmp_24); SNK_CHECK_GC(42);
     list<Animal*> tmp_25 = py::dyn::to_list_by<Animal*>(tmp_24, "list[Animal]",

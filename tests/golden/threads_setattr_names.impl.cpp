@@ -195,7 +195,7 @@ void main()
     names =
             py::box(list<Any>{py::box(str("").join(list<str>{"", "a"})),
             py::box(str("").join(list<str>{"", "b"}))});  SNK_KEEP(names); SNK_GC();
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     // L34: ts = [
     //          Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
     //          Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),

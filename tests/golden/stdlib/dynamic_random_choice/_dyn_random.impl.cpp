@@ -319,7 +319,7 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
     if (cum_weights.is_none()) {
         if (weights.is_none()) {
             n = py::dyn::iadd(n, py::box(0.0));  SNK_KEEP(n); SNK_CHECK(63);
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             // L64: [population[math.floor(random.random() * n)] for i in range(k)]
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Any tmp_2 = py::box(py::dyn::index_value(k));  SNK_KEEP(tmp_2); SNK_CHECK(64);
@@ -365,7 +365,7 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
                     tmp_10);  SNK_KEEP(value_1); SNK_CHECK(66);
             SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 66);
         }
-        cum_weights = py::box(list<Any>());  SNK_KEEP(cum_weights);
+        cum_weights = py::box(list<Any>::to_fill());  SNK_KEEP(cum_weights);
         total = Any();  SNK_KEEP(total);
         Any _dyn_w_69_8;  SNK_KEEP(_dyn_w_69_8);
         // L69: for w in weights:
@@ -448,7 +448,7 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
     }
             SNK_DROP(weights);
     hi = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(hi); SNK_DROP(n); SNK_CHECK(81);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     // L82: [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in range(k)]
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Any tmp_18 = py::box(py::dyn::index_value(k));  SNK_DROP(k); SNK_CHECK(82);

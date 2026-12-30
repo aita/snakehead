@@ -194,20 +194,20 @@ void snk_h_top()
             SNK_KEEP(_snk_factory_T_c_1); SNK_CHECK(17);
     Any _snk_factory_T_d_1 = dynamic_default_factories::_snk_factory_T_d();
             SNK_KEEP(_snk_factory_T_d_1); SNK_CHECK(17);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(17);
     Any held17 =
             py::box(py::init_rooted(t_obj.make(), 5, b, _snk_factory_T_c_1, _snk_factory_T_d_1, "e",
             tmp_11));  SNK_KEEP(held17); SNK_GC();
-    Any b_1 = py::box(list<Any>());  SNK_KEEP(b_1); SNK_GC();
+    Any b_1 = py::box(list<Any>::to_fill());  SNK_KEEP(b_1); SNK_GC();
     Any _snk_factory_T_c_2 = dynamic_default_factories::_snk_factory_T_c();
             SNK_KEEP(_snk_factory_T_c_2); SNK_CHECK(17);
     Any _snk_factory_T_d_2 = dynamic_default_factories::_snk_factory_T_d();
             SNK_KEEP(_snk_factory_T_d_2); SNK_CHECK(17);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(17);
+    Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(17);
     Any held17_2 =
             py::box(py::init_rooted(t_obj_1.make(), 6, b_1, _snk_factory_T_c_2, _snk_factory_T_d_2,
             "E", tmp_12));  SNK_KEEP(held17_2); SNK_GC();
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any t;  SNK_KEEP(t);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&T::descriptor), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -255,8 +255,7 @@ void snk_h_top()
         Any snk_u_5 = py::box(&T::descriptor);  SNK_KEEP(snk_u_5); SNK_GC();
         Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*", {});
                 SNK_KEEP(tmp_19); SNK_CHECK_GC(23);
-        Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_20); SNK_CHECK_GC(23);
+        Any tmp_20 = py::dyn::empty_dict();  SNK_KEEP(tmp_20); SNK_CHECK(23);
         Any tmp_21 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_20});
                 SNK_KEEP(tmp_21); SNK_CHECK_GC(23);
         py::dyn::run(py::dyn::Op(37), "/*", {snk_u_5, tmp_19, tmp_21});
@@ -355,14 +354,14 @@ static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 6
         snk_dyn_T_attrs_, 1, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; },
         snk_dyn_T_init_, 6, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
+        : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_d()) : a[3]);
         const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("e") : py::dyn::to_str(a[4]));
-        const auto a5_ = (py::dyn::missing(a[5])
-        ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[5]);
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(py::dyn::empty_dict()) : a[5]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<T>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "T.__init__", 131,
@@ -391,14 +390,14 @@ static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1
         snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 7,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
+        : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_d()) : a[3]);
         const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("e") : py::dyn::to_str(a[4]));
-        const auto a5_ = (py::dyn::missing(a[5])
-        ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[5]);
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(py::dyn::empty_dict()) : a[5]);
         const auto a6_ = (py::dyn::missing(a[6])
         ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "set_of", {})) : a[6]);
         if (py::raised()) return Any();

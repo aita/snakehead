@@ -651,7 +651,8 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 40, Any);
 
     // L40: [isinstance(v, (list, dict)) for v in (L(), 1)]
-    list<Any> comp;  SNK_ROOTS(comp, (L*) l_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(comp, (L*) l_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
     // L40: [isinstance(v, (list, dict)) for v in (L(), 1)]
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(40);
@@ -690,7 +691,8 @@ Any lambda_closure_21::operator()()
     SNK_DEF("<lambda>", 41, Any);
 
     // L41: [isinstance(v, (list, dict)) for v in (D(), 1)]
-    list<Any> comp;  SNK_ROOTS(comp, (D*) d_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(comp, (D*) d_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
     // L41: [isinstance(v, (list, dict)) for v in (D(), 1)]
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d_1); SNK_CHECK_GC(41);
@@ -729,11 +731,11 @@ Any lambda_closure_22::operator()()
     SNK_DEF("<lambda>", 42, Any);
 
     // L42: [isinstance(v, list) for v in ([], L(), K(), (), D())]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (L*) l_1, (Any) tmp_2, (K*) k_1, (Any) tmp_3, (Any) tmp_4,
                     (D*) d_1, (Any) tmp_5, (py::shadow::ErasedWide) held, (Any) v);
     // L42: [isinstance(v, list) for v in ([], L(), K(), (), D())]
-    Any tmp_1 = py::box(list<Any>());  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_1); SNK_GC();
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(42);
     Any tmp_2 = py::box(l_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
@@ -767,12 +769,12 @@ Any lambda_closure_23::operator()()
     SNK_DEF("<lambda>", 43, Any);
 
     // L43: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (L*) l_1, (Any) tmp_2, (D*) d_1, (Any) tmp_3,
                     (py::shadow::ErasedWide) held, (Any) v, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (py::shadow::ErasedWide) held_2, (Any) t);
     // L43: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)]
-    Any tmp_1 = py::box(list<Any>());  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_1); SNK_GC();
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(43);
     Any tmp_2 = py::box(l_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
@@ -808,11 +810,11 @@ Any lambda_closure_24::operator()()
     SNK_DEF("<lambda>", 44, Any);
 
     // L44: [type(v) is list for v in ([], L())]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (L*) l_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Any) v);
     // L44: [type(v) is list for v in ([], L())]
-    Any tmp_1 = py::box(list<Any>());  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_1); SNK_GC();
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(44);
     Any tmp_2 = py::box(l_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(44);
@@ -835,7 +837,7 @@ Any lambda_closure_25::operator()()
     SNK_DEF("<lambda>", 52, Any);
 
     // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (L*) l_1, (Any) tmp_1, (L*) l_2, (Any) tmp_2, (E*) e_1, (Any) tmp_3,
                     (D*) d_1, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held, (Any) v);
     // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
@@ -1058,7 +1060,7 @@ Any lambda_closure_39::operator()()
     SNK_DEF("<lambda>", 66, Any);
 
     // L66: [v for v in map(str, z)] + list(filter(None, z))
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any v;
             SNK_ROOTS(comp, v, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) snk_u_1,
                     (Any) snk_u, (Any) tmp_3, (Any) tmp_4);

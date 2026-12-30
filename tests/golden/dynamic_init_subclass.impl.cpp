@@ -139,7 +139,7 @@ void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
     Any kinds = py::box(str("nK"));  SNK_KEEP(kinds); SNK_GC();
     Any given = py::box(str("10"));  SNK_KEEP(given); SNK_GC();
     Any defaults = py::box(list<Any>{Any(), Any()});  SNK_KEEP(defaults); SNK_GC();
-    Any args = py::box(list<Any>());  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(list<Any>::to_fill());  SNK_KEEP(args); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kw});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any keywords = py::box(list<Any>{tmp_1});  SNK_KEEP(keywords); SNK_GC();
     Any _super_args_47_8 = ::snk::_dyn_builtins::bind_(name, names, kinds, given, defaults, args,
@@ -305,7 +305,7 @@ void snk_h_top()
     }
     py::print(comp);  SNK_CHECK_GC(13);
     // L17: kinds = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(17);
     dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_1);
             SNK_CHECK(17);
     dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(py::box(str("sq")));
@@ -332,7 +332,7 @@ void snk_h_top()
     py::print_in_turn(held29, held29_2, held29_3);
             SNK_DROP(held29_2, held29_3, held29); SNK_CHECK_GC(29);
     dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 

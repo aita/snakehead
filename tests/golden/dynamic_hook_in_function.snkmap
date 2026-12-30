@@ -11,50 +11,50 @@ file dynamic_hook_in_function.cppm dynamic_hook_in_function.py
 100 32 class H:
 120 21 def inner(n):
 file dynamic_hook_in_function.impl.cpp dynamic_hook_in_function.py
-24 11 def hi(self): return "hi"
-30 28 def __init_subclass__(cls): print("Q hook", cls.__name__)
-f 32 36 28 __init_subclass__
-39 33 def m(self, t):
-43 34 class E(P, tag=t): pass
-45 35 return E
-f 40 46 33 m
-49 5 def __init_subclass__(cls, tag=0, **k):
-59 6 super().__init_subclass__(**k)
-69 7 P.seen.append((cls.__name__, tag))
-f 50 75 5 __init_subclass__
-78 8 def f(i):
-84 9 print("before", len(P.seen))
-87 10 class A(P, tag=i * 2):
-89 12 return A().hi()
-f 79 90 8 f
-93 14 def g(yes):
-97 15 if yes: return 0
-100 16 class B(P): pass
-103 17 class C(B, tag=len(P.seen)): pass
-109 18 return C.__name__
-f 94 110 14 g
-112 21 def inner(n):
-116 22 class D(P, tag=n): pass
-119 23 return D
-f 113 120 21 inner
-123 20 def deco():
-127 21 def inner(n):
-128 24 return inner
-f 124 129 20 deco
-132 26 def own():
-137 29 class R(Q): pass
-141 30 return R().__class__.__name__
-f 133 145 26 own
-148 0 
-159 4 seen = []
-162 13 print(f(1), f(2))
-166 19 print(g(True), g(False), P.seen)
-172 25 print(deco()(7).__name__, P.seen[-1])
-181 31 print(own(), own())
-184 36 H().m("x"); H().m("y"); print(P.seen[-2:])
-f 149 190 1 <module>
-194 0 
-g 330
-g 352
-g 399
-g 439
+25 11 def hi(self): return "hi"
+31 28 def __init_subclass__(cls): print("Q hook", cls.__name__)
+f 33 37 28 __init_subclass__
+40 33 def m(self, t):
+44 34 class E(P, tag=t): pass
+46 35 return E
+f 41 47 33 m
+50 5 def __init_subclass__(cls, tag=0, **k):
+60 6 super().__init_subclass__(**k)
+70 7 P.seen.append((cls.__name__, tag))
+f 51 76 5 __init_subclass__
+79 8 def f(i):
+86 9 print("before", len(P.seen))
+89 10 class A(P, tag=i * 2):
+91 12 return A().hi()
+f 80 103 8 f
+106 14 def g(yes):
+110 15 if yes: return 0
+113 16 class B(P): pass
+116 17 class C(B, tag=len(P.seen)): pass
+122 18 return C.__name__
+f 107 123 14 g
+125 21 def inner(n):
+129 22 class D(P, tag=n): pass
+132 23 return D
+f 126 133 21 inner
+136 20 def deco():
+140 21 def inner(n):
+141 24 return inner
+f 137 142 20 deco
+145 26 def own():
+150 29 class R(Q): pass
+154 30 return R().__class__.__name__
+f 146 158 26 own
+161 0 
+172 4 seen = []
+175 13 print(f(1), f(2))
+179 19 print(g(True), g(False), P.seen)
+185 25 print(deco()(7).__name__, P.seen[-1])
+194 31 print(own(), own())
+197 36 H().m("x"); H().m("y"); print(P.seen[-2:])
+f 162 203 1 <module>
+207 0 
+g 343
+g 365
+g 412
+g 452

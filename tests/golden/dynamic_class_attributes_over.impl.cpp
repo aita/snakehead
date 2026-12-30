@@ -183,7 +183,8 @@ Any lambda_closure_8::operator()(Any self)
     SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L51: iter([])
-    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     return tmp_1;
 }
 

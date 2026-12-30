@@ -74,7 +74,7 @@ Any deep(Any o, Any f)
                     (Any) item17_63, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
                     (Any) deep_2);
     if (py::any_is_list(o)) {
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         // L16: [deep(v, f) for v in o]
         list<Any> tmp_1 = py::unbox_list(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
         for (Any v : tmp_1) {  SNK_KEEP(v); SNK_GC_POLL(16);
@@ -125,7 +125,7 @@ void snk_h_top()
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L6: print(a(1), a("a"))
     Int a_1 = dynamic_default_calls_later::a<Int>(1, py::dyn::omitted_value());
             SNK_KEEP(a_1); SNK_CHECK_GC(6);
@@ -133,7 +133,7 @@ void snk_h_top()
             SNK_KEEP(a_2); SNK_CHECK_GC(6);
     py::print(a_1, a_2);  SNK_CHECK_GC(6);
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(8);
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(tmp_1);
             SNK_CHECK(8);
     dynamic_default_calls_later::c = py::stored_global<C*>(py::make<C>());

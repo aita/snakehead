@@ -99,7 +99,7 @@ void snk_h_top()
             //         "%d"), (-5, -(2**62)))])
             str text_1 = dynamic_percent_plain::text;  SNK_KEEP(text_1);
             str held20 = py::repr(text_1);  SNK_KEEP(held20);
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1);
             Any tmp_2 = py::box(str("x"));  SNK_KEEP(tmp_2);
             Any tmp_3 = py::box(std::tuple<Any>{py::box(Int(1))});  SNK_KEEP(tmp_3);

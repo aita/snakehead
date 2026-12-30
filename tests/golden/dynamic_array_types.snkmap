@@ -41,30 +41,30 @@ f 164 213 41 through
 233 53 d = [a, b][k]
 234 54 c[0] = 5
 235 55 c *= 2
-238 56 return c, d, c[0], d[0], c == d
-f 217 242 49 mixed
-245 59 def later(code):
-250 60 return array(code, [1, 2])[0]
-f 246 256 59 later
-258 64 array = lambda code, xs: ["not", "one"]
-f 259 263 64 <lambda>
-266 63 def shadowed():
-270 64 array = lambda code, xs: ["not", "one"]
-273 65 return array("d", [1])[0]
-f 267 278 63 shadowed
-281 0 
-295 10 KIND = "d"
-297 11 WIDE = 4
-300 12 HALF = WIDE // 2
-305 13 PART = 1.0 / float(WIDE)
-313 68 row = Row(3)
-315 69 row.items[1] = 2
-317 70 row.items[0] += 1
-323 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-341 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-355 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 282 370 1 <module>
-374 0 
-g 432
-g 436
-g 440
+237 56 return c, d, c[0], d[0], c == d
+f 217 274 49 mixed
+277 59 def later(code):
+282 60 return array(code, [1, 2])[0]
+f 278 288 59 later
+290 64 array = lambda code, xs: ["not", "one"]
+f 291 295 64 <lambda>
+298 63 def shadowed():
+302 64 array = lambda code, xs: ["not", "one"]
+305 65 return array("d", [1])[0]
+f 299 310 63 shadowed
+313 0 
+327 10 KIND = "d"
+329 11 WIDE = 4
+332 12 HALF = WIDE // 2
+337 13 PART = 1.0 / float(WIDE)
+345 68 row = Row(3)
+347 69 row.items[1] = 2
+349 70 row.items[0] += 1
+355 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+373 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+387 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 314 402 1 <module>
+406 0 
+g 464
+g 468
+g 472

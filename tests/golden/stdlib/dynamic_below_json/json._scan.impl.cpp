@@ -560,7 +560,7 @@ list<Any> Scanner::array(std::int64_t pos)
     SNK_LIB_DEF_RECURSIVE(list<Any>);
 
     str text = this->text;
-    list<Any> values;
+    list<Any> values = list<Any>::to_fill();
             SNK_ROOTS(this, text, values, (str) string_1, (list<Any>) array_1,
                     (dict<str, Any>) object_1);
     pos = space(pos);  SNK_GC();

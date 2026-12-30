@@ -42,27 +42,26 @@ SNK_SMALL void Writer_::init_(Any encoder, Any whole)
     static constinit const py::dyn::Site site_snk_indent_text_1{"_snk_indent_text"};
     this->whole = py::stored<Any>(this, whole);
     this->encoder = py::stored<Any>(this, encoder);
-            SNK_ROOTS_IN(py::ctx(), this, encoder, whole, (Any) tmp_1, (Any) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, encoder, whole, (Any) value_1);
     // L201: self.markers = {} if encoder.check_circular else None
     Any tmp_1 = py::dyn::is_exactly<JSONEncoder>(encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->check_circular
-            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_KEEP(tmp_1); SNK_CHECK(201);
+            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_CHECK(201);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(201);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_2) {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(201);
+        Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(201);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     } else {
         value_1 = Any();  SNK_KEEP(value_1);
     }
-            SNK_DROP(tmp_1);
     this->markers = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
     // L202: self.indent = encoder._snk_indent_text()
     Any tmp_4 = py::dyn::is_exactly_plainly<JSONEncoder>(encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->_snk_indent_text()
             : py::dyn::callmethod(site_snk_indent_text_1, encoder, {});  SNK_CHECK(202);
     this->indent = py::stored<Any>(this, tmp_4);
-    this->out_ = py::stored<Any>(this, py::box(list<Any>()));
+    this->out_ = py::stored<Any>(this, py::box(list<Any>::to_fill()));
 }
 
 // L205: def string(self, s):
@@ -140,7 +139,7 @@ SNK_SMALL void Writer_::unmark(Any markerid)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, markerid);
 
     if (!this->markers.is_none()) {
-        py::dyn::run(py::dyn::Op(46), "", {this->markers, markerid});  SNK_CHECK(222);
+        py::dyn::delitem(this->markers, markerid);  SNK_CHECK(222);
     }
 }
 

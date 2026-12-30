@@ -277,7 +277,7 @@ void main()
     list<str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();
             SNK_KEEP(snk_u_14); SNK_GC();
     bool comp_3 = true;
-    list<bool> comp_4;  SNK_KEEP(comp_4);
+    list<bool> comp_4 = list<bool>::with_room(py::room_of(names));  SNK_KEEP(comp_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(26);
         comp_4.append(::snk::hashlib::algorithms_available.contains(n));
     }

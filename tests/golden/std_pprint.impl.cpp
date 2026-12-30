@@ -29,7 +29,7 @@ void main()
 {
     SNK_DEF("main", 8, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (list<Any>) numbers, (dict<str, Any>) data, (str) pformat_1,
                     (str) pformat_2, (::snk::pprint::PrettyPrinter*) printer, (str) pformat_3,
                     (str) pformat_4, (py::shadow::ErasedWide) held, (str) word);
@@ -43,7 +43,7 @@ void main()
             py::box(
             dict<str, Any>{
             {"nested", py::box(list<Any>{py::box(Int(1)), py::box(2.5), Any(), py::box(true)})},
-            {"empty", py::box(list<Any>())}, {"long", py::box(str("x") * 90)}})}};
+            {"empty", py::box(list<Any>::to_fill())}, {"long", py::box(str("x") * 90)}})}};
             SNK_KEEP(data); SNK_GC();
     ::snk::pprint::pprint(py::box(data), Any(), 1, 80, Optional<Int>{py::nothing}, false, true,
             false);  SNK_CHECK_GC(15);

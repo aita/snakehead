@@ -323,7 +323,7 @@ Any y(Any a, Any b)
         b = value_2;  SNK_KEEP(b); SNK_DROP(value_2);
     }
     // L28: return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(28);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

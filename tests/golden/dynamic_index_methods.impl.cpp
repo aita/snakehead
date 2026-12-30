@@ -30,9 +30,9 @@ using py::Any, py::IndexError, py::Int, py::Object, py::dict, py::fn, py::list, 
 // L9: def __init__(self):
 SNK_SMALL void Seen::init_()
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 9, void);
 
-    this->log = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->log = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L12: def __getitem__(self, at):
@@ -257,10 +257,10 @@ SNK_SMALL void Library::snk_u_ZuZusetitem_Zu(Any at, Any v)
 // L96: def __init__(self):
 SNK_SMALL void Added::init_()
 {
-    SNK_DEF("__init__", 96, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 96, void);
 
     // L97: self.held = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(97);
     this->held = py::stored<Any>(this, tmp_1);
 }
 
@@ -416,7 +416,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK(138);
     object138_0->snk_u_ZuZusetitem_Zu(py::box(Int(4)), tmp_2);  SNK_CHECK_GC(138);
     // L139: update = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_KEEP(tmp_3); SNK_CHECK(139);
     dynamic_index_methods::update = py::stored_global<Any>(tmp_3);  SNK_CHECK(139);
     // L140: update.update(Keyed())
     Any tmp_4 = py::dyn::method_there(site_update_1, dynamic_index_methods::update);
@@ -424,7 +424,7 @@ void snk_h_top()
     py::dyn::callmethod(site_update_2, tmp_4, {py::box(py::make<Keyed>())});  SNK_CHECK_GC(140);
     // L141: print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.value,
     //         kept.last, kept.value)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(py::box(py::make<ByInt>()));
             SNK_KEEP(loop_1); SNK_CHECK_GC(141);

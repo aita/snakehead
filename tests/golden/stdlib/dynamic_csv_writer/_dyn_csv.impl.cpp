@@ -152,13 +152,13 @@ Any DictReader::fieldnames()
             std::int64_t line_num_1 = 0;
             if (!py::quick_int(object_1->line_num, line_num_1))
                 break;
-            this->line_num = py::stored<Any>(this, py::box(Int(line_num_1)));
+            py::quick_store<Any>(this, this->line_num, py::box(Int(line_num_1)));
             return _fieldnames_1;
         }
         if (type_1 == &DictReader::descriptor) {
             DictReader* const object_2 = py::dyn::as_a<DictReader>(reader_1);
             const Any line_num_2 = object_2->line_num;
-            this->line_num = py::stored<Any>(this, line_num_2);
+            py::quick_store<Any>(this, this->line_num, line_num_2);
             return _fieldnames_1;
         }
         break;
@@ -307,22 +307,22 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
     bool quick_1 = false;
     while (!quick_1) {
         bool is_1 = false;
-        if (!py::dyn::quick_ne(extrasaction, py::box(str("raise")), is_1))
+        if (!py::dyn::quick_eq(extrasaction, py::box(str("raise")), is_1))
             break;
         if (is_1) {
-            bool is_2 = false;
-            if (!py::dyn::quick_ne(extrasaction, py::box(str("ignore")), is_2))
-                break;
-            if (is_2) {
-                value_1 = true;
-                quick_1 = true;
-                break;
-            }
             value_1 = false;
             quick_1 = true;
             break;
         }
-        value_1 = false;
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(extrasaction, py::box(str("ignore")), is_2))
+            break;
+        if (is_2) {
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        value_1 = true;
         quick_1 = true;
         break;
     }
@@ -384,7 +384,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
     //         ".join(wrong_fields))
     bool tmp_1 = py::dyn::eq(this->extrasaction, py::box(str("raise")));  SNK_CHECK(112);
     if (tmp_1) {
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(rowdict);  SNK_KEEP(loop_1); SNK_CHECK(113);
         while (loop_1.next(x)) {  SNK_KEEP(x);
@@ -411,7 +411,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
                     py::box("dict contains fields not in fieldnames: " + tmp_5)), 115);
         }
     }
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any key;  SNK_KEEP(key);
     // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
     py::dyn::Loop loop_2 = py::dyn::loop(this->fieldnames);  SNK_KEEP(loop_2); SNK_CHECK(116);

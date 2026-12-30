@@ -57,7 +57,7 @@ bool merge::snk_h_step(Any& out)
         best = py::dyn::unbound();
         i = py::dyn::unbound();
         _ = py::dyn::unbound();
-        heads = py::box(list<Any>());
+        heads = py::box(list<Any>::to_fill());
         snk_h_count354_27 = 0;
         // L354: for order, iterable in enumerate(iterables):
         //           it = iter(iterable)
@@ -155,7 +155,7 @@ bool merge::snk_h_step(Any& out)
             //           heads[best] = (value if key is None else key(value), order, value, it)
             tmp_13 = py::dyn::is_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
             if (tmp_13) {
-                py::dyn::run(py::dyn::Op(46), "", {heads, best});  SNK_LEAVE_PASS();
+                py::dyn::delitem(heads, best);  SNK_LEAVE_PASS();
             } else {
                 // L370: heads[best] = (value if key is None else key(value), order, value, it)
                 if (key.is_none()) {

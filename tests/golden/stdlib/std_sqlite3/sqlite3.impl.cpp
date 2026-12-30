@@ -131,7 +131,7 @@ void Connection::init_(str database, double timeout, Optional<str> isolation_lev
     this->_snk_thread = py::stored<Int>(this, py::sqlite3::this_thread());
     this->_snk_cache = py::stored<dict<str, Any>>(this, dict<str, Any>());
     this->_snk_cache_size = py::stored<Int>(this, cached_statements);
-    this->_snk_functions = py::stored<list<Any>>(this, list<Any>());
+    this->_snk_functions = py::stored<list<Any>>(this, list<Any>::to_fill());
     this->_snk_aggregates = py::stored<dict<Int, Any>>(this, dict<Int, Any>());
     this->_snk_calls = py::stored<fn<void(Int, Int, Int)>>(this, sqlite3::_no_calls);
             SNK_DROP(_level_of_1, cached_statements, isolation_level);
@@ -1489,14 +1489,14 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
                     break;
                 const Any item_2 = py::dyn::quick_part(name, at_1);
                 bool is_2 = false;
-                if (!py::dyn::quick_ne(item_2, py::box(str("?")), is_2))
+                if (!py::dyn::quick_eq(item_2, py::box(str("?")), is_2))
                     break;
                 if (is_2) {
-                    value_2 = true;
+                    value_2 = false;
                     quick_2 = true;
                     break;
                 }
-                value_2 = false;
+                value_2 = true;
                 quick_2 = true;
                 break;
             }
@@ -1750,7 +1750,7 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
                     // L666: self.description = tuple([(_column_name(statement.handle, i), None,
                     //         None, None, None, None, None)
                     //                                 for i in range(columns)])
-                    list<Any> comp;  SNK_KEEP(comp);
+                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
                     Any tmp_27 = py::box(py::dyn::index_value(columns));
                             SNK_KEEP(tmp_27); SNK_CHECK(667);
@@ -2072,7 +2072,7 @@ list<Any> Cursor::fetchmany(Optional<Int> size)
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("Python int too large for C uint32_t"))), 756);
     }
-    list<Any> rows;  SNK_KEEP(rows);
+    list<Any> rows = list<Any>::to_fill();  SNK_KEEP(rows);
     // L758: while left > 0:
     //           row: tuple[Any, ...] | None = self._snk_raw()
     //           if row is None:
@@ -2101,7 +2101,8 @@ list<Any> Cursor::fetchall()
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> rows;  SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
+    list<Any> rows = list<Any>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
     while (true) {
         Optional<tuple_of<Any>> row = _snk_raw();  SNK_KEEP(row); SNK_CHECK(770);
         if (row == none) {
@@ -2708,7 +2709,7 @@ void snk_h_top()
     sqlite3::sqlite_version = py::stored_global<str>(py::sqlite3::version());
     // L347: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     list<str> tmp_1 = sqlite3::sqlite_version.split(".");  SNK_KEEP(tmp_1); SNK_CHECK(347);
     for (str x : tmp_1) {  SNK_KEEP(x);
         Int tmp_2 = py::parse_int(x);  SNK_KEEP(tmp_2); SNK_CHECK(347);

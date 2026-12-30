@@ -37,10 +37,10 @@ using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Ke
 // L27: def __init__(self):
 SNK_SMALL void DictBase::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     // L28: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(28);
     py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
             py::stored<Any>(this, tmp_1);
 }
@@ -208,9 +208,8 @@ SNK_SMALL void DictBase::snk_u_ZuZudelitem_Zu(Any key)
     // L55: del self._snk_d[key]
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 55);
             SNK_ROOTS_IN(py::ctx(), this, key);
-    py::dyn::run(py::dyn::Op(46), "",
-            {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), key});
-            SNK_CHECK(55);
+    py::dyn::delitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
+            key);  SNK_CHECK(55);
 }
 
 // L57: def __eq__(self, other):
@@ -485,8 +484,9 @@ void defaultdict::init_(Any default_factory, Any iterable, dict<str, Any> _dyn_k
                     py::box(str("first argument must be callable or None"))), 128);
         }
     }
+            SNK_DROP(_dyn_kwds);
     // L129: self._snk_d = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(_dyn_kwds); SNK_CHECK(129);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(129);
     py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
             py::stored<Any>(this, tmp_3);
     this->default_factory = py::stored<Any>(this, default_factory);  SNK_DROP(default_factory);
@@ -1211,7 +1211,7 @@ SNK_SMALL void OrderedDict::init_(Any other, dict<str, Any> _dyn_kwds)
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L291: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(291);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(291);
     py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
             py::stored<Any>(this, tmp_1);
     this->_snk_in_repr = py::stored<Any>(this, py::box(false));
@@ -1921,8 +1921,8 @@ void deque::init_(Any iterable, Any maxlen)
                     904);
         }
     }
-    this->_snk_left = py::stored<Any>(this, py::box(list<Any>()));
-    this->_snk_right = py::stored<Any>(this, py::box(list<Any>()));
+    this->_snk_left = py::stored<Any>(this, py::box(list<Any>::to_fill()));
+    this->_snk_right = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     // L907: self._snk_limit: int = -1 if maxlen is None else maxlen
     Int tmp_2 = py::dyn::to_int(maxlen.is_none() ? py::box(Int(-1)) : maxlen);
             SNK_DROP(maxlen); SNK_CHECK(907);
@@ -2561,8 +2561,7 @@ void deque::snk_u_ZuZudelitem_Zu(Any i)
 
     Any n = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, i, n, (Int) tmp_1, (Int) tmp_3, (Int) tmp_6,
-                    (Any) _bad_index_1, (Any) snk_u, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_1,
-                    (Any) tmp_14);
+                    (Any) _bad_index_1, (Any) snk_u, (Any) snk_u_1);
     // L1013: n = len(self._snk_left)
     Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(1013);
     n = py::box(tmp_1);  SNK_KEEP(n);
@@ -2668,14 +2667,14 @@ void deque::snk_u_ZuZudelitem_Zu(Any i)
     if (tmp_11) {
         // L1020: del self._snk_left[n - 1 - i]
         Any snk_u = this->_snk_left;  SNK_KEEP(snk_u);
-        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(1020);
-        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_KEEP(tmp_13); SNK_CHECK(1020);
-        py::dyn::run(py::dyn::Op(46), "", {snk_u, tmp_13});  SNK_CHECK(1020);
+        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(1020);
+        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_CHECK(1020);
+        py::dyn::delitem(snk_u, tmp_13);  SNK_CHECK(1020);
     } else {
         // L1022: del self._snk_right[i - n]
         Any snk_u_1 = this->_snk_right;  SNK_KEEP(snk_u_1);
-        Any tmp_14 = py::dyn::sub(i, n);  SNK_KEEP(tmp_14); SNK_CHECK(1022);
-        py::dyn::run(py::dyn::Op(46), "", {snk_u_1, tmp_14});  SNK_CHECK(1022);
+        Any tmp_14 = py::dyn::sub(i, n);  SNK_CHECK(1022);
+        py::dyn::delitem(snk_u_1, tmp_14);  SNK_CHECK(1022);
     }
     this->_snk_state += 1;
 }

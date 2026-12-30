@@ -282,7 +282,8 @@ void snk_h_top()
     // L13: print(d.setdefault("k", []), c.k)
     Any d_13 = dynamic_object_dict::d;  SNK_KEEP(d_13);
     Any held13 = py::dyn::callmethod(site_setdefault_1, d_13,
-            {py::box(str("k")), py::box(list<Any>())});  SNK_KEEP(held13); SNK_CHECK_GC(13);
+            {py::box(str("k")), py::box(list<Any>::to_fill())});
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
     Any held13_2 = py::dyn::getattr(site_k_1, dynamic_object_dict::c);
             SNK_KEEP(held13_2); SNK_CHECK(13);
     py::print_in_turn(held13, held13_2);  SNK_CHECK_GC(13);

@@ -84,20 +84,20 @@ l 497 498
 500 29 print(e)
 l 499 502
 504 30 fib.cache = {}
-510 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-525 39 try:
-526 40 count()
-l 526 527
-529 42 print(e)
-l 528 531
-533 53 count.of = None
-536 54 print(outer(), count(), count.of, count.n)
-544 62 n = "its own"
-549 65 print(shadowed(Has()), [count() for _ in range(3)])
-567 66 for count.n in (10, 20):
-582 67 print(count())
-587 75 counted.data = 1
-589 86 data = "the class's"
-593 91 print(counted.data, by_import(), by_class(), counted.data)
-f 445 605 1 <module>
-609 0 
+509 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+524 39 try:
+525 40 count()
+l 525 526
+528 42 print(e)
+l 527 530
+532 53 count.of = None
+535 54 print(outer(), count(), count.of, count.n)
+543 62 n = "its own"
+548 65 print(shadowed(Has()), [count() for _ in range(3)])
+566 66 for count.n in (10, 20):
+581 67 print(count())
+586 75 counted.data = 1
+588 86 data = "the class's"
+592 91 print(counted.data, by_import(), by_class(), counted.data)
+f 445 604 1 <module>
+608 0 

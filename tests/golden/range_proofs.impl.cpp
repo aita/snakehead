@@ -280,7 +280,7 @@ Int doubled_then_summed(list<Int> xs)
     SNK_DEF("doubled_then_summed", 68, Int);
 
     std::int64_t n = py::len(xs).value();
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(71);
         comp.append(x * 2);
     }

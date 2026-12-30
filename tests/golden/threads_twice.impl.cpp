@@ -753,7 +753,8 @@ void main()
             SNK_DROP(readers);
     // L150: print(len(HELD), [len(held) for held in HELD])
     Int tmp_2 = py::len(py::load_global(threads_twice::HELD));  SNK_KEEP(tmp_2); SNK_CHECK(150);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(py::load_global(threads_twice::HELD)));
+            SNK_KEEP(comp);
     const bool comp_own_1 = comp.unshared();
     {
         auto held = py::load_global(threads_twice::HELD);  SNK_KEEP(held);

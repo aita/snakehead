@@ -488,32 +488,32 @@ f 653 675 145 <lambda>
 749 148 for t in readers:
 751 149 t.join()
 755 150 print(len(HELD), [len(held) for held in HELD])
-767 152 alias = BOX.raw
-768 153 top = RAW
-771 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
-797 155 for t in ts:
-799 156 t.start()
-801 157 for t in ts:
-803 158 t.join()
-805 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
-809 161 keys = [Key(1) for _ in range(300)]
-822 162 HELD.append({k: Value([]) for k in keys[:1]})
-829 163 shared: list[list[Key]] = [keys]
-830 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
-845 165 for t in ts:
-847 166 t.start()
-849 167 for t in ts:
-851 168 t.join()
-855 169 print(len(keys))
-f 679 857 131 main
-860 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-865 5 import math
-868 38 BOX = Box()
-871 39 RAW = bytearray()
-872 40 LOCK = threading.Lock()
-875 41 SHARES: list[dict[Key, Value]] = []
-877 42 HELD: list[dict[Key, Value]] = []
-f 861 879 1 <module>
-883 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-900 131 def main() -> None:
-905 173 main()
+768 152 alias = BOX.raw
+769 153 top = RAW
+772 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
+798 155 for t in ts:
+800 156 t.start()
+802 157 for t in ts:
+804 158 t.join()
+806 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
+810 161 keys = [Key(1) for _ in range(300)]
+823 162 HELD.append({k: Value([]) for k in keys[:1]})
+830 163 shared: list[list[Key]] = [keys]
+831 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
+846 165 for t in ts:
+848 166 t.start()
+850 167 for t in ts:
+852 168 t.join()
+856 169 print(len(keys))
+f 679 858 131 main
+861 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+866 5 import math
+869 38 BOX = Box()
+872 39 RAW = bytearray()
+873 40 LOCK = threading.Lock()
+876 41 SHARES: list[dict[Key, Value]] = []
+878 42 HELD: list[dict[Key, Value]] = []
+f 862 880 1 <module>
+884 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+901 131 def main() -> None:
+906 173 main()

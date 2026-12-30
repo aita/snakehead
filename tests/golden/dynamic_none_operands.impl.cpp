@@ -224,7 +224,8 @@ Any by_loop(Any q)
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     // L53: return [q.xs[i] for i in range(2)], q.xs[-1]
-    list<Any> comp;  SNK_ROOTS(q, comp, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(q, comp, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
         Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
                 : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(53);
@@ -315,12 +316,12 @@ SNK_SMALL Any remove(Any q)
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};
-    static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) tmp_1);
     // L75: del q.xs[q.at]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-    Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_KEEP(tmp_2); SNK_CHECK(75);
-    py::dyn::run(py::dyn::Op(46), "", {tmp_1, tmp_2});  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(75);
+    Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_CHECK(75);
+    py::dyn::delitem(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(75);
     // L76: return q.xs
     Any tmp_3 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(76);
@@ -332,14 +333,12 @@ SNK_SMALL void remove_sum(Any q, Any a, Any c)
 {
     SNK_DEF("remove_sum", 79, void);
 
-    static constinit const py::dyn::Site site_xs_1{"xs"};
-            SNK_ROOTS(q, a, c, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, a, c, (Any) tmp_1);
     // L80: del q.xs[a + c]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
-            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-    Any tmp_2 = py::dyn::add(a, c);  SNK_KEEP(tmp_2); SNK_CHECK(80);
-    py::dyn::run(py::dyn::Op(46), "", {tmp_1, tmp_2});
-            SNK_DROP(a, c, q, tmp_1, tmp_2); SNK_CHECK_GC(80);
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(80);
+    Any tmp_2 = py::dyn::add(a, c);  SNK_DROP(a, c); SNK_CHECK(80);
+    py::dyn::delitem(tmp_1, tmp_2);  SNK_CHECK(80);
 }
 
 // L106: def at(k):

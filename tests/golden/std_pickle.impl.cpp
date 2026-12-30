@@ -137,7 +137,7 @@ list<Any> names_of(Int n)
 {
     SNK_DEF("names_of", 39, list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     // L41: for i in range(n):
     //          out.append(f"name{i}")
     Int i_from_1 = Int(0);

@@ -145,14 +145,15 @@ void main()
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(dynamic_typed_place_keeps::KEPT));
+            SNK_KEEP(comp);
     {
         auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
         for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
             comp.append(o->n);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));  SNK_KEEP(comp_2);
     for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
         comp_2.append(o_2->n);
     }

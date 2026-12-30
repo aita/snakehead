@@ -153,7 +153,7 @@ void snk_h_top()
 
     // L9: class SE(StrEnum):
     //         A = "x"
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(9);
     dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(9);
 
@@ -172,7 +172,7 @@ void snk_h_top()
 
     // L13: class IE(IntEnum):
     //          A = 2
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_KEEP(tmp_4); SNK_CHECK(13);
     dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
             SNK_CHECK(13);
 

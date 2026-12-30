@@ -71,9 +71,9 @@ SNK_SMALL Any isin(Any x, Any s)
 // L19: def dele(o, k):
 SNK_SMALL void dele(Any o, Any k)
 {
-    SNK_DEF("dele", 19, void);  SNK_ROOTS(o, k);
+    SNK_DEF("dele", 19, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {o, k});  SNK_DROP(k, o); SNK_CHECK_GC(20);
+    py::dyn::delitem(o, k);  SNK_CHECK_GC(20);
 }
 
 // dynamic_refusal_texts.py's top, which the initialisation runs.
@@ -187,7 +187,7 @@ void snk_h_top()
     dynamic_refusal_texts::tried(tmp_9, tuple_of<Any>{py::box(str("ab")), py::box(str("x"))});
             SNK_CHECK_GC(29);
     // L30: c = ChainMap({}, {"a": 1})
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_10); SNK_CHECK_GC(30);
+    Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(30);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =

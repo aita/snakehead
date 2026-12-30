@@ -165,7 +165,7 @@ Any through(Any xs)
     SNK_DEF("through", 41, Any);
 
     Any rest = py::dyn::unbound();
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     Any x;
             SNK_ROOTS(xs, rest, out_, x, (py::dyn::Loop) loop_1, (Any) unpacked45_4,
                     (std::pair<Any, Any>) items45_4, (Any) first, (Any) tmp_1, (Any) tmp_2,
@@ -192,7 +192,7 @@ Any through(Any xs)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "max", {xs});  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(46);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(46);

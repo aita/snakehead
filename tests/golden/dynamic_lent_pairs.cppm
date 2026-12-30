@@ -80,6 +80,20 @@ struct Same : Object {
 inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }
 
+// L82: class Grows(dict):
+struct Grows : ::snk::_dyn_bases::DictObject {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    // L83: def __missing__(self, key):
+    Any snk_u_ZuZumissing_Zu(Any key) override;
+
+    // L82: class Grows(dict):
+    SNK_SMALL ::snk::_dyn_bases::DictObject* snk_h_new_1_DictObject_0() override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L9: def count(words):
 ::snk::_dyn_collections::Counter* count(Any words);
 
@@ -92,13 +106,19 @@ Any odd(Any items);
 // L65: def same(items):
 Any same(Any items);
 
-// L74: def known(a, b, c):
+// L74: def live(items, d):
+Any live(Any items, Any d);
+
+// L89: def growing(items):
+Any growing(Any items);
+
+// L100: def known(a, b, c):
 Any known(Any a, Any b, Any c);
 
-// L86: def nested(a):
+// L112: def nested(a):
 Any nested(Any a);
 
-// L95: def attempt(f, *args):
+// L121: def attempt(f, *args):
 void attempt(Any f, tuple_of<Any> _dyn_args);
 
 // dynamic_lent_pairs.py's top, which the initialisation runs.

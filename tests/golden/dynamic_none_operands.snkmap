@@ -51,91 +51,91 @@ f 166 201 42 by_unset
 f 205 217 48 by_slice
 220 52 def by_loop(q):
 227 53 return [q.xs[i] for i in range(2)], q.xs[-1]
-f 221 240 52 by_loop
-243 56 def store(q):
-251 57 q.xs[q.at] = 5
-257 58 return q.xs
-f 244 260 56 store
-263 61 def store_sum(q, a=1, c="x"):
-270 62 q.xs[a + c] = 1
-f 264 275 61 store_sum
-278 65 def change(q):
-286 66 q.xs[q.at] += 1
-292 67 return q.xs
-f 279 295 65 change
-298 70 def change_sum(q, a=1, c="x"):
-304 71 q.xs[a + c] += 1
-f 299 309 70 change_sum
-312 74 def remove(q):
-320 75 del q.xs[q.at]
-325 76 return q.xs
-f 313 328 74 remove
-331 79 def remove_sum(q, a=1, c="x"):
+f 221 241 52 by_loop
+244 56 def store(q):
+252 57 q.xs[q.at] = 5
+258 58 return q.xs
+f 245 261 56 store
+264 61 def store_sum(q, a=1, c="x"):
+271 62 q.xs[a + c] = 1
+f 265 276 61 store_sum
+279 65 def change(q):
+287 66 q.xs[q.at] += 1
+293 67 return q.xs
+f 280 296 65 change
+299 70 def change_sum(q, a=1, c="x"):
+305 71 q.xs[a + c] += 1
+f 300 310 70 change_sum
+313 74 def remove(q):
+321 75 del q.xs[q.at]
+326 76 return q.xs
+f 314 329 74 remove
+332 79 def remove_sum(q, a=1, c="x"):
 338 80 del q.xs[a + c]
-f 332 343 79 remove_sum
-346 106 def at(k):
-348 107 return k
-352 110 def say(x):
-356 111 print("argument", x)
-357 112 return x
-f 353 358 110 say
-361 115 def chain(a):
-366 116 return a.l[at(0)].l[at(0)].v
-f 362 416 115 chain
-419 119 def swapped(q):
-425 120 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
-432 121 return q.xs
-f 420 433 119 swapped
-436 0 
-445 27 ONE = I(1)
-523 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 529
-530 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 538
-539 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 549
-550 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 557
-558 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 566
-567 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 577
-578 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 585
-586 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 594
-595 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 605
-606 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 614
-615 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 625
-626 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-g 634
-635 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-658 84 for s in (S(), S().fill()):
-666 85 try:
-668 86 print(f.__name__, f(s))
-l 667 677
-679 88 print(f.__name__, type(e).__name__, e)
-l 678 685
-692 124 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
-704 125 n = N(1).add(N(2))
-708 126 print(n.nx.get(say(3)))
-713 127 try:
-715 128 n.nx.nx.get(say(4))
-l 714 722
-724 130 print(e)
-l 723 726
-727 131 loop = N(7)
-728 132 loop.add(loop)
-730 133 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
-f 437 1289 1 <module>
-1293 0 
-g 1352
-g 1355
-g 1379
-g 1383
-g 1420
-g 1424
-g 1428
+f 333 342 79 remove_sum
+345 106 def at(k):
+347 107 return k
+351 110 def say(x):
+355 111 print("argument", x)
+356 112 return x
+f 352 357 110 say
+360 115 def chain(a):
+365 116 return a.l[at(0)].l[at(0)].v
+f 361 415 115 chain
+418 119 def swapped(q):
+424 120 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
+431 121 return q.xs
+f 419 432 119 swapped
+435 0 
+444 27 ONE = I(1)
+522 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 528
+529 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 537
+538 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 548
+549 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 556
+557 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 565
+566 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 576
+577 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 584
+585 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 593
+594 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 604
+605 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 613
+614 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 624
+625 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+g 633
+634 83 for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
+657 84 for s in (S(), S().fill()):
+665 85 try:
+667 86 print(f.__name__, f(s))
+l 666 676
+678 88 print(f.__name__, type(e).__name__, e)
+l 677 684
+691 124 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
+703 125 n = N(1).add(N(2))
+707 126 print(n.nx.get(say(3)))
+712 127 try:
+714 128 n.nx.nx.get(say(4))
+l 713 721
+723 130 print(e)
+l 722 725
+726 131 loop = N(7)
+727 132 loop.add(loop)
+729 133 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
+f 436 1288 1 <module>
+1292 0 
+g 1351
+g 1354
+g 1378
+g 1382
+g 1419
+g 1423
+g 1427
