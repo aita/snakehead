@@ -1168,7 +1168,7 @@ static_assert(gc_page_header == snakehead::gc::detail::page_header && gc_page_al
               && snakehead::gc::page_size == 0x10000);
 static_assert(offsetof(snakehead::gc::detail::State, sweeping) == offsetof(snakehead::gc::detail::State, marking) + 1);
 static_assert(offsetof(snakehead::gc::detail::SizeClass, limit) == 8 && offsetof(snakehead::gc::detail::SizeClass, free) == 16);
-static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8);
+static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8 && sizeof(VTuple) == 16 && offsetof(VTuple, tref) == 12);
 // The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
 // the instruction (an index out of range, a list with no room)
 template <class T>
@@ -1207,6 +1207,12 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 // -- one function's compile ---------------------------------------------------------------------------
 
+// Whether the stencils take the cells of small objects themselves
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_VM_JIT_CELLS 1
+#else
+#define SNAKEHEAD_VM_JIT_CELLS 0
+#endif
 // A stencil to copy, with what fills its holes
 struct Piece {
     StencilId id;
@@ -1263,26 +1269,51 @@ struct Compiler {
         pieces.push_back(p);
         return pieces.back();
     }
+    // a stencil that takes a cell of `bytes` itself (TAKE_CELL), for an object of the class c
+    Piece& in_cell(StencilId id, std::uint32_t pc, [[maybe_unused]] std::size_t bytes, const VClass* c)
+    {
+        Piece& p = emit(id, pc);
+#if !defined(SNAKEHEAD_GC_MINI)
+        const std::size_t pairs = (bytes - 1) / snakehead::gc::alignment, cell = (pairs + 1) * snakehead::gc::alignment;
+        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
+        p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
+        p.v[H_N] = cell;
+        p.v[H_M] = bytes;
+        p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
+#endif
+        return p;
+    }
     void make_object(VClass* c, std::uint32_t pc)
     {
-#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG)
-        constexpr std::size_t pair = snakehead::gc::alignment;
+#if SNAKEHEAD_VM_JIT_CELLS
         static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4};
-        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes + pair - 1) / pair - 1;
+        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes - 1) / snakehead::gc::alignment;
         if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && pairs < std::size(sizes)) {
-            const std::size_t cell = (pairs + 1) * pair;
-            Piece& p = emit(sizes[pairs], pc);
+            Piece& p = in_cell(sizes[pairs], pc, bytes, c);
             p.slow = ST_NEW;
-            p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
-            p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
-            p.v[H_N] = cell;
-            p.v[H_M] = bytes;
             p.v[H_OFS] = c->fields.size();
-            p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
             return;
         }
 #endif
         emit(ST_NEW, pc).v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
+    }
+    void make_tuple(std::uint32_t pc, std::uint32_t tref)
+    {
+        const std::uint32_t ins = fn->code[pc], a = opA(ins);
+#if SNAKEHEAD_VM_JIT_CELLS
+        static constexpr StencilId sizes[] = {ST_TUPLE_1, ST_TUPLE_2, ST_TUPLE_3, ST_TUPLE_4};
+        if (const std::uint32_t n = opC(ins); n >= 1 && n <= std::size(sizes)) {
+            init_tuple_class();
+            Piece& p = in_cell(sizes[n - 1], pc, sizeof(VTuple) + n * sizeof(Word), &tuple_class);
+            kept(p, &h_newtup);
+            p.v[H_IM2] = n | std::uint64_t{tref} << 32;
+            now = Cached{};
+            forget_from(a);
+            now.set_t(a);
+            return;
+        }
+#endif
+        helper(pc, &h_newtup, a);
     }
     // the interpreter's: whatever it writes, nothing is known after it
     void leave(std::uint32_t pc)
@@ -1968,7 +1999,7 @@ void Compiler::instruction(std::uint32_t pc)
     case STRLEN: helper(pc, &h_strlen, a); break;
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;
-    case NEWTUP: helper(pc, &h_newtup, a); break;
+    case NEWTUP: make_tuple(pc, tref_of(im, w)); break;
     case LTS: case LES: case GTS: case GES: case STRMUL: case SLICE: case SIN: case JOIN: case TOSTR: case REPR:
     case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case FUNC:
         helper(pc, &h_more, a);

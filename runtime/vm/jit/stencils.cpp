@@ -27,6 +27,7 @@ extern "C" {
 extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
 extern char J_OFS[];          // a field's place, in bytes
 extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
+extern char J_IM2[];          // a tuple's word after its class (TUPLE_1 and its like)
 extern char J_CLS[];          // a class (NEW)
 extern char J_SET_SLOT[];     // ... and VClass::set_slot's
 extern char J_VTABLE[], J_SLOT[], J_FN_NREGS[], J_FN_NPARAMS[], J_FN_JIT[], J_FN_BOXES[];
@@ -534,31 +535,34 @@ struct SizeClass {
     char* limit;
     char* free;
 };
+// (p: the cell, still to be cleared)
+#define TAKE_CELL \
+    SizeClass* const c = reinterpret_cast<SizeClass*>(NEAR(J_P)); \
+    const i64 step = J_to_step + static_cast<i64>(H(M)); \
+    if (unlikely(J_phases != 0)) \
+        SLOW; \
+    if (unlikely(step >= 0)) \
+        SLOW; \
+    char* p = c->free; \
+    if (p != nullptr) { \
+        c->free = *reinterpret_cast<char**>(p); \
+    } else { \
+        p = c->cursor; \
+        if (unlikely(static_cast<u64>(c->limit - p) < H(N))) \
+            SLOW; \
+        c->cursor = p + H(N); \
+    } \
+    J_to_step = step; \
+    const u64 at = reinterpret_cast<u64>(p); \
+    u64 k = (at & 0xffff) - gc_page_header; \
+    __asm__("" : "+r"(k)); \
+    k = k * H(SH) >> 32; \
+    reinterpret_cast<u64*>((at & ~u64{0xffff}) + gc_page_alloc)[k >> 6] |= u64{1} << (k & 63); \
+    reinterpret_cast<u64*>(p)[0] = H64(J_CLS)
 #define NEW_CELL(NAME, PAIRS) \
     STENCIL(NAME) \
     { \
-        SizeClass* const c = reinterpret_cast<SizeClass*>(NEAR(J_P)); \
-        const i64 step = J_to_step + static_cast<i64>(H(M)); \
-        if (unlikely(J_phases != 0)) \
-            SLOW; \
-        if (unlikely(step >= 0)) \
-            SLOW; \
-        char* p = c->free; \
-        if (p != nullptr) { \
-            c->free = *reinterpret_cast<char**>(p); \
-        } else { \
-            p = c->cursor; \
-            if (unlikely(static_cast<u64>(c->limit - p) < H(N))) \
-                SLOW; \
-            c->cursor = p + H(N); \
-        } \
-        J_to_step = step; \
-        const u64 at = reinterpret_cast<u64>(p); \
-        u64 k = (at & 0xffff) - gc_page_header; \
-        __asm__("" : "+r"(k)); \
-        k = k * H(SH) >> 32; \
-        reinterpret_cast<u64*>((at & ~u64{0xffff}) + gc_page_alloc)[k >> 6] |= u64{1} << (k & 63); \
-        reinterpret_cast<u64*>(p)[0] = H64(J_CLS); \
+        TAKE_CELL; \
         reinterpret_cast<u64*>(p)[1] = H(OFS); \
         for (int i = 1; i <= PAIRS; i++) \
             __asm__("movups %1, %0" : "=m"(*reinterpret_cast<Pair*>(p + 16 * i)) : "x"(Pair{})); \
@@ -566,8 +570,25 @@ struct SizeClass {
         REG(A).i = t; \
         NEXT; \
     }
+// a tuple of the N registers from B on; J_IM2 its count and its type (VTuple). An odd one's cell has a word more
+#define NEW_TUPLE(NAME, N) \
+    STENCIL(NAME) \
+    { \
+        TAKE_CELL; \
+        reinterpret_cast<u64*>(p)[1] = H64(J_IM2); \
+        for (int i = 0; i < N; i++) { \
+            reinterpret_cast<u64*>(p)[2 + i] = (&REG(B))[i].u; \
+            __asm__("" : : : "memory"); \
+        } \
+        if (N % 2 != 0) \
+            reinterpret_cast<u64*>(p)[2 + N] = 0; \
+        t = static_cast<i64>(at); \
+        REG(A).i = t; \
+        NEXT; \
+    }
 using Pair = u64 __attribute__((vector_size(16)));
 NEW_CELL(NEW_0, 0) NEW_CELL(NEW_1, 1) NEW_CELL(NEW_2, 2) NEW_CELL(NEW_3, 3) NEW_CELL(NEW_4, 4)
+NEW_TUPLE(TUPLE_1, 1) NEW_TUPLE(TUPLE_2, 2) NEW_TUPLE(TUPLE_3, 3) NEW_TUPLE(TUPLE_4, 4)
 #endif
 
 // -- objects and lists ----------------------------------------------------------------------------
