@@ -1,39 +1,39 @@
-# functions accepted: 94020
-# of them with opaque parts: 66347
-# outside the slice: 7200
+# functions accepted: 94257
+# of them with opaque parts: 66557
+# outside the slice: 7212
 # of them rejected for what the checker cannot see: 959
-# raise sets verified: 22113
-# raise sets given the compiler's: 71907
+# raise sets verified: 22138
+# raise sets given the compiler's: 72119
 # raise sets not verified: 0
-# frame placements verified: 74812
-# frame placements given the compiler's: 19208
+# frame placements verified: 74901
+# frame placements given the compiler's: 19356
 # frame placements not verified: 0
 # reuses in a loop verified: 58
 # reuses in a loop not verified: 0
-# side-effect levels verified: 10913
-# side-effect levels given the compiler's: 18438
+# side-effect levels verified: 10928
+# side-effect levels given the compiler's: 18484
 # side-effect levels not verified: 0
-# allocating nothing verified: 10240
-# allocating nothing given the compiler's: 10256
+# allocating nothing verified: 10254
+# allocating nothing given the compiler's: 10303
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 6953
+# classes whose fields are set before they are read: 6965
 # functions giving integers back early: 2391
-# generic functions checked once: 3357
-# generic functions checked per instance: 375
-# functions with their int ranges verified: 53254
+# generic functions checked once: 3360
+# generic functions checked per instance: 378
+# functions with their int ranges verified: 53304
 # of them given bounds by relations between values that are not proven: 1027
 # such bounds: 2678
-# functions with an assignment expression, their int ranges not checked: 908
-# int expressions with a range: 625440
-# functions with their int ranges verified, --int 64: 52086
-# functions with their int ranges verified, --int 32: 25774
-# programs run by the interpreter: 1083
+# functions with an assignment expression, their int ranges not checked: 909
+# int expressions with a range: 625687
+# functions with their int ranges verified, --int 64: 52136
+# functions with their int ranges verified, --int 32: 25824
+# programs run by the interpreter: 1084
 # of them held to their expect line: 28
-# functions inferred the same: 99163
-# of them with something to infer: 31654
-# definitions left to the compiler's inference: 281
-# programs of tests/cases: 1622
-# of them with every function in the slice and every claim verified: 681
+# functions inferred the same: 99410
+# of them with something to infer: 31688
+# definitions left to the compiler's inference: 282
+# programs of tests/cases: 1629
+# of them with every function in the slice and every claim verified: 684
 # of these with none given the compiler's word: 24
 # of these with no opaque part: 21
 tests/cases/abstract_class_methods.py: accepted 11, outside 2, raise sets 7/4, frames 11/0, levels 3/2, no allocation 5/0, ranges 5/0, generics once 1/0, run
@@ -417,6 +417,7 @@ tests/cases/dynamic_early_reads.py: accepted 17, outside 0, raise sets 1/16, fra
 tests/cases/dynamic_ellipsis_body.py: accepted 6, outside 0, raise sets 4/2, frames 6/0, levels 4/0, no allocation 4/0, ranges 0/1, run
 tests/cases/dynamic_enum_call.py: accepted 138, outside 12, raise sets 5/133, frames 12/126, levels 3/12, no allocation 5/11, ranges 12/1
 tests/cases/dynamic_enum_flow.py: accepted 146, outside 6, raise sets 7/139, frames 18/128, levels 3/12, no allocation 5/12, ranges 13/1
+tests/cases/dynamic_enum_isinstance.py: accepted 148, outside 4, raise sets 10/138, frames 24/124, levels 8/14, no allocation 10/14, ranges 12/1
 tests/cases/dynamic_enum_loops.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, run
 tests/cases/dynamic_enum_mixed_values.py: accepted 150, outside 6, raise sets 7/143, frames 30/120, levels 3/11, no allocation 5/11, ranges 12/1
 tests/cases/dynamic_enum_mixins.py: accepted 212, outside 20, raise sets 9/203, frames 73/139, levels 3/35, no allocation 5/19, ranges 58/3
@@ -496,6 +497,7 @@ tests/cases/dynamic_generator_kept.py: accepted 7, outside 1, raise sets 3/4, fr
 tests/cases/dynamic_generator_kwargs.py: accepted 18, outside 7, raise sets 6/12, frames 18/0, ranges 7/1
 tests/cases/dynamic_generator_methods.py: accepted 10, outside 0, raise sets 3/7, frames 10/0, ranges 6/1
 tests/cases/dynamic_generator_send.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 2/0
+tests/cases/dynamic_generator_sent_through.py: accepted 7, outside 0, raise sets 4/3, frames 7/0, ranges 2/0
 tests/cases/dynamic_generators_from.py: accepted 17, outside 1, raise sets 6/11, frames 17/0, levels 2/0, ranges 12/0
 tests/cases/dynamic_generic_base.py: accepted 3, outside 1, raise sets 1/2, frames 3/0, levels 1/0, no allocation 1/0, ranges 5/0
 tests/cases/dynamic_generic_class.py: accepted 8, outside 0, raise sets 6/2, frames 8/0, levels 6/2, no allocation 4/0, ranges 2/0, generics once 2/0, run
@@ -581,6 +583,7 @@ tests/cases/dynamic_list_unions.py: accepted 8, outside 0, raise sets 3/5, frame
 tests/cases/dynamic_lists_by_reference.py: accepted 15, outside 2, raise sets 5/10, frames 15/0, levels 3/0, ranges 13/0
 tests/cases/dynamic_lists_common_base.py: accepted 15, outside 0, raise sets 4/11, frames 15/0, levels 4/0, ranges 8/0
 tests/cases/dynamic_lists_of_tuples_held.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, levels 0/2, no allocation 0/1, ranges 3/1
+tests/cases/dynamic_local_class_attribute.py: accepted 3, outside 0, raise sets 0/3, frames 3/0
 tests/cases/dynamic_local_classes.py: accepted 85, outside 6, raise sets 5/80, frames 81/4, levels 4/4, no allocation 2/0, ranges 18/1
 tests/cases/dynamic_log_enums.py: accepted 198, outside 7, raise sets 22/176, frames 62/136, levels 19/27, no allocation 14/25, ranges 47/1, generics once 1/0
 tests/cases/dynamic_loops_within_bounds.py: accepted 9, outside 1, raise sets 4/5, frames 7/2, levels 2/2, ranges 9/0, run
@@ -825,6 +828,7 @@ tests/cases/dynamic_typed_list_places.py: accepted 8, outside 1, raise sets 1/7,
 tests/cases/dynamic_typed_list_raises.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/0, ranges 4/0
 tests/cases/dynamic_typed_list_reads.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 3/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_typed_place_keeps.py: accepted 9, outside 1, raise sets 3/6, frames 8/1, levels 3/0, ranges 7/0, run
+tests/cases/dynamic_typed_set_changes.py: accepted 7, outside 1, raise sets 0/7, frames 7/0, ranges 5/0
 tests/cases/dynamic_typed_values.py: accepted 6, outside 3, raise sets 0/6, frames 6/0, levels 0/1, no allocation 0/2, ranges 6/0
 tests/cases/dynamic_types_kept.py: accepted 22, outside 3, raise sets 1/21, frames 22/0, levels 1/0, no allocation 1/0, ranges 13/1
 tests/cases/dynamic_unassigned_globals.py: accepted 16, outside 0, raise sets 0/16, frames 16/0, levels 0/4, no allocation 0/3, ranges 6/0
@@ -888,6 +892,7 @@ tests/cases/enum_as_iterable.py: accepted 36, outside 2, raise sets 1/35, frames
 tests/cases/enum_features.py: accepted 9, outside 0, raise sets 1/8, frames 9/0, levels 1/7, no allocation 1/2, ranges 2/0, run
 tests/cases/enum_flag_order.py: accepted 7, outside 0, raise sets 0/7, frames 7/0, levels 0/7, ranges 4/0, run
 tests/cases/enum_is_optional.py: accepted 6, outside 0, raise sets 1/5, frames 6/0, levels 1/2, no allocation 0/3, ranges 1/0, run
+tests/cases/enum_isinstance_union.py: accepted 9, outside 0, raise sets 1/8, frames 9/0, levels 1/8, no allocation 1/5, ranges 3/0, run
 tests/cases/enum_many_members.py: accepted 7, outside 1, raise sets 3/4, frames 7/0, levels 3/0, no allocation 1/0, ranges 4/0, run
 tests/cases/enumerate_big_start.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, levels 1/0, ranges 2/0, run
 tests/cases/enumerate_zip.py: accepted 9, outside 1, raise sets 5/4, frames 9/0, levels 3/0, ranges 9/0, run
@@ -2235,6 +2240,7 @@ tests/cases/threads_given_variable.py: accepted 30, outside 2, raise sets 3/27, 
 tests/cases/threads_given_with_as.py: accepted 32, outside 4, raise sets 6/26, frames 20/12, levels 5/12, no allocation 3/14, ranges 9/0, generics once 1/1
 tests/cases/threads_globals.py: accepted 64, outside 9, raise sets 16/48, frames 50/14, levels 6/18, no allocation 2/20, ranges 28/0, generics once 6/2
 tests/cases/threads_identity.py: accepted 30, outside 2, raise sets 4/26, frames 18/12, levels 3/12, no allocation 1/14, ranges 12/0, generics once 1/1
+tests/cases/threads_iterators_shared.py: accepted 34, outside 4, raise sets 5/29, frames 22/12, levels 2/12, no allocation 1/14, ranges 15/0, generics once 2/2
 tests/cases/threads_kept_functions.py: accepted 164, outside 28, raise sets 27/137, frames 133/31, levels 16/38, no allocation 10/35, ranges 111/0, generics once 42/11
 tests/cases/threads_kept_values.py: accepted 68, outside 9, raise sets 15/53, frames 54/14, levels 5/19, no allocation 5/20, ranges 35/0, generics once 2/2
 tests/cases/threads_key_errors.py: accepted 59, outside 7, raise sets 6/53, frames 43/16, levels 5/18, no allocation 4/20, ranges 26/0, generics once 2/2
@@ -2279,6 +2285,7 @@ tests/cases/threads_reading.py: accepted 344, outside 23, raise sets 86/258, fra
 tests/cases/threads_reads.py: accepted 66, outside 7, raise sets 10/56, frames 52/14, levels 7/18, no allocation 2/20, ranges 28/0, generics once 3/2
 tests/cases/threads_reads_dicts.py: accepted 66, outside 7, raise sets 9/57, frames 52/14, levels 7/19, no allocation 2/20, ranges 28/0, generics once 3/2
 tests/cases/threads_recursion_limit.py: accepted 35, outside 3, raise sets 5/30, frames 23/12, levels 4/12, no allocation 1/14, ranges 15/0, generics once 2/2
+tests/cases/threads_remove_equal.py: accepted 29, outside 3, raise sets 5/24, frames 17/12, levels 4/12, no allocation 2/14, ranges 13/0, generics once 1/1
 tests/cases/threads_repeat.py: accepted 53, outside 7, raise sets 6/47, frames 37/16, levels 4/18, no allocation 2/20, ranges 22/0, generics once 1/1
 tests/cases/threads_roots.py: accepted 70, outside 11, raise sets 11/59, frames 54/16, levels 8/18, no allocation 3/31, ranges 31/0, generics once 1/1
 tests/cases/threads_setattr_names.py: accepted 32, outside 2, raise sets 4/28, frames 20/12, levels 3/12, no allocation 1/14, ranges 12/1, generics once 1/1
