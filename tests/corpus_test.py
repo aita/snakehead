@@ -1066,6 +1066,10 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_limit": ("200\n", "1000\n"),
     "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
                        "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
+    # (musl's pow(), whose last digit is another where it has no fused multiply-add)
+    **dict.fromkeys(("float_pow_last_digit", "dynamic_pow_last_digit"),
+                    ("1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22\n",
+                     "1.6900000000000001e+22 1.6900000000000001e+22 1.69e+22 1.6900000000000001e+22 1.6900000000000001e+22 1.6900000000000001e+22\n")),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),
