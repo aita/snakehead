@@ -143,6 +143,7 @@ let has_gaps (units : unit_in list) =
         | A.FunctionDef f -> fn ~is_method:false f
         | A.ClassDef c ->
           List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
+          || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
           || constrained_fields c
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.empty_holder v -> true
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
@@ -435,6 +436,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
     let locals = first_by fst (List.concat_map (fun (_, f) -> f.locals) own
                                @ List.filter_map (fun v -> if v.vu.py = u.py then Some (v.vloc, v.vhint) else None) r.vars) in
     let local_hint (l : A.loc) = Option.map snd (locals l) in
+    let late = Hashtbl.create 4 in   (* (the assignments whose hint the class's body takes) *)
     let rec stmts (b : A.stmt list) = List.filter_map stmt b
     and stmt (s : A.stmt) : A.stmt option =
       let blocks d = Some { s with s = d } in
@@ -467,6 +469,12 @@ let apply (r : result) (u : unit_in) : A.module_ =
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body @ ends })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
+      (* (an attribute that a method gives a value first: Late_attributes) *)
+      | A.AnnAssign (t, ann, None, b) when Late_attributes.is_mark ann -> (
+        match local_hint s.sloc with
+        | Some ty -> Hashtbl.replace late s.sloc (); blocks (A.AnnAssign (t, written u ann.loc ty, None, b))
+        | None -> Some s)
+      | A.Assign _ when Hashtbl.mem late s.sloc -> Some s
       (* (an attribute of a class whose objects have one too: the hint of the variable that holds the class's, which is this statement's) *)
       | A.AnnAssign (t, ({ desc = A.Subscript (mark, own); _ } as ann), Some v, b) when Class_consts.mark_of ann <> None && W.empty_or_none own -> (
         match local_hint s.sloc with

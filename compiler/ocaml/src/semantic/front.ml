@@ -1065,6 +1065,7 @@ and load_unit ?(again = false) st (u : unit_) =
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
+          let ast = if marked || Stdmods.in_dir u.path then ast else Late_attributes.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)

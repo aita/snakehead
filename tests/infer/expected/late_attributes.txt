@@ -1,0 +1,14 @@
+tests/infer/late_attributes.py:7: def File.__init__(self, a: int) -> None
+tests/infer/late_attributes.py:10: def File.open(self, name: str) -> None
+tests/infer/late_attributes.py:11: self.name: str
+tests/infer/late_attributes.py:12: self.items: list[int]
+tests/infer/late_attributes.py:13: self.last: int | None
+tests/infer/late_attributes.py:15: def File.add(self, x: int) -> None
+tests/infer/late_attributes.py:21: def Below.go(self) -> int
+tests/infer/late_attributes.py:22: self.z: int
+tests/infer/late_attributes.py:27: def Unset.set(self, v: str) -> None
+tests/infer/late_attributes.py:28: self.v: str
+tests/infer/late_attributes.py:30: def Unset.show(self) -> None
+tests/infer/late_attributes.py:38: def Token.next(self, n: int) -> str | None
+tests/infer/late_attributes.py:40: self.text: str | None
+tests/infer/late_attributes.py:47: def Counted.__init__(self) -> None

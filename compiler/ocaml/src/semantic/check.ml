@@ -13142,6 +13142,9 @@ and widen_settled fs (st : A.stmt) =
       | _ -> ()) in
   let put into (x : A.expr) = put_at (item into) x in
   try match st.s with
+    (* (an attribute that methods give its values: Late_attributes) *)
+    | A.Assign ([ { desc = A.Attribute ({ desc = A.Name _; _ }, _); _ } as f ], x) ->
+      Option.iter (fun k -> put_at (Some (k ^ "#late")) x) (key f)
     | A.Expr { desc = A.Call ({ desc = A.Attribute (into, ("append" | "add" | "appendleft" | "put" | "put_nowait")); _ }, [ x ], []); _ }
     | A.Expr { desc = A.Call ({ desc = A.Attribute (into, "insert"); _ }, [ _; x ], []); _ }
     | A.Assign ([ { desc = A.Subscript (into, _); _ } ], x) -> put into x
@@ -19256,4 +19259,9 @@ let () =
             comp_of fs ~expected:target l `Dict [ k; v ] (gen (A.mk (A.Tuple [ k; v ]) l) pairs)))
       | _ -> None
 
-let () = Decl.empty_attribute := empty_attribute
+let () =
+  Decl.empty_attribute := empty_attribute;
+  Decl.late_attribute := (fun menv loc c f ->
+      let t = part_of menv loc (Late_attributes.key ~md:c.cmod c.cname f) "late" in
+      if not (Implicit.waits_in t) then Implicit.hints := (!cur_mod, loc, "self." ^ f, t, "") :: !Implicit.hints;
+      t)

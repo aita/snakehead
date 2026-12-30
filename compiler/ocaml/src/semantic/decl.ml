@@ -1894,6 +1894,8 @@ let private_clashes (cls : cls) (c : A.classdef) =
   end
 
 (* The type, in an inference run, of an attribute that objects have of their own over a class's one that begins empty (Check) *)
+(* ... of one that a method gives a value first, with the hint for its assignment *)
+let late_attribute : (menv -> A.loc -> cls -> string -> ty) ref = ref (fun _ _ _ _ -> assert false)
 let empty_attribute : (menv -> A.loc -> string -> A.expr -> ty option) ref = ref (fun _ _ _ _ -> None)
 
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
@@ -2006,12 +2008,17 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if !kw_marker then error s.sloc "KW_ONLY is given twice (CPython raises TypeError)";
         kw_marker := true;
         []
+      (* an attribute that a method gives a value first, of a type to be found (Late_attributes) *)
+      | A.AnnAssign (_, ann, None, _) when Late_attributes.is_mark ann && not !Implicit.active -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
         if not cls.dataclass then begin
           (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
              then a read of it is CPython's AttributeError (Unset.late_fields) *)
           if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
-          let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
+          let late = Late_attributes.is_mark ann in
+          let fty = if late then !late_attribute menv s.sloc cls f else ann_ty menv ann in
+          if late && !Implicit.local && Implicit.waits_in fty then Implicit.waiting_fields := (cls, f) :: !Implicit.waiting_fields;
+          let fld = { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } in
           if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;
           if String.starts_with ~prefix:"__" f && String.ends_with ~suffix:"__" f then
             error loc "declaring %s in the body of a class is not supported" f;

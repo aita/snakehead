@@ -751,7 +751,7 @@ let describe_placeholder n =
     let fkey = before '#' (String.sub k 6 (String.length k - 6)) in
     Printf.sprintf "parameter %s of %s (None where a call leaves it out)" (after ':' k) (short fkey)
   | Some (PPartial (k, kind)) ->
-    let rec whole k = match after '#' k with "elt" | "key" | "value" | "none" when String.contains k '#' -> whole (before '#' k) | _ -> k in
+    let rec whole k = match after '#' k with "elt" | "key" | "value" | "none" | "late" when String.contains k '#' -> whole (before '#' k) | _ -> k in
     let k = whole k in
     let what =
       if starts "local@" k then after ':' k
