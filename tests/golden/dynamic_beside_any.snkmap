@@ -1436,34 +1436,34 @@ g 683
 696 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
 f 667 702 128 given
 705 0 
-720 5 import heapq
-721 6 import random
-722 0 
-740 17 class Colour(Enum):
-746 18 RED = 1
-758 19 BLUE = 2
-773 25 class Mixed(Enum):
-779 26 ONE = 1
-791 27 TWO = "two"
-809 30 class Pair(Enum):
-814 31 A = (1, 2)
-831 137 random.seed(1)
-832 138 colours()
-833 139 ordered()
-835 140 print(loops([1, 2, 3], [4, 5, 6]))
-838 141 hashes()
-839 142 given([3, 1, 2])
-841 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
-f 706 857 1 <module>
-861 0 
-g 1009
-g 1080
-g 1117
+719 5 import heapq
+720 6 import random
+721 0 
+739 17 class Colour(Enum):
+745 18 RED = 1
+757 19 BLUE = 2
+772 25 class Mixed(Enum):
+778 26 ONE = 1
+790 27 TWO = "two"
+808 30 class Pair(Enum):
+813 31 A = (1, 2)
+830 137 random.seed(1)
+831 138 colours()
+832 139 ordered()
+834 140 print(loops([1, 2, 3], [4, 5, 6]))
+837 141 hashes()
+838 142 given([3, 1, 2])
+840 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
+f 706 854 1 <module>
+858 0 
+g 1006
+g 1077
+g 1114
+g 1118
 g 1121
-g 1124
-g 1146
-g 1150
-g 1171
-g 1175
-g 1191
-g 1205
+g 1143
+g 1147
+g 1168
+g 1172
+g 1188
+g 1202

@@ -7,7 +7,9 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -302,15 +304,15 @@ SNK_SMALL void Early::init_()
 }
 
 // L53: def __getitem__(self, key):
-Any Early::snk_u_ZuZugetitem_Zu(Any key)
+std::variant<Int, str> Early::snk_u_ZuZugetitem_Zu(Any key)
 {
-    SNK_DEF("__getitem__", 53, Any);
+    SNK_DEF("__getitem__", 53, std::variant<Int, str>);
 
     this->log.append("get");
     // L55: what = "pair" if isinstance(key, tuple) else "one"
     bool tmp_1 = py::dyn::is_tuple_value(key);  SNK_CHECK(55);
             SNK_ROOTS(this, key, (str) what, (str) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) value_1, (Any) tmp_4);
+                    (Any) tmp_4, (std::variant<Int, str>) tmp_6);
     str what = tmp_1 ? str("pair") : str("one");  SNK_KEEP(what); SNK_GC();
     this->log.append(what);  SNK_DROP(what);
     // L57: if not isinstance(key, tuple):
@@ -319,44 +321,17 @@ Any Early::snk_u_ZuZugetitem_Zu(Any key)
     if (!tmp_2) {
         // L58: return "row " + str(key)
         str tmp_3 = py::dyn::as_str(py::dyn::str_text(key));  SNK_KEEP(tmp_3); SNK_CHECK(58);
-        return py::box("row " + tmp_3);
+        return std::variant<Int, str>{std::in_place_index<1>, "row " + tmp_3};
     }
     auto held = py::dyn::as_pair(py::dyn::unpacked(key, 2));
             SNK_KEEP(held); SNK_DROP(key); SNK_GC();
     auto& [a, b] = held;  SNK_CHECK(59);
-    Any value_1;  SNK_KEEP(value_1);
-    bool quick_1 = false;
-    while (!quick_1) {
-        double real_5 = 0.0;
-        if (!py::dyn::quick_float(a, real_5))
-            break;
-        const double real_6 = real_5 * static_cast<double>(100);
-        double real_7 = 0.0;
-        if (!py::dyn::quick_real(b, real_7))
-            break;
-        const double real_8 = real_6 + real_7;
-        value_1 = py::box(real_8);
-        quick_1 = true;
-        break;
-    }
-    while (!quick_1) {
-        Any sum_1 = {};
-        if (!py::dyn::quick_mul(a, py::box(Int(100)), sum_1))
-            break;
-        Any sum_2 = {};
-        if (!py::dyn::quick_add(sum_1, b, sum_2))
-            break;
-        value_1 = sum_2;
-        quick_1 = true;
-        break;
-    }
-            SNK_KEEP(value_1); SNK_GC();
-    if (!quick_1) {
-        Any tmp_4 = py::dyn::mul(a, py::box(Int(100)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(60);
-        Any tmp_5 = py::dyn::add(tmp_4, b);  SNK_CHECK(60);
-        value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(60);
-    }
-    return value_1;
+    // L60: return a * 100 + b
+    Any tmp_4 = py::dyn::mul(a, py::box(Int(100)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(60);
+    Any tmp_5 = py::dyn::add(tmp_4, b);  SNK_DROP(tmp_4); SNK_CHECK(60);
+    std::variant<Int, str> tmp_6 = py::dyn::to_union<std::variant<Int, str>>(tmp_5, "int | str");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
+    return tmp_6;
 }
 
 // L62: def __setitem__(self, key, v):
@@ -905,22 +880,23 @@ SNK_SMALL Int either(Unsure* u, bool flag)
 }
 
 // L172: def maybe(e, there):
-Any maybe(Early* e, bool there)
+std::variant<Int, str> maybe(Early* e, bool there)
 {
-    SNK_DEF("maybe", 172, Any);
+    SNK_DEF("maybe", 172, std::variant<Int, str>);
 
-    Any result = {};
-    Early* r = there ? e : nullptr;  SNK_ROOTS(result, r, (Any) _getitem_1, (str) tmp_1);
+    std::variant<Int, str> result = {};
+    Early* r = there ? e : nullptr;
+            SNK_ROOTS(result, r, (std::variant<Int, str>) _getitem_1, (str) tmp_1);
     SNK_TRY {
         // L175: return r[1]
         SNK_REQUIRE(py::not_none_or(r, "'NoneType' object is not subscriptable"), 175);  SNK_GC();
-        Any _getitem_1 = py::not_none(r)->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
+        std::variant<Int, str> _getitem_1 = py::not_none(r)->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
                 SNK_KEEP(_getitem_1); SNK_CHECK_GC(175);
         result = _getitem_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, ex) {
         // L177: return str(ex)
         str tmp_1 = py::exception_own_str(ex);  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        result = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -1013,9 +989,10 @@ void snk_h_top()
             (Int) held207_6, (Int) held207_7, (Any) _getitem_1, (Any) _getitem_2,
             (py::shadow::ErasedWide) held, (Any) snk_u, (Int) tmp_3, (Early*) early_1,
             (Below*) below_1, (py::shadow::ErasedWide) held_2, (Early*) e_item_1, (Any) v_2,
-            (Early*) e_1, (Any) v_3, (Early*) e_2, (Early*) e_3, (Any) held215, (Early*) e_4,
-            (Any) held215_2, (Early*) e_5, (list<str>) held215_3, (Early*) e_6, (Any) held215_4,
-            (Early*) e_7, (Any) held215_5, (Early*) e_8, (Any) held215_6, (Any) tmp_4, (Early*) e_9,
+            (Early*) e_1, (Any) v_3, (Early*) e_2, (Early*) e_3, (std::variant<Int, str>) held215,
+            (Early*) e_4, (std::variant<Int, str>) held215_2, (Early*) e_5, (list<str>) held215_3,
+            (Early*) e_6, (Any) held215_4, (Early*) e_7, (std::variant<Int, str>) held215_5,
+            (Early*) e_8, (std::variant<Int, str>) held215_6, (Any) tmp_4, (Early*) e_9,
             (Any) tmp_5, (Early*) e_10, (Any) tmp_6, (Any) held220, (Int) held220_2,
             (Int) held220_3, (Any) held220_4, (Any) snk_u_1, (Any) tmp_7, (Int) either_1,
             (Int) either_2, (Named*) named_1, (Int) snk_u_2, (Int) _getitem_3, (Any) tmp_8);
@@ -1142,24 +1119,27 @@ void snk_h_top()
                     std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), v_3);  SNK_CHECK(214);
             // L215: print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
             Early* e_3 = dynamic_index_apart::e;  SNK_KEEP(e_3);
-            Any held215 = e_3->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
+            std::variant<Int, str> held215 = e_3->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
                     SNK_KEEP(held215); SNK_CHECK(215);
             Early* e_4 = dynamic_index_apart::e;  SNK_KEEP(e_4);
-            Any held215_2 = e_4->snk_u_ZuZugetitem_Zu(
-                    py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
+            std::variant<Int, str> held215_2 =
+                    e_4->snk_u_ZuZugetitem_Zu(py::box(
+                    std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
                     SNK_KEEP(held215_2); SNK_CHECK(215);
             Early* e_5 = dynamic_index_apart::e;  SNK_KEEP(e_5);
             list<str> held215_3 = e_5->log;  SNK_KEEP(held215_3);
             Early* e_6 = dynamic_index_apart::e;  SNK_KEEP(e_6);
             Any held215_4 = e_6->cells;  SNK_KEEP(held215_4);
             Early* e_7 = dynamic_index_apart::e;  SNK_KEEP(e_7);
-            Any held215_5 = dynamic_index_apart::maybe(e_7, true);
+            std::variant<Int, str> held215_5 = dynamic_index_apart::maybe(e_7, true);
                     SNK_KEEP(held215_5); SNK_CHECK(215);
             Early* e_8 = dynamic_index_apart::e;  SNK_KEEP(e_8);
-            Any held215_6 = dynamic_index_apart::maybe(e_8, false);
+            std::variant<Int, str> held215_6 = dynamic_index_apart::maybe(e_8, false);
                     SNK_KEEP(held215_6); SNK_CHECK(215);
-            py::print_in_turn(held215, held215_2, held215_3, held215_4, held215_5, held215_6);
-                    SNK_CHECK(215);
+            py::print_with(" ", " ", dynamic_index_apart::union_text_(held215),
+                    dynamic_index_apart::union_text_(held215_2), held215_3);  SNK_CHECK(215);
+            py::print_with(" ", "\n", held215_4, dynamic_index_apart::union_text_(held215_5),
+                    dynamic_index_apart::union_text_(held215_6));  SNK_CHECK(215);
             // L216: fails(bad_set, e)
             Any tmp_4 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_index_apart::bad_set>,
@@ -1451,7 +1431,7 @@ static const py::dyn::Method snk_dyn_Early_methods_[] = {
         return Any(); }},
     {"__getitem__", snk_dyn_Early_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Early*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+         return py::dyn::boxed(static_cast<Early*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
     {"__setitem__", snk_dyn_Early_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Early*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},

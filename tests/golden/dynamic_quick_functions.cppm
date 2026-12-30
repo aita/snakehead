@@ -61,7 +61,7 @@ struct Vec : Object {
     SNK_SMALL bool eq_(Any other);
 
     // L31: def move(self, dx, dy):
-    SNK_SMALL void move(Any dx, Any dy);
+    SNK_SMALL void move(Int dx, std::variant<Int, str> dy);
 
     // L35: def kind(self):
     virtual str kind();
@@ -103,7 +103,7 @@ struct Disc : Shape {
     static const py::Descriptor descriptor;
 
     // L101: def hit(self, p):
-    Any hit(Any p);
+    Any hit(Vec* p);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,7 +114,7 @@ struct Box : Shape {
     static const py::Descriptor descriptor;
 
     // L107: def hit(self, p):
-    Any hit(Any p);
+    Any hit(Vec* p);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -126,7 +126,7 @@ struct Odd : Object {
     Any dyn_attrs_{};
 
     // L114: def hit(self, p):
-    SNK_SMALL Any hit(Any p);
+    SNK_SMALL str hit(Vec* p);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -174,7 +174,6 @@ struct Put : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any shapes{};
 inline Int big{};
 inline list<Any> values = list<Any>::of_object(nullptr);
 inline Any x{};
@@ -185,6 +184,7 @@ inline Vec* v{};
 inline bool snk_h_set_v{};
 inline Vec* u{};
 inline Loud* w{};
+inline list<Shape*> shapes = list<Shape*>::of_object(nullptr);
 inline Vec* p{};
 inline bool snk_h_set_p{};
 inline Any start{};
@@ -216,16 +216,16 @@ Any deep(Any v, Any n);
 SNK_SMALL Any put_two(Any o);
 
 // L219: def put_one(o):
-SNK_SMALL Any put_one(Put* o);
+SNK_SMALL Int put_one(Put* o);
 
 // L223: def get_three(o):
-SNK_SMALL Any get_three(Put* o);
+SNK_SMALL Int get_three(Put* o);
 
 // L227: def get_two(o):
 SNK_SMALL Any get_two(Any o);
 
 // L231: def tells(f, o):
-Any tells(Any f, Put* o);
+std::variant<Int, str> tells(Any f, Put* o);
 
 // L67: lambda:
 struct lambda_closure_0 {
@@ -356,7 +356,6 @@ struct lambda_closure_17 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, shapes);
     py::trace(tracer, big);
     py::trace(tracer, values);
     py::trace(tracer, x);
@@ -364,6 +363,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, v);
     py::trace(tracer, u);
     py::trace(tracer, w);
+    py::trace(tracer, shapes);
     py::trace(tracer, p);
     py::trace(tracer, start);
     py::trace(tracer, way);

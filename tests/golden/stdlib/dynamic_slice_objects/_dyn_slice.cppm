@@ -43,6 +43,9 @@ struct slice : Object {
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L12: def __init__(self, *args):
     void init_(tuple_of<Any> _dyn_args);
 

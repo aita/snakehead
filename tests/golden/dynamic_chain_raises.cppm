@@ -9,7 +9,10 @@
 //         once.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_chain_raises;
@@ -19,7 +22,31 @@ import snakehead;
 namespace snk::dynamic_chain_raises {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_chain_raises
 
@@ -60,7 +87,7 @@ Any w(Any n);
 void t(Any g, tuple_of<Any> _dyn_a);
 
 // L22: def z(x):
-SNK_SMALL Any z(Any x);
+SNK_SMALL Any z(std::variant<Int, str> x);
 
 // L26: def y(a, b):
 Any y(Any a, Any b);

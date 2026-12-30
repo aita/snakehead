@@ -89,22 +89,23 @@ inline list<std::variant<double, Int>> VALUES = list<std::variant<double, Int>>:
 Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L39: def add(a, b):
-SNK_SMALL Any add(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL std::variant<double, Int> add(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L43: def sub(a, b):
-SNK_SMALL Any sub(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL std::variant<double, Int> sub(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L47: def mul(a, b):
-SNK_SMALL Any mul(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL std::variant<double, Int> mul(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L51: def div(a, b):
-SNK_SMALL Any div(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL double div(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L55: def floordiv(a, b):
-SNK_SMALL Any floordiv(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL std::variant<double, Int> floordiv(std::variant<double, Int> a,
+        std::variant<double, Int> b);
 
 // L59: def mod(a, b):
-SNK_SMALL Any mod(std::variant<double, Int> a, std::variant<double, Int> b);
+SNK_SMALL std::variant<double, Int> mod(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L63: def compared(a, b):
 std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int> a,

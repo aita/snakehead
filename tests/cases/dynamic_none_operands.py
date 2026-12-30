@@ -80,12 +80,15 @@ def remove_sum(q, a=1, c="x"):
     del q.xs[a + c]
 
 
-for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum, change, change_sum, remove, remove_sum):
-    for s in (S(), S().fill()):
-        try:
-            print(f.__name__, f(s))
-        except Exception as e:
-            print(f.__name__, type(e).__name__, e)
+# (By their names: the types that they take are not known then, and what they do is done on Anys.)
+def every():
+    for name in ("by_property", "by_sum", "by_object", "by_unset", "by_slice", "by_loop", "store", "store_sum", "change", "change_sum", "remove", "remove_sum"):
+        f = globals()[name]
+        for s in (S(), S().fill()):
+            try:
+                print(f.__name__, f(s))
+            except Exception as e:
+                print(f.__name__, type(e).__name__, e)
 
 
 class N:
@@ -131,3 +134,4 @@ except AttributeError as e:
 loop = N(7)
 loop.add(loop)
 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
+every()

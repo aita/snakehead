@@ -27,26 +27,26 @@ export namespace snk::dynamic_class_value_methods {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any size{};
+    Int size{};
     Any dyn_attrs_{};
 
     // L7: def __init__(self, size):
-    SNK_SMALL void init_(Any size);
+    SNK_SMALL void init_(Int size);
 
     // L11: def register(cls, kind):
-    SNK_SMALL const py::Descriptor* register_(Any kind);
+    SNK_SMALL const py::Descriptor* register_(str kind);
 
     // L16: def create(cls, *sizes, scale=1):
     virtual Any create(tuple_of<Any> _dyn_sizes, Any scale = py::box(Int(1)));
 
     // L20: def check(size):
-    SNK_SMALL static Any check(Any size);
+    SNK_SMALL static bool check(Int size);
 
     // L23: def area(self):
-    virtual Any area();
+    virtual Int area();
 
     // L16: def create(cls, *sizes, scale=1):
-    virtual Shape* snk_h_new_0_Shape_1(Any snk_h_maker_arg0);
+    virtual Shape* snk_h_new_0_Shape_1(Int snk_h_maker_arg0);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -57,10 +57,10 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L28: def area(self):
-    Any area() override;
+    Int area() override;
 
     // L27: class Square(Shape):
-    Shape* snk_h_new_0_Shape_1(Any snk_h_maker_arg0) override;
+    Shape* snk_h_new_0_Shape_1(Int snk_h_maker_arg0) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,10 +74,10 @@ struct Cube : Square {
     Any create(tuple_of<Any> _dyn_sizes, Any scale = py::box(Int(1))) override;
 
     // L39: def area(self):
-    SNK_SMALL Any area() override;
+    SNK_SMALL Int area() override;
 
     // L32: class Cube(Square):
-    SNK_SMALL Shape* snk_h_new_0_Shape_1(Any snk_h_maker_arg0) override;
+    SNK_SMALL Shape* snk_h_new_0_Shape_1(Int snk_h_maker_arg0) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -94,7 +94,7 @@ inline Any _dyn_kind_45_0{};
 inline bool snk_h_set_Zudyn_kind_45_0{};
 
 // L49: def first(k):
-SNK_SMALL Any first(Any k);
+SNK_SMALL Int first(Any k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

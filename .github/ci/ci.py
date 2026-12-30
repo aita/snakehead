@@ -156,6 +156,7 @@ JOBS = [
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
+        py("tests/flow_tables_random_test.py", "--count", "200"),
         py("tests/index_apart_random_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/held_lists_random_test.py", "--seeds", "0:200"),

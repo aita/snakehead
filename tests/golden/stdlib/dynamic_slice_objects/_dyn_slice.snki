@@ -16,4 +16,4 @@ class slice: heap
 def _index(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def _bound(x: Any, length: Any, lower: Any, upper: Any, default: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, length, lower, upper, default
 def $init() -> None: may allocate
-cpp-interface 3019ee5a169b5ee1d31eb531f6b854e0
+cpp-interface 6b6ee56c676e130ead975ad69401d2d3

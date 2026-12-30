@@ -72,7 +72,7 @@ SNK_SMALL std::variant<Int, str> f(Int n);
 SNK_SMALL Int use(std::variant<Int, str> x);
 
 // L18: def reuse():
-SNK_SMALL std::variant<Int, str> reuse();
+SNK_SMALL str reuse();
 
 // L30: def show(x):
 SNK_SMALL std::variant<Int, str, std::monostate> show(std::variant<Int, str, std::monostate> x);

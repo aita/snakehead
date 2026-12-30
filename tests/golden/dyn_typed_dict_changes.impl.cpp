@@ -192,12 +192,11 @@ void both(str name, Any get, Any plain, Any ops)
 {
     SNK_DEF("both", 75, void);
 
-    Any op = py::dyn::unbound();
     Any f = py::dyn::unbound();
     Any own = py::dyn::unbound();
     Any held = py::dyn::unbound();
     Any item76_8;
-            SNK_ROOTS(name, get, plain, op, f, own, held, item76_8, (py::dyn::Loop) loop_1,
+            SNK_ROOTS(name, get, plain, f, own, held, item76_8, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held_2, (Shop*) shop_1, (Shop*) shop, (str) result_2,
                     (str) one, (str) result_3, (str) two, (str) snk_u, (Any) tmp_4, (str) tmp_5,
                     (str) seen_1);
@@ -211,8 +210,7 @@ void both(str name, Any get, Any plain, Any ops)
     py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
-        auto& [_dyn_op_76_4, _dyn_f_76_4] = held_2;  SNK_CHECK(76);
-        op = _dyn_op_76_4;  SNK_KEEP(op);
+        auto& [op, _dyn_f_76_4] = held_2;  SNK_CHECK(76);
         f = _dyn_f_76_4;  SNK_KEEP(f);
         // L77: shop, own = Shop(), plain()
         Shop* shop_1 = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop_1); SNK_CHECK(77);
@@ -244,8 +242,7 @@ void both(str name, Any get, Any plain, Any ops)
         bool tmp_7 = py::dyn::is_same(tmp_6, held);  SNK_CHECK(81);
         py::print(name, op, snk_u, snk_u_1, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(81);
     }
-            SNK_DROP(f, get, held, loop_1, name, op, own, plain); SNK_DROP(item76_8);
-            SNK_CHECK_GC(76);
+            SNK_DROP(f, get, held, loop_1, name, own, plain, item76_8); SNK_CHECK_GC(76);
 }
 
 Any lambda_closure_30::operator()(Any s)

@@ -26,6 +26,12 @@ namespace snk::_dyn_slice {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::TypeError, py::ValueError, py::str, py::tuple_of;
 
+// (object.__str__: its __repr__)
+str slice::str_()
+{
+    return repr_();
+}
+
 // L12: def __init__(self, *args):
 void slice::init_(tuple_of<Any> _dyn_args)
 {

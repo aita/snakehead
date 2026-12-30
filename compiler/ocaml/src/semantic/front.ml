@@ -3612,11 +3612,18 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     end in
   (* (from the start, in the order that a program is first loaded in) *)
   let together () =
-    if !Dynamic.why then prerr_endline "apart: given up, the program does not pass so or an object's type is not known where its index is";
+    let place = match !Apart.failed with
+      | Some p when Hashtbl.mem Apart.calls p && not (Hashtbl.mem Apart.refused p) && Hashtbl.length Apart.refused < Apart.retries -> Some p
+      | _ -> None in
+    Apart.failed := None;
+    if !Dynamic.why then prerr_endline (match place with
+        | Some (f, l) -> Printf.sprintf "apart: %s:%d:%d: the object's type is not known here, its classes stay as they are" f l.line (l.col + 1)
+        | None -> "apart: given up, the program does not pass so or an object's type is not known where its index is");
     let loads = !Flow.every_load and was = !Flow.gave_up in
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
-    Apart.barred := true; Flow.gave_up := false;
-    Fun.protect ~finally:(fun () -> Apart.barred := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
+    (match place with Some p -> Hashtbl.replace Apart.refused p () | None -> Apart.barred := true);
+    Flow.gave_up := false;
+    Fun.protect ~finally:(fun () -> (match place with Some p -> Hashtbl.remove Apart.refused p | None -> Apart.barred := false); Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
   let present_order () =
     if Apart.any () then together () else begin
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
