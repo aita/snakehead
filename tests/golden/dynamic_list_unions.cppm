@@ -75,7 +75,10 @@ inline bool snk_h_set_p{};
 inline list<Any> vals = list<Any>::of_object(nullptr);
 
 // L13: def flat(x):
-SNK_SMALL Int flat(std::variant<Int, list<Int>> x);
+Int snk_h_ov200_flat(list<Int> x);
+
+// L13: def flat(x):
+Int snk_h_ov250_flat(Int x);
 
 // L19: def names(x=None):
 std::variant<list<str>, str> names(

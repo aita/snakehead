@@ -44,14 +44,17 @@ SNK_SMALL str T::repr_()
 }
 
 // L13: def flat(x):
-SNK_SMALL Int flat(std::variant<Int, list<Int>> x)
+Int snk_h_ov200_flat(list<Int> x)
 {
     SNK_DEF("flat", 13, Int);
 
-    if (x.index() == 1) {
-        return py::list_sum(*std::get_if<1>(&x));
-    }
-    return *std::get_if<0>(&x);
+    return py::list_sum(x);
+}
+
+// L13: def flat(x):
+Int snk_h_ov250_flat(Int x)
+{
+    return x;
 }
 
 // L19: def names(x=None):
@@ -107,11 +110,9 @@ void snk_h_top()
 
     dynamic_list_unions::keep = py::stored_global<list<str>>(list<str>{"a"});
     // L37: print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
-    Int flat_1 = dynamic_list_unions::flat(
-            std::variant<Int, list<Int>>{std::in_place_index<1>, list<Int>{1, 2}});  SNK_CHECK(37);
-    Int flat_2 = dynamic_list_unions::flat(std::variant<Int, list<Int>>{std::in_place_index<0>, 3});
-            SNK_CHECK(37);
-            SNK_ROOTS(flat_1, flat_2, (std::variant<list<str>, str>) names_1,
+    Int ov200_flat_1 = dynamic_list_unions::snk_h_ov200_flat(list<Int>{1, 2});  SNK_CHECK(37);
+    Int snk_u = dynamic_list_unions::snk_h_ov250_flat(3);
+            SNK_ROOTS(ov200_flat_1, snk_u, (std::variant<list<str>, str>) names_1,
                     (std::variant<list<str>, str>) names_2, (std::variant<list<str>, str>) names_3,
                     (Int) i_1, (std::variant<T*, list<Int>, str>) pick_1,
                     (std::variant<T*, list<Int>, str>) p_1, (Any) held40,
@@ -122,7 +123,7 @@ void snk_h_top()
                     (Any) held40_5, (std::variant<T*, list<Int>, str>) p_6,
                     (std::variant<T*, list<Int>, str>) p_7, (list<Int>) own42,
                     (std::variant<T*, list<Int>, str>) p_8, (std::variant<T*, list<Int>, str>) p_9,
-                    (Int) snk_u, (std::variant<T*, list<Int>, str>) p_10,
+                    (Int) snk_u_1, (std::variant<T*, list<Int>, str>) p_10,
                     (std::variant<T*, list<Int>, str>) p_11);
     std::variant<list<str>, str> names_1 =
             dynamic_list_unions::names(std::variant<list<str>, str, std::monostate>{
@@ -133,7 +134,7 @@ void snk_h_top()
     std::variant<list<str>, str> names_3 =
             dynamic_list_unions::names(std::variant<list<str>, str, std::monostate>{
             std::in_place_index<0>, dynamic_list_unions::keep});  SNK_KEEP(names_3); SNK_CHECK(37);
-    py::print(flat_1, flat_2, dynamic_list_unions::union_text_(names_1),
+    py::print(ov200_flat_1, snk_u, dynamic_list_unions::union_text_(names_1),
             dynamic_list_unions::union_text_(names_2), dynamic_list_unions::union_text_(names_3),
             dynamic_list_unions::keep);  SNK_CHECK_GC(37);
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; ) {  SNK_GC_POLL(38);
@@ -179,9 +180,10 @@ void snk_h_top()
                 // L43: print(p, len(p), p[0] + 1)
                 std::variant<T*, list<Int>, str> p_8 = dynamic_list_unions::p;  SNK_KEEP(p_8);
                 std::variant<T*, list<Int>, str> p_9 = dynamic_list_unions::p;  SNK_KEEP(p_9);
-                Int snk_u = py::len(*std::get_if<1>(&p_9));  SNK_KEEP(snk_u); SNK_DROP(p_9);
+                Int snk_u_1 = py::len(*std::get_if<1>(&p_9));  SNK_KEEP(snk_u_1); SNK_DROP(p_9);
                 std::variant<T*, list<Int>, str> p_10 = dynamic_list_unions::p;  SNK_KEEP(p_10);
-                py::print(*std::get_if<1>(&p_8), snk_u, (*std::get_if<1>(&p_10)).unchecked(0) + 1);
+                py::print(*std::get_if<1>(&p_8), snk_u_1,
+                        (*std::get_if<1>(&p_10)).unchecked(0) + 1);
                         SNK_DROP(p_10, p_8); SNK_CHECK(43);
             }
             SNK_TRY {

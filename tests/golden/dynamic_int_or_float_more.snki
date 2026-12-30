@@ -7,14 +7,21 @@ class Node: heap
   def __init__(value: Any, next: Node | None) -> None: noalloc; escapes value, next
   def total() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def half(x: float | int | None) -> float | int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-def first_over(xs: Any, least: float | int) -> float | int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs, least
-def with_none(x: float | int | None) -> float | int | str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-def spread(x: float | int | None) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-def kind(x: float | int | None) -> tuple[str, float | int | None]: may allocate; escapes x
+def $ov200_first_over(xs: list[float | int], least: int) -> float | int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes least
+def $ov250_first_over(xs: list[int], least: float) -> int | None: may raise KeyboardInterrupt, RecursionError; noalloc
+def with_none(x: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_with_none(x: int) -> int | str: may raise ValueError, RecursionError; may allocate
+def $ov250_with_none(x: float) -> float | str: may raise ValueError, RecursionError; may allocate
+def spread(x: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_spread(x: int) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov250_spread(x: float) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def kind(x: Any) -> Any: may raise TypeError, AttributeError, RecursionError; may allocate; escapes x
+def $ov200_kind(x: int) -> tuple[str, int]: may allocate
+def $ov250_kind(x: float) -> tuple[str, float]: may raise RecursionError; noalloc
 def counter(step: float | int) -> Callable[[], float | int]: may raise RecursionError; may allocate; escapes step
 def steps(start: float | int, k: int) -> Iterator[float | int]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes start, k
 def work(out: Any, i: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes out, i
 def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 87595f9435b821d76ec19ea2305d3401
+cpp-interface fffe30f4bb9e8a0b3daae5b52c080b19

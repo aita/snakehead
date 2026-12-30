@@ -3262,7 +3262,12 @@ let constants_passed ~(project : Project.t) st =
         Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from; cyclic = cyclic u }) st.order in
     Const_params.find_stores units;
     if Hashtbl.mem st.units "struct" then Const_params.find_struct_fields units;
-    (not (!Const_params.off || !Anys.trial)) && Const_params.find units
+    let cname n = match Hashtbl.find_opt st.units n with Some u -> u.cname | None -> n in
+    let constants = not (!Const_params.off || !Anys.trial) && Const_params.find units in
+    (!Flow.solved && not !Anys.trial && Type_copies.find ~cname units) || constants
+
+(* ... those for types (Type_copies), after a program's last load, which sets it *)
+let more_copies : (unit -> bool) ref = ref (fun () -> false)
 
 (* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
    sets it) *)
@@ -3322,7 +3327,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
@@ -3492,6 +3497,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     if not (Flow.first ()) || Flow.off () then go false
     else (Flow.all_names := true; Anys.flow_first := true;
           Fun.protect ~finally:(fun () -> Flow.all_names := false; Anys.flow_first := false) (fun () -> go false)) in
+  let whole_any () = Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false in
   let rec typed_more tries p =
     (* (not after so many loads: few names are left that it could type) *)
     let tried = if tries > Flow.rounds || !runs > 30 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
@@ -3611,6 +3617,24 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Flow.gave_up := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
     Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) end in
+  (* (from the start, with the copies of functions for the types that calls pass: Type_copies. A program that does not pass so, or
+     only with every name of a module an Any, is loaded without them. Not one that passed as an ordinary program, which is the same
+     without the marker) *)
+  let finish p =
+    if !Type_copies.on then (if whole_any () then raise Type_copies.Gave_up else finish p)
+    else if !hints_wait || Type_copies.off () || !Types.typed_rules || whole_any () || not (!more_copies ()) then finish p
+    else begin
+      let was = !Flow.gave_up in
+      let again flag =
+        let loads = !Flow.every_load in
+        next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
+        Flow.gave_up := false; flag := true;
+        Fun.protect ~finally:(fun () -> flag := false; Const_params.keep := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
+      Const_params.keep := true;
+      try again Type_copies.on with Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up as e ->
+        if !Dynamic.why then prerr_endline ("copies for types: given up, for: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d: %s" l.line m | e -> Printexc.to_string e));
+        again Type_copies.barred
+    end in
   match go false with
   | exception Class_consts.Together -> together ()
   | p ->
@@ -3633,6 +3657,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (match go false with
      | p -> finish p
      | exception _ -> Syntax.Diag.file := file; fail e)
+  | exception e when !Type_copies.on -> raise e
   | exception e -> Syntax.Diag.warn_before_error ~default:source never_called; fail e
 
 (* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)
@@ -3957,6 +3982,7 @@ and load_program_once ~first ~again ~project source : program =
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then begin
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
+    if !Type_copies.on && constants_passed ~project st then (Flow.reset (); raise Class_consts.Load_again);
     if Apart.found (flow_units units) then (Flow.reset (); raise Class_consts.Load_again)
   end;
   Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
@@ -3985,6 +4011,7 @@ and load_program_once ~first ~again ~project source : program =
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
       Infer.run ~stubs:project.stubs ~record ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
+  more_copies := (fun () -> Type_copies.note_wanted inferred; Hashtbl.length Type_copies.wanted > 0 && constants_passed ~project st);
   if Infer.keep_cached inferred || Syntax.Memo.refuse_asked () then raise Class_consts.Load_again;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->

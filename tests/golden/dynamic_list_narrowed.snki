@@ -2,9 +2,10 @@ snakehead-interface 1
 module dynamic_list_narrowed (dynamic_list_narrowed.py)
 imports bisect heapq _dyn_bisect _dyn_heapq
 def change(xs: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes xs, v
-def refuses(xs: Any, v: int | None) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, v
+def $ov200_refuses(xs: Any, v: int | None) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, v
+def $ov250_refuses(xs: tuple[int, int], v: int) -> None: may raise TypeError, RecursionError; noalloc
 def heaps() -> None: may raise TypeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, OverflowError, ValueError, RecursionError; may allocate
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 92cd8ee20648462025989516244d5b43
+cpp-interface 957fea572ce408a34cbfcb5c5f8ab677

@@ -203,6 +203,26 @@ A method has copies where one class alone defines its name; one called on an `An
 The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
 without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
 
+**Types through a call** (`Type_copies`). Where inference ends with a parameter of several types (`int | str`, `int | float`;
+not `T | None`), or an `Any` that the body tests by `isinstance()` and for which the solver has several, each call whose argument the solver's sets ([flow-types.md](flow-types.md)) give one built-in type (int, float,
+bool, str, bytes, list, dict, tuple) calls a copy of the function for that type. In the copy `isinstance()` of the parameter is known,
+and a branch that it rules out is left out. A call that may pass several types, None or an object of a class calls the function as it is written.
+At most four copies of a function, 64 of a program with those for constants.
+
+- The program is then loaded from the start with the copies, so the solver sees them: what a copy passes on has the types of its own
+  parameters, and its locals and result have theirs. That is about twice the loads for a program with such a function and such a call, and
+  nothing for any other. One that does not pass with the copies, or only with every name of a module an `Any`, is loaded without them.
+- Which functions: one of a module's top, called by its name, and a method whose name one class alone defines. Not one that is
+  used as a value, bound twice, decorated (but `staticmethod` and `classmethod`), async or a generator; nor one with a def, a class, a lambda, an import,
+  `global` or `nonlocal` in it, that assigns the parameter, or has a default that is neither a literal nor a name.
+- A name that only a left out branch binds would be the module's in the copy: no copy is made where the rest still reads it.
+- Not a program that passes as an ordinary one: that is the same with the marker as without (SPEC.md 3.2, `tests/marker_test.py`).
+- `SNAKEHEAD_TYPE_COPIES=off` leaves them out. `snakehead annotate` writes no hint from one.
+
+Measured (2026-12-30, release, clang, 300,000 calls of ten rounds each): `poly(x, n)` of an `int | float`, 32 ms to 10.7 for its int calls, its
+float calls the same; `size(x, k)` with an `isinstance()` in the loop, 3.5 ms to 1.9 for the int, the same for the str. The programs of
+are-we-fast-yet and four of pyperformance are the same, instruction for instruction, with and without: no call of theirs has a copy.
+
 **What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
 dynamic module an attribute, a method call, an index, a call or an operator on one is that operation of T behind one test of
 None (`Hir.NotNone`), which raises CPython's error where CPython does: once the index, the arguments of a function

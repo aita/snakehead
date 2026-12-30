@@ -53,51 +53,54 @@ f 148 170 67 __ne__
 f 174 190 74 __le__
 193 35 def div(a, b):
 198 36 return a / b
-f 194 204 35 div
-207 39 def add(a, b):
-212 40 return a + b
-f 208 217 39 add
-220 43 def less(a, b):
-225 44 return a < b
-f 221 228 43 less
-231 82 def eq(a, b):
-239 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
-f 232 247 82 eq
-250 90 def le(a, b):
-256 91 return a.__le__(b)
-f 251 258 90 le
-261 94 def lt(a, b):
-267 95 try:
-269 96 return a < b
-l 268 273
-275 98 return str(e)
-l 274 277
-278 95 try:
-f 262 279 94 lt
-282 104 def taken(o):
-288 105 return o.__eq__
-f 283 290 104 taken
-293 0 
-309 47 for a in [A(1), A(2)]:
-319 48 print(div(a, 1), div(a, a), add(a, 1))
-335 51 print(less(T(), T()))
-338 52 print(A(1) / 2)
-344 86 for x in [M(1), M(2), 5]:
-360 87 print(eq(M(1), x))
-368 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-390 108 for o in [M(1)]:
-399 109 f = taken(o)
-405 110 print(f(3), f(M(1)))
-f 294 415 1 <module>
-419 0 
-g 487
+f 194 201 35 div
+204 35 def div(a, b):
+209 36 return a / b
+f 205 212 35 div
+215 39 def add(a, b):
+220 40 return a + b
+f 216 225 39 add
+228 43 def less(a, b):
+233 44 return a < b
+f 229 236 43 less
+239 82 def eq(a, b):
+247 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
+f 240 255 82 eq
+258 90 def le(a, b):
+264 91 return a.__le__(b)
+f 259 266 90 le
+269 94 def lt(a, b):
+275 95 try:
+277 96 return a < b
+l 276 281
+283 98 return str(e)
+l 282 285
+286 95 try:
+f 270 287 94 lt
+290 104 def taken(o):
+296 105 return o.__eq__
+f 291 298 104 taken
+301 0 
+316 47 for a in [A(1), A(2)]:
+326 48 print(div(a, 1), div(a, a), add(a, 1))
+339 51 print(less(T(), T()))
+342 52 print(A(1) / 2)
+348 86 for x in [M(1), M(2), 5]:
+364 87 print(eq(M(1), x))
+372 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+394 108 for o in [M(1)]:
+403 109 f = taken(o)
+409 110 print(f(3), f(M(1)))
+f 302 419 1 <module>
+423 0 
 g 491
-g 494
-g 497
-g 514
-g 517
-g 539
+g 495
+g 498
+g 501
+g 518
+g 521
 g 543
-g 546
+g 547
 g 550
-g 553
+g 554
+g 557

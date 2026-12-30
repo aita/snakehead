@@ -28,6 +28,7 @@ let rounds = 4   (* (a copy's own calls may pass the constant on) *)
 let first = A.first_constant_copy
 
 type copy = { k : int; name : string; values : (string * A.expr) list; of_ : A.funcdef;
+              types : (string * string) list;  (** or, of a copy for the types that calls pass (Type_copies): those of its parameters *)
               reads : bool  (** getattr() is the builtin there: getattr(o, "x") is o.x *) }
 
 let plain_name x =
@@ -53,7 +54,9 @@ let made = ref 0
 let off = ref false   (* the hints found are written into the source, which has one def (snakehead annotate). Lifetime: the process *)
 let forgotten = ref false   (* some copies were left out again since the last load *)
 
-let reset () = Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false
+(* (what an error in one adds to the Anys is of that copy alone: those for types are never left out for it) *)
+let keep = ref false   (* the program is loaded from the start with the copies that are there (Type_copies). Lifetime: that load *)
+let reset () = if not !keep then (Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false)
 
 let written n = match O.variant_of n with Some (k, name) when k >= first -> Some name | _ -> None
 let is_copy n = written n <> None
@@ -90,7 +93,7 @@ let of_constant ~again file (l : A.loc) msg =
                    || (match s.s with A.FunctionDef f -> List.exists (holds c) f.body | _ -> false)) in
     let found = Hashtbl.fold (fun ((f, (def : A.loc)) as key) cs acc ->
         if f <> file || at def > at l' || (def.end_line, def.end_col) < at l' then acc
-        else match List.find_opt (fun c -> A.constant_copy (A.copied c.k def) = k) cs with Some c -> Some (key, c) | None -> acc) copies None in
+        else match List.find_opt (fun c -> c.types = [] && A.constant_copy (A.copied c.k def) = k) cs with Some c -> Some (key, c) | None -> acc) copies None in
     match found with
     | Some (key, c) when (again || not (of_types msg)) && (again || List.exists (holds c) c.of_.body) -> found
     | _ -> None
@@ -114,21 +117,45 @@ let failures (all : (string * A.loc * string) list) =
       if A.constant_copy l <> 0 then Hashtbl.replace met (file, l, msg) ();
       failed ~again:was file l msg || any) false all
 
+(* The body of a copy for the types of its parameters: isinstance() of them is known, and what it rules out is left out *)
+let for_types types = O.for_overload ~heads:(fun n -> Option.map (fun t -> [ t ]) (List.assoc_opt n types))
+
+let literal_type (e : A.expr) = match e.desc with
+  | A.Constant (A.Int _) | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant (A.Int _); _ }) -> Some "int"
+  | A.Constant (A.Float _) | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant (A.Float _); _ }) -> Some "float"
+  | A.Constant (A.Bool _) -> Some "bool" | A.Constant (A.Str _) -> Some "str" | A.Constant (A.Bytes _) -> Some "bytes"
+  | A.Tuple _ -> Some "tuple"
+  | _ -> None
+
+(* The default [d] of a parameter that has the type [t] in a copy: where it is of another type every call of the copy gives
+   the parameter, and a value of [t] stands there *)
+let default_of t (d : A.expr) =
+  let instead = match t with
+    | "int" -> Some (A.Constant (A.Int "0")) | "float" -> Some (A.Constant (A.Float (0., "0.0"))) | "bool" -> Some (A.Constant (A.Bool false))
+    | "str" -> Some (A.Constant (A.Str "")) | "bytes" -> Some (A.Constant (A.Bytes "")) | "tuple" -> Some (A.Tuple [])
+    | _ -> None in
+  if literal_type d = Some t then Some d else Option.map (fun desc -> { d with desc }) instead
+
 (* A module's tree with its copies, each beside its function, and the calls and the imports of them *)
 let module_ ~file (m : A.module_) : A.module_ =
   if Hashtbl.length copies = 0 then m
   else begin
     let copy (s : A.stmt) (f : A.funcdef) (c : copy) =
+      let of_type n = List.assoc_opt n c.types in
+      let body = if c.types = [] then f.body else for_types c.types f.body in
       let body = List.map (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
           | A.Name n when List.mem_assoc n c.values -> { (List.assoc n c.values) with loc = e.loc }
           | A.Call ({ desc = A.Name "getattr"; _ }, [ o; { desc = A.Constant (A.Str x); _ } ], []) when c.reads && plain_name x ->
             { e with desc = A.Attribute (o, x) }
-          | _ -> e)) f.body in
+          | _ -> e)) body in
       (* (the constant is its default too: no other is looked for; the other defaults are literals, plain_defaults) *)
       let a = f.fargs in
       let pos = a.posonlyargs @ a.args in
       let from = List.length pos - List.length a.defaults in
-      let own (x : A.arg) (d : A.expr) = match List.assoc_opt x.name c.values with Some v -> { v with loc = d.loc } | None -> d in
+      let own (x : A.arg) (d : A.expr) = match List.assoc_opt x.name c.values, of_type x.name with
+        | Some v, _ -> { v with loc = d.loc }
+        | None, Some t -> Option.value (default_of t d) ~default:d
+        | None, None -> d in
       let fargs = { a with defaults = List.mapi (fun i d -> own (List.nth pos (from + i)) d) a.defaults;
                            kw_defaults = List.map2 (fun x d -> Option.map (own x) d) a.kwonlyargs a.kw_defaults } in
       Hashtbl.replace Syntax.Diag.shown_names c.name f.fname;
@@ -431,6 +458,61 @@ let given units u ~local fn (args : A.expr list) (kws : A.keyword list) =
 
 let same a b = List.length a = List.length b && List.for_all2 (fun (p, (x : A.expr)) (q, (y : A.expr)) -> p = q && x.desc = y.desc) a b
 
+(* The call at [at] of [u], of the function named [called] there, is to call its copy [c]: whether that is new *)
+let note u at ~called ~dotted c =
+  let noted = { called; dotted; copy = c } in
+  Hashtbl.find_opt calls (u.file, at) <> Some noted && begin
+    Hashtbl.replace calls (u.file, at) noted;
+    if u.by_from called && not (List.mem c (Hashtbl.find_all imports (u.file, called))) then Hashtbl.add imports (u.file, called) c;
+    true
+  end
+
+(* [f] of each call in [ours] of one of [fns], which are in [units] *)
+let calls_of units fns f ours =
+  let call u local (e : A.expr) = match e.desc with
+    | A.Call (g, args, kws) ->
+      let note ?(dotted = false) n fn = f u ~local e.loc n ~dotted fn args kws in
+      let top m n = List.find_opt (fun fn -> fn.cls = None && fn.u.name = m && fn.f.fname = n) fns in
+      (match g.desc with
+       | A.Name n when not (local n) -> (
+         match u.imported n with
+         | Some (m, x) when u.by_from n -> Option.iter (note n) (top m x)
+         | Some (m, x) when String.contains n '.' -> Option.iter (note ~dotted:true x) (top m x)   (* (m.x, one name by now) *)
+         | Some _ -> ()
+         | None -> Option.iter (note n) (top u.name n))
+       | A.Attribute (b, n) -> (
+         match (match W.dotted_name b with
+             | Some d when not (local (List.hd (String.split_on_char '.' d))) -> u.imported (d ^ "." ^ n)
+             | _ -> None) with
+         | Some (m, x) -> Option.iter (note n) (top m x)
+         (* (C.m(o, ...) gives self as an argument) *)
+         | None when (match W.dotted_name b with
+             | Some d ->
+               let is_class v x = match Hashtbl.find_opt v.defs x with Some { A.s = A.ClassDef _; _ } -> true | _ -> false in
+               is_class u d || (match u.imported d with Some (m, x) -> List.exists (fun v -> v.name = m && is_class v x) units | None -> false)
+             | None -> false)
+                     && List.exists (fun fn -> fn.cls <> None && fn.f.fname = n && fn.f.decorators = []) fns -> ()
+         | None -> Option.iter (note n) (List.find_opt (fun fn -> fn.cls <> None && fn.f.fname = n) fns))
+       | _ -> ())
+    | _ -> () in
+  let each u local es = List.iter (fun e -> List.iter (call u local) (inside e)) es in
+  let none _ = false in
+  (* (a def's decorators and defaults run around it, in a class with the class's own names) *)
+  let rec stmt u ~local (s : A.stmt) = match s.s with
+    | A.FunctionDef f ->
+      each u local (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
+      let own = bound_in f in
+      each u own (List.concat_map exprs f.body)
+    | A.ClassDef c ->
+      let own = bound_inside c.cbody in
+      each u local (c.bases @ c.cdecorators);
+      List.iter (stmt u ~local:own) c.cbody
+    | _ ->
+      (* (what it binds is the module's, or of a function in it: bound_once would say which, but not where) *)
+      let own = bound_inside [ s ] in
+      each u (fun n -> local n || own n) (exprs s) in
+  List.iter (fun u -> List.iter (stmt u ~local:none) u.ast.body) ours
+
 (* Notes the copies to make and the calls of them. Whether there are more than before: the program is to be loaded again. *)
 let find (units : unit_in list) : bool =
   let ours = List.filter (fun u -> u.takes_part) units in
@@ -467,64 +549,15 @@ let find (units : unit_in list) : bool =
       | None when List.length have >= most || !made >= in_all -> None
       | None ->
         let k = List.fold_left (fun k c -> max k (c.k + A.constant_copies_apart)) first have in
-        let c = { k; name = O.variant k fn.f.fname; values; of_ = fn.f; reads = builtin_getattr fn.u fn.f } in
+        let c = { k; name = O.variant k fn.f.fname; values; types = []; of_ = fn.f; reads = builtin_getattr fn.u fn.f } in
         incr made;
         Hashtbl.replace copies key (have @ [ c ]);
         Some c.name in
-    let call u local (e : A.expr) = match e.desc with
-      | A.Call (g, args, kws) ->
-        let note ?(dotted = false) n fn = match given units u ~local fn args kws with
-          | [] -> ()
-          | values -> (
-            match copy_for fn values with
-            | Some c ->
-              let noted = { called = n; dotted; copy = c } in
-              if Hashtbl.find_opt calls (u.file, e.loc) <> Some noted then begin
-                more := true;
-                Hashtbl.replace calls (u.file, e.loc) noted;
-                if u.by_from n && not (List.mem c (Hashtbl.find_all imports (u.file, n))) then Hashtbl.add imports (u.file, n) c
-              end
-            | None -> ()) in
-        let top m n = List.find_opt (fun fn -> fn.cls = None && fn.u.name = m && fn.f.fname = n) fns in
-        (match g.desc with
-         | A.Name n when not (local n) -> (
-           match u.imported n with
-           | Some (m, x) when u.by_from n -> Option.iter (note n) (top m x)
-           | Some (m, x) when String.contains n '.' -> Option.iter (note ~dotted:true x) (top m x)   (* (m.x, one name by now) *)
-           | Some _ -> ()
-           | None -> Option.iter (note n) (top u.name n))
-         | A.Attribute (b, n) -> (
-           match (match W.dotted_name b with
-               | Some d when not (local (List.hd (String.split_on_char '.' d))) -> u.imported (d ^ "." ^ n)
-               | _ -> None) with
-           | Some (m, x) -> Option.iter (note n) (top m x)
-           (* (C.m(o, ...) gives self as an argument) *)
-           | None when (match W.dotted_name b with
-               | Some d ->
-                 let is_class v x = match Hashtbl.find_opt v.defs x with Some { A.s = A.ClassDef _; _ } -> true | _ -> false in
-                 is_class u d || (match u.imported d with Some (m, x) -> List.exists (fun v -> v.name = m && is_class v x) units | None -> false)
-               | None -> false)
-                       && List.exists (fun fn -> fn.cls <> None && fn.f.fname = n && fn.f.decorators = []) fns -> ()
-           | None -> Option.iter (note n) (List.find_opt (fun fn -> fn.cls <> None && fn.f.fname = n) fns))
-         | _ -> ())
-      | _ -> () in
-    let each u local es = List.iter (fun e -> List.iter (call u local) (inside e)) es in
-    let none _ = false in
-    (* (a def's decorators and defaults run around it, in a class with the class's own names) *)
-    let rec stmt u ~local (s : A.stmt) = match s.s with
-      | A.FunctionDef f ->
-        each u local (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
-        let own = bound_in f in
-        each u own (List.concat_map exprs f.body)
-      | A.ClassDef c ->
-        let own = bound_inside c.cbody in
-        each u local (c.bases @ c.cdecorators);
-        List.iter (stmt u ~local:own) c.cbody
-      | _ ->
-        (* (what it binds is the module's, or of a function in it: bound_once would say which, but not where) *)
-        let own = bound_inside [ s ] in
-        each u (fun n -> local n || own n) (exprs s) in
-    List.iter (fun u -> List.iter (stmt u ~local:none) u.ast.body) ours
+    calls_of units fns (fun u ~local at n ~dotted fn args kws ->
+        match given units u ~local fn args kws with
+        | [] -> ()
+        | values -> Option.iter (fun c -> if note u at ~called:n ~dotted c then more := true) (copy_for fn values))
+      ours
   end;
   if !more then incr round;
   !more

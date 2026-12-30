@@ -265,6 +265,7 @@ PROGRAMS += [
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
+    ("dynamic_type_copies_modules", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", []),
     ("dynbelownames", "tests/modules/dynbelownames/dynbelownames.py", "tests/modules/dynbelownames/dynbelownames.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),

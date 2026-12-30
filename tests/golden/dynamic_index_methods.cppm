@@ -228,7 +228,10 @@ inline Any first{};
 inline Any second{};
 
 // L106: def anything(x):
-std::variant<double, Int, str, std::monostate> anything(std::variant<Int, str> x);
+std::variant<double, Int, str, std::monostate> snk_h_ov200_anything(Int x);
+
+// L106: def anything(x):
+std::variant<double, str, std::monostate> snk_h_ov250_anything(str x);
 
 // L110: def index_any(box, k):
 SNK_SMALL Any index_any(Hidden* box, std::pair<Int, str> k);

@@ -123,13 +123,12 @@ SNK_SMALL Int never(list<Any> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Bag*) bag_1, (Any) held52, (Any) held52_3, (Any) held52_4, (Any) held55,
+            (Any) item_1, (Any) held55_3, (Int) mixed_1, (Any) snk_u, (Any) snk_u_1,
+            (list<Any>) maybe_1, (Any) held59, (list<Any>) maybe_2, (Any) held59_2, (Int) held59_3,
+            (Any) tmp_2, (Any) held61, (Any) held61_2, (tuple_of<Any>) t_1, (Any) held63,
+            (tuple_of<Any>) t_2, (Any) held63_2);
 
-    dynamic_any_items::alias = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Bag*) bag_1, (Any) held52, (Any) held52_3, (Any) held52_4, (Any) held55,
-                    (Any) item_1, (Any) held55_3, (Int) mixed_1, (Any) snk_u, (list<Any>) maybe_1,
-                    (Any) held59, (list<Any>) maybe_2, (Any) held59_2, (Int) held59_3, (Any) tmp_2,
-                    (Any) held61, (Any) held61_2, (tuple_of<Any>) t_1, (Any) held63,
-                    (tuple_of<Any>) t_2, (Any) held63_2);
     // L48: b = Bag()
 
     Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK_GC(48);
@@ -157,14 +156,15 @@ void snk_h_top()
     py::print_in_turn(held55, held55_2, held55_3);  SNK_CHECK_GC(55);
     dynamic_any_items::zs = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC();
-    dynamic_any_items::alias = py::stored_global<Any>(py::box(dynamic_any_items::zs));  SNK_GC();
+    dynamic_any_items::alias = py::stored_global<list<Any>>(dynamic_any_items::zs);
     // L58: print(mixed(zs), zs, alias, alias is zs)
     Int mixed_1 = dynamic_any_items::mixed(dynamic_any_items::zs);
             SNK_KEEP(mixed_1); SNK_CHECK(58);
     Any snk_u = py::box(dynamic_any_items::zs);  SNK_KEEP(snk_u); SNK_GC();
-    bool tmp_1 = py::dyn::is_same(dynamic_any_items::alias, py::box(dynamic_any_items::zs));
-            SNK_CHECK_GC(58);
-    py::print(mixed_1, snk_u, dynamic_any_items::alias, tmp_1);  SNK_CHECK_GC(58);
+    Any snk_u_1 = py::box(dynamic_any_items::alias);  SNK_KEEP(snk_u_1); SNK_GC();
+    bool tmp_1 = py::dyn::is_same(py::box(dynamic_any_items::alias),
+            py::box(dynamic_any_items::zs));  SNK_CHECK_GC(58);
+    py::print(mixed_1, snk_u, snk_u_1, tmp_1);  SNK_CHECK_GC(58);
     // L59: print(maybe(), maybe([0.5]), never([]))
     list<Any> maybe_1 = dynamic_any_items::maybe(Optional<list<Any>>{py::nothing});
             SNK_KEEP(maybe_1); SNK_CHECK(59);
@@ -195,8 +195,8 @@ void snk_h_top()
     Any held63_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(t_2)});
             SNK_KEEP(held63_2);
             SNK_DROP(bag_1, item_1, maybe_1, maybe_2, held52_3, held52_4, held52, held55_3);
-            SNK_DROP(held55, held59_2, held59, held61, held61_2, snk_u, t_1, t_2); SNK_DROP(tmp_2);
-            SNK_CHECK_GC(63);
+            SNK_DROP(held55, held59_2, held59, held61, held61_2, snk_u, snk_u_1, t_1);
+            SNK_DROP(t_2, tmp_2); SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2);  SNK_DROP(held63, held63_2); SNK_CHECK_GC(63);
 }
 
@@ -220,13 +220,12 @@ void snk_h_init()
     }
 }
 
-// L0: """Hints of Anys in containers: what is found is of narrower types, and each list and dict
-//         stays the one it is.""" from typing import Any
+// L48: b = Bag() ys:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_any_items::snk_h_init();  SNK_CHECK(0);
+    dynamic_any_items::snk_h_init();  SNK_CHECK(48);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

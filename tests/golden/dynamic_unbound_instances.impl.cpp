@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_unbound_instances;
@@ -23,19 +22,19 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::UnboundLocalError, py::list, py::str;
 
 // L24: def pick(self, x, bind):
-Any Box::pick(std::variant<Int, str> x, bool bind)
+Any Box::snk_h_ov200_pick(Int x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
     Any result = {};
     bool returning = false;
-    list<std::variant<Int, str>> y = py::unset<list<std::variant<Int, str>>>();
+    list<Int> y = py::unset<list<Int>>();
     bool is_set_y = false;
     if (bind) {
-        y = list<std::variant<Int, str>>{x};
+        y = list<Int>{x};
         is_set_y = true;
     }
-            SNK_ROOTS(this, x, result, y, (list<std::variant<Int, str>>) read28, (Any) tmp_1);
+            SNK_ROOTS(this, x, result, y, (list<Int>) read28, (Any) tmp_1);
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
@@ -45,15 +44,52 @@ Any Box::pick(std::variant<Int, str> x, bool bind)
                     "cannot access local variable 'y' where it is not associated with a value"))),
                     28);
         }
-        list<std::variant<Int, str>> read28 = y;  SNK_KEEP(read28);
-        Any tmp_1 = py::dyn::box_list(read28, "list[int | str]");
+        list<Int> read28 = y;  SNK_KEEP(read28);
+        Any tmp_1 = py::dyn::box_list(read28, "list[int]");
                 SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
         result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = std::visit([](const auto& v) { return py::box(v); }, x);
-                SNK_KEEP(result); SNK_GC();
+        result = py::box(x);  SNK_KEEP(result); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L24: def pick(self, x, bind):
+Any Box::snk_h_ov250_pick(str x, bool bind)
+{
+    SNK_DEF("pick", 24, Any);
+
+    Any result = {};
+    bool returning = false;
+    list<str> y = py::unset<list<str>>();
+    bool is_set_y = false;
+    if (bind) {
+        y = list<str>{x};
+        is_set_y = true;
+    }
+            SNK_ROOTS(this, x, result, y, (list<str>) read28, (Any) tmp_1);
+    SNK_TRY {
+        // L28: return y
+        if (!is_set_y) {
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'y' where it is not associated with a value"))),
+                    28);
+        }
+        list<str> read28 = y;  SNK_KEEP(read28);
+        Any tmp_1 = py::dyn::box_list(read28, "list[str]");
+                SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
+        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        returning = true;
+    } SNK_EXCEPT(UnboundLocalError) {
+        returning = false;
+        result = py::box(x);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
     if (returning)
@@ -62,19 +98,19 @@ Any Box::pick(std::variant<Int, str> x, bool bind)
 }
 
 // L5: def maybe(x, bind):
-Any maybe(std::variant<Int, str> x, bool bind)
+Any snk_h_ov200_maybe(Int x, bool bind)
 {
     SNK_DEF("maybe", 5, Any);
 
     Any result = {};
     bool returning = false;
-    std::variant<Int, str> y;
+    Int y;
     bool is_set_y = false;
     if (bind) {
         y = x;
         is_set_y = true;
     }
-            SNK_ROOTS(x, result, y, (std::variant<Int, str>) read9, (str) tmp_1);
+            SNK_ROOTS(result, y, (str) tmp_1);
     SNK_TRY {
         // L9: return y
         if (!is_set_y) {
@@ -84,9 +120,8 @@ Any maybe(std::variant<Int, str> x, bool bind)
                     "cannot access local variable 'y' where it is not associated with a value"))),
                     9);
         }
-        std::variant<Int, str> read9 = y;  SNK_KEEP(read9);
-        result = std::visit([](const auto& v) { return py::box(v); }, read9);
-                SNK_KEEP(result); SNK_DROP(read9); SNK_GC();
+        Int read9 = y;
+        result = py::box(read9);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
@@ -94,7 +129,45 @@ Any maybe(std::variant<Int, str> x, bool bind)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
         result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
+    } SNK_END_TRY
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L5: def maybe(x, bind):
+Any snk_h_ov250_maybe(str x, bool bind)
+{
+    SNK_DEF("maybe", 5, Any);
+
+    Any result = {};
+    bool returning = false;
+    str y;
+    bool is_set_y = false;
+    if (bind) {
+        y = x;
+        is_set_y = true;
+    }
+            SNK_ROOTS(result, y, (str) tmp_1);
+    SNK_TRY {
+        // L9: return y
+        if (!is_set_y) {
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'y' where it is not associated with a value"))),
+                    9);
+        }
+        str read9 = y;
+        result = py::box(read9);  SNK_KEEP(result); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(UnboundLocalError, e) {
+        returning = false;
+        // L11: return str(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -154,16 +227,13 @@ void snk_h_top()
 
     py::print_in_turn(held43, held43_2);  SNK_DROP(held43_2, held43); SNK_CHECK_GC(43);
     // L44: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
-    Any held44 = dynamic_unbound_instances::maybe(std::variant<Int, str>{std::in_place_index<0>, 1},
-            false);  SNK_KEEP(held44); SNK_CHECK(44);
-    Any held44_2 = dynamic_unbound_instances::maybe(
-            std::variant<Int, str>{std::in_place_index<1>, "a"}, false);
+    Any held44 = dynamic_unbound_instances::snk_h_ov200_maybe(1, false);
+            SNK_KEEP(held44); SNK_CHECK(44);
+    Any held44_2 = dynamic_unbound_instances::snk_h_ov250_maybe("a", false);
             SNK_KEEP(held44_2); SNK_CHECK(44);
-    Any held44_3 = dynamic_unbound_instances::maybe(
-            std::variant<Int, str>{std::in_place_index<0>, 1}, true);
+    Any held44_3 = dynamic_unbound_instances::snk_h_ov200_maybe(1, true);
             SNK_KEEP(held44_3); SNK_CHECK(44);
-    Any held44_4 = dynamic_unbound_instances::maybe(
-            std::variant<Int, str>{std::in_place_index<1>, "a"}, true);
+    Any held44_4 = dynamic_unbound_instances::snk_h_ov250_maybe("a", true);
             SNK_KEEP(held44_4); SNK_CHECK(44);
     py::print_in_turn(held44, held44_2, held44_3, held44_4);
             SNK_DROP(held44_2, held44_3, held44_4, held44); SNK_CHECK_GC(44);
@@ -180,14 +250,13 @@ void snk_h_top()
             SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45);
     // L46: print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
     //         True))
-    Any held46 = box_obj.make()->pick(std::variant<Int, str>{std::in_place_index<0>, 1}, false);
-            SNK_KEEP(held46); SNK_CHECK_GC(46);
-    Any held46_2 = box_obj_1.make()->pick(std::variant<Int, str>{std::in_place_index<1>, "a"},
-            false);  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
-    Any held46_3 = box_obj_2.make()->pick(std::variant<Int, str>{std::in_place_index<0>, 1}, true);
+    Any held46 = box_obj.make()->snk_h_ov200_pick(1, false);  SNK_KEEP(held46); SNK_CHECK_GC(46);
+    Any held46_2 = box_obj_1.make()->snk_h_ov250_pick("a", false);
+            SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    Any held46_3 = box_obj_2.make()->snk_h_ov200_pick(1, true);
             SNK_KEEP(held46_3); SNK_CHECK_GC(46);
-    Any held46_4 = box_obj_3.make()->pick(std::variant<Int, str>{std::in_place_index<1>, "a"},
-            true);  SNK_KEEP(held46_4); SNK_CHECK_GC(46);
+    Any held46_4 = box_obj_3.make()->snk_h_ov250_pick("a", true);
+            SNK_KEEP(held46_4); SNK_CHECK_GC(46);
     py::print_in_turn(held46, held46_2, held46_3, held46_4);
             SNK_DROP(held46_2, held46_3, held46, held46_4); SNK_CHECK_GC(46);
 }
@@ -227,16 +296,8 @@ void Box::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Box_params0_[] = {{"x", 0, false}, {"bind", 0, false}};
-static const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"pick", snk_dyn_Box_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return static_cast<Box*>(o)->pick(a0_, a1_); }},
-};
-static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, snk_dyn_Box_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Box>())); }, "Box", 0, nullptr, 0,
         &py::dyn::clone_object<Box>};

@@ -69,13 +69,22 @@ inline list<std::variant<double, Int, str, std::monostate>> g =
 SNK_SMALL std::variant<Int, str> f(Int n);
 
 // L10: def use(x):
-SNK_SMALL Int use(std::variant<Int, str> x);
+Int snk_h_ov200_use(Int x);
+
+// L10: def use(x):
+Int snk_h_ov250_use(str x);
 
 // L18: def reuse():
 SNK_SMALL std::variant<Int, str> reuse();
 
 // L30: def show(x):
-SNK_SMALL std::variant<Int, str, std::monostate> show(std::variant<Int, str, std::monostate> x);
+SNK_SMALL Any show(Any x);
+
+// L30: def show(x):
+Int snk_h_ov200_show(Int x);
+
+// L30: def show(x):
+str snk_h_ov250_show(str x);
 
 // L36: def conf(name):
 SNK_SMALL Any conf(str name);
