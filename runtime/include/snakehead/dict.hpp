@@ -3536,18 +3536,31 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
 {
     if constexpr (atomic_operations) {
         const shadow::Kept<list<T>> kept_list(xs);
-        for (;;) {
+        for (bool again = true; again;) {
             const list<T> now = xs.stable();
             const shadow::Kept<list<T>> kept(now);
-            const std::int64_t i = detail::first_equal(now, 0, x);
-            if (i < 0)
+            again = false;
+            if (now.object() == xs.object()) {
+                // (one thread's list: its __eq__ may have changed it, and what is at the place goes then, as CPython's list.remove does)
+                if (const std::int64_t i = detail::first_equal(now, 0, x); i >= 0)
+                    return xs.erase_at(i);
                 break;
-            // (one thread's list: its __eq__ may have changed it, and what is at the place goes then, as CPython's list.remove does)
-            if (now.object() == xs.object())
-                return xs.erase_at(i);
-            if (xs.erase_same(i, now.slots()[i]))
-                return;
-            // (another thread took it out meanwhile: looked for again)
+            }
+            for (std::int64_t i = 0; !again && detail::hashes_on<T>(); i++) {
+                const std::optional<T> at = now.at_now(i);
+                if (!at)
+                    break;
+                // (an element that is gone meanwhile, by another thread or by an __eq__ of this walk, is not asked: CPython's walk does not see it)
+                if constexpr (!detail::plain_key<T>)
+                    if (!xs.has_same(i, now.slots()[i]))
+                        continue;
+                const detail::KeptItem<T> kept_item(*at);
+                if (!item_eq(*at, x) || !detail::hashes_on<T>())
+                    continue;
+                if (xs.erase_same(i, now.slots()[i]))
+                    return;
+                again = true;   // (another thread took it out: looked for again)
+            }
         }
     } else {
         for (std::int64_t i = 0; i < xs.size().value() && detail::hashes_on<T>(); i++)

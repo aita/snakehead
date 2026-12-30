@@ -173,7 +173,7 @@ JOBS = [
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
                                    # (with analyses_test's program: what CPython stores in fields is in the ranges found)
-                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")]),
+                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")], 2),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 3),

@@ -569,7 +569,8 @@ and by_class st env (type_ : C.expr) (classes : cls list) (does : env -> cls * b
       List.map (fun ((c : cls), b) -> line (C.If (C.Bin ("==", type_, id ("&" ^ cls_cpp c ^ "::descriptor")), b, []))) ways @ env.leave)
 
 and call st env (m : meth) (self : value) args k =
-  if m.mhost <> None || m.mmono <> [] || m.mast.type_params <> [] || not (plain_class m.mcls) || Semantic.Effects.is_recursive_meth m
+  (* (no body: it is written elsewhere, as the __init__ that @dataclass generates. One that does nothing has a Pass) *)
+  if m.mbody = [] || m.mhost <> None || m.mmono <> [] || m.mast.type_params <> [] || not (plain_class m.mcls) || Semantic.Effects.is_recursive_meth m
      || (m.mcls.cmod <> st.mine.mod_name && not (List.mem m.mcls.cmod st.mine.imports)) then raise No;
   inside st env ~self:(Some self) ~counts:(Semantic.Effects.counts_meth m) m.msig m.mbody args k
 
