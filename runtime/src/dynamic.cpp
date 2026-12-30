@@ -7574,8 +7574,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("sum() can't sum strings [use ''.join(seq) instead]"), Any();
         if (is_bytes_like(acc))
             return type_error(std::string("sum() can't sum ") + tp_name(acc) + " [use b''.join(seq) instead]"), Any();
-        FloatSum floats;   // while acc is a float: its value
-        if (acc.kind() == Kind::Float)
+        // As CPython 3.14 adds: ints of 64 bits first; from a float on the compensated sum, while floats and ints come; and what is
+        // neither (a bool as the start, an int past 64 bits, a Fraction), and all that follows it, by its + alone
+        const auto word = [](const Any& a) {
+            std::int64_t v;
+            return a.kind() == Kind::Bool || (a.kind() == Kind::Int && (a.int_value().is_small() || bigint::to_i64(a.int_value().word(), v)));
+        };
+        enum { Ints, Floats, Plain } adds = acc.kind() == Kind::Float ? Floats : acc.kind() == Kind::Int && word(acc) ? Ints : Plain;
+        FloatSum floats;   // while adds is Floats: the value of acc
+        if (adds == Floats)
             floats.high = acc.float_value();
         const bool polls = std::exchange(above_rooted, false);
         // (a list that another thread may change, as it is at one moment: T7)
@@ -7585,22 +7592,26 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         for (Any v; !raised() && next_of(it, v);) {
             if (polls)
                 shadow::safe_point_with(acc, v);
-            if (acc.kind() == Kind::Float) {
+            if (adds == Floats) {
                 if (v.kind() == Kind::Float || is_intlike(v)) {
                     floats.add(float_of(v));   // (of an int no float holds: OverflowError)
                     continue;
                 }
                 acc = Any::of_float(floats.value());
+                adds = Plain;
             }
             acc = eval(Op::Add, "", {acc, v});
             if (raised())
                 return acc;
-            if (acc.kind() == Kind::Float)
-                floats = {acc.float_value(), 0};
+            if (adds == Ints && !(word(v) && word(acc))) {
+                adds = acc.kind() == Kind::Float ? Floats : Plain;
+                if (adds == Floats)
+                    floats = {acc.float_value(), 0};
+            }
         }
         if (raised())
             return Any();
-        return acc.kind() == Kind::Float ? Any::of_float(floats.value()) : acc;
+        return adds == Floats ? Any::of_float(floats.value()) : acc;
     }
     if (is("min") || is("max")) {
         if (!only({"default", "key"}))

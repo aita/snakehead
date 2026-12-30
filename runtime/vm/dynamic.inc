@@ -6729,11 +6729,18 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         if (raised())
             return Word();
-        snakehead::dyn::FloatSum floats;   // while acc is a float: its value
-        if (any_kind(acc) == A_FLOAT)
+        // (as runtime/src/dynamic.cpp's: ints of 64 bits, then floats compensated, then each value by its + alone)
+        const auto word = [](const Word& a) {
+            std::int64_t n;
+            const AnyKind k = any_kind(a);
+            return k == A_BOOL || (k == A_INT && snakehead::bigint::to_i64(any_Int(a).word(), n));
+        };
+        enum { Ints, Floats, Plain } adds = any_kind(acc) == A_FLOAT ? Floats : any_kind(acc) == A_INT && word(acc) ? Ints : Plain;
+        snakehead::dyn::FloatSum floats;   // while adds is Floats: the value of acc
+        if (adds == Floats)
             floats.high = any_float(acc);
         for (Word v; dyn_step(it, &v);) {
-            if (any_kind(acc) == A_FLOAT) {
+            if (adds == Floats) {
                 const AnyKind k = any_kind(v);
                 if (k == A_FLOAT || k == A_INT || k == A_BOOL) {
                     floats.add(k == A_FLOAT ? any_float(v) : dyn_exec(DOp::Float, "", &v, 1).f);
@@ -6742,16 +6749,20 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                     continue;
                 }
                 acc = box_float(floats.value());
+                adds = Plain;
             }
             acc = dyn_binary(DOp::Add, acc, v);
             if (raised())
                 return Word();
-            if (any_kind(acc) == A_FLOAT)
-                floats = {any_float(acc), 0};
+            if (adds == Ints && !(word(v) && word(acc))) {
+                adds = any_kind(acc) == A_FLOAT ? Floats : Plain;
+                if (adds == Floats)
+                    floats = {any_float(acc), 0};
+            }
         }
         if (raised())
             return Word();
-        return any_kind(acc) == A_FLOAT ? box_float(floats.value()) : acc;
+        return adds == Floats ? box_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
         if (!only({"key", "default"}))
