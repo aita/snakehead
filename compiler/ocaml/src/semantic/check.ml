@@ -15113,14 +15113,18 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
       let nothing (st : A.stmt) = match st.s with A.Pass -> true | _ -> false in
       let later = match more with
         | [] -> []
-        | _ when List.for_all nothing (build ~set_flag (earlier @ [ c ]) more) -> []   (* case _: pass *)
         | _ ->
-          let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
-          (match exclusion (earlier @ [ c ]) with
-           | Some n -> match_narrowing := (cond, n) :: !match_narrowing
-           | None -> ());
-          flag_read := true;
-          [ a_if cond (build ~set_flag (earlier @ [ c ]) more) [] l ] in
+          (* (made once: made again to be looked at, it would take twice as long with each case) *)
+          let after = build ~set_flag (earlier @ [ c ]) more in
+          if List.for_all nothing after then []   (* case _: pass *)
+          else begin
+            let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
+            (match exclusion (earlier @ [ c ]) with
+             | Some n -> match_narrowing := (cond, n) :: !match_narrowing
+             | None -> ());
+            flag_read := true;
+            [ a_if cond after [] l ]
+          end in
       nest_steps rest success l @ later
   in
   let chain = build [] compiled in
