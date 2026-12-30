@@ -1035,7 +1035,10 @@ and lblock fx sx (b : stmt list) = match b with
   | ({ s = Assign (v, { e = ListLit []; _ }); _ } as made) :: loop :: _ when walked v loop <> None ->
     let xs = Option.get (walked v loop) in
     let n = v.cname_ in
-    let roomy ty = match lexpr fx sx xs with
+    (* (not a loop over the list itself, which is only being made: `g = []`, `for x in g: g.append(x)`) *)
+    let itself = ref false in
+    iter_expr (fun x -> match x.e with Local w when w == v -> itself := true | _ -> ()) xs;
+    let roomy ty = if !itself then None else match lexpr fx sx xs with
       | [], c -> Some (C.Call (C.Id (ty ^ "::with_room"), [ C.Call (C.Id (if xs.ty = TAny then "snakehead::dyn::room_of" else "snakehead::room_of"), [ c ]) ]))
       | _ -> None in
     let code = List.map (fun (s : C.stmt) -> match s.C.st with

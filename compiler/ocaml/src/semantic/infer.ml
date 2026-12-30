@@ -1470,6 +1470,19 @@ let annotated_source (r : result) (u : unit_in) =
     let i = ref (off l.line l.col) in
     while !i < n && (match src.[!i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' -> true | _ -> false) do incr i done;
     !i in
+  (* a name's hint: after the name, or for one in a tuple of targets (Syntax.Split_empties) on a line before the statement *)
+  let name_hint (l : A.loc) t =
+    let from = off l.line l.col and til = target_end l in
+    let next = ref til in
+    while !next < n && src.[!next] = ' ' do incr next done;
+    let start = starts.(l.line - 1) in
+    let first = String.trim (String.sub src start (from - start)) in
+    if (!next < n && (src.[!next] = ',' || src.[!next] = ')')) || String.ends_with ~suffix:"," first then begin
+      let indent = ref 0 in
+      while src.[start + !indent] = ' ' || src.[start + !indent] = '\t' do incr indent done;
+      insert start (String.sub src start !indent ^ String.sub src from (til - from) ^ ": " ^ t ^ "\n")
+    end
+    else insert til (": " ^ t) in
   List.iter (fun ff ->
       match ff.forms with
       | fm :: _ when ff.fu.py = u.py ->
@@ -1493,9 +1506,9 @@ let annotated_source (r : result) (u : unit_in) =
         while src.[!i] <> '(' do incr i done;
         let close = skip_balanced !i '(' ')' 0 in
         (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
-        List.iter (fun (l, t) -> insert (target_end l) (": " ^ t)) fm.locals
+        List.iter (fun (l, t) -> name_hint l t) fm.locals
       | _ -> ()) r.fns;
-  List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
+  List.iter (fun v -> if v.vu.py = u.py then name_hint v.vloc v.vhint) r.vars;
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in

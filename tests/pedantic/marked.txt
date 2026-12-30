@@ -246,8 +246,8 @@ f((1, 2))
 from collections import defaultdict
 def f() -> None:
     d = defaultdict(list)
-    d["a"].append(1)  #! unchecked-any append
-    print(d["a"][0] + 1)  #! unchecked-any
+    d["a"].append(1)
+    print(d["a"][0] + 1)
     narrow(list, d["a"]).append(2)
 f()
 === spoils
