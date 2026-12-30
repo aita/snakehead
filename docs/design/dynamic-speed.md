@@ -129,6 +129,23 @@ Else the first of these that adds any (`Anys.widen`):
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
 
+**The standard modules with a form of dynamic code's** (`stdlib/_dyn_heapq.py` and the like: `Syntax.Twins`). With every name an
+`Any`, a module has that form of all of them. In a module with exceptions, one error anywhere would give every
+`heapq.heappush` the slow one, so `heapq`, `bisect`, `random`, `math.prod`, `collections` and `re` are typed code's there, as in an ordinary
+module, until something wants the other:
+
+- an error of a statement that names such a function or class, or whose text names such a class: before any name is
+  added to the set (`Anys.std_error`);
+- a statement that passes and gives one of them an `Any`, which typed code would convert, or makes an `Any` of its object or of
+  a list that it gives (`Std_uses`, over the checked program).
+
+What gives no objects of its own (`heapq`, `bisect`, `random`, `math`) is changed at the place that names the function,
+`collections` and `re`, whose objects go from place to place, in the whole program. Both sets only grow, but for the
+places in a load that tries names without their `Any`, which begins with none. The other modules (`functools`, `operator`,
+`itertools`, `statistics`...) are dynamic code's in all of the module as before. Dijkstra's algorithm on 20000 nodes, in a
+program with one function that gives an int or a str: 44 ms before, 9 ms now, as fast as without that function; a log read
+by `re` into a `Counter`: 32 ms and 15.
+
 A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
 tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
 such question is met after that, the program is loaded again with every tuple held as one object.

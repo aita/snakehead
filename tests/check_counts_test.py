@@ -28,14 +28,15 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (loads, the program's statements checked, the standard library's)
 # (The first load of a program with dynamic code is that of an ordinary one, and what it finds is kept only where the program
 # passes it: docs/design/flow-types.md, 9. That is a load more for each of these, and the names that an Any reached are tried once
-# more at the end.)
+# more at the end. dynamic_sort_calls.py has twenty calls of heapq and bisect on lists of several kinds, which are typed code's
+# until an Any comes to them, load after load: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (4, 68, 0),
     "tests/cases/dynamic_paths_files.py": (19, 1145, 235000),
     "tests/cases/dynamic_csv_writer.py": (8, 276, 35005),
-    "tests/cases/dynamic_program_parser.py": (5, 1033, 81017),
+    "tests/cases/dynamic_program_parser.py": (6, 1047, 81017),
     "tests/cases/dynamic_re_lexer.py": (10, 495, 92604),
-    "tests/cases/dynamic_sort_calls.py": (10, 4078, 10325),
+    "tests/cases/dynamic_sort_calls.py": (20, 7883, 23806),
     "tests/cases/dynamic_list_of_tuples.py": (35, 3654, 0),
     "tests/vm/cases/dynamic_range_past_memory.py": (15, 2200, 0),
     "tests/vm/cases/dynamic_cycles.py": (11, 1730, 0),
