@@ -4879,11 +4879,68 @@ bool views(const Any& a, const Any& b)   // keys or items, with one another or a
     return (va && (vb || is_set(b))) || (vb && is_set(a));
 }
 
+// Whether two items are the same (item_equal), where their kinds alone say how to compare them: small ints, floats, strs, None. 1, 0, or -1:
+// another value is one of the two, whose == may be the program's
+inline int same_plain(const Any& a, const Any& b)
+{
+    const Descriptor *const s = a.type(), *const t = b.type();
+    if (s == t) {
+        if (s == &int_type)
+            return two_small(a, b) ? a.int_value().value() == b.int_value().value() : -1;
+        if (s == &StrObject::descriptor)
+            return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view();
+        if (s == &float_type)
+            return detail::same_float(a.float_value(), b.float_value());
+        return s == nullptr || (a.object() != nullptr && a.object_unchecked() == b.object_unchecked()) ? 1 : -1;
+    }
+    const auto known = [](const Descriptor* d) { return d == nullptr || d == &int_type || d == &StrObject::descriptor || d == &float_type || d == &bool_type; };
+    const auto apart = [](const Descriptor* d) { return d == nullptr || d == &StrObject::descriptor; };   // (equal to no value of another of these)
+    return (apart(s) || apart(t)) && known(s) && known(t) ? 0 : -1;
+}
+// The first of l's items from the i-th on that is x, or that same_plain does not tell; the list's length where there is none.
+// (Of a list that another thread may change nothing is looked at: i.)
+std::int64_t first_like(const list<Any>& l, std::int64_t i, const Any& x)
+{
+    const ListObject<Any>* const o = static_cast<const ListObject<Any>*>(l.object());
+    if (detail::shared_now(o))
+        return i;
+    const Any* const p = o->items.begin();
+    const auto n = static_cast<std::int64_t>(o->items.size());
+    if (std::int64_t k; quick_small(x, k)) {
+        for (std::int64_t v; i < n && quick_small(p[i], v) && v != k; ++i)
+            ;
+    } else if (x.type() == &float_type) {
+        const double f = x.float_value();
+        for (; i < n && p[i].type() == &float_type && !detail::same_float(p[i].float_value(), f); ++i)
+            ;
+    } else if (x.type() == &StrObject::descriptor) {
+        const std::string_view text = str_of(x).view();
+        for (; i < n && p[i].type() == &StrObject::descriptor && str_of(p[i]).view() != text; ++i)
+            ;
+    }
+    while (i < n && same_plain(p[i], x) == 0)
+        ++i;
+    return i;
+}
+// The first place from the i-th on where x and y have items that are not the same, or that same_plain does not tell; the shorter
+// one's length where there is none
+std::int64_t first_apart(const list<Any>& x, const list<Any>& y, std::int64_t i)
+{
+    if (detail::shared_now(x.object()) || detail::shared_now(y.object()))
+        return i;
+    const auto &a = x.object()->items, &b = y.object()->items;
+    for (const auto n = static_cast<std::int64_t>(std::min(a.size(), b.size())); i < n && same_plain(a.begin()[i], b.begin()[i]) == 1; ++i)
+        ;
+    return i;
+}
+
 // Two items of containers: the same object, or ==, as CPython compares them; of two floats the same nan too, by its bits
 bool item_equal(const Any& a, const Any& b)
 {
     if (two_small(a, b)) [[likely]]
         return a.int_value().value() == b.int_value().value();
+    if (const int same = same_plain(a, b); same >= 0)
+        return same != 0;
     return (a.object() != nullptr && a.type() == b.type() && identity(a) == identity(b)) || equal(a, b)
            || (a.kind() == Kind::Float && b.kind() == Kind::Float && detail::same_float(a.float_value(), b.float_value()));
 }
@@ -4906,7 +4963,7 @@ bool equal(const Any& a, const Any& b)
         if (x.size() != y.size())
             return false;
         // (an element's __eq__ may change the lengths: read again, as CPython)
-        for (std::int64_t i = 0; i < x.size().value() && i < y.size().value(); i++)
+        for (std::int64_t i = first_apart(x, y, 0); i < x.size().value() && i < y.size().value(); i = first_apart(x, y, i + 1))
             if (!item_equal(x[Int(i)], y[Int(i)]))
                 return false;
         return x.size() == y.size();
@@ -5419,8 +5476,9 @@ bool contains_any(const Any& c, const Any& x)
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
-        for (const Any& v : list_of(c).stable())
-            if (item_equal(v, x) || raised())
+        const list<Any> l = list_of(c).stable();
+        for (std::int64_t i = first_like(l, 0, x); i < l.size().value(); i = first_like(l, i + 1, x))
+            if (item_equal(l[Int(i)], x) || raised())
                 return !raised();
         return false;
     }
@@ -5590,46 +5648,15 @@ struct LargeFrame {
 };
 #endif
 
-// The places of the keys sorted by the keys themselves where all are of one plain type, which get() tells and reads:
-// the comparisons are those of the general sort, without a call for each. false, with nothing changed: another type.
-template <class K, class Get>
-bool sort_plain(const list<Any>& keys, std::vector<std::int64_t>& places, Get get)
-{
-    const std::size_t n = places.size();
-    K first;
-    if (!get(keys[Int(places[0])], first))
-        return false;
-    std::vector<K> of(n);
-    for (std::size_t i = 0; i < n; i++)
-        if (!get(keys[Int(places[i])], of[i]))
-            return false;
-    if constexpr (std::is_same_v<K, std::int64_t>) {
-        // ints of a small range: counted, in their order where they are equal
-        const auto [lo, hi] = std::minmax_element(of.begin(), of.end());
-        const std::int64_t least = *lo;
-        const std::uint64_t range = static_cast<std::uint64_t>(*hi) - static_cast<std::uint64_t>(least);
-        if (n >= 32 && range < n) {
-            std::vector<std::size_t> at(static_cast<std::size_t>(range) + 2);
-            for (const std::int64_t k : of)
-                at[static_cast<std::size_t>(k - least) + 1]++;
-            for (std::size_t i = 1; i < at.size(); i++)
-                at[i] += at[i - 1];
-            const std::vector<std::int64_t> before = places;
-            for (std::size_t i = 0; i < n; i++)
-                places[at[static_cast<std::size_t>(of[i] - least)]++] = before[i];
-            return true;
-        }
-    }
-    detail::listsort(of.data(), places.data(), static_cast<std::ptrdiff_t>(n), [](const K& x, const K& y) { return x < y; });
-    return true;
-}
+// ... of ints, of strs or of floats alone (listsort.hpp)
 bool sort_plain(const list<Any>& keys, std::vector<std::int64_t>& places)
 {
-    return sort_plain<std::int64_t>(keys, places, [](const Any& a, std::int64_t& k) { return is_index(a) && (k = a.int_value().value(), true); })
-        || sort_plain<std::string_view>(keys, places, [](const Any& a, std::string_view& k) {
+    const auto key = [&](std::int64_t i) { return keys[Int(i)]; };
+    return detail::sort_plain<std::int64_t>(places, key, [](const Any& a, std::int64_t& k) { return is_index(a) && (k = a.int_value().value(), true); })
+        || detail::sort_plain<std::string_view>(places, key, [](const Any& a, std::string_view& k) {
                return a.type() == &StrObject::descriptor && (k = str_of(a).view(), true);
            })
-        || sort_plain<double>(keys, places, [](const Any& a, double& k) { return a.type() == &float_type && (k = a.float_value(), true); });
+        || detail::sort_plain<double>(places, key, [](const Any& a, double& k) { return a.type() == &float_type && (k = a.float_value(), true); });
 }
 
 // l sorted in place by <: CPython's sort (listsort.hpp), so its comparisons in its order, and its result where < is no
@@ -5975,11 +6002,15 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
         if (raised())
             return Any();
         for (const Any& given : items) {
+            if (given.type() == &StrObject::descriptor) [[likely]] {
+                parts.append(str_of(given));
+                continue;
+            }
             const Any v = indexed(given);
             if (raised())
                 return Any();
             if (v.kind() != Kind::Str)
-                return type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + tp_name(v) + " found"), Any();
+                return type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + tp_name(given) + " found"), Any();
             parts.append(str_of(v));
         }
         return of_str(text.join(parts));
@@ -6021,10 +6052,9 @@ Any index_of_value(const Any& self, const Any* args, std::size_t n)
     std::int64_t i = lo.given ? lo.value : 0;
     if (i < 0)
         i = std::max<std::int64_t>(i + l.size().value(), 0);
-    for (; i < l.size().value(); i++) {   // (its size read each time: an __eq__ may change it)
-        const std::int64_t end = !hi.given ? INT64_MAX : hi.value < 0 ? hi.value + l.size().value() : hi.value;
-        if (i >= end)
-            break;
+    const std::int64_t end = !hi.given ? INT64_MAX : hi.value < 0 ? hi.value + l.size().value() : hi.value;
+    // (its size read each time: an __eq__ may change it)
+    for (i = first_like(l, i, args[0]); i < l.size().value() && i < end; i = first_like(l, i + 1, args[0])) {
         const bool same = item_equal(l[Int(i)], args[0]);
         if (raised())
             return Any();
@@ -6122,6 +6152,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         const bool shared = detail::shared_for_read(l.object());   // (all of it at one moment, T7)
         const list<Any> walked = shared ? l.copy() : l;
         for (std::int64_t i = 0; i < walked.size().value(); i++) {
+            if (i = first_like(walked, i, args[0]); i >= walked.size().value())
+                break;
             const Any x = walked[Int(i)];
             if (const bool found = item_equal(x, args[0]); raised()) {
                 return Any();
@@ -6848,7 +6880,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
     if (is_tuple(self) && name == "count") {
         std::int64_t count = 0;
         const list<Any> items = list_of(self);
-        for (std::int64_t i = 0; i < items.size().value(); i++)
+        for (std::int64_t i = first_like(items, 0, args[0]); i < items.size().value(); i = first_like(items, i + 1, args[0]))
             if (const bool found = item_equal(items[Int(i)], args[0]); raised())
                 return Any();
             else if (found)
@@ -7084,7 +7116,30 @@ struct Named {
 
 bool items_here(const Any& a);
 const ListObject<Any>* items_in(const Any& a);
-// The least (or the greatest) of a set, a list or a tuple of small ints alone; false: it has another value, or none
+// The least (or the greatest) of a list or a tuple of floats alone, or of strs alone, which a loop by < finds: the first of those that are
+// equal; false: it has another value, or none
+template <class K, class Get>
+bool least_of(const Any& of, bool least, Any& out, Get get)
+{
+    const auto& items = items_in(of)->items;
+    const Any* p = items.begin();
+    const Any* const end = p + items.size();
+    K best, k;
+    if (p == end || !get(*p, best))
+        return false;
+    const Any* at = p;
+    while (++p != end) {
+        if (!get(*p, k)) [[unlikely]]
+            return false;
+        if (least ? k < best : k > best) {
+            best = k;
+            at = p;
+        }
+    }
+    out = *at;
+    return true;
+}
+// ... or of a set too, of small ints alone
 bool least_int(const Any& of, bool least, Any& out)
 {
     bool any = false, ints = true;
@@ -7112,6 +7167,9 @@ bool least_int(const Any& of, bool least, Any& out)
         for (const Any& v : items_in(of)->items)
             if (!take(v))
                 break;
+        if (!any)
+            return least_of<double>(of, least, out, [](const Any& a, double& k) { return quick_float(a, k); })
+                || least_of<std::string_view>(of, least, out, [](const Any& a, std::string_view& k) { return a.type() == &StrObject::descriptor && (k = str_of(a).view(), true); });
     } else {
         return false;
     }
@@ -7121,6 +7179,12 @@ bool least_int(const Any& of, bool least, Any& out)
     return true;
 }
 
+// an int or a bool that a word of 64 bits holds
+bool fits_word(const Any& a)
+{
+    const Int i = int_val(a);
+    return i >= Int(INT64_MIN) && i <= Int(INT64_MAX);
+}
 // The sum of a list or a tuple whose items are small ints alone, or floats alone; false: it has another value, or none, or the sum
 // is no small int (nothing was done: the way that asks each value adds them again)
 bool sum_plain(const ListObject<Any>* of, const Any& start, Any& out)
@@ -7603,8 +7667,9 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("sum() can't sum strings [use ''.join(seq) instead]"), Any();
         if (is_bytes_like(acc))
             return type_error(std::string("sum() can't sum ") + tp_name(acc) + " [use b''.join(seq) instead]"), Any();
-        FloatSum floats;   // while acc is a float: its value
-        if (acc.kind() == Kind::Float)
+        SumStage stage = acc.type() == &int_type && fits_word(acc) ? SumStage::Ints : acc.type() == &float_type ? SumStage::Floats : SumStage::Others;
+        FloatSum floats;   // at Floats: the sum
+        if (stage == SumStage::Floats)
             floats.high = acc.float_value();
         if (Any r; items_here(x[0]) && sum_plain(items_in(x[0]), acc, r))
             return r;
@@ -7616,9 +7681,16 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         for (Any v; !raised() && next_of(it, v);) {
             if (polls)
                 shadow::safe_point_with(acc, v);
-            if (acc.kind() == Kind::Float) {
-                if (v.kind() == Kind::Float || is_intlike(v)) {
-                    floats.add(float_of(v));   // (of an int no float holds: OverflowError)
+            if (stage == SumStage::Floats) {
+                if (v.type() == &float_type) {
+                    floats.add(v.float_value());
+                    continue;
+                }
+                Any whole = v;
+                if (!is_intlike(v) && !enum_prim(v, false, whole))
+                    whole = v;
+                if (is_intlike(whole)) {
+                    floats.add(float_of(whole));   // (of an int no float holds: OverflowError)
                     continue;
                 }
                 acc = Any::of_float(floats.value());
@@ -7626,12 +7698,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             acc = eval(Op::Add, "", {acc, v});
             if (raised())
                 return acc;
-            if (acc.kind() == Kind::Float)
+            if (stage == SumStage::Ints && is_intlike(v) && fits_word(v) && fits_word(acc))
+                continue;
+            stage = stage == SumStage::Ints && acc.type() == &float_type ? SumStage::Floats : SumStage::Others;
+            if (stage == SumStage::Floats)
                 floats = {acc.float_value(), 0};
         }
         if (raised())
             return Any();
-        return acc.kind() == Kind::Float ? Any::of_float(floats.value()) : acc;
+        return stage == SumStage::Floats ? Any::of_float(floats.value()) : acc;
     }
     if (is("min") || is("max")) {
         if (!only({"default", "key"}))

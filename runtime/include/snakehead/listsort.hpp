@@ -20,6 +20,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <iterator>
 #include <type_traits>
 #include <utility>
@@ -638,6 +639,40 @@ template <class K, class V, class Less>
 void listsort(K* keys, V* values, std::ptrdiff_t n, Less less)
 {
     ListSort<K, V, Less>::sort(keys, values, n, less);
+}
+
+// The places of the keys, key(place) each, sorted by the keys themselves where all are of one plain type, which get() tells and reads:
+// the comparisons are those of the general sort, without a call for each. false, with nothing changed: another type.
+template <class K, class Key, class Get>
+bool sort_plain(std::vector<std::int64_t>& places, Key key, Get get)
+{
+    const std::size_t n = places.size();
+    K first;
+    if (!get(key(places[0]), first))
+        return false;
+    std::vector<K> of(n);
+    for (std::size_t i = 0; i < n; i++)
+        if (!get(key(places[i]), of[i]))
+            return false;
+    if constexpr (std::is_same_v<K, std::int64_t>) {
+        // ints of a small range: counted, in their order where they are equal
+        const auto [lo, hi] = std::minmax_element(of.begin(), of.end());
+        const std::int64_t least = *lo;
+        const std::uint64_t range = static_cast<std::uint64_t>(*hi) - static_cast<std::uint64_t>(least);
+        if (n >= 32 && range < n) {
+            std::vector<std::size_t> at(static_cast<std::size_t>(range) + 2);
+            for (const std::int64_t k : of)
+                at[static_cast<std::size_t>(k - least) + 1]++;
+            for (std::size_t i = 1; i < at.size(); i++)
+                at[i] += at[i - 1];
+            const std::vector<std::int64_t> before = places;
+            for (std::size_t i = 0; i < n; i++)
+                places[at[static_cast<std::size_t>(of[i] - least)]++] = before[i];
+            return true;
+        }
+    }
+    listsort(of.data(), places.data(), static_cast<std::ptrdiff_t>(n), [](const K& x, const K& y) { return x < y; });
+    return true;
 }
 
 }  // namespace detail
