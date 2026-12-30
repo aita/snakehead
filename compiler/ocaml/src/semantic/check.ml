@@ -10416,9 +10416,45 @@ and generic_call fs loc (fn : func) (args : A.expr list) kws =
     let less = { A.arg = Some "less"; value = order_lambda loc A.Lt; kloc = loc } in
     generic_call fs loc by args (kws @ [ less ])
   | None ->
+  match mixed_variant fs fn args kws with
+  | Some (g, args) -> generic_call fs loc g args []
+  | None ->
   let args, kws = std_counted_args loc fn args kws in
   let tys, xs, order, ret = infer_generic fs ~home:fn.fmod loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
   mk (Call (Generic (fn, tys), xs, order)) ret loc
+
+(* itertools.product() and zip_longest() of iterables whose items are of several types, and groupby() whose key gives another
+   type than theirs: the function of stdlib/itertools.py for that, and its arguments (typeshed's overloads) *)
+and mixed_variant fs (fn : func) (args : A.expr list) kws : (func * A.expr list) option =
+  let find suffix = match Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g ("_snk_" ^ fn.name ^ "_mixed" ^ suffix)) with
+    | Some (GFunc g) -> Some g
+    | _ -> None in
+  let typed f = match Anys.tried f with t -> Some t | exception Syntax.Diag.Error _ -> None in
+  (* (of a type this can tell: any other iterable is left to the function itself) *)
+  let item (a : A.expr) = match a.desc with
+    | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> Some TInt
+    | A.Starred _ | A.GeneratorExp _ -> None
+    | _ -> Option.bind (typed (fun () -> (as_bound (check_expr fs a)).ty)) (function
+        | TList t | TTupleOf t | TSet t | TFrozenSet t | TDict (t, _) | TIter t | TGen (t, _, _) -> Some t
+        | TTuple (t :: ts) when List.for_all (equal_ty t) ts -> Some t
+        | TStr -> Some TStr
+        | _ -> None) in
+  if not (fn.fmod = "itertools" && !cur_mod <> "itertools" && Stdmods.is_std_module "itertools") || dynamic_now () then None
+  else match fn.name, args, kws with
+    | ("product" | "zip_longest"), _ :: _ :: _, [] when List.length args <= 4 -> (
+      let items = List.map item args in
+      match items with
+      | Some t :: _ when List.for_all Option.is_some items && List.exists (fun u -> not (equal_ty t (Option.get u))) items ->
+        Option.map (fun g -> (g, args)) (find (if fn.name = "product" then "_" ^ string_of_int (List.length args) else ""))
+      | _ -> None)
+    | "groupby", [ xs; key ], [] | "groupby", [ xs ], [ { arg = Some "key"; value = key; _ } ] -> (
+      match item xs with
+      | Some t when key.desc <> A.Constant A.None_ && not (Implicit.mentions_placeholder t) -> (
+        match typed (fun () -> callable_wanted fs ~expected:(TFunc ([ t ], TVar "K'")) (check_expr fs ~expected:(TFunc ([ t ], TVar "K'")) key)) with
+        | Some { ty = TFunc ([ _ ], r); _ } when not (equal_ty r t || has_type_var r || Implicit.mentions_placeholder r) -> Option.map (fun g -> (g, [ xs; key ])) (find "")
+        | _ -> None)
+      | _ -> None)
+    | _ -> None
 
 (* The standard functions whose optional arguments `*args` counts (functools.reduce:,
    itertools.islice:; no value of the argument type can stand for "not given"). typeshed
