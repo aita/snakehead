@@ -28,8 +28,7 @@ import snakehead;
 namespace snk::_dyn_heapq {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::IndexError, py::Int, py::RuntimeError, py::TypeError,
-        py::list, py::str;
+using py::Any, py::BaseException, py::IndexError, py::Int, py::RuntimeError, py::TypeError, py::str;
 
 // L12: def _no_list(what, x):
 SNK_SMALL Any _no_list(Any what, Any x)
@@ -60,8 +59,9 @@ namespace snk::_dyn_heapq {
 void heappush(Any heap, Any item)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), heap, item, (Any) _no_list_1, (Any) startpos, (list<Any>) tmp_4);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
+            SNK_ROOTS_IN(py::ctx(), heap, item, (Any) _no_list_1, (Any) startpos, (Int) tmp_3);
     if (!py::any_is_list(heap)) {
         // L19: raise _no_list("heappush() argument 1", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappush() argument 1")), heap);
@@ -71,13 +71,12 @@ void heappush(Any heap, Any item)
         BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(19);
         SNK_RAISE(tmp_2, 19);
     }
-    // L20: heap.append(item)
-    list<Any> tmp_3 = py::unbox_list(heap, nullptr);  SNK_CHECK(20);
-    tmp_3.append(item);  SNK_DROP(item); SNK_CHECK(20);
+    py::dyn::callmethod(site_append_1, heap, {item});  SNK_DROP(item); SNK_CHECK(20);
     // L21: _siftdown(heap, 0, len(heap)-1)
     Any startpos = py::box(Int(0));  SNK_KEEP(startpos);
-    list<Any> tmp_4 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(21);
-    _dyn_heapq::_siftdown(heap, startpos, py::box(Int(py::len(tmp_4).value() - 1)));  SNK_CHECK(21);
+    Int tmp_3 = py::dyn::len(heap);  SNK_KEEP(tmp_3); SNK_CHECK(21);
+    Any pos = py::box(tmp_3 - 1);
+    _dyn_heapq::_siftdown(heap, startpos, pos);  SNK_CHECK(21);
 }
 
 // L24: def heappop(heap, /):
@@ -85,10 +84,10 @@ Any heappop(Any heap)
 {
     SNK_LIB_FRAME(Any);
 
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     Any lastelt = py::dyn::unbound();
     Any returnitem = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), heap, lastelt, returnitem, (Any) _no_list_1, (list<Any>) tmp_3,
-                    (list<Any>) tmp_4, (list<Any>) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), heap, lastelt, returnitem, (Any) _no_list_1);
     if (!py::any_is_list(heap)) {
         // L27: raise _no_list("heappop() argument", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappop() argument")), heap);
@@ -100,30 +99,21 @@ Any heappop(Any heap)
     }
     // L28: if not heap:
     //          raise IndexError("index out of range")
-    list<Any> tmp_3 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(28);
-    if (py::len(tmp_3) == 0) {
+    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(28);
+    if (!tmp_3) {
         // L29: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 29);
     }
-            SNK_DROP(tmp_3);
-    // L30: lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-    list<Any> tmp_4 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(30);
-    lastelt = tmp_4.pop();  SNK_KEEP(lastelt); SNK_DROP(tmp_4); SNK_CHECK(30);
+    lastelt = py::dyn::callmethod(site_pop_1, heap, {});  SNK_KEEP(lastelt); SNK_CHECK(30);
     // L31: if heap:
     //          returnitem = heap[0]
     //          heap[0] = lastelt
     //          _siftup(heap, 0)
     //          return returnitem
-    list<Any> tmp_5 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(31);
-    if (py::len(tmp_5) != 0) {
-        // L32: returnitem = heap[0]
-        list<Any> tmp_6 = py::unbox_list(heap, nullptr);  SNK_CHECK(32);
-        Any item_1{};
-        SNK_REQUIRE(tmp_6.item(0, item_1), 32);
-        returnitem = item_1;  SNK_KEEP(returnitem);
-        // L33: heap[0] = lastelt
-        list<Any> tmp_7 = py::unbox_list(heap, nullptr);  SNK_CHECK(33);
-        SNK_REQUIRE(tmp_7.put(0, lastelt), 33);  SNK_CHECK(31);
+    bool tmp_4 = py::dyn::truth(heap);  SNK_CHECK(31);
+    if (tmp_4) {
+        returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(32);
+        py::dyn::setitem(heap, py::box(Int(0)), lastelt);  SNK_CHECK(33);
         _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(34);
         return returnitem;
     }
