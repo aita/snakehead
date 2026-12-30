@@ -312,7 +312,21 @@ let script_recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key f)
 let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
 
-let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
+(* [a], and what [b] has beside it. (Most calls join two long sets of about one order, a program's of many exceptions:
+   each class is looked for first where the one before it was found.) *)
+let union a b =
+  if a == b then a else
+    let rec after c = function [] -> None | x :: rest -> if x == c then Some rest else after c rest in
+    let rec more at found = function
+      | [] -> found
+      | c :: rest ->
+        match at with
+        | x :: next when x == c -> more next found rest
+        | _ ->
+          match after c a with
+          | Some next -> more next found rest
+          | None -> more at (if List.memq c found then found else c :: found) rest in
+    match more a [] b with [] -> a | found -> a @ List.rev found
 
 (* What the runtime runs of the program's code: classes_in, runtime_dunder, default_runs *)
 include Runtime_calls

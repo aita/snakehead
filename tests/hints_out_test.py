@@ -35,6 +35,7 @@ FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
+    "corpus/own_private_names_threads": "a method without hints that only the library calls (Queue._put) is left out (a warning, never-called)",
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
@@ -98,7 +99,7 @@ REFUSED: dict[str, str] = {
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below",
         "cases/special_methods_generic",
-        "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
+        "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
@@ -107,7 +108,7 @@ REFUSED: dict[str, str] = {
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
         "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
-        "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
+        "cases/genexp_stop_consumer", "cases/hidden_names",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
