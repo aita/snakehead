@@ -353,13 +353,6 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
         to_vm(b);
         helped(pc, &h_more, static_cast<int>(a), next);
         return true;
-    case TRUTH: {
-        const TypeTag t = im->types[w].tag;
-        if (t != T_INT && t != T_BOOL)
-            return false;
-        set(a, compare(NE, get(b, T::I), ki(0, T::I)));
-        return true;
-    }
     case CALLV: {
         if (!a_class()) {
             lost = true;

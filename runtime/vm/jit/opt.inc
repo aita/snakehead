@@ -1257,6 +1257,13 @@ struct Unit {
         case LEF: return fcmp(LE);
         case GTF: return fcmp(GT);
         case GEF: return fcmp(GE);
+        case TRUTH: {
+            const TypeTag t = im->types[w].tag;
+            if (t != T_INT && t != T_BOOL)
+                return false;
+            set(a, compare(NE, get(b, T::I), ki(0, T::I)));
+            return true;
+        }
         case NOT: {
             const int v = reg(b);
             if (v >= 0 && in_xmm(val(v).ty))
