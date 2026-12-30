@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**What the trial of [mir-vm.md](mir-vm.md) does to whole programs**, 2026-12-30, on the branch `claude/05-mir-vm`. The owner: 「mir jitのベンチマーク取って」.
+**What the trial of [mir-vm.md](mir-vm.md) does to whole programs**, 2026-12-30, on the branch `claude/05-mir-vm`; **section 4 has the state after it took objects and calls.** The owner: 「mir jitのベンチマーク取って」.
 
 - **On loops of numbers it is 1.6 times as fast as today's JIT, at most 4.8.** On public programs it does nothing on the whole: 0.92 to 1.07 times by set, which is noise.
 - **It takes few of their loops**: 17 of 181 that were hot, and gives most of these 17 up again. Where it takes the loop that matters, `Mandelbrot` and `Sieve`, it gains 1.3 to 1.8.
@@ -117,3 +117,69 @@ Of the 181 loops that were hot in these 32 images, so many have in them an instr
 | `CALLF`, `CALLV` | 15, 12 |
 
 **Proposed next**: reads of fields with `None` and `is`, which need no word with the collector; then `LGET`; then calls. Calls are in 72 loops, and most of those have fields too, so fields alone will not be enough for whole programs.
+
+## 4. With objects, stores, `Any`s and calls (2026-12-30, later)
+
+The same measurement (`mir.py`, three runs) of the branch `claude/05-mir-objects`, with what section 3 asks for ([mir-vm.md](mir-vm.md), section 6; [mir-calls.md](mir-calls.md)). "It was" is section 2's.
+
+- **134 loops of the public programs are in use at the end, where 17 were**; 110 are refused, and 18 codes were given up on the way.
+- **Whole programs gain little yet**: 1.10 without hints and 1.13 with them (geometric means of the fastest iteration; 1.06 both before), pyperformance 1.00 (0.93). What gains is `Mandelbrot`, `NBody`, `Bounce`, `Sieve`, `chaos`: 1.2 to 2.2.
+- **That a loop is taken does not make it fast.** `CD` and `Havlak` have dozens in use and stay as they were. I take two reasons for it, neither measured: most time is in functions that a loop calls and that are not taken, and the code for objects loads every field and length anew.
+- **The noise is what it was.** `Permute` with hints has no loop in use and shows 0.81; run again by turns, with MIR's JIT and without, it is the same.
+- **Loops that are mostly the VM's own work lose a little** (`words`: strs and a dict).
+
+| | JIT | **MIR** | PyPy | JIT / MIR | it was |
+|---|---:|---:|---:|---:|---:|
+| fib | 13.5 | **12.0** | 69.4 | 1.12 | 1.13 |
+| float_loop | 47.8 | **20.9** | 14.4 | 2.29 | 1.91 |
+| int_loop | 17.2 | **6.6** | 8.0 | 2.61 | 1.84 |
+| sieve | 64.7 | **40.9** | 142.3 | 1.58 | 1.37 |
+| matmul | 111.0 | **83.1** | 89.8 | 1.34 | 1.19 |
+| words | 36.6 | **43.0** | 61.8 | 0.85 | 1.15 |
+| objects | 33.2 | **20.4** | 4.8 | 1.63 | 1.08 |
+| poly_int | 110.1 | **18.2** | 7.4 | 6.05 | * |
+| poly_float | 114.9 | **10.1** | 57.4 | 11.38 | * |
+| collatz | 281.9 | **26.8** | 29.3 | 10.52 | * |
+| total_mixed | 25.2 | **31.1** | 9.8 | 0.81 | * |
+| total_int | 21.3 | **27.1** | 45.7 | 0.79 | * |
+| mandel | 70.7 | **73.9** | 14.1 | 0.96 | * |
+| turns | 76.2 | **9.0** | 19.4 | 8.47 | * |
+
+\* `anys.py` cannot be compared with section 2. The compiler now makes one function for ints and floats, with a union as the parameter's type, where it made one for each; today's JIT is 2 to 6 times as slow on it (`poly_int` 110 ms, it was 23; `collatz` 282, it was 48), and MIR's about as fast as it was. That is the compiler's change and not this branch's: the VM of the branch before shows the same.
+
+| | JIT | **MIR** | JIT / MIR | it was | all: JIT / MIR | it was | loops in use, not |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Richards, without hints | 254.0 | **267.0** | 0.95 | 1.01 | 0.99 | 0.98 | 0, 2 |
+| DeltaBlue, without hints | 59.7 | **71.7** | 0.83 | 1.07 | 0.87 | 1.02 | 7, 12 |
+| Json, without hints | 127.8 | **121.0** | 1.06 | 1.03 | 1.14 | 1.03 | 5, 5 |
+| CD, without hints | 151.1 | **153.8** | 0.98 | 1.02 | 0.97 | 1.02 | 6, 8 |
+| Havlak, without hints | 850.1 | **899.0** | 0.95 | 1.00 | 1.01 | 0.97 | 9, 11 |
+| Bounce, without hints | 194.4 | **148.5** | 1.31 | 0.77 | 1.24 | 0.81 | 3, 1 |
+| List, without hints | 24.2 | **18.2** | 1.33 | 0.85 | 1.24 | 0.97 | 1, 1 |
+| Permute, without hints | 41.4 | **39.7** | 1.04 | 1.00 | 0.95 | 1.14 | 1, 2 |
+| Queens, without hints | 54.2 | **67.9** | 0.80 | 1.02 | 0.86 | 0.93 | 1, 2 |
+| Sieve, without hints | 58.6 | **45.7** | 1.28 | 1.61 | 1.23 | 1.37 | 2, 1 |
+| Storage, without hints | 74.8 | **91.1** | 0.82 | 1.21 | 0.96 | 1.05 | 0, 2 |
+| Towers, without hints | 29.9 | **27.2** | 1.10 | 0.96 | 0.98 | 0.96 | 1, 2 |
+| Mandelbrot, without hints | 61.4 | **34.0** | 1.81 | 1.70 | 1.70 | 1.67 | 3, 0 |
+| NBody, without hints | 57.6 | **36.1** | 1.60 | 0.90 | 1.39 | 0.92 | 3, 1 |
+| Richards, with hints | 167.3 | **144.0** | 1.16 | 0.97 | 1.10 | 1.07 | 1, 1 |
+| CD, with hints | 81.8 | **76.5** | 1.07 | 0.95 | 0.94 | 0.97 | 26, 11 |
+| Havlak, with hints | 776.8 | **764.2** | 1.02 | 1.04 | 1.01 | 1.00 | 30, 13 |
+| Bounce, with hints | 194.4 | **154.9** | 1.26 | 1.08 | 1.22 | 1.06 | 3, 1 |
+| List, with hints | 19.1 | **22.8** | 0.84 | 1.12 | 0.95 | 1.08 | 1, 1 |
+| Permute, with hints | 33.2 | **41.0** | 0.81 | 0.98 | 0.85 | 1.00 | 0, 2 |
+| Queens, with hints | 56.7 | **48.3** | 1.17 | 0.83 | 1.16 | 0.84 | 0, 1 |
+| Sieve, with hints | 58.4 | **45.5** | 1.28 | 1.32 | 1.22 | 1.30 | 2, 1 |
+| Storage, with hints | 87.9 | **86.9** | 1.01 | 0.97 | 1.08 | 0.94 | 1, 1 |
+| Towers, with hints | 22.4 | **27.4** | 0.82 | 0.94 | 0.98 | 0.96 | 1, 1 |
+| Mandelbrot, with hints | 74.0 | **33.3** | 2.22 | 1.76 | 2.19 | 1.68 | 3, 0 |
+| NBody, with hints | 52.5 | **36.0** | 1.46 | 1.00 | 1.53 | 1.11 | 3, 1 |
+| richards, pyperformance | 3.4 | **3.4** | 1.01 | 0.82 | 0.97 | 0.89 | 1, 1 |
+| nqueens, pyperformance | 33.4 | **41.1** | 0.81 | 1.03 | 0.85 | 1.01 | 0, 5 |
+| fannkuch, pyperformance | 136.8 | **148.9** | 0.92 | 1.01 | 0.95 | 1.10 | 1, 3 |
+| nbody, pyperformance | 9.6 | **8.0** | 1.20 | 0.93 | 1.14 | 0.89 | 3, 0 |
+| chaos, pyperformance | 10.7 | **7.9** | 1.34 | 1.00 | 1.31 | 0.89 | 10, 3 |
+| deltablue, pyperformance | 0.7 | **0.8** | 0.84 | 0.80 | 0.70 | 0.77 | 6, 14 |
+
+**What stops the loops now**, by the reason that the compiler gives (two shorter runs; a loop can have several): a call of a function that cannot go in 49, of a method that several classes have 19, of a function value or a generator 6, an attribute or another operation of an `Any` 12, an `Any` as a class or another type 17. Among the functions that cannot go in most are recursive or long.

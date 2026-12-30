@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a design, being tried** on the branch `claude/05-mir-objects`. It follows [mir-vm.md](mir-vm.md), whose units leave before a call.
+**Status: built as a trial**, off by default, on the branch `claude/05-mir-objects`. It follows [mir-vm.md](mir-vm.md), whose units left before a call. The figures are in [mir-bench.md](mir-bench.md), section 4.
 
 ## 1. What is called
 
@@ -62,5 +62,5 @@ These are stores in the cold part. **On entry a unit asks once whether so many f
 
 ## 6. Open (**[Proposed]**)
 
-1. **Making objects** (`NEW`, `NEWLIST`) is in half of what stays outside. It needs a call of the VM from a unit, with the registers written, as the collector may run.
+1. **Units that are functions.** Of the calls that still stop a loop most lead to long or recursive functions (`place_queen`, `advance`, `run_task`). Their time is in themselves, and a unit begins at a loop's head today. This is a larger step than the ones before.
 2. **Several classes**: the record of what was met (mir-vm.md) could hold which function was called.

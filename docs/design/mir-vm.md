@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: an experiment, off by default.** The VM as it is built today does not hold it. It puts together what the other trials made: the translation with guards ([mir-step4.md](mir-step4.md), [mir-any.md](mir-any.md)), machine code ([mir-x64.md](mir-x64.md)) and the short way ([mir-fast.md](mir-fast.md)).
 
 - **It runs, and the loops it takes are 1.5 to 4.8 times as fast** as with today's JIT alone.
-- **It takes loops on numbers and reads of typed lists.** Of 14 benchmark parts 6 have none of their time there and stay as they were.
+- **It takes loops on numbers, objects, lists, strs and dicts, with the short functions they call** (since 2026-12-30, section 6; the figures of sections 2 and 3 are from before: numbers and reads of typed lists). What it does not take: a call of a long or a recursive function, or of one that cannot be told.
 - **Right on 1,800 random programs and 1,709 of the repository's**, after the errors of mine that these tests found.
 - **It is large**: 2.8 MB more in the VM. Nothing was done about that.
 
@@ -21,8 +21,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 - **A unit is one loop**, those within it included (`snkpy/unit.py`). It is the guarded form of the translation. In place of a call of the general form, leaving writes registers and gives a pc. Nothing in MIR or its passes changed for that: these are stores and a `return`.
 - **It leaves** where a guard fails, where the loop ends, before an instruction it has no code for, and at a loop's head if the VM wants a safe point.
-- **It calls nothing and makes no object.** So it needs no word with the collector, and no exception can start in it.
-- **What an `Any` is taken to be** is what the register holds when the loop is compiled. That stands in for the record of types, which is not built. An `Any` from a list has nothing of the kind, so such an instruction ends the unit.
+- **It runs no code of the program but what was put into it**, so the collector takes no step while it runs. (At first it called nothing at all; section 6.)
+- **What an `Any` is taken to be** is what the register holds when the loop is compiled. That stands in for the record of types, which is not built. An `Any` from a list, a field or a global is recorded as the code runs (section 6).
 - **After 200 failed guards, or as many instructions that it has no code for, the code is dropped**, and the loop is compiled again for what it holds then, three times at most.
 - The compiler and a runtime of its own are one object in the VM that shows two functions, as in step 0 (`backend/vm/build.py`).
 
@@ -95,12 +95,30 @@ Not tested: the stress collector, AddressSanitizer, the VM in a compiled program
 
 ## 5. Not done
 
-Stores of ints and objects in lists (they need the collector's barrier), fields, strs, dicts, calls. More than 62 registers in a function. arm64. The thread. The program's first image is read whole; a loaded module's as well.
+Calls of long, recursive and several functions, function values, generators; attributes and methods of `Any`s; dicts whose keys are objects. More than 62 registers in a function. arm64. The thread. The program's first image is read whole; a loaded module's as well.
+
+## 6. Objects, `Any`s and calls (2026-12-30)
+
+On the branch `claude/05-mir-objects`. Calls have a page of their own: [mir-calls.md](mir-calls.md).
+
+- **Fields**: where an object's fields start is a number that the VM gives with the request, or it says that this depends (a host's class), and then no field is taken. An exception's fields are left. A field that its class records the writes of (dynamic code's) is asked for its bit first.
+- **`None`** is known as such and has no value; it is the word 0 where the code is left. **`is`** compares words. Two things of which nothing is known may both be types, which the VM compares in another way: the code is left there.
+- **Stores** need the collector's barrier only while it marks. It starts to mark at a safe point alone, and the code has none within: at a loop's head it leaves for one. So a loop that stores references asks once, when it is entered, and is not entered while the collector marks.
+- **What an `Any` is** that was just read is not known when the loop is compiled first. That code stores each such word at a place of the loop's, one for each instruction. Where one is wanted as a number it is left, and compiled again at once with what was found, eight times at most. The compiler gets words and never follows one.
+- **The VM does the rest that runs no code of the program**: new objects, lists, tuples, the operations on strs, dicts with ints or strs as keys, and the natives whose effects are known (`natives.sig`). The code writes what the instruction reads to the VM's registers, calls one function (`mir_do`), and reads the result. An allocation never collects by itself, so nothing else has to be written.
+- **When it is given up**: after 200 failures as before, but at once where the last way out was before an instruction it does not have, as another code would be no better. If it was entered with other types than it was made for, it is compiled for these at once, 8 times at most.
+
+**What the tests found** (all mended):
+
+1. Today's JIT keeps a value in the processor's registers under the name of any VM register that a `MOV` gave it, one that nothing reads later too. So such a one has to be written where the code is left (`find_twins`).
+2. A counter that is no declared variable was lost where a handler joins the code: the types there are now those before each instruction that the handler covers.
+3. An op that had stored was followed by a forced failure, and was done twice: what stores comes after every guard of an instruction.
+4. "The blocks that lead back to the head" were also those of a loop around it, so that an inner loop was given up for what the outer one has.
 
 How to try it:
 
 ```
 python backend/vm/build.py --snakehead EXE -o DIR
-SNAKEHEAD_VM_MIR=1000,stats,why DIR/shvm prog.shbc     # more in runtime/vm/jit/mir.inc
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE random --seeds 100 --lists
+SNAKEHEAD_VM_MIR=1000,stats,why DIR/shvm prog.shbc     # `only=PC`: the loops there alone; more in runtime/vm/jit/mir.inc
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE random --seeds 100 --lists     # or --dynamic, --objects, --calls
 ```

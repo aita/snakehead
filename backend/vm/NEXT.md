@@ -1,36 +1,42 @@
 # MIR's JIT: where it stands, for whoever goes on
 
-2026-12-30, branch `claude/05-mir-vm`. The pages to read first: `docs/design/mir-vm.md` (what is built), `mir-bench.md` (what it gives and what loops
-want), `mir-fast.md` (the numbers' form), `mir-thread.md` (the thread, decided to come with the optimiser, not built).
+2026-12-30, branch `claude/05-mir-objects` (from `claude/05-mir-vm`). The pages to read first: `docs/design/mir-vm.md` (what is built; section 6 is the newest),
+`mir-calls.md` (calls), `mir-bench.md` (what it gives and what loops want; section 4), `mir-fast.md` (the numbers' form), `mir-thread.md` (the thread, decided
+to come with the optimiser, not built).
 
-**Next**: take more loops. By the count in `mir-bench.md`, 3: `GETF` with `LOADNIL` and `IS`; `LGET` and typed stores; then `CALL`.
+**Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
+dicts, natives). **Next**, by what stops loops now:
 
-- **Where**: `snkpy/unit.py` (`ALLOWED`, `step`, `one`, `write`); the operations themselves are in `front.py: one` and their bodies in `ops.py`. No pass knows
-  Python's operations, and that stays so (the owner's decision).
-- `GETF`: `front.py` reads a field at 16 + 8 c, the layout of the tests' runtime. The VM's is `VClass::field_offset`, and a dynamic object may
-  have its fields elsewhere: read `runtime/vm/jit/stencils.cpp` (GETF, GETFC, SETFS) and `jit.inc` before anything is written.
-- `None`: a register's type `K_NONE` has no value in the unit so far (`kind_now` holds it as a word). In the VM it is the word 0.
-- Stores of references and ints need the collector's barrier (`J_marking`, `h_store`): leave while it marks, or call.
-- `CALL`: a unit has one way in. Either the body goes into it, or there is a way back in behind the call.
-- **Types**: what an `Any` is comes from the registers when the loop is compiled. The baseline's cells have classes and callees (`jit.inc`), and would tell
-  more; the record of `jit.md` 9.3 is not built.
+- **Functions as units** (`mir-calls.md`, 6): long and recursive callees. Not begun; it wants a design first.
+- **Better code for objects**: every field and every list's length is loaded again each time, and each int from a field is asked again whether it is large. No pass
+  removes a load that was done before, or takes one out of a loop. Loops over objects gain little until one does.
+- **Several callees** at one place: record which was called, as an `Any`'s word is recorded (`unit.py: recorded_as`).
+- **Mixed kinds** at one place (a list of ints and floats): a test that leads to one version or another.
+
+**Where**: `snkpy/unit.py` (`ALLOWED`, `HELPED`, `step`, `more`, `do`, `write_ways`), `snkpy/inline.py`; `runtime/vm/jit/mir.inc` (`optimise`, `mir_do`,
+`mir_place`). No pass knows Python's operations, and that stays so (the owner's decision).
 
 **What was learnt the hard way**
 
 - What an instruction reads has to be known of every opcode, or registers are not written back (`front.py: READS`, `R_ANY`).
+- A register that nothing reads later is still read by today's JIT if a `MOV` made it the same as another (`find_twins`).
+- An instruction's guards come before anything it stores, and before the call of the VM.
+- Where a register's type is not known (`UNSET`, `K_CLASH`) but it is live, its value is written all the same.
 - An int from a list, a call or a field may be a large one: `K_INT`, not `K_SMALL`.
 - An Enum's member is an int in a register and an object as an `Any`.
-- The compiler is built with ints of 64 bits: a set of registers is one int, so functions with more than 62 are refused.
-- The order of a set of strs changes from run to run: a program that prints one "differs".
+- The compiler is built with ints of 64 bits: a set of registers is one int, so functions with more than 62 are refused, with what is put in counted.
+- The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`).
+- `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
-**To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`; python 3.14):
+**To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):
 
 ```
-python backend/vm/build.py --snakehead EXE -o DIR                      # 2 minutes, then 30 s to 2 minutes
+python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkpy -p snkx64                              # in backend/
-snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|random|lose|corpus   # random also with --lists, --dynamic; corpus takes 10 minutes
-python backend/tests/py_test.py; any_test.py; x64_test.py --seeds 0:300
-python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well
+snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
+python backend/tests/py_test.py; x64_test.py --seeds 0:300
+python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler
 python3.14 bench/vm_jit/mir.py --shvm DIR/shvm --snakehead EXE --json FILE         # 12 minutes; the machine must be idle
 ```
