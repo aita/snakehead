@@ -854,9 +854,12 @@ def _namespaces(elem, default_namespace=None):
             _raise_serialization_error(qname)
 
     # populate qname and namespaces table
+    last = None
     for elem in _snk_elements(elem):
         tag = elem.tag
-        if isinstance(tag, QName):
+        if tag is last:   # (as the element before)
+            pass
+        elif isinstance(tag, QName):
             if tag.text not in qnames:
                 add_qname(tag.text)
         elif isinstance(tag, str):
@@ -864,6 +867,7 @@ def _namespaces(elem, default_namespace=None):
                 add_qname(tag)
         elif tag is not None and tag is not Comment and tag is not PI:
             _raise_serialization_error(tag)
+        last = tag
         for key, value in elem.items() if type(elem) is not Element or elem._snk_attrib else ():
             if isinstance(key, QName):
                 key = key.text
@@ -872,7 +876,7 @@ def _namespaces(elem, default_namespace=None):
             if isinstance(value, QName) and value.text not in qnames:
                 add_qname(value.text)
         text = elem.text
-        if isinstance(text, QName) and text.text not in qnames:
+        if text is not None and type(text) is not str and isinstance(text, QName) and text.text not in qnames:
             add_qname(text.text)
     return qnames, namespaces
 
@@ -908,14 +912,15 @@ def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any
     elif tag is ProcessingInstruction:
         out.append("<?%s?>" % text)
     else:
-        name = qnames[tag]
+        name: Any = qnames[tag]
         if name is None:
             if text:
                 out.append(_snk_text(text))
             for e in children:
                 _snk_write(out, e, qnames, None, short_empty_elements)
         else:
-            out.append(f"<{name}")
+            out.append("<")
+            out.append(name)
             items = elem._snk_attrib
             if namespaces:
                 for v, k in sorted(namespaces.items(),
@@ -931,14 +936,20 @@ def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any
                         v = qnames[v.text]
                     elif not (isinstance(v, str) and _snk_plain(v, True)):
                         v = _escape_attrib(v)
-                    out.append(f" {qnames[k]}=\"{v}\"")
+                    out.append(" ")
+                    out.append(qnames[k])
+                    out.append("=\"")
+                    out.append(v)
+                    out.append("\"")
             if text or children or not short_empty_elements:
                 out.append(">")
                 if text:
                     out.append(_snk_text(text))
                 for e in children:
                     _snk_write(out, e, qnames, None, short_empty_elements)
-                out.append(f"</{name}>")
+                out.append("</")
+                out.append(name)
+                out.append(">")
             else:
                 out.append(" />")
     if elem.tail:
