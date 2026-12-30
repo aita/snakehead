@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: experiment** (2026-12-30), on the branch `claude/05-bytecode-opt` alone. It is a prototype beside the compiler: `tools/vm_shrink/shrink.py` reads an image (`.shbc`) and writes another that any
-shvm runs. The compiler, the VM and the JIT are as they were. It tries points 1 and 5 of "Optimisations to take up" in [jit.md](jit.md), without MIR and without making machine code.
+shvm runs. **Section 7 is what came next**, on `claude/05-inline`: the calls alone, in the compiler itself, off unless `SNAKEHEAD_VM_INLINE` is set. For sections 1 to 6 the compiler, the VM and the JIT are as they were. It tries points 1 and 5 of "Optimisations to take up" in [jit.md](jit.md), without MIR and without making machine code.
 
 **Result.**
 - **On programs made for it the gain is large**: `objects` takes 2.4 ms in place of 25 with the JIT, and 8.5 in place of 56 interpreted.
@@ -127,3 +127,75 @@ What keeps a function out most often: it calls another that stays, a native, or 
 4. **For speed on numbers and on dynamic code it is no substitute** for a tier above the JIT, which gives 17 to 32% on the same programs.
 
 **Next**, if it goes on: the table of frames in the VM, then the calls alone in `vmgen.ml`, measured on the same 32 programs; the class of a field's object kept in the instruction.
+
+## 7. The calls, in the compiler
+
+The step that section 6 proposed: functions that may raise are taken in too, objects are left alone. With `SNAKEHEAD_VM_INLINE=1` when a program is compiled for the VM; without it an image is the same bytes as before.
+
+**Result.** The same 32 public programs are **1.11 times as fast without hints and 1.17 times with** in the JIT, and 1.12 and 1.19 interpreted. The best gains 1.8 times and none loses. Every output, traceback and recursion depth
+that was compared is the same.
+
+| | |
+|---|---|
+| `compiler/ocaml/src/vm/inline.ml` | 437 lines: the pass, over the finished code of a whole program, before its image is written |
+| `vmgen.ml` | 17 lines that call it |
+| `runtime/vm/vm.cpp` | 25 lines: a traceback's entries of the frames that are gone. No new instruction, no new image version |
+
+**Which functions.** At most 60 instructions, no loop, no handler, no generator, and **no call of the program's left in it once those it called are in**.
+
+- **The last rule keeps the recursion limit exact for every frame that is left** (SPEC.md 4.3): no frame ever stood above one that is gone. Without it a recursion through a small helper went twice as deep, and one was never stopped.
+  The C++ path has the same rule for what counts no depth. Only the call of the small function itself is not counted, so at the very limit it runs where it would have raised.
+- **It costs little speed**: 1.12 and 1.19 without the rule, against 1.11 and 1.17.
+
+**Tracebacks.** An instruction's line, in the table that is there, may be a mark and a place at the table's end instead: the function it is of, the line in it, and the line of the call, which may be such a mark again. It is read only when an exception
+passes, so it costs nothing before.
+
+| the JIT, ms, the fastest of 15 | as it was | taken in |
+|---|---|---|
+| Queens, with hints | 47.8 | 26.8 |
+| Queens | 56.4 | 33.6 |
+| Bounce, with hints | 154.8 | 102.5 |
+| Richards, with hints | 134.5 | 96.1 |
+| Towers, with hints | 23.1 | 17.5 |
+| pyperformance's richards | 3.5 | 2.7 |
+| Richards | 242.7 | 199.5 |
+| CD, with hints | 82.5 | 71.6 |
+| DeltaBlue | 57.2 | 53.3 |
+| Json | 100.2 | 97.8 |
+| Mandelbrot, NBody, Sieve, fannkuch, nqueens | | the same |
+
+**With the loop tier above the JIT** (the shvm of `claude/05-trace-jit`, times as fast as the JIT alone):
+
+| | without hints | with hints |
+|---|---|---|
+| the loop tier | 1.18 | 1.33 |
+| calls taken in | 1.11 | 1.17 |
+| both | **1.25** | **1.47** |
+
+They add up, but for Bounce: 68 ms with the tier alone, 109 with both. The lost types of section 2 are the likely reason, and were not mended.
+
+**What it costs**
+
+| | |
+|---|---|
+| images | 11% larger over the 32 programs, a part of it the lines' marks |
+| compiling | 28 to 77 ms more a program, of 0.06 to 1.05 s: the prototype's way of doing it, which reads each finished function back, and was not made faster |
+| the VM | nothing at run time |
+
+**Is it right?**
+
+| | |
+|---|---|
+| 1,688 programs of the corpora, interpreted and compiled | 1,675 the same, 10 with nothing taken in, 3 differ from themselves; 106 more do not compile for the VM |
+| random programs, half of them functions in one another that raise, with handlers here and there and the traceback printed | 800 the same, and 150 on the mini collector |
+| `tests/vm_jit_test.py`, on | passes |
+| `tests/vm_test.py`, on | one check fails, which looks for the one `ADDF` of its program's image and finds two |
+
+**Not done**: the REPL, modules loaded at run time and programs that load them (they are compiled as before); methods by a class's table (`CALLV`); a board; the check of images from outside, which knows nothing of the marks.
+
+**Worth taking in?** (**[Proposed]**) **Yes, for 0.5.** Some 480 lines give 11 to 17% on whole programs, interpreted too, and nothing seen got slower. Before that:
+
+1. Keep the registers' types of what is taken in, or name the class in `GETF` and `SETF`, for Bounce with the tier.
+2. Do it on the compiler's own code before it is written out, not on the bytes: less time, and the types are there.
+3. Say it in SPEC.md 4.3, as for C++: a function that calls no other counts no depth.
+4. The marks in the image's description and in `verify.cpp`, and a size limit for boards, whose flash is small.

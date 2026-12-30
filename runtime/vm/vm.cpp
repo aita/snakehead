@@ -945,6 +945,10 @@ struct Func {
         }
         return lo == 0 ? static_cast<std::uint32_t>(tb.line) : lines.p[lo - 1].line;
     }
+    // Where the compiler put a function in the place of its call (compiler/ocaml/src/vm/inline.ml), line_at() answers
+    // `taken_in` and the place in `lines` of two entries at their end: (`taken_in` and the function's reference, the line in it) and
+    // (all bits, the call's line, or such an answer again)
+    static constexpr std::uint32_t taken_in = 0x80000000;
 };
 
 // The length of the method's name in the hidden name of one behind a bridge (`$own_4_plus_B`: 4), 0 for another name
@@ -8756,6 +8760,23 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
     }
 }
 
+// The traceback's entries of an instruction: of the functions taken in, the innermost first, then of its own
+void entries_at(const Func& f, std::uint32_t pc)
+{
+    std::uint32_t line = f.line_at(pc);
+    while ((line & Func::taken_in) != 0) {
+        const std::uint32_t k = line & ~Func::taken_in;
+        if (k + 1 >= f.lines.n || (f.lines.p[k].pc & ~Func::taken_in) >= f.image->funcrefs.size())
+            return;
+        const Func* const in = f.image->funcrefs[f.lines.p[k].pc & ~Func::taken_in];
+        if (in != nullptr && !in->file.empty())
+            snakehead::tb_here(&in->tb, static_cast<std::int32_t>(f.lines.p[k].line));
+        line = f.lines.p[k + 1].line;
+    }
+    if (!f.file.empty())
+        snakehead::tb_here(&f.tb, static_cast<std::int32_t>(line));
+}
+
 // The innermost handler for the pending exception in the frames above `stop`: the frames it
 // leaves get their traceback entries and are dropped. True: the top frame resumes there (the
 // exception taken into the handler's register).
@@ -8786,15 +8807,15 @@ bool unwind(int stop)
             const Image* im = f.fn->image;
             if (h.cls >= 0 && !is_instance(e, im->classrefs[static_cast<std::size_t>(h.cls)].desc))
                 continue;
-            if (!again && !f.fn->file.empty())
-                snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+            if (!again)
+                entries_at(*f.fn, pc);
             take_raised();
             f.base[h.reg] = wp(e);
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again && !f.fn->file.empty())   // (an iterator built-in's generator: none)
-            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+        if (!again)   // (an iterator built-in's generator: none)
+            entries_at(*f.fn, pc);
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes
             // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()

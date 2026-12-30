@@ -81,13 +81,14 @@ type img = {
   natives : string table;
   mutable funcs : (Buffer.t * Buffer.t) list;  (* reversed: each record's head, then its code and tables *)
   mutable nfuncs : int;
+  mutable fheads : (string * int * int) list;  (* of each: its link, how many parameters, where its head says so (Inline) *)
   mutable classes : (string * string * Buffer.t) list;  (* reversed: each class's link, its base's and its record *)
   mutable nclasses : int;
 }
 
 let new_img () =
   { consts = table (); types = table (); funcrefs = table (); classrefs = table (); globals = table (); natives = table ();
-    funcs = []; nfuncs = 0; classes = []; nclasses = 0 }
+    funcs = []; nfuncs = 0; fheads = []; classes = []; nclasses = 0 }
 
 let img = ref (new_img ())
 
@@ -4050,6 +4051,7 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
   u32 b (max 0 (image_line !here_mod defloc.line));
+  let regs_at = Buffer.length b in
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
@@ -4101,6 +4103,7 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
   u32 b (List.length typed);
   List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) typed;
+  !img.fheads <- (!private_link link, nparams, regs_at) :: !img.fheads;
   !img.funcs <- (hd, b) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
@@ -4884,7 +4887,20 @@ let exports_table ~name (p : program) =
                   Option.value found ~default:(5, 0, 0))) e.binds) shown;
   b
 
+(* Small functions in the place of their calls: an experiment, off by default (inline.ml) *)
+let inline_small () =
+  let im = !img in
+  let call = List.assoc "call" dyn_ops and meth = List.assoc "callmethod" dyn_ops in
+  Inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
+  let types = Array.of_list (items im.types) in
+  Inline.plain_type := (fun t -> match types.(t) with DInt | DFloat | DBool | DStr -> true | _ -> false);
+  Inline.nested := Sys.getenv_opt "SNAKEHEAD_VM_INLINE" = Some "all";
+  let funcs = List.map2 (fun (link, n, regs_at) (hd, b) -> (link, n, regs_at, Buffer.contents hd, Buffer.contents b)) im.fheads im.funcs in
+  let buffer s = let b = Buffer.create (String.length s) in Buffer.add_string b s; b in
+  im.funcs <- List.map (fun (hd, b) -> (buffer hd, buffer b)) (Inline.run ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) funcs)
+
 let write_image ?exports ~entry () =
+  if Sys.getenv_opt "SNAKEHEAD_VM_INLINE" <> None && exports = None && not (loads_modules ()) then inline_small ();
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
